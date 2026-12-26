@@ -165,6 +165,9 @@ public class BaseApi: @unchecked Sendable {
         var operationId: String = ""
         /// The spec path template of the operation, handed to the ``CallHook``.
         var urlTemplate: String = ""
+        /// What the specification says about the operation; nil for a request that
+        /// no operation describes.
+        var metadata: OperationMetadata? = nil
         /// True when the operation's body parameter is `format: binary`: the
         /// caller's bytes are sent unchanged under whichever declared
         /// Content-Type was selected, never re-encoded as JSON.
@@ -233,7 +236,7 @@ public class BaseApi: @unchecked Sendable {
             guard let hook = hook else { return }
             let info = CallInfo(
                 operationId: params.operationId, method: params.method,
-                urlTemplate: params.urlTemplate, target: target, clock: clock)
+                urlTemplate: params.urlTemplate, target: target, clock: clock, metadata: params.metadata)
             observer = try hook.start(info: info, headers: &headers)
             started = clock.uptime()
         }

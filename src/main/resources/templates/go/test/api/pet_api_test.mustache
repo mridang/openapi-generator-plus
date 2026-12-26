@@ -17,6 +17,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -4272,5 +4273,78 @@ func TestPetApi_TheWithStreamingResponseMethodRaisesTheTypedErrorOfAStatusOutsid
 	var notFound *pkgerrors.NotFoundException
 	if !errors.As(err, &notFound) || stream != nil {
 		t.Errorf("expected a NotFoundException and no stream, got %v and %v", err, stream)
+	}
+}
+
+// bhv: opmeta001
+func TestPetApi_TheCallHookIsToldTheTagsSummaryDeprecationSecurityAndExtensionsOfTheOperation(t *testing.T) {
+	t.Parallel()
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[]`))
+	}))
+	var told []{{packageName}}.CallInfo
+	config := {{packageName}}.NewConfigurationBuilder().BaseURL(server.URL).CallHook({{packageName}}.CallHookFunc(
+		func(_ context.Context, info {{packageName}}.CallInfo, _ map[string]string) ({{packageName}}.CallObserver, error) {
+			told = append(told, info)
+			return nil, nil
+		})).Build()
+	api := {{packageName}}.NewPetApi({{packageName}}.NewDefaultApiClient(nil), config, nil, {{packageName}}.Credentials{})
+
+	if _, err := api.FindPetsByStatus(context.Background(), nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if len(told) != 1 {
+		t.Fatalf("expected one call, got %d", len(told))
+	}
+	info := told[0]
+	want := {{packageName}}.CallInfo{
+		OperationID: "findPetsByStatus",
+		Tags:        []string{"pet", "adoptions"},
+		Summary:     "Finds Pets by status",
+		Deprecated:  true,
+		Security: [][]{{packageName}}.SecurityRequirement{
+			{ {Scheme: "petStoreBasic", Scopes: []string{}}},
+			{ {Scheme: "petStoreBearer", Scopes: []string{}}},
+		},
+		Extensions: map[string]json.RawMessage{
+			"x-speakeasy-deprecation-message":     json.RawMessage(`"Listing by status moved to the paged catalog"`),
+			"x-speakeasy-deprecation-replacement": json.RawMessage(`"listPetCatalog"`),
+			"x-ms-deprecation":                    json.RawMessage(`{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}`),
+		},
+	}
+	got := {{packageName}}.CallInfo{
+		OperationID: info.OperationID, Tags: info.Tags, Summary: info.Summary, Deprecated: info.Deprecated,
+		Security: info.Security, Extensions: info.Extensions,
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("expected %#v, got %#v", want, got)
+	}
+}
+
+// bhv: opmeta003
+func TestPetApi_ACallHookRefusesAnOperationByItsTagAndNothingIsSent(t *testing.T) {
+	t.Parallel()
+	var sent atomic.Int32
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		sent.Add(1)
+		w.WriteHeader(200)
+	}))
+	refusal := errors.New("refused")
+	config := {{packageName}}.NewConfigurationBuilder().BaseURL(server.URL).CallHook({{packageName}}.CallHookFunc(
+		func(_ context.Context, info {{packageName}}.CallInfo, _ map[string]string) ({{packageName}}.CallObserver, error) {
+			if slices.Contains(info.Tags, "adoptions") {
+				return nil, refusal
+			}
+			return nil, nil
+		})).Build()
+	api := {{packageName}}.NewPetApi({{packageName}}.NewDefaultApiClient(nil), config, nil, {{packageName}}.Credentials{})
+
+	if _, err := api.FindPetsByStatus(context.Background(), nil); err != refusal {
+		t.Errorf("expected the refusal unchanged, got %v", err)
+	}
+	if sent.Load() != 0 {
+		t.Errorf("expected nothing sent, got %d requests", sent.Load())
 	}
 }

@@ -47,6 +47,659 @@ impl GetMemoServer for GetMemoServerMemos {
     }
 }
 
+/// What the specification says about the `audit_shelves` operation.
+const AUDIT_SHELVES_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "auditShelves",
+        method: "GET",
+        url_template: "/store/shelf-audit",
+        tags: &["store"],
+        summary: "Audit the shelves, answering with the slots or with a task that was accepted",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `auditr153` operation.
+const AUDITR153_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "AUDIT_r153",
+        method: "GET",
+        url_template: "/store/tickets/audits",
+        tags: &["store"],
+        summary: "Checks the ticket audit log",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `count_shelves` operation.
+const COUNT_SHELVES_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "countShelves",
+        method: "GET",
+        url_template: "/store/shelf-count",
+        tags: &["store"],
+        summary: "Count the shelves, answering with the counts or with a task that was accepted",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `create_account` operation.
+const CREATE_ACCOUNT_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "createAccount",
+        method: "POST",
+        url_template: "/store/account",
+        tags: &["store"],
+        summary: "Create an account",
+        deprecated: false,
+        security: &[],
+        extensions: &[("x-fern-retries", "{\"disabled\":true}")],
+    };
+
+/// What the specification says about the `delete_order` operation.
+const DELETE_ORDER_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "deleteOrder",
+        method: "DELETE",
+        url_template: "/store/order/{orderId}",
+        tags: &["store"],
+        summary: "Delete purchase order by ID",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `export_order_lines` operation.
+const EXPORT_ORDER_LINES_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "exportOrderLines",
+        method: "GET",
+        url_template: "/store/orders/lines",
+        tags: &["store"],
+        summary: "Exports every order as JSON Lines, with an item schema beside the array schema",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `export_order_parts` operation.
+const EXPORT_ORDER_PARTS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "exportOrderParts",
+        method: "GET",
+        url_template: "/store/orders/parts",
+        tags: &["store"],
+        summary: "Exports every order as a multipart/mixed body, one order per part",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `export_orders` operation.
+const EXPORT_ORDERS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "exportOrders",
+        method: "GET",
+        url_template: "/store/orders/export",
+        tags: &["store"],
+        summary: "Exports every order as JSON Lines",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `export_orders_sequence` operation.
+const EXPORT_ORDERS_SEQUENCE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "exportOrdersSequence",
+        method: "GET",
+        url_template: "/store/orders/sequence",
+        tags: &["store"],
+        summary: "Exports every order as a JSON text sequence",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `export_shelves` operation.
+const EXPORT_SHELVES_METADATA: crate::operation_metadata::OperationMetadata = crate::operation_metadata::OperationMetadata {
+    operation_id: "exportShelves",
+    method: "GET",
+    url_template: "/store/shelf-export",
+    tags: &["store"],
+    summary: "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+    deprecated: false,
+    security: &[],
+    extensions: &[],
+};
+
+/// What the specification says about the `follow_orders` operation.
+const FOLLOW_ORDERS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "followOrders",
+        method: "GET",
+        url_template: "/store/orders/feed",
+        tags: &["store"],
+        summary: "Returns the latest order change, or streams the changes as server-sent events",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_audit_trail` operation.
+const GET_AUDIT_TRAIL_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getAuditTrail",
+        method: "GET",
+        url_template: "/store/audit",
+        tags: &["store"],
+        summary: "Read the audit trail, which needs a bearer token and an API key together",
+        deprecated: false,
+        security: &[&[
+            crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            },
+            crate::operation_metadata::SecurityRequirement {
+                scheme: "apiKeyHeader",
+                scopes: &[],
+            },
+        ]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_by_swatch` operation.
+const GET_BY_SWATCH_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getBySwatch",
+        method: "GET",
+        url_template: "/store/by-swatch/{pathSwatch}",
+        tags: &["store"],
+        summary: "Echoes a swatch supplied via path, query and header parameters.",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_defaults` operation.
+const GET_DEFAULTS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getDefaults",
+        method: "GET",
+        url_template: "/store/defaults",
+        tags: &["store"],
+        summary: "Returns a model exercising schema defaults on deserialize.",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_department` operation.
+const GET_DEPARTMENT_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getDepartment",
+        method: "GET",
+        url_template: "/store/department",
+        tags: &["store"],
+        summary: "Returns a department (mutual-recursion codegen fixture).",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_grouped_categories` operation.
+const GET_GROUPED_CATEGORIES_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getGroupedCategories",
+        method: "GET",
+        url_template: "/store/grouped-categories",
+        tags: &["store"],
+        summary: "Returns categories grouped into an array of string-keyed maps.",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_inventory` operation.
+const GET_INVENTORY_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getInventory",
+        method: "GET",
+        url_template: "/store/inventory",
+        tags: &["store"],
+        summary: "Returns pet inventories by status",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_ledger_entry` operation.
+const GET_LEDGER_ENTRY_METADATA: crate::operation_metadata::OperationMetadata = crate::operation_metadata::OperationMetadata {
+    operation_id: "getLedgerEntry",
+    method: "GET",
+    url_template: "/store/ledgers/{accountId}/{path}",
+    tags: &["store"],
+    summary: "Read a ledger entry, whose path parameter is named like a local of the generated method",
+    deprecated: false,
+    security: &[&[crate::operation_metadata::SecurityRequirement { scheme: "petStoreBasic", scopes: &[] }], &[crate::operation_metadata::SecurityRequirement { scheme: "petStoreBearer", scopes: &[] }]],
+    extensions: &[],
+};
+
+/// What the specification says about the `get_matrix` operation.
+const GET_MATRIX_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getMatrix",
+        method: "GET",
+        url_template: "/store/matrix",
+        tags: &["store"],
+        summary: "Returns a matrix as an array of integer arrays.",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_memo` operation.
+const GET_MEMO_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getMemo",
+        method: "GET",
+        url_template: "/store/memos/{memoId}",
+        tags: &["store"],
+        summary: "Reads a memo from the server its path declares",
+        deprecated: false,
+        security: &[],
+        extensions: &[("x-audience", "\"internal-tools\"")],
+    };
+
+/// What the specification says about the `get_native_amount` operation.
+const GET_NATIVE_AMOUNT_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getNativeAmount",
+        method: "GET",
+        url_template: "/store/native-values/amount",
+        tags: &["store"],
+        summary: "Reads one exact decimal as the whole response body.",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_native_values` operation.
+const GET_NATIVE_VALUES_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getNativeValues",
+        method: "GET",
+        url_template: "/store/native-values",
+        tags: &["store"],
+        summary: "Reads values of the formats the SDKs type natively.",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_order_by_id` operation.
+const GET_ORDER_BY_ID_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getOrderById",
+        method: "GET",
+        url_template: "/store/order/{orderId}",
+        tags: &["store"],
+        summary: "Find purchase order by ID",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_order_by_tracking_id` operation.
+const GET_ORDER_BY_TRACKING_ID_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getOrderByTrackingId",
+        method: "GET",
+        url_template: "/store/order/by-tracking/{trackingId}",
+        tags: &["store"],
+        summary: "Find purchase order by tracking id",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_stock_item` operation.
+const GET_STOCK_ITEM_METADATA: crate::operation_metadata::OperationMetadata = crate::operation_metadata::OperationMetadata {
+    operation_id: "getStockItem",
+    method: "GET",
+    url_template: "/store/stock-item",
+    tags: &["store"],
+    summary: "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+    deprecated: false,
+    security: &[],
+    extensions: &[],
+};
+
+/// What the specification says about the `get_swatch` operation.
+const GET_SWATCH_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getSwatch",
+        method: "GET",
+        url_template: "/store/swatch",
+        tags: &["store"],
+        summary: "Returns a bare enum (value-type response codegen fixture).",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_swatch_groups` operation.
+const GET_SWATCH_GROUPS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getSwatchGroups",
+        method: "GET",
+        url_template: "/store/swatch-groups",
+        tags: &["store"],
+        summary: "Returns swatches grouped as an array of string-keyed enum maps.",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_timestamp_groups` operation.
+const GET_TIMESTAMP_GROUPS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getTimestampGroups",
+        method: "GET",
+        url_template: "/store/timestamp-groups",
+        tags: &["store"],
+        summary: "Returns timestamps grouped as an array of string-keyed maps.",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_tree` operation.
+const GET_TREE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getTree",
+        method: "GET",
+        url_template: "/store/tree",
+        tags: &["store"],
+        summary: "Returns a self-referential tree (recursive-type codegen fixture)",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_workspace` operation.
+const GET_WORKSPACE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getWorkspace",
+        method: "GET",
+        url_template: "/store/workspaces/{quote}",
+        tags: &["store"],
+        summary: "Reads a workspace",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `head_memo` operation.
+const HEAD_MEMO_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "headMemo",
+        method: "HEAD",
+        url_template: "/store/memos/{memoId}/revisions",
+        tags: &["store"],
+        summary: "Checks that a memo exists with a HEAD request",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `list_native_amounts` operation.
+const LIST_NATIVE_AMOUNTS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "listNativeAmounts",
+        method: "GET",
+        url_template: "/store/native-values/amounts",
+        tags: &["store"],
+        summary: "Reads a list of exact decimals as the whole response body.",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `lookup_account` operation.
+const LOOKUP_ACCOUNT_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "lookupAccount",
+        method: "GET",
+        url_template: "/store/account/lookup",
+        tags: &["store"],
+        summary: "Looks an account up by a password-formatted query and header value",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `options_memo` operation.
+const OPTIONS_MEMO_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "optionsMemo",
+        method: "OPTIONS",
+        url_template: "/store/memos/{memoId}/revisions",
+        tags: &["store"],
+        summary: "Lists the methods a memo accepts with an OPTIONS request",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `patch_memo` operation.
+const PATCH_MEMO_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "patchMemo",
+        method: "PATCH",
+        url_template: "/store/memos/{memoId}/revisions",
+        tags: &["store"],
+        summary: "Changes a memo with a PATCH request",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `place_order` operation.
+const PLACE_ORDER_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "placeOrder",
+        method: "POST",
+        url_template: "/store/order",
+        tags: &["store"],
+        summary: "Place an order for a pet",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `plan_shelves` operation.
+const PLAN_SHELVES_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "planShelves",
+        method: "POST",
+        url_template: "/store/shelf-plan",
+        tags: &["store"],
+        summary: "Plan the shelves",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `reserve_stock` operation.
+const RESERVE_STOCK_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "reserveStock",
+        method: "POST",
+        url_template: "/store/reservation",
+        tags: &["store"],
+        summary: "Reserve stock, answering with the existing or a new reservation",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `search_store` operation.
+const SEARCH_STORE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "searchStore",
+        method: "GET",
+        url_template: "/store/search",
+        tags: &["store"],
+        summary: "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `submit_allowance` operation.
+const SUBMIT_ALLOWANCE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "submitAllowance",
+        method: "POST",
+        url_template: "/store/allowance",
+        tags: &["store"],
+        summary: "Submit an allowance whose schema uses every validation keyword",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `submit_ticket` operation.
+const SUBMIT_TICKET_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "submitTicket",
+        method: "POST",
+        url_template: "/store/tickets",
+        tags: &["store"],
+        summary: "Submits a support ticket",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `submit_ticket_0` operation.
+const SUBMIT_TICKET_0_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "SubmitTicket",
+        method: "POST",
+        url_template: "/store/tickets/resubmissions",
+        tags: &["store"],
+        summary: "Submits the last ticket again",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `tickets_settings` operation.
+const TICKETS_SETTINGS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "tickets/settings",
+        method: "GET",
+        url_template: "/store/tickets/settings/{ticketCode}",
+        tags: &["store"],
+        summary: "Reads the settings of a ticket",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `trace_memo` operation.
+const TRACE_MEMO_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "traceMemo",
+        method: "TRACE",
+        url_template: "/store/memos/{memoId}/revisions",
+        tags: &["store"],
+        summary: "Echoes a memo request with a TRACE request",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `watch_notices` operation.
+const WATCH_NOTICES_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "watchNotices",
+        method: "GET",
+        url_template: "/store/notices",
+        tags: &["store"],
+        summary: "Streams plain text notices as server-sent events",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `watch_order_envelopes` operation.
+const WATCH_ORDER_ENVELOPES_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "watchOrderEnvelopes",
+        method: "GET",
+        url_template: "/store/orders/envelopes",
+        tags: &["store"],
+        summary: "Streams order changes as server-sent events whose data is JSON",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `watch_orders` operation.
+const WATCH_ORDERS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "watchOrders",
+        method: "GET",
+        url_template: "/store/orders/events",
+        tags: &["store"],
+        summary: "Streams order changes as server-sent events",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
 /// StoreApi provides methods for the Store API group.
 /// Access to Petstore orders
 #[derive(Clone)]
@@ -105,6 +758,8 @@ impl StoreApi {
 
     /// Audit the shelves, answering with the slots or with a task that was accepted
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn audit_shelves(
         &self,
         options: Option<&AuditShelvesOptions>,
@@ -128,6 +783,8 @@ impl StoreApi {
     }
 
     /// Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn audit_shelves_with_http_info(
         &self,
         options: Option<&AuditShelvesOptions>,
@@ -143,6 +800,8 @@ impl StoreApi {
     /// Builds the request of audit_shelves and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn audit_shelves_as_request(
         &self,
         options: Option<&AuditShelvesOptions>,
@@ -154,6 +813,8 @@ impl StoreApi {
     /// Performs the audit_shelves operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn audit_shelves_with_streaming_response(
         &self,
         options: Option<&AuditShelvesOptions>,
@@ -189,10 +850,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.audit_shelves",
-            method: "GET",
+            method: AUDIT_SHELVES_METADATA.method,
             path,
-            operation_id: "auditShelves",
-            url_template: "/store/shelf-audit",
+            operation_id: AUDIT_SHELVES_METADATA.operation_id,
+            url_template: AUDIT_SHELVES_METADATA.url_template,
+            metadata: &AUDIT_SHELVES_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -239,6 +901,8 @@ impl StoreApi {
 
     /// Checks the ticket audit log
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn auditr153(&self, options: Option<&Auditr153Options>) -> Result<(), crate::Error> {
         let result = self.auditr153_with_http_info(options).await?;
         let _ = result;
@@ -246,6 +910,8 @@ impl StoreApi {
     }
 
     /// Checks the ticket audit log, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn auditr153_with_http_info(
         &self,
         options: Option<&Auditr153Options>,
@@ -261,6 +927,8 @@ impl StoreApi {
     /// Builds the request of auditr153 and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn auditr153_as_request(
         &self,
         options: Option<&Auditr153Options>,
@@ -293,10 +961,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.auditr153",
-            method: "GET",
+            method: AUDITR153_METADATA.method,
             path,
-            operation_id: "AUDIT_r153",
-            url_template: "/store/tickets/audits",
+            operation_id: AUDITR153_METADATA.operation_id,
+            url_template: AUDITR153_METADATA.url_template,
+            metadata: &AUDITR153_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -327,6 +996,8 @@ impl StoreApi {
 
     /// Count the shelves, answering with the counts or with a task that was accepted
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn count_shelves(
         &self,
         options: Option<&CountShelvesOptions>,
@@ -350,6 +1021,8 @@ impl StoreApi {
     }
 
     /// Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn count_shelves_with_http_info(
         &self,
         options: Option<&CountShelvesOptions>,
@@ -365,6 +1038,8 @@ impl StoreApi {
     /// Builds the request of count_shelves and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn count_shelves_as_request(
         &self,
         options: Option<&CountShelvesOptions>,
@@ -376,6 +1051,8 @@ impl StoreApi {
     /// Performs the count_shelves operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn count_shelves_with_streaming_response(
         &self,
         options: Option<&CountShelvesOptions>,
@@ -411,10 +1088,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.count_shelves",
-            method: "GET",
+            method: COUNT_SHELVES_METADATA.method,
             path,
-            operation_id: "countShelves",
-            url_template: "/store/shelf-count",
+            operation_id: COUNT_SHELVES_METADATA.operation_id,
+            url_template: COUNT_SHELVES_METADATA.url_template,
+            metadata: &COUNT_SHELVES_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -461,6 +1139,9 @@ impl StoreApi {
 
     /// Create an account
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
+    /// - Extensions: x-fern-retries={"disabled":true}
     pub async fn create_account(
         &self,
         account: Account,
@@ -485,6 +1166,9 @@ impl StoreApi {
     }
 
     /// Create an account, with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Extensions: x-fern-retries={"disabled":true}
     pub async fn create_account_with_http_info(
         &self,
         account: Account,
@@ -501,6 +1185,9 @@ impl StoreApi {
     /// Builds the request of create_account and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
+    /// - Extensions: x-fern-retries={"disabled":true}
     pub async fn create_account_as_request(
         &self,
         account: Account,
@@ -513,6 +1200,9 @@ impl StoreApi {
     /// Performs the create_account operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
+    /// - Extensions: x-fern-retries={"disabled":true}
     pub async fn create_account_with_streaming_response(
         &self,
         account: Account,
@@ -551,10 +1241,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.create_account",
-            method: "POST",
+            method: CREATE_ACCOUNT_METADATA.method,
             path,
-            operation_id: "createAccount",
-            url_template: "/store/account",
+            operation_id: CREATE_ACCOUNT_METADATA.operation_id,
+            url_template: CREATE_ACCOUNT_METADATA.url_template,
+            metadata: &CREATE_ACCOUNT_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -591,6 +1282,9 @@ impl StoreApi {
     /// Delete purchase order by ID
     /// * `order_id`: ID of the order to delete (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -607,6 +1301,9 @@ impl StoreApi {
     }
 
     /// Delete purchase order by ID, with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn delete_order_with_http_info(
         &self,
         order_id: i64,
@@ -623,6 +1320,9 @@ impl StoreApi {
     /// Builds the request of delete_order and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn delete_order_as_request(
         &self,
         order_id: i64,
@@ -683,10 +1383,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.delete_order",
-            method: "DELETE",
+            method: DELETE_ORDER_METADATA.method,
             path,
-            operation_id: "deleteOrder",
-            url_template: "/store/order/{orderId}",
+            operation_id: DELETE_ORDER_METADATA.operation_id,
+            url_template: DELETE_ORDER_METADATA.url_template,
+            metadata: &DELETE_ORDER_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -741,6 +1442,8 @@ impl StoreApi {
     /// operation.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// * `stream_options`: the stream settings, or `None` for the defaults.
+    ///
+    /// - Tags: store
     pub async fn export_order_lines_stream(
         &self,
         options: Option<&ExportOrderLinesOptions>,
@@ -754,6 +1457,8 @@ impl StoreApi {
     /// Builds the request of export_order_lines and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn export_order_lines_stream_as_request(
         &self,
         options: Option<&ExportOrderLinesOptions>,
@@ -788,10 +1493,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.export_order_lines",
-            method: "GET",
+            method: EXPORT_ORDER_LINES_METADATA.method,
             path,
-            operation_id: "exportOrderLines",
-            url_template: "/store/orders/lines",
+            operation_id: EXPORT_ORDER_LINES_METADATA.operation_id,
+            url_template: EXPORT_ORDER_LINES_METADATA.url_template,
+            metadata: &EXPORT_ORDER_LINES_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -833,6 +1539,8 @@ impl StoreApi {
     /// operation.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// * `stream_options`: the stream settings, or `None` for the defaults.
+    ///
+    /// - Tags: store
     pub async fn export_order_parts_stream(
         &self,
         options: Option<&ExportOrderPartsOptions>,
@@ -846,6 +1554,8 @@ impl StoreApi {
     /// Builds the request of export_order_parts and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn export_order_parts_stream_as_request(
         &self,
         options: Option<&ExportOrderPartsOptions>,
@@ -880,10 +1590,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.export_order_parts",
-            method: "GET",
+            method: EXPORT_ORDER_PARTS_METADATA.method,
             path,
-            operation_id: "exportOrderParts",
-            url_template: "/store/orders/parts",
+            operation_id: EXPORT_ORDER_PARTS_METADATA.operation_id,
+            url_template: EXPORT_ORDER_PARTS_METADATA.url_template,
+            metadata: &EXPORT_ORDER_PARTS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -925,6 +1636,8 @@ impl StoreApi {
     /// operation.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// * `stream_options`: the stream settings, or `None` for the defaults.
+    ///
+    /// - Tags: store
     pub async fn export_orders_stream(
         &self,
         options: Option<&ExportOrdersOptions>,
@@ -938,6 +1651,8 @@ impl StoreApi {
     /// Builds the request of export_orders and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn export_orders_stream_as_request(
         &self,
         options: Option<&ExportOrdersOptions>,
@@ -972,10 +1687,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.export_orders",
-            method: "GET",
+            method: EXPORT_ORDERS_METADATA.method,
             path,
-            operation_id: "exportOrders",
-            url_template: "/store/orders/export",
+            operation_id: EXPORT_ORDERS_METADATA.operation_id,
+            url_template: EXPORT_ORDERS_METADATA.url_template,
+            metadata: &EXPORT_ORDERS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1017,6 +1733,8 @@ impl StoreApi {
     /// operation.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// * `stream_options`: the stream settings, or `None` for the defaults.
+    ///
+    /// - Tags: store
     pub async fn export_orders_sequence_stream(
         &self,
         options: Option<&ExportOrdersSequenceOptions>,
@@ -1032,6 +1750,8 @@ impl StoreApi {
     /// Builds the request of export_orders_sequence and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn export_orders_sequence_stream_as_request(
         &self,
         options: Option<&ExportOrdersSequenceOptions>,
@@ -1066,10 +1786,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.export_orders_sequence",
-            method: "GET",
+            method: EXPORT_ORDERS_SEQUENCE_METADATA.method,
             path,
-            operation_id: "exportOrdersSequence",
-            url_template: "/store/orders/sequence",
+            operation_id: EXPORT_ORDERS_SEQUENCE_METADATA.operation_id,
+            url_template: EXPORT_ORDERS_SEQUENCE_METADATA.url_template,
+            metadata: &EXPORT_ORDERS_SEQUENCE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1105,6 +1826,8 @@ impl StoreApi {
 
     /// Export the shelves, answering with the file or with the receipt of an export that was accepted
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn export_shelves(
         &self,
         options: Option<&ExportShelvesOptions>,
@@ -1128,6 +1851,8 @@ impl StoreApi {
     }
 
     /// Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn export_shelves_with_http_info(
         &self,
         options: Option<&ExportShelvesOptions>,
@@ -1143,6 +1868,8 @@ impl StoreApi {
     /// Builds the request of export_shelves and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn export_shelves_as_request(
         &self,
         options: Option<&ExportShelvesOptions>,
@@ -1154,6 +1881,8 @@ impl StoreApi {
     /// Performs the export_shelves operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn export_shelves_with_streaming_response(
         &self,
         options: Option<&ExportShelvesOptions>,
@@ -1189,10 +1918,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.export_shelves",
-            method: "GET",
+            method: EXPORT_SHELVES_METADATA.method,
             path,
-            operation_id: "exportShelves",
-            url_template: "/store/shelf-export",
+            operation_id: EXPORT_SHELVES_METADATA.operation_id,
+            url_template: EXPORT_SHELVES_METADATA.url_template,
+            metadata: &EXPORT_SHELVES_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1237,6 +1967,8 @@ impl StoreApi {
 
     /// Returns the latest order change, or streams the changes as server-sent events
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn follow_orders(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -1260,6 +1992,8 @@ impl StoreApi {
     }
 
     /// Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn follow_orders_with_http_info(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -1275,6 +2009,8 @@ impl StoreApi {
     /// Builds the request of follow_orders and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn follow_orders_as_request(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -1286,6 +2022,8 @@ impl StoreApi {
     /// Performs the follow_orders operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn follow_orders_with_streaming_response(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -1321,10 +2059,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.follow_orders",
-            method: "GET",
+            method: FOLLOW_ORDERS_METADATA.method,
             path,
-            operation_id: "followOrders",
-            url_template: "/store/orders/feed",
+            operation_id: FOLLOW_ORDERS_METADATA.operation_id,
+            url_template: FOLLOW_ORDERS_METADATA.url_template,
+            metadata: &FOLLOW_ORDERS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1363,6 +2102,8 @@ impl StoreApi {
     /// operation.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// * `stream_options`: the stream settings, or `None` for the defaults.
+    ///
+    /// - Tags: store
     pub async fn follow_orders_stream(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -1378,6 +2119,8 @@ impl StoreApi {
     /// Builds the request of follow_orders and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn follow_orders_stream_as_request(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -1412,10 +2155,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.follow_orders",
-            method: "GET",
+            method: FOLLOW_ORDERS_METADATA.method,
             path,
-            operation_id: "followOrders",
-            url_template: "/store/orders/feed",
+            operation_id: FOLLOW_ORDERS_METADATA.operation_id,
+            url_template: FOLLOW_ORDERS_METADATA.url_template,
+            metadata: &FOLLOW_ORDERS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1453,6 +2197,9 @@ impl StoreApi {
     /// Read the audit trail, which needs a bearer token and an API key together
     /// One security requirement that names two schemes, so a request carries both credentials.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBearer and apiKeyHeader
     pub async fn get_audit_trail(
         &self,
         options: Option<&GetAuditTrailOptions>,
@@ -1476,6 +2223,9 @@ impl StoreApi {
     }
 
     /// Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBearer and apiKeyHeader
     pub async fn get_audit_trail_with_http_info(
         &self,
         options: Option<&GetAuditTrailOptions>,
@@ -1491,6 +2241,9 @@ impl StoreApi {
     /// Builds the request of get_audit_trail and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBearer and apiKeyHeader
     pub async fn get_audit_trail_as_request(
         &self,
         options: Option<&GetAuditTrailOptions>,
@@ -1502,6 +2255,9 @@ impl StoreApi {
     /// Performs the get_audit_trail operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBearer and apiKeyHeader
     pub async fn get_audit_trail_with_streaming_response(
         &self,
         options: Option<&GetAuditTrailOptions>,
@@ -1544,10 +2300,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_audit_trail",
-            method: "GET",
+            method: GET_AUDIT_TRAIL_METADATA.method,
             path,
-            operation_id: "getAuditTrail",
-            url_template: "/store/audit",
+            operation_id: GET_AUDIT_TRAIL_METADATA.operation_id,
+            url_template: GET_AUDIT_TRAIL_METADATA.url_template,
+            metadata: &GET_AUDIT_TRAIL_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1577,6 +2334,8 @@ impl StoreApi {
 
     /// Echoes a swatch supplied via path, query and header parameters.
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_by_swatch(
         &self,
         path_swatch: Swatch,
@@ -1603,6 +2362,8 @@ impl StoreApi {
     }
 
     /// Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_by_swatch_with_http_info(
         &self,
         path_swatch: Swatch,
@@ -1619,6 +2380,8 @@ impl StoreApi {
     /// Builds the request of get_by_swatch and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_by_swatch_as_request(
         &self,
         path_swatch: Swatch,
@@ -1631,6 +2394,8 @@ impl StoreApi {
     /// Performs the get_by_swatch operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_by_swatch_with_streaming_response(
         &self,
         path_swatch: Swatch,
@@ -1738,10 +2503,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_by_swatch",
-            method: "GET",
+            method: GET_BY_SWATCH_METADATA.method,
             path,
-            operation_id: "getBySwatch",
-            url_template: "/store/by-swatch/{pathSwatch}",
+            operation_id: GET_BY_SWATCH_METADATA.operation_id,
+            url_template: GET_BY_SWATCH_METADATA.url_template,
+            metadata: &GET_BY_SWATCH_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1774,6 +2540,8 @@ impl StoreApi {
 
     /// Returns a model exercising schema defaults on deserialize.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_defaults(
         &self,
         options: Option<&GetDefaultsOptions>,
@@ -1797,6 +2565,8 @@ impl StoreApi {
     }
 
     /// Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_defaults_with_http_info(
         &self,
         options: Option<&GetDefaultsOptions>,
@@ -1812,6 +2582,8 @@ impl StoreApi {
     /// Builds the request of get_defaults and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_defaults_as_request(
         &self,
         options: Option<&GetDefaultsOptions>,
@@ -1823,6 +2595,8 @@ impl StoreApi {
     /// Performs the get_defaults operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_defaults_with_streaming_response(
         &self,
         options: Option<&GetDefaultsOptions>,
@@ -1858,10 +2632,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_defaults",
-            method: "GET",
+            method: GET_DEFAULTS_METADATA.method,
             path,
-            operation_id: "getDefaults",
-            url_template: "/store/defaults",
+            operation_id: GET_DEFAULTS_METADATA.operation_id,
+            url_template: GET_DEFAULTS_METADATA.url_template,
+            metadata: &GET_DEFAULTS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1894,6 +2669,8 @@ impl StoreApi {
 
     /// Returns a department (mutual-recursion codegen fixture).
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_department(
         &self,
         options: Option<&GetDepartmentOptions>,
@@ -1917,6 +2694,8 @@ impl StoreApi {
     }
 
     /// Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_department_with_http_info(
         &self,
         options: Option<&GetDepartmentOptions>,
@@ -1932,6 +2711,8 @@ impl StoreApi {
     /// Builds the request of get_department and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_department_as_request(
         &self,
         options: Option<&GetDepartmentOptions>,
@@ -1943,6 +2724,8 @@ impl StoreApi {
     /// Performs the get_department operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_department_with_streaming_response(
         &self,
         options: Option<&GetDepartmentOptions>,
@@ -1978,10 +2761,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_department",
-            method: "GET",
+            method: GET_DEPARTMENT_METADATA.method,
             path,
-            operation_id: "getDepartment",
-            url_template: "/store/department",
+            operation_id: GET_DEPARTMENT_METADATA.operation_id,
+            url_template: GET_DEPARTMENT_METADATA.url_template,
+            metadata: &GET_DEPARTMENT_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -2014,6 +2798,8 @@ impl StoreApi {
 
     /// Returns categories grouped into an array of string-keyed maps.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_grouped_categories(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
@@ -2037,6 +2823,8 @@ impl StoreApi {
     }
 
     /// Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_grouped_categories_with_http_info(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
@@ -2052,6 +2840,8 @@ impl StoreApi {
     /// Builds the request of get_grouped_categories and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_grouped_categories_as_request(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
@@ -2063,6 +2853,8 @@ impl StoreApi {
     /// Performs the get_grouped_categories operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_grouped_categories_with_streaming_response(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
@@ -2098,10 +2890,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_grouped_categories",
-            method: "GET",
+            method: GET_GROUPED_CATEGORIES_METADATA.method,
             path,
-            operation_id: "getGroupedCategories",
-            url_template: "/store/grouped-categories",
+            operation_id: GET_GROUPED_CATEGORIES_METADATA.operation_id,
+            url_template: GET_GROUPED_CATEGORIES_METADATA.url_template,
+            metadata: &GET_GROUPED_CATEGORIES_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -2139,6 +2932,8 @@ impl StoreApi {
 
     /// Returns pet inventories by status
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_inventory(
         &self,
         options: Option<&GetInventoryOptions>,
@@ -2162,6 +2957,8 @@ impl StoreApi {
     }
 
     /// Returns pet inventories by status, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_inventory_with_http_info(
         &self,
         options: Option<&GetInventoryOptions>,
@@ -2177,6 +2974,8 @@ impl StoreApi {
     /// Builds the request of get_inventory and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_inventory_as_request(
         &self,
         options: Option<&GetInventoryOptions>,
@@ -2188,6 +2987,8 @@ impl StoreApi {
     /// Performs the get_inventory operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_inventory_with_streaming_response(
         &self,
         options: Option<&GetInventoryOptions>,
@@ -2223,10 +3024,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_inventory",
-            method: "GET",
+            method: GET_INVENTORY_METADATA.method,
             path,
-            operation_id: "getInventory",
-            url_template: "/store/inventory",
+            operation_id: GET_INVENTORY_METADATA.operation_id,
+            url_template: GET_INVENTORY_METADATA.url_template,
+            metadata: &GET_INVENTORY_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -2263,6 +3065,9 @@ impl StoreApi {
     /// Read a ledger entry, whose path parameter is named like a local of the generated method
     /// The query parameter has the wire name of a path parameter, and the path parameter is named path.
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_ledger_entry(
         &self,
         account_id: String,
@@ -2290,6 +3095,9 @@ impl StoreApi {
     }
 
     /// Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_ledger_entry_with_http_info(
         &self,
         account_id: String,
@@ -2307,6 +3115,9 @@ impl StoreApi {
     /// Builds the request of get_ledger_entry and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_ledger_entry_as_request(
         &self,
         account_id: String,
@@ -2320,6 +3131,9 @@ impl StoreApi {
     /// Performs the get_ledger_entry operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_ledger_entry_with_streaming_response(
         &self,
         account_id: String,
@@ -2444,10 +3258,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_ledger_entry",
-            method: "GET",
+            method: GET_LEDGER_ENTRY_METADATA.method,
             path,
-            operation_id: "getLedgerEntry",
-            url_template: "/store/ledgers/{accountId}/{path}",
+            operation_id: GET_LEDGER_ENTRY_METADATA.operation_id,
+            url_template: GET_LEDGER_ENTRY_METADATA.url_template,
+            metadata: &GET_LEDGER_ENTRY_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -2477,6 +3292,8 @@ impl StoreApi {
 
     /// Returns a matrix as an array of integer arrays.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_matrix(
         &self,
         options: Option<&GetMatrixOptions>,
@@ -2500,6 +3317,8 @@ impl StoreApi {
     }
 
     /// Returns a matrix as an array of integer arrays, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_matrix_with_http_info(
         &self,
         options: Option<&GetMatrixOptions>,
@@ -2515,6 +3334,8 @@ impl StoreApi {
     /// Builds the request of get_matrix and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_matrix_as_request(
         &self,
         options: Option<&GetMatrixOptions>,
@@ -2526,6 +3347,8 @@ impl StoreApi {
     /// Performs the get_matrix operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_matrix_with_streaming_response(
         &self,
         options: Option<&GetMatrixOptions>,
@@ -2561,10 +3384,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_matrix",
-            method: "GET",
+            method: GET_MATRIX_METADATA.method,
             path,
-            operation_id: "getMatrix",
-            url_template: "/store/matrix",
+            operation_id: GET_MATRIX_METADATA.operation_id,
+            url_template: GET_MATRIX_METADATA.url_template,
+            metadata: &GET_MATRIX_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -2599,6 +3423,8 @@ impl StoreApi {
     /// * `memo_id`: The memo to address (required)
     /// * `server`: The server to send the request to, or `None` for the default.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2643,6 +3469,8 @@ impl StoreApi {
     }
 
     /// Reads a memo from the server its path declares, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_memo_with_http_info(
         &self,
         memo_id: String,
@@ -2660,6 +3488,8 @@ impl StoreApi {
     /// Builds the request of get_memo and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_memo_as_request(
         &self,
         memo_id: String,
@@ -2673,6 +3503,8 @@ impl StoreApi {
     /// Performs the get_memo operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_memo_with_streaming_response(
         &self,
         memo_id: String,
@@ -2747,10 +3579,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_memo",
-            method: "GET",
+            method: GET_MEMO_METADATA.method,
             path,
-            operation_id: "getMemo",
-            url_template: "/store/memos/{memoId}",
+            operation_id: GET_MEMO_METADATA.operation_id,
+            url_template: GET_MEMO_METADATA.url_template,
+            metadata: &GET_MEMO_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -2802,6 +3635,8 @@ impl StoreApi {
 
     /// Reads one exact decimal as the whole response body.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_native_amount(
         &self,
         options: Option<&GetNativeAmountOptions>,
@@ -2825,6 +3660,8 @@ impl StoreApi {
     }
 
     /// Reads one exact decimal as the whole response body, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_native_amount_with_http_info(
         &self,
         options: Option<&GetNativeAmountOptions>,
@@ -2840,6 +3677,8 @@ impl StoreApi {
     /// Builds the request of get_native_amount and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_native_amount_as_request(
         &self,
         options: Option<&GetNativeAmountOptions>,
@@ -2851,6 +3690,8 @@ impl StoreApi {
     /// Performs the get_native_amount operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_native_amount_with_streaming_response(
         &self,
         options: Option<&GetNativeAmountOptions>,
@@ -2886,10 +3727,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_native_amount",
-            method: "GET",
+            method: GET_NATIVE_AMOUNT_METADATA.method,
             path,
-            operation_id: "getNativeAmount",
-            url_template: "/store/native-values/amount",
+            operation_id: GET_NATIVE_AMOUNT_METADATA.operation_id,
+            url_template: GET_NATIVE_AMOUNT_METADATA.url_template,
+            metadata: &GET_NATIVE_AMOUNT_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -2922,6 +3764,8 @@ impl StoreApi {
 
     /// Reads values of the formats the SDKs type natively.
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_native_values(
         &self,
         options: Option<&GetNativeValuesOptions>,
@@ -2945,6 +3789,8 @@ impl StoreApi {
     }
 
     /// Reads values of the formats the SDKs type natively, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_native_values_with_http_info(
         &self,
         options: Option<&GetNativeValuesOptions>,
@@ -2960,6 +3806,8 @@ impl StoreApi {
     /// Builds the request of get_native_values and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_native_values_as_request(
         &self,
         options: Option<&GetNativeValuesOptions>,
@@ -2971,6 +3819,8 @@ impl StoreApi {
     /// Performs the get_native_values operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_native_values_with_streaming_response(
         &self,
         options: Option<&GetNativeValuesOptions>,
@@ -3147,10 +3997,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_native_values",
-            method: "GET",
+            method: GET_NATIVE_VALUES_METADATA.method,
             path,
-            operation_id: "getNativeValues",
-            url_template: "/store/native-values",
+            operation_id: GET_NATIVE_VALUES_METADATA.operation_id,
+            url_template: GET_NATIVE_VALUES_METADATA.url_template,
+            metadata: &GET_NATIVE_VALUES_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -3184,6 +4035,9 @@ impl StoreApi {
     /// Find purchase order by ID
     /// * `order_id`: ID of order to return (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3215,6 +4069,9 @@ impl StoreApi {
     }
 
     /// Find purchase order by ID, with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_order_by_id_with_http_info(
         &self,
         order_id: i64,
@@ -3231,6 +4088,9 @@ impl StoreApi {
     /// Builds the request of get_order_by_id and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_order_by_id_as_request(
         &self,
         order_id: i64,
@@ -3243,6 +4103,9 @@ impl StoreApi {
     /// Performs the get_order_by_id operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_order_by_id_with_streaming_response(
         &self,
         order_id: i64,
@@ -3306,10 +4169,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_order_by_id",
-            method: "GET",
+            method: GET_ORDER_BY_ID_METADATA.method,
             path,
-            operation_id: "getOrderById",
-            url_template: "/store/order/{orderId}",
+            operation_id: GET_ORDER_BY_ID_METADATA.operation_id,
+            url_template: GET_ORDER_BY_ID_METADATA.url_template,
+            metadata: &GET_ORDER_BY_ID_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -3360,6 +4224,8 @@ impl StoreApi {
 
     /// Find purchase order by tracking id
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_order_by_tracking_id(
         &self,
         tracking_id: uuid::Uuid,
@@ -3387,6 +4253,8 @@ impl StoreApi {
     }
 
     /// Find purchase order by tracking id, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_order_by_tracking_id_with_http_info(
         &self,
         tracking_id: uuid::Uuid,
@@ -3403,6 +4271,8 @@ impl StoreApi {
     /// Builds the request of get_order_by_tracking_id and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_order_by_tracking_id_as_request(
         &self,
         tracking_id: uuid::Uuid,
@@ -3415,6 +4285,8 @@ impl StoreApi {
     /// Performs the get_order_by_tracking_id operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_order_by_tracking_id_with_streaming_response(
         &self,
         tracking_id: uuid::Uuid,
@@ -3536,10 +4408,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_order_by_tracking_id",
-            method: "GET",
+            method: GET_ORDER_BY_TRACKING_ID_METADATA.method,
             path,
-            operation_id: "getOrderByTrackingId",
-            url_template: "/store/order/by-tracking/{trackingId}",
+            operation_id: GET_ORDER_BY_TRACKING_ID_METADATA.operation_id,
+            url_template: GET_ORDER_BY_TRACKING_ID_METADATA.url_template,
+            metadata: &GET_ORDER_BY_TRACKING_ID_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -3573,6 +4446,8 @@ impl StoreApi {
     /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
     /// * `as_of`: Only consider stock as of this instant (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_stock_item(
         &self,
         options: Option<&GetStockItemOptions>,
@@ -3596,6 +4471,8 @@ impl StoreApi {
     }
 
     /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_stock_item_with_http_info(
         &self,
         options: Option<&GetStockItemOptions>,
@@ -3611,6 +4488,8 @@ impl StoreApi {
     /// Builds the request of get_stock_item and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_stock_item_as_request(
         &self,
         options: Option<&GetStockItemOptions>,
@@ -3622,6 +4501,8 @@ impl StoreApi {
     /// Performs the get_stock_item operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_stock_item_with_streaming_response(
         &self,
         options: Option<&GetStockItemOptions>,
@@ -3681,10 +4562,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_stock_item",
-            method: "GET",
+            method: GET_STOCK_ITEM_METADATA.method,
             path,
-            operation_id: "getStockItem",
-            url_template: "/store/stock-item",
+            operation_id: GET_STOCK_ITEM_METADATA.operation_id,
+            url_template: GET_STOCK_ITEM_METADATA.url_template,
+            metadata: &GET_STOCK_ITEM_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -3717,6 +4599,8 @@ impl StoreApi {
 
     /// Returns a bare enum (value-type response codegen fixture).
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_swatch(
         &self,
         options: Option<&GetSwatchOptions>,
@@ -3740,6 +4624,8 @@ impl StoreApi {
     }
 
     /// Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_swatch_with_http_info(
         &self,
         options: Option<&GetSwatchOptions>,
@@ -3755,6 +4641,8 @@ impl StoreApi {
     /// Builds the request of get_swatch and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_swatch_as_request(
         &self,
         options: Option<&GetSwatchOptions>,
@@ -3766,6 +4654,8 @@ impl StoreApi {
     /// Performs the get_swatch operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_swatch_with_streaming_response(
         &self,
         options: Option<&GetSwatchOptions>,
@@ -3801,10 +4691,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_swatch",
-            method: "GET",
+            method: GET_SWATCH_METADATA.method,
             path,
-            operation_id: "getSwatch",
-            url_template: "/store/swatch",
+            operation_id: GET_SWATCH_METADATA.operation_id,
+            url_template: GET_SWATCH_METADATA.url_template,
+            metadata: &GET_SWATCH_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -3837,6 +4728,8 @@ impl StoreApi {
 
     /// Returns swatches grouped as an array of string-keyed enum maps.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_swatch_groups(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
@@ -3860,6 +4753,8 @@ impl StoreApi {
     }
 
     /// Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_swatch_groups_with_http_info(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
@@ -3875,6 +4770,8 @@ impl StoreApi {
     /// Builds the request of get_swatch_groups and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_swatch_groups_as_request(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
@@ -3886,6 +4783,8 @@ impl StoreApi {
     /// Performs the get_swatch_groups operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_swatch_groups_with_streaming_response(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
@@ -3921,10 +4820,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_swatch_groups",
-            method: "GET",
+            method: GET_SWATCH_GROUPS_METADATA.method,
             path,
-            operation_id: "getSwatchGroups",
-            url_template: "/store/swatch-groups",
+            operation_id: GET_SWATCH_GROUPS_METADATA.operation_id,
+            url_template: GET_SWATCH_GROUPS_METADATA.url_template,
+            metadata: &GET_SWATCH_GROUPS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -3960,6 +4860,8 @@ impl StoreApi {
 
     /// Returns timestamps grouped as an array of string-keyed maps.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_timestamp_groups(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -3984,6 +4886,8 @@ impl StoreApi {
     }
 
     /// Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_timestamp_groups_with_http_info(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -4002,6 +4906,8 @@ impl StoreApi {
     /// Builds the request of get_timestamp_groups and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_timestamp_groups_as_request(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -4013,6 +4919,8 @@ impl StoreApi {
     /// Performs the get_timestamp_groups operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_timestamp_groups_with_streaming_response(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -4048,10 +4956,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_timestamp_groups",
-            method: "GET",
+            method: GET_TIMESTAMP_GROUPS_METADATA.method,
             path,
-            operation_id: "getTimestampGroups",
-            url_template: "/store/timestamp-groups",
+            operation_id: GET_TIMESTAMP_GROUPS_METADATA.operation_id,
+            url_template: GET_TIMESTAMP_GROUPS_METADATA.url_template,
+            metadata: &GET_TIMESTAMP_GROUPS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -4085,6 +4994,8 @@ impl StoreApi {
 
     /// Returns a self-referential tree (recursive-type codegen fixture)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn get_tree(
         &self,
         options: Option<&GetTreeOptions>,
@@ -4108,6 +5019,8 @@ impl StoreApi {
     }
 
     /// Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_tree_with_http_info(
         &self,
         options: Option<&GetTreeOptions>,
@@ -4123,6 +5036,8 @@ impl StoreApi {
     /// Builds the request of get_tree and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_tree_as_request(
         &self,
         options: Option<&GetTreeOptions>,
@@ -4134,6 +5049,8 @@ impl StoreApi {
     /// Performs the get_tree operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_tree_with_streaming_response(
         &self,
         options: Option<&GetTreeOptions>,
@@ -4169,10 +5086,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_tree",
-            method: "GET",
+            method: GET_TREE_METADATA.method,
             path,
-            operation_id: "getTree",
-            url_template: "/store/tree",
+            operation_id: GET_TREE_METADATA.operation_id,
+            url_template: GET_TREE_METADATA.url_template,
+            metadata: &GET_TREE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -4206,6 +5124,8 @@ impl StoreApi {
     /// Reads a workspace
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     ///
+    /// - Tags: store
+    ///
     /// Response 200 example: Example
     /// ```json
     /// {"accept":"*/*"}
@@ -4234,6 +5154,8 @@ impl StoreApi {
     }
 
     /// Reads a workspace, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn get_workspace_with_http_info(
         &self,
         quote: String,
@@ -4250,6 +5172,8 @@ impl StoreApi {
     /// Builds the request of get_workspace and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn get_workspace_as_request(
         &self,
         quote: String,
@@ -4262,6 +5186,8 @@ impl StoreApi {
     /// Performs the get_workspace operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn get_workspace_with_streaming_response(
         &self,
         quote: String,
@@ -4349,10 +5275,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.get_workspace",
-            method: "GET",
+            method: GET_WORKSPACE_METADATA.method,
             path,
-            operation_id: "getWorkspace",
-            url_template: "/store/workspaces/{quote}",
+            operation_id: GET_WORKSPACE_METADATA.operation_id,
+            url_template: GET_WORKSPACE_METADATA.url_template,
+            metadata: &GET_WORKSPACE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -4387,6 +5314,8 @@ impl StoreApi {
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -4403,6 +5332,8 @@ impl StoreApi {
     }
 
     /// Checks that a memo exists with a HEAD request, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn head_memo_with_http_info(
         &self,
         memo_id: String,
@@ -4419,6 +5350,8 @@ impl StoreApi {
     /// Builds the request of head_memo and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn head_memo_as_request(
         &self,
         memo_id: String,
@@ -4482,10 +5415,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.head_memo",
-            method: "HEAD",
+            method: HEAD_MEMO_METADATA.method,
             path,
-            operation_id: "headMemo",
-            url_template: "/store/memos/{memoId}/revisions",
+            operation_id: HEAD_MEMO_METADATA.operation_id,
+            url_template: HEAD_MEMO_METADATA.url_template,
+            metadata: &HEAD_MEMO_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -4516,6 +5450,8 @@ impl StoreApi {
 
     /// Reads a list of exact decimals as the whole response body.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn list_native_amounts(
         &self,
         options: Option<&ListNativeAmountsOptions>,
@@ -4539,6 +5475,8 @@ impl StoreApi {
     }
 
     /// Reads a list of exact decimals as the whole response body, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn list_native_amounts_with_http_info(
         &self,
         options: Option<&ListNativeAmountsOptions>,
@@ -4554,6 +5492,8 @@ impl StoreApi {
     /// Builds the request of list_native_amounts and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn list_native_amounts_as_request(
         &self,
         options: Option<&ListNativeAmountsOptions>,
@@ -4565,6 +5505,8 @@ impl StoreApi {
     /// Performs the list_native_amounts operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn list_native_amounts_with_streaming_response(
         &self,
         options: Option<&ListNativeAmountsOptions>,
@@ -4600,10 +5542,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.list_native_amounts",
-            method: "GET",
+            method: LIST_NATIVE_AMOUNTS_METADATA.method,
             path,
-            operation_id: "listNativeAmounts",
-            url_template: "/store/native-values/amounts",
+            operation_id: LIST_NATIVE_AMOUNTS_METADATA.operation_id,
+            url_template: LIST_NATIVE_AMOUNTS_METADATA.url_template,
+            metadata: &LIST_NATIVE_AMOUNTS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -4637,6 +5580,8 @@ impl StoreApi {
 
     /// Looks an account up by a password-formatted query and header value
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn lookup_account(
         &self,
         options: Option<&LookupAccountOptions>,
@@ -4660,6 +5605,8 @@ impl StoreApi {
     }
 
     /// Looks an account up by a password-formatted query and header value, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn lookup_account_with_http_info(
         &self,
         options: Option<&LookupAccountOptions>,
@@ -4675,6 +5622,8 @@ impl StoreApi {
     /// Builds the request of lookup_account and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn lookup_account_as_request(
         &self,
         options: Option<&LookupAccountOptions>,
@@ -4686,6 +5635,8 @@ impl StoreApi {
     /// Performs the lookup_account operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn lookup_account_with_streaming_response(
         &self,
         options: Option<&LookupAccountOptions>,
@@ -4780,10 +5731,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.lookup_account",
-            method: "GET",
+            method: LOOKUP_ACCOUNT_METADATA.method,
             path,
-            operation_id: "lookupAccount",
-            url_template: "/store/account/lookup",
+            operation_id: LOOKUP_ACCOUNT_METADATA.operation_id,
+            url_template: LOOKUP_ACCOUNT_METADATA.url_template,
+            metadata: &LOOKUP_ACCOUNT_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -4818,6 +5770,8 @@ impl StoreApi {
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -4834,6 +5788,8 @@ impl StoreApi {
     }
 
     /// Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn options_memo_with_http_info(
         &self,
         memo_id: String,
@@ -4850,6 +5806,8 @@ impl StoreApi {
     /// Builds the request of options_memo and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn options_memo_as_request(
         &self,
         memo_id: String,
@@ -4913,10 +5871,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.options_memo",
-            method: "OPTIONS",
+            method: OPTIONS_MEMO_METADATA.method,
             path,
-            operation_id: "optionsMemo",
-            url_template: "/store/memos/{memoId}/revisions",
+            operation_id: OPTIONS_MEMO_METADATA.operation_id,
+            url_template: OPTIONS_MEMO_METADATA.url_template,
+            metadata: &OPTIONS_MEMO_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -4950,6 +5909,8 @@ impl StoreApi {
     /// * `memo_id`: The memo whose revisions are read or changed (required)
     /// * `memo`: The fields of the memo to change (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -4999,6 +5960,8 @@ impl StoreApi {
     }
 
     /// Changes a memo with a PATCH request, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn patch_memo_with_http_info(
         &self,
         memo_id: String,
@@ -5016,6 +5979,8 @@ impl StoreApi {
     /// Builds the request of patch_memo and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn patch_memo_as_request(
         &self,
         memo_id: String,
@@ -5029,6 +5994,8 @@ impl StoreApi {
     /// Performs the patch_memo operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn patch_memo_with_streaming_response(
         &self,
         memo_id: String,
@@ -5098,10 +6065,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.patch_memo",
-            method: "PATCH",
+            method: PATCH_MEMO_METADATA.method,
             path,
-            operation_id: "patchMemo",
-            url_template: "/store/memos/{memoId}/revisions",
+            operation_id: PATCH_MEMO_METADATA.operation_id,
+            url_template: PATCH_MEMO_METADATA.url_template,
+            metadata: &PATCH_MEMO_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -5132,6 +6100,9 @@ impl StoreApi {
 
     /// Place an order for a pet
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -5160,6 +6131,9 @@ impl StoreApi {
     }
 
     /// Place an order for a pet, with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn place_order_with_http_info(
         &self,
         order: Option<Order>,
@@ -5176,6 +6150,9 @@ impl StoreApi {
     /// Builds the request of place_order and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn place_order_as_request(
         &self,
         order: Option<Order>,
@@ -5188,6 +6165,9 @@ impl StoreApi {
     /// Performs the place_order operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn place_order_with_streaming_response(
         &self,
         order: Option<Order>,
@@ -5241,10 +6221,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.place_order",
-            method: "POST",
+            method: PLACE_ORDER_METADATA.method,
             path,
-            operation_id: "placeOrder",
-            url_template: "/store/order",
+            operation_id: PLACE_ORDER_METADATA.operation_id,
+            url_template: PLACE_ORDER_METADATA.url_template,
+            metadata: &PLACE_ORDER_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -5283,6 +6264,8 @@ impl StoreApi {
 
     /// Plan the shelves
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn plan_shelves(
         &self,
         options: Option<&PlanShelvesOptions>,
@@ -5306,6 +6289,8 @@ impl StoreApi {
     }
 
     /// Plan the shelves, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn plan_shelves_with_http_info(
         &self,
         options: Option<&PlanShelvesOptions>,
@@ -5321,6 +6306,8 @@ impl StoreApi {
     /// Builds the request of plan_shelves and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn plan_shelves_as_request(
         &self,
         options: Option<&PlanShelvesOptions>,
@@ -5332,6 +6319,8 @@ impl StoreApi {
     /// Performs the plan_shelves operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn plan_shelves_with_streaming_response(
         &self,
         options: Option<&PlanShelvesOptions>,
@@ -5391,10 +6380,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.plan_shelves",
-            method: "POST",
+            method: PLAN_SHELVES_METADATA.method,
             path,
-            operation_id: "planShelves",
-            url_template: "/store/shelf-plan",
+            operation_id: PLAN_SHELVES_METADATA.operation_id,
+            url_template: PLAN_SHELVES_METADATA.url_template,
+            metadata: &PLAN_SHELVES_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -5428,6 +6418,8 @@ impl StoreApi {
     /// Reserve stock, answering with the existing or a new reservation
     /// Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -5455,6 +6447,8 @@ impl StoreApi {
     }
 
     /// Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn reserve_stock_with_http_info(
         &self,
         options: Option<&ReserveStockOptions>,
@@ -5470,6 +6464,8 @@ impl StoreApi {
     /// Builds the request of reserve_stock and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn reserve_stock_as_request(
         &self,
         options: Option<&ReserveStockOptions>,
@@ -5481,6 +6477,8 @@ impl StoreApi {
     /// Performs the reserve_stock operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn reserve_stock_with_streaming_response(
         &self,
         options: Option<&ReserveStockOptions>,
@@ -5516,10 +6514,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.reserve_stock",
-            method: "POST",
+            method: RESERVE_STOCK_METADATA.method,
             path,
-            operation_id: "reserveStock",
-            url_template: "/store/reservation",
+            operation_id: RESERVE_STOCK_METADATA.operation_id,
+            url_template: RESERVE_STOCK_METADATA.url_template,
+            metadata: &RESERVE_STOCK_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -5574,6 +6573,8 @@ impl StoreApi {
     /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
     /// * `q`: JSON-encoded query parameter (OAS `content`, not `schema`) (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn search_store(
         &self,
         options: Option<&SearchStoreOptions>,
@@ -5597,6 +6598,8 @@ impl StoreApi {
     }
 
     /// Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn search_store_with_http_info(
         &self,
         options: Option<&SearchStoreOptions>,
@@ -5612,6 +6615,8 @@ impl StoreApi {
     /// Builds the request of search_store and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn search_store_as_request(
         &self,
         options: Option<&SearchStoreOptions>,
@@ -5623,6 +6628,8 @@ impl StoreApi {
     /// Performs the search_store operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn search_store_with_streaming_response(
         &self,
         options: Option<&SearchStoreOptions>,
@@ -5710,10 +6717,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.search_store",
-            method: "GET",
+            method: SEARCH_STORE_METADATA.method,
             path,
-            operation_id: "searchStore",
-            url_template: "/store/search",
+            operation_id: SEARCH_STORE_METADATA.operation_id,
+            url_template: SEARCH_STORE_METADATA.url_template,
+            metadata: &SEARCH_STORE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -5746,6 +6754,9 @@ impl StoreApi {
 
     /// Submit an allowance whose schema uses every validation keyword
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn submit_allowance(
         &self,
         allowance: Allowance,
@@ -5759,6 +6770,9 @@ impl StoreApi {
     }
 
     /// Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn submit_allowance_with_http_info(
         &self,
         allowance: Allowance,
@@ -5775,6 +6789,9 @@ impl StoreApi {
     /// Builds the request of submit_allowance and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn submit_allowance_as_request(
         &self,
         allowance: Allowance,
@@ -5817,10 +6834,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.submit_allowance",
-            method: "POST",
+            method: SUBMIT_ALLOWANCE_METADATA.method,
             path,
-            operation_id: "submitAllowance",
-            url_template: "/store/allowance",
+            operation_id: SUBMIT_ALLOWANCE_METADATA.operation_id,
+            url_template: SUBMIT_ALLOWANCE_METADATA.url_template,
+            metadata: &SUBMIT_ALLOWANCE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -5848,6 +6866,8 @@ impl StoreApi {
 
     /// Submits a support ticket
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -5886,6 +6906,8 @@ impl StoreApi {
     }
 
     /// Submits a support ticket, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn submit_ticket_with_http_info(
         &self,
         submit_ticket: SubmitTicket,
@@ -5902,6 +6924,8 @@ impl StoreApi {
     /// Builds the request of submit_ticket and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn submit_ticket_as_request(
         &self,
         submit_ticket: SubmitTicket,
@@ -5914,6 +6938,8 @@ impl StoreApi {
     /// Performs the submit_ticket operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn submit_ticket_with_streaming_response(
         &self,
         submit_ticket: SubmitTicket,
@@ -5973,10 +6999,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.submit_ticket",
-            method: "POST",
+            method: SUBMIT_TICKET_METADATA.method,
             path,
-            operation_id: "submitTicket",
-            url_template: "/store/tickets",
+            operation_id: SUBMIT_TICKET_METADATA.operation_id,
+            url_template: SUBMIT_TICKET_METADATA.url_template,
+            metadata: &SUBMIT_TICKET_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -6040,6 +7067,8 @@ impl StoreApi {
 
     /// Submits the last ticket again
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn submit_ticket_0(
         &self,
         options: Option<&SubmitTicket0Options>,
@@ -6050,6 +7079,8 @@ impl StoreApi {
     }
 
     /// Submits the last ticket again, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn submit_ticket_0_with_http_info(
         &self,
         options: Option<&SubmitTicket0Options>,
@@ -6065,6 +7096,8 @@ impl StoreApi {
     /// Builds the request of submit_ticket_0 and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn submit_ticket_0_as_request(
         &self,
         options: Option<&SubmitTicket0Options>,
@@ -6097,10 +7130,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.submit_ticket_0",
-            method: "POST",
+            method: SUBMIT_TICKET_0_METADATA.method,
             path,
-            operation_id: "SubmitTicket",
-            url_template: "/store/tickets/resubmissions",
+            operation_id: SUBMIT_TICKET_0_METADATA.operation_id,
+            url_template: SUBMIT_TICKET_0_METADATA.url_template,
+            metadata: &SUBMIT_TICKET_0_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -6131,6 +7165,8 @@ impl StoreApi {
 
     /// Reads the settings of a ticket
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     pub async fn tickets_settings(
         &self,
         ticket_code: String,
@@ -6157,6 +7193,8 @@ impl StoreApi {
     }
 
     /// Reads the settings of a ticket, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn tickets_settings_with_http_info(
         &self,
         ticket_code: String,
@@ -6173,6 +7211,8 @@ impl StoreApi {
     /// Builds the request of tickets_settings and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn tickets_settings_as_request(
         &self,
         ticket_code: String,
@@ -6185,6 +7225,8 @@ impl StoreApi {
     /// Performs the tickets_settings operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: store
     pub async fn tickets_settings_with_streaming_response(
         &self,
         ticket_code: String,
@@ -6247,10 +7289,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.tickets_settings",
-            method: "GET",
+            method: TICKETS_SETTINGS_METADATA.method,
             path,
-            operation_id: "tickets/settings",
-            url_template: "/store/tickets/settings/{ticketCode}",
+            operation_id: TICKETS_SETTINGS_METADATA.operation_id,
+            url_template: TICKETS_SETTINGS_METADATA.url_template,
+            metadata: &TICKETS_SETTINGS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -6285,6 +7328,8 @@ impl StoreApi {
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -6301,6 +7346,8 @@ impl StoreApi {
     }
 
     /// Echoes a memo request with a TRACE request, with its status code, headers and body.
+    ///
+    /// - Tags: store
     pub async fn trace_memo_with_http_info(
         &self,
         memo_id: String,
@@ -6317,6 +7364,8 @@ impl StoreApi {
     /// Builds the request of trace_memo and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn trace_memo_as_request(
         &self,
         memo_id: String,
@@ -6380,10 +7429,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.trace_memo",
-            method: "TRACE",
+            method: TRACE_MEMO_METADATA.method,
             path,
-            operation_id: "traceMemo",
-            url_template: "/store/memos/{memoId}/revisions",
+            operation_id: TRACE_MEMO_METADATA.operation_id,
+            url_template: TRACE_MEMO_METADATA.url_template,
+            metadata: &TRACE_MEMO_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -6420,6 +7470,8 @@ impl StoreApi {
     /// operation.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// * `stream_options`: the stream settings, or `None` for the defaults.
+    ///
+    /// - Tags: store
     pub async fn watch_notices_stream(
         &self,
         options: Option<&WatchNoticesOptions>,
@@ -6433,6 +7485,8 @@ impl StoreApi {
     /// Builds the request of watch_notices and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn watch_notices_stream_as_request(
         &self,
         options: Option<&WatchNoticesOptions>,
@@ -6467,10 +7521,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.watch_notices",
-            method: "GET",
+            method: WATCH_NOTICES_METADATA.method,
             path,
-            operation_id: "watchNotices",
-            url_template: "/store/notices",
+            operation_id: WATCH_NOTICES_METADATA.operation_id,
+            url_template: WATCH_NOTICES_METADATA.url_template,
+            metadata: &WATCH_NOTICES_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -6513,6 +7568,8 @@ impl StoreApi {
     /// operation.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// * `stream_options`: the stream settings, or `None` for the defaults.
+    ///
+    /// - Tags: store
     pub async fn watch_order_envelopes_stream(
         &self,
         options: Option<&WatchOrderEnvelopesOptions>,
@@ -6528,6 +7585,8 @@ impl StoreApi {
     /// Builds the request of watch_order_envelopes and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn watch_order_envelopes_stream_as_request(
         &self,
         options: Option<&WatchOrderEnvelopesOptions>,
@@ -6562,10 +7621,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.watch_order_envelopes",
-            method: "GET",
+            method: WATCH_ORDER_ENVELOPES_METADATA.method,
             path,
-            operation_id: "watchOrderEnvelopes",
-            url_template: "/store/orders/envelopes",
+            operation_id: WATCH_ORDER_ENVELOPES_METADATA.operation_id,
+            url_template: WATCH_ORDER_ENVELOPES_METADATA.url_template,
+            metadata: &WATCH_ORDER_ENVELOPES_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -6608,6 +7668,8 @@ impl StoreApi {
     /// operation.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// * `stream_options`: the stream settings, or `None` for the defaults.
+    ///
+    /// - Tags: store
     pub async fn watch_orders_stream(
         &self,
         options: Option<&WatchOrdersOptions>,
@@ -6621,6 +7683,8 @@ impl StoreApi {
     /// Builds the request of watch_orders and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: store
     pub async fn watch_orders_stream_as_request(
         &self,
         options: Option<&WatchOrdersOptions>,
@@ -6679,10 +7743,11 @@ impl StoreApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "StoreApi.watch_orders",
-            method: "GET",
+            method: WATCH_ORDERS_METADATA.method,
             path,
-            operation_id: "watchOrders",
-            url_template: "/store/orders/events",
+            operation_id: WATCH_ORDERS_METADATA.operation_id,
+            url_template: WATCH_ORDERS_METADATA.url_template,
+            metadata: &WATCH_ORDERS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -6724,103 +7789,148 @@ impl StoreApi {
 /// per-operation server traits are not.
 pub trait StoreApiTrait {
     /// The `audit_shelves` operation.
+    ///
+    /// - Tags: store
     fn audit_shelves(
         &self,
         options: Option<&AuditShelvesOptions>,
     ) -> impl Future<Output = Result<AuditShelvesResponse, crate::Error>>;
     /// The `audit_shelves` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn audit_shelves_with_http_info(
         &self,
         options: Option<&AuditShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<AuditShelvesResponse>, crate::Error>>;
     /// The request of the `audit_shelves` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn audit_shelves_as_request(
         &self,
         options: Option<&AuditShelvesOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `audit_shelves` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn audit_shelves_with_streaming_response(
         &self,
         options: Option<&AuditShelvesOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `auditr153` operation.
+    ///
+    /// - Tags: store
     fn auditr153(
         &self,
         options: Option<&Auditr153Options>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `auditr153` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn auditr153_with_http_info(
         &self,
         options: Option<&Auditr153Options>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `auditr153` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn auditr153_as_request(
         &self,
         options: Option<&Auditr153Options>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `count_shelves` operation.
+    ///
+    /// - Tags: store
     fn count_shelves(
         &self,
         options: Option<&CountShelvesOptions>,
     ) -> impl Future<Output = Result<CountShelvesResponse, crate::Error>>;
     /// The `count_shelves` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn count_shelves_with_http_info(
         &self,
         options: Option<&CountShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<CountShelvesResponse>, crate::Error>>;
     /// The request of the `count_shelves` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn count_shelves_as_request(
         &self,
         options: Option<&CountShelvesOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `count_shelves` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn count_shelves_with_streaming_response(
         &self,
         options: Option<&CountShelvesOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `create_account` operation.
+    ///
+    /// - Tags: store
+    /// - Extensions: x-fern-retries={"disabled":true}
     fn create_account(
         &self,
         account: Account,
         options: Option<&CreateAccountOptions>,
     ) -> impl Future<Output = Result<Account, crate::Error>>;
     /// The `create_account` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Extensions: x-fern-retries={"disabled":true}
     fn create_account_with_http_info(
         &self,
         account: Account,
         options: Option<&CreateAccountOptions>,
     ) -> impl Future<Output = Result<ApiResult<Account>, crate::Error>>;
     /// The request of the `create_account` operation, built and not sent.
+    ///
+    /// - Tags: store
+    /// - Extensions: x-fern-retries={"disabled":true}
     fn create_account_as_request(
         &self,
         account: Account,
         options: Option<&CreateAccountOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `create_account` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
+    /// - Extensions: x-fern-retries={"disabled":true}
     fn create_account_with_streaming_response(
         &self,
         account: Account,
         options: Option<&CreateAccountOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `delete_order` operation.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn delete_order(
         &self,
         order_id: i64,
         options: Option<&DeleteOrderOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `delete_order` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn delete_order_with_http_info(
         &self,
         order_id: i64,
         options: Option<&DeleteOrderOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `delete_order` operation, built and not sent.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn delete_order_as_request(
         &self,
         order_id: i64,
         options: Option<&DeleteOrderOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `export_order_lines` operation as a stream; it has no buffered form.
+    ///
+    /// - Tags: store
     fn export_order_lines_stream(
         &self,
         options: Option<&ExportOrderLinesOptions>,
@@ -6828,6 +7938,8 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
     /// The request of the `export_order_lines` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn export_order_lines_stream_as_request(
         &self,
         options: Option<&ExportOrderLinesOptions>,
@@ -6835,6 +7947,8 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `export_order_parts` operation as a stream; it has no buffered form.
+    ///
+    /// - Tags: store
     fn export_order_parts_stream(
         &self,
         options: Option<&ExportOrderPartsOptions>,
@@ -6842,6 +7956,8 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
     /// The request of the `export_order_parts` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn export_order_parts_stream_as_request(
         &self,
         options: Option<&ExportOrderPartsOptions>,
@@ -6849,6 +7965,8 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `export_orders` operation as a stream; it has no buffered form.
+    ///
+    /// - Tags: store
     fn export_orders_stream(
         &self,
         options: Option<&ExportOrdersOptions>,
@@ -6856,6 +7974,8 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
     /// The request of the `export_orders` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn export_orders_stream_as_request(
         &self,
         options: Option<&ExportOrdersOptions>,
@@ -6863,6 +7983,8 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `export_orders_sequence` operation as a stream; it has no buffered form.
+    ///
+    /// - Tags: store
     fn export_orders_sequence_stream(
         &self,
         options: Option<&ExportOrdersSequenceOptions>,
@@ -6870,6 +7992,8 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
     /// The request of the `export_orders_sequence` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn export_orders_sequence_stream_as_request(
         &self,
         options: Option<&ExportOrdersSequenceOptions>,
@@ -6877,46 +8001,64 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `export_shelves` operation.
+    ///
+    /// - Tags: store
     fn export_shelves(
         &self,
         options: Option<&ExportShelvesOptions>,
     ) -> impl Future<Output = Result<ExportShelvesResponse, crate::Error>>;
     /// The `export_shelves` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn export_shelves_with_http_info(
         &self,
         options: Option<&ExportShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<ExportShelvesResponse>, crate::Error>>;
     /// The request of the `export_shelves` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn export_shelves_as_request(
         &self,
         options: Option<&ExportShelvesOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `export_shelves` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn export_shelves_with_streaming_response(
         &self,
         options: Option<&ExportShelvesOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `follow_orders` operation.
+    ///
+    /// - Tags: store
     fn follow_orders(
         &self,
         options: Option<&FollowOrdersOptions>,
     ) -> impl Future<Output = Result<Order, crate::Error>>;
     /// The `follow_orders` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn follow_orders_with_http_info(
         &self,
         options: Option<&FollowOrdersOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
     /// The request of the `follow_orders` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn follow_orders_as_request(
         &self,
         options: Option<&FollowOrdersOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `follow_orders` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn follow_orders_with_streaming_response(
         &self,
         options: Option<&FollowOrdersOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `follow_orders` operation as a stream; it has no buffered form.
+    ///
+    /// - Tags: store
     fn follow_orders_stream(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -6924,6 +8066,8 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>>;
     /// The request of the `follow_orders` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn follow_orders_stream_as_request(
         &self,
         options: Option<&FollowOrdersOptions>,
@@ -6931,95 +8075,135 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_audit_trail` operation.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBearer and apiKeyHeader
     fn get_audit_trail(
         &self,
         options: Option<&GetAuditTrailOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
     /// The `get_audit_trail` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBearer and apiKeyHeader
     fn get_audit_trail_with_http_info(
         &self,
         options: Option<&GetAuditTrailOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
     /// The request of the `get_audit_trail` operation, built and not sent.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBearer and apiKeyHeader
     fn get_audit_trail_as_request(
         &self,
         options: Option<&GetAuditTrailOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_audit_trail` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBearer and apiKeyHeader
     fn get_audit_trail_with_streaming_response(
         &self,
         options: Option<&GetAuditTrailOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_by_swatch` operation.
+    ///
+    /// - Tags: store
     fn get_by_swatch(
         &self,
         path_swatch: Swatch,
         options: Option<&GetBySwatchOptions>,
     ) -> impl Future<Output = Result<Category, crate::Error>>;
     /// The `get_by_swatch` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_by_swatch_with_http_info(
         &self,
         path_swatch: Swatch,
         options: Option<&GetBySwatchOptions>,
     ) -> impl Future<Output = Result<ApiResult<Category>, crate::Error>>;
     /// The request of the `get_by_swatch` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_by_swatch_as_request(
         &self,
         path_swatch: Swatch,
         options: Option<&GetBySwatchOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_by_swatch` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_by_swatch_with_streaming_response(
         &self,
         path_swatch: Swatch,
         options: Option<&GetBySwatchOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_defaults` operation.
+    ///
+    /// - Tags: store
     fn get_defaults(
         &self,
         options: Option<&GetDefaultsOptions>,
     ) -> impl Future<Output = Result<Defaults, crate::Error>>;
     /// The `get_defaults` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_defaults_with_http_info(
         &self,
         options: Option<&GetDefaultsOptions>,
     ) -> impl Future<Output = Result<ApiResult<Defaults>, crate::Error>>;
     /// The request of the `get_defaults` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_defaults_as_request(
         &self,
         options: Option<&GetDefaultsOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_defaults` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_defaults_with_streaming_response(
         &self,
         options: Option<&GetDefaultsOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_department` operation.
+    ///
+    /// - Tags: store
     fn get_department(
         &self,
         options: Option<&GetDepartmentOptions>,
     ) -> impl Future<Output = Result<Department, crate::Error>>;
     /// The `get_department` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_department_with_http_info(
         &self,
         options: Option<&GetDepartmentOptions>,
     ) -> impl Future<Output = Result<ApiResult<Department>, crate::Error>>;
     /// The request of the `get_department` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_department_as_request(
         &self,
         options: Option<&GetDepartmentOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_department` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_department_with_streaming_response(
         &self,
         options: Option<&GetDepartmentOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_grouped_categories` operation.
+    ///
+    /// - Tags: store
     fn get_grouped_categories(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
     ) -> impl Future<Output = Result<Vec<std::collections::HashMap<String, Category>>, crate::Error>>;
     /// The `get_grouped_categories` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_grouped_categories_with_http_info(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
@@ -7027,36 +8211,51 @@ pub trait StoreApiTrait {
         Output = Result<ApiResult<Vec<std::collections::HashMap<String, Category>>>, crate::Error>,
     >;
     /// The request of the `get_grouped_categories` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_grouped_categories_as_request(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_grouped_categories` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_grouped_categories_with_streaming_response(
         &self,
         options: Option<&GetGroupedCategoriesOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_inventory` operation.
+    ///
+    /// - Tags: store
     fn get_inventory(
         &self,
         options: Option<&GetInventoryOptions>,
     ) -> impl Future<Output = Result<std::collections::HashMap<String, i32>, crate::Error>>;
     /// The `get_inventory` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_inventory_with_http_info(
         &self,
         options: Option<&GetInventoryOptions>,
     ) -> impl Future<Output = Result<ApiResult<std::collections::HashMap<String, i32>>, crate::Error>>;
     /// The request of the `get_inventory` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_inventory_as_request(
         &self,
         options: Option<&GetInventoryOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_inventory` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_inventory_with_streaming_response(
         &self,
         options: Option<&GetInventoryOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_ledger_entry` operation.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_ledger_entry(
         &self,
         account_id: String,
@@ -7064,6 +8263,9 @@ pub trait StoreApiTrait {
         options: Option<&GetLedgerEntryOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
     /// The `get_ledger_entry` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_ledger_entry_with_http_info(
         &self,
         account_id: String,
@@ -7071,6 +8273,9 @@ pub trait StoreApiTrait {
         options: Option<&GetLedgerEntryOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
     /// The request of the `get_ledger_entry` operation, built and not sent.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_ledger_entry_as_request(
         &self,
         account_id: String,
@@ -7078,6 +8283,9 @@ pub trait StoreApiTrait {
         options: Option<&GetLedgerEntryOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_ledger_entry` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_ledger_entry_with_streaming_response(
         &self,
         account_id: String,
@@ -7085,26 +8293,36 @@ pub trait StoreApiTrait {
         options: Option<&GetLedgerEntryOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_matrix` operation.
+    ///
+    /// - Tags: store
     fn get_matrix(
         &self,
         options: Option<&GetMatrixOptions>,
     ) -> impl Future<Output = Result<Vec<Vec<i32>>, crate::Error>>;
     /// The `get_matrix` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_matrix_with_http_info(
         &self,
         options: Option<&GetMatrixOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Vec<i32>>>, crate::Error>>;
     /// The request of the `get_matrix` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_matrix_as_request(
         &self,
         options: Option<&GetMatrixOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_matrix` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_matrix_with_streaming_response(
         &self,
         options: Option<&GetMatrixOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_memo` operation.
+    ///
+    /// - Tags: store
     fn get_memo(
         &self,
         memo_id: String,
@@ -7112,6 +8330,8 @@ pub trait StoreApiTrait {
         options: Option<&GetMemoOptions>,
     ) -> impl Future<Output = Result<Memo, crate::Error>>;
     /// The `get_memo` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_memo_with_http_info(
         &self,
         memo_id: String,
@@ -7119,6 +8339,8 @@ pub trait StoreApiTrait {
         options: Option<&GetMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Memo>, crate::Error>>;
     /// The request of the `get_memo` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_memo_as_request(
         &self,
         memo_id: String,
@@ -7126,6 +8348,8 @@ pub trait StoreApiTrait {
         options: Option<&GetMemoOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_memo` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_memo_with_streaming_response(
         &self,
         memo_id: String,
@@ -7133,139 +8357,195 @@ pub trait StoreApiTrait {
         options: Option<&GetMemoOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_native_amount` operation.
+    ///
+    /// - Tags: store
     fn get_native_amount(
         &self,
         options: Option<&GetNativeAmountOptions>,
     ) -> impl Future<Output = Result<rust_decimal::Decimal, crate::Error>>;
     /// The `get_native_amount` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_native_amount_with_http_info(
         &self,
         options: Option<&GetNativeAmountOptions>,
     ) -> impl Future<Output = Result<ApiResult<rust_decimal::Decimal>, crate::Error>>;
     /// The request of the `get_native_amount` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_native_amount_as_request(
         &self,
         options: Option<&GetNativeAmountOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_native_amount` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_native_amount_with_streaming_response(
         &self,
         options: Option<&GetNativeAmountOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_native_values` operation.
+    ///
+    /// - Tags: store
     fn get_native_values(
         &self,
         options: Option<&GetNativeValuesOptions>,
     ) -> impl Future<Output = Result<NativeValues, crate::Error>>;
     /// The `get_native_values` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_native_values_with_http_info(
         &self,
         options: Option<&GetNativeValuesOptions>,
     ) -> impl Future<Output = Result<ApiResult<NativeValues>, crate::Error>>;
     /// The request of the `get_native_values` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_native_values_as_request(
         &self,
         options: Option<&GetNativeValuesOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_native_values` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_native_values_with_streaming_response(
         &self,
         options: Option<&GetNativeValuesOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_order_by_id` operation.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_order_by_id(
         &self,
         order_id: i64,
         options: Option<&GetOrderByIdOptions>,
     ) -> impl Future<Output = Result<Order, crate::Error>>;
     /// The `get_order_by_id` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_order_by_id_with_http_info(
         &self,
         order_id: i64,
         options: Option<&GetOrderByIdOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
     /// The request of the `get_order_by_id` operation, built and not sent.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_order_by_id_as_request(
         &self,
         order_id: i64,
         options: Option<&GetOrderByIdOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_order_by_id` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_order_by_id_with_streaming_response(
         &self,
         order_id: i64,
         options: Option<&GetOrderByIdOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_order_by_tracking_id` operation.
+    ///
+    /// - Tags: store
     fn get_order_by_tracking_id(
         &self,
         tracking_id: uuid::Uuid,
         options: Option<&GetOrderByTrackingIdOptions>,
     ) -> impl Future<Output = Result<Order, crate::Error>>;
     /// The `get_order_by_tracking_id` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_order_by_tracking_id_with_http_info(
         &self,
         tracking_id: uuid::Uuid,
         options: Option<&GetOrderByTrackingIdOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
     /// The request of the `get_order_by_tracking_id` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_order_by_tracking_id_as_request(
         &self,
         tracking_id: uuid::Uuid,
         options: Option<&GetOrderByTrackingIdOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_order_by_tracking_id` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_order_by_tracking_id_with_streaming_response(
         &self,
         tracking_id: uuid::Uuid,
         options: Option<&GetOrderByTrackingIdOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_stock_item` operation.
+    ///
+    /// - Tags: store
     fn get_stock_item(
         &self,
         options: Option<&GetStockItemOptions>,
     ) -> impl Future<Output = Result<StockItem, crate::Error>>;
     /// The `get_stock_item` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_stock_item_with_http_info(
         &self,
         options: Option<&GetStockItemOptions>,
     ) -> impl Future<Output = Result<ApiResult<StockItem>, crate::Error>>;
     /// The request of the `get_stock_item` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_stock_item_as_request(
         &self,
         options: Option<&GetStockItemOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_stock_item` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_stock_item_with_streaming_response(
         &self,
         options: Option<&GetStockItemOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_swatch` operation.
+    ///
+    /// - Tags: store
     fn get_swatch(
         &self,
         options: Option<&GetSwatchOptions>,
     ) -> impl Future<Output = Result<Swatch, crate::Error>>;
     /// The `get_swatch` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_swatch_with_http_info(
         &self,
         options: Option<&GetSwatchOptions>,
     ) -> impl Future<Output = Result<ApiResult<Swatch>, crate::Error>>;
     /// The request of the `get_swatch` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_swatch_as_request(
         &self,
         options: Option<&GetSwatchOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_swatch` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_swatch_with_streaming_response(
         &self,
         options: Option<&GetSwatchOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_swatch_groups` operation.
+    ///
+    /// - Tags: store
     fn get_swatch_groups(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
     ) -> impl Future<Output = Result<Vec<std::collections::HashMap<String, Swatch>>, crate::Error>>;
     /// The `get_swatch_groups` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_swatch_groups_with_http_info(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
@@ -7273,16 +8553,22 @@ pub trait StoreApiTrait {
         Output = Result<ApiResult<Vec<std::collections::HashMap<String, Swatch>>>, crate::Error>,
     >;
     /// The request of the `get_swatch_groups` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_swatch_groups_as_request(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_swatch_groups` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_swatch_groups_with_streaming_response(
         &self,
         options: Option<&GetSwatchGroupsOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_timestamp_groups` operation.
+    ///
+    /// - Tags: store
     fn get_timestamp_groups(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -7293,6 +8579,8 @@ pub trait StoreApiTrait {
         >,
     >;
     /// The `get_timestamp_groups` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_timestamp_groups_with_http_info(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
@@ -7303,136 +8591,186 @@ pub trait StoreApiTrait {
         >,
     >;
     /// The request of the `get_timestamp_groups` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_timestamp_groups_as_request(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_timestamp_groups` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_timestamp_groups_with_streaming_response(
         &self,
         options: Option<&GetTimestampGroupsOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_tree` operation.
+    ///
+    /// - Tags: store
     fn get_tree(
         &self,
         options: Option<&GetTreeOptions>,
     ) -> impl Future<Output = Result<TreeNode, crate::Error>>;
     /// The `get_tree` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_tree_with_http_info(
         &self,
         options: Option<&GetTreeOptions>,
     ) -> impl Future<Output = Result<ApiResult<TreeNode>, crate::Error>>;
     /// The request of the `get_tree` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_tree_as_request(
         &self,
         options: Option<&GetTreeOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_tree` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_tree_with_streaming_response(
         &self,
         options: Option<&GetTreeOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_workspace` operation.
+    ///
+    /// - Tags: store
     fn get_workspace(
         &self,
         quote: String,
         options: Option<&GetWorkspaceOptions>,
     ) -> impl Future<Output = Result<Workspace, crate::Error>>;
     /// The `get_workspace` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn get_workspace_with_http_info(
         &self,
         quote: String,
         options: Option<&GetWorkspaceOptions>,
     ) -> impl Future<Output = Result<ApiResult<Workspace>, crate::Error>>;
     /// The request of the `get_workspace` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn get_workspace_as_request(
         &self,
         quote: String,
         options: Option<&GetWorkspaceOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_workspace` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn get_workspace_with_streaming_response(
         &self,
         quote: String,
         options: Option<&GetWorkspaceOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `head_memo` operation.
+    ///
+    /// - Tags: store
     fn head_memo(
         &self,
         memo_id: String,
         options: Option<&HeadMemoOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `head_memo` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn head_memo_with_http_info(
         &self,
         memo_id: String,
         options: Option<&HeadMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `head_memo` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn head_memo_as_request(
         &self,
         memo_id: String,
         options: Option<&HeadMemoOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `list_native_amounts` operation.
+    ///
+    /// - Tags: store
     fn list_native_amounts(
         &self,
         options: Option<&ListNativeAmountsOptions>,
     ) -> impl Future<Output = Result<Vec<rust_decimal::Decimal>, crate::Error>>;
     /// The `list_native_amounts` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn list_native_amounts_with_http_info(
         &self,
         options: Option<&ListNativeAmountsOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<rust_decimal::Decimal>>, crate::Error>>;
     /// The request of the `list_native_amounts` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn list_native_amounts_as_request(
         &self,
         options: Option<&ListNativeAmountsOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `list_native_amounts` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn list_native_amounts_with_streaming_response(
         &self,
         options: Option<&ListNativeAmountsOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `lookup_account` operation.
+    ///
+    /// - Tags: store
     fn lookup_account(
         &self,
         options: Option<&LookupAccountOptions>,
     ) -> impl Future<Output = Result<Account, crate::Error>>;
     /// The `lookup_account` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn lookup_account_with_http_info(
         &self,
         options: Option<&LookupAccountOptions>,
     ) -> impl Future<Output = Result<ApiResult<Account>, crate::Error>>;
     /// The request of the `lookup_account` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn lookup_account_as_request(
         &self,
         options: Option<&LookupAccountOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `lookup_account` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn lookup_account_with_streaming_response(
         &self,
         options: Option<&LookupAccountOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `options_memo` operation.
+    ///
+    /// - Tags: store
     fn options_memo(
         &self,
         memo_id: String,
         options: Option<&OptionsMemoOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `options_memo` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn options_memo_with_http_info(
         &self,
         memo_id: String,
         options: Option<&OptionsMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `options_memo` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn options_memo_as_request(
         &self,
         memo_id: String,
         options: Option<&OptionsMemoOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `patch_memo` operation.
+    ///
+    /// - Tags: store
     fn patch_memo(
         &self,
         memo_id: String,
@@ -7440,6 +8778,8 @@ pub trait StoreApiTrait {
         options: Option<&PatchMemoOptions>,
     ) -> impl Future<Output = Result<Memo, crate::Error>>;
     /// The `patch_memo` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn patch_memo_with_http_info(
         &self,
         memo_id: String,
@@ -7447,6 +8787,8 @@ pub trait StoreApiTrait {
         options: Option<&PatchMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Memo>, crate::Error>>;
     /// The request of the `patch_memo` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn patch_memo_as_request(
         &self,
         memo_id: String,
@@ -7454,6 +8796,8 @@ pub trait StoreApiTrait {
         options: Option<&PatchMemoOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `patch_memo` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn patch_memo_with_streaming_response(
         &self,
         memo_id: String,
@@ -7461,189 +8805,264 @@ pub trait StoreApiTrait {
         options: Option<&PatchMemoOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `place_order` operation.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn place_order(
         &self,
         order: Option<Order>,
         options: Option<&PlaceOrderOptions>,
     ) -> impl Future<Output = Result<Order, crate::Error>>;
     /// The `place_order` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn place_order_with_http_info(
         &self,
         order: Option<Order>,
         options: Option<&PlaceOrderOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
     /// The request of the `place_order` operation, built and not sent.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn place_order_as_request(
         &self,
         order: Option<Order>,
         options: Option<&PlaceOrderOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `place_order` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn place_order_with_streaming_response(
         &self,
         order: Option<Order>,
         options: Option<&PlaceOrderOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `plan_shelves` operation.
+    ///
+    /// - Tags: store
     fn plan_shelves(
         &self,
         options: Option<&PlanShelvesOptions>,
     ) -> impl Future<Output = Result<File2, crate::Error>>;
     /// The `plan_shelves` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn plan_shelves_with_http_info(
         &self,
         options: Option<&PlanShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<File2>, crate::Error>>;
     /// The request of the `plan_shelves` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn plan_shelves_as_request(
         &self,
         options: Option<&PlanShelvesOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `plan_shelves` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn plan_shelves_with_streaming_response(
         &self,
         options: Option<&PlanShelvesOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `reserve_stock` operation.
+    ///
+    /// - Tags: store
     fn reserve_stock(
         &self,
         options: Option<&ReserveStockOptions>,
     ) -> impl Future<Output = Result<ReserveStockResponse, crate::Error>>;
     /// The `reserve_stock` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn reserve_stock_with_http_info(
         &self,
         options: Option<&ReserveStockOptions>,
     ) -> impl Future<Output = Result<ApiResult<ReserveStockResponse>, crate::Error>>;
     /// The request of the `reserve_stock` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn reserve_stock_as_request(
         &self,
         options: Option<&ReserveStockOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `reserve_stock` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn reserve_stock_with_streaming_response(
         &self,
         options: Option<&ReserveStockOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `search_store` operation.
+    ///
+    /// - Tags: store
     fn search_store(
         &self,
         options: Option<&SearchStoreOptions>,
     ) -> impl Future<Output = Result<Vec<Order>, crate::Error>>;
     /// The `search_store` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn search_store_with_http_info(
         &self,
         options: Option<&SearchStoreOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Order>>, crate::Error>>;
     /// The request of the `search_store` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn search_store_as_request(
         &self,
         options: Option<&SearchStoreOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `search_store` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn search_store_with_streaming_response(
         &self,
         options: Option<&SearchStoreOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `submit_allowance` operation.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn submit_allowance(
         &self,
         allowance: Allowance,
         options: Option<&SubmitAllowanceOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `submit_allowance` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn submit_allowance_with_http_info(
         &self,
         allowance: Allowance,
         options: Option<&SubmitAllowanceOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `submit_allowance` operation, built and not sent.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     fn submit_allowance_as_request(
         &self,
         allowance: Allowance,
         options: Option<&SubmitAllowanceOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `submit_ticket` operation.
+    ///
+    /// - Tags: store
     fn submit_ticket(
         &self,
         submit_ticket: SubmitTicket,
         options: Option<&SubmitTicketOptions>,
     ) -> impl Future<Output = Result<SubmitTicket, crate::Error>>;
     /// The `submit_ticket` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn submit_ticket_with_http_info(
         &self,
         submit_ticket: SubmitTicket,
         options: Option<&SubmitTicketOptions>,
     ) -> impl Future<Output = Result<ApiResult<SubmitTicket>, crate::Error>>;
     /// The request of the `submit_ticket` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn submit_ticket_as_request(
         &self,
         submit_ticket: SubmitTicket,
         options: Option<&SubmitTicketOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `submit_ticket` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn submit_ticket_with_streaming_response(
         &self,
         submit_ticket: SubmitTicket,
         options: Option<&SubmitTicketOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `submit_ticket_0` operation.
+    ///
+    /// - Tags: store
     fn submit_ticket_0(
         &self,
         options: Option<&SubmitTicket0Options>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `submit_ticket_0` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn submit_ticket_0_with_http_info(
         &self,
         options: Option<&SubmitTicket0Options>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `submit_ticket_0` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn submit_ticket_0_as_request(
         &self,
         options: Option<&SubmitTicket0Options>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `tickets_settings` operation.
+    ///
+    /// - Tags: store
     fn tickets_settings(
         &self,
         ticket_code: String,
         options: Option<&TicketsSettingsOptions>,
     ) -> impl Future<Output = Result<TicketSettings, crate::Error>>;
     /// The `tickets_settings` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn tickets_settings_with_http_info(
         &self,
         ticket_code: String,
         options: Option<&TicketsSettingsOptions>,
     ) -> impl Future<Output = Result<ApiResult<TicketSettings>, crate::Error>>;
     /// The request of the `tickets_settings` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn tickets_settings_as_request(
         &self,
         ticket_code: String,
         options: Option<&TicketsSettingsOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `tickets_settings` operation with its body unread and undecoded.
+    ///
+    /// - Tags: store
     fn tickets_settings_with_streaming_response(
         &self,
         ticket_code: String,
         options: Option<&TicketsSettingsOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `trace_memo` operation.
+    ///
+    /// - Tags: store
     fn trace_memo(
         &self,
         memo_id: String,
         options: Option<&TraceMemoOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `trace_memo` operation with its status code, headers and body.
+    ///
+    /// - Tags: store
     fn trace_memo_with_http_info(
         &self,
         memo_id: String,
         options: Option<&TraceMemoOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `trace_memo` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn trace_memo_as_request(
         &self,
         memo_id: String,
         options: Option<&TraceMemoOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `watch_notices` operation as a stream; it has no buffered form.
+    ///
+    /// - Tags: store
     fn watch_notices_stream(
         &self,
         options: Option<&WatchNoticesOptions>,
@@ -7651,6 +9070,8 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<String>, crate::Error>>;
     /// The request of the `watch_notices` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn watch_notices_stream_as_request(
         &self,
         options: Option<&WatchNoticesOptions>,
@@ -7658,6 +9079,8 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `watch_order_envelopes` operation as a stream; it has no buffered form.
+    ///
+    /// - Tags: store
     fn watch_order_envelopes_stream(
         &self,
         options: Option<&WatchOrderEnvelopesOptions>,
@@ -7665,6 +9088,8 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>>;
     /// The request of the `watch_order_envelopes` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn watch_order_envelopes_stream_as_request(
         &self,
         options: Option<&WatchOrderEnvelopesOptions>,
@@ -7672,6 +9097,8 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `watch_orders` operation as a stream; it has no buffered form.
+    ///
+    /// - Tags: store
     fn watch_orders_stream(
         &self,
         options: Option<&WatchOrdersOptions>,
@@ -7679,6 +9106,8 @@ pub trait StoreApiTrait {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>>;
     /// The request of the `watch_orders` operation, built and not sent.
+    ///
+    /// - Tags: store
     fn watch_orders_stream_as_request(
         &self,
         options: Option<&WatchOrdersOptions>,

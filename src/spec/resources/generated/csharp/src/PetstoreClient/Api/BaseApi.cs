@@ -1437,15 +1437,29 @@ public abstract class BaseApi
                 callUrl = callUrl[..cut];
             }
             Dictionary<string, string> before = new(headers, headers.Comparer);
-            observer = callHook.Start(
-                new CallInfo(
+            OperationMetadata described =
+                call.Metadata
+                ?? new(
                     call.OperationId ?? call.OperationName ?? string.Empty,
                     method.ToUpperInvariant(),
-                    call.UrlTemplate ?? path,
+                    call.UrlTemplate ?? path
+                );
+            observer = callHook.Start(
+                new CallInfo(
+                    described.OperationId,
+                    method.ToUpperInvariant(),
+                    described.UrlTemplate,
                     callUrl,
                     ServerAddressOf(callUrl),
                     ApiClient.TimeProvider
-                ),
+                )
+                {
+                    Tags = described.Tags,
+                    Summary = described.Summary,
+                    Deprecated = described.Deprecated,
+                    Security = described.Security,
+                    Extensions = described.Extensions,
+                },
                 headers
             );
             callDurationStart = ApiClient.TimeProvider.GetTimestamp();
@@ -2791,6 +2805,9 @@ internal sealed class ApiOperationCall
 
     /// <summary>The spec path template of the operation, for the call hook.</summary>
     public string? UrlTemplate { get; init; }
+
+    /// <summary>What the specification says about the operation, for the call hook; null for a call no operation describes.</summary>
+    public OperationMetadata? Metadata { get; init; }
 
     /// <summary>The end-to-end timeout in milliseconds, or null for the transport's.</summary>
     public int? Timeout { get; init; }

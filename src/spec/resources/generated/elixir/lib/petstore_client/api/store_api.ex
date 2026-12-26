@@ -2246,6 +2246,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @behaviour PetstoreClient.Api.StoreApiBehaviour
 
+  # The metadata of every operation, readable at run time with `__info__(:attributes)`.
+  Module.register_attribute(__MODULE__, :operation_metadata, accumulate: true, persist: true)
+
   @type t :: %__MODULE__{
           api_client: term(),
           config: PetstoreClient.Configuration.t(),
@@ -2287,8 +2290,22 @@ defmodule PetstoreClient.Api.StoreApi do
     }
   end
 
+  @audit_shelves_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "auditShelves",
+    method: "GET",
+    url_template: "/store/shelf-audit",
+    tags: ["store"],
+    summary: "Audit the shelves, answering with the slots or with a task that was accepted",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @audit_shelves_metadata
+
   @doc """
   Audit the shelves, answering with the slots or with a task that was accepted
+
+  - Tags: store
 
   ## Parameters
 
@@ -2332,6 +2349,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `audit_shelves`. Raises on error.
+
+  - Tags: store
   """
   @spec audit_shelves!(t(), PetstoreClient.Api.Options.AuditShelvesOptions.t() | nil, keyword()) ::
           PetstoreClient.Models.AuditShelvesResponse.t()
@@ -2345,6 +2364,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec audit_shelves_with_http_info(
           t(),
@@ -2406,7 +2427,10 @@ defmodule PetstoreClient.Api.StoreApi do
       return_type:
         {"AuditShelvesResponse", [{"200", "[ShelfSlot]"}, {"202", "%{String.t() => any()}"}]},
       auth: auth,
-      call: Keyword.put(call, :operation, {"auditShelves", "/store/shelf-audit"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"auditShelves", "/store/shelf-audit"})
+        |> Keyword.put(:metadata, @audit_shelves_metadata),
       errors: %{}
     })
   end
@@ -2416,6 +2440,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec audit_shelves_as_request(
           t(),
@@ -2429,6 +2455,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `audit_shelves_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec audit_shelves_as_request!(
           t(),
@@ -2446,6 +2474,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `audit_shelves` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec audit_shelves_with_streaming_response(
           t(),
@@ -2462,6 +2492,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `audit_shelves_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec audit_shelves_with_streaming_response!(
           t(),
@@ -2476,8 +2508,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @auditr153_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "AUDIT_r153",
+    method: "GET",
+    url_template: "/store/tickets/audits",
+    tags: ["store"],
+    summary: "Checks the ticket audit log",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @auditr153_metadata
+
   @doc """
   Checks the ticket audit log
+
+  - Tags: store
 
   ## Parameters
 
@@ -2505,6 +2551,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `auditr153`. Raises on error.
+
+  - Tags: store
   """
   @spec auditr153!(t(), PetstoreClient.Api.Options.Auditr153Options.t() | nil, keyword()) ::
           nil
@@ -2518,6 +2566,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Checks the ticket audit log, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec auditr153_with_http_info(
           t(),
@@ -2578,7 +2628,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"AUDIT_r153", "/store/tickets/audits"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"AUDIT_r153", "/store/tickets/audits"})
+        |> Keyword.put(:metadata, @auditr153_metadata),
       errors: %{}
     })
   end
@@ -2588,6 +2641,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec auditr153_as_request(
           t(),
@@ -2601,6 +2656,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `auditr153_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec auditr153_as_request!(
           t(),
@@ -2615,8 +2672,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @count_shelves_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "countShelves",
+    method: "GET",
+    url_template: "/store/shelf-count",
+    tags: ["store"],
+    summary: "Count the shelves, answering with the counts or with a task that was accepted",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @count_shelves_metadata
+
   @doc """
   Count the shelves, answering with the counts or with a task that was accepted
+
+  - Tags: store
 
   ## Parameters
 
@@ -2660,6 +2731,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `count_shelves`. Raises on error.
+
+  - Tags: store
   """
   @spec count_shelves!(t(), PetstoreClient.Api.Options.CountShelvesOptions.t() | nil, keyword()) ::
           PetstoreClient.Models.CountShelvesResponse.t()
@@ -2673,6 +2746,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec count_shelves_with_http_info(
           t(),
@@ -2734,7 +2809,10 @@ defmodule PetstoreClient.Api.StoreApi do
       return_type:
         {"CountShelvesResponse", [{"200", "ShelfCounts"}, {"203", "%{String.t() => ShelfSlot}"}]},
       auth: auth,
-      call: Keyword.put(call, :operation, {"countShelves", "/store/shelf-count"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"countShelves", "/store/shelf-count"})
+        |> Keyword.put(:metadata, @count_shelves_metadata),
       errors: %{}
     })
   end
@@ -2744,6 +2822,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec count_shelves_as_request(
           t(),
@@ -2757,6 +2837,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `count_shelves_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec count_shelves_as_request!(
           t(),
@@ -2774,6 +2856,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `count_shelves` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec count_shelves_with_streaming_response(
           t(),
@@ -2790,6 +2874,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `count_shelves_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec count_shelves_with_streaming_response!(
           t(),
@@ -2804,8 +2890,23 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @create_account_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "createAccount",
+    method: "POST",
+    url_template: "/store/account",
+    tags: ["store"],
+    summary: "Create an account",
+    deprecated: false,
+    security: [],
+    extensions: %{"x-fern-retries" => "{\"disabled\":true}"}
+  }
+  @operation_metadata @create_account_metadata
+
   @doc """
   Create an account
+
+  - Tags: store
+  - Extensions: x-fern-retries={"disabled":true}
 
   ## Parameters
     * `account` - Account
@@ -2855,6 +2956,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `create_account`. Raises on error.
+
+  - Tags: store
+  - Extensions: x-fern-retries={"disabled":true}
   """
   @spec create_account!(
           t(),
@@ -2873,6 +2977,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Create an account, with its status code, headers and body.
+
+  - Tags: store
+  - Extensions: x-fern-retries={"disabled":true}
   """
   @spec create_account_with_http_info(
           t(),
@@ -2945,7 +3052,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "Account",
       auth: auth,
-      call: Keyword.put(call, :operation, {"createAccount", "/store/account"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"createAccount", "/store/account"})
+        |> Keyword.put(:metadata, @create_account_metadata),
       errors: %{}
     })
   end
@@ -2955,6 +3065,9 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
+  - Extensions: x-fern-retries={"disabled":true}
   """
   @spec create_account_as_request(
           t(),
@@ -2972,6 +3085,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `create_account_as_request`. Raises on error.
+
+  - Tags: store
+  - Extensions: x-fern-retries={"disabled":true}
   """
   @spec create_account_as_request!(
           t(),
@@ -2990,6 +3106,9 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `create_account` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
+  - Extensions: x-fern-retries={"disabled":true}
   """
   @spec create_account_with_streaming_response(
           t(),
@@ -3012,6 +3131,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `create_account_with_streaming_response`. Raises on error.
+
+  - Tags: store
+  - Extensions: x-fern-retries={"disabled":true}
   """
   @spec create_account_with_streaming_response!(
           t(),
@@ -3032,8 +3154,26 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @delete_order_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "deleteOrder",
+    method: "DELETE",
+    url_template: "/store/order/{orderId}",
+    tags: ["store"],
+    summary: "Delete purchase order by ID",
+    deprecated: false,
+    security: [
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBasic", scopes: []}],
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBearer", scopes: []}]
+    ],
+    extensions: %{}
+  }
+  @operation_metadata @delete_order_metadata
+
   @doc """
   Delete purchase order by ID
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
 
   ## Parameters
     * `order_id` - integer() - ID of the order to delete (required)
@@ -3076,6 +3216,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `delete_order`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec delete_order!(
           t(),
@@ -3094,6 +3237,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Delete purchase order by ID, with its status code, headers and body.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec delete_order_with_http_info(
           t(),
@@ -3176,7 +3322,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"deleteOrder", "/store/order/{orderId}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"deleteOrder", "/store/order/{orderId}"})
+        |> Keyword.put(:metadata, @delete_order_metadata),
       errors: %{
         "400" => {PetstoreClient.Errors.ApiException, "Invalid ID supplied"},
         "404" => {PetstoreClient.Errors.ApiException, "Order not found"}
@@ -3189,6 +3338,9 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec delete_order_as_request(
           t(),
@@ -3206,6 +3358,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `delete_order_as_request`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec delete_order_as_request!(
           t(),
@@ -3220,6 +3375,18 @@ defmodule PetstoreClient.Api.StoreApi do
       {:error, error} -> raise error
     end
   end
+
+  @export_order_lines_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "exportOrderLines",
+    method: "GET",
+    url_template: "/store/orders/lines",
+    tags: ["store"],
+    summary: "Exports every order as JSON Lines, with an item schema beside the array schema",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @export_order_lines_metadata
 
   # Checks the arguments of `export_order_lines` and describes its call.
   defp export_order_lines_call_params(%__MODULE__{} = api, options, opts) do
@@ -3274,7 +3441,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"exportOrderLines", "/store/orders/lines"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"exportOrderLines", "/store/orders/lines"})
+        |> Keyword.put(:metadata, @export_order_lines_metadata),
       errors: %{}
     })
   end
@@ -3283,6 +3453,8 @@ defmodule PetstoreClient.Api.StoreApi do
   Exports every order as JSON Lines, with an item schema beside the array schema
 
   The success response is JSON Lines: the result is an `Enumerable` of the decoded items, one per line. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+
+  - Tags: store
 
   ## Parameters
 
@@ -3332,6 +3504,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `export_order_lines_stream`. Raises on error.
+
+  - Tags: store
   """
   @spec export_order_lines_stream!(
           t(),
@@ -3352,6 +3526,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec export_order_lines_stream_as_request(
           t(),
@@ -3386,6 +3562,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `export_order_lines_stream_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec export_order_lines_stream_as_request!(
           t(),
@@ -3399,6 +3577,18 @@ defmodule PetstoreClient.Api.StoreApi do
       {:error, error} -> raise error
     end
   end
+
+  @export_order_parts_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "exportOrderParts",
+    method: "GET",
+    url_template: "/store/orders/parts",
+    tags: ["store"],
+    summary: "Exports every order as a multipart/mixed body, one order per part",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @export_order_parts_metadata
 
   # Checks the arguments of `export_order_parts` and describes its call.
   defp export_order_parts_call_params(%__MODULE__{} = api, options, opts) do
@@ -3453,7 +3643,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"exportOrderParts", "/store/orders/parts"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"exportOrderParts", "/store/orders/parts"})
+        |> Keyword.put(:metadata, @export_order_parts_metadata),
       errors: %{}
     })
   end
@@ -3462,6 +3655,8 @@ defmodule PetstoreClient.Api.StoreApi do
   Exports every order as a multipart/mixed body, one order per part
 
   The success response is JSON Lines: the result is an `Enumerable` of the decoded items, one per line. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+
+  - Tags: store
 
   ## Parameters
 
@@ -3511,6 +3706,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `export_order_parts_stream`. Raises on error.
+
+  - Tags: store
   """
   @spec export_order_parts_stream!(
           t(),
@@ -3531,6 +3728,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec export_order_parts_stream_as_request(
           t(),
@@ -3565,6 +3764,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `export_order_parts_stream_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec export_order_parts_stream_as_request!(
           t(),
@@ -3578,6 +3779,18 @@ defmodule PetstoreClient.Api.StoreApi do
       {:error, error} -> raise error
     end
   end
+
+  @export_orders_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "exportOrders",
+    method: "GET",
+    url_template: "/store/orders/export",
+    tags: ["store"],
+    summary: "Exports every order as JSON Lines",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @export_orders_metadata
 
   # Checks the arguments of `export_orders` and describes its call.
   defp export_orders_call_params(%__MODULE__{} = api, options, opts) do
@@ -3632,7 +3845,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"exportOrders", "/store/orders/export"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"exportOrders", "/store/orders/export"})
+        |> Keyword.put(:metadata, @export_orders_metadata),
       errors: %{}
     })
   end
@@ -3641,6 +3857,8 @@ defmodule PetstoreClient.Api.StoreApi do
   Exports every order as JSON Lines
 
   The success response is JSON Lines: the result is an `Enumerable` of the decoded items, one per line. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+
+  - Tags: store
 
   ## Parameters
 
@@ -3690,6 +3908,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `export_orders_stream`. Raises on error.
+
+  - Tags: store
   """
   @spec export_orders_stream!(
           t(),
@@ -3710,6 +3930,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec export_orders_stream_as_request(
           t(),
@@ -3744,6 +3966,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `export_orders_stream_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec export_orders_stream_as_request!(
           t(),
@@ -3757,6 +3981,18 @@ defmodule PetstoreClient.Api.StoreApi do
       {:error, error} -> raise error
     end
   end
+
+  @export_orders_sequence_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "exportOrdersSequence",
+    method: "GET",
+    url_template: "/store/orders/sequence",
+    tags: ["store"],
+    summary: "Exports every order as a JSON text sequence",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @export_orders_sequence_metadata
 
   # Checks the arguments of `export_orders_sequence` and describes its call.
   defp export_orders_sequence_call_params(%__MODULE__{} = api, options, opts) do
@@ -3811,7 +4047,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"exportOrdersSequence", "/store/orders/sequence"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"exportOrdersSequence", "/store/orders/sequence"})
+        |> Keyword.put(:metadata, @export_orders_sequence_metadata),
       errors: %{}
     })
   end
@@ -3820,6 +4059,8 @@ defmodule PetstoreClient.Api.StoreApi do
   Exports every order as a JSON text sequence
 
   The success response is JSON Lines: the result is an `Enumerable` of the decoded items, one per line. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+
+  - Tags: store
 
   ## Parameters
 
@@ -3870,6 +4111,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `export_orders_sequence_stream`. Raises on error.
+
+  - Tags: store
   """
   @spec export_orders_sequence_stream!(
           t(),
@@ -3890,6 +4133,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec export_orders_sequence_stream_as_request(
           t(),
@@ -3924,6 +4169,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `export_orders_sequence_stream_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec export_orders_sequence_stream_as_request!(
           t(),
@@ -3938,8 +4185,23 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @export_shelves_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "exportShelves",
+    method: "GET",
+    url_template: "/store/shelf-export",
+    tags: ["store"],
+    summary:
+      "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @export_shelves_metadata
+
   @doc """
   Export the shelves, answering with the file or with the receipt of an export that was accepted
+
+  - Tags: store
 
   ## Parameters
 
@@ -3983,6 +4245,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `export_shelves`. Raises on error.
+
+  - Tags: store
   """
   @spec export_shelves!(t(), PetstoreClient.Api.Options.ExportShelvesOptions.t() | nil, keyword()) ::
           PetstoreClient.Models.ExportShelvesResponse.t()
@@ -3996,6 +4260,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec export_shelves_with_http_info(
           t(),
@@ -4057,7 +4323,10 @@ defmodule PetstoreClient.Api.StoreApi do
       return_type:
         {"ExportShelvesResponse", [{"200", "binary()"}, {"202", "ReservationReceipt"}]},
       auth: auth,
-      call: Keyword.put(call, :operation, {"exportShelves", "/store/shelf-export"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"exportShelves", "/store/shelf-export"})
+        |> Keyword.put(:metadata, @export_shelves_metadata),
       errors: %{}
     })
   end
@@ -4067,6 +4336,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec export_shelves_as_request(
           t(),
@@ -4080,6 +4351,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `export_shelves_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec export_shelves_as_request!(
           t(),
@@ -4097,6 +4370,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `export_shelves` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec export_shelves_with_streaming_response(
           t(),
@@ -4113,6 +4388,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `export_shelves_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec export_shelves_with_streaming_response!(
           t(),
@@ -4127,8 +4404,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @follow_orders_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "followOrders",
+    method: "GET",
+    url_template: "/store/orders/feed",
+    tags: ["store"],
+    summary: "Returns the latest order change, or streams the changes as server-sent events",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @follow_orders_metadata
+
   @doc """
   Returns the latest order change, or streams the changes as server-sent events
+
+  - Tags: store
 
   ## Parameters
 
@@ -4172,6 +4463,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `follow_orders`. Raises on error.
+
+  - Tags: store
   """
   @spec follow_orders!(t(), PetstoreClient.Api.Options.FollowOrdersOptions.t() | nil, keyword()) ::
           PetstoreClient.Models.Order.t()
@@ -4185,6 +4478,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec follow_orders_with_http_info(
           t(),
@@ -4245,7 +4540,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "Order",
       auth: auth,
-      call: Keyword.put(call, :operation, {"followOrders", "/store/orders/feed"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"followOrders", "/store/orders/feed"})
+        |> Keyword.put(:metadata, @follow_orders_metadata),
       errors: %{}
     })
   end
@@ -4255,6 +4553,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec follow_orders_as_request(
           t(),
@@ -4268,6 +4568,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `follow_orders_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec follow_orders_as_request!(
           t(),
@@ -4285,6 +4587,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `follow_orders` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec follow_orders_with_streaming_response(
           t(),
@@ -4301,6 +4605,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `follow_orders_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec follow_orders_with_streaming_response!(
           t(),
@@ -4368,7 +4674,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"followOrders", "/store/orders/feed"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"followOrders", "/store/orders/feed"})
+        |> Keyword.put(:metadata, @follow_orders_metadata),
       errors: %{}
     })
   end
@@ -4377,6 +4686,8 @@ defmodule PetstoreClient.Api.StoreApi do
   Returns the latest order change, or streams the changes as server-sent events
 
   The success response is a server-sent events feed: the result is an `Enumerable` of `PetstoreClient.ServerSentEvent` structs. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+
+  - Tags: store
 
   ## Parameters
 
@@ -4433,6 +4744,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `follow_orders_stream`. Raises on error.
+
+  - Tags: store
   """
   @spec follow_orders_stream!(
           t(),
@@ -4453,6 +4766,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec follow_orders_stream_as_request(
           t(),
@@ -4490,6 +4805,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `follow_orders_stream_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec follow_orders_stream_as_request!(
           t(),
@@ -4504,10 +4821,30 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_audit_trail_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getAuditTrail",
+    method: "GET",
+    url_template: "/store/audit",
+    tags: ["store"],
+    summary: "Read the audit trail, which needs a bearer token and an API key together",
+    deprecated: false,
+    security: [
+      [
+        %PetstoreClient.SecurityRequirement{scheme: "petStoreBearer", scopes: []},
+        %PetstoreClient.SecurityRequirement{scheme: "apiKeyHeader", scopes: []}
+      ]
+    ],
+    extensions: %{}
+  }
+  @operation_metadata @get_audit_trail_metadata
+
   @doc """
   Read the audit trail, which needs a bearer token and an API key together
 
   One security requirement that names two schemes, so a request carries both credentials.
+
+  - Tags: store
+  - Security: petStoreBearer and apiKeyHeader
 
   ## Parameters
 
@@ -4551,6 +4888,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_audit_trail`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBearer and apiKeyHeader
   """
   @spec get_audit_trail!(
           t(),
@@ -4568,6 +4908,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
+
+  - Tags: store
+  - Security: petStoreBearer and apiKeyHeader
   """
   @spec get_audit_trail_with_http_info(
           t(),
@@ -4626,7 +4969,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "ApiResponse",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getAuditTrail", "/store/audit"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getAuditTrail", "/store/audit"})
+        |> Keyword.put(:metadata, @get_audit_trail_metadata),
       errors: %{}
     })
   end
@@ -4636,6 +4982,9 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
+  - Security: petStoreBearer and apiKeyHeader
   """
   @spec get_audit_trail_as_request(
           t(),
@@ -4649,6 +4998,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_audit_trail_as_request`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBearer and apiKeyHeader
   """
   @spec get_audit_trail_as_request!(
           t(),
@@ -4666,6 +5018,9 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_audit_trail` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
+  - Security: petStoreBearer and apiKeyHeader
   """
   @spec get_audit_trail_with_streaming_response(
           t(),
@@ -4682,6 +5037,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_audit_trail_with_streaming_response`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBearer and apiKeyHeader
   """
   @spec get_audit_trail_with_streaming_response!(
           t(),
@@ -4696,8 +5054,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_by_swatch_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getBySwatch",
+    method: "GET",
+    url_template: "/store/by-swatch/{pathSwatch}",
+    tags: ["store"],
+    summary: "Echoes a swatch supplied via path, query and header parameters.",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_by_swatch_metadata
+
   @doc """
   Echoes a swatch supplied via path, query and header parameters.
+
+  - Tags: store
 
   ## Parameters
     * `path_swatch` - Swatch
@@ -4747,6 +5119,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_by_swatch`. Raises on error.
+
+  - Tags: store
   """
   @spec get_by_swatch!(
           t(),
@@ -4765,6 +5139,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_by_swatch_with_http_info(
           t(),
@@ -4896,7 +5272,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "Category",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getBySwatch", "/store/by-swatch/{pathSwatch}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getBySwatch", "/store/by-swatch/{pathSwatch}"})
+        |> Keyword.put(:metadata, @get_by_swatch_metadata),
       errors: %{}
     })
   end
@@ -4906,6 +5285,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_by_swatch_as_request(
           t(),
@@ -4923,6 +5304,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_by_swatch_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_by_swatch_as_request!(
           t(),
@@ -4941,6 +5324,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_by_swatch` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_by_swatch_with_streaming_response(
           t(),
@@ -4963,6 +5348,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_by_swatch_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_by_swatch_with_streaming_response!(
           t(),
@@ -4983,8 +5370,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_defaults_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getDefaults",
+    method: "GET",
+    url_template: "/store/defaults",
+    tags: ["store"],
+    summary: "Returns a model exercising schema defaults on deserialize.",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_defaults_metadata
+
   @doc """
   Returns a model exercising schema defaults on deserialize.
+
+  - Tags: store
 
   ## Parameters
 
@@ -5028,6 +5429,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_defaults`. Raises on error.
+
+  - Tags: store
   """
   @spec get_defaults!(t(), PetstoreClient.Api.Options.GetDefaultsOptions.t() | nil, keyword()) ::
           PetstoreClient.Models.Defaults.t()
@@ -5041,6 +5444,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_defaults_with_http_info(
           t(),
@@ -5101,7 +5506,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "Defaults",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getDefaults", "/store/defaults"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getDefaults", "/store/defaults"})
+        |> Keyword.put(:metadata, @get_defaults_metadata),
       errors: %{}
     })
   end
@@ -5111,6 +5519,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_defaults_as_request(
           t(),
@@ -5124,6 +5534,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_defaults_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_defaults_as_request!(
           t(),
@@ -5141,6 +5553,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_defaults` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_defaults_with_streaming_response(
           t(),
@@ -5154,6 +5568,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_defaults_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_defaults_with_streaming_response!(
           t(),
@@ -5168,8 +5584,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_department_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getDepartment",
+    method: "GET",
+    url_template: "/store/department",
+    tags: ["store"],
+    summary: "Returns a department (mutual-recursion codegen fixture).",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_department_metadata
+
   @doc """
   Returns a department (mutual-recursion codegen fixture).
+
+  - Tags: store
 
   ## Parameters
 
@@ -5213,6 +5643,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_department`. Raises on error.
+
+  - Tags: store
   """
   @spec get_department!(t(), PetstoreClient.Api.Options.GetDepartmentOptions.t() | nil, keyword()) ::
           PetstoreClient.Models.Department.t()
@@ -5226,6 +5658,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_department_with_http_info(
           t(),
@@ -5286,7 +5720,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "Department",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getDepartment", "/store/department"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getDepartment", "/store/department"})
+        |> Keyword.put(:metadata, @get_department_metadata),
       errors: %{}
     })
   end
@@ -5296,6 +5733,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_department_as_request(
           t(),
@@ -5309,6 +5748,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_department_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_department_as_request!(
           t(),
@@ -5326,6 +5767,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_department` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_department_with_streaming_response(
           t(),
@@ -5342,6 +5785,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_department_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_department_with_streaming_response!(
           t(),
@@ -5356,8 +5801,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_grouped_categories_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getGroupedCategories",
+    method: "GET",
+    url_template: "/store/grouped-categories",
+    tags: ["store"],
+    summary: "Returns categories grouped into an array of string-keyed maps.",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_grouped_categories_metadata
+
   @doc """
   Returns categories grouped into an array of string-keyed maps.
+
+  - Tags: store
 
   ## Parameters
 
@@ -5405,6 +5864,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_grouped_categories`. Raises on error.
+
+  - Tags: store
   """
   @spec get_grouped_categories!(
           t(),
@@ -5422,6 +5883,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_grouped_categories_with_http_info(
           t(),
@@ -5482,7 +5945,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "[%{String.t() => Category}]",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getGroupedCategories", "/store/grouped-categories"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getGroupedCategories", "/store/grouped-categories"})
+        |> Keyword.put(:metadata, @get_grouped_categories_metadata),
       errors: %{}
     })
   end
@@ -5492,6 +5958,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_grouped_categories_as_request(
           t(),
@@ -5508,6 +5976,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_grouped_categories_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_grouped_categories_as_request!(
           t(),
@@ -5525,6 +5995,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_grouped_categories` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_grouped_categories_with_streaming_response(
           t(),
@@ -5545,6 +6017,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_grouped_categories_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_grouped_categories_with_streaming_response!(
           t(),
@@ -5563,8 +6037,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_inventory_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getInventory",
+    method: "GET",
+    url_template: "/store/inventory",
+    tags: ["store"],
+    summary: "Returns pet inventories by status",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_inventory_metadata
+
   @doc """
   Returns pet inventories by status
+
+  - Tags: store
 
   ## Parameters
 
@@ -5608,6 +6096,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_inventory`. Raises on error.
+
+  - Tags: store
   """
   @spec get_inventory!(t(), PetstoreClient.Api.Options.GetInventoryOptions.t() | nil, keyword()) ::
           %{String.t() => integer()}
@@ -5621,6 +6111,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Returns pet inventories by status, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_inventory_with_http_info(
           t(),
@@ -5681,7 +6173,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "%{String.t() => integer()}",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getInventory", "/store/inventory"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getInventory", "/store/inventory"})
+        |> Keyword.put(:metadata, @get_inventory_metadata),
       errors: %{}
     })
   end
@@ -5691,6 +6186,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_inventory_as_request(
           t(),
@@ -5704,6 +6201,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_inventory_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_inventory_as_request!(
           t(),
@@ -5721,6 +6220,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_inventory` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_inventory_with_streaming_response(
           t(),
@@ -5737,6 +6238,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_inventory_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_inventory_with_streaming_response!(
           t(),
@@ -5751,10 +6254,29 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_ledger_entry_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getLedgerEntry",
+    method: "GET",
+    url_template: "/store/ledgers/{accountId}/{path}",
+    tags: ["store"],
+    summary:
+      "Read a ledger entry, whose path parameter is named like a local of the generated method",
+    deprecated: false,
+    security: [
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBasic", scopes: []}],
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBearer", scopes: []}]
+    ],
+    extensions: %{}
+  }
+  @operation_metadata @get_ledger_entry_metadata
+
   @doc """
   Read a ledger entry, whose path parameter is named like a local of the generated method
 
   The query parameter has the wire name of a path parameter, and the path parameter is named path.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
 
   ## Parameters
     * `account_id` - String.t()
@@ -5806,6 +6328,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_ledger_entry`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec get_ledger_entry!(
           t(),
@@ -5825,6 +6350,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec get_ledger_entry_with_http_info(
           t(),
@@ -5962,7 +6490,9 @@ defmodule PetstoreClient.Api.StoreApi do
       return_type: "ApiResponse",
       auth: auth,
       call:
-        Keyword.put(call, :operation, {"getLedgerEntry", "/store/ledgers/{accountId}/{path}"}),
+        call
+        |> Keyword.put(:operation, {"getLedgerEntry", "/store/ledgers/{accountId}/{path}"})
+        |> Keyword.put(:metadata, @get_ledger_entry_metadata),
       errors: %{}
     })
   end
@@ -5972,6 +6502,9 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec get_ledger_entry_as_request(
           t(),
@@ -5996,6 +6529,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_ledger_entry_as_request`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec get_ledger_entry_as_request!(
           t(),
@@ -6021,6 +6557,9 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_ledger_entry` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec get_ledger_entry_with_streaming_response(
           t(),
@@ -6045,6 +6584,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_ledger_entry_with_streaming_response`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec get_ledger_entry_with_streaming_response!(
           t(),
@@ -6067,8 +6609,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_matrix_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getMatrix",
+    method: "GET",
+    url_template: "/store/matrix",
+    tags: ["store"],
+    summary: "Returns a matrix as an array of integer arrays.",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_matrix_metadata
+
   @doc """
   Returns a matrix as an array of integer arrays.
+
+  - Tags: store
 
   ## Parameters
 
@@ -6112,6 +6668,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_matrix`. Raises on error.
+
+  - Tags: store
   """
   @spec get_matrix!(t(), PetstoreClient.Api.Options.GetMatrixOptions.t() | nil, keyword()) ::
           [[integer()]]
@@ -6125,6 +6683,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Returns a matrix as an array of integer arrays, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_matrix_with_http_info(
           t(),
@@ -6185,7 +6745,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "[[integer()]]",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getMatrix", "/store/matrix"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getMatrix", "/store/matrix"})
+        |> Keyword.put(:metadata, @get_matrix_metadata),
       errors: %{}
     })
   end
@@ -6195,6 +6758,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_matrix_as_request(
           t(),
@@ -6208,6 +6773,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_matrix_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_matrix_as_request!(
           t(),
@@ -6225,6 +6792,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_matrix` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_matrix_with_streaming_response(
           t(),
@@ -6238,6 +6807,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_matrix_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_matrix_with_streaming_response!(
           t(),
@@ -6252,8 +6823,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_memo_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getMemo",
+    method: "GET",
+    url_template: "/store/memos/{memoId}",
+    tags: ["store"],
+    summary: "Reads a memo from the server its path declares",
+    deprecated: false,
+    security: [],
+    extensions: %{"x-audience" => "\"internal-tools\""}
+  }
+  @operation_metadata @get_memo_metadata
+
   @doc """
   Reads a memo from the server its path declares
+
+  - Tags: store
 
   ## Parameters
     * `memo_id` - String.t() - The memo to address (required)
@@ -6317,6 +6902,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_memo`. Raises on error.
+
+  - Tags: store
   """
   @spec get_memo!(t(), String.t(), PetstoreClient.Api.Options.GetMemoOptions.t() | nil, keyword()) ::
           PetstoreClient.Models.Memo.t()
@@ -6330,6 +6917,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Reads a memo from the server its path declares, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_memo_with_http_info(
           t(),
@@ -6436,7 +7025,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "Memo",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getMemo", "/store/memos/{memoId}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getMemo", "/store/memos/{memoId}"})
+        |> Keyword.put(:metadata, @get_memo_metadata),
       errors: %{
         "404" => {PetstoreClient.Errors.ApiException, "The memo does not exist"},
         "5XX" => {PetstoreClient.Errors.ApiException, "The server failed"}
@@ -6449,6 +7041,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_memo_as_request(
           t(),
@@ -6463,6 +7057,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_memo_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_memo_as_request!(
           t(),
@@ -6481,6 +7077,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_memo` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_memo_with_streaming_response(
           t(),
@@ -6498,6 +7096,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_memo_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_memo_with_streaming_response!(
           t(),
@@ -6513,8 +7113,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_native_amount_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getNativeAmount",
+    method: "GET",
+    url_template: "/store/native-values/amount",
+    tags: ["store"],
+    summary: "Reads one exact decimal as the whole response body.",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_native_amount_metadata
+
   @doc """
   Reads one exact decimal as the whole response body.
+
+  - Tags: store
 
   ## Parameters
 
@@ -6562,6 +7176,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_native_amount`. Raises on error.
+
+  - Tags: store
   """
   @spec get_native_amount!(
           t(),
@@ -6579,6 +7195,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Reads one exact decimal as the whole response body, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_native_amount_with_http_info(
           t(),
@@ -6639,7 +7257,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "Decimal.t()",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getNativeAmount", "/store/native-values/amount"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getNativeAmount", "/store/native-values/amount"})
+        |> Keyword.put(:metadata, @get_native_amount_metadata),
       errors: %{}
     })
   end
@@ -6649,6 +7270,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_native_amount_as_request(
           t(),
@@ -6662,6 +7285,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_native_amount_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_native_amount_as_request!(
           t(),
@@ -6679,6 +7304,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_native_amount` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_native_amount_with_streaming_response(
           t(),
@@ -6695,6 +7322,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_native_amount_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_native_amount_with_streaming_response!(
           t(),
@@ -6709,8 +7338,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_native_values_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getNativeValues",
+    method: "GET",
+    url_template: "/store/native-values",
+    tags: ["store"],
+    summary: "Reads values of the formats the SDKs type natively.",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_native_values_metadata
+
   @doc """
   Reads values of the formats the SDKs type natively.
+
+  - Tags: store
 
   ## Parameters
 
@@ -6758,6 +7401,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_native_values`. Raises on error.
+
+  - Tags: store
   """
   @spec get_native_values!(
           t(),
@@ -6775,6 +7420,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Reads values of the formats the SDKs type natively, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_native_values_with_http_info(
           t(),
@@ -6967,7 +7614,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "NativeValues",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getNativeValues", "/store/native-values"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getNativeValues", "/store/native-values"})
+        |> Keyword.put(:metadata, @get_native_values_metadata),
       errors: %{}
     })
   end
@@ -6977,6 +7627,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_native_values_as_request(
           t(),
@@ -6990,6 +7642,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_native_values_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_native_values_as_request!(
           t(),
@@ -7007,6 +7661,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_native_values` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_native_values_with_streaming_response(
           t(),
@@ -7023,6 +7679,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_native_values_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_native_values_with_streaming_response!(
           t(),
@@ -7037,8 +7695,26 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_order_by_id_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getOrderById",
+    method: "GET",
+    url_template: "/store/order/{orderId}",
+    tags: ["store"],
+    summary: "Find purchase order by ID",
+    deprecated: false,
+    security: [
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBasic", scopes: []}],
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBearer", scopes: []}]
+    ],
+    extensions: %{}
+  }
+  @operation_metadata @get_order_by_id_metadata
+
   @doc """
   Find purchase order by ID
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
 
   ## Parameters
     * `order_id` - integer() - ID of order to return (required)
@@ -7097,6 +7773,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_order_by_id`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec get_order_by_id!(
           t(),
@@ -7115,6 +7794,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Find purchase order by ID, with its status code, headers and body.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec get_order_by_id_with_http_info(
           t(),
@@ -7200,7 +7882,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "Order",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getOrderById", "/store/order/{orderId}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getOrderById", "/store/order/{orderId}"})
+        |> Keyword.put(:metadata, @get_order_by_id_metadata),
       errors: %{
         "400" => {PetstoreClient.Errors.ApiException, "Invalid ID supplied"},
         "404" => {PetstoreClient.Errors.ApiException, "Order not found"}
@@ -7213,6 +7898,9 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec get_order_by_id_as_request(
           t(),
@@ -7230,6 +7918,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_order_by_id_as_request`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec get_order_by_id_as_request!(
           t(),
@@ -7248,6 +7939,9 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_order_by_id` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec get_order_by_id_with_streaming_response(
           t(),
@@ -7270,6 +7964,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_order_by_id_with_streaming_response`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec get_order_by_id_with_streaming_response!(
           t(),
@@ -7290,8 +7987,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_order_by_tracking_id_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getOrderByTrackingId",
+    method: "GET",
+    url_template: "/store/order/by-tracking/{trackingId}",
+    tags: ["store"],
+    summary: "Find purchase order by tracking id",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_order_by_tracking_id_metadata
+
   @doc """
   Find purchase order by tracking id
+
+  - Tags: store
 
   ## Parameters
     * `tracking_id` - String.t()
@@ -7341,6 +8052,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_order_by_tracking_id`. Raises on error.
+
+  - Tags: store
   """
   @spec get_order_by_tracking_id!(
           t(),
@@ -7359,6 +8072,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Find purchase order by tracking id, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_order_by_tracking_id_with_http_info(
           t(),
@@ -7517,11 +8232,12 @@ defmodule PetstoreClient.Api.StoreApi do
       return_type: "Order",
       auth: auth,
       call:
-        Keyword.put(
-          call,
+        call
+        |> Keyword.put(
           :operation,
           {"getOrderByTrackingId", "/store/order/by-tracking/{trackingId}"}
-        ),
+        )
+        |> Keyword.put(:metadata, @get_order_by_tracking_id_metadata),
       errors: %{}
     })
   end
@@ -7531,6 +8247,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_order_by_tracking_id_as_request(
           t(),
@@ -7548,6 +8266,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_order_by_tracking_id_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_order_by_tracking_id_as_request!(
           t(),
@@ -7566,6 +8286,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_order_by_tracking_id` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_order_by_tracking_id_with_streaming_response(
           t(),
@@ -7588,6 +8310,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_order_by_tracking_id_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_order_by_tracking_id_with_streaming_response!(
           t(),
@@ -7608,8 +8332,23 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_stock_item_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getStockItem",
+    method: "GET",
+    url_template: "/store/stock-item",
+    tags: ["store"],
+    summary:
+      "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_stock_item_metadata
+
   @doc """
   Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
+
+  - Tags: store
 
   ## Parameters
 
@@ -7653,6 +8392,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_stock_item`. Raises on error.
+
+  - Tags: store
   """
   @spec get_stock_item!(t(), PetstoreClient.Api.Options.GetStockItemOptions.t() | nil, keyword()) ::
           PetstoreClient.Models.StockItem.t()
@@ -7666,6 +8407,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_stock_item_with_http_info(
           t(),
@@ -7749,7 +8492,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "StockItem",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getStockItem", "/store/stock-item"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getStockItem", "/store/stock-item"})
+        |> Keyword.put(:metadata, @get_stock_item_metadata),
       errors: %{}
     })
   end
@@ -7759,6 +8505,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_stock_item_as_request(
           t(),
@@ -7772,6 +8520,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_stock_item_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_stock_item_as_request!(
           t(),
@@ -7789,6 +8539,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_stock_item` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_stock_item_with_streaming_response(
           t(),
@@ -7805,6 +8557,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_stock_item_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_stock_item_with_streaming_response!(
           t(),
@@ -7819,8 +8573,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_swatch_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getSwatch",
+    method: "GET",
+    url_template: "/store/swatch",
+    tags: ["store"],
+    summary: "Returns a bare enum (value-type response codegen fixture).",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_swatch_metadata
+
   @doc """
   Returns a bare enum (value-type response codegen fixture).
+
+  - Tags: store
 
   ## Parameters
 
@@ -7864,6 +8632,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_swatch`. Raises on error.
+
+  - Tags: store
   """
   @spec get_swatch!(t(), PetstoreClient.Api.Options.GetSwatchOptions.t() | nil, keyword()) ::
           PetstoreClient.Models.Swatch.t()
@@ -7877,6 +8647,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_swatch_with_http_info(
           t(),
@@ -7937,7 +8709,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "Swatch",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getSwatch", "/store/swatch"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getSwatch", "/store/swatch"})
+        |> Keyword.put(:metadata, @get_swatch_metadata),
       errors: %{}
     })
   end
@@ -7947,6 +8722,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_swatch_as_request(
           t(),
@@ -7960,6 +8737,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_swatch_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_swatch_as_request!(
           t(),
@@ -7977,6 +8756,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_swatch` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_swatch_with_streaming_response(
           t(),
@@ -7990,6 +8771,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_swatch_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_swatch_with_streaming_response!(
           t(),
@@ -8004,8 +8787,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_swatch_groups_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getSwatchGroups",
+    method: "GET",
+    url_template: "/store/swatch-groups",
+    tags: ["store"],
+    summary: "Returns swatches grouped as an array of string-keyed enum maps.",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_swatch_groups_metadata
+
   @doc """
   Returns swatches grouped as an array of string-keyed enum maps.
+
+  - Tags: store
 
   ## Parameters
 
@@ -8053,6 +8850,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_swatch_groups`. Raises on error.
+
+  - Tags: store
   """
   @spec get_swatch_groups!(
           t(),
@@ -8070,6 +8869,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_swatch_groups_with_http_info(
           t(),
@@ -8130,7 +8931,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "[%{String.t() => Swatch}]",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getSwatchGroups", "/store/swatch-groups"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getSwatchGroups", "/store/swatch-groups"})
+        |> Keyword.put(:metadata, @get_swatch_groups_metadata),
       errors: %{}
     })
   end
@@ -8140,6 +8944,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_swatch_groups_as_request(
           t(),
@@ -8153,6 +8959,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_swatch_groups_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_swatch_groups_as_request!(
           t(),
@@ -8170,6 +8978,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_swatch_groups` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_swatch_groups_with_streaming_response(
           t(),
@@ -8186,6 +8996,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_swatch_groups_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_swatch_groups_with_streaming_response!(
           t(),
@@ -8200,8 +9012,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_timestamp_groups_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getTimestampGroups",
+    method: "GET",
+    url_template: "/store/timestamp-groups",
+    tags: ["store"],
+    summary: "Returns timestamps grouped as an array of string-keyed maps.",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_timestamp_groups_metadata
+
   @doc """
   Returns timestamps grouped as an array of string-keyed maps.
+
+  - Tags: store
 
   ## Parameters
 
@@ -8249,6 +9075,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_timestamp_groups`. Raises on error.
+
+  - Tags: store
   """
   @spec get_timestamp_groups!(
           t(),
@@ -8266,6 +9094,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_timestamp_groups_with_http_info(
           t(),
@@ -8326,7 +9156,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "[%{String.t() => DateTime.t()}]",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getTimestampGroups", "/store/timestamp-groups"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getTimestampGroups", "/store/timestamp-groups"})
+        |> Keyword.put(:metadata, @get_timestamp_groups_metadata),
       errors: %{}
     })
   end
@@ -8336,6 +9169,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_timestamp_groups_as_request(
           t(),
@@ -8352,6 +9187,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_timestamp_groups_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_timestamp_groups_as_request!(
           t(),
@@ -8369,6 +9206,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_timestamp_groups` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_timestamp_groups_with_streaming_response(
           t(),
@@ -8389,6 +9228,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_timestamp_groups_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_timestamp_groups_with_streaming_response!(
           t(),
@@ -8407,8 +9248,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_tree_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getTree",
+    method: "GET",
+    url_template: "/store/tree",
+    tags: ["store"],
+    summary: "Returns a self-referential tree (recursive-type codegen fixture)",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_tree_metadata
+
   @doc """
   Returns a self-referential tree (recursive-type codegen fixture)
+
+  - Tags: store
 
   ## Parameters
 
@@ -8452,6 +9307,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_tree`. Raises on error.
+
+  - Tags: store
   """
   @spec get_tree!(t(), PetstoreClient.Api.Options.GetTreeOptions.t() | nil, keyword()) ::
           PetstoreClient.Models.TreeNode.t()
@@ -8465,6 +9322,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_tree_with_http_info(
           t(),
@@ -8525,7 +9384,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "TreeNode",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getTree", "/store/tree"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getTree", "/store/tree"})
+        |> Keyword.put(:metadata, @get_tree_metadata),
       errors: %{}
     })
   end
@@ -8535,6 +9397,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_tree_as_request(t(), PetstoreClient.Api.Options.GetTreeOptions.t() | nil, keyword()) ::
           {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
@@ -8545,6 +9409,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_tree_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_tree_as_request!(t(), PetstoreClient.Api.Options.GetTreeOptions.t() | nil, keyword()) ::
           PetstoreClient.BuiltRequest.t()
@@ -8559,6 +9425,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_tree` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_tree_with_streaming_response(
           t(),
@@ -8572,6 +9440,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_tree_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_tree_with_streaming_response!(
           t(),
@@ -8586,8 +9456,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @get_workspace_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getWorkspace",
+    method: "GET",
+    url_template: "/store/workspaces/{quote}",
+    tags: ["store"],
+    summary: "Reads a workspace",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_workspace_metadata
+
   @doc """
   Reads a workspace
+
+  - Tags: store
 
   ## Parameters
     * `quote_` - String.t()
@@ -8641,6 +9525,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_workspace`. Raises on error.
+
+  - Tags: store
   """
   @spec get_workspace!(
           t(),
@@ -8659,6 +9545,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Reads a workspace, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec get_workspace_with_http_info(
           t(),
@@ -8770,7 +9658,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "Workspace",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getWorkspace", "/store/workspaces/{quote}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getWorkspace", "/store/workspaces/{quote}"})
+        |> Keyword.put(:metadata, @get_workspace_metadata),
       errors: %{}
     })
   end
@@ -8780,6 +9671,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec get_workspace_as_request(
           t(),
@@ -8797,6 +9690,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_workspace_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec get_workspace_as_request!(
           t(),
@@ -8815,6 +9710,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `get_workspace` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec get_workspace_with_streaming_response(
           t(),
@@ -8832,6 +9729,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `get_workspace_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec get_workspace_with_streaming_response!(
           t(),
@@ -8847,10 +9746,24 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @head_memo_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "headMemo",
+    method: "HEAD",
+    url_template: "/store/memos/{memoId}/revisions",
+    tags: ["store"],
+    summary: "Checks that a memo exists with a HEAD request",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @head_memo_metadata
+
   @doc """
   Checks that a memo exists with a HEAD request
 
   Revisions of one memo, read and changed with the less common HTTP methods.
+
+  - Tags: store
 
   ## Parameters
     * `memo_id` - String.t() - The memo whose revisions are read or changed (required)
@@ -8888,6 +9801,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `head_memo`. Raises on error.
+
+  - Tags: store
   """
   @spec head_memo!(
           t(),
@@ -8906,6 +9821,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Checks that a memo exists with a HEAD request, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec head_memo_with_http_info(
           t(),
@@ -8990,7 +9907,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"headMemo", "/store/memos/{memoId}/revisions"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"headMemo", "/store/memos/{memoId}/revisions"})
+        |> Keyword.put(:metadata, @head_memo_metadata),
       errors: %{}
     })
   end
@@ -9000,6 +9920,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec head_memo_as_request(
           t(),
@@ -9014,6 +9936,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `head_memo_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec head_memo_as_request!(
           t(),
@@ -9029,8 +9953,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @list_native_amounts_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "listNativeAmounts",
+    method: "GET",
+    url_template: "/store/native-values/amounts",
+    tags: ["store"],
+    summary: "Reads a list of exact decimals as the whole response body.",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @list_native_amounts_metadata
+
   @doc """
   Reads a list of exact decimals as the whole response body.
+
+  - Tags: store
 
   ## Parameters
 
@@ -9078,6 +10016,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `list_native_amounts`. Raises on error.
+
+  - Tags: store
   """
   @spec list_native_amounts!(
           t(),
@@ -9095,6 +10035,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Reads a list of exact decimals as the whole response body, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec list_native_amounts_with_http_info(
           t(),
@@ -9155,7 +10097,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "[Decimal.t()]",
       auth: auth,
-      call: Keyword.put(call, :operation, {"listNativeAmounts", "/store/native-values/amounts"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"listNativeAmounts", "/store/native-values/amounts"})
+        |> Keyword.put(:metadata, @list_native_amounts_metadata),
       errors: %{}
     })
   end
@@ -9165,6 +10110,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec list_native_amounts_as_request(
           t(),
@@ -9181,6 +10128,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `list_native_amounts_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec list_native_amounts_as_request!(
           t(),
@@ -9198,6 +10147,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `list_native_amounts` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec list_native_amounts_with_streaming_response(
           t(),
@@ -9214,6 +10165,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `list_native_amounts_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec list_native_amounts_with_streaming_response!(
           t(),
@@ -9232,8 +10185,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @lookup_account_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "lookupAccount",
+    method: "GET",
+    url_template: "/store/account/lookup",
+    tags: ["store"],
+    summary: "Looks an account up by a password-formatted query and header value",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @lookup_account_metadata
+
   @doc """
   Looks an account up by a password-formatted query and header value
+
+  - Tags: store
 
   ## Parameters
 
@@ -9277,6 +10244,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `lookup_account`. Raises on error.
+
+  - Tags: store
   """
   @spec lookup_account!(t(), PetstoreClient.Api.Options.LookupAccountOptions.t(), keyword()) ::
           PetstoreClient.Models.Account.t()
@@ -9290,6 +10259,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Looks an account up by a password-formatted query and header value, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec lookup_account_with_http_info(
           t(),
@@ -9404,7 +10375,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "Account",
       auth: auth,
-      call: Keyword.put(call, :operation, {"lookupAccount", "/store/account/lookup"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"lookupAccount", "/store/account/lookup"})
+        |> Keyword.put(:metadata, @lookup_account_metadata),
       errors: %{}
     })
   end
@@ -9414,6 +10388,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec lookup_account_as_request(
           t(),
@@ -9427,6 +10403,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `lookup_account_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec lookup_account_as_request!(
           t(),
@@ -9444,6 +10422,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `lookup_account` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec lookup_account_with_streaming_response(
           t(),
@@ -9460,6 +10440,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `lookup_account_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec lookup_account_with_streaming_response!(
           t(),
@@ -9474,10 +10456,24 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @options_memo_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "optionsMemo",
+    method: "OPTIONS",
+    url_template: "/store/memos/{memoId}/revisions",
+    tags: ["store"],
+    summary: "Lists the methods a memo accepts with an OPTIONS request",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @options_memo_metadata
+
   @doc """
   Lists the methods a memo accepts with an OPTIONS request
 
   Revisions of one memo, read and changed with the less common HTTP methods.
+
+  - Tags: store
 
   ## Parameters
     * `memo_id` - String.t() - The memo whose revisions are read or changed (required)
@@ -9515,6 +10511,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `options_memo`. Raises on error.
+
+  - Tags: store
   """
   @spec options_memo!(
           t(),
@@ -9533,6 +10531,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec options_memo_with_http_info(
           t(),
@@ -9617,7 +10617,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"optionsMemo", "/store/memos/{memoId}/revisions"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"optionsMemo", "/store/memos/{memoId}/revisions"})
+        |> Keyword.put(:metadata, @options_memo_metadata),
       errors: %{}
     })
   end
@@ -9627,6 +10630,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec options_memo_as_request(
           t(),
@@ -9644,6 +10649,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `options_memo_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec options_memo_as_request!(
           t(),
@@ -9659,10 +10666,24 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @patch_memo_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "patchMemo",
+    method: "PATCH",
+    url_template: "/store/memos/{memoId}/revisions",
+    tags: ["store"],
+    summary: "Changes a memo with a PATCH request",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @patch_memo_metadata
+
   @doc """
   Changes a memo with a PATCH request
 
   Revisions of one memo, read and changed with the less common HTTP methods.
+
+  - Tags: store
 
   ## Parameters
     * `memo_id` - String.t() - The memo whose revisions are read or changed (required)
@@ -9734,6 +10755,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `patch_memo`. Raises on error.
+
+  - Tags: store
   """
   @spec patch_memo!(
           t(),
@@ -9753,6 +10776,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Changes a memo with a PATCH request, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec patch_memo_with_http_info(
           t(),
@@ -9846,7 +10871,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "Memo",
       auth: auth,
-      call: Keyword.put(call, :operation, {"patchMemo", "/store/memos/{memoId}/revisions"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"patchMemo", "/store/memos/{memoId}/revisions"})
+        |> Keyword.put(:metadata, @patch_memo_metadata),
       errors: %{}
     })
   end
@@ -9856,6 +10884,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec patch_memo_as_request(
           t(),
@@ -9874,6 +10904,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `patch_memo_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec patch_memo_as_request!(
           t(),
@@ -9893,6 +10925,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `patch_memo` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec patch_memo_with_streaming_response(
           t(),
@@ -9917,6 +10951,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `patch_memo_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec patch_memo_with_streaming_response!(
           t(),
@@ -9939,8 +10975,26 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @place_order_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "placeOrder",
+    method: "POST",
+    url_template: "/store/order",
+    tags: ["store"],
+    summary: "Place an order for a pet",
+    deprecated: false,
+    security: [
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBasic", scopes: []}],
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBearer", scopes: []}]
+    ],
+    extensions: %{}
+  }
+  @operation_metadata @place_order_metadata
+
   @doc """
   Place an order for a pet
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
 
   ## Parameters
     * `order` - Order
@@ -9997,6 +11051,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `place_order`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec place_order!(
           t(),
@@ -10015,6 +11072,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Place an order for a pet, with its status code, headers and body.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec place_order_with_http_info(
           t(),
@@ -10076,7 +11136,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "Order",
       auth: auth,
-      call: Keyword.put(call, :operation, {"placeOrder", "/store/order"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"placeOrder", "/store/order"})
+        |> Keyword.put(:metadata, @place_order_metadata),
       errors: %{
         "400" => {PetstoreClient.Errors.ApiException, "Invalid Order"}
       }
@@ -10088,6 +11151,9 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec place_order_as_request(
           t(),
@@ -10102,6 +11168,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `place_order_as_request`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec place_order_as_request!(
           t(),
@@ -10120,6 +11189,9 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `place_order` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec place_order_with_streaming_response(
           t(),
@@ -10142,6 +11214,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `place_order_with_streaming_response`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec place_order_with_streaming_response!(
           t(),
@@ -10162,8 +11237,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @plan_shelves_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "planShelves",
+    method: "POST",
+    url_template: "/store/shelf-plan",
+    tags: ["store"],
+    summary: "Plan the shelves",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @plan_shelves_metadata
+
   @doc """
   Plan the shelves
+
+  - Tags: store
 
   ## Parameters
 
@@ -10207,6 +11296,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `plan_shelves`. Raises on error.
+
+  - Tags: store
   """
   @spec plan_shelves!(t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) ::
           PetstoreClient.Models.File2.t()
@@ -10220,6 +11311,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Plan the shelves, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec plan_shelves_with_http_info(
           t(),
@@ -10295,7 +11388,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/x-www-form-urlencoded",
       return_type: "File2",
       auth: auth,
-      call: Keyword.put(call, :operation, {"planShelves", "/store/shelf-plan"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"planShelves", "/store/shelf-plan"})
+        |> Keyword.put(:metadata, @plan_shelves_metadata),
       errors: %{}
     })
   end
@@ -10305,6 +11401,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec plan_shelves_as_request(t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) ::
           {:ok, PetstoreClient.BuiltRequest.t()} | {:error, Exception.t()}
@@ -10315,6 +11413,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `plan_shelves_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec plan_shelves_as_request!(
           t(),
@@ -10332,6 +11432,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `plan_shelves` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec plan_shelves_with_streaming_response(
           t(),
@@ -10345,6 +11447,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `plan_shelves_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec plan_shelves_with_streaming_response!(
           t(),
@@ -10359,10 +11463,24 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @reserve_stock_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "reserveStock",
+    method: "POST",
+    url_template: "/store/reservation",
+    tags: ["store"],
+    summary: "Reserve stock, answering with the existing or a new reservation",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @reserve_stock_metadata
+
   @doc """
   Reserve stock, answering with the existing or a new reservation
 
   Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
+
+  - Tags: store
 
   ## Parameters
 
@@ -10413,6 +11531,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `reserve_stock`. Raises on error.
+
+  - Tags: store
   """
   @spec reserve_stock!(t(), PetstoreClient.Api.Options.ReserveStockOptions.t() | nil, keyword()) ::
           PetstoreClient.Models.ReserveStockResponse.t()
@@ -10426,6 +11546,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec reserve_stock_with_http_info(
           t(),
@@ -10487,7 +11609,10 @@ defmodule PetstoreClient.Api.StoreApi do
       return_type:
         {"ReserveStockResponse", [{"200", "Reservation"}, {"201", "ReservationReceipt"}]},
       auth: auth,
-      call: Keyword.put(call, :operation, {"reserveStock", "/store/reservation"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"reserveStock", "/store/reservation"})
+        |> Keyword.put(:metadata, @reserve_stock_metadata),
       errors: %{
         "400" => {PetstoreClient.Errors.ApiException, "Invalid reservation"}
       }
@@ -10499,6 +11624,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec reserve_stock_as_request(
           t(),
@@ -10512,6 +11639,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `reserve_stock_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec reserve_stock_as_request!(
           t(),
@@ -10529,6 +11658,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `reserve_stock` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec reserve_stock_with_streaming_response(
           t(),
@@ -10545,6 +11676,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `reserve_stock_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec reserve_stock_with_streaming_response!(
           t(),
@@ -10559,8 +11692,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @search_store_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "searchStore",
+    method: "GET",
+    url_template: "/store/search",
+    tags: ["store"],
+    summary: "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @search_store_metadata
+
   @doc """
   Searches the store; exercises content-encoded, Set and time-of-day parameters.
+
+  - Tags: store
 
   ## Parameters
 
@@ -10604,6 +11751,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `search_store`. Raises on error.
+
+  - Tags: store
   """
   @spec search_store!(t(), PetstoreClient.Api.Options.SearchStoreOptions.t() | nil, keyword()) ::
           [PetstoreClient.Models.Order.t()]
@@ -10617,6 +11766,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec search_store_with_http_info(
           t(),
@@ -10741,7 +11892,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "[Order]",
       auth: auth,
-      call: Keyword.put(call, :operation, {"searchStore", "/store/search"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"searchStore", "/store/search"})
+        |> Keyword.put(:metadata, @search_store_metadata),
       errors: %{}
     })
   end
@@ -10751,6 +11905,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec search_store_as_request(
           t(),
@@ -10764,6 +11920,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `search_store_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec search_store_as_request!(
           t(),
@@ -10781,6 +11939,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `search_store` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec search_store_with_streaming_response(
           t(),
@@ -10794,6 +11954,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `search_store_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec search_store_with_streaming_response!(
           t(),
@@ -10808,8 +11970,26 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @submit_allowance_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "submitAllowance",
+    method: "POST",
+    url_template: "/store/allowance",
+    tags: ["store"],
+    summary: "Submit an allowance whose schema uses every validation keyword",
+    deprecated: false,
+    security: [
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBasic", scopes: []}],
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBearer", scopes: []}]
+    ],
+    extensions: %{}
+  }
+  @operation_metadata @submit_allowance_metadata
+
   @doc """
   Submit an allowance whose schema uses every validation keyword
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
 
   ## Parameters
     * `allowance` - Allowance
@@ -10843,6 +12023,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `submit_allowance`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec submit_allowance!(
           t(),
@@ -10861,6 +12044,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec submit_allowance_with_http_info(
           t(),
@@ -10931,7 +12117,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"submitAllowance", "/store/allowance"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"submitAllowance", "/store/allowance"})
+        |> Keyword.put(:metadata, @submit_allowance_metadata),
       errors: %{}
     })
   end
@@ -10941,6 +12130,9 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec submit_allowance_as_request(
           t(),
@@ -10958,6 +12150,9 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `submit_allowance_as_request`. Raises on error.
+
+  - Tags: store
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec submit_allowance_as_request!(
           t(),
@@ -10973,8 +12168,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @submit_ticket_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "submitTicket",
+    method: "POST",
+    url_template: "/store/tickets",
+    tags: ["store"],
+    summary: "Submits a support ticket",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @submit_ticket_metadata
+
   @doc """
   Submits a support ticket
+
+  - Tags: store
 
   ## Parameters
     * `submit_ticket` - SubmitTicket
@@ -11041,6 +12250,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `submit_ticket`. Raises on error.
+
+  - Tags: store
   """
   @spec submit_ticket!(
           t(),
@@ -11059,6 +12270,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Submits a support ticket, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec submit_ticket_with_http_info(
           t(),
@@ -11154,7 +12367,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: "SubmitTicket",
       auth: auth,
-      call: Keyword.put(call, :operation, {"submitTicket", "/store/tickets"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"submitTicket", "/store/tickets"})
+        |> Keyword.put(:metadata, @submit_ticket_metadata),
       errors: %{
         "403" =>
           {PetstoreClient.Errors.AccessRefusalException, "The caller may not submit tickets"},
@@ -11172,6 +12388,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec submit_ticket_as_request(
           t(),
@@ -11189,6 +12407,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `submit_ticket_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec submit_ticket_as_request!(
           t(),
@@ -11207,6 +12427,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `submit_ticket` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec submit_ticket_with_streaming_response(
           t(),
@@ -11229,6 +12451,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `submit_ticket_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec submit_ticket_with_streaming_response!(
           t(),
@@ -11249,8 +12473,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @submit_ticket_0_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "SubmitTicket",
+    method: "POST",
+    url_template: "/store/tickets/resubmissions",
+    tags: ["store"],
+    summary: "Submits the last ticket again",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @submit_ticket_0_metadata
+
   @doc """
   Submits the last ticket again
+
+  - Tags: store
 
   ## Parameters
 
@@ -11278,6 +12516,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `submit_ticket_0`. Raises on error.
+
+  - Tags: store
   """
   @spec submit_ticket_0!(
           t(),
@@ -11295,6 +12535,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Submits the last ticket again, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec submit_ticket_0_with_http_info(
           t(),
@@ -11355,7 +12597,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"SubmitTicket", "/store/tickets/resubmissions"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"SubmitTicket", "/store/tickets/resubmissions"})
+        |> Keyword.put(:metadata, @submit_ticket_0_metadata),
       errors: %{}
     })
   end
@@ -11365,6 +12610,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec submit_ticket_0_as_request(
           t(),
@@ -11378,6 +12625,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `submit_ticket_0_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec submit_ticket_0_as_request!(
           t(),
@@ -11392,8 +12641,22 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @tickets_settings_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "tickets/settings",
+    method: "GET",
+    url_template: "/store/tickets/settings/{ticketCode}",
+    tags: ["store"],
+    summary: "Reads the settings of a ticket",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @tickets_settings_metadata
+
   @doc """
   Reads the settings of a ticket
+
+  - Tags: store
 
   ## Parameters
     * `ticket_code` - String.t()
@@ -11443,6 +12706,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `tickets_settings`. Raises on error.
+
+  - Tags: store
   """
   @spec tickets_settings!(
           t(),
@@ -11461,6 +12726,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Reads the settings of a ticket, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec tickets_settings_with_http_info(
           t(),
@@ -11554,11 +12821,9 @@ defmodule PetstoreClient.Api.StoreApi do
       return_type: "TicketSettings",
       auth: auth,
       call:
-        Keyword.put(
-          call,
-          :operation,
-          {"tickets/settings", "/store/tickets/settings/{ticketCode}"}
-        ),
+        call
+        |> Keyword.put(:operation, {"tickets/settings", "/store/tickets/settings/{ticketCode}"})
+        |> Keyword.put(:metadata, @tickets_settings_metadata),
       errors: %{}
     })
   end
@@ -11568,6 +12833,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec tickets_settings_as_request(
           t(),
@@ -11585,6 +12852,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `tickets_settings_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec tickets_settings_as_request!(
           t(),
@@ -11603,6 +12872,8 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Performs `tickets_settings` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: store
   """
   @spec tickets_settings_with_streaming_response(
           t(),
@@ -11625,6 +12896,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `tickets_settings_with_streaming_response`. Raises on error.
+
+  - Tags: store
   """
   @spec tickets_settings_with_streaming_response!(
           t(),
@@ -11645,10 +12918,24 @@ defmodule PetstoreClient.Api.StoreApi do
     end
   end
 
+  @trace_memo_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "traceMemo",
+    method: "TRACE",
+    url_template: "/store/memos/{memoId}/revisions",
+    tags: ["store"],
+    summary: "Echoes a memo request with a TRACE request",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @trace_memo_metadata
+
   @doc """
   Echoes a memo request with a TRACE request
 
   Revisions of one memo, read and changed with the less common HTTP methods.
+
+  - Tags: store
 
   ## Parameters
     * `memo_id` - String.t() - The memo whose revisions are read or changed (required)
@@ -11686,6 +12973,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `trace_memo`. Raises on error.
+
+  - Tags: store
   """
   @spec trace_memo!(
           t(),
@@ -11704,6 +12993,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Echoes a memo request with a TRACE request, with its status code, headers and body.
+
+  - Tags: store
   """
   @spec trace_memo_with_http_info(
           t(),
@@ -11788,7 +13079,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"traceMemo", "/store/memos/{memoId}/revisions"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"traceMemo", "/store/memos/{memoId}/revisions"})
+        |> Keyword.put(:metadata, @trace_memo_metadata),
       errors: %{}
     })
   end
@@ -11798,6 +13092,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec trace_memo_as_request(
           t(),
@@ -11815,6 +13111,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `trace_memo_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec trace_memo_as_request!(
           t(),
@@ -11829,6 +13127,18 @@ defmodule PetstoreClient.Api.StoreApi do
       {:error, error} -> raise error
     end
   end
+
+  @watch_notices_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "watchNotices",
+    method: "GET",
+    url_template: "/store/notices",
+    tags: ["store"],
+    summary: "Streams plain text notices as server-sent events",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @watch_notices_metadata
 
   # Checks the arguments of `watch_notices` and describes its call.
   defp watch_notices_call_params(%__MODULE__{} = api, options, opts) do
@@ -11883,7 +13193,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"watchNotices", "/store/notices"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"watchNotices", "/store/notices"})
+        |> Keyword.put(:metadata, @watch_notices_metadata),
       errors: %{}
     })
   end
@@ -11892,6 +13205,8 @@ defmodule PetstoreClient.Api.StoreApi do
   Streams plain text notices as server-sent events
 
   The success response is a server-sent events feed: the result is an `Enumerable` of `PetstoreClient.ServerSentEvent` structs. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+
+  - Tags: store
 
   ## Parameters
 
@@ -11948,6 +13263,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `watch_notices_stream`. Raises on error.
+
+  - Tags: store
   """
   @spec watch_notices_stream!(
           t(),
@@ -11968,6 +13285,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec watch_notices_stream_as_request(
           t(),
@@ -12005,6 +13324,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `watch_notices_stream_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec watch_notices_stream_as_request!(
           t(),
@@ -12018,6 +13339,18 @@ defmodule PetstoreClient.Api.StoreApi do
       {:error, error} -> raise error
     end
   end
+
+  @watch_order_envelopes_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "watchOrderEnvelopes",
+    method: "GET",
+    url_template: "/store/orders/envelopes",
+    tags: ["store"],
+    summary: "Streams order changes as server-sent events whose data is JSON",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @watch_order_envelopes_metadata
 
   # Checks the arguments of `watch_order_envelopes` and describes its call.
   defp watch_order_envelopes_call_params(%__MODULE__{} = api, options, opts) do
@@ -12072,7 +13405,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"watchOrderEnvelopes", "/store/orders/envelopes"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"watchOrderEnvelopes", "/store/orders/envelopes"})
+        |> Keyword.put(:metadata, @watch_order_envelopes_metadata),
       errors: %{}
     })
   end
@@ -12081,6 +13417,8 @@ defmodule PetstoreClient.Api.StoreApi do
   Streams order changes as server-sent events whose data is JSON
 
   The success response is a server-sent events feed: the result is an `Enumerable` of `PetstoreClient.ServerSentEvent` structs. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+
+  - Tags: store
 
   ## Parameters
 
@@ -12137,6 +13475,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `watch_order_envelopes_stream`. Raises on error.
+
+  - Tags: store
   """
   @spec watch_order_envelopes_stream!(
           t(),
@@ -12157,6 +13497,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec watch_order_envelopes_stream_as_request(
           t(),
@@ -12194,6 +13536,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `watch_order_envelopes_stream_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec watch_order_envelopes_stream_as_request!(
           t(),
@@ -12207,6 +13551,18 @@ defmodule PetstoreClient.Api.StoreApi do
       {:error, error} -> raise error
     end
   end
+
+  @watch_orders_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "watchOrders",
+    method: "GET",
+    url_template: "/store/orders/events",
+    tags: ["store"],
+    summary: "Streams order changes as server-sent events",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @watch_orders_metadata
 
   # Checks the arguments of `watch_orders` and describes its call.
   defp watch_orders_call_params(%__MODULE__{} = api, options, opts) do
@@ -12284,7 +13640,10 @@ defmodule PetstoreClient.Api.StoreApi do
       content_type: "application/json",
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"watchOrders", "/store/orders/events"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"watchOrders", "/store/orders/events"})
+        |> Keyword.put(:metadata, @watch_orders_metadata),
       errors: %{}
     })
   end
@@ -12293,6 +13652,8 @@ defmodule PetstoreClient.Api.StoreApi do
   Streams order changes as server-sent events
 
   The success response is a server-sent events feed: the result is an `Enumerable` of `PetstoreClient.ServerSentEvent` structs. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+
+  - Tags: store
 
   ## Parameters
 
@@ -12349,6 +13710,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `watch_orders_stream`. Raises on error.
+
+  - Tags: store
   """
   @spec watch_orders_stream!(
           t(),
@@ -12369,6 +13732,8 @@ defmodule PetstoreClient.Api.StoreApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: store
   """
   @spec watch_orders_stream_as_request(
           t(),
@@ -12406,6 +13771,8 @@ defmodule PetstoreClient.Api.StoreApi do
 
   @doc """
   Bang version of `watch_orders_stream_as_request`. Raises on error.
+
+  - Tags: store
   """
   @spec watch_orders_stream_as_request!(
           t(),

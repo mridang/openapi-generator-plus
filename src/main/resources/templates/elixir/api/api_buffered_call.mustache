@@ -17,6 +17,7 @@
 
   {{{.}}}
 {{/vendorExtensions.ex.deprecatedDocLines}}
+{{>api/api_metadata_doc}}
 
   ## Parameters
   {{#pathParams}}
@@ -124,6 +125,7 @@
 
   @doc """
   Bang version of `{{operationId}}`. Raises on error.
+{{>api/api_metadata_doc}}
   """
 {{#vendorExtensions.ex.deprecatedAttributeLines}}
   {{{.}}}
@@ -146,6 +148,7 @@
 
     * [{{{linkText}}}]({{{url}}})
 {{/vendorExtensions.ex.externalDocs}}
+{{>api/api_metadata_doc}}
   """
 {{#vendorExtensions.ex.deprecatedAttributeLines}}
   {{{.}}}

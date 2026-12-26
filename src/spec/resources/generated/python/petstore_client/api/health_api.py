@@ -19,6 +19,10 @@ from petstore_client.byte_stream import ByteStream
 
 from ..api_client import ApiClient
 from ..api_result import ApiResult
+from ..operation_metadata import (
+    OperationMetadata,
+    operation_details as _operation_details,
+)
 from ..configuration import Configuration
 from ..built_request import BuiltRequest
 from .base_api import BaseApi, _ApiCall
@@ -40,28 +44,36 @@ class HealthApiProtocol(Protocol):
         self,
         options: Optional[PingHealthOptions] = None,
     ) -> StrictStr:
-        """The ``ping_health`` operation."""
+        """The ``ping_health`` operation.
+        Tags: health
+        """
         ...
 
     async def ping_health_with_http_info(
         self,
         options: Optional[PingHealthOptions] = None,
     ) -> "ApiResult[StrictStr]":
-        """The ``ping_health`` operation with its status code, headers and body."""
+        """The ``ping_health`` operation with its status code, headers and body.
+        Tags: health
+        """
         ...
 
     async def ping_health_as_request(
         self,
         options: Optional[PingHealthOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``ping_health`` operation, not sent."""
+        """The finished request of the ``ping_health`` operation, not sent.
+        Tags: health
+        """
         ...
 
     async def ping_health_with_streaming_response(
         self,
         options: Optional[PingHealthOptions] = None,
     ) -> ByteStream:
-        """The ``ping_health`` operation with its unread response body."""
+        """The ``ping_health`` operation with its unread response body.
+        Tags: health
+        """
         ...
 
     async def probe_health(
@@ -69,7 +81,9 @@ class HealthApiProtocol(Protocol):
         probe: ProbeHealthProbeParameter,
         options: Optional[ProbeHealthOptions] = None,
     ) -> StrictStr:
-        """The ``probe_health`` operation."""
+        """The ``probe_health`` operation.
+        Tags: health
+        """
         ...
 
     async def probe_health_with_http_info(
@@ -77,7 +91,9 @@ class HealthApiProtocol(Protocol):
         probe: ProbeHealthProbeParameter,
         options: Optional[ProbeHealthOptions] = None,
     ) -> "ApiResult[StrictStr]":
-        """The ``probe_health`` operation with its status code, headers and body."""
+        """The ``probe_health`` operation with its status code, headers and body.
+        Tags: health
+        """
         ...
 
     async def probe_health_as_request(
@@ -85,7 +101,9 @@ class HealthApiProtocol(Protocol):
         probe: ProbeHealthProbeParameter,
         options: Optional[ProbeHealthOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``probe_health`` operation, not sent."""
+        """The finished request of the ``probe_health`` operation, not sent.
+        Tags: health
+        """
         ...
 
     async def probe_health_with_streaming_response(
@@ -93,7 +111,9 @@ class HealthApiProtocol(Protocol):
         probe: ProbeHealthProbeParameter,
         options: Optional[ProbeHealthOptions] = None,
     ) -> ByteStream:
-        """The ``probe_health`` operation with its unread response body."""
+        """The ``probe_health`` operation with its unread response body.
+        Tags: health
+        """
         ...
 
 
@@ -111,11 +131,24 @@ class HealthApi(BaseApi):
     ):
         super().__init__(api_client, config, authenticator, scheme_authenticators)
 
+    _ping_health_operation = OperationMetadata(
+        operation_id="pingHealth",
+        method="GET",
+        url_template="/health/ping",
+        tags=["health"],
+        summary="Reports that the service is up, with a body that names no model",
+        deprecated=False,
+        security=[],
+        extensions={},
+    )
+
+    @_operation_details(_ping_health_operation)
     async def ping_health(
         self,
         options: Optional[PingHealthOptions] = None,
     ) -> StrictStr:
         """Reports that the service is up, with a body that names no model
+        Tags: health
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: StrictStr
         :raises ApiException: if fails to make API call
@@ -140,11 +173,13 @@ class HealthApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_ping_health_operation)
     async def ping_health_with_http_info(
         self,
         options: Optional[PingHealthOptions] = None,
     ) -> "ApiResult[StrictStr]":
         """Reports that the service is up, with a body that names no model, with its status code, headers and body.
+        Tags: health
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -174,16 +209,17 @@ class HealthApi(BaseApi):
             "StrictStr",
             auth=NO_AUTH,
             operation_name="ping_health",
-            operation_id="pingHealth",
-            url_template="/health/ping",
+            metadata=self._ping_health_operation,
             request_options=options,
         )
 
+    @_operation_details(_ping_health_operation)
     async def ping_health_as_request(
         self,
         options: Optional[PingHealthOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``ping_health`` and return it without sending it.
+        Tags: health
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -196,11 +232,13 @@ class HealthApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_ping_health_operation)
     async def ping_health_with_streaming_response(
         self,
         options: Optional[PingHealthOptions] = None,
     ) -> ByteStream:
         """Perform the ``ping_health`` operation and return once the response headers arrive.
+        Tags: health
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -213,12 +251,25 @@ class HealthApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _probe_health_operation = OperationMetadata(
+        operation_id="probeHealth",
+        method="GET",
+        url_template="/health/probe/{probe}",
+        tags=["health"],
+        summary="Probes one component, whose path parameter is an inline union with no schema name",
+        deprecated=False,
+        security=[],
+        extensions={},
+    )
+
+    @_operation_details(_probe_health_operation)
     async def probe_health(
         self,
         probe: ProbeHealthProbeParameter,
         options: Optional[ProbeHealthOptions] = None,
     ) -> StrictStr:
         """Probes one component, whose path parameter is an inline union with no schema name
+        Tags: health
         :param probe:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: StrictStr
@@ -245,12 +296,14 @@ class HealthApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_probe_health_operation)
     async def probe_health_with_http_info(
         self,
         probe: ProbeHealthProbeParameter,
         options: Optional[ProbeHealthOptions] = None,
     ) -> "ApiResult[StrictStr]":
         """Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
+        Tags: health
         :param probe:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -296,17 +349,18 @@ class HealthApi(BaseApi):
             "StrictStr",
             auth=NO_AUTH,
             operation_name="probe_health",
-            operation_id="probeHealth",
-            url_template="/health/probe/{probe}",
+            metadata=self._probe_health_operation,
             request_options=options,
         )
 
+    @_operation_details(_probe_health_operation)
     async def probe_health_as_request(
         self,
         probe: ProbeHealthProbeParameter,
         options: Optional[ProbeHealthOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``probe_health`` and return it without sending it.
+        Tags: health
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -320,12 +374,14 @@ class HealthApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_probe_health_operation)
     async def probe_health_with_streaming_response(
         self,
         probe: ProbeHealthProbeParameter,
         options: Optional[ProbeHealthOptions] = None,
     ) -> ByteStream:
         """Perform the ``probe_health`` operation and return once the response headers arrive.
+        Tags: health
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.

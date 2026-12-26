@@ -1,14 +1,21 @@
 {{#vendorExtensions.kt.serverOverrides}}
 
-    /** Same as [{{vendorExtensions.op.asRequestName}}] but builds the request for the default server. */
+    /**
+     * Same as [{{vendorExtensions.op.asRequestName}}] but builds the request for the default server.
+{{>api/operation_metadata_doc}}
+     */
 {{#vendorExtensions.kt.deprecatedAnnotations}}
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}
+{{>api/operation_annotation}}
     suspend fun {{vendorExtensions.op.asRequestName}}({{#vendorExtensions.kt.signatureNoServer}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signatureNoServer}}{{{vendorExtensions.kt.requestContentParameter}}}{{{vendorExtensions.kt.streamOptionsDefault}}}): BuiltRequest =
         {{vendorExtensions.op.asRequestName}}({{#vendorExtensions.kt.signatureNoServer}}{{separator}}{{argument.paramName}} = {{argument.paramName}}{{/vendorExtensions.kt.signatureNoServer}}, server = null{{{vendorExtensions.kt.requestContentNamed}}}{{{vendorExtensions.kt.streamOptionsNamed}}})
 {{/vendorExtensions.kt.serverOverrides}}
 
-    /** The request that `{{vendorExtensions.kt.sentName}}` would send first, built and not sent. */
+    /**
+     * The request that `{{vendorExtensions.kt.sentName}}` would send first, built and not sent.
+{{>api/operation_metadata_doc}}
+     */
 {{#vendorExtensions.kt.deprecatedAnnotations}}
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}

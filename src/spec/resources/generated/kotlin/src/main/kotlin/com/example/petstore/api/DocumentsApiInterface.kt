@@ -24,15 +24,31 @@ import com.example.petstore.models.DocumentShapes
  * default values of the parameters live here, so an override does not restate them.
  */
 interface DocumentsApiInterface {
-    /** The `searchDocuments` operation. */
+    /**
+     * The `searchDocuments` operation.
+     *
+     * - Tags: documents
+     */
     suspend fun searchDocuments(options: SearchDocumentsOptions? = null): DocumentShapes
 
-    /** The `searchDocuments` operation with its status code, headers and body. */
+    /**
+     * The `searchDocuments` operation with its status code, headers and body.
+     *
+     * - Tags: documents
+     */
     suspend fun searchDocumentsWithHttpInfo(options: SearchDocumentsOptions? = null): ApiResult<DocumentShapes>
 
-    /** The request that `searchDocuments` would send first, built and not sent. */
+    /**
+     * The request that `searchDocuments` would send first, built and not sent.
+     *
+     * - Tags: documents
+     */
     suspend fun searchDocumentsAsRequest(options: SearchDocumentsOptions? = null): BuiltRequest
 
-    /** The `searchDocuments` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `searchDocuments` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: documents
+     */
     suspend fun searchDocumentsWithStreamingResponse(options: SearchDocumentsOptions? = null): ByteStream
 }

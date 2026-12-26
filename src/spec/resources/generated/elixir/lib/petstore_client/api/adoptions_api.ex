@@ -232,6 +232,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @behaviour PetstoreClient.Api.AdoptionsApiBehaviour
 
+  # The metadata of every operation, readable at run time with `__info__(:attributes)`.
+  Module.register_attribute(__MODULE__, :operation_metadata, accumulate: true, persist: true)
+
   @type t :: %__MODULE__{
           api_client: term(),
           config: PetstoreClient.Configuration.t(),
@@ -273,10 +276,27 @@ defmodule PetstoreClient.Api.AdoptionsApi do
     }
   end
 
+  @create_adoption_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "createAdoption",
+    method: "POST",
+    url_template: "/adoptions",
+    tags: ["adoptions", "pet"],
+    summary: "Create an adoption request",
+    deprecated: false,
+    security: [
+      [%PetstoreClient.SecurityRequirement{scheme: "adoptionAuth", scopes: ["adoptions:write"]}]
+    ],
+    extensions: %{}
+  }
+  @operation_metadata @create_adoption_metadata
+
   @doc """
   Create an adoption request
 
   Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
+
+  - Tags: adoptions, pet
+  - Security: adoptionAuth (adoptions:write)
 
   ## Parameters
     * `adoption` - Adoption
@@ -326,6 +346,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Bang version of `create_adoption`. Raises on error.
+
+  - Tags: adoptions, pet
+  - Security: adoptionAuth (adoptions:write)
   """
   @spec create_adoption!(
           t(),
@@ -344,6 +367,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Create an adoption request, with its status code, headers and body.
+
+  - Tags: adoptions, pet
+  - Security: adoptionAuth (adoptions:write)
   """
   @spec create_adoption_with_http_info(
           t(),
@@ -417,7 +443,10 @@ defmodule PetstoreClient.Api.AdoptionsApi do
       content_type: "application/json",
       return_type: "Adoption",
       auth: auth,
-      call: Keyword.put(call, :operation, {"createAdoption", "/adoptions"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"createAdoption", "/adoptions"})
+        |> Keyword.put(:metadata, @create_adoption_metadata),
       errors: %{}
     })
   end
@@ -427,6 +456,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: adoptions, pet
+  - Security: adoptionAuth (adoptions:write)
   """
   @spec create_adoption_as_request(
           t(),
@@ -444,6 +476,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Bang version of `create_adoption_as_request`. Raises on error.
+
+  - Tags: adoptions, pet
+  - Security: adoptionAuth (adoptions:write)
   """
   @spec create_adoption_as_request!(
           t(),
@@ -462,6 +497,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   @doc """
   Performs `create_adoption` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: adoptions, pet
+  - Security: adoptionAuth (adoptions:write)
   """
   @spec create_adoption_with_streaming_response(
           t(),
@@ -484,6 +522,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Bang version of `create_adoption_with_streaming_response`. Raises on error.
+
+  - Tags: adoptions, pet
+  - Security: adoptionAuth (adoptions:write)
   """
   @spec create_adoption_with_streaming_response!(
           t(),
@@ -504,10 +545,35 @@ defmodule PetstoreClient.Api.AdoptionsApi do
     end
   end
 
+  @find_pets_by_status_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "findPetsByStatus",
+    method: "GET",
+    url_template: "/pet/findByStatus",
+    tags: ["pet", "adoptions"],
+    summary: "Finds Pets by status",
+    deprecated: true,
+    security: [
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBasic", scopes: []}],
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBearer", scopes: []}]
+    ],
+    extensions: %{
+      "x-speakeasy-deprecation-message" => "\"Listing by status moved to the paged catalog\"",
+      "x-speakeasy-deprecation-replacement" => "\"listPetCatalog\"",
+      "x-ms-deprecation" =>
+        "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"
+    }
+  }
+  @operation_metadata @find_pets_by_status_metadata
+
   @doc """
   Finds Pets by status
 
   **Deprecated**: This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+
+  - Tags: pet, adoptions
+  - Deprecated: yes
+  - Security: petStoreBasic or petStoreBearer
+  - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 
   ## Parameters
 
@@ -567,6 +633,11 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Bang version of `find_pets_by_status`. Raises on error.
+
+  - Tags: pet, adoptions
+  - Deprecated: yes
+  - Security: petStoreBasic or petStoreBearer
+  - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   """
   @deprecated "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
   @spec find_pets_by_status!(
@@ -589,6 +660,11 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   ## See also
 
     * [Find out more about filtering](https://example.com/docs/filtering)
+
+  - Tags: pet, adoptions
+  - Deprecated: yes
+  - Security: petStoreBasic or petStoreBearer
+  - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   """
   @deprecated "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
   @spec find_pets_by_status_with_http_info(
@@ -748,7 +824,10 @@ defmodule PetstoreClient.Api.AdoptionsApi do
       content_type: "application/json",
       return_type: "[Pet]",
       auth: auth,
-      call: Keyword.put(call, :operation, {"findPetsByStatus", "/pet/findByStatus"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"findPetsByStatus", "/pet/findByStatus"})
+        |> Keyword.put(:metadata, @find_pets_by_status_metadata),
       errors: %{
         "400" => {PetstoreClient.Errors.ApiException, "Invalid status value"}
       }
@@ -760,6 +839,11 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: pet, adoptions
+  - Deprecated: yes
+  - Security: petStoreBasic or petStoreBearer
+  - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   """
   @deprecated "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
   @spec find_pets_by_status_as_request(
@@ -777,6 +861,11 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Bang version of `find_pets_by_status_as_request`. Raises on error.
+
+  - Tags: pet, adoptions
+  - Deprecated: yes
+  - Security: petStoreBasic or petStoreBearer
+  - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   """
   @deprecated "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
   @spec find_pets_by_status_as_request!(
@@ -795,6 +884,11 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   @doc """
   Performs `find_pets_by_status` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: pet, adoptions
+  - Deprecated: yes
+  - Security: petStoreBasic or petStoreBearer
+  - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   """
   @deprecated "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
   @spec find_pets_by_status_with_streaming_response(
@@ -812,6 +906,11 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Bang version of `find_pets_by_status_with_streaming_response`. Raises on error.
+
+  - Tags: pet, adoptions
+  - Deprecated: yes
+  - Security: petStoreBasic or petStoreBearer
+  - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   """
   @deprecated "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
   @spec find_pets_by_status_with_streaming_response!(
@@ -831,10 +930,32 @@ defmodule PetstoreClient.Api.AdoptionsApi do
     end
   end
 
+  @get_adoption_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getAdoption",
+    method: "GET",
+    url_template: "/adoptions/{adoptionId}",
+    tags: ["adoptions"],
+    summary: "Fetch the decision on an adoption",
+    deprecated: false,
+    security: [
+      [
+        %PetstoreClient.SecurityRequirement{
+          scheme: "adoptionClientAuth",
+          scopes: ["adoptions:read"]
+        }
+      ]
+    ],
+    extensions: %{}
+  }
+  @operation_metadata @get_adoption_metadata
+
   @doc """
   Fetch the decision on an adoption
 
   Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
+
+  - Tags: adoptions
+  - Security: adoptionClientAuth (adoptions:read)
 
   ## Parameters
     * `adoption_id` - String.t()
@@ -891,6 +1012,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Bang version of `get_adoption`. Raises on error.
+
+  - Tags: adoptions
+  - Security: adoptionClientAuth (adoptions:read)
   """
   @spec get_adoption!(
           t(),
@@ -909,6 +1033,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Fetch the decision on an adoption, with its status code, headers and body.
+
+  - Tags: adoptions
+  - Security: adoptionClientAuth (adoptions:read)
   """
   @spec get_adoption_with_http_info(
           t(),
@@ -1042,7 +1169,10 @@ defmodule PetstoreClient.Api.AdoptionsApi do
       content_type: "application/json",
       return_type: "AdoptionResult",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getAdoption", "/adoptions/{adoptionId}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getAdoption", "/adoptions/{adoptionId}"})
+        |> Keyword.put(:metadata, @get_adoption_metadata),
       errors: %{
         "404" => {PetstoreClient.Errors.ApiException, "Adoption not found"}
       }
@@ -1054,6 +1184,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: adoptions
+  - Security: adoptionClientAuth (adoptions:read)
   """
   @spec get_adoption_as_request(
           t(),
@@ -1071,6 +1204,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Bang version of `get_adoption_as_request`. Raises on error.
+
+  - Tags: adoptions
+  - Security: adoptionClientAuth (adoptions:read)
   """
   @spec get_adoption_as_request!(
           t(),
@@ -1089,6 +1225,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   @doc """
   Performs `get_adoption` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: adoptions
+  - Security: adoptionClientAuth (adoptions:read)
   """
   @spec get_adoption_with_streaming_response(
           t(),
@@ -1111,6 +1250,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Bang version of `get_adoption_with_streaming_response`. Raises on error.
+
+  - Tags: adoptions
+  - Security: adoptionClientAuth (adoptions:read)
   """
   @spec get_adoption_with_streaming_response!(
           t(),
@@ -1131,8 +1273,26 @@ defmodule PetstoreClient.Api.AdoptionsApi do
     end
   end
 
+  @upload_adoption_contract_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "uploadAdoptionContract",
+    method: "PUT",
+    url_template: "/adoptions/{adoptionId}/contract",
+    tags: ["adoptions"],
+    summary: "Upload the signed adoption contract",
+    deprecated: false,
+    security: [
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBasic", scopes: []}],
+      [%PetstoreClient.SecurityRequirement{scheme: "petStoreBearer", scopes: []}]
+    ],
+    extensions: %{}
+  }
+  @operation_metadata @upload_adoption_contract_metadata
+
   @doc """
   Upload the signed adoption contract
+
+  - Tags: adoptions
+  - Security: petStoreBasic or petStoreBearer
 
   ## Parameters
     * `adoption_id` - String.t()
@@ -1175,6 +1335,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Bang version of `upload_adoption_contract`. Raises on error.
+
+  - Tags: adoptions
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec upload_adoption_contract!(
           t(),
@@ -1200,6 +1363,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Upload the signed adoption contract, with its status code, headers and body.
+
+  - Tags: adoptions
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec upload_adoption_contract_with_http_info(
           t(),
@@ -1300,11 +1466,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
       return_type: nil,
       auth: auth,
       call:
-        Keyword.put(
-          call,
-          :operation,
-          {"uploadAdoptionContract", "/adoptions/{adoptionId}/contract"}
-        ),
+        call
+        |> Keyword.put(:operation, {"uploadAdoptionContract", "/adoptions/{adoptionId}/contract"})
+        |> Keyword.put(:metadata, @upload_adoption_contract_metadata),
       errors: %{
         "404" => {PetstoreClient.Errors.ApiException, "Adoption not found"}
       }
@@ -1316,6 +1480,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: adoptions
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec upload_adoption_contract_as_request(
           t(),
@@ -1340,6 +1507,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Bang version of `upload_adoption_contract_as_request`. Raises on error.
+
+  - Tags: adoptions
+  - Security: petStoreBasic or petStoreBearer
   """
   @spec upload_adoption_contract_as_request!(
           t(),

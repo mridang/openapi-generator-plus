@@ -22,6 +22,8 @@ use PetstoreClient\ApiResult;
 use PetstoreClient\BuiltRequest;
 use PetstoreClient\ByteStream;
 use PetstoreClient\Configuration;
+use PetstoreClient\OperationDetails;
+use PetstoreClient\OperationMetadata;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\ValueSerializer;
 use PetstoreClient\Auth\NoAuth;
@@ -32,8 +34,21 @@ use PetstoreClient\Api\Options\SearchDocumentsOptions;
  */
 class DocumentsApi extends BaseApi implements DocumentsApiInterface
 {
+    /** What the specification says about searchDocuments. */
+    private const array SEARCH_DOCUMENTS_OPERATION = [
+        'operationId' => 'searchDocuments',
+        'method' => 'GET',
+        'urlTemplate' => '/search/documents',
+        'tags' => ['documents'],
+        'summary' => '',
+        'deprecated' => false,
+        'security' => [],
+        'extensions' => [],
+    ];
+
     /**
      *
+     * Tags: documents
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchDocumentsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -41,6 +56,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::SEARCH_DOCUMENTS_OPERATION)]
     public function searchDocuments(?SearchDocumentsOptions $options = null): \PetstoreClient\Models\DocumentShapes
     {
         $apiResult = $this->searchDocumentsWithHttpInfo($options);
@@ -64,6 +80,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
 
     /**
      * The searchDocuments operation, with its status code, headers and body.
+     * Tags: documents
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchDocumentsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -73,6 +90,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::SEARCH_DOCUMENTS_OPERATION)]
     public function searchDocumentsWithHttpInfo(?SearchDocumentsOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\DocumentShapes> $result */
@@ -137,8 +155,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [],
             'errorSchemas' => [],
-            'operationId' => 'searchDocuments',
-            'urlTemplate' => '/search/documents',
+            'metadata' => OperationMetadata::fromArray(self::SEARCH_DOCUMENTS_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -150,12 +167,14 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
      * Builds the request of searchDocuments and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: documents
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchDocumentsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::SEARCH_DOCUMENTS_OPERATION)]
     public function searchDocumentsAsRequest(?SearchDocumentsOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfSearchDocuments($options));
@@ -164,6 +183,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
     /**
      * Performs searchDocuments and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: documents
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchDocumentsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -171,6 +191,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::SEARCH_DOCUMENTS_OPERATION)]
     public function searchDocumentsWithStreamingResponse(?SearchDocumentsOptions $options = null): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfSearchDocuments($options)))->data;

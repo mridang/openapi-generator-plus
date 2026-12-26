@@ -13,6 +13,8 @@ module Petstore::Client
       end
       def initialize(api_client = T.unsafe(nil), config = T.unsafe(nil), authenticator = T.unsafe(nil), scheme_authenticators = T.unsafe(nil)); end
 
+      PING_HEALTH_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::PingHealthOptions)).returns(String) }
       def ping_health(options = T.unsafe(nil)); end
 
@@ -24,6 +26,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::PingHealthOptions)).returns(::Petstore::Client::BuiltRequest) }
       def ping_health_as_request(options = T.unsafe(nil)); end
+
+      PROBE_HEALTH_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(

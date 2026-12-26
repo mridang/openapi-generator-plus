@@ -11,6 +11,7 @@ import '../api_result.dart';
 import '../auth/authenticator.dart';
 import '../body_source.dart';
 import '../built_request.dart';
+import '../operation_metadata.dart';
 import '../byte_stream.dart';
 import 'base_api.dart';
 import '../object_serializer.dart';
@@ -24,24 +25,39 @@ import 'options/attach_notice_image_options.dart';
 /// class to substitute a hand-written fake in your own tests.
 abstract interface class NoticesApiInterface {
   /// The `acknowledgeNotice` operation.
+  ///
+  /// - Tags: notices
+  ///
   Future<NoticeAcknowledgement> acknowledgeNotice(
     AcknowledgeNoticeOptions? options,
   );
 
   /// The `acknowledgeNotice` operation with its status code, headers and body.
+  ///
+  /// - Tags: notices
+  ///
   Future<ApiResult<NoticeAcknowledgement>> acknowledgeNoticeWithHttpInfo(
     AcknowledgeNoticeOptions? options,
   );
 
+  ///
+  /// - Tags: notices
+  ///
   Future<BuiltRequest> acknowledgeNoticeAsRequest(
     AcknowledgeNoticeOptions? options,
   );
 
+  ///
+  /// - Tags: notices
+  ///
   Future<ByteStream> acknowledgeNoticeWithStreamingResponse(
     AcknowledgeNoticeOptions? options,
   );
 
   /// The `attachNoticeImage` operation.
+  ///
+  /// - Tags: notices
+  ///
   Future<void> attachNoticeImage(
     BodySource body,
     AttachNoticeImageOptions? options, [
@@ -49,12 +65,18 @@ abstract interface class NoticesApiInterface {
   ]);
 
   /// The `attachNoticeImage` operation with its status code, headers and body.
+  ///
+  /// - Tags: notices
+  ///
   Future<ApiResult<void>> attachNoticeImageWithHttpInfo(
     BodySource body,
     AttachNoticeImageOptions? options, [
     String? requestContentType,
   ]);
 
+  ///
+  /// - Tags: notices
+  ///
   Future<BuiltRequest> attachNoticeImageAsRequest(
     BodySource body,
     AttachNoticeImageOptions? options, [
@@ -71,7 +93,21 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
     super.schemeAuthenticators,
   });
 
+  static const _acknowledgeNoticeMetadata = OperationMetadata(
+    operationId: 'acknowledgeNotice',
+    method: 'POST',
+    urlTemplate: '/notices/acknowledgement',
+    tags: ['notices'],
+    summary: 'Acknowledge a notice',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Acknowledge a notice
+  ///
+  /// - Tags: notices
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
@@ -102,6 +138,9 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
   }
 
   /// Acknowledge a notice, with its status code, headers and body.
+  ///
+  /// - Tags: notices
+  ///
   @override
   Future<ApiResult<NoticeAcknowledgement>> acknowledgeNoticeWithHttpInfo(
     AcknowledgeNoticeOptions? options,
@@ -118,6 +157,9 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
   /// Builds the request of [acknowledgeNotice] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: notices
+  ///
   @override
   Future<BuiltRequest> acknowledgeNoticeAsRequest(
     AcknowledgeNoticeOptions? options,
@@ -159,6 +201,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
         operation: 'NoticesApi.acknowledgeNotice',
         operationId: 'acknowledgeNotice',
         urlTemplate: '/notices/acknowledgement',
+        metadata: _acknowledgeNoticeMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -182,6 +225,9 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
   /// Performs [acknowledgeNotice] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: notices
+  ///
   @override
   Future<ByteStream> acknowledgeNoticeWithStreamingResponse(
     AcknowledgeNoticeOptions? options,
@@ -189,7 +235,21 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
     return invokeForStreamingResponse(_acknowledgeNoticeCall(options));
   }
 
+  static const _attachNoticeImageMetadata = OperationMetadata(
+    operationId: 'attachNoticeImage',
+    method: 'PUT',
+    urlTemplate: '/notices/attachment',
+    tags: ['notices'],
+    summary: 'Attach an image to the notice board',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Attach an image to the notice board
+  ///
+  /// - Tags: notices
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> attachNoticeImage(
@@ -201,6 +261,9 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
   }
 
   /// Attach an image to the notice board, with its status code, headers and body.
+  ///
+  /// - Tags: notices
+  ///
   @override
   Future<ApiResult<void>> attachNoticeImageWithHttpInfo(
     BodySource body,
@@ -216,6 +279,9 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
   /// Builds the request of [attachNoticeImage] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: notices
+  ///
   @override
   Future<BuiltRequest> attachNoticeImageAsRequest(
     BodySource body,
@@ -274,6 +340,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface {
         operation: 'NoticesApi.attachNoticeImage',
         operationId: 'attachNoticeImage',
         urlTemplate: '/notices/attachment',
+        metadata: _attachNoticeImageMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,

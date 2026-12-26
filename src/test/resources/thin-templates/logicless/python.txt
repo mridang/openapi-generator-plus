@@ -406,3 +406,16 @@ loop partialLines
 loop combined
 loop aliases
 loop dictExample
+template python/api/operation_annotation.mustache
+template python/api/operation_constant.mustache
+template python/api/operation_doc_metadata.mustache
+template python/operation_metadata.mustache
+loop vendorExtensions.op.metadata
+loop vendorExtensions.py.metadataDeclarations
+loop vendorExtensions.py.metadataDocLines
+loop vendorExtensions.py.metadataDocEnd
+loop tags
+loop security
+loop requirements
+loop scopes
+loop extensions

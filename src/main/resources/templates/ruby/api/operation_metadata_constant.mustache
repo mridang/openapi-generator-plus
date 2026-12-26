@@ -1,0 +1,15 @@
+{{#vendorExtensions.op.metadataDeclarations}}
+
+      # What the specification says about this operation, which the call hook is told.
+      {{{vendorExtensions.rubyOp.metadataName}}} = ::{{moduleName}}::OperationMetadata.new(
+        operation_id: '{{{operationId}}}',
+        http_method: '{{{method}}}',
+        url_template: '{{{urlTemplate}}}',
+        tags: [{{#tags}}{{lead}}'{{{value}}}'{{/tags}}],
+        summary: '{{{summary}}}',
+        deprecated: {{deprecated}},
+        security: [{{#security}}{{lead}}[{{#requirements}}{{lead}}::{{moduleName}}::SecurityRequirement.new(scheme: '{{{scheme}}}', scopes: [{{#scopes}}{{lead}}'{{{value}}}'{{/scopes}}]){{/requirements}}]{{/security}}],
+        extensions: { {{#extensions}}{{lead}}'{{{name}}}' => '{{{value}}}'{{/extensions}} }
+      )
+      private_constant :{{{vendorExtensions.rubyOp.metadataName}}}
+{{/vendorExtensions.op.metadataDeclarations}}

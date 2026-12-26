@@ -17,9 +17,20 @@ import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
 import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
+import { operationDetails, operationMetadata } from "../operation-metadata.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import { Task } from "../models/index.js";
 
+const getCurrentTaskOperation = operationMetadata({
+  operationId: "getCurrentTask",
+  method: "GET",
+  urlTemplate: "/tasks/current",
+  tags: ["tasks"],
+  summary: "",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
 /**
  * The contract of {@link TasksApi}: every operation of the Tasks API group and its
  * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
@@ -28,22 +39,26 @@ import { Task } from "../models/index.js";
 export interface TasksApiInterface {
   /**
    * The `getCurrentTask` operation.
+   * Tags: tasks
    */
   getCurrentTask(requestOptions?: RequestOptions): Promise<Task>;
   /**
    * The `getCurrentTask` operation with its status code, headers and body.
+   * Tags: tasks
    */
   getCurrentTaskWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Task>>;
   /**
    * The `getCurrentTask` operation as a finished request that is not sent.
+   * Tags: tasks
    */
   getCurrentTaskAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `getCurrentTask` operation with its response body as an unread stream.
+   * Tags: tasks
    */
   getCurrentTaskWithStreamingResponse(
     requestOptions?: RequestOptions,
@@ -64,10 +79,12 @@ export class TasksApi extends BaseApi implements TasksApiInterface {
   }
 
   /**
+   * Tags: tasks
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Task
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getCurrentTaskOperation)
   async getCurrentTask(requestOptions?: RequestOptions): Promise<Task> {
     const getCurrentTaskResult =
       await this.getCurrentTaskWithHttpInfo(requestOptions);
@@ -88,9 +105,11 @@ export class TasksApi extends BaseApi implements TasksApiInterface {
 
   /**
    * The getCurrentTask operation, with its status code, headers and body.
+   * Tags: tasks
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getCurrentTaskOperation)
   async getCurrentTaskWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Task>> {
@@ -105,9 +124,11 @@ export class TasksApi extends BaseApi implements TasksApiInterface {
    * Builds the request of `getCurrentTask` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: tasks
    *
    * @returns the finished request
    */
+  @operationDetails(getCurrentTaskOperation)
   async getCurrentTaskAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -134,18 +155,19 @@ export class TasksApi extends BaseApi implements TasksApiInterface {
       operationName: "getCurrentTask",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getCurrentTask",
-      urlTemplate: "/tasks/current",
+      metadata: getCurrentTaskOperation,
     });
   }
 
   /**
    * Performs `getCurrentTask` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: tasks
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getCurrentTaskOperation)
   async getCurrentTaskWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {

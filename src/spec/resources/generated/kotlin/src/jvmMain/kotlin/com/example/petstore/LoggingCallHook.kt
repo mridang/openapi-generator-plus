@@ -48,7 +48,7 @@ class LoggingCallHook private constructor(
 
         override fun retry(info: RetryInfo) {
             attempts++
-            described(logger.atWarn())
+            described(logger.atWarn(), "")
                 .addKeyValue("retry.reason", reasonOf(info))
                 .addKeyValue("retry.attempt", info.attempt)
                 .addKeyValue("retry.delay", seconds(info.delay))
@@ -60,7 +60,7 @@ class LoggingCallHook private constructor(
         override fun finish(outcome: CallOutcome) {
             val headers = outcome.headers
             if (logger.isDebugEnabled) {
-                described(logger.atDebug())
+                described(logger.atDebug(), info.tags.joinToString(","))
                     .addIfPresent("http.response.status_code", outcome.statusCode.takeIf { it > 0 })
                     .addKeyValue("http.client.request.duration", seconds(outcome.duration))
                     .addKeyValue("http.request.attempts", attempts)
@@ -82,9 +82,13 @@ class LoggingCallHook private constructor(
             }
         }
 
-        private fun described(event: LoggingEventBuilder): LoggingEventBuilder =
+        private fun described(
+            event: LoggingEventBuilder,
+            tags: String,
+        ): LoggingEventBuilder =
             event
                 .addKeyValue("operation.name", info.operationId)
+                .addIfPresent("operation.tags", tags.ifEmpty { null })
                 .addKeyValue("http.request.method", info.method)
                 .addKeyValue("server.address", info.serverAddress)
                 .addKeyValue("url.template", info.urlTemplate)

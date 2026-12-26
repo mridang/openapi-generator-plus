@@ -1,0 +1,19 @@
+{{>api_info}}
+
+package {{invokerPackage}};
+
+import java.util.List;
+
+/**
+ * One security scheme that an operation asks for, with the scopes it asks of it.
+ *
+ * @param scheme the name of the scheme in the specification
+ * @param scopes the scopes, in document order
+ */
+public record SecurityRequirement(String scheme, List<String> scopes) {
+
+    /** Copies the scopes, so that the requirement cannot be changed. */
+    public SecurityRequirement {
+        scopes = List.copyOf(scopes);
+    }
+}

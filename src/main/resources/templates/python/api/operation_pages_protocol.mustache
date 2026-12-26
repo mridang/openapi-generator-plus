@@ -2,5 +2,7 @@
     def {{vendorExtensions.op.pagesMethodName}}(
         self,
 {{>api/operation_args}}    ) -> 'Paginator[{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.decided.callPagination.cursorTypeArgument}}}]':
-        """The ``{{vendorExtensions.op.pagesMethodName}}`` operation: the items of a paged list as a lazy paginator.{{{vendorExtensions.py.deprecatedSentence}}}"""
+        """The ``{{vendorExtensions.op.pagesMethodName}}`` operation: the items of a paged list as a lazy paginator.{{{vendorExtensions.py.deprecatedSentence}}}{{#vendorExtensions.py.metadataDocLines}}
+        {{{.}}}{{/vendorExtensions.py.metadataDocLines}}{{#vendorExtensions.py.metadataDocEnd}}
+        {{/vendorExtensions.py.metadataDocEnd}}"""
         ...

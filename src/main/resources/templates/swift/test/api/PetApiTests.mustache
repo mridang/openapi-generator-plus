@@ -3098,6 +3098,69 @@ final class PetApiTests {
         #expect(error?.statusCode == 404)
         #expect(error?.responseBody?.contains("rex") == true)
     }
+    /// Keeps what it is told of each call, and refuses the calls of the tag it names.
+    private final class MetadataHook: CallHook, @unchecked Sendable {
+        struct Refused: Error, Equatable {}
+
+        let told = LockedValue([CallInfo]())
+        private let refusedTag: String?
+
+        init(refusedTag: String? = nil) {
+            self.refusedTag = refusedTag
+        }
+
+        func start(info: CallInfo, headers: inout [String: String]) throws -> (any CallObserver)? {
+            told.update { $0.append(info) }
+            if let refusedTag, info.tags.contains(refusedTag) {
+                throw Refused()
+            }
+            return nil
+        }
+    }
+
+    private func petApi(_ client: MockApiClient, hook: MetadataHook) -> PetApi {
+        client.responseBody = "[]"
+        let config = ConfigurationBuilder().baseURL("http://localhost").callHook(hook).build()
+        return PetApi(apiClient: client, config: config)
+    }
+
+    // bhv: opmeta001
+    @Test("the call hook is told the tags, summary, deprecation, security and extensions of the operation")
+    func testTheCallHookIsToldTheTagsSummaryDeprecationSecurityAndExtensionsOfTheOperation() async throws {
+        let hook = MetadataHook()
+
+        _ = try await petApi(MockApiClient(), hook: hook).findPetsByStatus()
+
+        let info = try #require(hook.told.get().first)
+        #expect(info.operationId == "findPetsByStatus")
+        #expect(info.tags == ["pet", "adoptions"])
+        #expect(info.summary == "Finds Pets by status")
+        #expect(info.deprecated)
+        #expect(
+            info.security == [
+                [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+                [SecurityRequirement(scheme: "petStoreBearer", scopes: [])]
+            ])
+        #expect(
+            info.extensions == [
+                "x-speakeasy-deprecation-message": "\"Listing by status moved to the paged catalog\"",
+                "x-speakeasy-deprecation-replacement": "\"listPetCatalog\"",
+                "x-ms-deprecation": "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"
+            ])
+    }
+
+    // bhv: opmeta003
+    @Test("a call hook refuses an operation by its tag and nothing is sent")
+    func testACallHookRefusesAnOperationByItsTagAndNothingIsSent() async throws {
+        let client = MockApiClient()
+        let api = petApi(client, hook: MetadataHook(refusedTag: "adoptions"))
+
+        await #expect(throws: MetadataHook.Refused()) {
+            _ = try await api.findPetsByStatus()
+        }
+        #expect(client.lastURL == "")
+    }
+
 }
 
 

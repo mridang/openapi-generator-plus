@@ -10,6 +10,7 @@
 import '../api_result.dart';
 import '../auth/authenticator.dart';
 import '../built_request.dart';
+import '../operation_metadata.dart';
 import '../byte_stream.dart';
 import 'base_api.dart';
 import '../object_serializer.dart';
@@ -23,17 +24,29 @@ import 'options/search_documents_options.dart';
 /// class to substitute a hand-written fake in your own tests.
 abstract interface class DocumentsApiInterface {
   /// The `searchDocuments` operation.
+  ///
+  /// - Tags: documents
+  ///
   Future<DocumentShapes> searchDocuments(SearchDocumentsOptions? options);
 
   /// The `searchDocuments` operation with its status code, headers and body.
+  ///
+  /// - Tags: documents
+  ///
   Future<ApiResult<DocumentShapes>> searchDocumentsWithHttpInfo(
     SearchDocumentsOptions? options,
   );
 
+  ///
+  /// - Tags: documents
+  ///
   Future<BuiltRequest> searchDocumentsAsRequest(
     SearchDocumentsOptions? options,
   );
 
+  ///
+  /// - Tags: documents
+  ///
   Future<ByteStream> searchDocumentsWithStreamingResponse(
     SearchDocumentsOptions? options,
   );
@@ -48,6 +61,20 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
     super.schemeAuthenticators,
   });
 
+  static const _searchDocumentsMetadata = OperationMetadata(
+    operationId: 'searchDocuments',
+    method: 'GET',
+    urlTemplate: '/search/documents',
+    tags: ['documents'],
+    summary: '',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
+  ///
+  /// - Tags: documents
+  ///
   /// `contentTypes` The content types to match. (optional)
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -74,6 +101,9 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   }
 
   /// The searchDocuments operation, with its status code, headers and body.
+  ///
+  /// - Tags: documents
+  ///
   @override
   Future<ApiResult<DocumentShapes>> searchDocumentsWithHttpInfo(
     SearchDocumentsOptions? options,
@@ -89,6 +119,9 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   /// Builds the request of [searchDocuments] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: documents
+  ///
   @override
   Future<BuiltRequest> searchDocumentsAsRequest(
     SearchDocumentsOptions? options,
@@ -126,6 +159,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
         operation: 'DocumentsApi.searchDocuments',
         operationId: 'searchDocuments',
         urlTemplate: '/search/documents',
+        metadata: _searchDocumentsMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -149,6 +183,9 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   /// Performs [searchDocuments] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: documents
+  ///
   @override
   Future<ByteStream> searchDocumentsWithStreamingResponse(
     SearchDocumentsOptions? options,

@@ -6,6 +6,7 @@ namespace PetstoreClient\Test;
 
 use PetstoreClient\Api\BaseApi;
 use PetstoreClient\ApiResult;
+use PetstoreClient\OperationMetadata;
 use PetstoreClient\ByteStream;
 use PetstoreClient\CancellationToken;
 use PetstoreClient\SseStream;
@@ -122,8 +123,7 @@ class TestableApi extends BaseApi
             $contentType,
             $returnType,
             $auth,
-            operationId: $operationId,
-            urlTemplate: $urlTemplate
+            metadata: new OperationMetadata($operationId, $method, $urlTemplate)
         );
     }
 
@@ -199,8 +199,7 @@ class TestableApi extends BaseApi
             null,
             ['text/event-stream'],
             'application/json',
-            operationId: 'watchEvents',
-            urlTemplate: '/items/events',
+            metadata: new OperationMetadata('watchEvents', 'GET', '/items/events'),
             streamOptions: $streamOptions
         );
     }

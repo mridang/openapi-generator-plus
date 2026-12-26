@@ -35,6 +35,7 @@ interface ProblemsApiInterface
 {
     /**
      * Read a fallback, declaring a default response
+     * Tags: problems
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -46,6 +47,7 @@ interface ProblemsApiInterface
 
     /**
      * Read a fallback, declaring a default response, with its status code, headers and body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -60,6 +62,7 @@ interface ProblemsApiInterface
     /**
      * Builds the request of getFallback and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -70,6 +73,7 @@ interface ProblemsApiInterface
     /**
      * Performs getFallback and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -83,6 +87,7 @@ interface ProblemsApiInterface
 
     /**
      * Read a member, declaring a 404 with a different schema
+     * Tags: problems
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetMemberOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -94,6 +99,7 @@ interface ProblemsApiInterface
 
     /**
      * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetMemberOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -108,6 +114,7 @@ interface ProblemsApiInterface
     /**
      * Builds the request of getMember and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetMemberOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -118,6 +125,7 @@ interface ProblemsApiInterface
     /**
      * Performs getMember and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetMemberOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -130,6 +138,7 @@ interface ProblemsApiInterface
 
     /**
      * Read a project, declaring a 404 with its own schema
+     * Tags: problems
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetProjectOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -141,6 +150,7 @@ interface ProblemsApiInterface
 
     /**
      * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetProjectOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -155,6 +165,7 @@ interface ProblemsApiInterface
     /**
      * Builds the request of getProject and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetProjectOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -165,6 +176,7 @@ interface ProblemsApiInterface
     /**
      * Performs getProject and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetProjectOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -177,6 +189,7 @@ interface ProblemsApiInterface
 
     /**
      * Read a range, declaring one schema for every 4XX status
+     * Tags: problems
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetRangeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -188,6 +201,7 @@ interface ProblemsApiInterface
 
     /**
      * Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetRangeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -202,6 +216,7 @@ interface ProblemsApiInterface
     /**
      * Builds the request of getRange and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetRangeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -212,6 +227,7 @@ interface ProblemsApiInterface
     /**
      * Performs getRange and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetRangeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -224,6 +240,7 @@ interface ProblemsApiInterface
 
     /**
      * Read an upstream, declaring one schema for every 5XX status
+     * Tags: problems
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -235,6 +252,7 @@ interface ProblemsApiInterface
 
     /**
      * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -249,6 +267,7 @@ interface ProblemsApiInterface
     /**
      * Builds the request of getUpstream and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -259,6 +278,7 @@ interface ProblemsApiInterface
     /**
      * Performs getUpstream and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -272,6 +292,7 @@ interface ProblemsApiInterface
 
     /**
      * Take a lock, declaring one schema under two statuses
+     * Tags: problems
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TakeLockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -285,6 +306,7 @@ interface ProblemsApiInterface
 
     /**
      * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TakeLockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -301,6 +323,7 @@ interface ProblemsApiInterface
     /**
      * Builds the request of takeLock and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TakeLockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -311,6 +334,7 @@ interface ProblemsApiInterface
     /**
      * Performs takeLock and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TakeLockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.

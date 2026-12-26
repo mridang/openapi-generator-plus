@@ -10,6 +10,7 @@
 import '../api_result.dart';
 import '../auth/authenticator.dart';
 import '../built_request.dart';
+import '../operation_metadata.dart';
 import '../byte_stream.dart';
 import 'base_api.dart';
 import '../object_serializer.dart';
@@ -34,114 +35,186 @@ import 'options/take_lock_options.dart';
 /// class to substitute a hand-written fake in your own tests.
 abstract interface class ProblemsApiInterface {
   /// The `getFallback` operation.
+  ///
+  /// - Tags: problems
+  ///
   Future<Result> getFallback(String fallbackId, GetFallbackOptions? options);
 
   /// The `getFallback` operation with its status code, headers and body.
+  ///
+  /// - Tags: problems
+  ///
   Future<ApiResult<Result>> getFallbackWithHttpInfo(
     String fallbackId,
     GetFallbackOptions? options,
   );
 
+  ///
+  /// - Tags: problems
+  ///
   Future<BuiltRequest> getFallbackAsRequest(
     String fallbackId,
     GetFallbackOptions? options,
   );
 
+  ///
+  /// - Tags: problems
+  ///
   Future<ByteStream> getFallbackWithStreamingResponse(
     String fallbackId,
     GetFallbackOptions? options,
   );
 
   /// The `getMember` operation.
+  ///
+  /// - Tags: problems
+  ///
   Future<Result> getMember(String memberId, GetMemberOptions? options);
 
   /// The `getMember` operation with its status code, headers and body.
+  ///
+  /// - Tags: problems
+  ///
   Future<ApiResult<Result>> getMemberWithHttpInfo(
     String memberId,
     GetMemberOptions? options,
   );
 
+  ///
+  /// - Tags: problems
+  ///
   Future<BuiltRequest> getMemberAsRequest(
     String memberId,
     GetMemberOptions? options,
   );
 
+  ///
+  /// - Tags: problems
+  ///
   Future<ByteStream> getMemberWithStreamingResponse(
     String memberId,
     GetMemberOptions? options,
   );
 
   /// The `getProject` operation.
+  ///
+  /// - Tags: problems
+  ///
   Future<Result> getProject(String projectId, GetProjectOptions? options);
 
   /// The `getProject` operation with its status code, headers and body.
+  ///
+  /// - Tags: problems
+  ///
   Future<ApiResult<Result>> getProjectWithHttpInfo(
     String projectId,
     GetProjectOptions? options,
   );
 
+  ///
+  /// - Tags: problems
+  ///
   Future<BuiltRequest> getProjectAsRequest(
     String projectId,
     GetProjectOptions? options,
   );
 
+  ///
+  /// - Tags: problems
+  ///
   Future<ByteStream> getProjectWithStreamingResponse(
     String projectId,
     GetProjectOptions? options,
   );
 
   /// The `getRange` operation.
+  ///
+  /// - Tags: problems
+  ///
   Future<Result> getRange(String rangeId, GetRangeOptions? options);
 
   /// The `getRange` operation with its status code, headers and body.
+  ///
+  /// - Tags: problems
+  ///
   Future<ApiResult<Result>> getRangeWithHttpInfo(
     String rangeId,
     GetRangeOptions? options,
   );
 
+  ///
+  /// - Tags: problems
+  ///
   Future<BuiltRequest> getRangeAsRequest(
     String rangeId,
     GetRangeOptions? options,
   );
 
+  ///
+  /// - Tags: problems
+  ///
   Future<ByteStream> getRangeWithStreamingResponse(
     String rangeId,
     GetRangeOptions? options,
   );
 
   /// The `getUpstream` operation.
+  ///
+  /// - Tags: problems
+  ///
   Future<Result> getUpstream(String upstreamId, GetUpstreamOptions? options);
 
   /// The `getUpstream` operation with its status code, headers and body.
+  ///
+  /// - Tags: problems
+  ///
   Future<ApiResult<Result>> getUpstreamWithHttpInfo(
     String upstreamId,
     GetUpstreamOptions? options,
   );
 
+  ///
+  /// - Tags: problems
+  ///
   Future<BuiltRequest> getUpstreamAsRequest(
     String upstreamId,
     GetUpstreamOptions? options,
   );
 
+  ///
+  /// - Tags: problems
+  ///
   Future<ByteStream> getUpstreamWithStreamingResponse(
     String upstreamId,
     GetUpstreamOptions? options,
   );
 
   /// The `takeLock` operation.
+  ///
+  /// - Tags: problems
+  ///
   Future<Result> takeLock(String lockId, TakeLockOptions? options);
 
   /// The `takeLock` operation with its status code, headers and body.
+  ///
+  /// - Tags: problems
+  ///
   Future<ApiResult<Result>> takeLockWithHttpInfo(
     String lockId,
     TakeLockOptions? options,
   );
 
+  ///
+  /// - Tags: problems
+  ///
   Future<BuiltRequest> takeLockAsRequest(
     String lockId,
     TakeLockOptions? options,
   );
 
+  ///
+  /// - Tags: problems
+  ///
   Future<ByteStream> takeLockWithStreamingResponse(
     String lockId,
     TakeLockOptions? options,
@@ -158,7 +231,21 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     super.schemeAuthenticators,
   });
 
+  static const _getFallbackMetadata = OperationMetadata(
+    operationId: 'getFallback',
+    method: 'GET',
+    urlTemplate: '/fallbacks/{fallbackId}',
+    tags: ['problems'],
+    summary: 'Read a fallback, declaring a default response',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Read a fallback, declaring a default response
+  ///
+  /// - Tags: problems
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `UnexpectedFailureException` on HTTP default with a `UnexpectedFailure` body.
   @override
@@ -185,6 +272,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read a fallback, declaring a default response, with its status code, headers and body.
+  ///
+  /// - Tags: problems
+  ///
   /// Throws `UnexpectedFailureException` on HTTP default with a `UnexpectedFailure` body.
   @override
   Future<ApiResult<Result>> getFallbackWithHttpInfo(
@@ -201,6 +291,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /// Builds the request of [getFallback] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: problems
+  ///
   @override
   Future<BuiltRequest> getFallbackAsRequest(
     String fallbackId,
@@ -255,6 +348,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         operation: 'ProblemsApi.getFallback',
         operationId: 'getFallback',
         urlTemplate: '/fallbacks/{fallbackId}',
+        metadata: _getFallbackMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -284,6 +378,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `UnexpectedFailureException` on HTTP default with a `UnexpectedFailure` body.
+  ///
+  /// - Tags: problems
+  ///
   @override
   Future<ByteStream> getFallbackWithStreamingResponse(
     String fallbackId,
@@ -292,7 +389,21 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return invokeForStreamingResponse(_getFallbackCall(fallbackId, options));
   }
 
+  static const _getMemberMetadata = OperationMetadata(
+    operationId: 'getMember',
+    method: 'GET',
+    urlTemplate: '/members/{memberId}',
+    tags: ['problems'],
+    summary: 'Read a member, declaring a 404 with a different schema',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Read a member, declaring a 404 with a different schema
+  ///
+  /// - Tags: problems
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `MemberNotFoundException` on HTTP 404 with a `MemberNotFound` body.
   @override
@@ -316,6 +427,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+  ///
+  /// - Tags: problems
+  ///
   /// Throws `MemberNotFoundException` on HTTP 404 with a `MemberNotFound` body.
   @override
   Future<ApiResult<Result>> getMemberWithHttpInfo(
@@ -332,6 +446,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /// Builds the request of [getMember] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: problems
+  ///
   @override
   Future<BuiltRequest> getMemberAsRequest(
     String memberId,
@@ -383,6 +500,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         operation: 'ProblemsApi.getMember',
         operationId: 'getMember',
         urlTemplate: '/members/{memberId}',
+        metadata: _getMemberMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -412,6 +530,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `MemberNotFoundException` on HTTP 404 with a `MemberNotFound` body.
+  ///
+  /// - Tags: problems
+  ///
   @override
   Future<ByteStream> getMemberWithStreamingResponse(
     String memberId,
@@ -420,7 +541,21 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return invokeForStreamingResponse(_getMemberCall(memberId, options));
   }
 
+  static const _getProjectMetadata = OperationMetadata(
+    operationId: 'getProject',
+    method: 'GET',
+    urlTemplate: '/projects/{projectId}',
+    tags: ['problems'],
+    summary: 'Read a project, declaring a 404 with its own schema',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Read a project, declaring a 404 with its own schema
+  ///
+  /// - Tags: problems
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `ProjectNotFoundException` on HTTP 404 with a `ProjectNotFound` body.
   @override
@@ -447,6 +582,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+  ///
+  /// - Tags: problems
+  ///
   /// Throws `ProjectNotFoundException` on HTTP 404 with a `ProjectNotFound` body.
   @override
   Future<ApiResult<Result>> getProjectWithHttpInfo(
@@ -463,6 +601,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /// Builds the request of [getProject] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: problems
+  ///
   @override
   Future<BuiltRequest> getProjectAsRequest(
     String projectId,
@@ -514,6 +655,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         operation: 'ProblemsApi.getProject',
         operationId: 'getProject',
         urlTemplate: '/projects/{projectId}',
+        metadata: _getProjectMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -543,6 +685,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `ProjectNotFoundException` on HTTP 404 with a `ProjectNotFound` body.
+  ///
+  /// - Tags: problems
+  ///
   @override
   Future<ByteStream> getProjectWithStreamingResponse(
     String projectId,
@@ -551,7 +696,21 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return invokeForStreamingResponse(_getProjectCall(projectId, options));
   }
 
+  static const _getRangeMetadata = OperationMetadata(
+    operationId: 'getRange',
+    method: 'GET',
+    urlTemplate: '/ranges/{rangeId}',
+    tags: ['problems'],
+    summary: 'Read a range, declaring one schema for every 4XX status',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Read a range, declaring one schema for every 4XX status
+  ///
+  /// - Tags: problems
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `RejectedRequestException` on HTTP 4XX with a `RejectedRequest` body.
   @override
@@ -575,6 +734,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+  ///
+  /// - Tags: problems
+  ///
   /// Throws `RejectedRequestException` on HTTP 4XX with a `RejectedRequest` body.
   @override
   Future<ApiResult<Result>> getRangeWithHttpInfo(
@@ -591,6 +753,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /// Builds the request of [getRange] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: problems
+  ///
   @override
   Future<BuiltRequest> getRangeAsRequest(
     String rangeId,
@@ -642,6 +807,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         operation: 'ProblemsApi.getRange',
         operationId: 'getRange',
         urlTemplate: '/ranges/{rangeId}',
+        metadata: _getRangeMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -671,6 +837,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `RejectedRequestException` on HTTP 4XX with a `RejectedRequest` body.
+  ///
+  /// - Tags: problems
+  ///
   @override
   Future<ByteStream> getRangeWithStreamingResponse(
     String rangeId,
@@ -679,7 +848,21 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return invokeForStreamingResponse(_getRangeCall(rangeId, options));
   }
 
+  static const _getUpstreamMetadata = OperationMetadata(
+    operationId: 'getUpstream',
+    method: 'GET',
+    urlTemplate: '/upstreams/{upstreamId}',
+    tags: ['problems'],
+    summary: 'Read an upstream, declaring one schema for every 5XX status',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Read an upstream, declaring one schema for every 5XX status
+  ///
+  /// - Tags: problems
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `UpstreamFailureException` on HTTP 5XX with a `UpstreamFailure` body.
   @override
@@ -706,6 +889,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+  ///
+  /// - Tags: problems
+  ///
   /// Throws `UpstreamFailureException` on HTTP 5XX with a `UpstreamFailure` body.
   @override
   Future<ApiResult<Result>> getUpstreamWithHttpInfo(
@@ -722,6 +908,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /// Builds the request of [getUpstream] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: problems
+  ///
   @override
   Future<BuiltRequest> getUpstreamAsRequest(
     String upstreamId,
@@ -776,6 +965,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         operation: 'ProblemsApi.getUpstream',
         operationId: 'getUpstream',
         urlTemplate: '/upstreams/{upstreamId}',
+        metadata: _getUpstreamMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -805,6 +995,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `UpstreamFailureException` on HTTP 5XX with a `UpstreamFailure` body.
+  ///
+  /// - Tags: problems
+  ///
   @override
   Future<ByteStream> getUpstreamWithStreamingResponse(
     String upstreamId,
@@ -813,7 +1006,21 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return invokeForStreamingResponse(_getUpstreamCall(upstreamId, options));
   }
 
+  static const _takeLockMetadata = OperationMetadata(
+    operationId: 'takeLock',
+    method: 'PUT',
+    urlTemplate: '/locks/{lockId}',
+    tags: ['problems'],
+    summary: 'Take a lock, declaring one schema under two statuses',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Take a lock, declaring one schema under two statuses
+  ///
+  /// - Tags: problems
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `StateConflictException` on HTTP 409 with a `StateConflict` body.
   /// Throws `StateConflictException` on HTTP 423 with a `StateConflict` body.
@@ -838,6 +1045,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   }
 
   /// Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+  ///
+  /// - Tags: problems
+  ///
   /// Throws `StateConflictException` on HTTP 409 with a `StateConflict` body.
   /// Throws `StateConflictException` on HTTP 423 with a `StateConflict` body.
   @override
@@ -855,6 +1065,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /// Builds the request of [takeLock] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: problems
+  ///
   @override
   Future<BuiltRequest> takeLockAsRequest(
     String lockId,
@@ -906,6 +1119,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         operation: 'ProblemsApi.takeLock',
         operationId: 'takeLock',
         urlTemplate: '/locks/{lockId}',
+        metadata: _takeLockMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -939,6 +1153,9 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /// when you stop early.
   /// Throws `StateConflictException` on HTTP 409 with a `StateConflict` body.
   /// Throws `StateConflictException` on HTTP 423 with a `StateConflict` body.
+  ///
+  /// - Tags: problems
+  ///
   @override
   Future<ByteStream> takeLockWithStreamingResponse(
     String lockId,

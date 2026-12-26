@@ -18,6 +18,7 @@
 {{/vendorExtensions.ex.deprecatedDocLines}}
 
   The success response is {{{vendorExtensions.ex.streamResultDoc}}}. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+{{>api/api_metadata_doc}}
 
   ## Parameters
   {{#pathParams}}
@@ -87,6 +88,7 @@
 
   @doc """
   Bang version of `{{vendorExtensions.op.streamMethodName}}`. Raises on error.
+{{>api/api_metadata_doc}}
   """
 {{#vendorExtensions.ex.deprecatedAttributeLines}}
   {{{.}}}

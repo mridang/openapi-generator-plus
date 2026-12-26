@@ -9,9 +9,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -23,6 +25,8 @@ import org.openapitools.codegen.CodegenServer;
  * the templates.
  */
 final class KotlinApiViews {
+
+    private static final Pattern SNAKE_BOUNDARY = Pattern.compile("(?<=[a-z0-9])(?=[A-Z])");
 
     private final UnaryOperator<String> comment;
     private final UnaryOperator<String> line;
@@ -54,6 +58,8 @@ final class KotlinApiViews {
         final Map<?, ?> view = decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
         final Map<String, Object> out = new LinkedHashMap<>();
         final boolean selects = call.callSelectsContentType();
+        out.put("metadataName", metadataName(Objects.toString(op.operationId, "")));
+        out.put("metadataDocLines", metadataDocLines(view.get("metadataDocLines")));
         out.put("selects", OptionalBlock.when(selects));
         out.put("selectsDocs", OptionalBlock.of(selects
                 ? "@param requestContentType one of the declared request content-types; when null the first declared"
@@ -127,6 +133,23 @@ final class KotlinApiViews {
         out.put("externalDocs", externalDocs(op.externalDocs == null ? null : op.externalDocs.getDescription(),
                 op.externalDocs == null ? null : op.externalDocs.getUrl(), op.externalDocs != null));
         pagination(out, call.callPagination());
+        return out;
+    }
+
+    /** The name of the constant that holds the metadata of the operation (D1140). */
+    private static String metadataName(String operationId) {
+        return SNAKE_BOUNDARY.matcher(operationId).replaceAll("_").toUpperCase(Locale.ROOT) + "_METADATA";
+    }
+
+    /** The metadata block of the documentation as a KDoc list, with the blank line that opens it. */
+    private List<String> metadataDocLines(@Nullable Object lines) {
+        final List<String> out = new ArrayList<>();
+        for (final Object item : list(lines)) {
+            if (out.isEmpty()) {
+                out.add("*");
+            }
+            out.add("* - " + line.apply(Objects.toString(item)));
+        }
         return out;
     }
 

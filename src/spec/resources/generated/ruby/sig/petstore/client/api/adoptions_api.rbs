@@ -19,21 +19,25 @@ module Petstore::Client
     end
     class AdoptionsApi < BaseApi
       def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
+      CREATE_ADOPTION_METADATA: ::Petstore::Client::OperationMetadata
       def create_adoption: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> Models::Adoption
       def create_adoption_with_http_info: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::ApiResult[Models::Adoption]
       def create_adoption_with_streaming_response: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::ByteStream
       def create_adoption_as_request: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::BuiltRequest
       private def create_adoption_call_description: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
+      FIND_PETS_BY_STATUS_METADATA: ::Petstore::Client::OperationMetadata
       def find_pets_by_status: (?Options::FindPetsByStatusOptions? options) -> Array[Models::Pet]
       def find_pets_by_status_with_http_info: (?Options::FindPetsByStatusOptions? options) -> ::Petstore::Client::ApiResult[Array[Models::Pet]]
       def find_pets_by_status_with_streaming_response: (?Options::FindPetsByStatusOptions? options) -> ::Petstore::Client::ByteStream
       def find_pets_by_status_as_request: (?Options::FindPetsByStatusOptions? options) -> ::Petstore::Client::BuiltRequest
       private def find_pets_by_status_call_description: (?Options::FindPetsByStatusOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
+      GET_ADOPTION_METADATA: ::Petstore::Client::OperationMetadata
       def get_adoption: (String adoption_id, ?Options::GetAdoptionOptions? options) -> Models::AdoptionResult
       def get_adoption_with_http_info: (String adoption_id, ?Options::GetAdoptionOptions? options) -> ::Petstore::Client::ApiResult[Models::AdoptionResult]
       def get_adoption_with_streaming_response: (String adoption_id, ?Options::GetAdoptionOptions? options) -> ::Petstore::Client::ByteStream
       def get_adoption_as_request: (String adoption_id, ?Options::GetAdoptionOptions? options) -> ::Petstore::Client::BuiltRequest
       private def get_adoption_call_description: (String adoption_id, ?Options::GetAdoptionOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
+      UPLOAD_ADOPTION_CONTRACT_METADATA: ::Petstore::Client::OperationMetadata
       def upload_adoption_contract: (String adoption_id, ::Petstore::Client::BodySource body, ?Options::UploadAdoptionContractOptions? options) -> void
       def upload_adoption_contract_with_http_info: (String adoption_id, ::Petstore::Client::BodySource body, ?Options::UploadAdoptionContractOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def upload_adoption_contract_as_request: (String adoption_id, ::Petstore::Client::BodySource body, ?Options::UploadAdoptionContractOptions? options) -> ::Petstore::Client::BuiltRequest

@@ -125,7 +125,7 @@ function loggedCall(): array
     /** @var \ArrayObject<int, array{mixed, array<mixed>}> $records */
     $records = new \ArrayObject();
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    $info = new CallInfo('getItem', 'GET', '/items/{id}', 'https://api.example.com/items/7?key=hidden-value', 'api.example.com', new SystemClock());
+    $info = new CallInfo('getItem', 'GET', '/items/{id}', 'https://api.example.com/items/7?key=hidden-value', 'api.example.com', new SystemClock(), ['items']);
     $headers = [
         'Authorization' => 'Bearer hidden-value',
         'traceparent' => '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01',
@@ -148,7 +148,7 @@ test('the logging hook writes one debug record with the agreed fields', function
     expect($records)->toHaveCount(1);
     expect($records[0][0])->toBe('debug');
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    expect(implode(',', array_keys($records[0][1])))->toBe('operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id');
+    expect(implode(',', array_keys($records[0][1])))->toBe('operation.name,operation.tags,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id');
 })->group('logging001');
 
 test('no record of the logging hook holds a query string a header value or a credential', function (): void {

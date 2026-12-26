@@ -94,19 +94,35 @@ com/example/petstore/CallHook$Companion: public final fun chain ([Lcom/example/p
 com/example/petstore/CallHook: public abstract fun start (Lcom/example/petstore/CallInfo;Ljava/util/Map;)Lcom/example/petstore/CallObserver;
 com/example/petstore/CallHook: public static final field Companion Lcom/example/petstore/CallHook$Companion;
 com/example/petstore/CallInfo: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/CallInfo: public final fun component10 ()Ljava/util/List;
+com/example/petstore/CallInfo: public final fun component11 ()Ljava/util/Map;
 com/example/petstore/CallInfo: public final fun component2 ()Ljava/lang/String;
 com/example/petstore/CallInfo: public final fun component3 ()Ljava/lang/String;
 com/example/petstore/CallInfo: public final fun component4 ()Ljava/lang/String;
 com/example/petstore/CallInfo: public final fun component5 ()Ljava/lang/String;
 com/example/petstore/CallInfo: public final fun component6 ()Lcom/example/petstore/Clock;
-com/example/petstore/CallInfo: public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/Clock;)Lcom/example/petstore/CallInfo;
+com/example/petstore/CallInfo: public final fun component7 ()Ljava/util/List;
+com/example/petstore/CallInfo: public final fun component8 ()Ljava/lang/String;
+com/example/petstore/CallInfo: public final fun component9 ()Z
+com/example/petstore/CallInfo: public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/Clock;Ljava/util/List;Ljava/lang/String;ZLjava/util/List;Ljava/util/Map;)Lcom/example/petstore/CallInfo;
 com/example/petstore/CallInfo: public final fun getClock ()Lcom/example/petstore/Clock;
+com/example/petstore/CallInfo: public final fun getDeprecated ()Z
+com/example/petstore/CallInfo: public final fun getExtensions ()Ljava/util/Map;
 com/example/petstore/CallInfo: public final fun getMethod ()Ljava/lang/String;
 com/example/petstore/CallInfo: public final fun getOperationId ()Ljava/lang/String;
+com/example/petstore/CallInfo: public final fun getSecurity ()Ljava/util/List;
 com/example/petstore/CallInfo: public final fun getServerAddress ()Ljava/lang/String;
+com/example/petstore/CallInfo: public final fun getSummary ()Ljava/lang/String;
+com/example/petstore/CallInfo: public final fun getTags ()Ljava/util/List;
 com/example/petstore/CallInfo: public final fun getUrl ()Ljava/lang/String;
 com/example/petstore/CallInfo: public final fun getUrlTemplate ()Ljava/lang/String;
+com/example/petstore/CallInfo: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/CallInfo: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/Clock;)V
+com/example/petstore/CallInfo: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/Clock;Ljava/util/List;)V
+com/example/petstore/CallInfo: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/Clock;Ljava/util/List;Ljava/lang/String;)V
+com/example/petstore/CallInfo: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/Clock;Ljava/util/List;Ljava/lang/String;Z)V
+com/example/petstore/CallInfo: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/Clock;Ljava/util/List;Ljava/lang/String;ZLjava/util/List;)V
+com/example/petstore/CallInfo: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/Clock;Ljava/util/List;Ljava/lang/String;ZLjava/util/List;Ljava/util/Map;)V
 com/example/petstore/CallInfo: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/CallInfo: public fun hashCode ()I
 com/example/petstore/CallInfo: public fun toString ()Ljava/lang/String;
@@ -239,6 +255,19 @@ com/example/petstore/OpenTelemetryCallHook: public fun start (Lcom/example/petst
 com/example/petstore/OpenTelemetryCallHook: public static final field Companion Lcom/example/petstore/OpenTelemetryCallHook$Companion;
 com/example/petstore/OpenTelemetryCallHook: public static final fun create ()Lcom/example/petstore/OpenTelemetryCallHook;
 com/example/petstore/OpenTelemetryCallHook: public static final fun create (Lio/opentelemetry/api/OpenTelemetry;)Lcom/example/petstore/OpenTelemetryCallHook;
+com/example/petstore/OperationDetails$Alternative: public abstract fun requirements ()[Lcom/example/petstore/OperationDetails$Requirement;
+com/example/petstore/OperationDetails$Extension: public abstract fun name ()Ljava/lang/String;
+com/example/petstore/OperationDetails$Extension: public abstract fun value ()Ljava/lang/String;
+com/example/petstore/OperationDetails$Requirement: public abstract fun scheme ()Ljava/lang/String;
+com/example/petstore/OperationDetails$Requirement: public abstract fun scopes ()[Ljava/lang/String;
+com/example/petstore/OperationDetails: public abstract fun deprecated ()Z
+com/example/petstore/OperationDetails: public abstract fun extensions ()[Lcom/example/petstore/OperationDetails$Extension;
+com/example/petstore/OperationDetails: public abstract fun method ()Ljava/lang/String;
+com/example/petstore/OperationDetails: public abstract fun operationId ()Ljava/lang/String;
+com/example/petstore/OperationDetails: public abstract fun security ()[Lcom/example/petstore/OperationDetails$Alternative;
+com/example/petstore/OperationDetails: public abstract fun summary ()Ljava/lang/String;
+com/example/petstore/OperationDetails: public abstract fun tags ()[Ljava/lang/String;
+com/example/petstore/OperationDetails: public abstract fun urlTemplate ()Ljava/lang/String;
 com/example/petstore/Page: public final fun getItems ()Ljava/util/List;
 com/example/petstore/Page: public final fun getNextCursor ()Ljava/lang/Object;
 com/example/petstore/Page: public final fun getResult ()Lcom/example/petstore/ApiResult;
@@ -291,6 +320,15 @@ com/example/petstore/SecretString: public fun <init> (Ljava/lang/String;)V
 com/example/petstore/SecretString: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/SecretString: public fun hashCode ()I
 com/example/petstore/SecretString: public fun toString ()Ljava/lang/String;
+com/example/petstore/SecurityRequirement: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/SecurityRequirement: public final fun component2 ()Ljava/util/List;
+com/example/petstore/SecurityRequirement: public final fun copy (Ljava/lang/String;Ljava/util/List;)Lcom/example/petstore/SecurityRequirement;
+com/example/petstore/SecurityRequirement: public final fun getScheme ()Ljava/lang/String;
+com/example/petstore/SecurityRequirement: public final fun getScopes ()Ljava/util/List;
+com/example/petstore/SecurityRequirement: public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+com/example/petstore/SecurityRequirement: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/SecurityRequirement: public fun hashCode ()I
+com/example/petstore/SecurityRequirement: public fun toString ()Ljava/lang/String;
 com/example/petstore/ServerConfiguration: public final fun getDescription ()Ljava/lang/String;
 com/example/petstore/ServerConfiguration: public final fun getName ()Ljava/lang/String;
 com/example/petstore/ServerConfiguration: public final fun getUrl (Ljava/util/Map;)Ljava/lang/String;
@@ -6830,6 +6868,10 @@ com/example/petstore/models/WrapperInner: public fun toString ()Ljava/lang/Strin
 com/example/petstore/models/WrapperInner: public static final field Companion Lcom/example/petstore/models/WrapperInner$Companion;
 public abstract class com/example/petstore/api/BaseApi
 public abstract class com/example/petstore/auth/BaseAuthenticator : com/example/petstore/auth/Authenticator
+public abstract interface annotation class com/example/petstore/OperationDetails : java/lang/annotation/Annotation
+public abstract interface annotation class com/example/petstore/OperationDetails$Alternative : java/lang/annotation/Annotation
+public abstract interface annotation class com/example/petstore/OperationDetails$Extension : java/lang/annotation/Annotation
+public abstract interface annotation class com/example/petstore/OperationDetails$Requirement : java/lang/annotation/Annotation
 public abstract interface class com/example/petstore/ApiClient : java/lang/AutoCloseable
 public abstract interface class com/example/petstore/ApiStreamBody : java/lang/AutoCloseable
 public abstract interface class com/example/petstore/CallHook
@@ -6935,6 +6977,7 @@ public final class com/example/petstore/ResponseHeaders
 public final class com/example/petstore/ResponseHeaders$Companion
 public final class com/example/petstore/RetryInfo
 public final class com/example/petstore/SecretString
+public final class com/example/petstore/SecurityRequirement
 public final class com/example/petstore/ServerConfiguration
 public final class com/example/petstore/ServerSentEvent
 public final class com/example/petstore/ServerVariable

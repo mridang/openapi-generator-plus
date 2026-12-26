@@ -102,6 +102,8 @@ public interface StoreApiInterface {
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -114,6 +116,8 @@ public interface StoreApiInterface {
 
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -128,6 +132,8 @@ public interface StoreApiInterface {
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code AuditShelvesResponse}
@@ -139,6 +145,8 @@ public interface StoreApiInterface {
    * Audit the shelves, answering with the slots or with a task that was accepted, with its status
    * code, headers and body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code AuditShelvesResponse}
@@ -148,6 +156,8 @@ public interface StoreApiInterface {
 
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -163,6 +173,8 @@ public interface StoreApiInterface {
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -174,6 +186,8 @@ public interface StoreApiInterface {
 
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -188,6 +202,8 @@ public interface StoreApiInterface {
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -200,6 +216,8 @@ public interface StoreApiInterface {
   /**
    * Checks the ticket audit log
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -211,6 +229,8 @@ public interface StoreApiInterface {
 
   /**
    * Checks the ticket audit log
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -225,6 +245,8 @@ public interface StoreApiInterface {
   /**
    * Checks the ticket audit log
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
@@ -233,6 +255,8 @@ public interface StoreApiInterface {
 
   /**
    * Checks the ticket audit log, with its status code, headers and body.
+   *
+   * <p>Tags: store
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -243,6 +267,8 @@ public interface StoreApiInterface {
 
   /**
    * Checks the ticket audit log
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -258,6 +284,8 @@ public interface StoreApiInterface {
   /**
    * Checks the ticket audit log
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -269,6 +297,8 @@ public interface StoreApiInterface {
 
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -283,6 +313,8 @@ public interface StoreApiInterface {
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -296,6 +328,8 @@ public interface StoreApiInterface {
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code CountShelvesResponse}
@@ -307,6 +341,8 @@ public interface StoreApiInterface {
    * Count the shelves, answering with the counts or with a task that was accepted, with its status
    * code, headers and body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code CountShelvesResponse}
@@ -316,6 +352,8 @@ public interface StoreApiInterface {
 
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -331,6 +369,8 @@ public interface StoreApiInterface {
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -342,6 +382,8 @@ public interface StoreApiInterface {
 
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -356,6 +398,8 @@ public interface StoreApiInterface {
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -367,6 +411,9 @@ public interface StoreApiInterface {
 
   /**
    * Create an account
+   *
+   * <p>Tags: store <br>
+   * Extensions: x-fern-retries={"disabled":true}
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -382,6 +429,9 @@ public interface StoreApiInterface {
   /**
    * Create an account
    *
+   * <p>Tags: store <br>
+   * Extensions: x-fern-retries={"disabled":true}
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -396,6 +446,9 @@ public interface StoreApiInterface {
   /**
    * Create an account
    *
+   * <p>Tags: store <br>
+   * Extensions: x-fern-retries={"disabled":true}
+   *
    * @param account (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -406,6 +459,9 @@ public interface StoreApiInterface {
 
   /**
    * Create an account, with its status code, headers and body.
+   *
+   * <p>Tags: store <br>
+   * Extensions: x-fern-retries={"disabled":true}
    *
    * @param account (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -418,6 +474,9 @@ public interface StoreApiInterface {
 
   /**
    * Create an account
+   *
+   * <p>Tags: store <br>
+   * Extensions: x-fern-retries={"disabled":true}
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -434,6 +493,9 @@ public interface StoreApiInterface {
   /**
    * Create an account
    *
+   * <p>Tags: store <br>
+   * Extensions: x-fern-retries={"disabled":true}
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param account (required)
@@ -446,6 +508,9 @@ public interface StoreApiInterface {
 
   /**
    * Create an account
+   *
+   * <p>Tags: store <br>
+   * Extensions: x-fern-retries={"disabled":true}
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -462,6 +527,9 @@ public interface StoreApiInterface {
   /**
    * Create an account
    *
+   * <p>Tags: store <br>
+   * Extensions: x-fern-retries={"disabled":true}
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param account (required)
@@ -474,6 +542,9 @@ public interface StoreApiInterface {
 
   /**
    * Delete purchase order by ID
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -489,6 +560,9 @@ public interface StoreApiInterface {
 
   /**
    * Delete purchase order by ID
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -506,6 +580,9 @@ public interface StoreApiInterface {
   /**
    * Delete purchase order by ID
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param orderId ID of the order to delete (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -517,6 +594,9 @@ public interface StoreApiInterface {
 
   /**
    * Delete purchase order by ID, with its status code, headers and body.
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * @param orderId ID of the order to delete (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -530,6 +610,9 @@ public interface StoreApiInterface {
 
   /**
    * Delete purchase order by ID
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -546,6 +629,9 @@ public interface StoreApiInterface {
   /**
    * Delete purchase order by ID
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param orderId ID of the order to delete (required)
@@ -559,6 +645,8 @@ public interface StoreApiInterface {
   /**
    * Exports every order as JSON Lines, with an item schema beside the array schema
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
@@ -570,6 +658,8 @@ public interface StoreApiInterface {
 
   /**
    * Exports every order as JSON Lines, with an item schema beside the array schema
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
@@ -584,6 +674,8 @@ public interface StoreApiInterface {
 
   /**
    * Exports every order as JSON Lines, with an item schema beside the array schema
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -602,6 +694,8 @@ public interface StoreApiInterface {
   /**
    * Exports every order as JSON Lines, with an item schema beside the array schema
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -616,6 +710,8 @@ public interface StoreApiInterface {
   /**
    * Exports every order as a multipart/mixed body, one order per part
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
@@ -627,6 +723,8 @@ public interface StoreApiInterface {
 
   /**
    * Exports every order as a multipart/mixed body, one order per part
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
@@ -641,6 +739,8 @@ public interface StoreApiInterface {
 
   /**
    * Exports every order as a multipart/mixed body, one order per part
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -659,6 +759,8 @@ public interface StoreApiInterface {
   /**
    * Exports every order as a multipart/mixed body, one order per part
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -673,6 +775,8 @@ public interface StoreApiInterface {
   /**
    * Exports every order as JSON Lines
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
@@ -684,6 +788,8 @@ public interface StoreApiInterface {
 
   /**
    * Exports every order as JSON Lines
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
@@ -698,6 +804,8 @@ public interface StoreApiInterface {
 
   /**
    * Exports every order as JSON Lines
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -716,6 +824,8 @@ public interface StoreApiInterface {
   /**
    * Exports every order as JSON Lines
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -730,6 +840,8 @@ public interface StoreApiInterface {
   /**
    * Exports every order as a JSON text sequence
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
@@ -741,6 +853,8 @@ public interface StoreApiInterface {
 
   /**
    * Exports every order as a JSON text sequence
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
@@ -756,6 +870,8 @@ public interface StoreApiInterface {
 
   /**
    * Exports every order as a JSON text sequence
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -774,6 +890,8 @@ public interface StoreApiInterface {
   /**
    * Exports every order as a JSON text sequence
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -789,6 +907,8 @@ public interface StoreApiInterface {
   /**
    * Export the shelves, answering with the file or with the receipt of an export that was accepted
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -801,6 +921,8 @@ public interface StoreApiInterface {
 
   /**
    * Export the shelves, answering with the file or with the receipt of an export that was accepted
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -815,6 +937,8 @@ public interface StoreApiInterface {
   /**
    * Export the shelves, answering with the file or with the receipt of an export that was accepted
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code ExportShelvesResponse}
@@ -826,6 +950,8 @@ public interface StoreApiInterface {
    * Export the shelves, answering with the file or with the receipt of an export that was accepted,
    * with its status code, headers and body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code ExportShelvesResponse}
@@ -836,6 +962,8 @@ public interface StoreApiInterface {
 
   /**
    * Export the shelves, answering with the file or with the receipt of an export that was accepted
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -851,6 +979,8 @@ public interface StoreApiInterface {
   /**
    * Export the shelves, answering with the file or with the receipt of an export that was accepted
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -862,6 +992,8 @@ public interface StoreApiInterface {
 
   /**
    * Export the shelves, answering with the file or with the receipt of an export that was accepted
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -876,6 +1008,8 @@ public interface StoreApiInterface {
   /**
    * Export the shelves, answering with the file or with the receipt of an export that was accepted
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -887,6 +1021,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -901,6 +1037,8 @@ public interface StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -914,6 +1052,8 @@ public interface StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code Order}
@@ -925,6 +1065,8 @@ public interface StoreApiInterface {
    * Returns the latest order change, or streams the changes as server-sent events, with its status
    * code, headers and body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Order}
@@ -934,6 +1076,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -949,6 +1093,8 @@ public interface StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -960,6 +1106,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -974,6 +1122,8 @@ public interface StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -986,6 +1136,8 @@ public interface StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
@@ -997,6 +1149,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
@@ -1011,6 +1165,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -1029,6 +1185,8 @@ public interface StoreApiInterface {
   /**
    * Returns the latest order change, or streams the changes as server-sent events
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -1043,6 +1201,9 @@ public interface StoreApiInterface {
   /**
    * Read the audit trail, which needs a bearer token and an API key together
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBearer and apiKeyHeader
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1056,6 +1217,9 @@ public interface StoreApiInterface {
   /**
    * Read the audit trail, which needs a bearer token and an API key together
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBearer and apiKeyHeader
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1067,8 +1231,11 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Read the audit trail, which needs a bearer token and an API key together One security
-   * requirement that names two schemes, so a request carries both credentials.
+   * Read the audit trail, which needs a bearer token and an API key together
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBearer and apiKeyHeader One security requirement that names two schemes, so a
+   * request carries both credentials.
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -1079,8 +1246,11 @@ public interface StoreApiInterface {
 
   /**
    * Read the audit trail, which needs a bearer token and an API key together, with its status code,
-   * headers and body. One security requirement that names two schemes, so a request carries both
-   * credentials.
+   * headers and body.
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBearer and apiKeyHeader One security requirement that names two schemes, so a
+   * request carries both credentials.
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -1091,6 +1261,9 @@ public interface StoreApiInterface {
 
   /**
    * Read the audit trail, which needs a bearer token and an API key together
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBearer and apiKeyHeader
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -1106,6 +1279,9 @@ public interface StoreApiInterface {
   /**
    * Read the audit trail, which needs a bearer token and an API key together
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBearer and apiKeyHeader
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -1117,6 +1293,9 @@ public interface StoreApiInterface {
 
   /**
    * Read the audit trail, which needs a bearer token and an API key together
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBearer and apiKeyHeader
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -1131,6 +1310,9 @@ public interface StoreApiInterface {
   /**
    * Read the audit trail, which needs a bearer token and an API key together
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBearer and apiKeyHeader
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -1142,6 +1324,8 @@ public interface StoreApiInterface {
 
   /**
    * Echoes a swatch supplied via path, query and header parameters.
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -1157,6 +1341,8 @@ public interface StoreApiInterface {
   /**
    * Echoes a swatch supplied via path, query and header parameters.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1171,6 +1357,8 @@ public interface StoreApiInterface {
   /**
    * Echoes a swatch supplied via path, query and header parameters.
    *
+   * <p>Tags: store
+   *
    * @param pathSwatch (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1183,6 +1371,8 @@ public interface StoreApiInterface {
    * Echoes a swatch supplied via path, query and header parameters, with its status code, headers
    * and body.
    *
+   * <p>Tags: store
+   *
    * @param pathSwatch (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1194,6 +1384,8 @@ public interface StoreApiInterface {
 
   /**
    * Echoes a swatch supplied via path, query and header parameters.
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -1210,6 +1402,8 @@ public interface StoreApiInterface {
   /**
    * Echoes a swatch supplied via path, query and header parameters.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param pathSwatch (required)
@@ -1222,6 +1416,8 @@ public interface StoreApiInterface {
 
   /**
    * Echoes a swatch supplied via path, query and header parameters.
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -1238,6 +1434,8 @@ public interface StoreApiInterface {
   /**
    * Echoes a swatch supplied via path, query and header parameters.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param pathSwatch (required)
@@ -1250,6 +1448,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a model exercising schema defaults on deserialize.
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -1264,6 +1464,8 @@ public interface StoreApiInterface {
   /**
    * Returns a model exercising schema defaults on deserialize.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1277,6 +1479,8 @@ public interface StoreApiInterface {
   /**
    * Returns a model exercising schema defaults on deserialize.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code Defaults}
@@ -1288,6 +1492,8 @@ public interface StoreApiInterface {
    * Returns a model exercising schema defaults on deserialize, with its status code, headers and
    * body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Defaults}
@@ -1297,6 +1503,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a model exercising schema defaults on deserialize.
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -1312,6 +1520,8 @@ public interface StoreApiInterface {
   /**
    * Returns a model exercising schema defaults on deserialize.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -1323,6 +1533,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a model exercising schema defaults on deserialize.
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -1337,6 +1549,8 @@ public interface StoreApiInterface {
   /**
    * Returns a model exercising schema defaults on deserialize.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -1348,6 +1562,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a department (mutual-recursion codegen fixture).
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -1362,6 +1578,8 @@ public interface StoreApiInterface {
   /**
    * Returns a department (mutual-recursion codegen fixture).
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1375,6 +1593,8 @@ public interface StoreApiInterface {
   /**
    * Returns a department (mutual-recursion codegen fixture).
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code Department}
@@ -1386,6 +1606,8 @@ public interface StoreApiInterface {
    * Returns a department (mutual-recursion codegen fixture), with its status code, headers and
    * body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Department}
@@ -1395,6 +1617,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a department (mutual-recursion codegen fixture).
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -1410,6 +1634,8 @@ public interface StoreApiInterface {
   /**
    * Returns a department (mutual-recursion codegen fixture).
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -1421,6 +1647,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a department (mutual-recursion codegen fixture).
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -1435,6 +1663,8 @@ public interface StoreApiInterface {
   /**
    * Returns a department (mutual-recursion codegen fixture).
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -1446,6 +1676,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns categories grouped into an array of string-keyed maps.
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -1460,6 +1692,8 @@ public interface StoreApiInterface {
   /**
    * Returns categories grouped into an array of string-keyed maps.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1473,6 +1707,8 @@ public interface StoreApiInterface {
   /**
    * Returns categories grouped into an array of string-keyed maps.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code List<Map<String, Category>>}
@@ -1484,6 +1720,8 @@ public interface StoreApiInterface {
    * Returns categories grouped into an array of string-keyed maps, with its status code, headers
    * and body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Map<String, Category>>}
@@ -1494,6 +1732,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns categories grouped into an array of string-keyed maps.
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -1509,6 +1749,8 @@ public interface StoreApiInterface {
   /**
    * Returns categories grouped into an array of string-keyed maps.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -1520,6 +1762,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns categories grouped into an array of string-keyed maps.
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -1535,6 +1779,8 @@ public interface StoreApiInterface {
   /**
    * Returns categories grouped into an array of string-keyed maps.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -1546,6 +1792,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns pet inventories by status
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -1560,6 +1808,8 @@ public interface StoreApiInterface {
   /**
    * Returns pet inventories by status
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1573,6 +1823,8 @@ public interface StoreApiInterface {
   /**
    * Returns pet inventories by status
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code Map<String, Integer>}
@@ -1583,6 +1835,8 @@ public interface StoreApiInterface {
   /**
    * Returns pet inventories by status, with its status code, headers and body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Map<String, Integer>}
@@ -1592,6 +1846,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns pet inventories by status
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -1607,6 +1863,8 @@ public interface StoreApiInterface {
   /**
    * Returns pet inventories by status
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -1618,6 +1876,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns pet inventories by status
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -1632,6 +1892,8 @@ public interface StoreApiInterface {
   /**
    * Returns pet inventories by status
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -1643,6 +1905,9 @@ public interface StoreApiInterface {
 
   /**
    * Read a ledger entry, whose path parameter is named like a local of the generated method
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -1659,6 +1924,9 @@ public interface StoreApiInterface {
   /**
    * Read a ledger entry, whose path parameter is named like a local of the generated method
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1672,8 +1940,11 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Read a ledger entry, whose path parameter is named like a local of the generated method The
-   * query parameter has the wire name of a path parameter, and the path parameter is named path.
+   * Read a ledger entry, whose path parameter is named like a local of the generated method
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer The query parameter has the wire name of a path
+   * parameter, and the path parameter is named path.
    *
    * @param accountId (required)
    * @param pathParam (required)
@@ -1687,8 +1958,11 @@ public interface StoreApiInterface {
 
   /**
    * Read a ledger entry, whose path parameter is named like a local of the generated method, with
-   * its status code, headers and body. The query parameter has the wire name of a path parameter,
-   * and the path parameter is named path.
+   * its status code, headers and body.
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer The query parameter has the wire name of a path
+   * parameter, and the path parameter is named path.
    *
    * @param accountId (required)
    * @param pathParam (required)
@@ -1702,6 +1976,9 @@ public interface StoreApiInterface {
 
   /**
    * Read a ledger entry, whose path parameter is named like a local of the generated method
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -1720,6 +1997,9 @@ public interface StoreApiInterface {
   /**
    * Read a ledger entry, whose path parameter is named like a local of the generated method
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param accountId (required)
@@ -1733,6 +2013,9 @@ public interface StoreApiInterface {
 
   /**
    * Read a ledger entry, whose path parameter is named like a local of the generated method
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -1750,6 +2033,9 @@ public interface StoreApiInterface {
   /**
    * Read a ledger entry, whose path parameter is named like a local of the generated method
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param accountId (required)
@@ -1764,6 +2050,8 @@ public interface StoreApiInterface {
   /**
    * Returns a matrix as an array of integer arrays.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1776,6 +2064,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a matrix as an array of integer arrays.
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -1790,6 +2080,8 @@ public interface StoreApiInterface {
   /**
    * Returns a matrix as an array of integer arrays.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code List<List<Integer>>}
@@ -1800,6 +2092,8 @@ public interface StoreApiInterface {
   /**
    * Returns a matrix as an array of integer arrays, with its status code, headers and body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<List<Integer>>}
@@ -1809,6 +2103,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a matrix as an array of integer arrays.
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -1824,6 +2120,8 @@ public interface StoreApiInterface {
   /**
    * Returns a matrix as an array of integer arrays.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -1835,6 +2133,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a matrix as an array of integer arrays.
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -1849,6 +2149,8 @@ public interface StoreApiInterface {
   /**
    * Returns a matrix as an array of integer arrays.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -1860,6 +2162,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads a memo from the server its path declares
+   *
+   * <p>Tags: store
    *
    * <p>Response 200 example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    *
@@ -1880,6 +2184,8 @@ public interface StoreApiInterface {
   /**
    * Reads a memo from the server its path declares, with its status code, headers and body.
    *
+   * <p>Tags: store
+   *
    * <p>Response 200 example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    *
    * <p>Extension x-audience: internal-tools
@@ -1899,6 +2205,8 @@ public interface StoreApiInterface {
   /**
    * Reads a memo from the server its path declares
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1915,6 +2223,8 @@ public interface StoreApiInterface {
   /**
    * Reads a memo from the server its path declares
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1930,6 +2240,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads a memo from the server its path declares
+   *
+   * <p>Tags: store
    *
    * <p>Response 200 example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    *
@@ -1950,6 +2262,8 @@ public interface StoreApiInterface {
   /**
    * Reads a memo from the server its path declares, with its status code, headers and body.
    *
+   * <p>Tags: store
+   *
    * <p>Response 200 example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    *
    * <p>Extension x-audience: internal-tools
@@ -1969,6 +2283,8 @@ public interface StoreApiInterface {
   /**
    * Reads a memo from the server its path declares
    *
+   * <p>Tags: store
+   *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
    * the call hook is not called.
@@ -1986,6 +2302,8 @@ public interface StoreApiInterface {
   /**
    * Reads a memo from the server its path declares
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that uses the default server.
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
@@ -2001,6 +2319,8 @@ public interface StoreApiInterface {
   /**
    * Reads a memo from the server its path declares
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
@@ -2013,6 +2333,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads a memo from the server its path declares
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -2030,6 +2352,8 @@ public interface StoreApiInterface {
   /**
    * Reads a memo from the server its path declares
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that uses the default server.
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
@@ -2045,6 +2369,8 @@ public interface StoreApiInterface {
   /**
    * Reads a memo from the server its path declares
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param memoId The memo to address (required) Example — Example: {@code m1}
@@ -2057,6 +2383,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads one exact decimal as the whole response body.
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -2071,6 +2399,8 @@ public interface StoreApiInterface {
   /**
    * Reads one exact decimal as the whole response body.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2084,6 +2414,8 @@ public interface StoreApiInterface {
   /**
    * Reads one exact decimal as the whole response body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code BigDecimal}
@@ -2094,6 +2426,8 @@ public interface StoreApiInterface {
   /**
    * Reads one exact decimal as the whole response body, with its status code, headers and body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code BigDecimal}
@@ -2103,6 +2437,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads one exact decimal as the whole response body.
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -2118,6 +2454,8 @@ public interface StoreApiInterface {
   /**
    * Reads one exact decimal as the whole response body.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -2129,6 +2467,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads one exact decimal as the whole response body.
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -2143,6 +2483,8 @@ public interface StoreApiInterface {
   /**
    * Reads one exact decimal as the whole response body.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -2154,6 +2496,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads values of the formats the SDKs type natively.
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -2168,6 +2512,8 @@ public interface StoreApiInterface {
   /**
    * Reads values of the formats the SDKs type natively.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2181,6 +2527,8 @@ public interface StoreApiInterface {
   /**
    * Reads values of the formats the SDKs type natively.
    *
+   * <p>Tags: store
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code NativeValues}
@@ -2191,6 +2539,8 @@ public interface StoreApiInterface {
   /**
    * Reads values of the formats the SDKs type natively, with its status code, headers and body.
    *
+   * <p>Tags: store
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code NativeValues}
@@ -2200,6 +2550,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads values of the formats the SDKs type natively.
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -2215,6 +2567,8 @@ public interface StoreApiInterface {
   /**
    * Reads values of the formats the SDKs type natively.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -2226,6 +2580,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads values of the formats the SDKs type natively.
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -2240,6 +2596,8 @@ public interface StoreApiInterface {
   /**
    * Reads values of the formats the SDKs type natively.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -2251,6 +2609,9 @@ public interface StoreApiInterface {
 
   /**
    * Find purchase order by ID
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -2268,6 +2629,9 @@ public interface StoreApiInterface {
   /**
    * Find purchase order by ID
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2284,6 +2648,9 @@ public interface StoreApiInterface {
   /**
    * Find purchase order by ID
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param orderId ID of order to return (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -2297,6 +2664,9 @@ public interface StoreApiInterface {
   /**
    * Find purchase order by ID, with its status code, headers and body.
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param orderId ID of order to return (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -2309,6 +2679,9 @@ public interface StoreApiInterface {
 
   /**
    * Find purchase order by ID
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -2325,6 +2698,9 @@ public interface StoreApiInterface {
   /**
    * Find purchase order by ID
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param orderId ID of order to return (required)
@@ -2337,6 +2713,9 @@ public interface StoreApiInterface {
 
   /**
    * Find purchase order by ID
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -2352,6 +2731,9 @@ public interface StoreApiInterface {
   /**
    * Find purchase order by ID
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param orderId ID of order to return (required)
@@ -2365,6 +2747,8 @@ public interface StoreApiInterface {
   /**
    * Find purchase order by tracking id
    *
+   * <p>Tags: store
+   *
    * @param trackingId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2375,6 +2759,8 @@ public interface StoreApiInterface {
 
   /**
    * Find purchase order by tracking id, with its status code, headers and body.
+   *
+   * <p>Tags: store
    *
    * @param trackingId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -2387,6 +2773,8 @@ public interface StoreApiInterface {
 
   /**
    * Find purchase order by tracking id
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -2403,6 +2791,8 @@ public interface StoreApiInterface {
   /**
    * Find purchase order by tracking id
    *
+   * <p>Tags: store
+   *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
    *
@@ -2418,6 +2808,8 @@ public interface StoreApiInterface {
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2430,6 +2822,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -2444,6 +2838,8 @@ public interface StoreApiInterface {
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    *
+   * <p>Tags: store
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code StockItem}
@@ -2455,6 +2851,8 @@ public interface StoreApiInterface {
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with
    * its status code, headers and body.
    *
+   * <p>Tags: store
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code StockItem}
@@ -2464,6 +2862,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -2479,6 +2879,8 @@ public interface StoreApiInterface {
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -2490,6 +2892,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -2504,6 +2908,8 @@ public interface StoreApiInterface {
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -2515,6 +2921,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a bare enum (value-type response codegen fixture).
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -2529,6 +2937,8 @@ public interface StoreApiInterface {
   /**
    * Returns a bare enum (value-type response codegen fixture).
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2542,6 +2952,8 @@ public interface StoreApiInterface {
   /**
    * Returns a bare enum (value-type response codegen fixture).
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code Swatch}
@@ -2553,6 +2965,8 @@ public interface StoreApiInterface {
    * Returns a bare enum (value-type response codegen fixture), with its status code, headers and
    * body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Swatch}
@@ -2562,6 +2976,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a bare enum (value-type response codegen fixture).
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -2577,6 +2993,8 @@ public interface StoreApiInterface {
   /**
    * Returns a bare enum (value-type response codegen fixture).
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -2588,6 +3006,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a bare enum (value-type response codegen fixture).
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -2602,6 +3022,8 @@ public interface StoreApiInterface {
   /**
    * Returns a bare enum (value-type response codegen fixture).
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -2613,6 +3035,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -2627,6 +3051,8 @@ public interface StoreApiInterface {
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2640,6 +3066,8 @@ public interface StoreApiInterface {
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code List<Map<String, Swatch>>}
@@ -2651,6 +3079,8 @@ public interface StoreApiInterface {
    * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers
    * and body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Map<String, Swatch>>}
@@ -2661,6 +3091,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -2676,6 +3108,8 @@ public interface StoreApiInterface {
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -2687,6 +3121,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -2701,6 +3137,8 @@ public interface StoreApiInterface {
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -2712,6 +3150,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -2726,6 +3166,8 @@ public interface StoreApiInterface {
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2739,6 +3181,8 @@ public interface StoreApiInterface {
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code List<Map<String, OffsetDateTime>>}
@@ -2750,6 +3194,8 @@ public interface StoreApiInterface {
    * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and
    * body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Map<String, OffsetDateTime>>}
@@ -2760,6 +3206,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -2775,6 +3223,8 @@ public interface StoreApiInterface {
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -2786,6 +3236,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -2800,6 +3252,8 @@ public interface StoreApiInterface {
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -2811,6 +3265,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -2825,6 +3281,8 @@ public interface StoreApiInterface {
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2838,6 +3296,8 @@ public interface StoreApiInterface {
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code TreeNode}
@@ -2849,6 +3309,8 @@ public interface StoreApiInterface {
    * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers
    * and body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code TreeNode}
@@ -2858,6 +3320,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -2873,6 +3337,8 @@ public interface StoreApiInterface {
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -2884,6 +3350,8 @@ public interface StoreApiInterface {
 
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -2898,6 +3366,8 @@ public interface StoreApiInterface {
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -2909,6 +3379,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads a workspace
+   *
+   * <p>Tags: store
    *
    * <p>Response 200 example: Example {"accept":"*{@literal /}*"}
    *
@@ -2923,6 +3395,8 @@ public interface StoreApiInterface {
   /**
    * Reads a workspace, with its status code, headers and body.
    *
+   * <p>Tags: store
+   *
    * <p>Response 200 example: Example {"accept":"*{@literal /}*"}
    *
    * @param quote (required)
@@ -2935,6 +3409,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads a workspace
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -2951,6 +3427,8 @@ public interface StoreApiInterface {
   /**
    * Reads a workspace
    *
+   * <p>Tags: store
+   *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
    *
@@ -2964,6 +3442,8 @@ public interface StoreApiInterface {
 
   /**
    * Checks that a memo exists with a HEAD request
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -2979,6 +3459,8 @@ public interface StoreApiInterface {
   /**
    * Checks that a memo exists with a HEAD request
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2992,8 +3474,9 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Checks that a memo exists with a HEAD request Revisions of one memo, read and changed with the
-   * less common HTTP methods.
+   * Checks that a memo exists with a HEAD request
+   *
+   * <p>Tags: store Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3005,7 +3488,8 @@ public interface StoreApiInterface {
 
   /**
    * Checks that a memo exists with a HEAD request, with its status code, headers and body.
-   * Revisions of one memo, read and changed with the less common HTTP methods.
+   *
+   * <p>Tags: store Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3018,6 +3502,8 @@ public interface StoreApiInterface {
 
   /**
    * Checks that a memo exists with a HEAD request
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -3035,6 +3521,8 @@ public interface StoreApiInterface {
   /**
    * Checks that a memo exists with a HEAD request
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
@@ -3049,6 +3537,8 @@ public interface StoreApiInterface {
   /**
    * Reads a list of exact decimals as the whole response body.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3061,6 +3551,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads a list of exact decimals as the whole response body.
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -3075,6 +3567,8 @@ public interface StoreApiInterface {
   /**
    * Reads a list of exact decimals as the whole response body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code List<BigDecimal>}
@@ -3086,6 +3580,8 @@ public interface StoreApiInterface {
    * Reads a list of exact decimals as the whole response body, with its status code, headers and
    * body.
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<BigDecimal>}
@@ -3096,6 +3592,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads a list of exact decimals as the whole response body.
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -3111,6 +3609,8 @@ public interface StoreApiInterface {
   /**
    * Reads a list of exact decimals as the whole response body.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -3122,6 +3622,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads a list of exact decimals as the whole response body.
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -3136,6 +3638,8 @@ public interface StoreApiInterface {
   /**
    * Reads a list of exact decimals as the whole response body.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -3148,6 +3652,8 @@ public interface StoreApiInterface {
   /**
    * Looks an account up by a password-formatted query and header value
    *
+   * <p>Tags: store
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code Account}
@@ -3159,6 +3665,8 @@ public interface StoreApiInterface {
    * Looks an account up by a password-formatted query and header value, with its status code,
    * headers and body.
    *
+   * <p>Tags: store
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code Account}
@@ -3168,6 +3676,8 @@ public interface StoreApiInterface {
 
   /**
    * Looks an account up by a password-formatted query and header value
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -3183,6 +3693,8 @@ public interface StoreApiInterface {
   /**
    * Looks an account up by a password-formatted query and header value
    *
+   * <p>Tags: store
+   *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
    *
@@ -3195,6 +3707,8 @@ public interface StoreApiInterface {
 
   /**
    * Lists the methods a memo accepts with an OPTIONS request
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -3210,6 +3724,8 @@ public interface StoreApiInterface {
   /**
    * Lists the methods a memo accepts with an OPTIONS request
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3223,8 +3739,9 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Lists the methods a memo accepts with an OPTIONS request Revisions of one memo, read and
-   * changed with the less common HTTP methods.
+   * Lists the methods a memo accepts with an OPTIONS request
+   *
+   * <p>Tags: store Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3236,7 +3753,9 @@ public interface StoreApiInterface {
 
   /**
    * Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and
-   * body. Revisions of one memo, read and changed with the less common HTTP methods.
+   * body.
+   *
+   * <p>Tags: store Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3249,6 +3768,8 @@ public interface StoreApiInterface {
 
   /**
    * Lists the methods a memo accepts with an OPTIONS request
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -3266,6 +3787,8 @@ public interface StoreApiInterface {
   /**
    * Lists the methods a memo accepts with an OPTIONS request
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
@@ -3279,6 +3802,8 @@ public interface StoreApiInterface {
 
   /**
    * Changes a memo with a PATCH request
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -3296,6 +3821,8 @@ public interface StoreApiInterface {
   /**
    * Changes a memo with a PATCH request
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3310,8 +3837,9 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Changes a memo with a PATCH request Revisions of one memo, read and changed with the less
-   * common HTTP methods.
+   * Changes a memo with a PATCH request
+   *
+   * <p>Tags: store Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * <p>Request body example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    * Request body example: A memo kept as a file {@code https://example.com/memos/m1.json} Request
@@ -3330,8 +3858,9 @@ public interface StoreApiInterface {
   Memo patchMemo(String memoId, Memo memo, @Nullable PatchMemoOptions options);
 
   /**
-   * Changes a memo with a PATCH request, with its status code, headers and body. Revisions of one
-   * memo, read and changed with the less common HTTP methods.
+   * Changes a memo with a PATCH request, with its status code, headers and body.
+   *
+   * <p>Tags: store Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * <p>Request body example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
    * Request body example: A memo kept as a file {@code https://example.com/memos/m1.json} Request
@@ -3353,6 +3882,8 @@ public interface StoreApiInterface {
   /**
    * Changes a memo with a PATCH request
    *
+   * <p>Tags: store
+   *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
    * the call hook is not called.
@@ -3370,6 +3901,8 @@ public interface StoreApiInterface {
   /**
    * Changes a memo with a PATCH request
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
@@ -3384,6 +3917,8 @@ public interface StoreApiInterface {
 
   /**
    * Changes a memo with a PATCH request
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -3402,6 +3937,8 @@ public interface StoreApiInterface {
   /**
    * Changes a memo with a PATCH request
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
@@ -3416,6 +3953,9 @@ public interface StoreApiInterface {
 
   /**
    * Place an order for a pet
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -3432,6 +3972,9 @@ public interface StoreApiInterface {
   /**
    * Place an order for a pet
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3447,6 +3990,9 @@ public interface StoreApiInterface {
   /**
    * Place an order for a pet
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional request body.
    *
    * @return {@code Order}
@@ -3459,6 +4005,9 @@ public interface StoreApiInterface {
 
   /**
    * Place an order for a pet
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Convenience overload that omits the optional request body.
    *
@@ -3473,6 +4022,9 @@ public interface StoreApiInterface {
   /**
    * Place an order for a pet
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param order (optional)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -3484,6 +4036,9 @@ public interface StoreApiInterface {
 
   /**
    * Place an order for a pet, with its status code, headers and body.
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * @param order (optional)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -3497,6 +4052,9 @@ public interface StoreApiInterface {
 
   /**
    * Place an order for a pet
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -3513,6 +4071,9 @@ public interface StoreApiInterface {
   /**
    * Place an order for a pet
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param order (optional)
@@ -3526,6 +4087,9 @@ public interface StoreApiInterface {
   /**
    * Place an order for a pet
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional request body.
    *
    * @return the request that the operation would send first
@@ -3537,6 +4101,9 @@ public interface StoreApiInterface {
 
   /**
    * Place an order for a pet
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -3553,6 +4120,9 @@ public interface StoreApiInterface {
   /**
    * Place an order for a pet
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param order (optional)
@@ -3566,6 +4136,9 @@ public interface StoreApiInterface {
   /**
    * Place an order for a pet
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional request body.
    *
    * @return the open response body; close it when you are done
@@ -3578,6 +4151,8 @@ public interface StoreApiInterface {
   /**
    * Plan the shelves
    *
+   * <p>Tags: store
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code File2}
@@ -3588,6 +4163,8 @@ public interface StoreApiInterface {
   /**
    * Plan the shelves, with its status code, headers and body.
    *
+   * <p>Tags: store
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code File2}
@@ -3597,6 +4174,8 @@ public interface StoreApiInterface {
 
   /**
    * Plan the shelves
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -3612,6 +4191,8 @@ public interface StoreApiInterface {
   /**
    * Plan the shelves
    *
+   * <p>Tags: store
+   *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
    *
@@ -3624,6 +4205,8 @@ public interface StoreApiInterface {
 
   /**
    * Reserve stock, answering with the existing or a new reservation
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -3639,6 +4222,8 @@ public interface StoreApiInterface {
   /**
    * Reserve stock, answering with the existing or a new reservation
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3651,9 +4236,10 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Reserve stock, answering with the existing or a new reservation Answers 200 with the existing
-   * Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies
-   * have different schemas.
+   * Reserve stock, answering with the existing or a new reservation
+   *
+   * <p>Tags: store Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for
+   * a newly created one; the two success bodies have different schemas.
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -3665,8 +4251,10 @@ public interface StoreApiInterface {
 
   /**
    * Reserve stock, answering with the existing or a new reservation, with its status code, headers
-   * and body. Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a
-   * newly created one; the two success bodies have different schemas.
+   * and body.
+   *
+   * <p>Tags: store Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for
+   * a newly created one; the two success bodies have different schemas.
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -3678,6 +4266,8 @@ public interface StoreApiInterface {
 
   /**
    * Reserve stock, answering with the existing or a new reservation
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -3693,6 +4283,8 @@ public interface StoreApiInterface {
   /**
    * Reserve stock, answering with the existing or a new reservation
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -3704,6 +4296,8 @@ public interface StoreApiInterface {
 
   /**
    * Reserve stock, answering with the existing or a new reservation
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -3718,6 +4312,8 @@ public interface StoreApiInterface {
   /**
    * Reserve stock, answering with the existing or a new reservation
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -3729,6 +4325,8 @@ public interface StoreApiInterface {
 
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -3743,6 +4341,8 @@ public interface StoreApiInterface {
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3756,6 +4356,8 @@ public interface StoreApiInterface {
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
    *
+   * <p>Tags: store
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code List<Order>}
@@ -3767,6 +4369,8 @@ public interface StoreApiInterface {
    * Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status
    * code, headers and body.
    *
+   * <p>Tags: store
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Order>}
@@ -3776,6 +4380,8 @@ public interface StoreApiInterface {
 
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -3791,6 +4397,8 @@ public interface StoreApiInterface {
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -3802,6 +4410,8 @@ public interface StoreApiInterface {
 
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -3816,6 +4426,8 @@ public interface StoreApiInterface {
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -3827,6 +4439,9 @@ public interface StoreApiInterface {
 
   /**
    * Submit an allowance whose schema uses every validation keyword
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -3840,6 +4455,9 @@ public interface StoreApiInterface {
 
   /**
    * Submit an allowance whose schema uses every validation keyword
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -3855,6 +4473,9 @@ public interface StoreApiInterface {
   /**
    * Submit an allowance whose schema uses every validation keyword
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param allowance (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -3865,6 +4486,9 @@ public interface StoreApiInterface {
   /**
    * Submit an allowance whose schema uses every validation keyword, with its status code, headers
    * and body.
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * @param allowance (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -3877,6 +4501,9 @@ public interface StoreApiInterface {
 
   /**
    * Submit an allowance whose schema uses every validation keyword
+   *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -3894,6 +4521,9 @@ public interface StoreApiInterface {
   /**
    * Submit an allowance whose schema uses every validation keyword
    *
+   * <p>Tags: store <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param allowance (required)
@@ -3906,6 +4536,8 @@ public interface StoreApiInterface {
 
   /**
    * Submits a support ticket
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -3927,6 +4559,8 @@ public interface StoreApiInterface {
   /**
    * Submits a support ticket
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3947,6 +4581,8 @@ public interface StoreApiInterface {
   /**
    * Submits a support ticket
    *
+   * <p>Tags: store
+   *
    * <p>Request body example: A ticket that refers to an external schema URL. The first line of the
    * description and its second line. {@code {}}
    *
@@ -3966,6 +4602,8 @@ public interface StoreApiInterface {
 
   /**
    * Submits a support ticket, with its status code, headers and body.
+   *
+   * <p>Tags: store
    *
    * <p>Request body example: A ticket that refers to an external schema URL. The first line of the
    * description and its second line. {@code {}}
@@ -3988,6 +4626,8 @@ public interface StoreApiInterface {
   /**
    * Submits a support ticket
    *
+   * <p>Tags: store
+   *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
    * the call hook is not called.
@@ -4004,6 +4644,8 @@ public interface StoreApiInterface {
   /**
    * Submits a support ticket
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param submitTicket (required)
@@ -4016,6 +4658,8 @@ public interface StoreApiInterface {
 
   /**
    * Submits a support ticket
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -4032,6 +4676,8 @@ public interface StoreApiInterface {
   /**
    * Submits a support ticket
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param submitTicket (required)
@@ -4045,6 +4691,8 @@ public interface StoreApiInterface {
   /**
    * Submits the last ticket again
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -4056,6 +4704,8 @@ public interface StoreApiInterface {
 
   /**
    * Submits the last ticket again
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -4070,6 +4720,8 @@ public interface StoreApiInterface {
   /**
    * Submits the last ticket again
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
@@ -4078,6 +4730,8 @@ public interface StoreApiInterface {
 
   /**
    * Submits the last ticket again, with its status code, headers and body.
+   *
+   * <p>Tags: store
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -4088,6 +4742,8 @@ public interface StoreApiInterface {
 
   /**
    * Submits the last ticket again
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -4103,6 +4759,8 @@ public interface StoreApiInterface {
   /**
    * Submits the last ticket again
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -4114,6 +4772,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads the settings of a ticket
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -4129,6 +4789,8 @@ public interface StoreApiInterface {
   /**
    * Reads the settings of a ticket
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -4143,6 +4805,8 @@ public interface StoreApiInterface {
   /**
    * Reads the settings of a ticket
    *
+   * <p>Tags: store
+   *
    * @param ticketCode (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -4153,6 +4817,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads the settings of a ticket, with its status code, headers and body.
+   *
+   * <p>Tags: store
    *
    * @param ticketCode (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -4165,6 +4831,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads the settings of a ticket
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -4182,6 +4850,8 @@ public interface StoreApiInterface {
   /**
    * Reads the settings of a ticket
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param ticketCode (required)
@@ -4194,6 +4864,8 @@ public interface StoreApiInterface {
 
   /**
    * Reads the settings of a ticket
+   *
+   * <p>Tags: store
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -4210,6 +4882,8 @@ public interface StoreApiInterface {
   /**
    * Reads the settings of a ticket
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param ticketCode (required)
@@ -4222,6 +4896,8 @@ public interface StoreApiInterface {
 
   /**
    * Echoes a memo request with a TRACE request
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -4237,6 +4913,8 @@ public interface StoreApiInterface {
   /**
    * Echoes a memo request with a TRACE request
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -4250,8 +4928,9 @@ public interface StoreApiInterface {
   }
 
   /**
-   * Echoes a memo request with a TRACE request Revisions of one memo, read and changed with the
-   * less common HTTP methods.
+   * Echoes a memo request with a TRACE request
+   *
+   * <p>Tags: store Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -4262,8 +4941,9 @@ public interface StoreApiInterface {
   void traceMemo(String memoId, @Nullable TraceMemoOptions options);
 
   /**
-   * Echoes a memo request with a TRACE request, with its status code, headers and body. Revisions
-   * of one memo, read and changed with the less common HTTP methods.
+   * Echoes a memo request with a TRACE request, with its status code, headers and body.
+   *
+   * <p>Tags: store Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -4276,6 +4956,8 @@ public interface StoreApiInterface {
 
   /**
    * Echoes a memo request with a TRACE request
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -4293,6 +4975,8 @@ public interface StoreApiInterface {
   /**
    * Echoes a memo request with a TRACE request
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
@@ -4307,6 +4991,8 @@ public interface StoreApiInterface {
   /**
    * Streams plain text notices as server-sent events
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
@@ -4318,6 +5004,8 @@ public interface StoreApiInterface {
 
   /**
    * Streams plain text notices as server-sent events
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
@@ -4332,6 +5020,8 @@ public interface StoreApiInterface {
 
   /**
    * Streams plain text notices as server-sent events
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -4350,6 +5040,8 @@ public interface StoreApiInterface {
   /**
    * Streams plain text notices as server-sent events
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -4364,6 +5056,8 @@ public interface StoreApiInterface {
   /**
    * Streams order changes as server-sent events whose data is JSON
    *
+   * <p>Tags: store
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
@@ -4375,6 +5069,8 @@ public interface StoreApiInterface {
 
   /**
    * Streams order changes as server-sent events whose data is JSON
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
@@ -4389,6 +5085,8 @@ public interface StoreApiInterface {
 
   /**
    * Streams order changes as server-sent events whose data is JSON
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -4407,6 +5105,8 @@ public interface StoreApiInterface {
   /**
    * Streams order changes as server-sent events whose data is JSON
    *
+   * <p>Tags: store
+   *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -4422,6 +5122,8 @@ public interface StoreApiInterface {
   /**
    * Streams order changes as server-sent events
    *
+   * <p>Tags: store
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @param streamOptions the stream settings, or {@code null} for the defaults
@@ -4433,6 +5135,8 @@ public interface StoreApiInterface {
 
   /**
    * Streams order changes as server-sent events
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *
@@ -4447,6 +5151,8 @@ public interface StoreApiInterface {
 
   /**
    * Streams order changes as server-sent events
+   *
+   * <p>Tags: store
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -4464,6 +5170,8 @@ public interface StoreApiInterface {
 
   /**
    * Streams order changes as server-sent events
+   *
+   * <p>Tags: store
    *
    * <p>Convenience overload that keeps every stream setting at its default.
    *

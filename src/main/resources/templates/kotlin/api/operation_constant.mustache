@@ -1,0 +1,13 @@
+{{#vendorExtensions.op.metadataDeclarations}}
+        private val {{{vendorExtensions.kt.metadataName}}} =
+            {{{invokerPackage}}}.OperationMetadata(
+                operationId = "{{{operationId}}}",
+                method = "{{{method}}}",
+                urlTemplate = "{{{urlTemplate}}}",
+                tags = listOf({{#tags}}{{lead}}"{{{value}}}"{{/tags}}),
+                summary = "{{{summary}}}",
+                deprecated = {{deprecated}},
+                security = listOf({{#security}}{{lead}}listOf({{#requirements}}{{lead}}{{{invokerPackage}}}.SecurityRequirement("{{{scheme}}}", listOf({{#scopes}}{{lead}}"{{{value}}}"{{/scopes}})){{/requirements}}){{/security}}),
+                extensions = mapOf({{#extensions}}{{lead}}"{{{name}}}" to "{{{value}}}"{{/extensions}}),
+            )
+{{/vendorExtensions.op.metadataDeclarations}}

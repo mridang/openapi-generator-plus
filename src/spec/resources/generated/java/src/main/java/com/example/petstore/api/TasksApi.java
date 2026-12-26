@@ -32,6 +32,17 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
   private static final java.lang.reflect.Type getCurrentTaskTypeRef =
       new TypeReference<Task>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata GET_CURRENT_TASK_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getCurrentTask",
+          "GET",
+          "/tasks/current",
+          List.of("tasks"),
+          "",
+          false,
+          List.of(),
+          orderedEntries());
+
   /** Creates an instance with the default client and configuration. */
   public TasksApi() {
     super();
@@ -80,12 +91,23 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
   /**
    * Calls getCurrentTask.
    *
+   * <p>Tags: tasks
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code Task}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getCurrentTask",
+      method = "GET",
+      urlTemplate = "/tasks/current",
+      tags = {"tasks"},
+      summary = "",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Task getCurrentTask() {
     return getCurrentTask(null);
@@ -94,12 +116,23 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
   /**
    * Calls getCurrentTask.
    *
+   * <p>Tags: tasks
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code Task}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getCurrentTask",
+      method = "GET",
+      urlTemplate = "/tasks/current",
+      tags = {"tasks"},
+      summary = "",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Task> getCurrentTaskWithHttpInfo() {
     return getCurrentTaskWithHttpInfo(null);
@@ -108,11 +141,22 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
   /**
    * Calls getCurrentTask.
    *
+   * <p>Tags: tasks
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code Task}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getCurrentTask",
+      method = "GET",
+      urlTemplate = "/tasks/current",
+      tags = {"tasks"},
+      summary = "",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Task getCurrentTask(@Nullable GetCurrentTaskOptions options) {
     return requireBody(getCurrentTaskWithHttpInfo(options), "getCurrentTask");
@@ -121,17 +165,37 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
   /**
    * Calls getCurrentTask, with its status code, headers and body.
    *
+   * <p>Tags: tasks
+   *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Task}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getCurrentTask",
+      method = "GET",
+      urlTemplate = "/tasks/current",
+      tags = {"tasks"},
+      summary = "",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Task> getCurrentTaskWithHttpInfo(@Nullable GetCurrentTaskOptions options) {
     DescribedCall call = getCurrentTaskDescribed(options);
     return invokeForResult(call, getCurrentTaskTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getCurrentTask",
+      method = "GET",
+      urlTemplate = "/tasks/current",
+      tags = {"tasks"},
+      summary = "",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest getCurrentTaskAsRequest(@Nullable GetCurrentTaskOptions options) {
     return buildRequest(getCurrentTaskDescribed(options), null);
@@ -167,8 +231,7 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "getCurrentTask",
-        "/tasks/current",
+        GET_CURRENT_TASK_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -176,10 +239,29 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getCurrentTask",
+      method = "GET",
+      urlTemplate = "/tasks/current",
+      tags = {"tasks"},
+      summary = "",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ByteStream getCurrentTaskWithStreamingResponse(@Nullable GetCurrentTaskOptions options) {
     return java.util.Objects.requireNonNull(
         invokeForStream(getCurrentTaskDescribed(options)).data());
+  }
+
+  /* The extensions in document order, which Map.of does not keep. */
+  @SafeVarargs
+  private static Map<String, String> orderedEntries(Map.Entry<String, String>... entries) {
+    Map<String, String> ordered = new LinkedHashMap<>();
+    for (Map.Entry<String, String> entry : entries) {
+      ordered.put(entry.getKey(), entry.getValue());
+    }
+    return ordered;
   }
 
   /**

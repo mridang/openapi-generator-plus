@@ -34,6 +34,28 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
   private static final java.lang.reflect.Type acknowledgeNoticeTypeRef =
       new TypeReference<NoticeAcknowledgement>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata ACKNOWLEDGE_NOTICE_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "acknowledgeNotice",
+          "POST",
+          "/notices/acknowledgement",
+          List.of("notices"),
+          "Acknowledge a notice",
+          false,
+          List.of(),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata ATTACH_NOTICE_IMAGE_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "attachNoticeImage",
+          "PUT",
+          "/notices/attachment",
+          List.of("notices"),
+          "Attach an image to the notice board",
+          false,
+          List.of(),
+          orderedEntries());
+
   /** Creates an instance with the default client and configuration. */
   public NoticesApi() {
     super();
@@ -82,12 +104,23 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
   /**
    * Acknowledge a notice
    *
+   * <p>Tags: notices
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code NoticeAcknowledgement}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "acknowledgeNotice",
+      method = "POST",
+      urlTemplate = "/notices/acknowledgement",
+      tags = {"notices"},
+      summary = "Acknowledge a notice",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public NoticeAcknowledgement acknowledgeNotice() {
     return acknowledgeNotice(null);
@@ -96,12 +129,23 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
   /**
    * Acknowledge a notice
    *
+   * <p>Tags: notices
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code NoticeAcknowledgement}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "acknowledgeNotice",
+      method = "POST",
+      urlTemplate = "/notices/acknowledgement",
+      tags = {"notices"},
+      summary = "Acknowledge a notice",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<NoticeAcknowledgement> acknowledgeNoticeWithHttpInfo() {
     return acknowledgeNoticeWithHttpInfo(null);
@@ -109,6 +153,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
 
   /**
    * Acknowledge a notice
+   *
+   * <p>Tags: notices
    *
    * <p>Response 200 example: Example {@code {"ok":true,"hosts":"see [Mozilla's code of conduct
    * enforcement ladder][Mozilla CoC]"}}
@@ -118,6 +164,15 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * @return {@code NoticeAcknowledgement}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "acknowledgeNotice",
+      method = "POST",
+      urlTemplate = "/notices/acknowledgement",
+      tags = {"notices"},
+      summary = "Acknowledge a notice",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public NoticeAcknowledgement acknowledgeNotice(@Nullable AcknowledgeNoticeOptions options) {
     return requireBody(acknowledgeNoticeWithHttpInfo(options), "acknowledgeNotice");
@@ -125,6 +180,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
 
   /**
    * Acknowledge a notice, with its status code, headers and body.
+   *
+   * <p>Tags: notices
    *
    * <p>Response 200 example: Example {@code {"ok":true,"hosts":"see [Mozilla's code of conduct
    * enforcement ladder][Mozilla CoC]"}}
@@ -134,6 +191,15 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * @return the API result wrapping {@code NoticeAcknowledgement}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "acknowledgeNotice",
+      method = "POST",
+      urlTemplate = "/notices/acknowledgement",
+      tags = {"notices"},
+      summary = "Acknowledge a notice",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<NoticeAcknowledgement> acknowledgeNoticeWithHttpInfo(
       @Nullable AcknowledgeNoticeOptions options) {
@@ -141,6 +207,15 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
     return invokeForResult(call, acknowledgeNoticeTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "acknowledgeNotice",
+      method = "POST",
+      urlTemplate = "/notices/acknowledgement",
+      tags = {"notices"},
+      summary = "Acknowledge a notice",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest acknowledgeNoticeAsRequest(@Nullable AcknowledgeNoticeOptions options) {
     return buildRequest(acknowledgeNoticeDescribed(options), null);
@@ -181,8 +256,7 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "acknowledgeNotice",
-        "/notices/acknowledgement",
+        ACKNOWLEDGE_NOTICE_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -190,6 +264,15 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "acknowledgeNotice",
+      method = "POST",
+      urlTemplate = "/notices/acknowledgement",
+      tags = {"notices"},
+      summary = "Acknowledge a notice",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ByteStream acknowledgeNoticeWithStreamingResponse(
       @Nullable AcknowledgeNoticeOptions options) {
@@ -200,12 +283,23 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
   /**
    * Attach an image to the notice board
    *
+   * <p>Tags: notices
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param body (required)
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "attachNoticeImage",
+      method = "PUT",
+      urlTemplate = "/notices/attachment",
+      tags = {"notices"},
+      summary = "Attach an image to the notice board",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public void attachNoticeImage(BodySource body) {
     attachNoticeImage(body, null);
@@ -214,6 +308,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
   /**
    * Attach an image to the notice board
    *
+   * <p>Tags: notices
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -221,6 +317,15 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "attachNoticeImage",
+      method = "PUT",
+      urlTemplate = "/notices/attachment",
+      tags = {"notices"},
+      summary = "Attach an image to the notice board",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Void> attachNoticeImageWithHttpInfo(BodySource body) {
     return attachNoticeImageWithHttpInfo(body, null);
@@ -229,11 +334,22 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
   /**
    * Attach an image to the notice board
    *
+   * <p>Tags: notices
+   *
    * @param body (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "attachNoticeImage",
+      method = "PUT",
+      urlTemplate = "/notices/attachment",
+      tags = {"notices"},
+      summary = "Attach an image to the notice board",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public void attachNoticeImage(BodySource body, @Nullable AttachNoticeImageOptions options) {
     attachNoticeImageWithHttpInfo(body, options);
@@ -241,6 +357,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
 
   /**
    * Attach an image to the notice board
+   *
+   * <p>Tags: notices
    *
    * <p>Overload that selects the request content-type among the types this operation declares
    * ({@code image/*}). The selected value is sent as the {@code Content-Type} request header.
@@ -253,6 +371,15 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * @param requestContentType the request content-type to send, or {@code null} for the default
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "attachNoticeImage",
+      method = "PUT",
+      urlTemplate = "/notices/attachment",
+      tags = {"notices"},
+      summary = "Attach an image to the notice board",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public void attachNoticeImage(
       BodySource body,
@@ -263,6 +390,8 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
 
   /**
    * Attach an image to the notice board
+   *
+   * <p>Tags: notices
    *
    * <p>Overload that selects the request content-type among the types this operation declares
    * ({@code image/*}). The selected value is sent as the {@code Content-Type} request header.
@@ -275,6 +404,15 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "attachNoticeImage",
+      method = "PUT",
+      urlTemplate = "/notices/attachment",
+      tags = {"notices"},
+      summary = "Attach an image to the notice board",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Void> attachNoticeImageWithHttpInfo(
       BodySource body,
@@ -286,12 +424,23 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
   /**
    * Attach an image to the notice board, with its status code, headers and body.
    *
+   * <p>Tags: notices
+   *
    * @param body (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "attachNoticeImage",
+      method = "PUT",
+      urlTemplate = "/notices/attachment",
+      tags = {"notices"},
+      summary = "Attach an image to the notice board",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Void> attachNoticeImageWithHttpInfo(
       BodySource body, @Nullable AttachNoticeImageOptions options) {
@@ -306,6 +455,15 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "attachNoticeImage",
+      method = "PUT",
+      urlTemplate = "/notices/attachment",
+      tags = {"notices"},
+      summary = "Attach an image to the notice board",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest attachNoticeImageAsRequest(
       BodySource body,
@@ -384,13 +542,22 @@ public class NoticesApi extends BaseApi implements NoticesApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "attachNoticeImage",
-        "/notices/attachment",
+        ATTACH_NOTICE_IMAGE_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
         callRequestUrl,
         callShouldRetry);
+  }
+
+  /* The extensions in document order, which Map.of does not keep. */
+  @SafeVarargs
+  private static Map<String, String> orderedEntries(Map.Entry<String, String>... entries) {
+    Map<String, String> ordered = new LinkedHashMap<>();
+    for (Map.Entry<String, String> entry : entries) {
+      ordered.put(entry.getKey(), entry.getValue());
+    }
+    return ordered;
   }
 
   /**

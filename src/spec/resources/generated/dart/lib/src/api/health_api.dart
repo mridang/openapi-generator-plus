@@ -10,6 +10,7 @@
 import '../api_result.dart';
 import '../auth/authenticator.dart';
 import '../built_request.dart';
+import '../operation_metadata.dart';
 import '../byte_stream.dart';
 import 'base_api.dart';
 import '../object_serializer.dart';
@@ -24,34 +25,58 @@ import 'options/probe_health_options.dart';
 /// class to substitute a hand-written fake in your own tests.
 abstract interface class HealthApiInterface {
   /// The `pingHealth` operation.
+  ///
+  /// - Tags: health
+  ///
   Future<String> pingHealth(PingHealthOptions? options);
 
   /// The `pingHealth` operation with its status code, headers and body.
+  ///
+  /// - Tags: health
+  ///
   Future<ApiResult<String>> pingHealthWithHttpInfo(PingHealthOptions? options);
 
+  ///
+  /// - Tags: health
+  ///
   Future<BuiltRequest> pingHealthAsRequest(PingHealthOptions? options);
 
+  ///
+  /// - Tags: health
+  ///
   Future<ByteStream> pingHealthWithStreamingResponse(
     PingHealthOptions? options,
   );
 
   /// The `probeHealth` operation.
+  ///
+  /// - Tags: health
+  ///
   Future<String> probeHealth(
     ProbeHealthProbeParameter probe,
     ProbeHealthOptions? options,
   );
 
   /// The `probeHealth` operation with its status code, headers and body.
+  ///
+  /// - Tags: health
+  ///
   Future<ApiResult<String>> probeHealthWithHttpInfo(
     ProbeHealthProbeParameter probe,
     ProbeHealthOptions? options,
   );
 
+  ///
+  /// - Tags: health
+  ///
   Future<BuiltRequest> probeHealthAsRequest(
     ProbeHealthProbeParameter probe,
     ProbeHealthOptions? options,
   );
 
+  ///
+  /// - Tags: health
+  ///
   Future<ByteStream> probeHealthWithStreamingResponse(
     ProbeHealthProbeParameter probe,
     ProbeHealthOptions? options,
@@ -68,7 +93,21 @@ class HealthApi extends BaseApi implements HealthApiInterface {
     super.schemeAuthenticators,
   });
 
+  static const _pingHealthMetadata = OperationMetadata(
+    operationId: 'pingHealth',
+    method: 'GET',
+    urlTemplate: '/health/ping',
+    tags: ['health'],
+    summary: 'Reports that the service is up, with a body that names no model',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Reports that the service is up, with a body that names no model
+  ///
+  /// - Tags: health
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
@@ -96,6 +135,9 @@ class HealthApi extends BaseApi implements HealthApiInterface {
   }
 
   /// Reports that the service is up, with a body that names no model, with its status code, headers and body.
+  ///
+  /// - Tags: health
+  ///
   @override
   Future<ApiResult<String>> pingHealthWithHttpInfo(
     PingHealthOptions? options,
@@ -110,6 +152,9 @@ class HealthApi extends BaseApi implements HealthApiInterface {
   /// Builds the request of [pingHealth] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: health
+  ///
   @override
   Future<BuiltRequest> pingHealthAsRequest(PingHealthOptions? options) async {
     return invokeForRequest(_pingHealthCall(options));
@@ -131,6 +176,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
         operation: 'HealthApi.pingHealth',
         operationId: 'pingHealth',
         urlTemplate: '/health/ping',
+        metadata: _pingHealthMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -154,6 +200,9 @@ class HealthApi extends BaseApi implements HealthApiInterface {
   /// Performs [pingHealth] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: health
+  ///
   @override
   Future<ByteStream> pingHealthWithStreamingResponse(
     PingHealthOptions? options,
@@ -161,7 +210,22 @@ class HealthApi extends BaseApi implements HealthApiInterface {
     return invokeForStreamingResponse(_pingHealthCall(options));
   }
 
+  static const _probeHealthMetadata = OperationMetadata(
+    operationId: 'probeHealth',
+    method: 'GET',
+    urlTemplate: '/health/probe/{probe}',
+    tags: ['health'],
+    summary:
+        'Probes one component, whose path parameter is an inline union with no schema name',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Probes one component, whose path parameter is an inline union with no schema name
+  ///
+  /// - Tags: health
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
@@ -192,6 +256,9 @@ class HealthApi extends BaseApi implements HealthApiInterface {
   }
 
   /// Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
+  ///
+  /// - Tags: health
+  ///
   @override
   Future<ApiResult<String>> probeHealthWithHttpInfo(
     ProbeHealthProbeParameter probe,
@@ -207,6 +274,9 @@ class HealthApi extends BaseApi implements HealthApiInterface {
   /// Builds the request of [probeHealth] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: health
+  ///
   @override
   Future<BuiltRequest> probeHealthAsRequest(
     ProbeHealthProbeParameter probe,
@@ -255,6 +325,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
         operation: 'HealthApi.probeHealth',
         operationId: 'probeHealth',
         urlTemplate: '/health/probe/{probe}',
+        metadata: _probeHealthMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -278,6 +349,9 @@ class HealthApi extends BaseApi implements HealthApiInterface {
   /// Performs [probeHealth] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: health
+  ///
   @override
   Future<ByteStream> probeHealthWithStreamingResponse(
     ProbeHealthProbeParameter probe,

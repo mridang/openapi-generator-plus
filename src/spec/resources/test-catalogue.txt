@@ -3760,3 +3760,6 @@ unions701 | A discriminator value that the document maps to a variant with no pr
 unions702 | A discriminator mapping entry that names a schema outside the union is ignored, so its value fails to decode with the SDK's serialization error
 unions971 | Match calls the function of the variant the union holds and returns its result
 unions972 | Match on a union that holds no declared variant fails and names the union
+opmeta001 | The call hook is told the tags, summary, deprecation, security requirements and vendor extensions of the operation, each extension value as JSON text.
+opmeta002 | The annotation of an operation method, read at run time, holds what the call hook is told.
+opmeta003 | A call hook refuses an operation by one of its tags and nothing is sent.

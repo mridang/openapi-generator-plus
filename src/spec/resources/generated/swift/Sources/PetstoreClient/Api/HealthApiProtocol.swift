@@ -16,23 +16,39 @@ import Foundation
 /// operation; the forms that leave out the optional parameters are provided by the extension below.
 public protocol HealthApiProtocol: Sendable {
   /// The `pingHealth` operation.
+  ///
+  /// - Tags: health
   func pingHealth(options: PingHealthOptions?) async throws -> String
   /// The `pingHealth` operation with its status code, headers and body.
+  ///
+  /// - Tags: health
   func pingHealthWithHTTPInfo(options: PingHealthOptions?) async throws -> ApiResult<String>
   /// The request of the `pingHealth` operation, built and not sent.
+  ///
+  /// - Tags: health
   func pingHealthAsRequest(options: PingHealthOptions?) async throws -> BuiltRequest
   /// The `pingHealth` operation with its body unread and undecoded.
+  ///
+  /// - Tags: health
   func pingHealthWithStreamingResponse(options: PingHealthOptions?) async throws -> ByteStream
   /// The `probeHealth` operation.
+  ///
+  /// - Tags: health
   func probeHealth(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?) async throws
     -> String
   /// The `probeHealth` operation with its status code, headers and body.
+  ///
+  /// - Tags: health
   func probeHealthWithHTTPInfo(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?)
     async throws -> ApiResult<String>
   /// The request of the `probeHealth` operation, built and not sent.
+  ///
+  /// - Tags: health
   func probeHealthAsRequest(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?)
     async throws -> BuiltRequest
   /// The `probeHealth` operation with its body unread and undecoded.
+  ///
+  /// - Tags: health
   func probeHealthWithStreamingResponse(
     probe: ProbeHealthProbeParameter, options: ProbeHealthOptions?
   ) async throws -> ByteStream
@@ -41,31 +57,43 @@ public protocol HealthApiProtocol: Sendable {
 extension HealthApiProtocol {
 
   /// The `pingHealth` operation with every optional parameter left out.
+  ///
+  /// - Tags: health
   public func pingHealth() async throws -> String {
     try await self.pingHealth(options: nil)
   }
 
   /// The `pingHealthWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: health
   public func pingHealthWithHTTPInfo() async throws -> ApiResult<String> {
     try await self.pingHealthWithHTTPInfo(options: nil)
   }
 
   /// The `pingHealthAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: health
   public func pingHealthAsRequest() async throws -> BuiltRequest {
     try await self.pingHealthAsRequest(options: nil)
   }
 
   /// The `pingHealthWithStreamingResponse` operation with every optional parameter left out.
+  ///
+  /// - Tags: health
   public func pingHealthWithStreamingResponse() async throws -> ByteStream {
     try await self.pingHealthWithStreamingResponse(options: nil)
   }
 
   /// The `probeHealth` operation with every optional parameter left out.
+  ///
+  /// - Tags: health
   public func probeHealth(probe: ProbeHealthProbeParameter) async throws -> String {
     try await self.probeHealth(probe: probe, options: nil)
   }
 
   /// The `probeHealthWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: health
   public func probeHealthWithHTTPInfo(probe: ProbeHealthProbeParameter) async throws -> ApiResult<
     String
   > {
@@ -73,11 +101,15 @@ extension HealthApiProtocol {
   }
 
   /// The `probeHealthAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: health
   public func probeHealthAsRequest(probe: ProbeHealthProbeParameter) async throws -> BuiltRequest {
     try await self.probeHealthAsRequest(probe: probe, options: nil)
   }
 
   /// The `probeHealthWithStreamingResponse` operation with every optional parameter left out.
+  ///
+  /// - Tags: health
   public func probeHealthWithStreamingResponse(probe: ProbeHealthProbeParameter) async throws
     -> ByteStream
   {

@@ -653,6 +653,8 @@ class petstore_client.models.wrapper.WrapperDict(dict)
 class petstore_client.models.wrapper_inner.WrapperInner(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.wrapper_inner.WrapperInnerDict(dict)
 class petstore_client.opentelemetry_call_hook.OpenTelemetryCallHook
+class petstore_client.operation_metadata.OperationMetadata
+class petstore_client.operation_metadata.SecurityRequirement
 class petstore_client.page.Page(typing.Generic)
 class petstore_client.paginator.Paginator(typing.Generic)
 class petstore_client.request_options.RequestOptions
@@ -925,6 +927,7 @@ export petstore_client.NumberChoiceDict = petstore_client.models.number_choice.N
 export petstore_client.OAuth2ServerException = petstore_client.errors.oauth2_server_exception.OAuth2ServerException
 export petstore_client.OAuth2TokenException = petstore_client.errors.oauth2_token_exception.OAuth2TokenException
 export petstore_client.OpenAPIException = petstore_client.errors.OpenAPIException
+export petstore_client.OperationMetadata = petstore_client.operation_metadata.OperationMetadata
 export petstore_client.Order = petstore_client.models.order.Order
 export petstore_client.OrderDict = petstore_client.models.order.OrderDict
 export petstore_client.PackageRoots = petstore_client.models.package_roots.PackageRoots
@@ -1063,6 +1066,7 @@ export petstore_client.Roster = petstore_client.models.roster.Roster
 export petstore_client.RosterDict = petstore_client.models.roster.RosterDict
 export petstore_client.Runtime = petstore_client.models.runtime.Runtime
 export petstore_client.RuntimeDict = petstore_client.models.runtime.RuntimeDict
+export petstore_client.SecurityRequirement = petstore_client.operation_metadata.SecurityRequirement
 export petstore_client.Sensors = petstore_client.models.sensors.Sensors
 export petstore_client.SensorsDict = petstore_client.models.sensors.SensorsDict
 export petstore_client.Separator = petstore_client.models.separator.Separator
@@ -4745,13 +4749,18 @@ petstore_client.call_hook.CallHook.__init__(self, *args, **kwargs)
 petstore_client.call_hook.CallHook.start(self, info: petstore_client.call_hook.CallInfo, headers: dict[str, str]) -> petstore_client.call_hook.CallObserver | None
 petstore_client.call_hook.CallInfo.__delattr__(self, name)
 petstore_client.call_hook.CallInfo.__eq__(self, other)
-petstore_client.call_hook.CallInfo.__init__(self, operation_id: str, method: str, url_template: str, url: str, server_address: str, clock: petstore_client.clock.Clock) -> None
+petstore_client.call_hook.CallInfo.__init__(self, operation_id: str, method: str, url_template: str, url: str, server_address: str, clock: petstore_client.clock.Clock, tags: collections.abc.Sequence[str] = (), summary: str = '', deprecated: bool = False, security: collections.abc.Sequence[collections.abc.Sequence[petstore_client.operation_metadata.SecurityRequirement]] = (), extensions: collections.abc.Mapping[str, str] = <factory>) -> None
 petstore_client.call_hook.CallInfo.__repr__(self)
 petstore_client.call_hook.CallInfo.__setattr__(self, name, value)
 petstore_client.call_hook.CallInfo.clock: petstore_client.clock.Clock
+petstore_client.call_hook.CallInfo.deprecated: bool
+petstore_client.call_hook.CallInfo.extensions: collections.abc.Mapping[str, str]
 petstore_client.call_hook.CallInfo.method: str
 petstore_client.call_hook.CallInfo.operation_id: str
+petstore_client.call_hook.CallInfo.security: collections.abc.Sequence[collections.abc.Sequence[petstore_client.operation_metadata.SecurityRequirement]]
 petstore_client.call_hook.CallInfo.server_address: str
+petstore_client.call_hook.CallInfo.summary: str
+petstore_client.call_hook.CallInfo.tags: collections.abc.Sequence[str]
 petstore_client.call_hook.CallInfo.url: str
 petstore_client.call_hook.CallInfo.url_template: str
 petstore_client.call_hook.CallObserver.__init__(self, *args, **kwargs)
@@ -7958,6 +7967,28 @@ petstore_client.models.wrapper_inner.WrapperInnerDict.extra: str | None
 petstore_client.models.wrapper_inner.WrapperInnerDict.modes: list[petstore_client.models.wrapper_inner.WrapperInnerModesEnum] | None
 petstore_client.opentelemetry_call_hook.OpenTelemetryCallHook.__init__(self, tracer_provider: opentelemetry.trace.TracerProvider | None = None, meter_provider: opentelemetry.metrics.MeterProvider | None = None, propagator: opentelemetry.propagators.textmap.TextMapPropagator | None = None) -> None
 petstore_client.opentelemetry_call_hook.OpenTelemetryCallHook.start(self, info: petstore_client.call_hook.CallInfo, headers: dict[str, str]) -> petstore_client.call_hook.CallObserver | None
+petstore_client.operation_metadata.OperationMetadata.__delattr__(self, name)
+petstore_client.operation_metadata.OperationMetadata.__eq__(self, other)
+petstore_client.operation_metadata.OperationMetadata.__init__(self, operation_id: str, method: str, url_template: str, tags: collections.abc.Sequence[str] = (), summary: str = '', deprecated: bool = False, security: collections.abc.Sequence[collections.abc.Sequence[petstore_client.operation_metadata.SecurityRequirement]] = (), extensions: collections.abc.Mapping[str, str] = <factory>) -> None
+petstore_client.operation_metadata.OperationMetadata.__post_init__(self) -> None
+petstore_client.operation_metadata.OperationMetadata.__repr__(self)
+petstore_client.operation_metadata.OperationMetadata.__setattr__(self, name, value)
+petstore_client.operation_metadata.OperationMetadata.deprecated: bool
+petstore_client.operation_metadata.OperationMetadata.extensions: collections.abc.Mapping[str, str]
+petstore_client.operation_metadata.OperationMetadata.method: str
+petstore_client.operation_metadata.OperationMetadata.operation_id: str
+petstore_client.operation_metadata.OperationMetadata.security: collections.abc.Sequence[collections.abc.Sequence[petstore_client.operation_metadata.SecurityRequirement]]
+petstore_client.operation_metadata.OperationMetadata.summary: str
+petstore_client.operation_metadata.OperationMetadata.tags: collections.abc.Sequence[str]
+petstore_client.operation_metadata.OperationMetadata.url_template: str
+petstore_client.operation_metadata.SecurityRequirement.__delattr__(self, name)
+petstore_client.operation_metadata.SecurityRequirement.__eq__(self, other)
+petstore_client.operation_metadata.SecurityRequirement.__init__(self, scheme: str, scopes: collections.abc.Sequence[str] = ()) -> None
+petstore_client.operation_metadata.SecurityRequirement.__post_init__(self) -> None
+petstore_client.operation_metadata.SecurityRequirement.__repr__(self)
+petstore_client.operation_metadata.SecurityRequirement.__setattr__(self, name, value)
+petstore_client.operation_metadata.SecurityRequirement.scheme: str
+petstore_client.operation_metadata.SecurityRequirement.scopes: collections.abc.Sequence[str]
 petstore_client.page.Page.__delattr__(self, name)
 petstore_client.page.Page.__eq__(self, other)
 petstore_client.page.Page.__init__(self, items: list[~T], next_cursor: ~C | None, result: petstore_client.api_result.ApiResult[Any]) -> None

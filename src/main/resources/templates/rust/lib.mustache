@@ -39,6 +39,7 @@ pub mod api_stream_response;
 /* The call hook that runs around every operation call. It names no
  * OpenTelemetry type: the adapter is its own module. */
 pub mod call_hook;
+pub mod operation_metadata;
 pub mod configuration;
 {{#rustClient.credentialsModuleLines}}
 {{{.}}}
@@ -120,6 +121,7 @@ pub use server_sent_event::ServerSentEvent;
 pub use sse_stream::SseStream;
 pub use stream_options::StreamOptions;
 pub use call_hook::{CallCancelled, CallHook, CallInfo, CallObserver, CallOutcome, RetryInfo, ShouldRetry};
+pub use operation_metadata::SecurityRequirement;
 pub use clock::{Clock, SystemClock};
 pub use configuration::{Configuration, ConfigurationBuilder};
 {{#rustClient.credentialsReexportLines}}

@@ -102,7 +102,7 @@ describe Petstore::Client::CallHook do
     out = StringIO.new
     logger = Logger.new(out)
     logger.formatter = formatter if formatter
-    call = info.with(url: 'https://api.example.com/items/7?key=hidden-value')
+    call = info.with(url: 'https://api.example.com/items/7?key=hidden-value', tags: ['items'])
     headers = { 'Authorization' => 'Bearer hidden-value',
                 'traceparent' => '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' }
     response = Petstore::Client::ResponseHeaders.new(
@@ -120,7 +120,7 @@ describe Petstore::Client::CallHook do
   it 'the logging hook writes one debug record with the agreed fields' do
     written = logged_call { |severity, _time, _program, record| "#{severity} #{record.keys.join(',')}\n" }
 
-    _(written).must_equal "DEBUG message,operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id\n"
+    _(written).must_equal "DEBUG message,operation.name,operation.tags,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id\n"
   end
 
   # bhv: logging002

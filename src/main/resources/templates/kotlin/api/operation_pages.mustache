@@ -1,6 +1,7 @@
 
     /**
      * {{{summary}}}
+{{>api/operation_metadata_doc}}
      *
      * Returns the items as a lazy [Paginator]: no request is sent until you first collect its items
      * or its pages, and each next page is requested only when you ask for more. Every page is an
@@ -50,6 +51,7 @@
 {{#vendorExtensions.kt.deprecatedAnnotations}}
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}
+{{>api/operation_annotation}}
     override fun {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): {{{vendorExtensions.op.pagination.paginatorType}}} {
 {{#vendorExtensions.kt.token}}
 {{#vendorExtensions.kt.signature}}

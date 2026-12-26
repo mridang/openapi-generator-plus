@@ -10,6 +10,7 @@
 import '../api_result.dart';
 import '../auth/authenticator.dart';
 import '../built_request.dart';
+import '../operation_metadata.dart';
 import '../byte_stream.dart';
 import 'base_api.dart';
 import '../object_serializer.dart';
@@ -22,15 +23,27 @@ import 'options/get_current_task_options.dart';
 /// class to substitute a hand-written fake in your own tests.
 abstract interface class TasksApiInterface {
   /// The `getCurrentTask` operation.
+  ///
+  /// - Tags: tasks
+  ///
   Future<Task> getCurrentTask(GetCurrentTaskOptions? options);
 
   /// The `getCurrentTask` operation with its status code, headers and body.
+  ///
+  /// - Tags: tasks
+  ///
   Future<ApiResult<Task>> getCurrentTaskWithHttpInfo(
     GetCurrentTaskOptions? options,
   );
 
+  ///
+  /// - Tags: tasks
+  ///
   Future<BuiltRequest> getCurrentTaskAsRequest(GetCurrentTaskOptions? options);
 
+  ///
+  /// - Tags: tasks
+  ///
   Future<ByteStream> getCurrentTaskWithStreamingResponse(
     GetCurrentTaskOptions? options,
   );
@@ -45,6 +58,20 @@ class TasksApi extends BaseApi implements TasksApiInterface {
     super.schemeAuthenticators,
   });
 
+  static const _getCurrentTaskMetadata = OperationMetadata(
+    operationId: 'getCurrentTask',
+    method: 'GET',
+    urlTemplate: '/tasks/current',
+    tags: ['tasks'],
+    summary: '',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
+  ///
+  /// - Tags: tasks
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Task> getCurrentTask(GetCurrentTaskOptions? options) async {
@@ -68,6 +95,9 @@ class TasksApi extends BaseApi implements TasksApiInterface {
   }
 
   /// The getCurrentTask operation, with its status code, headers and body.
+  ///
+  /// - Tags: tasks
+  ///
   @override
   Future<ApiResult<Task>> getCurrentTaskWithHttpInfo(
     GetCurrentTaskOptions? options,
@@ -82,6 +112,9 @@ class TasksApi extends BaseApi implements TasksApiInterface {
   /// Builds the request of [getCurrentTask] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: tasks
+  ///
   @override
   Future<BuiltRequest> getCurrentTaskAsRequest(
     GetCurrentTaskOptions? options,
@@ -105,6 +138,7 @@ class TasksApi extends BaseApi implements TasksApiInterface {
         operation: 'TasksApi.getCurrentTask',
         operationId: 'getCurrentTask',
         urlTemplate: '/tasks/current',
+        metadata: _getCurrentTaskMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -128,6 +162,9 @@ class TasksApi extends BaseApi implements TasksApiInterface {
   /// Performs [getCurrentTask] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: tasks
+  ///
   @override
   Future<ByteStream> getCurrentTaskWithStreamingResponse(
     GetCurrentTaskOptions? options,

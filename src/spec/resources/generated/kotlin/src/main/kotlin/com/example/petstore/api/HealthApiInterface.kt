@@ -25,37 +25,69 @@ import com.example.petstore.models.ProbeHealthProbeParameter
  * default values of the parameters live here, so an override does not restate them.
  */
 interface HealthApiInterface {
-    /** The `pingHealth` operation. */
+    /**
+     * The `pingHealth` operation.
+     *
+     * - Tags: health
+     */
     suspend fun pingHealth(options: PingHealthOptions? = null): String
 
-    /** The `pingHealth` operation with its status code, headers and body. */
+    /**
+     * The `pingHealth` operation with its status code, headers and body.
+     *
+     * - Tags: health
+     */
     suspend fun pingHealthWithHttpInfo(options: PingHealthOptions? = null): ApiResult<String>
 
-    /** The request that `pingHealth` would send first, built and not sent. */
+    /**
+     * The request that `pingHealth` would send first, built and not sent.
+     *
+     * - Tags: health
+     */
     suspend fun pingHealthAsRequest(options: PingHealthOptions? = null): BuiltRequest
 
-    /** The `pingHealth` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `pingHealth` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: health
+     */
     suspend fun pingHealthWithStreamingResponse(options: PingHealthOptions? = null): ByteStream
 
-    /** The `probeHealth` operation. */
+    /**
+     * The `probeHealth` operation.
+     *
+     * - Tags: health
+     */
     suspend fun probeHealth(
         probe: ProbeHealthProbeParameter,
         options: ProbeHealthOptions? = null,
     ): String
 
-    /** The `probeHealth` operation with its status code, headers and body. */
+    /**
+     * The `probeHealth` operation with its status code, headers and body.
+     *
+     * - Tags: health
+     */
     suspend fun probeHealthWithHttpInfo(
         probe: ProbeHealthProbeParameter,
         options: ProbeHealthOptions? = null,
     ): ApiResult<String>
 
-    /** The request that `probeHealth` would send first, built and not sent. */
+    /**
+     * The request that `probeHealth` would send first, built and not sent.
+     *
+     * - Tags: health
+     */
     suspend fun probeHealthAsRequest(
         probe: ProbeHealthProbeParameter,
         options: ProbeHealthOptions? = null,
     ): BuiltRequest
 
-    /** The `probeHealth` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `probeHealth` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: health
+     */
     suspend fun probeHealthWithStreamingResponse(
         probe: ProbeHealthProbeParameter,
         options: ProbeHealthOptions? = null,

@@ -46,6 +46,7 @@ from {{packageName}}.api_client import ApiClient
 from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
 from {{packageName}}.body_source import BodySource
 from {{packageName}}.call_hook import CallInfo, CallObserver
+from {{packageName}}.operation_metadata import OperationMetadata, SecurityRequirement
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.default_api_client import DefaultApiClient
 from {{packageName}}.api.store_api import StoreApi
@@ -2268,3 +2269,73 @@ class TestPetApiRequestControls:
             await _controlled_api(server).get_pet_by_id_with_streaming_response(7)
         assert missing.value.status_code == 404
         assert len(server.seen) == 1
+
+
+async def _find_pets_by_status_info() -> CallInfo:
+    """What a call hook is told of find_pets_by_status, whose reply the transport makes up."""
+    told: List[CallInfo] = []
+
+    class Hook:
+        def start(self, info: CallInfo, headers: Dict[str, str]) -> None:
+            told.append(info)
+
+    client = _RecordingApiClient()
+    client.reply = '[]'
+    config = Configuration(base_url='http://localhost', call_hook=Hook())
+    await PetApi(api_client=client, config=config).find_pets_by_status()
+    return told[0]
+
+
+class TestOperationMetadata:
+    @pytest.mark.bhv("opmeta001")
+    async def test_the_call_hook_is_told_the_tags_summary_deprecation_security_and_extensions_of_the_operation(
+        self,
+    ) -> None:
+        info = await _find_pets_by_status_info()
+
+        assert info.operation_id == 'findPetsByStatus'
+        assert list(info.tags) == ['pet', 'adoptions']
+        assert info.summary == 'Finds Pets by status'
+        assert info.deprecated is True
+        assert [list(alternative) for alternative in info.security] == [
+            [SecurityRequirement('petStoreBasic')],
+            [SecurityRequirement('petStoreBearer')],
+        ]
+        assert list(info.extensions) == [
+            'x-speakeasy-deprecation-message',
+            'x-speakeasy-deprecation-replacement',
+            'x-ms-deprecation',
+        ]
+        assert info.extensions['x-ms-deprecation'] == '{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}'
+
+    @pytest.mark.bhv("opmeta002")
+    async def test_the_annotation_of_an_operation_method_holds_what_the_call_hook_is_told(self) -> None:
+        info = await _find_pets_by_status_info()
+        metadata: OperationMetadata = getattr(PetApi.find_pets_by_status, '__operation__')
+
+        assert metadata.operation_id == info.operation_id
+        assert metadata.method == info.method
+        assert metadata.url_template == info.url_template
+        assert metadata.tags == info.tags
+        assert metadata.summary == info.summary
+        assert metadata.deprecated == info.deprecated
+        assert metadata.security == info.security
+        assert metadata.extensions == info.extensions
+
+    @pytest.mark.bhv("opmeta003")
+    async def test_a_call_hook_refuses_an_operation_by_its_tag_and_nothing_is_sent(self) -> None:
+        refusal = RuntimeError('refused')
+
+        class Hook:
+            def start(self, info: CallInfo, headers: Dict[str, str]) -> None:
+                if 'adoptions' in info.tags:
+                    raise refusal
+
+        client = _RecordingApiClient()
+        config = Configuration(base_url='http://localhost', call_hook=Hook())
+
+        with pytest.raises(RuntimeError) as raised:
+            await PetApi(api_client=client, config=config).find_pets_by_status()
+
+        assert raised.value is refusal
+        assert client.calls == 0

@@ -20,6 +20,7 @@ import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
 import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
+import { operationDetails, operationMetadata } from "../operation-metadata.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import { ValueSerializer } from "../value-serializer.js";
 import type { DeepInput } from "../deep-input.js";
@@ -67,6 +68,551 @@ import type { SearchStoreOptions } from "./options/search-store-options.js";
 import type { SubmitTicketOptions } from "./options/submit-ticket-options.js";
 import type { WatchOrdersOptions } from "./options/watch-orders-options.js";
 
+const auditShelvesOperation = operationMetadata({
+  operationId: "auditShelves",
+  method: "GET",
+  urlTemplate: "/store/shelf-audit",
+  tags: ["store"],
+  summary:
+    "Audit the shelves, answering with the slots or with a task that was accepted",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const auditr153Operation = operationMetadata({
+  operationId: "AUDIT_r153",
+  method: "GET",
+  urlTemplate: "/store/tickets/audits",
+  tags: ["store"],
+  summary: "Checks the ticket audit log",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const countShelvesOperation = operationMetadata({
+  operationId: "countShelves",
+  method: "GET",
+  urlTemplate: "/store/shelf-count",
+  tags: ["store"],
+  summary:
+    "Count the shelves, answering with the counts or with a task that was accepted",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const createAccountOperation = operationMetadata({
+  operationId: "createAccount",
+  method: "POST",
+  urlTemplate: "/store/account",
+  tags: ["store"],
+  summary: "Create an account",
+  deprecated: false,
+  security: [],
+  extensions: { "x-fern-retries": '{"disabled":true}' },
+});
+
+const deleteOrderOperation = operationMetadata({
+  operationId: "deleteOrder",
+  method: "DELETE",
+  urlTemplate: "/store/order/{orderId}",
+  tags: ["store"],
+  summary: "Delete purchase order by ID",
+  deprecated: false,
+  security: [
+    [{ scheme: "petStoreBasic", scopes: [] }],
+    [{ scheme: "petStoreBearer", scopes: [] }],
+  ],
+  extensions: {},
+});
+
+const exportOrderLinesOperation = operationMetadata({
+  operationId: "exportOrderLines",
+  method: "GET",
+  urlTemplate: "/store/orders/lines",
+  tags: ["store"],
+  summary:
+    "Exports every order as JSON Lines, with an item schema beside the array schema",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const exportOrderPartsOperation = operationMetadata({
+  operationId: "exportOrderParts",
+  method: "GET",
+  urlTemplate: "/store/orders/parts",
+  tags: ["store"],
+  summary: "Exports every order as a multipart/mixed body, one order per part",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const exportOrdersOperation = operationMetadata({
+  operationId: "exportOrders",
+  method: "GET",
+  urlTemplate: "/store/orders/export",
+  tags: ["store"],
+  summary: "Exports every order as JSON Lines",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const exportOrdersSequenceOperation = operationMetadata({
+  operationId: "exportOrdersSequence",
+  method: "GET",
+  urlTemplate: "/store/orders/sequence",
+  tags: ["store"],
+  summary: "Exports every order as a JSON text sequence",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const exportShelvesOperation = operationMetadata({
+  operationId: "exportShelves",
+  method: "GET",
+  urlTemplate: "/store/shelf-export",
+  tags: ["store"],
+  summary:
+    "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const followOrdersOperation = operationMetadata({
+  operationId: "followOrders",
+  method: "GET",
+  urlTemplate: "/store/orders/feed",
+  tags: ["store"],
+  summary:
+    "Returns the latest order change, or streams the changes as server-sent events",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getAuditTrailOperation = operationMetadata({
+  operationId: "getAuditTrail",
+  method: "GET",
+  urlTemplate: "/store/audit",
+  tags: ["store"],
+  summary:
+    "Read the audit trail, which needs a bearer token and an API key together",
+  deprecated: false,
+  security: [
+    [
+      { scheme: "petStoreBearer", scopes: [] },
+      { scheme: "apiKeyHeader", scopes: [] },
+    ],
+  ],
+  extensions: {},
+});
+
+const getBySwatchOperation = operationMetadata({
+  operationId: "getBySwatch",
+  method: "GET",
+  urlTemplate: "/store/by-swatch/{pathSwatch}",
+  tags: ["store"],
+  summary: "Echoes a swatch supplied via path, query and header parameters.",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getDefaultsOperation = operationMetadata({
+  operationId: "getDefaults",
+  method: "GET",
+  urlTemplate: "/store/defaults",
+  tags: ["store"],
+  summary: "Returns a model exercising schema defaults on deserialize.",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getDepartmentOperation = operationMetadata({
+  operationId: "getDepartment",
+  method: "GET",
+  urlTemplate: "/store/department",
+  tags: ["store"],
+  summary: "Returns a department (mutual-recursion codegen fixture).",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getGroupedCategoriesOperation = operationMetadata({
+  operationId: "getGroupedCategories",
+  method: "GET",
+  urlTemplate: "/store/grouped-categories",
+  tags: ["store"],
+  summary: "Returns categories grouped into an array of string-keyed maps.",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getInventoryOperation = operationMetadata({
+  operationId: "getInventory",
+  method: "GET",
+  urlTemplate: "/store/inventory",
+  tags: ["store"],
+  summary: "Returns pet inventories by status",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getLedgerEntryOperation = operationMetadata({
+  operationId: "getLedgerEntry",
+  method: "GET",
+  urlTemplate: "/store/ledgers/{accountId}/{path}",
+  tags: ["store"],
+  summary:
+    "Read a ledger entry, whose path parameter is named like a local of the generated method",
+  deprecated: false,
+  security: [
+    [{ scheme: "petStoreBasic", scopes: [] }],
+    [{ scheme: "petStoreBearer", scopes: [] }],
+  ],
+  extensions: {},
+});
+
+const getMatrixOperation = operationMetadata({
+  operationId: "getMatrix",
+  method: "GET",
+  urlTemplate: "/store/matrix",
+  tags: ["store"],
+  summary: "Returns a matrix as an array of integer arrays.",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getMemoOperation = operationMetadata({
+  operationId: "getMemo",
+  method: "GET",
+  urlTemplate: "/store/memos/{memoId}",
+  tags: ["store"],
+  summary: "Reads a memo from the server its path declares",
+  deprecated: false,
+  security: [],
+  extensions: { "x-audience": '"internal-tools"' },
+});
+
+const getNativeAmountOperation = operationMetadata({
+  operationId: "getNativeAmount",
+  method: "GET",
+  urlTemplate: "/store/native-values/amount",
+  tags: ["store"],
+  summary: "Reads one exact decimal as the whole response body.",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getNativeValuesOperation = operationMetadata({
+  operationId: "getNativeValues",
+  method: "GET",
+  urlTemplate: "/store/native-values",
+  tags: ["store"],
+  summary: "Reads values of the formats the SDKs type natively.",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getOrderByIdOperation = operationMetadata({
+  operationId: "getOrderById",
+  method: "GET",
+  urlTemplate: "/store/order/{orderId}",
+  tags: ["store"],
+  summary: "Find purchase order by ID",
+  deprecated: false,
+  security: [
+    [{ scheme: "petStoreBasic", scopes: [] }],
+    [{ scheme: "petStoreBearer", scopes: [] }],
+  ],
+  extensions: {},
+});
+
+const getOrderByTrackingIdOperation = operationMetadata({
+  operationId: "getOrderByTrackingId",
+  method: "GET",
+  urlTemplate: "/store/order/by-tracking/{trackingId}",
+  tags: ["store"],
+  summary: "Find purchase order by tracking id",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getStockItemOperation = operationMetadata({
+  operationId: "getStockItem",
+  method: "GET",
+  urlTemplate: "/store/stock-item",
+  tags: ["store"],
+  summary:
+    "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getSwatchOperation = operationMetadata({
+  operationId: "getSwatch",
+  method: "GET",
+  urlTemplate: "/store/swatch",
+  tags: ["store"],
+  summary: "Returns a bare enum (value-type response codegen fixture).",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getSwatchGroupsOperation = operationMetadata({
+  operationId: "getSwatchGroups",
+  method: "GET",
+  urlTemplate: "/store/swatch-groups",
+  tags: ["store"],
+  summary: "Returns swatches grouped as an array of string-keyed enum maps.",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getTimestampGroupsOperation = operationMetadata({
+  operationId: "getTimestampGroups",
+  method: "GET",
+  urlTemplate: "/store/timestamp-groups",
+  tags: ["store"],
+  summary: "Returns timestamps grouped as an array of string-keyed maps.",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getTreeOperation = operationMetadata({
+  operationId: "getTree",
+  method: "GET",
+  urlTemplate: "/store/tree",
+  tags: ["store"],
+  summary: "Returns a self-referential tree (recursive-type codegen fixture)",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getWorkspaceOperation = operationMetadata({
+  operationId: "getWorkspace",
+  method: "GET",
+  urlTemplate: "/store/workspaces/{quote}",
+  tags: ["store"],
+  summary: "Reads a workspace",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const headMemoOperation = operationMetadata({
+  operationId: "headMemo",
+  method: "HEAD",
+  urlTemplate: "/store/memos/{memoId}/revisions",
+  tags: ["store"],
+  summary: "Checks that a memo exists with a HEAD request",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const listNativeAmountsOperation = operationMetadata({
+  operationId: "listNativeAmounts",
+  method: "GET",
+  urlTemplate: "/store/native-values/amounts",
+  tags: ["store"],
+  summary: "Reads a list of exact decimals as the whole response body.",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const lookupAccountOperation = operationMetadata({
+  operationId: "lookupAccount",
+  method: "GET",
+  urlTemplate: "/store/account/lookup",
+  tags: ["store"],
+  summary: "Looks an account up by a password-formatted query and header value",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const optionsMemoOperation = operationMetadata({
+  operationId: "optionsMemo",
+  method: "OPTIONS",
+  urlTemplate: "/store/memos/{memoId}/revisions",
+  tags: ["store"],
+  summary: "Lists the methods a memo accepts with an OPTIONS request",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const patchMemoOperation = operationMetadata({
+  operationId: "patchMemo",
+  method: "PATCH",
+  urlTemplate: "/store/memos/{memoId}/revisions",
+  tags: ["store"],
+  summary: "Changes a memo with a PATCH request",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const placeOrderOperation = operationMetadata({
+  operationId: "placeOrder",
+  method: "POST",
+  urlTemplate: "/store/order",
+  tags: ["store"],
+  summary: "Place an order for a pet",
+  deprecated: false,
+  security: [
+    [{ scheme: "petStoreBasic", scopes: [] }],
+    [{ scheme: "petStoreBearer", scopes: [] }],
+  ],
+  extensions: {},
+});
+
+const planShelvesOperation = operationMetadata({
+  operationId: "planShelves",
+  method: "POST",
+  urlTemplate: "/store/shelf-plan",
+  tags: ["store"],
+  summary: "Plan the shelves",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const reserveStockOperation = operationMetadata({
+  operationId: "reserveStock",
+  method: "POST",
+  urlTemplate: "/store/reservation",
+  tags: ["store"],
+  summary: "Reserve stock, answering with the existing or a new reservation",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const searchStoreOperation = operationMetadata({
+  operationId: "searchStore",
+  method: "GET",
+  urlTemplate: "/store/search",
+  tags: ["store"],
+  summary:
+    "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const submitAllowanceOperation = operationMetadata({
+  operationId: "submitAllowance",
+  method: "POST",
+  urlTemplate: "/store/allowance",
+  tags: ["store"],
+  summary: "Submit an allowance whose schema uses every validation keyword",
+  deprecated: false,
+  security: [
+    [{ scheme: "petStoreBasic", scopes: [] }],
+    [{ scheme: "petStoreBearer", scopes: [] }],
+  ],
+  extensions: {},
+});
+
+const submitTicketOperation = operationMetadata({
+  operationId: "submitTicket",
+  method: "POST",
+  urlTemplate: "/store/tickets",
+  tags: ["store"],
+  summary: "Submits a support ticket",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const submitTicket_0Operation = operationMetadata({
+  operationId: "SubmitTicket",
+  method: "POST",
+  urlTemplate: "/store/tickets/resubmissions",
+  tags: ["store"],
+  summary: "Submits the last ticket again",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const ticketsSettingsOperation = operationMetadata({
+  operationId: "tickets/settings",
+  method: "GET",
+  urlTemplate: "/store/tickets/settings/{ticketCode}",
+  tags: ["store"],
+  summary: "Reads the settings of a ticket",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const traceMemoOperation = operationMetadata({
+  operationId: "traceMemo",
+  method: "TRACE",
+  urlTemplate: "/store/memos/{memoId}/revisions",
+  tags: ["store"],
+  summary: "Echoes a memo request with a TRACE request",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const watchNoticesOperation = operationMetadata({
+  operationId: "watchNotices",
+  method: "GET",
+  urlTemplate: "/store/notices",
+  tags: ["store"],
+  summary: "Streams plain text notices as server-sent events",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const watchOrderEnvelopesOperation = operationMetadata({
+  operationId: "watchOrderEnvelopes",
+  method: "GET",
+  urlTemplate: "/store/orders/envelopes",
+  tags: ["store"],
+  summary: "Streams order changes as server-sent events whose data is JSON",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const watchOrdersOperation = operationMetadata({
+  operationId: "watchOrders",
+  method: "GET",
+  urlTemplate: "/store/orders/events",
+  tags: ["store"],
+  summary: "Streams order changes as server-sent events",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
 export abstract class GetMemoServer {
   abstract getUrl(): string;
 }
@@ -89,60 +635,73 @@ export class GetMemoServerMemos extends GetMemoServer {
 export interface StoreApiInterface {
   /**
    * The `auditShelves` operation.
+   * Tags: store
    */
   auditShelves(requestOptions?: RequestOptions): Promise<AuditShelvesResponse>;
   /**
    * The `auditShelves` operation with its status code, headers and body.
+   * Tags: store
    */
   auditShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<AuditShelvesResponse>>;
   /**
    * The `auditShelves` operation as a finished request that is not sent.
+   * Tags: store
    */
   auditShelvesAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
   /**
    * The `auditShelves` operation with its response body as an unread stream.
+   * Tags: store
    */
   auditShelvesWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `auditr153` operation.
+   * Tags: store
    */
   auditr153(requestOptions?: RequestOptions): Promise<void>;
   /**
    * The `auditr153` operation with its status code, headers and body.
+   * Tags: store
    */
   auditr153WithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   /**
    * The `auditr153` operation as a finished request that is not sent.
+   * Tags: store
    */
   auditr153AsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
   /**
    * The `countShelves` operation.
+   * Tags: store
    */
   countShelves(requestOptions?: RequestOptions): Promise<CountShelvesResponse>;
   /**
    * The `countShelves` operation with its status code, headers and body.
+   * Tags: store
    */
   countShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<CountShelvesResponse>>;
   /**
    * The `countShelves` operation as a finished request that is not sent.
+   * Tags: store
    */
   countShelvesAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
   /**
    * The `countShelves` operation with its response body as an unread stream.
+   * Tags: store
    */
   countShelvesWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `createAccount` operation.
+   * Tags: store
+   * Extensions: x-fern-retries={"disabled":true}
    */
   createAccount(
     account: DeepInput<Account>,
@@ -150,6 +709,8 @@ export interface StoreApiInterface {
   ): Promise<Account>;
   /**
    * The `createAccount` operation with its status code, headers and body.
+   * Tags: store
+   * Extensions: x-fern-retries={"disabled":true}
    */
   createAccountWithHttpInfo(
     account: DeepInput<Account>,
@@ -157,6 +718,8 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<Account>>;
   /**
    * The `createAccount` operation as a finished request that is not sent.
+   * Tags: store
+   * Extensions: x-fern-retries={"disabled":true}
    */
   createAccountAsRequest(
     account: DeepInput<Account>,
@@ -164,6 +727,8 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `createAccount` operation with its response body as an unread stream.
+   * Tags: store
+   * Extensions: x-fern-retries={"disabled":true}
    */
   createAccountWithStreamingResponse(
     account: DeepInput<Account>,
@@ -171,10 +736,14 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `deleteOrder` operation.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   deleteOrder(orderId: bigint, requestOptions?: RequestOptions): Promise<void>;
   /**
    * The `deleteOrder` operation with its status code, headers and body.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   deleteOrderWithHttpInfo(
     orderId: bigint,
@@ -182,6 +751,8 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<void>>;
   /**
    * The `deleteOrder` operation as a finished request that is not sent.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   deleteOrderAsRequest(
     orderId: bigint,
@@ -189,130 +760,157 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `exportOrderLines` operation as a stream; it has no buffered form.
+   * Tags: store
    */
   exportOrderLinesStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
   /**
    * The `exportOrderLines` operation as a finished request that is not sent.
+   * Tags: store
    */
   exportOrderLinesStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `exportOrderParts` operation as a stream; it has no buffered form.
+   * Tags: store
    */
   exportOrderPartsStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
   /**
    * The `exportOrderParts` operation as a finished request that is not sent.
+   * Tags: store
    */
   exportOrderPartsStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `exportOrders` operation as a stream; it has no buffered form.
+   * Tags: store
    */
   exportOrdersStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
   /**
    * The `exportOrders` operation as a finished request that is not sent.
+   * Tags: store
    */
   exportOrdersStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `exportOrdersSequence` operation as a stream; it has no buffered form.
+   * Tags: store
    */
   exportOrdersSequenceStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
   /**
    * The `exportOrdersSequence` operation as a finished request that is not sent.
+   * Tags: store
    */
   exportOrdersSequenceStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `exportShelves` operation.
+   * Tags: store
    */
   exportShelves(
     requestOptions?: RequestOptions,
   ): Promise<ExportShelvesResponse>;
   /**
    * The `exportShelves` operation with its status code, headers and body.
+   * Tags: store
    */
   exportShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ExportShelvesResponse>>;
   /**
    * The `exportShelves` operation as a finished request that is not sent.
+   * Tags: store
    */
   exportShelvesAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `exportShelves` operation with its response body as an unread stream.
+   * Tags: store
    */
   exportShelvesWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `followOrders` operation.
+   * Tags: store
    */
   followOrders(requestOptions?: RequestOptions): Promise<Order>;
   /**
    * The `followOrders` operation with its status code, headers and body.
+   * Tags: store
    */
   followOrdersWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>>;
   /**
    * The `followOrders` operation as a finished request that is not sent.
+   * Tags: store
    */
   followOrdersAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
   /**
    * The `followOrders` operation with its response body as an unread stream.
+   * Tags: store
    */
   followOrdersWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `followOrders` operation as a stream; it has no buffered form.
+   * Tags: store
    */
   followOrdersStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>;
   /**
    * The `followOrders` operation as a finished request that is not sent.
+   * Tags: store
    */
   followOrdersStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `getAuditTrail` operation.
+   * Tags: store
+   * Security: petStoreBearer and apiKeyHeader
    */
   getAuditTrail(requestOptions?: RequestOptions): Promise<ApiResponse>;
   /**
    * The `getAuditTrail` operation with its status code, headers and body.
+   * Tags: store
+   * Security: petStoreBearer and apiKeyHeader
    */
   getAuditTrailWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
   /**
    * The `getAuditTrail` operation as a finished request that is not sent.
+   * Tags: store
+   * Security: petStoreBearer and apiKeyHeader
    */
   getAuditTrailAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `getAuditTrail` operation with its response body as an unread stream.
+   * Tags: store
+   * Security: petStoreBearer and apiKeyHeader
    */
   getAuditTrailWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `getBySwatch` operation.
+   * Tags: store
    */
   getBySwatch(
     pathSwatch: Swatch,
@@ -321,6 +919,7 @@ export interface StoreApiInterface {
   ): Promise<Category>;
   /**
    * The `getBySwatch` operation with its status code, headers and body.
+   * Tags: store
    */
   getBySwatchWithHttpInfo(
     pathSwatch: Swatch,
@@ -329,6 +928,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<Category>>;
   /**
    * The `getBySwatch` operation as a finished request that is not sent.
+   * Tags: store
    */
   getBySwatchAsRequest(
     pathSwatch: Swatch,
@@ -337,6 +937,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getBySwatch` operation with its response body as an unread stream.
+   * Tags: store
    */
   getBySwatchWithStreamingResponse(
     pathSwatch: Swatch,
@@ -345,94 +946,112 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `getDefaults` operation.
+   * Tags: store
    */
   getDefaults(requestOptions?: RequestOptions): Promise<Defaults>;
   /**
    * The `getDefaults` operation with its status code, headers and body.
+   * Tags: store
    */
   getDefaultsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Defaults>>;
   /**
    * The `getDefaults` operation as a finished request that is not sent.
+   * Tags: store
    */
   getDefaultsAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
   /**
    * The `getDefaults` operation with its response body as an unread stream.
+   * Tags: store
    */
   getDefaultsWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `getDepartment` operation.
+   * Tags: store
    */
   getDepartment(requestOptions?: RequestOptions): Promise<Department>;
   /**
    * The `getDepartment` operation with its status code, headers and body.
+   * Tags: store
    */
   getDepartmentWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Department>>;
   /**
    * The `getDepartment` operation as a finished request that is not sent.
+   * Tags: store
    */
   getDepartmentAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `getDepartment` operation with its response body as an unread stream.
+   * Tags: store
    */
   getDepartmentWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `getGroupedCategories` operation.
+   * Tags: store
    */
   getGroupedCategories(
     requestOptions?: RequestOptions,
   ): Promise<Array<{ [key: string]: Category }>>;
   /**
    * The `getGroupedCategories` operation with its status code, headers and body.
+   * Tags: store
    */
   getGroupedCategoriesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Category }>>>;
   /**
    * The `getGroupedCategories` operation as a finished request that is not sent.
+   * Tags: store
    */
   getGroupedCategoriesAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `getGroupedCategories` operation with its response body as an unread stream.
+   * Tags: store
    */
   getGroupedCategoriesWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `getInventory` operation.
+   * Tags: store
    */
   getInventory(
     requestOptions?: RequestOptions,
   ): Promise<{ [key: string]: number }>;
   /**
    * The `getInventory` operation with its status code, headers and body.
+   * Tags: store
    */
   getInventoryWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<{ [key: string]: number }>>;
   /**
    * The `getInventory` operation as a finished request that is not sent.
+   * Tags: store
    */
   getInventoryAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
   /**
    * The `getInventory` operation with its response body as an unread stream.
+   * Tags: store
    */
   getInventoryWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `getLedgerEntry` operation.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   getLedgerEntry(
     accountId: string,
@@ -442,6 +1061,8 @@ export interface StoreApiInterface {
   ): Promise<ApiResponse>;
   /**
    * The `getLedgerEntry` operation with its status code, headers and body.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   getLedgerEntryWithHttpInfo(
     accountId: string,
@@ -451,6 +1072,8 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<ApiResponse>>;
   /**
    * The `getLedgerEntry` operation as a finished request that is not sent.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   getLedgerEntryAsRequest(
     accountId: string,
@@ -460,6 +1083,8 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getLedgerEntry` operation with its response body as an unread stream.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   getLedgerEntryWithStreamingResponse(
     accountId: string,
@@ -469,26 +1094,31 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `getMatrix` operation.
+   * Tags: store
    */
   getMatrix(requestOptions?: RequestOptions): Promise<Array<Array<number>>>;
   /**
    * The `getMatrix` operation with its status code, headers and body.
+   * Tags: store
    */
   getMatrixWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Array<number>>>>;
   /**
    * The `getMatrix` operation as a finished request that is not sent.
+   * Tags: store
    */
   getMatrixAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
   /**
    * The `getMatrix` operation with its response body as an unread stream.
+   * Tags: store
    */
   getMatrixWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `getMemo` operation.
+   * Tags: store
    */
   getMemo(
     memoId: string,
@@ -497,6 +1127,7 @@ export interface StoreApiInterface {
   ): Promise<Memo>;
   /**
    * The `getMemo` operation with its status code, headers and body.
+   * Tags: store
    */
   getMemoWithHttpInfo(
     memoId: string,
@@ -505,6 +1136,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<Memo>>;
   /**
    * The `getMemo` operation as a finished request that is not sent.
+   * Tags: store
    */
   getMemoAsRequest(
     memoId: string,
@@ -513,6 +1145,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getMemo` operation with its response body as an unread stream.
+   * Tags: store
    */
   getMemoWithStreamingResponse(
     memoId: string,
@@ -521,28 +1154,33 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `getNativeAmount` operation.
+   * Tags: store
    */
   getNativeAmount(requestOptions?: RequestOptions): Promise<Decimal>;
   /**
    * The `getNativeAmount` operation with its status code, headers and body.
+   * Tags: store
    */
   getNativeAmountWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Decimal>>;
   /**
    * The `getNativeAmount` operation as a finished request that is not sent.
+   * Tags: store
    */
   getNativeAmountAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `getNativeAmount` operation with its response body as an unread stream.
+   * Tags: store
    */
   getNativeAmountWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `getNativeValues` operation.
+   * Tags: store
    */
   getNativeValues(
     options?: GetNativeValuesOptions,
@@ -550,6 +1188,7 @@ export interface StoreApiInterface {
   ): Promise<NativeValues>;
   /**
    * The `getNativeValues` operation with its status code, headers and body.
+   * Tags: store
    */
   getNativeValuesWithHttpInfo(
     options?: GetNativeValuesOptions,
@@ -557,6 +1196,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<NativeValues>>;
   /**
    * The `getNativeValues` operation as a finished request that is not sent.
+   * Tags: store
    */
   getNativeValuesAsRequest(
     options?: GetNativeValuesOptions,
@@ -564,6 +1204,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getNativeValues` operation with its response body as an unread stream.
+   * Tags: store
    */
   getNativeValuesWithStreamingResponse(
     options?: GetNativeValuesOptions,
@@ -571,6 +1212,8 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `getOrderById` operation.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   getOrderById(
     orderId: bigint,
@@ -578,6 +1221,8 @@ export interface StoreApiInterface {
   ): Promise<Order>;
   /**
    * The `getOrderById` operation with its status code, headers and body.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   getOrderByIdWithHttpInfo(
     orderId: bigint,
@@ -585,6 +1230,8 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<Order>>;
   /**
    * The `getOrderById` operation as a finished request that is not sent.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   getOrderByIdAsRequest(
     orderId: bigint,
@@ -592,6 +1239,8 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getOrderById` operation with its response body as an unread stream.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   getOrderByIdWithStreamingResponse(
     orderId: bigint,
@@ -599,6 +1248,7 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `getOrderByTrackingId` operation.
+   * Tags: store
    */
   getOrderByTrackingId(
     trackingId: UUID,
@@ -607,6 +1257,7 @@ export interface StoreApiInterface {
   ): Promise<Order>;
   /**
    * The `getOrderByTrackingId` operation with its status code, headers and body.
+   * Tags: store
    */
   getOrderByTrackingIdWithHttpInfo(
     trackingId: UUID,
@@ -615,6 +1266,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<Order>>;
   /**
    * The `getOrderByTrackingId` operation as a finished request that is not sent.
+   * Tags: store
    */
   getOrderByTrackingIdAsRequest(
     trackingId: UUID,
@@ -623,6 +1275,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getOrderByTrackingId` operation with its response body as an unread stream.
+   * Tags: store
    */
   getOrderByTrackingIdWithStreamingResponse(
     trackingId: UUID,
@@ -631,6 +1284,7 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `getStockItem` operation.
+   * Tags: store
    */
   getStockItem(
     options?: GetStockItemOptions,
@@ -638,6 +1292,7 @@ export interface StoreApiInterface {
   ): Promise<StockItem>;
   /**
    * The `getStockItem` operation with its status code, headers and body.
+   * Tags: store
    */
   getStockItemWithHttpInfo(
     options?: GetStockItemOptions,
@@ -645,6 +1300,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<StockItem>>;
   /**
    * The `getStockItem` operation as a finished request that is not sent.
+   * Tags: store
    */
   getStockItemAsRequest(
     options?: GetStockItemOptions,
@@ -652,6 +1308,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getStockItem` operation with its response body as an unread stream.
+   * Tags: store
    */
   getStockItemWithStreamingResponse(
     options?: GetStockItemOptions,
@@ -659,94 +1316,111 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `getSwatch` operation.
+   * Tags: store
    */
   getSwatch(requestOptions?: RequestOptions): Promise<Swatch>;
   /**
    * The `getSwatch` operation with its status code, headers and body.
+   * Tags: store
    */
   getSwatchWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Swatch>>;
   /**
    * The `getSwatch` operation as a finished request that is not sent.
+   * Tags: store
    */
   getSwatchAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
   /**
    * The `getSwatch` operation with its response body as an unread stream.
+   * Tags: store
    */
   getSwatchWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `getSwatchGroups` operation.
+   * Tags: store
    */
   getSwatchGroups(
     requestOptions?: RequestOptions,
   ): Promise<Array<{ [key: string]: Swatch }>>;
   /**
    * The `getSwatchGroups` operation with its status code, headers and body.
+   * Tags: store
    */
   getSwatchGroupsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Swatch }>>>;
   /**
    * The `getSwatchGroups` operation as a finished request that is not sent.
+   * Tags: store
    */
   getSwatchGroupsAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `getSwatchGroups` operation with its response body as an unread stream.
+   * Tags: store
    */
   getSwatchGroupsWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `getTimestampGroups` operation.
+   * Tags: store
    */
   getTimestampGroups(
     requestOptions?: RequestOptions,
   ): Promise<Array<{ [key: string]: Date }>>;
   /**
    * The `getTimestampGroups` operation with its status code, headers and body.
+   * Tags: store
    */
   getTimestampGroupsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Date }>>>;
   /**
    * The `getTimestampGroups` operation as a finished request that is not sent.
+   * Tags: store
    */
   getTimestampGroupsAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `getTimestampGroups` operation with its response body as an unread stream.
+   * Tags: store
    */
   getTimestampGroupsWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `getTree` operation.
+   * Tags: store
    */
   getTree(requestOptions?: RequestOptions): Promise<TreeNode>;
   /**
    * The `getTree` operation with its status code, headers and body.
+   * Tags: store
    */
   getTreeWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<TreeNode>>;
   /**
    * The `getTree` operation as a finished request that is not sent.
+   * Tags: store
    */
   getTreeAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
   /**
    * The `getTree` operation with its response body as an unread stream.
+   * Tags: store
    */
   getTreeWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `getWorkspace` operation.
+   * Tags: store
    */
   getWorkspace(
     quote: string,
@@ -755,6 +1429,7 @@ export interface StoreApiInterface {
   ): Promise<Workspace>;
   /**
    * The `getWorkspace` operation with its status code, headers and body.
+   * Tags: store
    */
   getWorkspaceWithHttpInfo(
     quote: string,
@@ -763,6 +1438,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<Workspace>>;
   /**
    * The `getWorkspace` operation as a finished request that is not sent.
+   * Tags: store
    */
   getWorkspaceAsRequest(
     quote: string,
@@ -771,6 +1447,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getWorkspace` operation with its response body as an unread stream.
+   * Tags: store
    */
   getWorkspaceWithStreamingResponse(
     quote: string,
@@ -779,10 +1456,12 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `headMemo` operation.
+   * Tags: store
    */
   headMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>;
   /**
    * The `headMemo` operation with its status code, headers and body.
+   * Tags: store
    */
   headMemoWithHttpInfo(
     memoId: string,
@@ -790,6 +1469,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<void>>;
   /**
    * The `headMemo` operation as a finished request that is not sent.
+   * Tags: store
    */
   headMemoAsRequest(
     memoId: string,
@@ -797,28 +1477,33 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `listNativeAmounts` operation.
+   * Tags: store
    */
   listNativeAmounts(requestOptions?: RequestOptions): Promise<Array<Decimal>>;
   /**
    * The `listNativeAmounts` operation with its status code, headers and body.
+   * Tags: store
    */
   listNativeAmountsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Decimal>>>;
   /**
    * The `listNativeAmounts` operation as a finished request that is not sent.
+   * Tags: store
    */
   listNativeAmountsAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `listNativeAmounts` operation with its response body as an unread stream.
+   * Tags: store
    */
   listNativeAmountsWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `lookupAccount` operation.
+   * Tags: store
    */
   lookupAccount(
     options: LookupAccountOptions,
@@ -826,6 +1511,7 @@ export interface StoreApiInterface {
   ): Promise<Account>;
   /**
    * The `lookupAccount` operation with its status code, headers and body.
+   * Tags: store
    */
   lookupAccountWithHttpInfo(
     options: LookupAccountOptions,
@@ -833,6 +1519,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<Account>>;
   /**
    * The `lookupAccount` operation as a finished request that is not sent.
+   * Tags: store
    */
   lookupAccountAsRequest(
     options: LookupAccountOptions,
@@ -840,6 +1527,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `lookupAccount` operation with its response body as an unread stream.
+   * Tags: store
    */
   lookupAccountWithStreamingResponse(
     options: LookupAccountOptions,
@@ -847,10 +1535,12 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `optionsMemo` operation.
+   * Tags: store
    */
   optionsMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>;
   /**
    * The `optionsMemo` operation with its status code, headers and body.
+   * Tags: store
    */
   optionsMemoWithHttpInfo(
     memoId: string,
@@ -858,6 +1548,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<void>>;
   /**
    * The `optionsMemo` operation as a finished request that is not sent.
+   * Tags: store
    */
   optionsMemoAsRequest(
     memoId: string,
@@ -865,6 +1556,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `patchMemo` operation.
+   * Tags: store
    */
   patchMemo(
     memoId: string,
@@ -873,6 +1565,7 @@ export interface StoreApiInterface {
   ): Promise<Memo>;
   /**
    * The `patchMemo` operation with its status code, headers and body.
+   * Tags: store
    */
   patchMemoWithHttpInfo(
     memoId: string,
@@ -881,6 +1574,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<Memo>>;
   /**
    * The `patchMemo` operation as a finished request that is not sent.
+   * Tags: store
    */
   patchMemoAsRequest(
     memoId: string,
@@ -889,6 +1583,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `patchMemo` operation with its response body as an unread stream.
+   * Tags: store
    */
   patchMemoWithStreamingResponse(
     memoId: string,
@@ -897,6 +1592,8 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `placeOrder` operation.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   placeOrder(
     order?: DeepInput<Order>,
@@ -904,6 +1601,8 @@ export interface StoreApiInterface {
   ): Promise<Order>;
   /**
    * The `placeOrder` operation with its status code, headers and body.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   placeOrderWithHttpInfo(
     order?: DeepInput<Order>,
@@ -911,6 +1610,8 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<Order>>;
   /**
    * The `placeOrder` operation as a finished request that is not sent.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   placeOrderAsRequest(
     order?: DeepInput<Order>,
@@ -918,6 +1619,8 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `placeOrder` operation with its response body as an unread stream.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   placeOrderWithStreamingResponse(
     order?: DeepInput<Order>,
@@ -925,6 +1628,7 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `planShelves` operation.
+   * Tags: store
    */
   planShelves(
     options: PlanShelvesOptions,
@@ -932,6 +1636,7 @@ export interface StoreApiInterface {
   ): Promise<File2>;
   /**
    * The `planShelves` operation with its status code, headers and body.
+   * Tags: store
    */
   planShelvesWithHttpInfo(
     options: PlanShelvesOptions,
@@ -939,6 +1644,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<File2>>;
   /**
    * The `planShelves` operation as a finished request that is not sent.
+   * Tags: store
    */
   planShelvesAsRequest(
     options: PlanShelvesOptions,
@@ -946,6 +1652,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `planShelves` operation with its response body as an unread stream.
+   * Tags: store
    */
   planShelvesWithStreamingResponse(
     options: PlanShelvesOptions,
@@ -953,26 +1660,31 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `reserveStock` operation.
+   * Tags: store
    */
   reserveStock(requestOptions?: RequestOptions): Promise<ReserveStockResponse>;
   /**
    * The `reserveStock` operation with its status code, headers and body.
+   * Tags: store
    */
   reserveStockWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ReserveStockResponse>>;
   /**
    * The `reserveStock` operation as a finished request that is not sent.
+   * Tags: store
    */
   reserveStockAsRequest(requestOptions?: RequestOptions): Promise<BuiltRequest>;
   /**
    * The `reserveStock` operation with its response body as an unread stream.
+   * Tags: store
    */
   reserveStockWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   /**
    * The `searchStore` operation.
+   * Tags: store
    */
   searchStore(
     options?: SearchStoreOptions,
@@ -980,6 +1692,7 @@ export interface StoreApiInterface {
   ): Promise<Array<Order>>;
   /**
    * The `searchStore` operation with its status code, headers and body.
+   * Tags: store
    */
   searchStoreWithHttpInfo(
     options?: SearchStoreOptions,
@@ -987,6 +1700,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<Array<Order>>>;
   /**
    * The `searchStore` operation as a finished request that is not sent.
+   * Tags: store
    */
   searchStoreAsRequest(
     options?: SearchStoreOptions,
@@ -994,6 +1708,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `searchStore` operation with its response body as an unread stream.
+   * Tags: store
    */
   searchStoreWithStreamingResponse(
     options?: SearchStoreOptions,
@@ -1001,6 +1716,8 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `submitAllowance` operation.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   submitAllowance(
     allowance: DeepInput<Allowance>,
@@ -1008,6 +1725,8 @@ export interface StoreApiInterface {
   ): Promise<void>;
   /**
    * The `submitAllowance` operation with its status code, headers and body.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   submitAllowanceWithHttpInfo(
     allowance: DeepInput<Allowance>,
@@ -1015,6 +1734,8 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<void>>;
   /**
    * The `submitAllowance` operation as a finished request that is not sent.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    */
   submitAllowanceAsRequest(
     allowance: DeepInput<Allowance>,
@@ -1022,6 +1743,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `submitTicket` operation.
+   * Tags: store
    */
   submitTicket(
     submitTicket: DeepInput<SubmitTicket>,
@@ -1030,6 +1752,7 @@ export interface StoreApiInterface {
   ): Promise<SubmitTicket>;
   /**
    * The `submitTicket` operation with its status code, headers and body.
+   * Tags: store
    */
   submitTicketWithHttpInfo(
     submitTicket: DeepInput<SubmitTicket>,
@@ -1038,6 +1761,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<SubmitTicket>>;
   /**
    * The `submitTicket` operation as a finished request that is not sent.
+   * Tags: store
    */
   submitTicketAsRequest(
     submitTicket: DeepInput<SubmitTicket>,
@@ -1046,6 +1770,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `submitTicket` operation with its response body as an unread stream.
+   * Tags: store
    */
   submitTicketWithStreamingResponse(
     submitTicket: DeepInput<SubmitTicket>,
@@ -1054,22 +1779,26 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `submitTicket_0` operation.
+   * Tags: store
    */
   submitTicket_0(requestOptions?: RequestOptions): Promise<void>;
   /**
    * The `submitTicket_0` operation with its status code, headers and body.
+   * Tags: store
    */
   submitTicket_0WithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   /**
    * The `submitTicket_0` operation as a finished request that is not sent.
+   * Tags: store
    */
   submitTicket_0AsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `ticketsSettings` operation.
+   * Tags: store
    */
   ticketsSettings(
     ticketCode: string,
@@ -1077,6 +1806,7 @@ export interface StoreApiInterface {
   ): Promise<TicketSettings>;
   /**
    * The `ticketsSettings` operation with its status code, headers and body.
+   * Tags: store
    */
   ticketsSettingsWithHttpInfo(
     ticketCode: string,
@@ -1084,6 +1814,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<TicketSettings>>;
   /**
    * The `ticketsSettings` operation as a finished request that is not sent.
+   * Tags: store
    */
   ticketsSettingsAsRequest(
     ticketCode: string,
@@ -1091,6 +1822,7 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `ticketsSettings` operation with its response body as an unread stream.
+   * Tags: store
    */
   ticketsSettingsWithStreamingResponse(
     ticketCode: string,
@@ -1098,10 +1830,12 @@ export interface StoreApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `traceMemo` operation.
+   * Tags: store
    */
   traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>;
   /**
    * The `traceMemo` operation with its status code, headers and body.
+   * Tags: store
    */
   traceMemoWithHttpInfo(
     memoId: string,
@@ -1109,6 +1843,7 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<void>>;
   /**
    * The `traceMemo` operation as a finished request that is not sent.
+   * Tags: store
    */
   traceMemoAsRequest(
     memoId: string,
@@ -1116,28 +1851,33 @@ export interface StoreApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `watchNotices` operation as a stream; it has no buffered form.
+   * Tags: store
    */
   watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>;
   /**
    * The `watchNotices` operation as a finished request that is not sent.
+   * Tags: store
    */
   watchNoticesStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `watchOrderEnvelopes` operation as a stream; it has no buffered form.
+   * Tags: store
    */
   watchOrderEnvelopesStream(
     streamOptions?: StreamOptions,
   ): Promise<SseStream<Order>>;
   /**
    * The `watchOrderEnvelopes` operation as a finished request that is not sent.
+   * Tags: store
    */
   watchOrderEnvelopesStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest>;
   /**
    * The `watchOrders` operation as a stream; it has no buffered form.
+   * Tags: store
    */
   watchOrdersStream(
     options?: WatchOrdersOptions,
@@ -1145,6 +1885,7 @@ export interface StoreApiInterface {
   ): Promise<SseStream<Order>>;
   /**
    * The `watchOrders` operation as a finished request that is not sent.
+   * Tags: store
    */
   watchOrdersStreamAsRequest(
     options?: WatchOrdersOptions,
@@ -1168,10 +1909,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return AuditShelvesResponse
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(auditShelvesOperation)
   async auditShelves(
     requestOptions?: RequestOptions,
   ): Promise<AuditShelvesResponse> {
@@ -1194,9 +1937,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(auditShelvesOperation)
   async auditShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<AuditShelvesResponse>> {
@@ -1242,9 +1987,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `auditShelves` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(auditShelvesOperation)
   async auditShelvesAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -1269,18 +2016,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "auditShelves",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "auditShelves",
-      urlTemplate: "/store/shelf-audit",
+      metadata: auditShelvesOperation,
     });
   }
 
   /**
    * Performs `auditShelves` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(auditShelvesOperation)
   async auditShelvesWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -1292,18 +2040,22 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Checks the ticket audit log
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(auditr153Operation)
   async auditr153(requestOptions?: RequestOptions): Promise<void> {
     await this.auditr153WithHttpInfo(requestOptions);
   }
 
   /**
    * Checks the ticket audit log, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(auditr153Operation)
   async auditr153WithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
@@ -1318,9 +2070,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `auditr153` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(auditr153Operation)
   async auditr153AsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -1345,17 +2099,18 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "auditr153",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "AUDIT_r153",
-      urlTemplate: "/store/tickets/audits",
+      metadata: auditr153Operation,
     });
   }
 
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return CountShelvesResponse
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(countShelvesOperation)
   async countShelves(
     requestOptions?: RequestOptions,
   ): Promise<CountShelvesResponse> {
@@ -1378,9 +2133,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(countShelvesOperation)
   async countShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<CountShelvesResponse>> {
@@ -1418,9 +2175,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `countShelves` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(countShelvesOperation)
   async countShelvesAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -1445,18 +2204,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "countShelves",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "countShelves",
-      urlTemplate: "/store/shelf-count",
+      metadata: countShelvesOperation,
     });
   }
 
   /**
    * Performs `countShelves` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(countShelvesOperation)
   async countShelvesWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -1468,11 +2228,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Create an account
+   * Tags: store
+   * Extensions: x-fern-retries={"disabled":true}
    * @param account  (required)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Account
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(createAccountOperation)
   async createAccount(
     account: DeepInput<Account>,
     requestOptions?: RequestOptions,
@@ -1498,9 +2261,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Create an account, with its status code, headers and body.
+   * Tags: store
+   * Extensions: x-fern-retries={"disabled":true}
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(createAccountOperation)
   async createAccountWithHttpInfo(
     account: DeepInput<Account>,
     requestOptions?: RequestOptions,
@@ -1516,9 +2282,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `createAccount` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
+   * Extensions: x-fern-retries={"disabled":true}
    *
    * @returns the finished request
    */
+  @operationDetails(createAccountOperation)
   async createAccountAsRequest(
     account: DeepInput<Account>,
     requestOptions?: RequestOptions,
@@ -1554,8 +2323,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "createAccount",
       requestOptions: { ...requestOptions, maxRetries: 0 },
       errorSchemas: undefined,
-      operationId: "createAccount",
-      urlTemplate: "/store/account",
+      metadata: createAccountOperation,
       bodyType: "Account",
     });
   }
@@ -1563,10 +2331,13 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Performs `createAccount` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
+   * Extensions: x-fern-retries={"disabled":true}
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(createAccountOperation)
   async createAccountWithStreamingResponse(
     account: DeepInput<Account>,
     requestOptions?: RequestOptions,
@@ -1579,12 +2350,15 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Delete purchase order by ID
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    * @param orderId ID of the order to delete (required)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
    */
+  @operationDetails(deleteOrderOperation)
   async deleteOrder(
     orderId: bigint,
     requestOptions?: RequestOptions,
@@ -1594,11 +2368,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Delete purchase order by ID, with its status code, headers and body.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
    */
+  @operationDetails(deleteOrderOperation)
   async deleteOrderWithHttpInfo(
     orderId: bigint,
     requestOptions?: RequestOptions,
@@ -1614,9 +2391,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `deleteOrder` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    *
    * @returns the finished request
    */
+  @operationDetails(deleteOrderOperation)
   async deleteOrderAsRequest(
     orderId: bigint,
     requestOptions?: RequestOptions,
@@ -1668,17 +2448,18 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "400": ApiException.describedFactory("Invalid ID supplied"),
         "404": ApiException.describedFactory("Order not found"),
       },
-      operationId: "deleteOrder",
-      urlTemplate: "/store/order/{orderId}",
+      metadata: deleteOrderOperation,
     });
   }
 
   /**
    * Exports every order as JSON Lines, with an item schema beside the array schema
+   * Tags: store
    * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody`, `requestUrl` and `shouldRetry`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return JsonLinesStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(exportOrderLinesOperation)
   async exportOrderLinesStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>> {
@@ -1693,9 +2474,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `exportOrderLinesStream` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(exportOrderLinesOperation)
   async exportOrderLinesStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest> {
@@ -1722,17 +2505,18 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "exportOrderLines",
       requestOptions: streamOptions,
       errorSchemas: undefined,
-      operationId: "exportOrderLines",
-      urlTemplate: "/store/orders/lines",
+      metadata: exportOrderLinesOperation,
     });
   }
 
   /**
    * Exports every order as a multipart/mixed body, one order per part
+   * Tags: store
    * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody`, `requestUrl` and `shouldRetry`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return JsonLinesStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(exportOrderPartsOperation)
   async exportOrderPartsStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>> {
@@ -1747,9 +2531,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `exportOrderPartsStream` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(exportOrderPartsOperation)
   async exportOrderPartsStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest> {
@@ -1776,17 +2562,18 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "exportOrderParts",
       requestOptions: streamOptions,
       errorSchemas: undefined,
-      operationId: "exportOrderParts",
-      urlTemplate: "/store/orders/parts",
+      metadata: exportOrderPartsOperation,
     });
   }
 
   /**
    * Exports every order as JSON Lines
+   * Tags: store
    * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody`, `requestUrl` and `shouldRetry`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return JsonLinesStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(exportOrdersOperation)
   async exportOrdersStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>> {
@@ -1801,9 +2588,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `exportOrdersStream` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(exportOrdersOperation)
   async exportOrdersStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest> {
@@ -1828,17 +2617,18 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "exportOrders",
       requestOptions: streamOptions,
       errorSchemas: undefined,
-      operationId: "exportOrders",
-      urlTemplate: "/store/orders/export",
+      metadata: exportOrdersOperation,
     });
   }
 
   /**
    * Exports every order as a JSON text sequence
+   * Tags: store
    * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody`, `requestUrl` and `shouldRetry`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return JsonLinesStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(exportOrdersSequenceOperation)
   async exportOrdersSequenceStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>> {
@@ -1853,9 +2643,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `exportOrdersSequenceStream` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(exportOrdersSequenceOperation)
   async exportOrdersSequenceStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest> {
@@ -1882,17 +2674,18 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "exportOrdersSequence",
       requestOptions: streamOptions,
       errorSchemas: undefined,
-      operationId: "exportOrdersSequence",
-      urlTemplate: "/store/orders/sequence",
+      metadata: exportOrdersSequenceOperation,
     });
   }
 
   /**
    * Export the shelves, answering with the file or with the receipt of an export that was accepted
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ExportShelvesResponse
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(exportShelvesOperation)
   async exportShelves(
     requestOptions?: RequestOptions,
   ): Promise<ExportShelvesResponse> {
@@ -1915,9 +2708,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(exportShelvesOperation)
   async exportShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ExportShelvesResponse>> {
@@ -1957,9 +2752,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `exportShelves` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(exportShelvesOperation)
   async exportShelvesAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -1984,18 +2781,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "exportShelves",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "exportShelves",
-      urlTemplate: "/store/shelf-export",
+      metadata: exportShelvesOperation,
     });
   }
 
   /**
    * Performs `exportShelves` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(exportShelvesOperation)
   async exportShelvesWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -2007,10 +2805,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Order
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(followOrdersOperation)
   async followOrders(requestOptions?: RequestOptions): Promise<Order> {
     const followOrdersResult =
       await this.followOrdersWithHttpInfo(requestOptions);
@@ -2031,9 +2831,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(followOrdersOperation)
   async followOrdersWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>> {
@@ -2048,9 +2850,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `followOrders` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(followOrdersOperation)
   async followOrdersAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -2075,18 +2879,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "followOrders",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "followOrders",
-      urlTemplate: "/store/orders/feed",
+      metadata: followOrdersOperation,
     });
   }
 
   /**
    * Performs `followOrders` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(followOrdersOperation)
   async followOrdersWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -2098,10 +2903,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns the latest order change, or streams the changes as server-sent events
+   * Tags: store
    * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody`, `requestUrl` and `shouldRetry`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return SseStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(followOrdersOperation)
   async followOrdersStream(
     streamOptions?: StreamOptions,
   ): Promise<SseStream<Order>> {
@@ -2116,9 +2923,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `followOrdersStream` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(followOrdersOperation)
   async followOrdersStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest> {
@@ -2145,18 +2954,20 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "followOrders",
       requestOptions: streamOptions,
       errorSchemas: undefined,
-      operationId: "followOrders",
-      urlTemplate: "/store/orders/feed",
+      metadata: followOrdersOperation,
     });
   }
 
   /**
    * Read the audit trail, which needs a bearer token and an API key together
+   * Tags: store
+   * Security: petStoreBearer and apiKeyHeader
    * One security requirement that names two schemes, so a request carries both credentials.
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getAuditTrailOperation)
   async getAuditTrail(requestOptions?: RequestOptions): Promise<ApiResponse> {
     const getAuditTrailResult =
       await this.getAuditTrailWithHttpInfo(requestOptions);
@@ -2177,9 +2988,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
+   * Tags: store
+   * Security: petStoreBearer and apiKeyHeader
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getAuditTrailOperation)
   async getAuditTrailWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
@@ -2194,9 +3008,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getAuditTrail` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
+   * Security: petStoreBearer and apiKeyHeader
    *
    * @returns the finished request
    */
+  @operationDetails(getAuditTrailOperation)
   async getAuditTrailAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -2221,18 +3038,20 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getAuditTrail",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getAuditTrail",
-      urlTemplate: "/store/audit",
+      metadata: getAuditTrailOperation,
     });
   }
 
   /**
    * Performs `getAuditTrail` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
+   * Security: petStoreBearer and apiKeyHeader
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getAuditTrailOperation)
   async getAuditTrailWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -2244,6 +3063,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Echoes a swatch supplied via path, query and header parameters.
+   * Tags: store
    * @param pathSwatch  (required)
    * @param options The query, header, form and cookie parameters.
    * @param options.querySwatch  (optional)
@@ -2252,6 +3072,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @return Category
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getBySwatchOperation)
   async getBySwatch(
     pathSwatch: Swatch,
     options?: GetBySwatchOptions,
@@ -2279,9 +3100,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getBySwatchOperation)
   async getBySwatchWithHttpInfo(
     pathSwatch: Swatch,
     options?: GetBySwatchOptions,
@@ -2298,9 +3121,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getBySwatch` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getBySwatchOperation)
   async getBySwatchAsRequest(
     pathSwatch: Swatch,
     options?: GetBySwatchOptions,
@@ -2376,18 +3201,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getBySwatch",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getBySwatch",
-      urlTemplate: "/store/by-swatch/{pathSwatch}",
+      metadata: getBySwatchOperation,
     });
   }
 
   /**
    * Performs `getBySwatch` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getBySwatchOperation)
   async getBySwatchWithStreamingResponse(
     pathSwatch: Swatch,
     options?: GetBySwatchOptions,
@@ -2401,10 +3227,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a model exercising schema defaults on deserialize.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Defaults
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getDefaultsOperation)
   async getDefaults(requestOptions?: RequestOptions): Promise<Defaults> {
     const getDefaultsResult =
       await this.getDefaultsWithHttpInfo(requestOptions);
@@ -2425,9 +3253,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getDefaultsOperation)
   async getDefaultsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Defaults>> {
@@ -2442,9 +3272,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getDefaults` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getDefaultsOperation)
   async getDefaultsAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -2469,18 +3301,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getDefaults",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getDefaults",
-      urlTemplate: "/store/defaults",
+      metadata: getDefaultsOperation,
     });
   }
 
   /**
    * Performs `getDefaults` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getDefaultsOperation)
   async getDefaultsWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -2492,10 +3325,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a department (mutual-recursion codegen fixture).
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Department
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getDepartmentOperation)
   async getDepartment(requestOptions?: RequestOptions): Promise<Department> {
     const getDepartmentResult =
       await this.getDepartmentWithHttpInfo(requestOptions);
@@ -2516,9 +3351,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getDepartmentOperation)
   async getDepartmentWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Department>> {
@@ -2533,9 +3370,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getDepartment` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getDepartmentOperation)
   async getDepartmentAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -2560,18 +3399,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getDepartment",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getDepartment",
-      urlTemplate: "/store/department",
+      metadata: getDepartmentOperation,
     });
   }
 
   /**
    * Performs `getDepartment` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getDepartmentOperation)
   async getDepartmentWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -2583,10 +3423,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns categories grouped into an array of string-keyed maps.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Array<{ [key: string]: Category }>
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getGroupedCategoriesOperation)
   async getGroupedCategories(
     requestOptions?: RequestOptions,
   ): Promise<Array<{ [key: string]: Category }>> {
@@ -2611,9 +3453,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getGroupedCategoriesOperation)
   async getGroupedCategoriesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Category }>>> {
@@ -2631,9 +3475,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getGroupedCategories` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getGroupedCategoriesOperation)
   async getGroupedCategoriesAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -2660,18 +3506,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getGroupedCategories",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getGroupedCategories",
-      urlTemplate: "/store/grouped-categories",
+      metadata: getGroupedCategoriesOperation,
     });
   }
 
   /**
    * Performs `getGroupedCategories` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getGroupedCategoriesOperation)
   async getGroupedCategoriesWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -2683,10 +3530,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns pet inventories by status
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return { [key: string]: number }
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getInventoryOperation)
   async getInventory(
     requestOptions?: RequestOptions,
   ): Promise<{ [key: string]: number }> {
@@ -2709,9 +3558,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns pet inventories by status, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getInventoryOperation)
   async getInventoryWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<{ [key: string]: number }>> {
@@ -2729,9 +3580,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getInventory` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getInventoryOperation)
   async getInventoryAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -2756,18 +3609,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getInventory",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getInventory",
-      urlTemplate: "/store/inventory",
+      metadata: getInventoryOperation,
     });
   }
 
   /**
    * Performs `getInventory` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getInventoryOperation)
   async getInventoryWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -2779,6 +3633,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Read a ledger entry, whose path parameter is named like a local of the generated method
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    * The query parameter has the wire name of a path parameter, and the path parameter is named path.
    * @param accountId  (required)
    * @param pathParam  (required)
@@ -2788,6 +3644,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getLedgerEntryOperation)
   async getLedgerEntry(
     accountId: string,
     pathParam: string,
@@ -2817,9 +3674,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getLedgerEntryOperation)
   async getLedgerEntryWithHttpInfo(
     accountId: string,
     pathParam: string,
@@ -2837,9 +3697,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getLedgerEntry` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    *
    * @returns the finished request
    */
+  @operationDetails(getLedgerEntryOperation)
   async getLedgerEntryAsRequest(
     accountId: string,
     pathParam: string,
@@ -2924,18 +3787,20 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getLedgerEntry",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getLedgerEntry",
-      urlTemplate: "/store/ledgers/{accountId}/{path}",
+      metadata: getLedgerEntryOperation,
     });
   }
 
   /**
    * Performs `getLedgerEntry` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getLedgerEntryOperation)
   async getLedgerEntryWithStreamingResponse(
     accountId: string,
     pathParam: string,
@@ -2950,10 +3815,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a matrix as an array of integer arrays.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Array<Array<number>>
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getMatrixOperation)
   async getMatrix(
     requestOptions?: RequestOptions,
   ): Promise<Array<Array<number>>> {
@@ -2975,9 +3842,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a matrix as an array of integer arrays, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getMatrixOperation)
   async getMatrixWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Array<number>>>> {
@@ -2997,9 +3866,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getMatrix` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getMatrixOperation)
   async getMatrixAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -3024,18 +3895,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getMatrix",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getMatrix",
-      urlTemplate: "/store/matrix",
+      metadata: getMatrixOperation,
     });
   }
 
   /**
    * Performs `getMatrix` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getMatrixOperation)
   async getMatrixWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -3047,6 +3919,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads a memo from the server its path declares
+   * Tags: store
    *
    * Response 200 example: A short memo
    * {"memoId":"m1","text":"Restock on Friday"}
@@ -3061,6 +3934,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @throws NotFoundException on HTTP 404
    * @throws ServerException on HTTP 5XX
    */
+  @operationDetails(getMemoOperation)
   async getMemo(
     memoId: string,
     server?: GetMemoServer,
@@ -3088,11 +3962,13 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads a memo from the server its path declares, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    * @throws ServerException on HTTP 5XX
    */
+  @operationDetails(getMemoOperation)
   async getMemoWithHttpInfo(
     memoId: string,
     server?: GetMemoServer,
@@ -3109,9 +3985,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getMemo` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getMemoOperation)
   async getMemoAsRequest(
     memoId: string,
     server?: GetMemoServer,
@@ -3170,20 +4048,21 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "404": ApiException.describedFactory("The memo does not exist"),
         "5XX": ApiException.describedFactory("The server failed"),
       },
-      operationId: "getMemo",
-      urlTemplate: "/store/memos/{memoId}",
+      metadata: getMemoOperation,
     });
   }
 
   /**
    * Performs `getMemo` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    * @throws ServerException on HTTP 5XX
    */
+  @operationDetails(getMemoOperation)
   async getMemoWithStreamingResponse(
     memoId: string,
     server?: GetMemoServer,
@@ -3197,10 +4076,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads one exact decimal as the whole response body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Decimal
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getNativeAmountOperation)
   async getNativeAmount(requestOptions?: RequestOptions): Promise<Decimal> {
     const getNativeAmountResult =
       await this.getNativeAmountWithHttpInfo(requestOptions);
@@ -3221,9 +4102,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads one exact decimal as the whole response body, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getNativeAmountOperation)
   async getNativeAmountWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Decimal>> {
@@ -3238,9 +4121,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getNativeAmount` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getNativeAmountOperation)
   async getNativeAmountAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -3267,18 +4152,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getNativeAmount",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getNativeAmount",
-      urlTemplate: "/store/native-values/amount",
+      metadata: getNativeAmountOperation,
     });
   }
 
   /**
    * Performs `getNativeAmount` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getNativeAmountOperation)
   async getNativeAmountWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -3290,6 +4176,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads values of the formats the SDKs type natively.
+   * Tags: store
    * @param options The query, header, form and cookie parameters.
    * @param options.address4  (optional)
    * @param options.delay  (optional)
@@ -3301,6 +4188,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @return NativeValues
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getNativeValuesOperation)
   async getNativeValues(
     options?: GetNativeValuesOptions,
     requestOptions?: RequestOptions,
@@ -3326,9 +4214,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads values of the formats the SDKs type natively, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getNativeValuesOperation)
   async getNativeValuesWithHttpInfo(
     options?: GetNativeValuesOptions,
     requestOptions?: RequestOptions,
@@ -3344,9 +4234,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getNativeValues` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getNativeValuesOperation)
   async getNativeValuesAsRequest(
     options?: GetNativeValuesOptions,
     requestOptions?: RequestOptions,
@@ -3458,18 +4350,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getNativeValues",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getNativeValues",
-      urlTemplate: "/store/native-values",
+      metadata: getNativeValuesOperation,
     });
   }
 
   /**
    * Performs `getNativeValues` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getNativeValuesOperation)
   async getNativeValuesWithStreamingResponse(
     options?: GetNativeValuesOptions,
     requestOptions?: RequestOptions,
@@ -3482,6 +4375,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Find purchase order by ID
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    * @param orderId ID of order to return (required)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Order
@@ -3489,6 +4384,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
    */
+  @operationDetails(getOrderByIdOperation)
   async getOrderById(
     orderId: bigint,
     requestOptions?: RequestOptions,
@@ -3514,11 +4410,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Find purchase order by ID, with its status code, headers and body.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
    */
+  @operationDetails(getOrderByIdOperation)
   async getOrderByIdWithHttpInfo(
     orderId: bigint,
     requestOptions?: RequestOptions,
@@ -3534,9 +4433,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getOrderById` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    *
    * @returns the finished request
    */
+  @operationDetails(getOrderByIdOperation)
   async getOrderByIdAsRequest(
     orderId: bigint,
     requestOptions?: RequestOptions,
@@ -3588,20 +4490,22 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "400": ApiException.describedFactory("Invalid ID supplied"),
         "404": ApiException.describedFactory("Order not found"),
       },
-      operationId: "getOrderById",
-      urlTemplate: "/store/order/{orderId}",
+      metadata: getOrderByIdOperation,
     });
   }
 
   /**
    * Performs `getOrderById` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @throws NotFoundException on HTTP 404
    */
+  @operationDetails(getOrderByIdOperation)
   async getOrderByIdWithStreamingResponse(
     orderId: bigint,
     requestOptions?: RequestOptions,
@@ -3614,6 +4518,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Find purchase order by tracking id
+   * Tags: store
    * @param trackingId  (required)
    * @param options The query, header, form and cookie parameters.
    * @param options.sessionId  (required)
@@ -3622,6 +4527,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @return Order
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getOrderByTrackingIdOperation)
   async getOrderByTrackingId(
     trackingId: UUID,
     options: GetOrderByTrackingIdOptions,
@@ -3650,9 +4556,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Find purchase order by tracking id, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getOrderByTrackingIdOperation)
   async getOrderByTrackingIdWithHttpInfo(
     trackingId: UUID,
     options: GetOrderByTrackingIdOptions,
@@ -3669,9 +4577,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getOrderByTrackingId` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getOrderByTrackingIdOperation)
   async getOrderByTrackingIdAsRequest(
     trackingId: UUID,
     options: GetOrderByTrackingIdOptions,
@@ -3760,18 +4670,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getOrderByTrackingId",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getOrderByTrackingId",
-      urlTemplate: "/store/order/by-tracking/{trackingId}",
+      metadata: getOrderByTrackingIdOperation,
     });
   }
 
   /**
    * Performs `getOrderByTrackingId` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getOrderByTrackingIdOperation)
   async getOrderByTrackingIdWithStreamingResponse(
     trackingId: UUID,
     options: GetOrderByTrackingIdOptions,
@@ -3785,12 +4696,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
+   * Tags: store
    * @param options The query, header, form and cookie parameters.
    * @param options.asOf Only consider stock as of this instant (optional)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return StockItem
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getStockItemOperation)
   async getStockItem(
     options?: GetStockItemOptions,
     requestOptions?: RequestOptions,
@@ -3816,9 +4729,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getStockItemOperation)
   async getStockItemWithHttpInfo(
     options?: GetStockItemOptions,
     requestOptions?: RequestOptions,
@@ -3834,9 +4749,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getStockItem` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getStockItemOperation)
   async getStockItemAsRequest(
     options?: GetStockItemOptions,
     requestOptions?: RequestOptions,
@@ -3881,18 +4798,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getStockItem",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getStockItem",
-      urlTemplate: "/store/stock-item",
+      metadata: getStockItemOperation,
     });
   }
 
   /**
    * Performs `getStockItem` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getStockItemOperation)
   async getStockItemWithStreamingResponse(
     options?: GetStockItemOptions,
     requestOptions?: RequestOptions,
@@ -3905,10 +4823,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a bare enum (value-type response codegen fixture).
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Swatch
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getSwatchOperation)
   async getSwatch(requestOptions?: RequestOptions): Promise<Swatch> {
     const getSwatchResult = await this.getSwatchWithHttpInfo(requestOptions);
     /* convenience-empty-body-handling: a body-returning operation that
@@ -3928,9 +4848,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getSwatchOperation)
   async getSwatchWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Swatch>> {
@@ -3949,9 +4871,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getSwatch` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getSwatchOperation)
   async getSwatchAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -3976,18 +4900,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getSwatch",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getSwatch",
-      urlTemplate: "/store/swatch",
+      metadata: getSwatchOperation,
     });
   }
 
   /**
    * Performs `getSwatch` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getSwatchOperation)
   async getSwatchWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -3999,10 +4924,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns swatches grouped as an array of string-keyed enum maps.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Array<{ [key: string]: Swatch }>
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getSwatchGroupsOperation)
   async getSwatchGroups(
     requestOptions?: RequestOptions,
   ): Promise<Array<{ [key: string]: Swatch }>> {
@@ -4025,9 +4952,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getSwatchGroupsOperation)
   async getSwatchGroupsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Swatch }>>> {
@@ -4050,9 +4979,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getSwatchGroups` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getSwatchGroupsOperation)
   async getSwatchGroupsAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -4079,18 +5010,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getSwatchGroups",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getSwatchGroups",
-      urlTemplate: "/store/swatch-groups",
+      metadata: getSwatchGroupsOperation,
     });
   }
 
   /**
    * Performs `getSwatchGroups` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getSwatchGroupsOperation)
   async getSwatchGroupsWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -4102,10 +5034,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns timestamps grouped as an array of string-keyed maps.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Array<{ [key: string]: Date }>
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getTimestampGroupsOperation)
   async getTimestampGroups(
     requestOptions?: RequestOptions,
   ): Promise<Array<{ [key: string]: Date }>> {
@@ -4128,9 +5062,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getTimestampGroupsOperation)
   async getTimestampGroupsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Date }>>> {
@@ -4150,9 +5086,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getTimestampGroups` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getTimestampGroupsOperation)
   async getTimestampGroupsAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -4179,18 +5117,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getTimestampGroups",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getTimestampGroups",
-      urlTemplate: "/store/timestamp-groups",
+      metadata: getTimestampGroupsOperation,
     });
   }
 
   /**
    * Performs `getTimestampGroups` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getTimestampGroupsOperation)
   async getTimestampGroupsWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -4202,10 +5141,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a self-referential tree (recursive-type codegen fixture)
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return TreeNode
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getTreeOperation)
   async getTree(requestOptions?: RequestOptions): Promise<TreeNode> {
     const getTreeResult = await this.getTreeWithHttpInfo(requestOptions);
     /* convenience-empty-body-handling: a body-returning operation that
@@ -4225,9 +5166,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getTreeOperation)
   async getTreeWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<TreeNode>> {
@@ -4242,9 +5185,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getTree` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getTreeOperation)
   async getTreeAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -4269,18 +5214,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getTree",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getTree",
-      urlTemplate: "/store/tree",
+      metadata: getTreeOperation,
     });
   }
 
   /**
    * Performs `getTree` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getTreeOperation)
   async getTreeWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -4292,6 +5238,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads a workspace
+   * Tags: store
    *
    * Response 200 example: Example
    * {"accept":"*\/*"}
@@ -4303,6 +5250,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @return Workspace
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getWorkspaceOperation)
   async getWorkspace(
     quote: string,
     options: GetWorkspaceOptions,
@@ -4330,9 +5278,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads a workspace, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getWorkspaceOperation)
   async getWorkspaceWithHttpInfo(
     quote: string,
     options: GetWorkspaceOptions,
@@ -4349,9 +5299,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `getWorkspace` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(getWorkspaceOperation)
   async getWorkspaceAsRequest(
     quote: string,
     options: GetWorkspaceOptions,
@@ -4421,18 +5373,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "getWorkspace",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "getWorkspace",
-      urlTemplate: "/store/workspaces/{quote}",
+      metadata: getWorkspaceOperation,
     });
   }
 
   /**
    * Performs `getWorkspace` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(getWorkspaceOperation)
   async getWorkspaceWithStreamingResponse(
     quote: string,
     options: GetWorkspaceOptions,
@@ -4446,12 +5399,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Checks that a memo exists with a HEAD request
+   * Tags: store
    * Revisions of one memo, read and changed with the less common HTTP methods.
    * @param memoId The memo whose revisions are read or changed (required)
    * @example memoId: Example - m1
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(headMemoOperation)
   async headMemo(
     memoId: string,
     requestOptions?: RequestOptions,
@@ -4461,9 +5416,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Checks that a memo exists with a HEAD request, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(headMemoOperation)
   async headMemoWithHttpInfo(
     memoId: string,
     requestOptions?: RequestOptions,
@@ -4479,9 +5436,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `headMemo` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(headMemoOperation)
   async headMemoAsRequest(
     memoId: string,
     requestOptions?: RequestOptions,
@@ -4530,17 +5489,18 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "headMemo",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "headMemo",
-      urlTemplate: "/store/memos/{memoId}/revisions",
+      metadata: headMemoOperation,
     });
   }
 
   /**
    * Reads a list of exact decimals as the whole response body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Array<Decimal>
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(listNativeAmountsOperation)
   async listNativeAmounts(
     requestOptions?: RequestOptions,
   ): Promise<Array<Decimal>> {
@@ -4563,9 +5523,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads a list of exact decimals as the whole response body, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(listNativeAmountsOperation)
   async listNativeAmountsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Decimal>>> {
@@ -4583,9 +5545,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `listNativeAmounts` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(listNativeAmountsOperation)
   async listNativeAmountsAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -4612,18 +5576,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "listNativeAmounts",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "listNativeAmounts",
-      urlTemplate: "/store/native-values/amounts",
+      metadata: listNativeAmountsOperation,
     });
   }
 
   /**
    * Performs `listNativeAmounts` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(listNativeAmountsOperation)
   async listNativeAmountsWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -4635,6 +5600,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Looks an account up by a password-formatted query and header value
+   * Tags: store
    * @param options The query, header, form and cookie parameters.
    * @param options.passphrase  (required)
    * @param options.xAccountPin  (optional)
@@ -4642,6 +5608,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @return Account
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(lookupAccountOperation)
   async lookupAccount(
     options: LookupAccountOptions,
     requestOptions?: RequestOptions,
@@ -4667,9 +5634,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Looks an account up by a password-formatted query and header value, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(lookupAccountOperation)
   async lookupAccountWithHttpInfo(
     options: LookupAccountOptions,
     requestOptions?: RequestOptions,
@@ -4685,9 +5654,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `lookupAccount` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(lookupAccountOperation)
   async lookupAccountAsRequest(
     options: LookupAccountOptions,
     requestOptions?: RequestOptions,
@@ -4748,18 +5719,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "lookupAccount",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "lookupAccount",
-      urlTemplate: "/store/account/lookup",
+      metadata: lookupAccountOperation,
     });
   }
 
   /**
    * Performs `lookupAccount` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(lookupAccountOperation)
   async lookupAccountWithStreamingResponse(
     options: LookupAccountOptions,
     requestOptions?: RequestOptions,
@@ -4772,12 +5744,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Lists the methods a memo accepts with an OPTIONS request
+   * Tags: store
    * Revisions of one memo, read and changed with the less common HTTP methods.
    * @param memoId The memo whose revisions are read or changed (required)
    * @example memoId: Example - m1
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(optionsMemoOperation)
   async optionsMemo(
     memoId: string,
     requestOptions?: RequestOptions,
@@ -4787,9 +5761,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(optionsMemoOperation)
   async optionsMemoWithHttpInfo(
     memoId: string,
     requestOptions?: RequestOptions,
@@ -4805,9 +5781,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `optionsMemo` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(optionsMemoOperation)
   async optionsMemoAsRequest(
     memoId: string,
     requestOptions?: RequestOptions,
@@ -4856,13 +5834,13 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "optionsMemo",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "optionsMemo",
-      urlTemplate: "/store/memos/{memoId}/revisions",
+      metadata: optionsMemoOperation,
     });
   }
 
   /**
    * Changes a memo with a PATCH request
+   * Tags: store
    * Revisions of one memo, read and changed with the less common HTTP methods.
    *
    * Request body example: A short memo
@@ -4880,6 +5858,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @return Memo
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(patchMemoOperation)
   async patchMemo(
     memoId: string,
     memo: DeepInput<Memo>,
@@ -4907,9 +5886,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Changes a memo with a PATCH request, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(patchMemoOperation)
   async patchMemoWithHttpInfo(
     memoId: string,
     memo: DeepInput<Memo>,
@@ -4926,9 +5907,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `patchMemo` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(patchMemoOperation)
   async patchMemoAsRequest(
     memoId: string,
     memo: DeepInput<Memo>,
@@ -4984,8 +5967,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "patchMemo",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "patchMemo",
-      urlTemplate: "/store/memos/{memoId}/revisions",
+      metadata: patchMemoOperation,
       bodyType: "Memo",
     });
   }
@@ -4993,10 +5975,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Performs `patchMemo` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(patchMemoOperation)
   async patchMemoWithStreamingResponse(
     memoId: string,
     memo: DeepInput<Memo>,
@@ -5010,12 +5994,15 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Place an order for a pet
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    * @param order  (optional)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Order
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
+  @operationDetails(placeOrderOperation)
   async placeOrder(
     order?: DeepInput<Order>,
     requestOptions?: RequestOptions,
@@ -5041,10 +6028,13 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Place an order for a pet, with its status code, headers and body.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
+  @operationDetails(placeOrderOperation)
   async placeOrderWithHttpInfo(
     order?: DeepInput<Order>,
     requestOptions?: RequestOptions,
@@ -5060,9 +6050,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `placeOrder` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    *
    * @returns the finished request
    */
+  @operationDetails(placeOrderOperation)
   async placeOrderAsRequest(
     order?: DeepInput<Order>,
     requestOptions?: RequestOptions,
@@ -5095,8 +6088,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       errorSchemas: {
         "400": ApiException.describedFactory("Invalid Order"),
       },
-      operationId: "placeOrder",
-      urlTemplate: "/store/order",
+      metadata: placeOrderOperation,
       bodyType: "Order",
     });
   }
@@ -5104,11 +6096,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Performs `placeOrder` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
+  @operationDetails(placeOrderOperation)
   async placeOrderWithStreamingResponse(
     order?: DeepInput<Order>,
     requestOptions?: RequestOptions,
@@ -5121,6 +6116,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Plan the shelves
+   * Tags: store
    * @param options The query, header, form and cookie parameters.
    * @param options.labels  (optional)
    * @param options.slots  (required)
@@ -5128,6 +6124,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @return File2
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(planShelvesOperation)
   async planShelves(
     options: PlanShelvesOptions,
     requestOptions?: RequestOptions,
@@ -5153,9 +6150,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Plan the shelves, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(planShelvesOperation)
   async planShelvesWithHttpInfo(
     options: PlanShelvesOptions,
     requestOptions?: RequestOptions,
@@ -5171,9 +6170,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `planShelves` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(planShelvesOperation)
   async planShelvesAsRequest(
     options: PlanShelvesOptions,
     requestOptions?: RequestOptions,
@@ -5217,18 +6218,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "planShelves",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "planShelves",
-      urlTemplate: "/store/shelf-plan",
+      metadata: planShelvesOperation,
     });
   }
 
   /**
    * Performs `planShelves` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(planShelvesOperation)
   async planShelvesWithStreamingResponse(
     options: PlanShelvesOptions,
     requestOptions?: RequestOptions,
@@ -5241,12 +6243,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reserve stock, answering with the existing or a new reservation
+   * Tags: store
    * Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ReserveStockResponse
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
+  @operationDetails(reserveStockOperation)
   async reserveStock(
     requestOptions?: RequestOptions,
   ): Promise<ReserveStockResponse> {
@@ -5269,10 +6273,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
+  @operationDetails(reserveStockOperation)
   async reserveStockWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ReserveStockResponse>> {
@@ -5320,9 +6326,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `reserveStock` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(reserveStockOperation)
   async reserveStockAsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -5349,19 +6357,20 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       errorSchemas: {
         "400": ApiException.describedFactory("Invalid reservation"),
       },
-      operationId: "reserveStock",
-      urlTemplate: "/store/reservation",
+      metadata: reserveStockOperation,
     });
   }
 
   /**
    * Performs `reserveStock` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    */
+  @operationDetails(reserveStockOperation)
   async reserveStockWithStreamingResponse(
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
@@ -5373,6 +6382,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters.
+   * Tags: store
    * @param options The query, header, form and cookie parameters.
    * @param options.q JSON-encoded query parameter (OAS `content`, not `schema`) (optional)
    * @param options.labels  (optional)
@@ -5382,6 +6392,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @return Array<Order>
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(searchStoreOperation)
   async searchStore(
     options?: SearchStoreOptions,
     requestOptions?: RequestOptions,
@@ -5407,9 +6418,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(searchStoreOperation)
   async searchStoreWithHttpInfo(
     options?: SearchStoreOptions,
     requestOptions?: RequestOptions,
@@ -5425,9 +6438,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `searchStore` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(searchStoreOperation)
   async searchStoreAsRequest(
     options?: SearchStoreOptions,
     requestOptions?: RequestOptions,
@@ -5492,18 +6507,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "searchStore",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "searchStore",
-      urlTemplate: "/store/search",
+      metadata: searchStoreOperation,
     });
   }
 
   /**
    * Performs `searchStore` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(searchStoreOperation)
   async searchStoreWithStreamingResponse(
     options?: SearchStoreOptions,
     requestOptions?: RequestOptions,
@@ -5516,10 +6532,13 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Submit an allowance whose schema uses every validation keyword
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    * @param allowance  (required)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(submitAllowanceOperation)
   async submitAllowance(
     allowance: DeepInput<Allowance>,
     requestOptions?: RequestOptions,
@@ -5529,9 +6548,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(submitAllowanceOperation)
   async submitAllowanceWithHttpInfo(
     allowance: DeepInput<Allowance>,
     requestOptions?: RequestOptions,
@@ -5547,9 +6569,12 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `submitAllowance` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
+   * Security: petStoreBasic or petStoreBearer
    *
    * @returns the finished request
    */
+  @operationDetails(submitAllowanceOperation)
   async submitAllowanceAsRequest(
     allowance: DeepInput<Allowance>,
     requestOptions?: RequestOptions,
@@ -5585,14 +6610,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "submitAllowance",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "submitAllowance",
-      urlTemplate: "/store/allowance",
+      metadata: submitAllowanceOperation,
       bodyType: "Allowance",
     });
   }
 
   /**
    * Submits a support ticket
+   * Tags: store
    *
    * Request body example: A ticket that refers to an external schema URL.
    * The first line of the description and its second line.
@@ -5607,6 +6632,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @throws NotImplementedModelException on HTTP 501 with a NotImplemented body
    * @throws ResponseTooLargeModelException on HTTP 503 with a ResponseTooLarge body
    */
+  @operationDetails(submitTicketOperation)
   async submitTicket(
     submitTicket: DeepInput<SubmitTicket>,
     options?: SubmitTicketOptions,
@@ -5634,12 +6660,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Submits a support ticket, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws AccessRefusalException on HTTP 403 with a AccessRefusal body
    * @throws NotImplementedModelException on HTTP 501 with a NotImplemented body
    * @throws ResponseTooLargeModelException on HTTP 503 with a ResponseTooLarge body
    */
+  @operationDetails(submitTicketOperation)
   async submitTicketWithHttpInfo(
     submitTicket: DeepInput<SubmitTicket>,
     options?: SubmitTicketOptions,
@@ -5656,9 +6684,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `submitTicket` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(submitTicketOperation)
   async submitTicketAsRequest(
     submitTicket: DeepInput<SubmitTicket>,
     options?: SubmitTicketOptions,
@@ -5717,8 +6747,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
           "The answer of the ticket system is too large",
         ),
       },
-      operationId: "submitTicket",
-      urlTemplate: "/store/tickets",
+      metadata: submitTicketOperation,
       bodyType: "SubmitTicket",
     });
   }
@@ -5726,6 +6755,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Performs `submitTicket` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
@@ -5733,6 +6763,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @throws NotImplementedModelException on HTTP 501 with a NotImplemented body
    * @throws ResponseTooLargeModelException on HTTP 503 with a ResponseTooLarge body
    */
+  @operationDetails(submitTicketOperation)
   async submitTicketWithStreamingResponse(
     submitTicket: DeepInput<SubmitTicket>,
     options?: SubmitTicketOptions,
@@ -5746,18 +6777,22 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Submits the last ticket again
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(submitTicket_0Operation)
   async submitTicket_0(requestOptions?: RequestOptions): Promise<void> {
     await this.submitTicket_0WithHttpInfo(requestOptions);
   }
 
   /**
    * Submits the last ticket again, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(submitTicket_0Operation)
   async submitTicket_0WithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
@@ -5772,9 +6807,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `submitTicket_0` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(submitTicket_0Operation)
   async submitTicket_0AsRequest(
     requestOptions?: RequestOptions,
   ): Promise<BuiltRequest> {
@@ -5801,18 +6838,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "submitTicket_0",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "SubmitTicket",
-      urlTemplate: "/store/tickets/resubmissions",
+      metadata: submitTicket_0Operation,
     });
   }
 
   /**
    * Reads the settings of a ticket
+   * Tags: store
    * @param ticketCode  (required)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return TicketSettings
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(ticketsSettingsOperation)
   async ticketsSettings(
     ticketCode: string,
     requestOptions?: RequestOptions,
@@ -5838,9 +6876,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Reads the settings of a ticket, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(ticketsSettingsOperation)
   async ticketsSettingsWithHttpInfo(
     ticketCode: string,
     requestOptions?: RequestOptions,
@@ -5856,9 +6896,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `ticketsSettings` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(ticketsSettingsOperation)
   async ticketsSettingsAsRequest(
     ticketCode: string,
     requestOptions?: RequestOptions,
@@ -5907,18 +6949,19 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "ticketsSettings",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "tickets/settings",
-      urlTemplate: "/store/tickets/settings/{ticketCode}",
+      metadata: ticketsSettingsOperation,
     });
   }
 
   /**
    * Performs `ticketsSettings` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: store
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(ticketsSettingsOperation)
   async ticketsSettingsWithStreamingResponse(
     ticketCode: string,
     requestOptions?: RequestOptions,
@@ -5931,12 +6974,14 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Echoes a memo request with a TRACE request
+   * Tags: store
    * Revisions of one memo, read and changed with the less common HTTP methods.
    * @param memoId The memo whose revisions are read or changed (required)
    * @example memoId: Example - m1
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(traceMemoOperation)
   async traceMemo(
     memoId: string,
     requestOptions?: RequestOptions,
@@ -5946,9 +6991,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Echoes a memo request with a TRACE request, with its status code, headers and body.
+   * Tags: store
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(traceMemoOperation)
   async traceMemoWithHttpInfo(
     memoId: string,
     requestOptions?: RequestOptions,
@@ -5964,9 +7011,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `traceMemo` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(traceMemoOperation)
   async traceMemoAsRequest(
     memoId: string,
     requestOptions?: RequestOptions,
@@ -6015,17 +7064,18 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "traceMemo",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "traceMemo",
-      urlTemplate: "/store/memos/{memoId}/revisions",
+      metadata: traceMemoOperation,
     });
   }
 
   /**
    * Streams plain text notices as server-sent events
+   * Tags: store
    * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody`, `requestUrl` and `shouldRetry`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return SseStream<string> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(watchNoticesOperation)
   async watchNoticesStream(
     streamOptions?: StreamOptions,
   ): Promise<SseStream<string>> {
@@ -6040,9 +7090,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `watchNoticesStream` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(watchNoticesOperation)
   async watchNoticesStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest> {
@@ -6067,17 +7119,18 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "watchNotices",
       requestOptions: streamOptions,
       errorSchemas: undefined,
-      operationId: "watchNotices",
-      urlTemplate: "/store/notices",
+      metadata: watchNoticesOperation,
     });
   }
 
   /**
    * Streams order changes as server-sent events whose data is JSON
+   * Tags: store
    * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody`, `requestUrl` and `shouldRetry`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return SseStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(watchOrderEnvelopesOperation)
   async watchOrderEnvelopesStream(
     streamOptions?: StreamOptions,
   ): Promise<SseStream<Order>> {
@@ -6092,9 +7145,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `watchOrderEnvelopesStream` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(watchOrderEnvelopesOperation)
   async watchOrderEnvelopesStreamAsRequest(
     streamOptions?: StreamOptions,
   ): Promise<BuiltRequest> {
@@ -6121,19 +7176,20 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "watchOrderEnvelopes",
       requestOptions: streamOptions,
       errorSchemas: undefined,
-      operationId: "watchOrderEnvelopes",
-      urlTemplate: "/store/orders/envelopes",
+      metadata: watchOrderEnvelopesOperation,
     });
   }
 
   /**
    * Streams order changes as server-sent events
+   * Tags: store
    * @param options The query, header, form and cookie parameters.
    * @param options.status  (optional)
    * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries`, `headers`, `omitHeaders`, `rawQuery`, `rawBody`, `requestUrl` and `shouldRetry`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return SseStream<Order> the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(watchOrdersOperation)
   async watchOrdersStream(
     options?: WatchOrdersOptions,
     streamOptions?: StreamOptions,
@@ -6149,9 +7205,11 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * Builds the request of `watchOrdersStream` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: store
    *
    * @returns the finished request
    */
+  @operationDetails(watchOrdersOperation)
   async watchOrdersStreamAsRequest(
     options?: WatchOrdersOptions,
     streamOptions?: StreamOptions,
@@ -6196,8 +7254,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "watchOrders",
       requestOptions: streamOptions,
       errorSchemas: undefined,
-      operationId: "watchOrders",
-      urlTemplate: "/store/orders/events",
+      metadata: watchOrdersOperation,
     });
   }
 }

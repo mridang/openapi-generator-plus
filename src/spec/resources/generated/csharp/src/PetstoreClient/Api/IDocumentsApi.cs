@@ -20,25 +20,37 @@ namespace PetstoreClient.Api;
 /// </summary>
 public interface IDocumentsApi
 {
-    /// <summary>The <c>SearchDocuments</c> operation.</summary>
+    /// <summary>
+    /// The <c>SearchDocuments</c> operation.
+    /// <para>Tags: documents</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<DocumentShapes> SearchDocumentsAsync(
         SearchDocumentsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>SearchDocuments</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>SearchDocuments</c> operation with its status code, headers and body.
+    /// <para>Tags: documents</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<DocumentShapes>> SearchDocumentsWithHttpInfoAsync(
         SearchDocumentsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>SearchDocuments</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>SearchDocuments</c> operation, built and not sent.
+    /// <para>Tags: documents</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> SearchDocumentsAsRequestAsync(
         SearchDocumentsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>SearchDocuments</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>SearchDocuments</c> operation with its response body unread and undecoded.
+    /// <para>Tags: documents</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> SearchDocumentsWithStreamingResponseAsync(
         SearchDocumentsOptions? options = null,
         CancellationToken cancellationToken = default

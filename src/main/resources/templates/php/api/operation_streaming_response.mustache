@@ -2,6 +2,7 @@
     /**
      * Performs {{operationId}} and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+{{>api/operation_doc_metadata}}
      *
 {{>api/operation_info_doc}}
      * @return ByteStream
@@ -10,6 +11,7 @@
 {{>api/operation_doc_throws}}
 {{>api/operation_doc_deprecated}}
      */
+{{>api/operation_annotation}}
     public function {{vendorExtensions.op.streamingResponseName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments({{{vendorExtensions.phpView.callExpression}}}))->data;

@@ -13,6 +13,8 @@ module Petstore::Client
       end
       def initialize(api_client = T.unsafe(nil), config = T.unsafe(nil), authenticator = T.unsafe(nil), scheme_authenticators = T.unsafe(nil)); end
 
+      CREATE_ADOPTION_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           adoption: Models::Adoption,
@@ -45,6 +47,8 @@ module Petstore::Client
       end
       def create_adoption_as_request(adoption, options = T.unsafe(nil)); end
 
+      FIND_PETS_BY_STATUS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::FindPetsByStatusOptions)).returns(T::Array[Models::Pet]) }
       def find_pets_by_status(options = T.unsafe(nil)); end
 
@@ -60,6 +64,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::FindPetsByStatusOptions)).returns(::Petstore::Client::BuiltRequest) }
       def find_pets_by_status_as_request(options = T.unsafe(nil)); end
+
+      GET_ADOPTION_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -92,6 +98,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def get_adoption_as_request(adoption_id, options = T.unsafe(nil)); end
+
+      UPLOAD_ADOPTION_CONTRACT_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(

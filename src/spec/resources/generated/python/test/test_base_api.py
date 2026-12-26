@@ -57,6 +57,7 @@ from petstore_client.call_hook import (
     RetryInfo,
     chain,
 )
+from petstore_client.operation_metadata import SecurityRequirement
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
 from petstore_client.transport_options import TransportOptions
@@ -6064,6 +6065,18 @@ class TestCallHook:
                 url=server.url + "/pet/findByStatus",
                 server_address="127.0.0.1",
                 clock=fake_clock,
+                tags=("pet", "adoptions"),
+                summary="Finds Pets by status",
+                deprecated=True,
+                security=(
+                    (SecurityRequirement("petStoreBasic"),),
+                    (SecurityRequirement("petStoreBearer"),),
+                ),
+                extensions={
+                    "x-speakeasy-deprecation-message": '"Listing by status moved to the paged catalog"',
+                    "x-speakeasy-deprecation-replacement": '"listPetCatalog"',
+                    "x-ms-deprecation": '{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}',
+                },
             )
         ]
         assert hook.infos[0].clock is fake_clock

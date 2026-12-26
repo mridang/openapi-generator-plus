@@ -29,6 +29,7 @@ import type { ReadableSpan } from "@opentelemetry/sdk-trace-base";
 import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 import { BaseApi } from "../src/api/base-api.js";
+import { operationMetadata } from "../src/operation-metadata.js";
 import type { CallHook, CallInfo, CallOutcome } from "../src/call-hook.js";
 import { Configuration } from "../src/configuration.js";
 import { DefaultApiClient } from "../src/default-api-client.js";
@@ -95,8 +96,11 @@ class TestableApi extends BaseApi {
       "",
       signal ? { signal } : undefined,
       undefined,
-      "getItem",
-      "/items/{id}",
+      operationMetadata({
+        operationId: "getItem",
+        method: "GET",
+        urlTemplate: "/items/{id}",
+      }),
     );
   }
 }

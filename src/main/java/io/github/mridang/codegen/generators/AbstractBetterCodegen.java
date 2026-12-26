@@ -40,6 +40,7 @@ import io.github.mridang.codegen.generators.model.EnumMembers;
 import io.github.mridang.codegen.generators.model.EnumValueKind;
 import io.github.mridang.codegen.generators.model.DocExamples;
 import io.github.mridang.codegen.generators.operation.ExposedExtensions;
+import io.github.mridang.codegen.generators.operation.OperationMetadata;
 import io.github.mridang.codegen.generators.model.SpecProse;
 import io.github.mridang.codegen.generators.model.SchemaDefaults;
 import io.github.mridang.codegen.generators.model.EnumPropertyDefaults;
@@ -5856,6 +5857,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** Namespace key under {@code op.vendorExtensions} for operation-level decorators. */
     private static final String OP_DECORATOR_NS = "op";
 
+    private static final String OPERATION_METADATA_SOURCE = "metadataSource";
+
     /** Namespace key under {@code param.vendorExtensions} for parameter-level decorators. */
     private static final String PARAM_DECORATOR_NS = "param";
 
@@ -8570,6 +8573,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
             objs.put("hasAnySecurityNoneOp", anySecurityNoneOp);
+            if (ops != null) {
+                final Set<String> declared = new HashSet<>();
+                ops.forEach(op -> decideOperationMetadata(op, declared.add(op.operationId)));
+            }
             objs.getOperations().put("decided", DecidedClient.of(objs.getOperations(), objs, additionalProperties));
             if (ops != null) {
                 enrichOperationServers(ops, operations);
@@ -9604,6 +9611,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // D168, D169: description and example of each declared success response header, read
         // from the document so a header reached through $ref keeps them.
         op.vendorExtensions.put("declaredResponseHeaders", declaredResponseHeaders(operation));
+        // D1140: the metadata that the call information, the documentation and the annotation read.
+        opDecorator.put(OPERATION_METADATA_SOURCE, OperationMetadata.of(operation, openAPI));
         // D170: the vendor extensions the exposedExtensions option names.
         final List<Map<String, Object>> exposed = ExposedExtensions.of(operation, additionalProperties.get("exposedExtensions"));
         DecidedClient.decideRows(additionalProperties, exposed);
@@ -9769,6 +9778,32 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String scopeStringLiteral(final String name) {
         return stringLiteralBody(name);
+    }
+
+    /**
+     * D1140: the decided metadata of an operation, as {@code vendorExtensions.op.metadata} for the
+     * constant and the annotation and {@code vendorExtensions.op.metadataDocLines} for the
+     * documentation block. The documentation lines are unescaped. Methods of one name share one
+     * constant, so {@code metadataDeclarations} holds the metadata for the first of them only.
+     */
+    private void decideOperationMetadata(final CodegenOperation op, final boolean declaresIt) {
+        final Map<String, Object> decorator = decoratorMap(op.vendorExtensions, OP_DECORATOR_NS);
+        final Object source = decorator.get(OPERATION_METADATA_SOURCE);
+        if (source == null) {
+            return;
+        }
+        final OperationMetadata metadata = (OperationMetadata) source;
+        final String id = op.operationIdOriginal != null ? op.operationIdOriginal : op.operationId;
+        final Map<String, Object> view = metadata.view(
+                id, op.httpMethod, op.path == null ? "" : op.path, this::scopeStringLiteral);
+        decorator.put("metadata", List.of(view));
+        decorator.put("metadataDeclarations", declaresIt ? List.of(view) : List.of());
+        final Object exposed = decorator.get("exposedExtensions");
+        final List<String> shown = new ArrayList<>();
+        for (final Object row : exposed instanceof List ? (List<?>) exposed : List.of()) {
+            shown.add(String.valueOf(((Map<?, ?>) row).get("name")));
+        }
+        decorator.put("metadataDocLines", metadata.docLines(shown));
     }
 
     /**

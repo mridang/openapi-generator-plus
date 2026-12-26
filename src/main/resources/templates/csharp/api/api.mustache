@@ -105,6 +105,9 @@ public class {{classname}} : BaseApi, {{apiInterfaceName}}
     private static readonly string[] {{vendorExtensions.op.helperName}}MediaRangePrefixes = [{{{.}}}];
 {{/vendorExtensions.cs.mediaRangeLists}}
 {{/operation}}
+{{#operation}}
+{{>api/operation_constant}}
+{{/operation}}
     /// <summary>Initializes a new instance of <see cref="{{classname}}"/> with defaults.</summary>
     public {{classname}}()
         : base() { }
@@ -134,6 +137,7 @@ public class {{classname}} : BaseApi, {{apiInterfaceName}}
 
     /// <summary>
     /// {{#vendorExtensions.cs.plainSummaryTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.plainSummaryTexts}}
+{{>api/operation_metadata_doc}}
     /// </summary>
 {{#vendorExtensions.cs.noteTexts}}
     /// <remarks>{{{open}}}{{{first}}}{{{close}}}</remarks>
@@ -203,6 +207,7 @@ public class {{classname}} : BaseApi, {{apiInterfaceName}}
 {{#vendorExtensions.cs.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.cs.deprecationLines}}
+{{>api/operation_annotation}}
 {{#vendorExtensions.cs.when.urlPagedMethods}}
     public {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default)
     {

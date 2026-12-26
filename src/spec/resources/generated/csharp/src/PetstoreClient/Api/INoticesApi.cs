@@ -20,13 +20,19 @@ namespace PetstoreClient.Api;
 /// </summary>
 public interface INoticesApi
 {
-    /// <summary>The <c>AcknowledgeNotice</c> operation.</summary>
+    /// <summary>
+    /// The <c>AcknowledgeNotice</c> operation.
+    /// <para>Tags: notices</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<NoticeAcknowledgement> AcknowledgeNoticeAsync(
         AcknowledgeNoticeOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>AcknowledgeNotice</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>AcknowledgeNotice</c> operation with its status code, headers and body.
+    /// <para>Tags: notices</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<
         ApiResult<NoticeAcknowledgement>
     > AcknowledgeNoticeWithHttpInfoAsync(
@@ -34,19 +40,28 @@ public interface INoticesApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>AcknowledgeNotice</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>AcknowledgeNotice</c> operation, built and not sent.
+    /// <para>Tags: notices</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> AcknowledgeNoticeAsRequestAsync(
         AcknowledgeNoticeOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>AcknowledgeNotice</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>AcknowledgeNotice</c> operation with its response body unread and undecoded.
+    /// <para>Tags: notices</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> AcknowledgeNoticeWithStreamingResponseAsync(
         AcknowledgeNoticeOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>AttachNoticeImage</c> operation.</summary>
+    /// <summary>
+    /// The <c>AttachNoticeImage</c> operation.
+    /// <para>Tags: notices</para>
+    /// </summary>
     global::System.Threading.Tasks.Task AttachNoticeImageAsync(
         BodySource body,
         AttachNoticeImageOptions? options = null,
@@ -54,7 +69,10 @@ public interface INoticesApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>AttachNoticeImage</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>AttachNoticeImage</c> operation with its status code, headers and body.
+    /// <para>Tags: notices</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<object?>> AttachNoticeImageWithHttpInfoAsync(
         BodySource body,
         AttachNoticeImageOptions? options = null,
@@ -62,7 +80,10 @@ public interface INoticesApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>AttachNoticeImage</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>AttachNoticeImage</c> operation, built and not sent.
+    /// <para>Tags: notices</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> AttachNoticeImageAsRequestAsync(
         BodySource body,
         AttachNoticeImageOptions? options = null,
