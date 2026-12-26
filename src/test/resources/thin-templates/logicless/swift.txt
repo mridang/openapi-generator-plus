@@ -437,4 +437,7 @@ loop downloadCalls
 loop swiftExamples
 loop matches
 loop matchCases
+loop perSchemeAuthEntries
+loop revocationUrlTests
+loop revocationUrls
 template swift/models/union_match.mustache

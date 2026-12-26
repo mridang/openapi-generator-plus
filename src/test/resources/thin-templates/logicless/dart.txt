@@ -486,4 +486,7 @@ loop downloadCalls
 loop vendorExtensions.dartOp.httpInfoSummaryDocs
 loop vendorExtensions.dartModel.matches
 loop matchCases
+loop dartPlainConstruction
+loop dartRevocation
+loop revocationUrlSchemes
 template dart/models/union_match.mustache

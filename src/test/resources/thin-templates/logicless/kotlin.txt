@@ -476,3 +476,5 @@ loop downloadCalls
 template kotlin/models/union_match.mustache
 loop ktMatches
 loop matchCases
+loop ktRevocationUrls
+loop revocationUrlSchemes

@@ -360,3 +360,6 @@ loop summaries
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+loop exRevocationUrls
+loop perSchemeAuthEntries
+loop revocationUrlTests

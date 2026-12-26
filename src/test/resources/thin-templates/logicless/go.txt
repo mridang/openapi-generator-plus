@@ -480,3 +480,5 @@ loop vendorExtensions.go.readOnlyNotes
 loop vendorExtensions.go.writeOnlyNotes
 loop vendorExtensions.go.argumentExamples
 loop goExamples
+loop go.revocationUrls
+loop revocationUrlSchemes

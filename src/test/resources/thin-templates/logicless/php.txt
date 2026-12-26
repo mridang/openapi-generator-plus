@@ -580,3 +580,5 @@ loop referenceGroups
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+loop phpSupport.revocationTests
+loop revocations

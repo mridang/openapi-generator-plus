@@ -483,3 +483,5 @@ loop summaries
 loop vendorExtensions.rust.serverDocs
 loop vendorExtensions.rust.readOnlyNotes
 loop vendorExtensions.rust.writeOnlyNotes
+loop rust.plainConstruction
+loop rust.revocableConstruction

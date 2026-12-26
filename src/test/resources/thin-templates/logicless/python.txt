@@ -390,3 +390,5 @@ loop summaries
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+loop revocationBlocks
+loop revocationUrlSchemes
