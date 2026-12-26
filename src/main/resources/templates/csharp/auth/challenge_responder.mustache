@@ -23,6 +23,10 @@ internal sealed class ChallengeResponder
     /* The run in progress, completed when it ends however it ends; null when there is none. */
     private TaskCompletionSource? _running;
 
+    /* The run whose callback the current flow of calls is part of. It tells a callback that uses
+     * the client it answers for, whose own call cannot wait for the run. */
+    private readonly AsyncLocal<TaskCompletionSource?> _inside = new();
+
     /// <summary>
     /// What the server asks for. The description and any other parameter may differ from one
     /// response to the next, so they are not part of it.
@@ -104,13 +108,13 @@ internal sealed class ChallengeResponder
     /// <summary>
     /// Runs the callback for a challenge, or takes the answer of the run that ended while the
     /// refused call was under way. One run at a time; the other calls wait for it, each until its
-    /// own token is cancelled. A cancelled run answers nothing, so the next call that waited runs
-    /// the callback itself.
+    /// own token is cancelled. The run of a cancelled call answers nothing, so the next call that
+    /// waited runs the callback itself. A callback that uses the client it answers for gets the
+    /// error of the API.
     /// </summary>
     /// <param name="challenge">The challenge of the refused call.</param>
     /// <param name="call">The refused call.</param>
     /// <param name="authServer">The client handed to the callback.</param>
-    /// <param name="owner">The authenticator the callback is set on.</param>
     /// <param name="runsWhenSent">The number of finished runs before the call was sent.</param>
     /// <param name="cancellationToken">The token of the refused call.</param>
     /// <returns>Whether there are new credentials to send the call with.</returns>
@@ -118,7 +122,6 @@ internal sealed class ChallengeResponder
         AuthenticationChallenge challenge,
         CallInfo call,
         AuthServerClient authServer,
-        IAuthenticator owner,
         long runsWhenSent,
         CancellationToken cancellationToken
     )
@@ -139,6 +142,10 @@ internal sealed class ChallengeResponder
             TaskCompletionSource run;
             lock (_stateLock)
             {
+                if (_running is not null && ReferenceEquals(_running, _inside.Value))
+                {
+                    return false;
+                }
                 if (_answers.TryGetValue(asked, out Answer? earlier) && earlier.Run > runsWhenSent)
                 {
                     earlier.Failure?.Throw();
@@ -160,19 +167,21 @@ internal sealed class ChallengeResponder
                 continue;
             }
 
+            _inside.Value = run;
             try
             {
                 IAuthenticator? answer = await callback(challenge, call, authServer, cancellationToken)
                     .ConfigureAwait(false);
-                Remember(asked, generation, answer, owner, null);
-                return answer is not null;
+                return Remember(asked, generation, answer, null);
             }
             catch (Exception ex)
                 when (ex is not OutOfMemoryException
                     and not StackOverflowException
-                    and not OperationCanceledException)
+                    && !(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
             {
-                Remember(asked, generation, null, owner, ExceptionDispatchInfo.Capture(ex));
+                /* A cancellation is one only when this call was cancelled: a timeout of the callback's
+                 * own requests is an answer like any other error. */
+                _ = Remember(asked, generation, null, ExceptionDispatchInfo.Capture(ex));
                 throw;
             }
             finally
@@ -186,11 +195,14 @@ internal sealed class ChallengeResponder
         }
     }
 
-    private void Remember(
+    /// <summary>
+    /// Keeps how a run ended, and tells whether there are new credentials. A run of a callback that
+    /// was replaced meanwhile gives nothing.
+    /// </summary>
+    private bool Remember(
         Asked asked,
         long generation,
         IAuthenticator? answer,
-        IAuthenticator owner,
         ExceptionDispatchInfo? failure
     )
     {
@@ -198,11 +210,12 @@ internal sealed class ChallengeResponder
         {
             if (_generation != generation)
             {
-                return;
+                return false;
             }
             if (answer is not null)
             {
-                _given = ReferenceEquals(answer, owner) ? null : answer;
+                /* The authenticator itself, or a view of it, means that its own credentials are good again. */
+                _given = answer is BaseAuthenticator own && ReferenceEquals(own.ChallengeResponder, this) ? null : answer;
             }
             /* A server that names a new scope on every call must not make this grow. */
             if (_answers.Count >= {{{challenges.rememberedAnswers}}})
@@ -211,6 +224,7 @@ internal sealed class ChallengeResponder
             }
             _runs++;
             _answers[asked] = new Answer(_runs, answer is not null, failure);
+            return answer is not null;
         }
     }
 }
