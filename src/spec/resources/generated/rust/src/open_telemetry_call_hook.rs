@@ -322,6 +322,11 @@ mod tests {
             url: "http://localhost/items/7".to_string(),
             server_address: "localhost".to_string(),
             clock: Arc::new(SystemClock),
+            tags: &[],
+            summary: "",
+            deprecated: false,
+            security: &[],
+            extensions: &[],
         }
     }
 
@@ -343,6 +348,7 @@ mod tests {
             },
             error,
             duration: chrono::TimeDelta::zero(),
+            request_body_size: None,
         });
         headers
     }
@@ -470,6 +476,7 @@ mod tests {
             path: "/items/7",
             operation_id: "echo_operation",
             url_template: "/items/{id}",
+            metadata: &crate::operation_metadata::OperationMetadata::NONE,
             query_params: vec![("token".to_string(), "secret".to_string(), false)],
             header_params: HashMap::new(),
             body: None,
@@ -620,6 +627,7 @@ mod tests {
                 headers: None,
                 error: None,
                 duration: chrono::TimeDelta::zero(),
+                request_body_size: None,
             });
         }
 
@@ -682,6 +690,7 @@ mod tests {
             headers: None,
             error: None,
             duration: chrono::TimeDelta::zero(),
+            request_body_size: None,
         });
 
         let child = &finished(&h)[0];
@@ -722,6 +731,7 @@ mod tests {
             headers: None,
             error: None,
             duration: chrono::TimeDelta::zero(),
+            request_body_size: None,
         });
 
         let child = &finished(&h)[0];
@@ -798,6 +808,7 @@ mod tests {
             headers: None,
             error: None,
             duration: chrono::TimeDelta::milliseconds(250),
+            request_body_size: None,
         });
         let clock_durations: Vec<_> = points(&h2)
             .into_iter()
@@ -844,6 +855,7 @@ mod tests {
                 headers: None,
                 error: None,
                 duration: chrono::TimeDelta::zero(),
+                request_body_size: None,
             });
         assert!(
             finished(&h).is_empty(),

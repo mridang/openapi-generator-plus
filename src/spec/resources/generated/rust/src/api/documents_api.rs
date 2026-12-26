@@ -27,6 +27,19 @@ use crate::models::*;
 use crate::object_serializer;
 use crate::value_serializer;
 
+/// What the specification says about the `search_documents` operation.
+const SEARCH_DOCUMENTS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "searchDocuments",
+        method: "GET",
+        url_template: "/search/documents",
+        tags: &["documents"],
+        summary: "",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
 /// DocumentsApi provides methods for the Documents API group.
 #[derive(Clone)]
 pub struct DocumentsApi {
@@ -84,6 +97,8 @@ impl DocumentsApi {
 
     /// * `content_types`: The content types to match. (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: documents
     pub async fn search_documents(
         &self,
         options: Option<&SearchDocumentsOptions>,
@@ -107,6 +122,8 @@ impl DocumentsApi {
     }
 
     /// The search_documents operation, with its status code, headers and body.
+    ///
+    /// - Tags: documents
     pub async fn search_documents_with_http_info(
         &self,
         options: Option<&SearchDocumentsOptions>,
@@ -122,6 +139,8 @@ impl DocumentsApi {
     /// Builds the request of search_documents and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: documents
     pub async fn search_documents_as_request(
         &self,
         options: Option<&SearchDocumentsOptions>,
@@ -133,6 +152,8 @@ impl DocumentsApi {
     /// Performs the search_documents operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: documents
     pub async fn search_documents_with_streaming_response(
         &self,
         options: Option<&SearchDocumentsOptions>,
@@ -183,10 +204,11 @@ impl DocumentsApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "DocumentsApi.search_documents",
-            method: "GET",
+            method: SEARCH_DOCUMENTS_METADATA.method,
             path,
-            operation_id: "searchDocuments",
-            url_template: "/search/documents",
+            operation_id: SEARCH_DOCUMENTS_METADATA.operation_id,
+            url_template: SEARCH_DOCUMENTS_METADATA.url_template,
+            metadata: &SEARCH_DOCUMENTS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -224,21 +246,29 @@ impl DocumentsApi {
 /// per-operation server traits are not.
 pub trait DocumentsApiTrait {
     /// The `search_documents` operation.
+    ///
+    /// - Tags: documents
     fn search_documents(
         &self,
         options: Option<&SearchDocumentsOptions>,
     ) -> impl Future<Output = Result<DocumentShapes, crate::Error>>;
     /// The `search_documents` operation with its status code, headers and body.
+    ///
+    /// - Tags: documents
     fn search_documents_with_http_info(
         &self,
         options: Option<&SearchDocumentsOptions>,
     ) -> impl Future<Output = Result<ApiResult<DocumentShapes>, crate::Error>>;
     /// The request of the `search_documents` operation, built and not sent.
+    ///
+    /// - Tags: documents
     fn search_documents_as_request(
         &self,
         options: Option<&SearchDocumentsOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `search_documents` operation with its body unread and undecoded.
+    ///
+    /// - Tags: documents
     fn search_documents_with_streaming_response(
         &self,
         options: Option<&SearchDocumentsOptions>,

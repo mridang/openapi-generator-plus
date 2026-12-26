@@ -21,6 +21,7 @@ use chrono::TimeDelta;
 use crate::api_http_response::ResponseHeaders;
 
 use crate::clock::Clock;
+use crate::operation_metadata::SecurityRequirement;
 
 /// What a call is, handed to [`CallHook::start`].
 ///
@@ -41,6 +42,17 @@ pub struct CallInfo {
     pub server_address: String,
     /// The clock the client was built with.
     pub clock: Arc<dyn Clock>,
+    /// The tags of the operation, in document order.
+    pub tags: &'static [&'static str],
+    /// The summary of the operation, empty when it has none.
+    pub summary: &'static str,
+    /// Whether the operation is deprecated.
+    pub deprecated: bool,
+    /// The security requirements: one entry per alternative, each the schemes
+    /// that are needed together.
+    pub security: &'static [&'static [SecurityRequirement]],
+    /// The vendor extensions of the operation, each value as JSON text.
+    pub extensions: &'static [(&'static str, &'static str)],
 }
 
 /* A clock has no equality, so two infos are equal when their fields are equal and
@@ -53,6 +65,11 @@ impl fmt::Debug for CallInfo {
             .field("url_template", &self.url_template)
             .field("url", &self.url)
             .field("server_address", &self.server_address)
+            .field("tags", &self.tags)
+            .field("summary", &self.summary)
+            .field("deprecated", &self.deprecated)
+            .field("security", &self.security)
+            .field("extensions", &self.extensions)
             .finish_non_exhaustive()
     }
 }
@@ -64,6 +81,11 @@ impl PartialEq for CallInfo {
             && self.url_template == other.url_template
             && self.url == other.url
             && self.server_address == other.server_address
+            && self.tags == other.tags
+            && self.summary == other.summary
+            && self.deprecated == other.deprecated
+            && self.security == other.security
+            && self.extensions == other.extensions
             && Arc::ptr_eq(&self.clock, &other.clock)
     }
 }
@@ -437,6 +459,11 @@ mod tests {
             url: "http://localhost/items/7".to_string(),
             server_address: "localhost".to_string(),
             clock: Arc::new(SystemClock),
+            tags: &[],
+            summary: "",
+            deprecated: false,
+            security: &[],
+            extensions: &[],
         }
     }
 

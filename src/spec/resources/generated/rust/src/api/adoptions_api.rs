@@ -29,6 +29,92 @@ use crate::object_serializer;
 use crate::value_serializer;
 use crate::value_serializer::SerializedValue;
 
+/// What the specification says about the `create_adoption` operation.
+const CREATE_ADOPTION_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "createAdoption",
+        method: "POST",
+        url_template: "/adoptions",
+        tags: &["adoptions", "pet"],
+        summary: "Create an adoption request",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "adoptionAuth",
+            scopes: &["adoptions:write"],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `find_pets_by_status` operation.
+const FIND_PETS_BY_STATUS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "findPetsByStatus",
+        method: "GET",
+        url_template: "/pet/findByStatus",
+        tags: &["pet", "adoptions"],
+        summary: "Finds Pets by status",
+        deprecated: true,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[
+            (
+                "x-speakeasy-deprecation-message",
+                "\"Listing by status moved to the paged catalog\"",
+            ),
+            ("x-speakeasy-deprecation-replacement", "\"listPetCatalog\""),
+            (
+                "x-ms-deprecation",
+                "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}",
+            ),
+        ],
+    };
+
+/// What the specification says about the `get_adoption` operation.
+const GET_ADOPTION_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getAdoption",
+        method: "GET",
+        url_template: "/adoptions/{adoptionId}",
+        tags: &["adoptions"],
+        summary: "Fetch the decision on an adoption",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "adoptionClientAuth",
+            scopes: &["adoptions:read"],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `upload_adoption_contract` operation.
+const UPLOAD_ADOPTION_CONTRACT_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "uploadAdoptionContract",
+        method: "PUT",
+        url_template: "/adoptions/{adoptionId}/contract",
+        tags: &["adoptions"],
+        summary: "Upload the signed adoption contract",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
 /// AdoptionsApi provides methods for the Adoptions API group.
 /// Pet adoption requests and their signed contracts
 #[derive(Clone)]
@@ -88,6 +174,9 @@ impl AdoptionsApi {
     /// Create an adoption request
     /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     pub async fn create_adoption(
         &self,
         adoption: Adoption,
@@ -114,6 +203,9 @@ impl AdoptionsApi {
     }
 
     /// Create an adoption request, with its status code, headers and body.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     pub async fn create_adoption_with_http_info(
         &self,
         adoption: Adoption,
@@ -130,6 +222,9 @@ impl AdoptionsApi {
     /// Builds the request of create_adoption and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     pub async fn create_adoption_as_request(
         &self,
         adoption: Adoption,
@@ -142,6 +237,9 @@ impl AdoptionsApi {
     /// Performs the create_adoption operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     pub async fn create_adoption_with_streaming_response(
         &self,
         adoption: Adoption,
@@ -188,10 +286,11 @@ impl AdoptionsApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "AdoptionsApi.create_adoption",
-            method: "POST",
+            method: CREATE_ADOPTION_METADATA.method,
             path,
-            operation_id: "createAdoption",
-            url_template: "/adoptions",
+            operation_id: CREATE_ADOPTION_METADATA.operation_id,
+            url_template: CREATE_ADOPTION_METADATA.url_template,
+            metadata: &CREATE_ADOPTION_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -230,6 +329,11 @@ impl AdoptionsApi {
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -257,6 +361,11 @@ impl AdoptionsApi {
 
     /// Finds Pets by status, with its status code, headers and body.
     /// See <https://example.com/docs/filtering> Find out more about filtering
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -275,6 +384,11 @@ impl AdoptionsApi {
     /// Builds the request of find_pets_by_status and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -289,6 +403,11 @@ impl AdoptionsApi {
     /// Performs the find_pets_by_status operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -436,10 +555,11 @@ impl AdoptionsApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "AdoptionsApi.find_pets_by_status",
-            method: "GET",
+            method: FIND_PETS_BY_STATUS_METADATA.method,
             path,
-            operation_id: "findPetsByStatus",
-            url_template: "/pet/findByStatus",
+            operation_id: FIND_PETS_BY_STATUS_METADATA.operation_id,
+            url_template: FIND_PETS_BY_STATUS_METADATA.url_template,
+            metadata: &FIND_PETS_BY_STATUS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -475,6 +595,9 @@ impl AdoptionsApi {
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
+    ///
+    /// - Tags: adoptions
+    /// - Security: adoptionClientAuth (adoptions:read)
     pub async fn get_adoption(
         &self,
         adoption_id: uuid::Uuid,
@@ -501,6 +624,9 @@ impl AdoptionsApi {
     }
 
     /// Fetch the decision on an adoption, with its status code, headers and body.
+    ///
+    /// - Tags: adoptions
+    /// - Security: adoptionClientAuth (adoptions:read)
     pub async fn get_adoption_with_http_info(
         &self,
         adoption_id: uuid::Uuid,
@@ -517,6 +643,9 @@ impl AdoptionsApi {
     /// Builds the request of get_adoption and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: adoptions
+    /// - Security: adoptionClientAuth (adoptions:read)
     pub async fn get_adoption_as_request(
         &self,
         adoption_id: uuid::Uuid,
@@ -529,6 +658,9 @@ impl AdoptionsApi {
     /// Performs the get_adoption operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: adoptions
+    /// - Security: adoptionClientAuth (adoptions:read)
     pub async fn get_adoption_with_streaming_response(
         &self,
         adoption_id: uuid::Uuid,
@@ -644,10 +776,11 @@ impl AdoptionsApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "AdoptionsApi.get_adoption",
-            method: "GET",
+            method: GET_ADOPTION_METADATA.method,
             path,
-            operation_id: "getAdoption",
-            url_template: "/adoptions/{adoptionId}",
+            operation_id: GET_ADOPTION_METADATA.operation_id,
+            url_template: GET_ADOPTION_METADATA.url_template,
+            metadata: &GET_ADOPTION_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -681,6 +814,9 @@ impl AdoptionsApi {
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
+    ///
+    /// - Tags: adoptions
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_adoption_contract(
         &self,
         adoption_id: uuid::Uuid,
@@ -695,6 +831,9 @@ impl AdoptionsApi {
     }
 
     /// Upload the signed adoption contract, with its status code, headers and body.
+    ///
+    /// - Tags: adoptions
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_adoption_contract_with_http_info(
         &self,
         adoption_id: uuid::Uuid,
@@ -712,6 +851,9 @@ impl AdoptionsApi {
     /// Builds the request of upload_adoption_contract and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: adoptions
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_adoption_contract_as_request(
         &self,
         adoption_id: uuid::Uuid,
@@ -785,10 +927,11 @@ impl AdoptionsApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "AdoptionsApi.upload_adoption_contract",
-            method: "PUT",
+            method: UPLOAD_ADOPTION_CONTRACT_METADATA.method,
             path,
-            operation_id: "uploadAdoptionContract",
-            url_template: "/adoptions/{adoptionId}/contract",
+            operation_id: UPLOAD_ADOPTION_CONTRACT_METADATA.operation_id,
+            url_template: UPLOAD_ADOPTION_CONTRACT_METADATA.url_template,
+            metadata: &UPLOAD_ADOPTION_CONTRACT_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -821,30 +964,47 @@ impl AdoptionsApi {
 /// per-operation server traits are not.
 pub trait AdoptionsApiTrait {
     /// The `create_adoption` operation.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     fn create_adoption(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<Adoption, crate::Error>>;
     /// The `create_adoption` operation with its status code, headers and body.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     fn create_adoption_with_http_info(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>>;
     /// The request of the `create_adoption` operation, built and not sent.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     fn create_adoption_as_request(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `create_adoption` operation with its body unread and undecoded.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     fn create_adoption_with_streaming_response(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `find_pets_by_status` operation.
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -853,6 +1013,11 @@ pub trait AdoptionsApiTrait {
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
     /// The `find_pets_by_status` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -861,6 +1026,11 @@ pub trait AdoptionsApiTrait {
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
     /// The request of the `find_pets_by_status` operation, built and not sent.
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -869,6 +1039,11 @@ pub trait AdoptionsApiTrait {
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `find_pets_by_status` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -877,30 +1052,45 @@ pub trait AdoptionsApiTrait {
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_adoption` operation.
+    ///
+    /// - Tags: adoptions
+    /// - Security: adoptionClientAuth (adoptions:read)
     fn get_adoption(
         &self,
         adoption_id: uuid::Uuid,
         options: Option<&GetAdoptionOptions>,
     ) -> impl Future<Output = Result<AdoptionResult, crate::Error>>;
     /// The `get_adoption` operation with its status code, headers and body.
+    ///
+    /// - Tags: adoptions
+    /// - Security: adoptionClientAuth (adoptions:read)
     fn get_adoption_with_http_info(
         &self,
         adoption_id: uuid::Uuid,
         options: Option<&GetAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<AdoptionResult>, crate::Error>>;
     /// The request of the `get_adoption` operation, built and not sent.
+    ///
+    /// - Tags: adoptions
+    /// - Security: adoptionClientAuth (adoptions:read)
     fn get_adoption_as_request(
         &self,
         adoption_id: uuid::Uuid,
         options: Option<&GetAdoptionOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_adoption` operation with its body unread and undecoded.
+    ///
+    /// - Tags: adoptions
+    /// - Security: adoptionClientAuth (adoptions:read)
     fn get_adoption_with_streaming_response(
         &self,
         adoption_id: uuid::Uuid,
         options: Option<&GetAdoptionOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `upload_adoption_contract` operation.
+    ///
+    /// - Tags: adoptions
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_adoption_contract(
         &self,
         adoption_id: uuid::Uuid,
@@ -908,6 +1098,9 @@ pub trait AdoptionsApiTrait {
         options: Option<&UploadAdoptionContractOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `upload_adoption_contract` operation with its status code, headers and body.
+    ///
+    /// - Tags: adoptions
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_adoption_contract_with_http_info(
         &self,
         adoption_id: uuid::Uuid,
@@ -915,6 +1108,9 @@ pub trait AdoptionsApiTrait {
         options: Option<&UploadAdoptionContractOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `upload_adoption_contract` operation, built and not sent.
+    ///
+    /// - Tags: adoptions
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_adoption_contract_as_request(
         &self,
         adoption_id: uuid::Uuid,

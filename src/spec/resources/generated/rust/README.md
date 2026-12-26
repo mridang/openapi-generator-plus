@@ -361,6 +361,38 @@ The span is named with the operation id, has kind client and carries `http.reque
 
 The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications. In Rust it is the method `retry(info)` of `CallObserver`, which does nothing unless you write it; `info` is a `RetryInfo` with `attempt`, `delay`, `status_code` and `error`.
 
+### Operation metadata
+
+Every operation carries what the specification says about it: the operation id, the HTTP method, the path template, the tags, the summary, the deprecated flag, the security requirements (the schemes and scopes of each alternative) and the vendor extensions (`x-...`), each value as JSON text.
+
+- **Call hook.** The call information that a hook is told holds these values: `operation_id`, `method`, `url_template`, `tags`, `summary`, `deprecated`, `security` and `extensions`.
+- **Documentation.** The documentation comment of every operation method shows its tags, deprecation, security and extensions.
+- **Annotation.** Rust cannot carry an annotation on a method, so the metadata is in the call information and the documentation only.
+
+To refuse the calls of operations with a tag such as `unsafe`, add a hook that panics when the call starts. Nothing is sent, and the panic reaches the caller.
+
+```rust file
+use std::collections::HashMap;
+use std::sync::Arc;
+use petstore::{CallHook, CallInfo, CallObserver, ConfigurationException};
+use petstore::Client;
+
+struct RefuseUnsafe;
+
+impl CallHook for RefuseUnsafe {
+    fn start(&self, info: &CallInfo, _headers: &mut HashMap<String, String>) -> Option<Box<dyn CallObserver>> {
+        assert!(!info.tags.contains(&"unsafe"), "{} is tagged unsafe", info.operation_id);
+        None
+    }
+}
+
+fn refusing_client() -> Result<Client, ConfigurationException> {
+    let client = Client::with_token(Some("https://api.example.com"), Some("token"), None)?
+        .with_call_hook(Arc::new(RefuseUnsafe));
+    Ok(client)
+}
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
