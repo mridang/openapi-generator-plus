@@ -18,7 +18,10 @@ import '../api_client.dart';
 import '../api_http_response.dart';
 import '../api_result.dart';
 import '../api_stream_response.dart';
+import '../auth/auth_server_client.dart';
 import '../auth/authenticator.dart';
+import '../auth/base_authenticator.dart';
+import '../auth/challenge_responder.dart';
 import '../auth/digest_authenticator.dart';
 import '../auth/http_aware_authenticator.dart';
 import '../body_source.dart';
@@ -317,7 +320,8 @@ class BaseApi {
   ///
   /// A 401 on a call authenticated by an OAuth2 or OpenID Connect
   /// authenticator drops the cached access token and replays the request once
-  /// with fresh headers. When the transport has [RetryingApiClient.maxRetries]
+  /// with fresh headers. A challenge callback is asked first (D1123), and a call
+  /// is replayed once at most. When the transport has [RetryingApiClient.maxRetries]
   /// above 0, a network error before a response and a response with status 408,
   /// 409, 429 or 5xx other than 501 are sent again with a growing delay (see
   /// [TransportOptions.maxRetries]), always within the end-to-end timeout.
@@ -481,7 +485,7 @@ class BaseApi {
      *   - auth is null                   -> no per-call override; fall
      *     back to the configured client authenticator (secured op).
      *   - auth is a real authenticator   -> per-call override; use it. */
-    final Authenticator? effectiveAuth = identical(auth, noAuth)
+    final Authenticator? configured = identical(auth, noAuth)
         ? null
         : (auth ?? _authenticator);
     /* Only the client-level authenticator is injected by the Client
@@ -489,11 +493,18 @@ class BaseApi {
      * fail with 'API client has not been injected', so it gets the transport
      * this API class uses (proxy, TLS, timeouts) before its first token
      * request. */
-    if (effectiveAuth != null &&
+    if (configured != null &&
         auth != null &&
-        effectiveAuth is HttpAwareAuthenticator) {
-      effectiveAuth.setApiClient(apiClient);
+        configured is HttpAwareAuthenticator) {
+      configured.setApiClient(apiClient);
     }
+    /* A 401 to the caller's own Authorization says nothing about the
+     * authenticator's credential, so nothing is renewed and nothing is sent again. */
+    final ownAuthorization = hasHeader(
+      call.callHeaders ?? const {},
+      'authorization',
+    );
+    final challenged = configured == null ? null : _Challenged.of(configured);
     return omittingHeaders(
       call.omitHeaders ?? const [],
       () => _PreparedCall(
@@ -502,7 +513,9 @@ class BaseApi {
         multipartType: _multipartTypeOf(call.contentType),
         mergedBody: mergedBody,
         tokens: tokens,
-        auth: effectiveAuth,
+        auth: configured == null ? null : _currentCredentials(configured),
+        ownAuthorization: ownAuthorization,
+        challenged: ownAuthorization ? null : challenged,
         /* Made once for the call, so the call hook sees it and every attempt sends
          * the same key (D450). */
         idempotencyHeaders: transportClient is AbstractApiClient
@@ -518,12 +531,61 @@ class BaseApi {
     );
   }
 
+  /// The credentials to send now: those a challenge callback gave in place of
+  /// their authenticator.
+  Authenticator _currentCredentials(Authenticator configured) {
+    if (configured is _AllOfAuthenticator) {
+      return _AllOfAuthenticator.of(
+        configured._parts.map(_currentCredentials).toList(),
+      );
+    }
+    final given = challengeResponderOf(configured)?.given;
+    if (given is HttpAwareAuthenticator) {
+      given.setApiClient(apiClient);
+    }
+    return given ?? configured;
+  }
+
+  /// Gives the challenge of a refused call to the callback of its authenticator,
+  /// and puts the new credentials on the call. Returns whether there are any;
+  /// without them the response is the answer of a client without a callback.
+  Future<bool> _answeredByCallback(
+    _PreparedCall prepared,
+    _Challenged challenged,
+    CallInfo call,
+    ApiHttpResponse response,
+  ) async {
+    /* A server may send several lines, so every line is read, joined as one value. */
+    final challenge = challengeToAnswer(
+      response.headers.values('www-authenticate').join(', '),
+    );
+    final answered =
+        challenge != null &&
+        _bodyIsReplayable(prepared.call.body) &&
+        await challenged.responder.answer(
+          challenge,
+          call,
+          AuthServerClient(apiClient),
+          owner: challenged.owner,
+          runsWhenSent: challenged.runs,
+          tokens: prepared.tokens,
+        );
+    final given = challenged.given;
+    if (answered) {
+      prepared.credentials = _currentCredentials(challenged.configured);
+    } else if (response.statusCode == 401 && given != null) {
+      challenged.responder.forget(given);
+    }
+    return answered;
+  }
+
   /// Builds one attempt of a call: everything that depends on the credentials
   /// (query parameters, headers, cookies) is built afresh, so a replay or a
   /// retry is a new request that carries current authentication, never a copy
   /// of the previous one. [number] is the number of the attempt.
   Future<_Attempt> _buildAttempt(_PreparedCall prepared, int number) async {
-    final _PreparedCall(:call, :tokens, auth: effectiveAuth) = prepared;
+    final _PreparedCall(:call, :tokens, :credentials, auth: effectiveAuth) =
+        prepared;
     final OperationCall(:queryParams, :headerParams, :callHeaders, :body) =
         call;
     var requestUrl = prepared.targetUrl;
@@ -567,23 +629,21 @@ class BaseApi {
     }
 
     final authNames = <String>{};
-    if (effectiveAuth != null) {
+    if (effectiveAuth != null && credentials != null) {
       /* Await the async variant so token-exchange OAuth flows (client-
          credentials, password, authorization-code) perform their token fetch
          and contribute a real Authorization header; non-token schemes fall
          through to the synchronous authHeaders via the default implementation. */
       final authHeaders = await raceCancellation(
-        effectiveAuth.authHeadersAsync(
-          cancellationToken: call.cancellationToken,
-        ),
+        credentials.authHeadersAsync(cancellationToken: call.cancellationToken),
         tokens,
       );
       headers.addAll(authHeaders);
       authNames.addAll(authHeaders.keys.map((name) => name.toLowerCase()));
       /* HTTP Digest (D192): the answer to the remembered challenge, for
        * this method and request target, once the authenticator has one. */
-      if (effectiveAuth is DigestAuthenticator) {
-        final answer = effectiveAuth.authorization(
+      if (credentials is DigestAuthenticator) {
+        final answer = credentials.authorization(
           call.method.toUpperCase(),
           _requestTargetOf(requestUrl),
         );
@@ -598,6 +658,8 @@ class BaseApi {
         _mergeHeaders(headers, callHeaders);
         authNames.removeAll(callHeaders.keys.map((name) => name.toLowerCase()));
       }
+      /* New credentials of a challenge callback replace the headers only. The
+       * cookies and the query of the call stay as they were. */
       final cookies = effectiveAuth.cookieParams();
       if (cookies.isNotEmpty) {
         /* RFC 6265 — don't URL-encode cookie name/value; most cookie
@@ -717,13 +779,7 @@ class BaseApi {
   }) async {
     final prepared = _prepare(call);
     final _PreparedCall(:tokens, auth: effectiveAuth) = prepared;
-    final OperationCall(
-      :method,
-      :timeout,
-      :callHeaders,
-      :body,
-      :cancellationToken,
-    ) = call;
+    final OperationCall(:method, :timeout, :body, :cancellationToken) = call;
     final omitted = call.omitHeaders ?? const <String>[];
     /* The path the errors name: the base path prefix and the operation path,
      * with no scheme, host, query or fragment. */
@@ -744,7 +800,7 @@ class BaseApi {
     final jitter = apiClient is ClockedApiClient
         ? (apiClient as ClockedApiClient).jitter
         : true;
-    final started = timeSource.elapsed();
+    var started = timeSource.elapsed();
     int elapsedMs() => (timeSource.elapsed() - started).inMilliseconds;
     /* The headers of the last attempt, which name the token a 401 refused. */
     var sentHeaders = const <String, String>{};
@@ -752,6 +808,8 @@ class BaseApi {
     var compressed = false;
     /* The number of the attempt being made; the replay after a 401 counts from 1 again. */
     var attempt = 1;
+    /* Whether a challenge callback gave the credentials of the attempt. */
+    var answered = false;
     /* The failure that led to a retry or a replay, null for the first attempt. */
     ApiException? earlier;
     Future<ApiHttpResponse> sendOnce() async {
@@ -768,7 +826,14 @@ class BaseApi {
         throw const _RenewalFailure();
       }
       final headers = built.headers;
-      run.beforeSend(method, prepared.targetUrl, headers, built.authNames);
+      /* What the hook changed also stays over the headers of the new credentials of
+       * a challenge callback. */
+      run.beforeSend(
+        method,
+        prepared.targetUrl,
+        headers,
+        answered ? const {} : built.authNames,
+      );
       sentHeaders = headers;
       final Object? serializedBody;
       (serializedBody, compressed) = await _writeBody(prepared, headers);
@@ -820,17 +885,49 @@ class BaseApi {
     final retryDecision = call.shouldRetry;
     var retries = 0;
     var reauthenticated = false;
-    /* A 401 to the caller's own Authorization says nothing about the
-     * authenticator's credential, so nothing is renewed and nothing is sent again. */
-    final ownAuthorization =
-        callHeaders?.keys.any(
-          (name) => name.toLowerCase() == 'authorization',
-        ) ??
-        false;
-    final Object? credential = ownAuthorization ? null : effectiveAuth;
+    final Object? credential = prepared.ownAuthorization ? null : effectiveAuth;
     final invalidating = credential is AccessTokenInvalidating
         ? credential
         : null;
+    /* Asks the challenge callback, once per call at most, and tells whether the
+     * call is to be sent again with new credentials. */
+    Future<bool> answeredByCallback(ApiHttpResponse response) async {
+      final challenged = prepared.challenged;
+      if (challenged == null || reauthenticated) {
+        return false;
+      }
+      final askedAt = timeSource.elapsed();
+      final given = await _answeredByCallback(
+        prepared,
+        challenged,
+        run.infoOf(method, prepared.targetUrl),
+        response,
+      );
+      /* A person may have had to answer, so the wait is no part of the time of
+       * the call. */
+      started += timeSource.elapsed() - askedAt;
+      if (!given) {
+        return false;
+      }
+      try {
+        await raceCancellation(
+          prepared.credentials!.authHeadersAsync(
+            cancellationToken: cancellationToken,
+          ),
+          tokens,
+        );
+      } on OpenAPIException {
+        /* Credentials that cannot be read leave the refused response as the
+         * answer. */
+        prepared.credentials = effectiveAuth;
+        return false;
+      }
+      answered = true;
+      reauthenticated = true;
+      attempt = 1;
+      return true;
+    }
+
     try {
       while (true) {
         ApiHttpResponse? response;
@@ -897,6 +994,12 @@ class BaseApi {
             earlier = refused;
             continue;
           }
+          /* A challenge callback is asked first (D1123). */
+          if (response.statusCode == 401 &&
+              await answeredByCallback(response)) {
+            earlier = refused;
+            continue;
+          }
           /* A revoked or rotated token keeps failing while it is cached. On a
            * 401 from a request that carried a token this SDK fetched, drop the
            * token, obtain a new one (a refresh grant first) and replay the
@@ -926,7 +1029,7 @@ class BaseApi {
           } else if (response.statusCode == 401 &&
               !reauthenticated &&
               replayable &&
-              !ownAuthorization &&
+              !prepared.ownAuthorization &&
               effectiveAuth is DigestAuthenticator) {
             /* HTTP Digest (D192): the first request goes without credentials.
              * A Digest challenge the authenticator accepts is answered and the
@@ -969,6 +1072,12 @@ class BaseApi {
               await raceCancellation(sleepBeforeRetry(delay), tokens);
               continue;
             }
+          }
+          /* A 403 that the caller has retried is answered when it is final. */
+          if (response.statusCode == 403 &&
+              await answeredByCallback(response)) {
+            earlier = refused;
+            continue;
           }
           throw refused;
         }
@@ -2539,10 +2648,12 @@ class _PreparedCall {
     required this.mergedBody,
     required this.tokens,
     required this.auth,
+    required this.ownAuthorization,
+    required this.challenged,
     required this.idempotencyHeaders,
     required this.attemptHeader,
     required this.compresses,
-  });
+  }) : credentials = auth;
 
   final OperationCall call;
 
@@ -2557,8 +2668,19 @@ class _PreparedCall {
 
   final List<CancellationToken?> tokens;
 
-  /// The authenticator of the call, or null for none.
+  /// The credentials the call starts with, or null for none.
   final Authenticator? auth;
+
+  /// The credentials whose headers the next attempt carries: [auth] until a
+  /// challenge callback gives new ones.
+  Authenticator? credentials;
+
+  /// Whether the caller gave this call its own `Authorization` header.
+  final bool ownAuthorization;
+
+  /// What answers a challenge of the API with new credentials, or null when no
+  /// callback is set.
+  final _Challenged? challenged;
 
   final Map<String, String> idempotencyHeaders;
 
@@ -2570,6 +2692,44 @@ class _PreparedCall {
 
   /// The compressed body, once it was made.
   Uint8List? compressed;
+}
+
+/// The authenticator of a call whose challenge callback is set, and the state it
+/// was sent in.
+class _Challenged {
+  _Challenged(this.configured, this.owner, this.responder)
+    : runs = responder.runs,
+      given = responder.given;
+
+  /// The first credential of [configured] that has a challenge callback, or null
+  /// when none has.
+  static _Challenged? of(Authenticator configured) {
+    final parts = configured is _AllOfAuthenticator
+        ? configured._parts
+        : [configured];
+    for (final part in parts) {
+      final responder = challengeResponderOf(part);
+      if (responder != null && responder.isActive) {
+        return _Challenged(configured, part, responder);
+      }
+    }
+    return null;
+  }
+
+  /// The authenticator of the call, which may be the composite of several.
+  final Authenticator configured;
+
+  /// The authenticator the callback is set on.
+  final Authenticator owner;
+
+  final ChallengeResponder responder;
+
+  /// The number of finished runs of the callback before the credentials were
+  /// read.
+  final int runs;
+
+  /// The credentials of the callback that the call was sent with, if any.
+  final Authenticator? given;
 }
 
 /// One attempt of a call before its hook runs and its body is written.
@@ -2631,6 +2791,15 @@ class _CallRun {
   /// The edits the hook made to the headers, by header name; null removes it.
   final Map<String, String?> _edits = {};
 
+  /// What a call hook and a challenge callback are told of the call.
+  CallInfo infoOf(String method, String target) => CallInfo.of(
+    operationId: _operationId,
+    method: method,
+    urlTemplate: _urlTemplate,
+    target: target,
+    clock: _clock,
+  );
+
   /// Calls [CallHook.start] on the first send of the call, and on every later
   /// send applies the edits it made. A header the authentication of this send
   /// provides (by lower-case name in [authNames]) is not overwritten.
@@ -2660,16 +2829,7 @@ class _CallRun {
     _started = true;
     final before = Map<String, String>.of(headers);
     try {
-      _observer = hook.start(
-        CallInfo.of(
-          operationId: _operationId,
-          method: method,
-          urlTemplate: _urlTemplate,
-          target: target,
-          clock: _clock,
-        ),
-        headers,
-      );
+      _observer = hook.start(infoOf(method, target), headers);
     } catch (e, s) {
       throw _HookStartFailure(e, s);
     }

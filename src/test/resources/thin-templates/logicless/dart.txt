@@ -22,9 +22,12 @@ template dart/api_result.mustache
 template dart/api_stream_response.mustache
 template dart/auth/api_key_authenticator.mustache
 template dart/auth/api_key_location.mustache
+template dart/auth/auth_server_client.mustache
+template dart/auth/authentication_challenge.mustache
 template dart/auth/base_authenticator.mustache
 template dart/auth/basic_authenticator.mustache
 template dart/auth/bearer_authenticator.mustache
+template dart/auth/challenge_responder.mustache
 template dart/auth/digest_authenticator.mustache
 template dart/auth/http_aware_authenticator.mustache
 template dart/auth/oauth/client_auth_method.mustache
@@ -115,6 +118,8 @@ template dart/patch_value.mustache
 template dart/per_call_options_fence.mustache
 template dart/pubspec.mustache
 template dart/readme.mustache
+template dart/recipes/backchannel_sign_in.mustache
+template dart/recipes/step_up.mustache
 template dart/request_options.mustache
 template dart/retry_after.mustache
 template dart/retry_info.mustache
@@ -171,6 +176,7 @@ loop secretImports
 loop accessors
 loop arguments
 loop calls
+loop challenges.cases
 loop checks
 loop closings
 loop codedFields

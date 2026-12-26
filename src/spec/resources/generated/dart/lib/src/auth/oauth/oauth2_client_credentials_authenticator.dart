@@ -78,7 +78,10 @@ class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator
             wanted.containsAll(configured))) {
       return this;
     }
-    return OAuth2ClientCredentialsAuthenticator._scoped(this, scopes);
+    return sharingChallenges(
+      OAuth2ClientCredentialsAuthenticator._scoped(this, scopes),
+      this,
+    );
   }
 
   @override

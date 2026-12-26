@@ -1,0 +1,16 @@
+/// Your own sign-in: it sends the user to the authorization server and returns the new access token.
+typedef SignIn = Future<String> Function(String? acrValues, int? maxAge, String? scope);
+
+{{clientClassName}} createStepUpClient(String host, String token, SignIn signIn) {
+  final authenticator = BearerAuthenticator(host: host, token: token);
+  authenticator.setChallengeCallback((challenge, call, authServer) async {
+    final error = challenge.error;
+    // Any other challenge keeps its error.
+    if (error != 'insufficient_user_authentication' && error != 'insufficient_scope') {
+      return null;
+    }
+    final newToken = await signIn(challenge.acrValues, challenge.maxAge, challenge.scope);
+    return BearerAuthenticator(host: host, token: newToken);
+  });
+  return {{clientClassName}}(authenticator: authenticator);
+}
