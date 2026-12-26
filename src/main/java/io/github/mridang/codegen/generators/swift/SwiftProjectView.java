@@ -35,6 +35,16 @@ public final class SwiftProjectView {
         return when("generateTests", true);
     }
 
+    /**
+     * The comma that followed the documentation plugin when the package has tests; nothing otherwise.
+     *
+     * @deprecated the manifest lists the plugin apart from the test packages (D1131)
+     */
+    @Deprecated
+    public String testsSeparator() {
+        return tests() ? "," : "";
+    }
+
     /** One item when the package has examples. */
     public boolean examples() {
         return when("generateExamples", true);

@@ -410,6 +410,17 @@ public class DecidedClient {
     return data.get("roundTripModels");
   }
 
+  /**
+   * The chunks a template of an older version read.
+   *
+   * @deprecated null, because the tests read {@link #clientRoundTripSampleChunks()} (D1132)
+   */
+  @Deprecated
+  @Nullable
+  public Object clientRoundTripSchemaChunks() {
+    return data.get("roundTripSchemaChunks");
+  }
+
   /** The decided value of {@code roundTripSampleChunks}. */
   @Nullable
   public Object clientRoundTripSampleChunks() {

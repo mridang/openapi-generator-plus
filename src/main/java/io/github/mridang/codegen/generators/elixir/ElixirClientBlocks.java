@@ -246,6 +246,16 @@ public final class ElixirClientBlocks {
         return group instanceof Map ? List.of(map(group)) : Collections.emptyList();
     }
 
+    /**
+     * The chunks a template of an older version read.
+     *
+     * @deprecated empty, because the test reads {@link #roundTripSampleChunks()} (D1132)
+     */
+    @Deprecated
+    public List<?> roundTripSchemaChunks() {
+        return list(data.get("roundTripSchemaChunks"));
+    }
+
     public List<?> roundTripSampleChunks() {
         return list(data.get("roundTripSampleChunks"));
     }

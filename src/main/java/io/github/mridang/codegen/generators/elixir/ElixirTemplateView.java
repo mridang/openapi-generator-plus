@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
  */
 public final class ElixirTemplateView {
 
+    private static final List<String> NO_LINES = List.of();
     private final Map<String, Object> properties;
     private final UnaryOperator<String> comment;
 
@@ -55,6 +56,16 @@ public final class ElixirTemplateView {
     /** The entry of the Credo list for the tests of each app, none when the package has no tests. */
     public List<String> appsTestsDirectories() {
         return OptionalBlock.of(isSet("hasUnitTests") ? "\"apps/*/test/\"," : null);
+    }
+
+    /**
+     * The test dependency a template of an older version listed.
+     *
+     * @deprecated empty, because the round-trip test needs no library (D1132)
+     */
+    @Deprecated
+    public List<String> roundTripDependencyLines() {
+        return NO_LINES;
     }
 
     /** The clause that passes over an absent three-state field, none when the package has no such field (D460). */

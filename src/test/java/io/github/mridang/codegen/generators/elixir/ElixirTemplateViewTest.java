@@ -68,4 +68,10 @@ class ElixirTemplateViewTest {
         assertEquals(List.of("\"apps/*/test/\","), of(Map.of("hasUnitTests", true)).appsTestsDirectories());
         assertEquals(List.of(), of(Map.of()).appsTestsDirectories());
     }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void theRoundTripNeedsNoDependency() {
+        assertEquals(List.of(), of(Map.of("generateTests", true)).roundTripDependencyLines());
+    }
 }
