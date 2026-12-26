@@ -53,7 +53,7 @@ The packed library has one runtime package reference, `Microsoft.Extensions.Logg
 | Reference | Why |
 |---|---|
 | `Microsoft.CodeAnalysis.NetAnalyzers` 10.0.100 (private, analyzer only) | static analysis at build time with warnings as errors; it does not flow to consumers |
-| `Microsoft.Extensions.Logging.Abstractions` 11.0.1 | the `ILogger` interface that `LoggingCallHook` takes (D1123); NuGet has no optional reference |
+| `Microsoft.Extensions.Logging.Abstractions` 10.0.0 | the `ILogger` interface that `LoggingCallHook` takes (D1123); NuGet has no optional reference. The major version is that of the target framework, because version 11 replaces `System.Diagnostics.DiagnosticSource` of .NET 10 |
 | `ModelJsonContext.cs` | the `JsonSerializerContext` that names every type the SDK reads or writes, so JSON needs no reflection (D470) |
 | `ModelShapes.cs` | the constructor and the `init` accessors the decoder builds each model with (D471) |
 

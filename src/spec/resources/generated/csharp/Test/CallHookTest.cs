@@ -156,14 +156,16 @@ public class CallHookTest
         _ = Assert.Throws<ArgumentNullException>(() => ICallHook.Chain(null!));
     }
 
+    private sealed record Logged(
+        LogLevel Level,
+        List<KeyValuePair<string, object?>> Pairs,
+        string Text
+    );
+
     /* An ILogger that keeps the level and the pairs of each record. */
     private sealed class RecordingLogger(LogLevel lowest) : ILogger
     {
-        public List<(
-            LogLevel Level,
-            List<KeyValuePair<string, object?>> Pairs,
-            string Text
-        )> Records { get; } = [];
+        public List<Logged> Records { get; } = [];
 
         public IDisposable? BeginScope<TState>(TState state)
             where TState : notnull => null;
@@ -179,12 +181,12 @@ public class CallHookTest
         )
         {
             var pairs = Assert.IsAssignableFrom<IEnumerable<KeyValuePair<string, object?>>>(state);
-            Records.Add((logLevel, [.. pairs], formatter(state, exception)));
+            Records.Add(new Logged(logLevel, [.. pairs], formatter(state, exception)));
         }
     }
 
     /* Runs the logging hook around a failed call with a query string, a credential and a cookie. */
-    private static RecordingLogger Logged(LogLevel lowest)
+    private static RecordingLogger LogFailedCall(LogLevel lowest)
     {
         var logger = new RecordingLogger(lowest);
         var headers = new Dictionary<string, string>
@@ -206,17 +208,9 @@ public class CallHookTest
             ["X-Request-Id"] = "req-1",
             ["Set-Cookie"] = "session=hidden-value",
         };
-        observer!.Finish(
-            new CallOutcome(
-                404,
-                ResponseHeaders.From(response),
-                new InvalidOperationException("hidden-value"),
-                TimeSpan.FromMilliseconds(250)
-            )
-            {
-                RequestBodySize = 9,
-            }
-        );
+        var failure = new InvalidOperationException("hidden-value");
+        var ended = new CallOutcome(404, ResponseHeaders.From(response), failure, TimeSpan.Zero);
+        observer!.Finish(ended with { RequestBodySize = 9 });
         return logger;
     }
 
@@ -224,7 +218,7 @@ public class CallHookTest
     [Trait("bhv", "logging001")]
     public void TheLoggingHookWritesOneDebugRecordWithTheAgreedFields()
     {
-        var (level, pairs, _) = Assert.Single(Logged(LogLevel.Debug).Records);
+        var (level, pairs, _) = Assert.Single(LogFailedCall(LogLevel.Debug).Records);
 
         Assert.Equal(LogLevel.Debug, level);
         Assert.Equal(
@@ -241,7 +235,7 @@ public class CallHookTest
     {
         Assert.DoesNotContain(
             "hidden-value",
-            string.Join('\n', Logged(LogLevel.Trace).Records.Select(record => record.Text)),
+            string.Join('\n', LogFailedCall(LogLevel.Trace).Records.Select(record => record.Text)),
             StringComparison.Ordinal
         );
     }
