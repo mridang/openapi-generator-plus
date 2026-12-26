@@ -5040,15 +5040,15 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "403",
-                com.example.petstore.errors.AccessRefusalException.describedFactory(
+                com.example.petstore.errors.AccessRefusalException.schemaFactory(
                     "The caller may not submit tickets")),
             java.util.Map.entry(
                 "501",
-                com.example.petstore.errors.NotImplementedModelException.describedFactory(
+                com.example.petstore.errors.NotImplementedModelException.schemaFactory(
                     "Tickets are not supported here")),
             java.util.Map.entry(
                 "503",
-                com.example.petstore.errors.ResponseTooLargeModelException.describedFactory(
+                com.example.petstore.errors.ResponseTooLargeModelException.schemaFactory(
                     "The answer of the ticket system is too large"))),
         "submitTicket",
         "/store/tickets",

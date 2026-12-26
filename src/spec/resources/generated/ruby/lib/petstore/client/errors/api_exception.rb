@@ -40,9 +40,11 @@ module Petstore::Client
       #   example NotFoundException for 404), else ClientException for any other 4xx,
       #   ServerException for any other 5xx, and ApiException for everything else
       def self.from_response(status_code, headers, body, request_method: nil, request_path: nil, error_schemas: nil)
-        error_class, description = Array(declared_error_class(error_schemas, status_code))
+        declared = declared_error_class(error_schemas, status_code)
         request = { request_method: request_method, request_path: request_path }
-        return status_error(status_code, headers, body, **request) if error_class.nil?
+        return status_error(status_code, headers, body, **request) if declared.nil?
+
+        error_class, description = declared.is_a?(Array) ? declared : [declared, nil]
         return error_class.from_error_response(status_code, headers, body, **request) if description.nil?
 
         error_class.from_error_response(status_code, headers, body, description: description, **request)

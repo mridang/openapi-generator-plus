@@ -808,7 +808,7 @@ class ApiExceptionTest {
         assertEquals("a b", messageOf.apply("a\\n\\t b"));
         assertEquals("a".repeat(512), messageOf.apply("a".repeat(512)));
         assertEquals("a".repeat(512) + "...", messageOf.apply("a".repeat(600)));
-        assertEquals("a".repeat(511) + "...", messageOf.apply("a".repeat(511) + "\u00e9"));
+        assertEquals("a".repeat(511) + "...", messageOf.apply("a".repeat(511) + "é"));
     }
 
     @Test

@@ -1200,7 +1200,8 @@ test('an OAuth server error keeps both its HTTP status and its OAuth error code'
         test()->fail('Expected OAuth2ServerException');
     } catch (OAuth2ServerException $error) {
         expect($error->statusCode)->toBe($status);
-        expect($error->errorCode)->toBe(json_decode($body, true)['error'] ?? null);
+        $decoded = json_decode($body, true);
+        expect($error->errorCode)->toBe(is_array($decoded) ? ($decoded['error'] ?? null) : null);
         expect($error->getMessage())->toBe($expected);
     }
 })->group('misc286')->with([

@@ -58,12 +58,12 @@ const MESSAGE_FIELDS: readonly string[] = [{{#errorMessageFields}}'{{name}}'{{co
 /** The most UTF-8 bytes of a message taken from a response. */
 const MAX_MESSAGE_BYTES = {{errorMessageMaxBytes}};
 
-// eslint-disable-next-line no-control-regex -- control characters are what it removes
+/* eslint-disable-next-line no-control-regex -- control characters are what it removes */
 const BLANKS = /[\x00-\x20\x7f]+/g;
 
 /** One printable line that is not markup and not broken JSON, with the white space around it left out. */
 const PLAIN_LINE =
-  // eslint-disable-next-line no-control-regex -- control characters are what it refuses
+  /* eslint-disable-next-line no-control-regex -- control characters are what it refuses */
   /^[ \t\r\n]*([^\x00-\x20\x7f\uFFFD<{[][^\x00-\x1f\x7f\uFFFD]*?)[ \t\r\n]*$/;
 
 /** The `name` member of a JSON object, or undefined when the value is no object or has none. */

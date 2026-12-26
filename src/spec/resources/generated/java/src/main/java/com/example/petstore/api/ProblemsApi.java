@@ -217,7 +217,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "default",
-                com.example.petstore.errors.UnexpectedFailureException.describedFactory(
+                com.example.petstore.errors.UnexpectedFailureException.schemaFactory(
                     "Any other failure"))),
         "getFallback",
         "/fallbacks/{fallbackId}",
@@ -350,7 +350,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404",
-                com.example.petstore.errors.MemberNotFoundException.describedFactory(
+                com.example.petstore.errors.MemberNotFoundException.schemaFactory(
                     "The member does not exist"))),
         "getMember",
         "/members/{memberId}",
@@ -483,7 +483,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404",
-                com.example.petstore.errors.ProjectNotFoundException.describedFactory(
+                com.example.petstore.errors.ProjectNotFoundException.schemaFactory(
                     "The project does not exist"))),
         "getProject",
         "/projects/{projectId}",
@@ -616,7 +616,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "4XX",
-                com.example.petstore.errors.RejectedRequestException.describedFactory(
+                com.example.petstore.errors.RejectedRequestException.schemaFactory(
                     "The request was rejected"))),
         "getRange",
         "/ranges/{rangeId}",
@@ -752,7 +752,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "5XX",
-                com.example.petstore.errors.UpstreamFailureException.describedFactory(
+                com.example.petstore.errors.UpstreamFailureException.schemaFactory(
                     "The upstream failed"))),
         "getUpstream",
         "/upstreams/{upstreamId}",
@@ -892,11 +892,11 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "409",
-                com.example.petstore.errors.StateConflictException.describedFactory(
+                com.example.petstore.errors.StateConflictException.schemaFactory(
                     "The lock is in a conflicting state")),
             java.util.Map.entry(
                 "423",
-                com.example.petstore.errors.StateConflictException.describedFactory(
+                com.example.petstore.errors.StateConflictException.schemaFactory(
                     "The lock is held elsewhere"))),
         "takeLock",
         "/locks/{lockId}",

@@ -82,7 +82,7 @@ public class NotImplementedModelException extends NotImplementedException {
    * @param description the description of the response, or null when it has none
    * @return the factory of the response
    */
-  public static ErrorFactory describedFactory(@Nullable String description) {
+  public static ErrorFactory schemaFactory(@Nullable String description) {
     return (method, path, status, headers, body) ->
         build(method, path, status, headers, body, description);
   }

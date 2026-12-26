@@ -197,7 +197,7 @@ describe Petstore::Client::Errors::ApiException do
 
   # bhv: errors012
   it 'an error built from a response with no request keeps the plain message' do
-    err = Petstore::Client::Errors::ApiException.from_response(404, { 'x-id' => '1' }, 'gone')
+    err = Petstore::Client::Errors::ApiException.from_response(404, { 'x-id' => '1' }, nil)
 
     _(err.detail_message).must_equal('API returned status code 404')
     _(err.message).must_include("\nHTTP status code: 404")

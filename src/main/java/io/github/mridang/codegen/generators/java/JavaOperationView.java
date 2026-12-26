@@ -721,6 +721,8 @@ public final class JavaOperationView {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Map<String, Object> row : rows("errorBuilders")) {
             final Map<String, Object> item = new HashMap<>(row);
+            // A static method of a subclass with the same signature would hide the one of ApiException.
+            item.put("builderMethod", OptionalBlock.isSet(row.get("hasSchema")) ? "schemaFactory" : "describedFactory");
             item.put("trail", OptionalBlock.isSet(row.get("isLast")) ? "" : ",");
             out.add(item);
         }

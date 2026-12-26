@@ -3950,7 +3950,7 @@ import Testing
     } catch let error as NotFoundException {
       #expect(error.requestMethod == "GET")
       #expect(error.requestPath == "/v2/pet/7")
-      #expect(error.message == "API returned status code 404")
+      #expect(error.message == "Pet not found")
       #expect(error.errorDescription?.contains("Request: GET /v2/pet/7") == true)
     }
   }

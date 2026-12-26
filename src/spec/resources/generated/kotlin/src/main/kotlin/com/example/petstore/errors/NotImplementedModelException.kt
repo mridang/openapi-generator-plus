@@ -66,9 +66,6 @@ open class NotImplementedModelException(
          */
         internal fun describedFactory(description: String?): ErrorFactory = ErrorFactory { method, path, status, headers, body -> build(method, path, status, headers, body, description) }
 
-        /** The member of the body the document marks as the message, or null when it marks none. */
-        private val messageField: String? = "reason"
-
         private fun build(
             requestMethod: String?,
             requestPath: String?,
@@ -77,6 +74,9 @@ open class NotImplementedModelException(
             responseBody: String?,
             description: String?,
         ): ApiException {
+            // The member of the body the document marks as the message, or null when it marks none.
+            val messageField: String? = "reason"
+
             fun status(cause: Throwable?): ApiException =
                 ApiException.build(
                     statusCode,

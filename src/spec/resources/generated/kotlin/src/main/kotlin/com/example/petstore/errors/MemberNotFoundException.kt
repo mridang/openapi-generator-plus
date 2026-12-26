@@ -66,9 +66,6 @@ open class MemberNotFoundException(
          */
         internal fun describedFactory(description: String?): ErrorFactory = ErrorFactory { method, path, status, headers, body -> build(method, path, status, headers, body, description) }
 
-        /** The member of the body the document marks as the message, or null when it marks none. */
-        private val messageField: String? = null
-
         private fun build(
             requestMethod: String?,
             requestPath: String?,
@@ -77,6 +74,9 @@ open class MemberNotFoundException(
             responseBody: String?,
             description: String?,
         ): ApiException {
+            // The member of the body the document marks as the message, or null when it marks none.
+            val messageField: String? = null
+
             fun status(cause: Throwable?): ApiException =
                 ApiException.build(
                     statusCode,
