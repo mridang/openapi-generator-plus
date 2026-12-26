@@ -959,7 +959,7 @@ describe Petstore::Client::Api::PetApi do
       result = api.add_pet_treatment(7, treatment) # steep:ignore ArgumentTypeMismatch
 
       _(client.url).must_equal('http://api.invalid/pet/7/treatment')
-      _(JSON.parse(client.request_body)).must_equal('drugName' => 'aspirin', 'dosage' => '5mg')
+      _(JSON.parse(client.request_body)).must_equal({ 'drugName' => 'aspirin', 'dosage' => '5mg' })
       _(client.headers['Authorization']).must_equal('Bearer test-token')
       _(result).must_be_kind_of(Petstore::Client::Models::Medication)
       _(result.drug_name).must_equal('aspirin')

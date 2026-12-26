@@ -15,7 +15,7 @@ describe 'Metadata' do
   # bhv: misc093
   it 'additional properties with numeric names are written as members beside the named fields' do
     metadata = {{moduleName}}::Models::Metadata.new(additional_properties: { '0' => 'x', '1' => 'y' })
-    _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(metadata))).must_equal('0' => 'x', '1' => 'y')
+    _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(metadata))).must_equal({ '0' => 'x', '1' => 'y' })
   end
 
   # bhv: models008
@@ -56,7 +56,7 @@ describe 'Metadata' do
 
     # Undeclared keys are captured (not silently dropped) so a round-trip
     # preserves them, matching the SDKs that round-trip additionalProperties.
-    _(metadata.additional_properties).must_equal('customField' => 'hello', 'count' => '3')
+    _(metadata.additional_properties).must_equal({ 'customField' => 'hello', 'count' => '3' })
 
     data = JSON.parse({{moduleName}}::ObjectSerializer.serialize(metadata))
     _(data['customField']).must_equal('hello')
@@ -71,7 +71,7 @@ describe 'Metadata' do
 
     # Undeclared keys are captured (not silently dropped) so a round-trip
     # preserves them, matching the SDKs that round-trip additionalProperties.
-    _(metadata.additional_properties).must_equal('customField' => 'hello', 'count' => '3')
+    _(metadata.additional_properties).must_equal({ 'customField' => 'hello', 'count' => '3' })
 
     data = JSON.parse({{moduleName}}::ObjectSerializer.serialize(metadata))
     _(data['customField']).must_equal('hello')
@@ -93,7 +93,7 @@ describe 'Metadata' do
 
     # Undeclared keys are captured (not silently dropped) so a round-trip
     # preserves them, matching the SDKs that round-trip additionalProperties.
-    _(metadata.additional_properties).must_equal('customField' => 'hello', 'count' => '3')
+    _(metadata.additional_properties).must_equal({ 'customField' => 'hello', 'count' => '3' })
 
     data = JSON.parse({{moduleName}}::ObjectSerializer.serialize(metadata))
     _(data['customField']).must_equal('hello')
@@ -163,7 +163,7 @@ describe 'Metadata', 'typed additional properties' do
     _ { serializer.deserialize('{"a":null}', 'Counters') }.must_raise(failure)
     sparse = serializer.deserialize('{"a":null}', 'Sparse')
 
-    _(sparse.additional_properties).must_equal('a' => nil)
+    _(sparse.additional_properties).must_equal({ 'a' => nil })
   end
 
   # bhv: models028
@@ -186,7 +186,7 @@ describe 'Metadata', 'typed additional properties' do
   it 'a free-form additionalProperties keeps accepting and returning any JSON value' do
     freeform = serializer.deserialize('{"a":1,"b":"x","c":[true],"d":null}', 'Freeform')
 
-    _(freeform.additional_properties).must_equal('a' => 1, 'b' => 'x', 'c' => [true], 'd' => nil)
+    _(freeform.additional_properties).must_equal({ 'a' => 1, 'b' => 'x', 'c' => [true], 'd' => nil })
   end
 end
 
@@ -212,9 +212,9 @@ describe 'Metadata', 'with' do
     )
     changed = original.with(additional_properties: { 'customField' => 'b' })
 
-    _(changed.additional_properties).must_equal('customField' => 'b')
+    _(changed.additional_properties).must_equal({ 'customField' => 'b' })
     _(changed.created_at).must_equal(original.created_at)
-    _(original.additional_properties).must_equal('customField' => 'a')
+    _(original.additional_properties).must_equal({ 'customField' => 'a' })
     _(changed).wont_be_same_as(original)
   end
 
@@ -396,7 +396,7 @@ describe 'Metadata', 'copy, equality and enum contract' do
     original = {{moduleName}}::Models::Metadata.new(additional_properties: { 'customField' => 'a' })
     changed = original.with(created_at: Time.utc(2024, 1, 1, 0, 0, 0))
 
-    _(changed.additional_properties).must_equal('customField' => 'a')
+    _(changed.additional_properties).must_equal({ 'customField' => 'a' })
   end
 
   # bhv: models016
@@ -447,7 +447,7 @@ describe 'Metadata', 'copy, equality and enum contract' do
   it 'undeclared keys named like the SDKs own methods are kept as additional properties' do
     metadata = {{moduleName}}::ObjectSerializer.deserialize('{"with":"x","validate!":"y"}', 'Metadata')
 
-    _(metadata.additional_properties).must_equal('with' => 'x', 'validate!' => 'y')
+    _(metadata.additional_properties).must_equal({ 'with' => 'x', 'validate!' => 'y' })
   end
 
   # bhv: models024
@@ -478,7 +478,7 @@ describe 'Metadata', 'copies and equality' do
     source['owner'] = 'team-b'
     source['extra'] = 'added'
 
-    _(item.additional_properties).must_equal('owner' => 'team-a')
+    _(item.additional_properties).must_equal({ 'owner' => 'team-a' })
     _ { item.additional_properties['owner'] = 'x' }.must_raise FrozenError
 
     variables = { 'region' => {{moduleName}}::ServerVariable.new(default_value: 'eu') }
@@ -493,7 +493,7 @@ describe 'Metadata', 'copies and equality' do
     original = {{moduleName}}::Models::Metadata.new(additional_properties: { 'customField' => 'a' })
     copy = original.with
 
-    _(copy.additional_properties).must_equal('customField' => 'a')
+    _(copy.additional_properties).must_equal({ 'customField' => 'a' })
     _(copy).must_equal(original)
   end
 
@@ -525,9 +525,9 @@ describe 'Metadata', 'copies and equality' do
     )
     copy = original.with(name: 'Eng')
 
-    _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(copy))).must_equal(
+    _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(copy))).must_equal({
       'name' => 'Eng', 'lead' => { 'name' => 'Ann' }
-    )
+    })
   end
 
   # bhv: misc149
