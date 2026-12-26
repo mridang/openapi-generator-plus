@@ -3169,7 +3169,7 @@ func TestDefaultApiClientUnit_AdvertisesTheCodecsItCanDecodeInAcceptEncodingByDe
 }
 
 // This test program does not import package codecs, so the client knows only the codecs of the standard library.
-// bhv: langgo1022
+// bhv: langgo971
 func TestDefaultApiClientUnit_BrAndZstdAreNeitherAdvertisedNorDecodedUntilTheCodecsPackageIsImported(t *testing.T) {
 	t.Parallel()
 	for _, encoding := range []string{"br", "zstd"} {

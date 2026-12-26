@@ -1057,7 +1057,7 @@ langgo160 | A per-call Cookie header is joined with the cookie of the authentica
 langgo163 | An empty object in a non-exploded form query is sent as an empty value.
 langgo860 | The replay after a 401 is part of the call: it has the retries that the first send left.
 langgo970 | A fixed option of the operation wins over the option of the call
-langgo1022 | br and zstd are neither advertised nor decoded until the package codecs is imported
+langgo971 | br and zstd are neither advertised nor decoded until the package codecs is imported
 langjava001 | Closing a client leaves a transport the caller injected open, so another client can reuse it.
 langjava002 | A default header the caller sets wins over the SDK header of the same name, whatever the case of the name.
 langjava003 | The sensitive header names the SDK masks are stored lowercased so that lookups ignore case.
