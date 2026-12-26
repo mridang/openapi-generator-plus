@@ -1,0 +1,16 @@
+/// Your own sign-in: it sends the user to the authorization server and returns the new access token.
+typealias SignIn = @Sendable (_ acrValues: String?, _ maxAge: Int?, _ scope: String?) async throws -> String
+
+func createStepUpClient(host: String, token: String, signIn: @escaping SignIn) throws -> {{clientClassName}} {
+    let authenticator = try BearerAuthenticator(host: host, token: token)
+    authenticator.setChallengeCallback { challenge, _, _ in
+        let error = challenge.error
+        // Any other challenge keeps its error.
+        if error != "insufficient_user_authentication" && error != "insufficient_scope" {
+            return nil
+        }
+        let newToken = try await signIn(challenge.acrValues, challenge.maxAge, challenge.scope)
+        return try BearerAuthenticator(host: host, token: newToken)
+    }
+    return try {{clientClassName}}.withAuthenticator(authenticator)
+}

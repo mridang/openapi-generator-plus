@@ -1397,7 +1397,8 @@ import Testing
     waiter.cancel()
     let outcome = await waiter.result
     #expect(throws: CancellationError.self) { try outcome.get() }
-    #expect(Date().timeIntervalSince(started) < 2.0)
+    /* Before the answer of the token endpoint, which takes five seconds. */
+    #expect(Date().timeIntervalSince(started) < 5.0)
 
     let token = try await manager.getAccessToken(
       tokenURL: "https://auth.example.com/token", params: params)

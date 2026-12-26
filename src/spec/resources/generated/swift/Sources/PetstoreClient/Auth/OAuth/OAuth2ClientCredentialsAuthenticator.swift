@@ -49,6 +49,7 @@ public class OAuth2ClientCredentialsAuthenticator: BaseAuthenticator, HttpAwareA
       host: _host, clientID: clientID, clientSecret: clientSecret, tokenURL: tokenURL,
       scopes: scopes, clientAuthMethod: clientAuthMethod)
     scoped.tokenManager = tokenManager.forScopes(scopes)
+    scoped.challengeResponder = challengeResponder
     return scoped
   }
 

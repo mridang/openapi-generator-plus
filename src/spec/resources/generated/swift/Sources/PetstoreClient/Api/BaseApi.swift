@@ -237,14 +237,9 @@ public class BaseApi: @unchecked Sendable {
 
     /// Calls ``CallHook/start(info:headers:)`` once, with the final header
     /// set. An error it throws reaches the caller unchanged.
-    func begin(
-      params: InvokeAPIParams, target: String, headers: inout [String: String]
-    ) throws {
+    func begin(info: @autoclosure () -> CallInfo, headers: inout [String: String]) throws {
       guard let hook = hook else { return }
-      let info = CallInfo(
-        operationId: params.operationId, method: params.method,
-        urlTemplate: params.urlTemplate, target: target, clock: clock)
-      observer = try hook.start(info: info, headers: &headers)
+      observer = try hook.start(info: info(), headers: &headers)
       started = clock.uptime()
     }
 
@@ -308,6 +303,13 @@ public class BaseApi: @unchecked Sendable {
       }
       return CallOutcome(statusCode: 0, headers: nil, error: error, duration: elapsed())
     }
+  }
+
+  /// What a call hook and a challenge callback are told of a call that is sent to `url`.
+  private func callInfo(_ params: InvokeAPIParams, url: String) -> CallInfo {
+    return CallInfo(
+      operationId: params.operationId, method: params.method, urlTemplate: params.urlTemplate,
+      target: url, clock: apiClient.clock)
   }
 
   /// Sends one prepared request through the client. The SDK's own transport
@@ -670,9 +672,20 @@ public class BaseApi: @unchecked Sendable {
       controls: call.controls, onRetry: budget.counting(run.onRetry),
       shouldRetry: params.shouldRetry)
 
-    /* A 401 with a challenge the challenge authenticator (HTTP Digest)
+    /* The challenge callback is asked before the Digest answer and the token
+     * renewal, and a call is sent again once at most (D1123).
+     *
+     * A 401 with a challenge the challenge authenticator (HTTP Digest)
      * accepts is answered: the request is replayed once with the answer. */
-    if response.statusCode == 401, call.isReplayable,
+    if let renewed = try await answeredByCallback(
+      call, params: params, status: response.statusCode, headers: response.headers, budget: budget)
+    {
+      let replay = try budget.replay(params, url: requestURL)
+      response = try await send(
+        method: params.method, url: requestURL, headers: renewed.headers, body: serializedBody,
+        refresh: renewed.refresh, timeout: replay.timeout, maxRetries: replay.maxRetries,
+        controls: call.controls, onRetry: run.onRetry, shouldRetry: replay.shouldRetry)
+    } else if response.statusCode == 401, call.isReplayable,
       let answer = Self.answerChallenge(
         effectiveAuth, response.headers, method: params.method, url: requestURL)
     {
@@ -682,14 +695,15 @@ public class BaseApi: @unchecked Sendable {
         method: params.method, url: requestURL, headers: headers, body: serializedBody,
         refresh: refresh, timeout: replay.timeout, maxRetries: replay.maxRetries,
         controls: call.controls, onRetry: run.onRetry, shouldRetry: replay.shouldRetry)
-    }
-
-    /* A revoked or rotated token keeps failing while it is cached. On a 401
-     * from a request that carried a token this SDK fetched, drop the token,
-     * obtain a new one (a refresh grant first) and replay the request once.
-     * A failed re-authentication leaves the 401 as it is. */
-    if response.statusCode == 401, let invalidating = effectiveAuth as? AccessTokenInvalidating {
-      /* A body that cannot be sent twice (a single use stream, or a multipart body
+    } else if response.statusCode == 401,
+      let invalidating = effectiveAuth as? AccessTokenInvalidating
+    {
+      /* A revoked or rotated token keeps failing while it is cached. On a 401
+       * from a request that carried a token this SDK fetched, drop the token,
+       * obtain a new one (a refresh grant first) and replay the request once.
+       * A failed re-authentication leaves the 401 as it is.
+       *
+       * A body that cannot be sent twice (a single use stream, or a multipart body
        * with a single-use file part) is not replayed, and then the token is kept
        * as it is: the 401 is surfaced. A failed re-authentication returns no headers,
        * and then the request is not replayed with the token the server just refused. */
@@ -719,6 +733,110 @@ public class BaseApi: @unchecked Sendable {
     }
 
     return (response, ApiException.pathOfRequestURL(requestURL))
+  }
+
+  /// The authenticator of a call whose challenge callback is set, and the state it was sent in.
+  private struct Challenged {
+    let configured: Authenticator
+    let responder: ChallengeResponder
+    let sent: ChallengeResponder.State
+
+    /// The first credential of a call that has a callback, or nil when none has.
+    init?(_ configured: Authenticator?) {
+      guard let configured else { return nil }
+      for part in (configured as? AllOfAuthenticator)?.parts ?? [configured] {
+        if let responder = (part as? BaseAuthenticator)?.challengeResponder,
+          let state = responder.state
+        {
+          self.configured = configured
+          self.responder = responder
+          self.sent = state
+          return
+        }
+      }
+      return nil
+    }
+  }
+
+  /// The credentials to send now: those a challenge callback gave in place of their authenticator.
+  private func currentCredentials(_ configured: Authenticator) -> Authenticator {
+    if let all = configured as? AllOfAuthenticator {
+      return AllOfAuthenticator.of(all.parts.map(currentCredentials))
+    }
+    guard let given = (configured as? BaseAuthenticator)?.challengeResponder.state?.given else {
+      return configured
+    }
+    (given.credentials as? HttpAwareAuthenticator)?.setApiClient(apiClient)
+    return given.credentials
+  }
+
+  /// Gives the challenge of a refused call to the callback of its authenticator and returns the call
+  /// to send once more, with the new credentials. Nil leaves the response as the answer of a client
+  /// without a callback; credentials of the callback that a 401 refused are then dropped.
+  private func answeredByCallback(
+    _ call: PreparedCall, params: InvokeAPIParams, status: Int,
+    headers responseHeaders: ResponseHeaders,
+    budget: CallBudget
+  ) async throws -> PreparedCall? {
+    guard let challenged = call.challenged,
+      status == 401 || status == 403
+    else { return nil }
+    /* A server may send one line per challenge, so every line is read, joined as one value. */
+    let header = responseHeaders.values(forName: "WWW-Authenticate").joined(separator: ", ")
+    var isGiven = false
+    if call.isReplayable, let challenge = ChallengeResponder.toAnswer(header) {
+      let asked = apiClient.clock.uptime()
+      isGiven = try await challenged.responder.answer(
+        challenge, call: callInfo(params, url: call.url),
+        authServer: AuthServerClient(apiClient: apiClient),
+        runsWhenSent: challenged.sent.runs)
+      budget.leaveOut(apiClient.clock.uptime() - asked)
+    }
+    guard isGiven else {
+      if status == 401, let refused = challenged.sent.given {
+        challenged.responder.forget(refused)
+      }
+      return nil
+    }
+    let credentials = currentCredentials(challenged.configured)
+    let sentHeaders = SentHeaders([:])
+    let refresh = Self.refreshing(
+      credentials, method: call.method, url: call.url, keeping: call.keptHeaders, into: sentHeaders)
+    let fresh: [String: String]
+    do {
+      fresh = try await refresh()
+    } catch  where Self.isSDKError(error) {
+      /* Credentials that cannot be read leave the refused response as the answer. */
+      try _Concurrency.Task.checkCancellation()
+      return nil
+    }
+    var renewed = call
+    let refused = call.credentialHeaders.filter { !Self.names(call.keptHeaders, include: $0) }
+    renewed.headers = Self.mergeHeaders(
+      Self.withoutHeaders(call.headers, refused), overriding: fresh)
+    renewed.credentialHeaders = Array(fresh.keys)
+    renewed.effectiveAuth = credentials
+    renewed.sentHeaders = sentHeaders
+    renewed.refresh = refresh
+    return renewed
+  }
+
+  /// Asks `auth` for its headers again, for a retry. A header named in `kept` is left out, so it
+  /// stays as it was sent.
+  private static func refreshing(
+    _ auth: Authenticator, method: String, url: String, keeping kept: [String],
+    into sentHeaders: SentHeaders
+  ) -> @Sendable () async throws -> [String: String] {
+    return {
+      var fresh = try await auth.authHeaders()
+      /* A Digest answer carries a nonce count, so a retry answers again. */
+      if let answer = Self.challengeAnswer(auth, method: method, url: url) {
+        fresh["Authorization"] = answer
+      }
+      fresh = Self.withoutHeaders(fresh, kept)
+      sentHeaders.last = fresh
+      return fresh
+    }
   }
 
   /// The headers a renewed token gives for the replay after a 401, or nil when the renewal failed or gave
@@ -812,7 +930,7 @@ public class BaseApi: @unchecked Sendable {
   private final class CallBudget: @unchecked Sendable {
     private let lock = NSLock()
     private let clock: any SDKClock
-    private let started: Duration
+    private var started: Duration
     private let timeout: Int?
     private let maxRetries: Int?
     private var retriesUsed = 0
@@ -834,12 +952,17 @@ public class BaseApi: @unchecked Sendable {
       }
     }
 
+    /// Leaves a wait that is no part of the call, such as that for a person, out of its time.
+    func leaveOut(_ wait: Duration) {
+      lock.withLock { started += wait }
+    }
+
     /// The params of the replay: those of the call, with the timeout and the retries that are left.
     func replay(_ params: InvokeAPIParams, url: String) throws -> InvokeAPIParams {
       var left = params
       left.maxRetries = maxRetries.map { max($0 - lock.withLock { retriesUsed }, 0) }
       if let timeout = timeout {
-        let spent = (clock.uptime() - started).components
+        let spent = (clock.uptime() - lock.withLock { started }).components
         let remaining =
           timeout - Int(spent.seconds) * 1000 - Int(spent.attoseconds / 1_000_000_000_000_000)
         left.timeout = remaining
@@ -880,6 +1003,13 @@ public class BaseApi: @unchecked Sendable {
     var effectiveAuth: Authenticator?
     var sentHeaders: SentHeaders
     var controls: RequestControls
+    /// The authenticator that a challenge of the API is answered with, nil when no callback is set.
+    var challenged: Challenged?
+    /// The names of the headers that came from the authenticator.
+    var credentialHeaders: [String]
+    /// The names of the headers that new credentials of a challenge callback leave alone: the ones
+    /// the caller gave for this call and the ones the call hook changed.
+    var keptHeaders: [String]
 
     /// Whether the request can be sent a second time: a multipart body is
     /// replayable when every file part is, and a single-use ``BodySource``
@@ -918,15 +1048,15 @@ public class BaseApi: @unchecked Sendable {
      *   - auth is a real authenticator -> the credential of the first
      *     accepted scheme the client holds; use it. */
     var queryParams = params.queryParams
-    let effectiveAuth: Authenticator?
+    let configuredAuth: Authenticator?
     if let suppliedAuth = params.auth {
       /* `Authenticator` is a Sendable protocol, not AnyObject-constrained,
        * so identity-compare through `as AnyObject` (both the sentinel and
        * every concrete authenticator are reference types). */
       if (suppliedAuth as AnyObject) === (BaseApi.noAuthSentinel as AnyObject) {
-        effectiveAuth = nil
+        configuredAuth = nil
       } else {
-        effectiveAuth = suppliedAuth
+        configuredAuth = suppliedAuth
         /* The client hands its transport to every credential it is
          * given; an API built directly gets the same here, so an OAuth2
          * or OIDC authenticator never fails its first token request
@@ -936,8 +1066,12 @@ public class BaseApi: @unchecked Sendable {
         }
       }
     } else {
-      effectiveAuth = self.authenticator
+      configuredAuth = self.authenticator
     }
+    /* The credentials a challenge callback gave stand in for their authenticator, so
+     * everything below sees the real ones (D1123). */
+    let challenged = Challenged(configuredAuth)
+    let effectiveAuth = challenged.map { currentCredentials($0.configured) } ?? configuredAuth
     if let auth = effectiveAuth {
       for (k, v) in auth.queryParams() {
         queryParams[k] = v
@@ -980,14 +1114,17 @@ public class BaseApi: @unchecked Sendable {
     /* Merge auth headers. The credential is kept as the authenticator produced it: a hook
      * may replace a header, which says nothing about the token a 401 refused. */
     var credential: [String: String] = [:]
+    var credentialHeaders: [String] = []
     if let auth = effectiveAuth {
       credential = try await auth.authHeaders()
+      credentialHeaders = Array(credential.keys)
       headers = Self.mergeHeaders(headers, overriding: credential)
       /* A challenge authenticator (HTTP Digest) answers the challenge it
        * accepted for this method and request target; before any
        * challenge it adds nothing. */
       if let answer = Self.challengeAnswer(auth, method: params.method, url: requestURL) {
         headers = Self.mergeHeaders(headers, overriding: ["Authorization": answer])
+        credentialHeaders.append("Authorization")
       }
       /* Handle cookie params. RFC 6265 — don't URL-encode; most cookie
        * parsers don't URL-decode, so `=` (base64 padding) would arrive
@@ -1016,7 +1153,9 @@ public class BaseApi: @unchecked Sendable {
     addIdempotencyKey(method: params.method, to: &headers, omitting: omitted)
     var controls = RequestControls(omitHeaders: omitted)
     let attemptHeader = addAttemptNumber(to: &headers, omitting: omitted)
-    try run.begin(params: params, target: requestURL, headers: &headers)
+    let unhooked = headers
+    try run.begin(info: callInfo(params, url: requestURL), headers: &headers)
+    let hooked = Set(unhooked.keys).union(headers.keys).filter { unhooked[$0] != headers[$0] }
     /* A number that the hook replaced or removed is no longer the SDK's to count. */
     if let name = attemptHeader, headers[name] == "1" {
       controls.attemptHeader = name
@@ -1065,31 +1204,21 @@ public class BaseApi: @unchecked Sendable {
     }
 
     let sentHeaders = SentHeaders(credential)
+    let perCallNames = params.requestHeaders.map { Array($0.keys) } ?? []
     var refresh: (@Sendable () async throws -> [String: String])? = nil
     if let auth = effectiveAuth {
-      /* A Digest answer carries a nonce count, so a retry answers again. */
-      let method = params.method
-      let url = requestURL
-      let perCall = params.requestHeaders ?? [:]
-      refresh = {
-        var fresh = try await auth.authHeaders()
-        if let answer = Self.challengeAnswer(auth, method: method, url: url) {
-          fresh["Authorization"] = answer
-        }
-        /* A header of the caller replaces the one of the authenticator (D21). */
-        fresh = Self.mergeHeaders(fresh, overriding: perCall)
-        sentHeaders.last = fresh
-        return fresh
-      }
+      /* A header of the caller replaces the one of the authenticator (D21). */
+      refresh = Self.refreshing(
+        auth, method: params.method, url: requestURL, keeping: perCallNames, into: sentHeaders)
     }
     /* A 401 to the caller's own Authorization says nothing about the authenticator's credential, so
        nothing is renewed and nothing is sent again. */
-    let ownAuthorization =
-      params.requestHeaders?.keys.contains { $0.lowercased() == "authorization" } == true
+    let ownAuthorization = Self.names(perCallNames, include: "Authorization")
     return PreparedCall(
       method: params.method, url: requestURL, headers: headers, body: serializedBody,
       refresh: refresh, effectiveAuth: ownAuthorization ? nil : effectiveAuth,
-      sentHeaders: sentHeaders, controls: controls)
+      sentHeaders: sentHeaders, controls: controls, challenged: ownAuthorization ? nil : challenged,
+      credentialHeaders: credentialHeaders, keptHeaders: perCallNames + hooked)
   }
 
   /// The request that the call described by `params` would send first, without
@@ -1154,14 +1283,17 @@ public class BaseApi: @unchecked Sendable {
 
   /// Whether a header of this name, in any case, is there.
   static func hasHeader(_ name: String, in headers: [String: String]) -> Bool {
-    return headers.keys.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
+    return names(headers.keys, include: name)
+  }
+
+  /// Whether a header name, in any case, is among `names`.
+  private static func names(_ names: some Sequence<String>, include name: String) -> Bool {
+    return names.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
   }
 
   /// The headers without those that `names` lists, in any case.
   static func withoutHeaders(_ headers: [String: String], _ names: [String]) -> [String: String] {
-    return headers.filter { header in
-      !names.contains { $0.caseInsensitiveCompare(header.key) == .orderedSame }
-    }
+    return headers.filter { !Self.names(names, include: $0.key) }
   }
 
   /// The most of an error body a stream call reads before it raises the error.
@@ -1195,9 +1327,26 @@ public class BaseApi: @unchecked Sendable {
     var response = try await sendStream(
       call, headers: headers, params: params, onRetry: budget.counting(run.onRetry))
 
+    /* The challenge callback of a buffered call. The refused response is
+     * closed also when the callback throws, because the call then ends here. */
+    let renewed: PreparedCall?
+    do {
+      renewed = try await answeredByCallback(
+        call, params: params, status: response.statusCode, headers: response.headers, budget: budget
+      )
+    } catch {
+      response.close()
+      throw error
+    }
+
     /* The Digest answer of a buffered call: the refused response is closed
      * unread and the request is sent once more with the answer. */
-    if response.statusCode == 401, call.isReplayable,
+    if let renewed {
+      response.close()
+      response = try await sendStream(
+        renewed, headers: renewed.headers, params: try budget.replay(params, url: call.url),
+        onRetry: run.onRetry)
+    } else if response.statusCode == 401, call.isReplayable,
       let answer = Self.answerChallenge(
         call.effectiveAuth, response.headers, method: call.method, url: call.url)
     {
@@ -1206,12 +1355,11 @@ public class BaseApi: @unchecked Sendable {
       response = try await sendStream(
         call, headers: headers, params: try budget.replay(params, url: call.url),
         onRetry: run.onRetry)
-    }
-
-    /* The 401 replay of a buffered call: the refused response is closed
-     * unread, the token is dropped and the request is sent once more. */
-    if response.statusCode == 401, let invalidating = call.effectiveAuth as? AccessTokenInvalidating
+    } else if response.statusCode == 401,
+      let invalidating = call.effectiveAuth as? AccessTokenInvalidating
     {
+      /* The 401 replay of a buffered call: the refused response is closed
+       * unread, the token is dropped and the request is sent once more. */
       if call.isReplayable {
         Self.dropRefusedToken(invalidating, headers: call.sentHeaders.last)
       }

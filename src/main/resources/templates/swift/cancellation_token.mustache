@@ -61,3 +61,66 @@ public final class CancellationToken: @unchecked Sendable {
         }
     }
 }
+
+/// Waits for the task that several calls share without tying the caller to it: when the caller is
+/// cancelled it stops waiting at once with `CancellationError`, while the task itself keeps running
+/// for the other callers. Awaiting `task.value` directly would hold a cancelled caller until the task
+/// ended.
+final class CancellableWait<Value: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Value, any Error>?
+    private var cancelled = false
+    private var finished = false
+
+    static func wait(for task: {{builtin.Task}}<Value, any Error>) async throws -> Value {
+        let gate = CancellableWait<Value>()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Value, any Error>) in
+                gate.install(continuation)
+                {{builtin.Task}} {
+                    do {
+                        gate.finish(.success(try await task.value))
+                    } catch {
+                        gate.finish(.failure(error))
+                    }
+                }
+            }
+        } onCancel: {
+            gate.cancel()
+        }
+    }
+
+    private func install(_ continuation: CheckedContinuation<Value, any Error>) {
+        let cancelNow: Bool = lock.withLock {
+            if cancelled && !finished {
+                finished = true
+                return true
+            }
+            self.continuation = continuation
+            return false
+        }
+        if cancelNow {
+            continuation.resume(throwing: CancellationError())
+        }
+    }
+
+    /// Resumes the caller with the result of the task, unless it was cancelled before.
+    private func finish(_ result: Result<Value, any Error>) {
+        let pending: CheckedContinuation<Value, any Error>? = lock.withLock {
+            guard !finished else { return nil }
+            finished = true
+            return continuation
+        }
+        pending?.resume(with: result)
+    }
+
+    private func cancel() {
+        let pending: CheckedContinuation<Value, any Error>? = lock.withLock {
+            cancelled = true
+            guard !finished, let pending = continuation else { return nil }
+            finished = true
+            return pending
+        }
+        pending?.resume(throwing: CancellationError())
+    }
+}

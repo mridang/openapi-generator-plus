@@ -65,6 +65,7 @@ public class OAuth2PasswordAuthenticator: BaseAuthenticator, HttpAwareAuthentica
       username: username, password: password, scopes: scopes, refreshURL: refreshURL,
       clientAuthMethod: clientAuthMethod)
     scoped.tokenManager = tokenManager.forScopes(scopes)
+    scoped.challengeResponder = challengeResponder
     return scoped
   }
 
