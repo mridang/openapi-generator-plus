@@ -13,6 +13,7 @@ from pydantic import AwareDatetime, StrictBool, StrictFloat, StrictStr
 
 from ..api_client import ApiClient
 from ..api_result import ApiResult
+from ..operation_metadata import OperationMetadata, SecurityRequirement, operation_details as _operation_details
 from ..configuration import Configuration
 from ..built_request import BuiltRequest
 from .base_api import BaseApi, _ApiCall, _is_valid_cookie_value
@@ -87,7 +88,9 @@ class {{apiInterfaceName}}(Protocol):
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.py.contentTypeParameter}}
     ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
-        """The ``{{operationId}}`` operation.{{{vendorExtensions.py.deprecatedSentence}}}"""
+        """The ``{{operationId}}`` operation.{{{vendorExtensions.py.deprecatedSentence}}}{{#vendorExtensions.py.metadataDocLines}}
+        {{{.}}}{{/vendorExtensions.py.metadataDocLines}}{{#vendorExtensions.py.metadataDocEnd}}
+        {{/vendorExtensions.py.metadataDocEnd}}"""
         ...
 
     async def {{vendorExtensions.op.httpInfoName}}(
@@ -99,7 +102,9 @@ class {{apiInterfaceName}}(Protocol):
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.py.contentTypeParameter}}
     ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
-        """The ``{{operationId}}`` operation with its status code, headers and body.{{{vendorExtensions.py.deprecatedSentence}}}"""
+        """The ``{{operationId}}`` operation with its status code, headers and body.{{{vendorExtensions.py.deprecatedSentence}}}{{#vendorExtensions.py.metadataDocLines}}
+        {{{.}}}{{/vendorExtensions.py.metadataDocLines}}{{#vendorExtensions.py.metadataDocEnd}}
+        {{/vendorExtensions.py.metadataDocEnd}}"""
         ...
 {{/vendorExtensions.py.when.standard}}
 {{#vendorExtensions.py.when.streamOnly}}
@@ -108,7 +113,9 @@ class {{apiInterfaceName}}(Protocol):
         self,
 {{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
     ) -> {{{returnType}}}:
-        """The ``{{vendorExtensions.op.streamMethodName}}`` operation: its {{{vendorExtensions.py.sseText}}}{{{vendorExtensions.py.jsonLinesText}}} as a stream.{{{vendorExtensions.py.deprecatedSentence}}}"""
+        """The ``{{vendorExtensions.op.streamMethodName}}`` operation: its {{{vendorExtensions.py.sseText}}}{{{vendorExtensions.py.jsonLinesText}}} as a stream.{{{vendorExtensions.py.deprecatedSentence}}}{{#vendorExtensions.py.metadataDocLines}}
+        {{{.}}}{{/vendorExtensions.py.metadataDocLines}}{{#vendorExtensions.py.metadataDocEnd}}
+        {{/vendorExtensions.py.metadataDocEnd}}"""
         ...
 {{/vendorExtensions.py.when.streamOnly}}
 {{>api/api_request_protocol}}
@@ -145,6 +152,7 @@ class {{classname}}(BaseApi):
     ):
         super().__init__(api_client, config, authenticator, scheme_authenticators)
 {{#operation}}
+{{>api/operation_constant}}
 {{#vendorExtensions.py.when.streamOnly}}
 {{>api/api_stream_only}}
 {{/vendorExtensions.py.when.streamOnly}}

@@ -172,6 +172,10 @@ final class NodeOperationBlocks {
         view.put("summaryLines", NodeTemplateBlocks.text(op.summary, UnaryOperator.identity()));
         view.put("notesLines", NodeTemplateBlocks.text(op.notes, UnaryOperator.identity()));
         view.put("scopeBlocks", when(decided.get("hasScopeSummary")));
+        view.put("metadataName", text(op.operationId) + "Operation");
+        final List<String> metadata = new ArrayList<>();
+        list(decided.get("metadataDocLines")).forEach(line -> metadata.add(doc.line(text(line))));
+        view.put("metadataDocLines", metadata);
         final List<String> summaries = new ArrayList<>();
         list(decided.get("responseSummaries")).forEach(summary -> summaries.add(doc.line(text(summary))));
         view.put("responseSummaryLines", summaries);

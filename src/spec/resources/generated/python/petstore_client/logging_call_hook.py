@@ -119,7 +119,7 @@ class _Observer:
                 logging.DEBUG,
                 "HTTP call finished",
                 {
-                    **self._described(),
+                    **self._described(",".join(self._info.tags) or None),
                     "http.response.status_code": outcome.status_code or None,
                     "http.client.request.duration": outcome.duration.total_seconds(),
                     "http.request.attempts": self._attempts,
@@ -152,9 +152,10 @@ class _Observer:
                 },
             )
 
-    def _described(self) -> Dict[str, object]:
+    def _described(self, tags: Optional[str] = None) -> Dict[str, object]:
         return {
             "operation.name": self._info.operation_id,
+            "operation.tags": tags,
             "http.request.method": self._info.method,
             "server.address": self._info.server_address,
             "url.template": self._info.url_template,

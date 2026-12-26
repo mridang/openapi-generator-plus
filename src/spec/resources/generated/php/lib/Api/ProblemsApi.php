@@ -22,6 +22,8 @@ use PetstoreClient\ApiResult;
 use PetstoreClient\BuiltRequest;
 use PetstoreClient\ByteStream;
 use PetstoreClient\Configuration;
+use PetstoreClient\OperationDetails;
+use PetstoreClient\OperationMetadata;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\ValueSerializer;
 use PetstoreClient\Auth\NoAuth;
@@ -38,8 +40,21 @@ use PetstoreClient\Api\Options\TakeLockOptions;
  */
 class ProblemsApi extends BaseApi implements ProblemsApiInterface
 {
+    /** What the specification says about getFallback. */
+    private const array GET_FALLBACK_OPERATION = [
+        'operationId' => 'getFallback',
+        'method' => 'GET',
+        'urlTemplate' => '/fallbacks/{fallbackId}',
+        'tags' => ['problems'],
+        'summary' => 'Read a fallback, declaring a default response',
+        'deprecated' => false,
+        'security' => [],
+        'extensions' => [],
+    ];
+
     /**
      * Read a fallback, declaring a default response
+     * Tags: problems
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -49,6 +64,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\UnexpectedFailureException on HTTP default with a {@see \PetstoreClient\Models\UnexpectedFailure} body
      */
+    #[OperationDetails(self::GET_FALLBACK_OPERATION)]
     public function getFallback(string $fallbackId, ?GetFallbackOptions $options = null): \PetstoreClient\Models\Result
     {
         $apiResult = $this->getFallbackWithHttpInfo($fallbackId, $options);
@@ -72,6 +88,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
     /**
      * Read a fallback, declaring a default response, with its status code, headers and body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -83,6 +100,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\UnexpectedFailureException on HTTP default with a {@see \PetstoreClient\Models\UnexpectedFailure} body
      */
+    #[OperationDetails(self::GET_FALLBACK_OPERATION)]
     public function getFallbackWithHttpInfo(string $fallbackId, ?GetFallbackOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\Result> $result */
@@ -153,8 +171,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
                 'default' => \PetstoreClient\Errors\UnexpectedFailureException::fromErrorResponse(...),
             ],
-            'operationId' => 'getFallback',
-            'urlTemplate' => '/fallbacks/{fallbackId}',
+            'metadata' => OperationMetadata::fromArray(self::GET_FALLBACK_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -166,12 +183,14 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * Builds the request of getFallback and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_FALLBACK_OPERATION)]
     public function getFallbackAsRequest(string $fallbackId, ?GetFallbackOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetFallback($fallbackId, $options));
@@ -180,6 +199,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
     /**
      * Performs getFallback and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetFallbackOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -189,6 +209,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\UnexpectedFailureException on HTTP default with a {@see \PetstoreClient\Models\UnexpectedFailure} body
      */
+    #[OperationDetails(self::GET_FALLBACK_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getFallbackWithStreamingResponse(string $fallbackId, ?GetFallbackOptions $options = null): ByteStream
     {
@@ -199,8 +220,21 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
         return $stream;
     }
 
+    /** What the specification says about getMember. */
+    private const array GET_MEMBER_OPERATION = [
+        'operationId' => 'getMember',
+        'method' => 'GET',
+        'urlTemplate' => '/members/{memberId}',
+        'tags' => ['problems'],
+        'summary' => 'Read a member, declaring a 404 with a different schema',
+        'deprecated' => false,
+        'security' => [],
+        'extensions' => [],
+    ];
+
     /**
      * Read a member, declaring a 404 with a different schema
+     * Tags: problems
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetMemberOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -210,6 +244,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\MemberNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\MemberNotFound} body
      */
+    #[OperationDetails(self::GET_MEMBER_OPERATION)]
     public function getMember(string $memberId, ?GetMemberOptions $options = null): \PetstoreClient\Models\Result
     {
         $apiResult = $this->getMemberWithHttpInfo($memberId, $options);
@@ -233,6 +268,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
     /**
      * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetMemberOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -244,6 +280,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\MemberNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\MemberNotFound} body
      */
+    #[OperationDetails(self::GET_MEMBER_OPERATION)]
     public function getMemberWithHttpInfo(string $memberId, ?GetMemberOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\Result> $result */
@@ -314,8 +351,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
                 '404' => \PetstoreClient\Errors\MemberNotFoundException::fromErrorResponse(...),
             ],
-            'operationId' => 'getMember',
-            'urlTemplate' => '/members/{memberId}',
+            'metadata' => OperationMetadata::fromArray(self::GET_MEMBER_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -327,12 +363,14 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * Builds the request of getMember and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetMemberOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_MEMBER_OPERATION)]
     public function getMemberAsRequest(string $memberId, ?GetMemberOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetMember($memberId, $options));
@@ -341,6 +379,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
     /**
      * Performs getMember and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetMemberOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -350,6 +389,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\MemberNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\MemberNotFound} body
      */
+    #[OperationDetails(self::GET_MEMBER_OPERATION)]
     public function getMemberWithStreamingResponse(string $memberId, ?GetMemberOptions $options = null): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -359,8 +399,21 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
         return $stream;
     }
 
+    /** What the specification says about getProject. */
+    private const array GET_PROJECT_OPERATION = [
+        'operationId' => 'getProject',
+        'method' => 'GET',
+        'urlTemplate' => '/projects/{projectId}',
+        'tags' => ['problems'],
+        'summary' => 'Read a project, declaring a 404 with its own schema',
+        'deprecated' => false,
+        'security' => [],
+        'extensions' => [],
+    ];
+
     /**
      * Read a project, declaring a 404 with its own schema
+     * Tags: problems
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetProjectOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -370,6 +423,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\ProjectNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\ProjectNotFound} body
      */
+    #[OperationDetails(self::GET_PROJECT_OPERATION)]
     public function getProject(string $projectId, ?GetProjectOptions $options = null): \PetstoreClient\Models\Result
     {
         $apiResult = $this->getProjectWithHttpInfo($projectId, $options);
@@ -393,6 +447,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
     /**
      * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetProjectOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -404,6 +459,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\ProjectNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\ProjectNotFound} body
      */
+    #[OperationDetails(self::GET_PROJECT_OPERATION)]
     public function getProjectWithHttpInfo(string $projectId, ?GetProjectOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\Result> $result */
@@ -474,8 +530,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
                 '404' => \PetstoreClient\Errors\ProjectNotFoundException::fromErrorResponse(...),
             ],
-            'operationId' => 'getProject',
-            'urlTemplate' => '/projects/{projectId}',
+            'metadata' => OperationMetadata::fromArray(self::GET_PROJECT_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -487,12 +542,14 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * Builds the request of getProject and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetProjectOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_PROJECT_OPERATION)]
     public function getProjectAsRequest(string $projectId, ?GetProjectOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetProject($projectId, $options));
@@ -501,6 +558,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
     /**
      * Performs getProject and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetProjectOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -510,6 +568,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\ProjectNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\ProjectNotFound} body
      */
+    #[OperationDetails(self::GET_PROJECT_OPERATION)]
     public function getProjectWithStreamingResponse(string $projectId, ?GetProjectOptions $options = null): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -519,8 +578,21 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
         return $stream;
     }
 
+    /** What the specification says about getRange. */
+    private const array GET_RANGE_OPERATION = [
+        'operationId' => 'getRange',
+        'method' => 'GET',
+        'urlTemplate' => '/ranges/{rangeId}',
+        'tags' => ['problems'],
+        'summary' => 'Read a range, declaring one schema for every 4XX status',
+        'deprecated' => false,
+        'security' => [],
+        'extensions' => [],
+    ];
+
     /**
      * Read a range, declaring one schema for every 4XX status
+     * Tags: problems
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetRangeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -530,6 +602,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\RejectedRequestException on HTTP 4XX with a {@see \PetstoreClient\Models\RejectedRequest} body
      */
+    #[OperationDetails(self::GET_RANGE_OPERATION)]
     public function getRange(string $rangeId, ?GetRangeOptions $options = null): \PetstoreClient\Models\Result
     {
         $apiResult = $this->getRangeWithHttpInfo($rangeId, $options);
@@ -553,6 +626,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
     /**
      * Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetRangeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -564,6 +638,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\RejectedRequestException on HTTP 4XX with a {@see \PetstoreClient\Models\RejectedRequest} body
      */
+    #[OperationDetails(self::GET_RANGE_OPERATION)]
     public function getRangeWithHttpInfo(string $rangeId, ?GetRangeOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\Result> $result */
@@ -634,8 +709,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
                 '4XX' => \PetstoreClient\Errors\RejectedRequestException::fromErrorResponse(...),
             ],
-            'operationId' => 'getRange',
-            'urlTemplate' => '/ranges/{rangeId}',
+            'metadata' => OperationMetadata::fromArray(self::GET_RANGE_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -647,12 +721,14 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * Builds the request of getRange and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetRangeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_RANGE_OPERATION)]
     public function getRangeAsRequest(string $rangeId, ?GetRangeOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetRange($rangeId, $options));
@@ -661,6 +737,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
     /**
      * Performs getRange and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetRangeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -670,6 +747,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\RejectedRequestException on HTTP 4XX with a {@see \PetstoreClient\Models\RejectedRequest} body
      */
+    #[OperationDetails(self::GET_RANGE_OPERATION)]
     public function getRangeWithStreamingResponse(string $rangeId, ?GetRangeOptions $options = null): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -679,8 +757,21 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
         return $stream;
     }
 
+    /** What the specification says about getUpstream. */
+    private const array GET_UPSTREAM_OPERATION = [
+        'operationId' => 'getUpstream',
+        'method' => 'GET',
+        'urlTemplate' => '/upstreams/{upstreamId}',
+        'tags' => ['problems'],
+        'summary' => 'Read an upstream, declaring one schema for every 5XX status',
+        'deprecated' => false,
+        'security' => [],
+        'extensions' => [],
+    ];
+
     /**
      * Read an upstream, declaring one schema for every 5XX status
+     * Tags: problems
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -690,6 +781,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\UpstreamFailureException on HTTP 5XX with a {@see \PetstoreClient\Models\UpstreamFailure} body
      */
+    #[OperationDetails(self::GET_UPSTREAM_OPERATION)]
     public function getUpstream(string $upstreamId, ?GetUpstreamOptions $options = null): \PetstoreClient\Models\Result
     {
         $apiResult = $this->getUpstreamWithHttpInfo($upstreamId, $options);
@@ -713,6 +805,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
     /**
      * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -724,6 +817,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\UpstreamFailureException on HTTP 5XX with a {@see \PetstoreClient\Models\UpstreamFailure} body
      */
+    #[OperationDetails(self::GET_UPSTREAM_OPERATION)]
     public function getUpstreamWithHttpInfo(string $upstreamId, ?GetUpstreamOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\Result> $result */
@@ -794,8 +888,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
                 '5XX' => \PetstoreClient\Errors\UpstreamFailureException::fromErrorResponse(...),
             ],
-            'operationId' => 'getUpstream',
-            'urlTemplate' => '/upstreams/{upstreamId}',
+            'metadata' => OperationMetadata::fromArray(self::GET_UPSTREAM_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -807,12 +900,14 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * Builds the request of getUpstream and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_UPSTREAM_OPERATION)]
     public function getUpstreamAsRequest(string $upstreamId, ?GetUpstreamOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetUpstream($upstreamId, $options));
@@ -821,6 +916,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
     /**
      * Performs getUpstream and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetUpstreamOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -830,6 +926,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\UpstreamFailureException on HTTP 5XX with a {@see \PetstoreClient\Models\UpstreamFailure} body
      */
+    #[OperationDetails(self::GET_UPSTREAM_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getUpstreamWithStreamingResponse(string $upstreamId, ?GetUpstreamOptions $options = null): ByteStream
     {
@@ -840,8 +937,21 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
         return $stream;
     }
 
+    /** What the specification says about takeLock. */
+    private const array TAKE_LOCK_OPERATION = [
+        'operationId' => 'takeLock',
+        'method' => 'PUT',
+        'urlTemplate' => '/locks/{lockId}',
+        'tags' => ['problems'],
+        'summary' => 'Take a lock, declaring one schema under two statuses',
+        'deprecated' => false,
+        'security' => [],
+        'extensions' => [],
+    ];
+
     /**
      * Take a lock, declaring one schema under two statuses
+     * Tags: problems
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TakeLockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -853,6 +963,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\StateConflictException on HTTP 423 with a {@see \PetstoreClient\Models\StateConflict} body
      */
+    #[OperationDetails(self::TAKE_LOCK_OPERATION)]
     public function takeLock(string $lockId, ?TakeLockOptions $options = null): \PetstoreClient\Models\Result
     {
         $apiResult = $this->takeLockWithHttpInfo($lockId, $options);
@@ -876,6 +987,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
 
     /**
      * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TakeLockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -889,6 +1001,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\StateConflictException on HTTP 423 with a {@see \PetstoreClient\Models\StateConflict} body
      */
+    #[OperationDetails(self::TAKE_LOCK_OPERATION)]
     public function takeLockWithHttpInfo(string $lockId, ?TakeLockOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\Result> $result */
@@ -960,8 +1073,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
                 '409' => \PetstoreClient\Errors\StateConflictException::fromErrorResponse(...),
                 '423' => \PetstoreClient\Errors\StateConflictException::fromErrorResponse(...),
             ],
-            'operationId' => 'takeLock',
-            'urlTemplate' => '/locks/{lockId}',
+            'metadata' => OperationMetadata::fromArray(self::TAKE_LOCK_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -973,12 +1085,14 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * Builds the request of takeLock and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TakeLockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::TAKE_LOCK_OPERATION)]
     public function takeLockAsRequest(string $lockId, ?TakeLockOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfTakeLock($lockId, $options));
@@ -987,6 +1101,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
     /**
      * Performs takeLock and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: problems
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TakeLockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -998,6 +1113,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\StateConflictException on HTTP 423 with a {@see \PetstoreClient\Models\StateConflict} body
      */
+    #[OperationDetails(self::TAKE_LOCK_OPERATION)]
     public function takeLockWithStreamingResponse(string $lockId, ?TakeLockOptions $options = null): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */

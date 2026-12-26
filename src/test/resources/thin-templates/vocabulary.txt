@@ -17,6 +17,11 @@ collection vendorExtensions.cs.securityAttributes
 collection vendorExtensions.kt.metadataDocLines
 collection vendorExtensions.op.metadata
 collection vendorExtensions.op.metadataDeclarations
+collection vendorExtensions.nodeView.metadataDocLines
+collection vendorExtensions.phpView.metadataDocLines
+collection vendorExtensions.py.metadataDeclarations
+collection vendorExtensions.py.metadataDocEnd
+collection vendorExtensions.py.metadataDocLines
 collection elixirView.appsTestsDirectories
 collection elixirView.testsDirectories
 collection exRows

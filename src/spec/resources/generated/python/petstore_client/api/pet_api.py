@@ -48,6 +48,11 @@ from petstore_client.paginator import Paginator
 
 from ..api_client import ApiClient
 from ..api_result import ApiResult
+from ..operation_metadata import (
+    OperationMetadata,
+    SecurityRequirement,
+    operation_details as _operation_details,
+)
 from ..configuration import Configuration
 from ..built_request import BuiltRequest
 from .base_api import BaseApi, _ApiCall, _is_valid_cookie_value
@@ -264,7 +269,10 @@ class PetApiProtocol(Protocol):
         pet: Pet,
         options: Optional[AddPetOptions] = None,
     ) -> Pet:
-        """The ``add_pet`` operation."""
+        """The ``add_pet`` operation.
+        Tags: pet
+        Security: apiKeyHeader or petStoreBearer
+        """
         ...
 
     async def add_pet_with_http_info(
@@ -272,7 +280,10 @@ class PetApiProtocol(Protocol):
         pet: Pet,
         options: Optional[AddPetOptions] = None,
     ) -> "ApiResult[Pet]":
-        """The ``add_pet`` operation with its status code, headers and body."""
+        """The ``add_pet`` operation with its status code, headers and body.
+        Tags: pet
+        Security: apiKeyHeader or petStoreBearer
+        """
         ...
 
     async def add_pet_as_request(
@@ -280,7 +291,10 @@ class PetApiProtocol(Protocol):
         pet: Pet,
         options: Optional[AddPetOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``add_pet`` operation, not sent."""
+        """The finished request of the ``add_pet`` operation, not sent.
+        Tags: pet
+        Security: apiKeyHeader or petStoreBearer
+        """
         ...
 
     async def add_pet_with_streaming_response(
@@ -288,7 +302,10 @@ class PetApiProtocol(Protocol):
         pet: Pet,
         options: Optional[AddPetOptions] = None,
     ) -> ByteStream:
-        """The ``add_pet`` operation with its unread response body."""
+        """The ``add_pet`` operation with its unread response body.
+        Tags: pet
+        Security: apiKeyHeader or petStoreBearer
+        """
         ...
 
     async def add_pet_label(
@@ -297,7 +314,10 @@ class PetApiProtocol(Protocol):
         pet_label: PetLabel,
         options: Optional[AddPetLabelOptions] = None,
     ) -> None:
-        """The ``add_pet_label`` operation."""
+        """The ``add_pet_label`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def add_pet_label_with_http_info(
@@ -306,7 +326,10 @@ class PetApiProtocol(Protocol):
         pet_label: PetLabel,
         options: Optional[AddPetLabelOptions] = None,
     ) -> "ApiResult[None]":
-        """The ``add_pet_label`` operation with its status code, headers and body."""
+        """The ``add_pet_label`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def add_pet_label_as_request(
@@ -315,7 +338,10 @@ class PetApiProtocol(Protocol):
         pet_label: PetLabel,
         options: Optional[AddPetLabelOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``add_pet_label`` operation, not sent."""
+        """The finished request of the ``add_pet_label`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def add_pet_label_form(
@@ -323,7 +349,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AddPetLabelFormOptions,
     ) -> None:
-        """The ``add_pet_label_form`` operation."""
+        """The ``add_pet_label_form`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def add_pet_label_form_with_http_info(
@@ -331,7 +360,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AddPetLabelFormOptions,
     ) -> "ApiResult[None]":
-        """The ``add_pet_label_form`` operation with its status code, headers and body."""
+        """The ``add_pet_label_form`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def add_pet_label_form_as_request(
@@ -339,7 +371,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AddPetLabelFormOptions,
     ) -> BuiltRequest:
-        """The finished request of the ``add_pet_label_form`` operation, not sent."""
+        """The finished request of the ``add_pet_label_form`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def add_pet_photos(
@@ -347,7 +382,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AddPetPhotosOptions,
     ) -> List[Photo]:
-        """The ``add_pet_photos`` operation."""
+        """The ``add_pet_photos`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def add_pet_photos_with_http_info(
@@ -355,7 +393,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AddPetPhotosOptions,
     ) -> "ApiResult[List[Photo]]":
-        """The ``add_pet_photos`` operation with its status code, headers and body."""
+        """The ``add_pet_photos`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def add_pet_photos_as_request(
@@ -363,7 +404,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AddPetPhotosOptions,
     ) -> BuiltRequest:
-        """The finished request of the ``add_pet_photos`` operation, not sent."""
+        """The finished request of the ``add_pet_photos`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def add_pet_photos_with_streaming_response(
@@ -371,7 +415,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AddPetPhotosOptions,
     ) -> ByteStream:
-        """The ``add_pet_photos`` operation with its unread response body."""
+        """The ``add_pet_photos`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def add_pet_treatment(
@@ -380,7 +427,10 @@ class PetApiProtocol(Protocol):
         pet_treatment: PetTreatment,
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> PetTreatment:
-        """The ``add_pet_treatment`` operation."""
+        """The ``add_pet_treatment`` operation.
+        Tags: pet
+        Security: petstore_auth (write:pets)
+        """
         ...
 
     async def add_pet_treatment_with_http_info(
@@ -389,7 +439,10 @@ class PetApiProtocol(Protocol):
         pet_treatment: PetTreatment,
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> "ApiResult[PetTreatment]":
-        """The ``add_pet_treatment`` operation with its status code, headers and body."""
+        """The ``add_pet_treatment`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petstore_auth (write:pets)
+        """
         ...
 
     async def add_pet_treatment_as_request(
@@ -398,7 +451,10 @@ class PetApiProtocol(Protocol):
         pet_treatment: PetTreatment,
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``add_pet_treatment`` operation, not sent."""
+        """The finished request of the ``add_pet_treatment`` operation, not sent.
+        Tags: pet
+        Security: petstore_auth (write:pets)
+        """
         ...
 
     async def add_pet_treatment_with_streaming_response(
@@ -407,7 +463,10 @@ class PetApiProtocol(Protocol):
         pet_treatment: PetTreatment,
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> ByteStream:
-        """The ``add_pet_treatment`` operation with its unread response body."""
+        """The ``add_pet_treatment`` operation with its unread response body.
+        Tags: pet
+        Security: petstore_auth (write:pets)
+        """
         ...
 
     async def append_pet_note(
@@ -415,7 +474,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[AppendPetNoteOptions] = None,
     ) -> None:
-        """The ``append_pet_note`` operation."""
+        """The ``append_pet_note`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def append_pet_note_with_http_info(
@@ -423,7 +485,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[AppendPetNoteOptions] = None,
     ) -> "ApiResult[None]":
-        """The ``append_pet_note`` operation with its status code, headers and body."""
+        """The ``append_pet_note`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def append_pet_note_as_request(
@@ -431,7 +496,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[AppendPetNoteOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``append_pet_note`` operation, not sent."""
+        """The finished request of the ``append_pet_note`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def attach_pet_files(
@@ -439,7 +507,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AttachPetFilesOptions,
     ) -> ApiResponse:
-        """The ``attach_pet_files`` operation."""
+        """The ``attach_pet_files`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def attach_pet_files_with_http_info(
@@ -447,7 +518,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AttachPetFilesOptions,
     ) -> "ApiResult[ApiResponse]":
-        """The ``attach_pet_files`` operation with its status code, headers and body."""
+        """The ``attach_pet_files`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def attach_pet_files_as_request(
@@ -455,7 +529,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AttachPetFilesOptions,
     ) -> BuiltRequest:
-        """The finished request of the ``attach_pet_files`` operation, not sent."""
+        """The finished request of the ``attach_pet_files`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def attach_pet_files_with_streaming_response(
@@ -463,7 +540,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AttachPetFilesOptions,
     ) -> ByteStream:
-        """The ``attach_pet_files`` operation with its unread response body."""
+        """The ``attach_pet_files`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def attach_pet_image(
@@ -471,7 +551,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AttachPetImageOptions,
     ) -> ApiResponse:
-        """The ``attach_pet_image`` operation."""
+        """The ``attach_pet_image`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def attach_pet_image_with_http_info(
@@ -479,7 +562,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AttachPetImageOptions,
     ) -> "ApiResult[ApiResponse]":
-        """The ``attach_pet_image`` operation with its status code, headers and body."""
+        """The ``attach_pet_image`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def attach_pet_image_as_request(
@@ -487,7 +573,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AttachPetImageOptions,
     ) -> BuiltRequest:
-        """The finished request of the ``attach_pet_image`` operation, not sent."""
+        """The finished request of the ``attach_pet_image`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def attach_pet_image_with_streaming_response(
@@ -495,7 +584,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: AttachPetImageOptions,
     ) -> ByteStream:
-        """The ``attach_pet_image`` operation with its unread response body."""
+        """The ``attach_pet_image`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def create_adoption(
@@ -503,7 +595,10 @@ class PetApiProtocol(Protocol):
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> Adoption:
-        """The ``create_adoption`` operation."""
+        """The ``create_adoption`` operation.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
+        """
         ...
 
     async def create_adoption_with_http_info(
@@ -511,7 +606,10 @@ class PetApiProtocol(Protocol):
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> "ApiResult[Adoption]":
-        """The ``create_adoption`` operation with its status code, headers and body."""
+        """The ``create_adoption`` operation with its status code, headers and body.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
+        """
         ...
 
     async def create_adoption_as_request(
@@ -519,7 +617,10 @@ class PetApiProtocol(Protocol):
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``create_adoption`` operation, not sent."""
+        """The finished request of the ``create_adoption`` operation, not sent.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
+        """
         ...
 
     async def create_adoption_with_streaming_response(
@@ -527,7 +628,10 @@ class PetApiProtocol(Protocol):
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> ByteStream:
-        """The ``create_adoption`` operation with its unread response body."""
+        """The ``create_adoption`` operation with its unread response body.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
+        """
         ...
 
     async def delete_pet(
@@ -535,7 +639,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[DeletePetOptions] = None,
     ) -> None:
-        """The ``delete_pet`` operation."""
+        """The ``delete_pet`` operation.
+        Tags: pet
+        Security: adminBasic or machineAuth (pets:write)
+        """
         ...
 
     async def delete_pet_with_http_info(
@@ -543,7 +650,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[DeletePetOptions] = None,
     ) -> "ApiResult[None]":
-        """The ``delete_pet`` operation with its status code, headers and body."""
+        """The ``delete_pet`` operation with its status code, headers and body.
+        Tags: pet
+        Security: adminBasic or machineAuth (pets:write)
+        """
         ...
 
     async def delete_pet_as_request(
@@ -551,7 +661,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[DeletePetOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``delete_pet`` operation, not sent."""
+        """The finished request of the ``delete_pet`` operation, not sent.
+        Tags: pet
+        Security: adminBasic or machineAuth (pets:write)
+        """
         ...
 
     async def download_pet_document(
@@ -560,7 +673,10 @@ class PetApiProtocol(Protocol):
         document_id: Int64,
         options: Optional[DownloadPetDocumentOptions] = None,
     ) -> ByteStream:
-        """The ``download_pet_document`` operation."""
+        """The ``download_pet_document`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def download_pet_document_with_http_info(
@@ -569,7 +685,10 @@ class PetApiProtocol(Protocol):
         document_id: Int64,
         options: Optional[DownloadPetDocumentOptions] = None,
     ) -> "ApiResult[ByteStream]":
-        """The ``download_pet_document`` operation with its status code, headers and body."""
+        """The ``download_pet_document`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def download_pet_document_as_request(
@@ -578,7 +697,10 @@ class PetApiProtocol(Protocol):
         document_id: Int64,
         options: Optional[DownloadPetDocumentOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``download_pet_document`` operation, not sent."""
+        """The finished request of the ``download_pet_document`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def find_pets_born_on(
@@ -586,7 +708,10 @@ class PetApiProtocol(Protocol):
         born_on: date,
         options: Optional[FindPetsBornOnOptions] = None,
     ) -> List[Pet]:
-        """The ``find_pets_born_on`` operation."""
+        """The ``find_pets_born_on`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def find_pets_born_on_with_http_info(
@@ -594,7 +719,10 @@ class PetApiProtocol(Protocol):
         born_on: date,
         options: Optional[FindPetsBornOnOptions] = None,
     ) -> "ApiResult[List[Pet]]":
-        """The ``find_pets_born_on`` operation with its status code, headers and body."""
+        """The ``find_pets_born_on`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def find_pets_born_on_as_request(
@@ -602,7 +730,10 @@ class PetApiProtocol(Protocol):
         born_on: date,
         options: Optional[FindPetsBornOnOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``find_pets_born_on`` operation, not sent."""
+        """The finished request of the ``find_pets_born_on`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def find_pets_born_on_with_streaming_response(
@@ -610,35 +741,58 @@ class PetApiProtocol(Protocol):
         born_on: date,
         options: Optional[FindPetsBornOnOptions] = None,
     ) -> ByteStream:
-        """The ``find_pets_born_on`` operation with its unread response body."""
+        """The ``find_pets_born_on`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def find_pets_by_status(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> List[Pet]:
-        """The ``find_pets_by_status`` operation. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
+        """The ``find_pets_by_status`` operation. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+        """
         ...
 
     async def find_pets_by_status_with_http_info(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
-        """The ``find_pets_by_status`` operation with its status code, headers and body. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
+        """The ``find_pets_by_status`` operation with its status code, headers and body. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+        """
         ...
 
     async def find_pets_by_status_as_request(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``find_pets_by_status`` operation, not sent. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
+        """The finished request of the ``find_pets_by_status`` operation, not sent. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+        """
         ...
 
     async def find_pets_by_status_with_streaming_response(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> ByteStream:
-        """The ``find_pets_by_status`` operation with its unread response body. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
+        """The ``find_pets_by_status`` operation with its unread response body. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+        """
         ...
 
     async def get_external_pet_info(
@@ -647,7 +801,10 @@ class PetApiProtocol(Protocol):
         server: Optional["GetExternalPetInfoServer"] = None,
         options: Optional[GetExternalPetInfoOptions] = None,
     ) -> Pet:
-        """The ``get_external_pet_info`` operation."""
+        """The ``get_external_pet_info`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_external_pet_info_with_http_info(
@@ -656,7 +813,10 @@ class PetApiProtocol(Protocol):
         server: Optional["GetExternalPetInfoServer"] = None,
         options: Optional[GetExternalPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
-        """The ``get_external_pet_info`` operation with its status code, headers and body."""
+        """The ``get_external_pet_info`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_external_pet_info_as_request(
@@ -665,7 +825,10 @@ class PetApiProtocol(Protocol):
         server: Optional["GetExternalPetInfoServer"] = None,
         options: Optional[GetExternalPetInfoOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``get_external_pet_info`` operation, not sent."""
+        """The finished request of the ``get_external_pet_info`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_external_pet_info_with_streaming_response(
@@ -674,7 +837,10 @@ class PetApiProtocol(Protocol):
         server: Optional["GetExternalPetInfoServer"] = None,
         options: Optional[GetExternalPetInfoOptions] = None,
     ) -> ByteStream:
-        """The ``get_external_pet_info`` operation with its unread response body."""
+        """The ``get_external_pet_info`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_multi_server_pet_info(
@@ -683,7 +849,10 @@ class PetApiProtocol(Protocol):
         server: Optional["GetMultiServerPetInfoServer"] = None,
         options: Optional[GetMultiServerPetInfoOptions] = None,
     ) -> Pet:
-        """The ``get_multi_server_pet_info`` operation."""
+        """The ``get_multi_server_pet_info`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_multi_server_pet_info_with_http_info(
@@ -692,7 +861,10 @@ class PetApiProtocol(Protocol):
         server: Optional["GetMultiServerPetInfoServer"] = None,
         options: Optional[GetMultiServerPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
-        """The ``get_multi_server_pet_info`` operation with its status code, headers and body."""
+        """The ``get_multi_server_pet_info`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_multi_server_pet_info_as_request(
@@ -701,7 +873,10 @@ class PetApiProtocol(Protocol):
         server: Optional["GetMultiServerPetInfoServer"] = None,
         options: Optional[GetMultiServerPetInfoOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``get_multi_server_pet_info`` operation, not sent."""
+        """The finished request of the ``get_multi_server_pet_info`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_multi_server_pet_info_with_streaming_response(
@@ -710,7 +885,10 @@ class PetApiProtocol(Protocol):
         server: Optional["GetMultiServerPetInfoServer"] = None,
         options: Optional[GetMultiServerPetInfoOptions] = None,
     ) -> ByteStream:
-        """The ``get_multi_server_pet_info`` operation with its unread response body."""
+        """The ``get_multi_server_pet_info`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_avatar(
@@ -718,7 +896,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[GetPetAvatarOptions] = None,
     ) -> ByteStream:
-        """The ``get_pet_avatar`` operation."""
+        """The ``get_pet_avatar`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_avatar_with_http_info(
@@ -726,7 +907,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[GetPetAvatarOptions] = None,
     ) -> "ApiResult[ByteStream]":
-        """The ``get_pet_avatar`` operation with its status code, headers and body."""
+        """The ``get_pet_avatar`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_avatar_as_request(
@@ -734,7 +918,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[GetPetAvatarOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``get_pet_avatar`` operation, not sent."""
+        """The finished request of the ``get_pet_avatar`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_avatar_thumbnail(
@@ -742,7 +929,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> bytes:
-        """The ``get_pet_avatar_thumbnail`` operation."""
+        """The ``get_pet_avatar_thumbnail`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_avatar_thumbnail_with_http_info(
@@ -750,7 +940,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> "ApiResult[bytes]":
-        """The ``get_pet_avatar_thumbnail`` operation with its status code, headers and body."""
+        """The ``get_pet_avatar_thumbnail`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_avatar_thumbnail_as_request(
@@ -758,7 +951,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``get_pet_avatar_thumbnail`` operation, not sent."""
+        """The finished request of the ``get_pet_avatar_thumbnail`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_avatar_thumbnail_with_streaming_response(
@@ -766,7 +962,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> ByteStream:
-        """The ``get_pet_avatar_thumbnail`` operation with its unread response body."""
+        """The ``get_pet_avatar_thumbnail`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_by_id(
@@ -775,7 +974,11 @@ class PetApiProtocol(Protocol):
         server: Optional["GetPetByIdServer"] = None,
         options: Optional[GetPetByIdOptions] = None,
     ) -> Pet:
-        """The ``get_pet_by_id`` operation. This operation is deprecated."""
+        """The ``get_pet_by_id`` operation. This operation is deprecated.
+        Tags: pet
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_by_id_with_http_info(
@@ -784,7 +987,11 @@ class PetApiProtocol(Protocol):
         server: Optional["GetPetByIdServer"] = None,
         options: Optional[GetPetByIdOptions] = None,
     ) -> "ApiResult[Pet]":
-        """The ``get_pet_by_id`` operation with its status code, headers and body. This operation is deprecated."""
+        """The ``get_pet_by_id`` operation with its status code, headers and body. This operation is deprecated.
+        Tags: pet
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_by_id_as_request(
@@ -793,7 +1000,11 @@ class PetApiProtocol(Protocol):
         server: Optional["GetPetByIdServer"] = None,
         options: Optional[GetPetByIdOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``get_pet_by_id`` operation, not sent. This operation is deprecated."""
+        """The finished request of the ``get_pet_by_id`` operation, not sent. This operation is deprecated.
+        Tags: pet
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_by_id_with_streaming_response(
@@ -802,7 +1013,11 @@ class PetApiProtocol(Protocol):
         server: Optional["GetPetByIdServer"] = None,
         options: Optional[GetPetByIdOptions] = None,
     ) -> ByteStream:
-        """The ``get_pet_by_id`` operation with its unread response body. This operation is deprecated."""
+        """The ``get_pet_by_id`` operation with its unread response body. This operation is deprecated.
+        Tags: pet
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_by_name(
@@ -810,7 +1025,10 @@ class PetApiProtocol(Protocol):
         name: StrictStr,
         options: GetPetByNameOptions,
     ) -> Pet:
-        """The ``get_pet_by_name`` operation."""
+        """The ``get_pet_by_name`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_by_name_with_http_info(
@@ -818,7 +1036,10 @@ class PetApiProtocol(Protocol):
         name: StrictStr,
         options: GetPetByNameOptions,
     ) -> "ApiResult[Pet]":
-        """The ``get_pet_by_name`` operation with its status code, headers and body."""
+        """The ``get_pet_by_name`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_by_name_as_request(
@@ -826,7 +1047,10 @@ class PetApiProtocol(Protocol):
         name: StrictStr,
         options: GetPetByNameOptions,
     ) -> BuiltRequest:
-        """The finished request of the ``get_pet_by_name`` operation, not sent."""
+        """The finished request of the ``get_pet_by_name`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_by_name_with_streaming_response(
@@ -834,35 +1058,50 @@ class PetApiProtocol(Protocol):
         name: StrictStr,
         options: GetPetByNameOptions,
     ) -> ByteStream:
-        """The ``get_pet_by_name`` operation with its unread response body."""
+        """The ``get_pet_by_name`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_by_note(
         self,
         options: GetPetByNoteOptions,
     ) -> Pet:
-        """The ``get_pet_by_note`` operation."""
+        """The ``get_pet_by_note`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_by_note_with_http_info(
         self,
         options: GetPetByNoteOptions,
     ) -> "ApiResult[Pet]":
-        """The ``get_pet_by_note`` operation with its status code, headers and body."""
+        """The ``get_pet_by_note`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_by_note_as_request(
         self,
         options: GetPetByNoteOptions,
     ) -> BuiltRequest:
-        """The finished request of the ``get_pet_by_note`` operation, not sent."""
+        """The finished request of the ``get_pet_by_note`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_by_note_with_streaming_response(
         self,
         options: GetPetByNoteOptions,
     ) -> ByteStream:
-        """The ``get_pet_by_note`` operation with its unread response body."""
+        """The ``get_pet_by_note`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_passport(
@@ -870,7 +1109,11 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[GetPetPassportOptions] = None,
     ) -> PetPassport:
-        """The ``get_pet_passport`` operation."""
+        """The ``get_pet_passport`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-fern-availability="beta"
+        """
         ...
 
     async def get_pet_passport_with_http_info(
@@ -878,7 +1121,11 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[GetPetPassportOptions] = None,
     ) -> "ApiResult[PetPassport]":
-        """The ``get_pet_passport`` operation with its status code, headers and body."""
+        """The ``get_pet_passport`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-fern-availability="beta"
+        """
         ...
 
     async def get_pet_passport_as_request(
@@ -886,7 +1133,11 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[GetPetPassportOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``get_pet_passport`` operation, not sent."""
+        """The finished request of the ``get_pet_passport`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-fern-availability="beta"
+        """
         ...
 
     async def get_pet_passport_with_streaming_response(
@@ -894,7 +1145,11 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[GetPetPassportOptions] = None,
     ) -> ByteStream:
-        """The ``get_pet_passport`` operation with its unread response body."""
+        """The ``get_pet_passport`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-fern-availability="beta"
+        """
         ...
 
     async def get_pet_photo(
@@ -903,7 +1158,10 @@ class PetApiProtocol(Protocol):
         photo_id: Int64,
         options: Optional[GetPetPhotoOptions] = None,
     ) -> ByteStream:
-        """The ``get_pet_photo`` operation."""
+        """The ``get_pet_photo`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_photo_with_http_info(
@@ -912,7 +1170,10 @@ class PetApiProtocol(Protocol):
         photo_id: Int64,
         options: Optional[GetPetPhotoOptions] = None,
     ) -> "ApiResult[ByteStream]":
-        """The ``get_pet_photo`` operation with its status code, headers and body."""
+        """The ``get_pet_photo`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_photo_as_request(
@@ -921,7 +1182,10 @@ class PetApiProtocol(Protocol):
         photo_id: Int64,
         options: Optional[GetPetPhotoOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``get_pet_photo`` operation, not sent."""
+        """The finished request of the ``get_pet_photo`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_photo_jpeg(
@@ -930,7 +1194,10 @@ class PetApiProtocol(Protocol):
         photo_id: Int64,
         options: Optional[GetPetPhotoJpegOptions] = None,
     ) -> ByteStream:
-        """The ``get_pet_photo_jpeg`` operation."""
+        """The ``get_pet_photo_jpeg`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_photo_jpeg_with_http_info(
@@ -939,7 +1206,10 @@ class PetApiProtocol(Protocol):
         photo_id: Int64,
         options: Optional[GetPetPhotoJpegOptions] = None,
     ) -> "ApiResult[ByteStream]":
-        """The ``get_pet_photo_jpeg`` operation with its status code, headers and body."""
+        """The ``get_pet_photo_jpeg`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_photo_jpeg_as_request(
@@ -948,7 +1218,10 @@ class PetApiProtocol(Protocol):
         photo_id: Int64,
         options: Optional[GetPetPhotoJpegOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``get_pet_photo_jpeg`` operation, not sent."""
+        """The finished request of the ``get_pet_photo_jpeg`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_photo_png(
@@ -957,7 +1230,10 @@ class PetApiProtocol(Protocol):
         photo_id: Int64,
         options: Optional[GetPetPhotoPngOptions] = None,
     ) -> ByteStream:
-        """The ``get_pet_photo_png`` operation."""
+        """The ``get_pet_photo_png`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_photo_png_with_http_info(
@@ -966,7 +1242,10 @@ class PetApiProtocol(Protocol):
         photo_id: Int64,
         options: Optional[GetPetPhotoPngOptions] = None,
     ) -> "ApiResult[ByteStream]":
-        """The ``get_pet_photo_png`` operation with its status code, headers and body."""
+        """The ``get_pet_photo_png`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_photo_png_as_request(
@@ -975,7 +1254,10 @@ class PetApiProtocol(Protocol):
         photo_id: Int64,
         options: Optional[GetPetPhotoPngOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``get_pet_photo_png`` operation, not sent."""
+        """The finished request of the ``get_pet_photo_png`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_summary(
@@ -984,7 +1266,10 @@ class PetApiProtocol(Protocol):
         as_of: date,
         options: GetPetSummaryOptions,
     ) -> StrictStr:
-        """The ``get_pet_summary`` operation."""
+        """The ``get_pet_summary`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_summary_with_http_info(
@@ -993,7 +1278,10 @@ class PetApiProtocol(Protocol):
         as_of: date,
         options: GetPetSummaryOptions,
     ) -> "ApiResult[StrictStr]":
-        """The ``get_pet_summary`` operation with its status code, headers and body."""
+        """The ``get_pet_summary`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_summary_as_request(
@@ -1002,7 +1290,10 @@ class PetApiProtocol(Protocol):
         as_of: date,
         options: GetPetSummaryOptions,
     ) -> BuiltRequest:
-        """The finished request of the ``get_pet_summary`` operation, not sent."""
+        """The finished request of the ``get_pet_summary`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_summary_with_streaming_response(
@@ -1011,7 +1302,10 @@ class PetApiProtocol(Protocol):
         as_of: date,
         options: GetPetSummaryOptions,
     ) -> ByteStream:
-        """The ``get_pet_summary`` operation with its unread response body."""
+        """The ``get_pet_summary`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_tag(
@@ -1020,7 +1314,10 @@ class PetApiProtocol(Protocol):
         tag_name: StrictStr,
         options: Optional[GetPetTagOptions] = None,
     ) -> Pet:
-        """The ``get_pet_tag`` operation."""
+        """The ``get_pet_tag`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_tag_with_http_info(
@@ -1029,7 +1326,10 @@ class PetApiProtocol(Protocol):
         tag_name: StrictStr,
         options: Optional[GetPetTagOptions] = None,
     ) -> "ApiResult[Pet]":
-        """The ``get_pet_tag`` operation with its status code, headers and body."""
+        """The ``get_pet_tag`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_tag_as_request(
@@ -1038,7 +1338,10 @@ class PetApiProtocol(Protocol):
         tag_name: StrictStr,
         options: Optional[GetPetTagOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``get_pet_tag`` operation, not sent."""
+        """The finished request of the ``get_pet_tag`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_pet_tag_with_streaming_response(
@@ -1047,7 +1350,10 @@ class PetApiProtocol(Protocol):
         tag_name: StrictStr,
         options: Optional[GetPetTagOptions] = None,
     ) -> ByteStream:
-        """The ``get_pet_tag`` operation with its unread response body."""
+        """The ``get_pet_tag`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_staging_pet_info(
@@ -1056,7 +1362,10 @@ class PetApiProtocol(Protocol):
         server: Optional["GetStagingPetInfoServer"] = None,
         options: Optional[GetStagingPetInfoOptions] = None,
     ) -> Pet:
-        """The ``get_staging_pet_info`` operation."""
+        """The ``get_staging_pet_info`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_staging_pet_info_with_http_info(
@@ -1065,7 +1374,10 @@ class PetApiProtocol(Protocol):
         server: Optional["GetStagingPetInfoServer"] = None,
         options: Optional[GetStagingPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
-        """The ``get_staging_pet_info`` operation with its status code, headers and body."""
+        """The ``get_staging_pet_info`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_staging_pet_info_as_request(
@@ -1074,7 +1386,10 @@ class PetApiProtocol(Protocol):
         server: Optional["GetStagingPetInfoServer"] = None,
         options: Optional[GetStagingPetInfoOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``get_staging_pet_info`` operation, not sent."""
+        """The finished request of the ``get_staging_pet_info`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def get_staging_pet_info_with_streaming_response(
@@ -1083,343 +1398,495 @@ class PetApiProtocol(Protocol):
         server: Optional["GetStagingPetInfoServer"] = None,
         options: Optional[GetStagingPetInfoOptions] = None,
     ) -> ByteStream:
-        """The ``get_staging_pet_info`` operation with its unread response body."""
+        """The ``get_staging_pet_info`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def list_pet_archive(
         self,
         options: Optional[ListPetArchiveOptions] = None,
     ) -> PetArchivePage:
-        """The ``list_pet_archive`` operation."""
+        """The ``list_pet_archive`` operation.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_archive_with_http_info(
         self,
         options: Optional[ListPetArchiveOptions] = None,
     ) -> "ApiResult[PetArchivePage]":
-        """The ``list_pet_archive`` operation with its status code, headers and body."""
+        """The ``list_pet_archive`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_archive_as_request(
         self,
         options: Optional[ListPetArchiveOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``list_pet_archive`` operation, not sent."""
+        """The finished request of the ``list_pet_archive`` operation, not sent.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_archive_with_streaming_response(
         self,
         options: Optional[ListPetArchiveOptions] = None,
     ) -> ByteStream:
-        """The ``list_pet_archive`` operation with its unread response body."""
+        """The ``list_pet_archive`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_catalog(
         self,
         options: Optional[ListPetCatalogOptions] = None,
     ) -> PetCatalogPage:
-        """The ``list_pet_catalog`` operation."""
+        """The ``list_pet_catalog`` operation.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_catalog_with_http_info(
         self,
         options: Optional[ListPetCatalogOptions] = None,
     ) -> "ApiResult[PetCatalogPage]":
-        """The ``list_pet_catalog`` operation with its status code, headers and body."""
+        """The ``list_pet_catalog`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_catalog_as_request(
         self,
         options: Optional[ListPetCatalogOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``list_pet_catalog`` operation, not sent."""
+        """The finished request of the ``list_pet_catalog`` operation, not sent.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_catalog_with_streaming_response(
         self,
         options: Optional[ListPetCatalogOptions] = None,
     ) -> ByteStream:
-        """The ``list_pet_catalog`` operation with its unread response body."""
+        """The ``list_pet_catalog`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     def list_pet_catalog_pages(
         self,
         options: Optional[ListPetCatalogOptions] = None,
     ) -> "Paginator[Pet, StrictStr]":
-        """The ``list_pet_catalog_pages`` operation: the items of a paged list as a lazy paginator."""
+        """The ``list_pet_catalog_pages`` operation: the items of a paged list as a lazy paginator.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_events(
         self,
         options: Optional[ListPetEventsOptions] = None,
     ) -> PetEventPage:
-        """The ``list_pet_events`` operation."""
+        """The ``list_pet_events`` operation.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_events_with_http_info(
         self,
         options: Optional[ListPetEventsOptions] = None,
     ) -> "ApiResult[PetEventPage]":
-        """The ``list_pet_events`` operation with its status code, headers and body."""
+        """The ``list_pet_events`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_events_as_request(
         self,
         options: Optional[ListPetEventsOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``list_pet_events`` operation, not sent."""
+        """The finished request of the ``list_pet_events`` operation, not sent.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_events_with_streaming_response(
         self,
         options: Optional[ListPetEventsOptions] = None,
     ) -> ByteStream:
-        """The ``list_pet_events`` operation with its unread response body."""
+        """The ``list_pet_events`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     def list_pet_events_pages(
         self,
         options: Optional[ListPetEventsOptions] = None,
     ) -> "Paginator[StrictStr, StrictStr]":
-        """The ``list_pet_events_pages`` operation: the items of a paged list as a lazy paginator."""
+        """The ``list_pet_events_pages`` operation: the items of a paged list as a lazy paginator.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_feed(
         self,
         options: Optional[ListPetFeedOptions] = None,
     ) -> List[Pet]:
-        """The ``list_pet_feed`` operation."""
+        """The ``list_pet_feed`` operation.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_feed_with_http_info(
         self,
         options: Optional[ListPetFeedOptions] = None,
     ) -> "ApiResult[List[Pet]]":
-        """The ``list_pet_feed`` operation with its status code, headers and body."""
+        """The ``list_pet_feed`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_feed_as_request(
         self,
         options: Optional[ListPetFeedOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``list_pet_feed`` operation, not sent."""
+        """The finished request of the ``list_pet_feed`` operation, not sent.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_feed_with_streaming_response(
         self,
         options: Optional[ListPetFeedOptions] = None,
     ) -> ByteStream:
-        """The ``list_pet_feed`` operation with its unread response body."""
+        """The ``list_pet_feed`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     def list_pet_feed_pages(
         self,
         options: Optional[ListPetFeedOptions] = None,
     ) -> "Paginator[Pet, None]":
-        """The ``list_pet_feed_pages`` operation: the items of a paged list as a lazy paginator."""
+        """The ``list_pet_feed_pages`` operation: the items of a paged list as a lazy paginator.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_matches(
         self,
         options: Optional[ListPetMatchesOptions] = None,
     ) -> PetMatchPage:
-        """The ``list_pet_matches`` operation."""
+        """The ``list_pet_matches`` operation.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_matches_with_http_info(
         self,
         options: Optional[ListPetMatchesOptions] = None,
     ) -> "ApiResult[PetMatchPage]":
-        """The ``list_pet_matches`` operation with its status code, headers and body."""
+        """The ``list_pet_matches`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_matches_as_request(
         self,
         options: Optional[ListPetMatchesOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``list_pet_matches`` operation, not sent."""
+        """The finished request of the ``list_pet_matches`` operation, not sent.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_matches_with_streaming_response(
         self,
         options: Optional[ListPetMatchesOptions] = None,
     ) -> ByteStream:
-        """The ``list_pet_matches`` operation with its unread response body."""
+        """The ``list_pet_matches`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_next_url(
         self,
         options: Optional[ListPetNextUrlOptions] = None,
     ) -> PetNextUrlPage:
-        """The ``list_pet_next_url`` operation."""
+        """The ``list_pet_next_url`` operation.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_next_url_with_http_info(
         self,
         options: Optional[ListPetNextUrlOptions] = None,
     ) -> "ApiResult[PetNextUrlPage]":
-        """The ``list_pet_next_url`` operation with its status code, headers and body."""
+        """The ``list_pet_next_url`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_next_url_as_request(
         self,
         options: Optional[ListPetNextUrlOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``list_pet_next_url`` operation, not sent."""
+        """The finished request of the ``list_pet_next_url`` operation, not sent.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_next_url_with_streaming_response(
         self,
         options: Optional[ListPetNextUrlOptions] = None,
     ) -> ByteStream:
-        """The ``list_pet_next_url`` operation with its unread response body."""
+        """The ``list_pet_next_url`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     def list_pet_next_url_pages(
         self,
         options: Optional[ListPetNextUrlOptions] = None,
     ) -> "Paginator[Pet, None]":
-        """The ``list_pet_next_url_pages`` operation: the items of a paged list as a lazy paginator."""
+        """The ``list_pet_next_url_pages`` operation: the items of a paged list as a lazy paginator.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_notes(
         self,
         options: Optional[ListPetNotesOptions] = None,
     ) -> PetNotePage:
-        """The ``list_pet_notes`` operation."""
+        """The ``list_pet_notes`` operation.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+        """
         ...
 
     async def list_pet_notes_with_http_info(
         self,
         options: Optional[ListPetNotesOptions] = None,
     ) -> "ApiResult[PetNotePage]":
-        """The ``list_pet_notes`` operation with its status code, headers and body."""
+        """The ``list_pet_notes`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+        """
         ...
 
     async def list_pet_notes_as_request(
         self,
         options: Optional[ListPetNotesOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``list_pet_notes`` operation, not sent."""
+        """The finished request of the ``list_pet_notes`` operation, not sent.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+        """
         ...
 
     async def list_pet_notes_with_streaming_response(
         self,
         options: Optional[ListPetNotesOptions] = None,
     ) -> ByteStream:
-        """The ``list_pet_notes`` operation with its unread response body."""
+        """The ``list_pet_notes`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+        """
         ...
 
     def list_pet_notes_pages(
         self,
         options: Optional[ListPetNotesOptions] = None,
     ) -> "Paginator[StrictStr, StrictStr]":
-        """The ``list_pet_notes_pages`` operation: the items of a paged list as a lazy paginator."""
+        """The ``list_pet_notes_pages`` operation: the items of a paged list as a lazy paginator.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+        """
         ...
 
     async def list_pet_offsets(
         self,
         options: Optional[ListPetOffsetsOptions] = None,
     ) -> PetOffsetPage:
-        """The ``list_pet_offsets`` operation."""
+        """The ``list_pet_offsets`` operation.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_offsets_with_http_info(
         self,
         options: Optional[ListPetOffsetsOptions] = None,
     ) -> "ApiResult[PetOffsetPage]":
-        """The ``list_pet_offsets`` operation with its status code, headers and body."""
+        """The ``list_pet_offsets`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_offsets_as_request(
         self,
         options: Optional[ListPetOffsetsOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``list_pet_offsets`` operation, not sent."""
+        """The finished request of the ``list_pet_offsets`` operation, not sent.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_offsets_with_streaming_response(
         self,
         options: Optional[ListPetOffsetsOptions] = None,
     ) -> ByteStream:
-        """The ``list_pet_offsets`` operation with its unread response body."""
+        """The ``list_pet_offsets`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     def list_pet_offsets_pages(
         self,
         options: Optional[ListPetOffsetsOptions] = None,
     ) -> "Paginator[Pet, int]":
-        """The ``list_pet_offsets_pages`` operation: the items of a paged list as a lazy paginator."""
+        """The ``list_pet_offsets_pages`` operation: the items of a paged list as a lazy paginator.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_page_numbers(
         self,
         options: Optional[ListPetPageNumbersOptions] = None,
     ) -> PetPageNumberPage:
-        """The ``list_pet_page_numbers`` operation."""
+        """The ``list_pet_page_numbers`` operation.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_page_numbers_with_http_info(
         self,
         options: Optional[ListPetPageNumbersOptions] = None,
     ) -> "ApiResult[PetPageNumberPage]":
-        """The ``list_pet_page_numbers`` operation with its status code, headers and body."""
+        """The ``list_pet_page_numbers`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_page_numbers_as_request(
         self,
         options: Optional[ListPetPageNumbersOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``list_pet_page_numbers`` operation, not sent."""
+        """The finished request of the ``list_pet_page_numbers`` operation, not sent.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pet_page_numbers_with_streaming_response(
         self,
         options: Optional[ListPetPageNumbersOptions] = None,
     ) -> ByteStream:
-        """The ``list_pet_page_numbers`` operation with its unread response body."""
+        """The ``list_pet_page_numbers`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     def list_pet_page_numbers_pages(
         self,
         options: Optional[ListPetPageNumbersOptions] = None,
     ) -> "Paginator[Pet, int]":
-        """The ``list_pet_page_numbers_pages`` operation: the items of a paged list as a lazy paginator."""
+        """The ``list_pet_page_numbers_pages`` operation: the items of a paged list as a lazy paginator.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pets_after(
         self,
         options: Optional[ListPetsAfterOptions] = None,
     ) -> PetAfterPage:
-        """The ``list_pets_after`` operation."""
+        """The ``list_pets_after`` operation.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pets_after_with_http_info(
         self,
         options: Optional[ListPetsAfterOptions] = None,
     ) -> "ApiResult[PetAfterPage]":
-        """The ``list_pets_after`` operation with its status code, headers and body."""
+        """The ``list_pets_after`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pets_after_as_request(
         self,
         options: Optional[ListPetsAfterOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``list_pets_after`` operation, not sent."""
+        """The finished request of the ``list_pets_after`` operation, not sent.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def list_pets_after_with_streaming_response(
         self,
         options: Optional[ListPetsAfterOptions] = None,
     ) -> ByteStream:
-        """The ``list_pets_after`` operation with its unread response body."""
+        """The ``list_pets_after`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     def list_pets_after_pages(
         self,
         options: Optional[ListPetsAfterOptions] = None,
     ) -> "Paginator[Pet, StrictStr]":
-        """The ``list_pets_after_pages`` operation: the items of a paged list as a lazy paginator."""
+        """The ``list_pets_after_pages`` operation: the items of a paged list as a lazy paginator.
+        Tags: pet
+        Security: petStoreBearer
+        """
         ...
 
     async def post_note(
@@ -1427,7 +1894,9 @@ class PetApiProtocol(Protocol):
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteOptions] = None,
     ) -> None:
-        """The ``post_note`` operation."""
+        """The ``post_note`` operation.
+        Tags: pet
+        """
         ...
 
     async def post_note_with_http_info(
@@ -1435,7 +1904,9 @@ class PetApiProtocol(Protocol):
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteOptions] = None,
     ) -> "ApiResult[None]":
-        """The ``post_note`` operation with its status code, headers and body."""
+        """The ``post_note`` operation with its status code, headers and body.
+        Tags: pet
+        """
         ...
 
     async def post_note_as_request(
@@ -1443,7 +1914,9 @@ class PetApiProtocol(Protocol):
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``post_note`` operation, not sent."""
+        """The finished request of the ``post_note`` operation, not sent.
+        Tags: pet
+        """
         ...
 
     async def post_note_xml(
@@ -1451,7 +1924,9 @@ class PetApiProtocol(Protocol):
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteXmlOptions] = None,
     ) -> None:
-        """The ``post_note_xml`` operation."""
+        """The ``post_note_xml`` operation.
+        Tags: pet
+        """
         ...
 
     async def post_note_xml_with_http_info(
@@ -1459,7 +1934,9 @@ class PetApiProtocol(Protocol):
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteXmlOptions] = None,
     ) -> "ApiResult[None]":
-        """The ``post_note_xml`` operation with its status code, headers and body."""
+        """The ``post_note_xml`` operation with its status code, headers and body.
+        Tags: pet
+        """
         ...
 
     async def post_note_xml_as_request(
@@ -1467,7 +1944,9 @@ class PetApiProtocol(Protocol):
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteXmlOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``post_note_xml`` operation, not sent."""
+        """The finished request of the ``post_note_xml`` operation, not sent.
+        Tags: pet
+        """
         ...
 
     async def read_pet_as_machine(
@@ -1475,7 +1954,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> Pet:
-        """The ``read_pet_as_machine`` operation."""
+        """The ``read_pet_as_machine`` operation.
+        Tags: pet
+        Security: machineAuth (pets:read)
+        """
         ...
 
     async def read_pet_as_machine_with_http_info(
@@ -1483,7 +1965,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> "ApiResult[Pet]":
-        """The ``read_pet_as_machine`` operation with its status code, headers and body."""
+        """The ``read_pet_as_machine`` operation with its status code, headers and body.
+        Tags: pet
+        Security: machineAuth (pets:read)
+        """
         ...
 
     async def read_pet_as_machine_as_request(
@@ -1491,7 +1976,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``read_pet_as_machine`` operation, not sent."""
+        """The finished request of the ``read_pet_as_machine`` operation, not sent.
+        Tags: pet
+        Security: machineAuth (pets:read)
+        """
         ...
 
     async def read_pet_as_machine_with_streaming_response(
@@ -1499,7 +1987,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> ByteStream:
-        """The ``read_pet_as_machine`` operation with its unread response body."""
+        """The ``read_pet_as_machine`` operation with its unread response body.
+        Tags: pet
+        Security: machineAuth (pets:read)
+        """
         ...
 
     async def record_pet_catalog_entry(
@@ -1508,7 +1999,10 @@ class PetApiProtocol(Protocol):
         pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> None:
-        """The ``record_pet_catalog_entry`` operation."""
+        """The ``record_pet_catalog_entry`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def record_pet_catalog_entry_with_http_info(
@@ -1517,7 +2011,10 @@ class PetApiProtocol(Protocol):
         pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> "ApiResult[None]":
-        """The ``record_pet_catalog_entry`` operation with its status code, headers and body."""
+        """The ``record_pet_catalog_entry`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def record_pet_catalog_entry_as_request(
@@ -1526,7 +2023,10 @@ class PetApiProtocol(Protocol):
         pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``record_pet_catalog_entry`` operation, not sent."""
+        """The finished request of the ``record_pet_catalog_entry`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def register_pet_webhook(
@@ -1534,7 +2034,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: RegisterPetWebhookOptions,
     ) -> None:
-        """The ``register_pet_webhook`` operation."""
+        """The ``register_pet_webhook`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def register_pet_webhook_with_http_info(
@@ -1542,7 +2045,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: RegisterPetWebhookOptions,
     ) -> "ApiResult[None]":
-        """The ``register_pet_webhook`` operation with its status code, headers and body."""
+        """The ``register_pet_webhook`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def register_pet_webhook_as_request(
@@ -1550,7 +2056,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: RegisterPetWebhookOptions,
     ) -> BuiltRequest:
-        """The finished request of the ``register_pet_webhook`` operation, not sent."""
+        """The finished request of the ``register_pet_webhook`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def schedule_pet_reminder(
@@ -1559,7 +2068,10 @@ class PetApiProtocol(Protocol):
         options: SchedulePetReminderOptions,
         pet_label: Optional[PetLabel] = None,
     ) -> None:
-        """The ``schedule_pet_reminder`` operation."""
+        """The ``schedule_pet_reminder`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def schedule_pet_reminder_with_http_info(
@@ -1568,7 +2080,10 @@ class PetApiProtocol(Protocol):
         options: SchedulePetReminderOptions,
         pet_label: Optional[PetLabel] = None,
     ) -> "ApiResult[None]":
-        """The ``schedule_pet_reminder`` operation with its status code, headers and body."""
+        """The ``schedule_pet_reminder`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def schedule_pet_reminder_as_request(
@@ -1577,42 +2092,65 @@ class PetApiProtocol(Protocol):
         options: SchedulePetReminderOptions,
         pet_label: Optional[PetLabel] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``schedule_pet_reminder`` operation, not sent."""
+        """The finished request of the ``schedule_pet_reminder`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def search_pets_by_owner(
         self,
         options: SearchPetsByOwnerOptions,
     ) -> PetNotePage:
-        """The ``search_pets_by_owner`` operation."""
+        """The ``search_pets_by_owner`` operation.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+        """
         ...
 
     async def search_pets_by_owner_with_http_info(
         self,
         options: SearchPetsByOwnerOptions,
     ) -> "ApiResult[PetNotePage]":
-        """The ``search_pets_by_owner`` operation with its status code, headers and body."""
+        """The ``search_pets_by_owner`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+        """
         ...
 
     async def search_pets_by_owner_as_request(
         self,
         options: SearchPetsByOwnerOptions,
     ) -> BuiltRequest:
-        """The finished request of the ``search_pets_by_owner`` operation, not sent."""
+        """The finished request of the ``search_pets_by_owner`` operation, not sent.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+        """
         ...
 
     async def search_pets_by_owner_with_streaming_response(
         self,
         options: SearchPetsByOwnerOptions,
     ) -> ByteStream:
-        """The ``search_pets_by_owner`` operation with its unread response body."""
+        """The ``search_pets_by_owner`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+        """
         ...
 
     def search_pets_by_owner_pages(
         self,
         options: SearchPetsByOwnerOptions,
     ) -> "Paginator[StrictStr, StrictStr]":
-        """The ``search_pets_by_owner_pages`` operation: the items of a paged list as a lazy paginator."""
+        """The ``search_pets_by_owner_pages`` operation: the items of a paged list as a lazy paginator.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+        """
         ...
 
     async def set_pet_avatar(
@@ -1621,7 +2159,10 @@ class PetApiProtocol(Protocol):
         set_pet_avatar_request: SetPetAvatarRequest,
         options: Optional[SetPetAvatarOptions] = None,
     ) -> None:
-        """The ``set_pet_avatar`` operation."""
+        """The ``set_pet_avatar`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_avatar_with_http_info(
@@ -1630,7 +2171,10 @@ class PetApiProtocol(Protocol):
         set_pet_avatar_request: SetPetAvatarRequest,
         options: Optional[SetPetAvatarOptions] = None,
     ) -> "ApiResult[None]":
-        """The ``set_pet_avatar`` operation with its status code, headers and body."""
+        """The ``set_pet_avatar`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_avatar_as_request(
@@ -1639,7 +2183,10 @@ class PetApiProtocol(Protocol):
         set_pet_avatar_request: SetPetAvatarRequest,
         options: Optional[SetPetAvatarOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``set_pet_avatar`` operation, not sent."""
+        """The finished request of the ``set_pet_avatar`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_avatar_jpeg(
@@ -1648,7 +2195,10 @@ class PetApiProtocol(Protocol):
         body: BodySource,
         options: Optional[SetPetAvatarJpegOptions] = None,
     ) -> None:
-        """The ``set_pet_avatar_jpeg`` operation."""
+        """The ``set_pet_avatar_jpeg`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_avatar_jpeg_with_http_info(
@@ -1657,7 +2207,10 @@ class PetApiProtocol(Protocol):
         body: BodySource,
         options: Optional[SetPetAvatarJpegOptions] = None,
     ) -> "ApiResult[None]":
-        """The ``set_pet_avatar_jpeg`` operation with its status code, headers and body."""
+        """The ``set_pet_avatar_jpeg`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_avatar_jpeg_as_request(
@@ -1666,7 +2219,10 @@ class PetApiProtocol(Protocol):
         body: BodySource,
         options: Optional[SetPetAvatarJpegOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``set_pet_avatar_jpeg`` operation, not sent."""
+        """The finished request of the ``set_pet_avatar_jpeg`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_avatar_png(
@@ -1675,7 +2231,10 @@ class PetApiProtocol(Protocol):
         body: BodySource,
         options: Optional[SetPetAvatarPngOptions] = None,
     ) -> None:
-        """The ``set_pet_avatar_png`` operation."""
+        """The ``set_pet_avatar_png`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_avatar_png_with_http_info(
@@ -1684,7 +2243,10 @@ class PetApiProtocol(Protocol):
         body: BodySource,
         options: Optional[SetPetAvatarPngOptions] = None,
     ) -> "ApiResult[None]":
-        """The ``set_pet_avatar_png`` operation with its status code, headers and body."""
+        """The ``set_pet_avatar_png`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_avatar_png_as_request(
@@ -1693,7 +2255,10 @@ class PetApiProtocol(Protocol):
         body: BodySource,
         options: Optional[SetPetAvatarPngOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``set_pet_avatar_png`` operation, not sent."""
+        """The finished request of the ``set_pet_avatar_png`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_avatar_thumbnail(
@@ -1702,7 +2267,10 @@ class PetApiProtocol(Protocol):
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Optional[SetPetAvatarThumbnailOptions] = None,
     ) -> None:
-        """The ``set_pet_avatar_thumbnail`` operation."""
+        """The ``set_pet_avatar_thumbnail`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_avatar_thumbnail_with_http_info(
@@ -1711,7 +2279,10 @@ class PetApiProtocol(Protocol):
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Optional[SetPetAvatarThumbnailOptions] = None,
     ) -> "ApiResult[None]":
-        """The ``set_pet_avatar_thumbnail`` operation with its status code, headers and body."""
+        """The ``set_pet_avatar_thumbnail`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_avatar_thumbnail_as_request(
@@ -1720,7 +2291,10 @@ class PetApiProtocol(Protocol):
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Optional[SetPetAvatarThumbnailOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``set_pet_avatar_thumbnail`` operation, not sent."""
+        """The finished request of the ``set_pet_avatar_thumbnail`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_preferences(
@@ -1728,7 +2302,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: SetPetPreferencesOptions,
     ) -> ApiResponse:
-        """The ``set_pet_preferences`` operation."""
+        """The ``set_pet_preferences`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_preferences_with_http_info(
@@ -1736,7 +2313,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: SetPetPreferencesOptions,
     ) -> "ApiResult[ApiResponse]":
-        """The ``set_pet_preferences`` operation with its status code, headers and body."""
+        """The ``set_pet_preferences`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_preferences_as_request(
@@ -1744,7 +2324,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: SetPetPreferencesOptions,
     ) -> BuiltRequest:
-        """The finished request of the ``set_pet_preferences`` operation, not sent."""
+        """The finished request of the ``set_pet_preferences`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def set_pet_preferences_with_streaming_response(
@@ -1752,7 +2335,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: SetPetPreferencesOptions,
     ) -> ByteStream:
-        """The ``set_pet_preferences`` operation with its unread response body."""
+        """The ``set_pet_preferences`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def update_pet(
@@ -1761,7 +2347,10 @@ class PetApiProtocol(Protocol):
         pet: Pet,
         options: Optional[UpdatePetOptions] = None,
     ) -> Pet:
-        """The ``update_pet`` operation."""
+        """The ``update_pet`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def update_pet_with_http_info(
@@ -1770,7 +2359,10 @@ class PetApiProtocol(Protocol):
         pet: Pet,
         options: Optional[UpdatePetOptions] = None,
     ) -> "ApiResult[Pet]":
-        """The ``update_pet`` operation with its status code, headers and body."""
+        """The ``update_pet`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def update_pet_as_request(
@@ -1779,7 +2371,10 @@ class PetApiProtocol(Protocol):
         pet: Pet,
         options: Optional[UpdatePetOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``update_pet`` operation, not sent."""
+        """The finished request of the ``update_pet`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def update_pet_with_streaming_response(
@@ -1788,7 +2383,10 @@ class PetApiProtocol(Protocol):
         pet: Pet,
         options: Optional[UpdatePetOptions] = None,
     ) -> ByteStream:
-        """The ``update_pet`` operation with its unread response body."""
+        """The ``update_pet`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def update_pet_profile(
@@ -1797,7 +2395,10 @@ class PetApiProtocol(Protocol):
         pet_profile_update: PetProfileUpdate,
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> None:
-        """The ``update_pet_profile`` operation."""
+        """The ``update_pet_profile`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def update_pet_profile_with_http_info(
@@ -1806,7 +2407,10 @@ class PetApiProtocol(Protocol):
         pet_profile_update: PetProfileUpdate,
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> "ApiResult[None]":
-        """The ``update_pet_profile`` operation with its status code, headers and body."""
+        """The ``update_pet_profile`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def update_pet_profile_as_request(
@@ -1815,7 +2419,10 @@ class PetApiProtocol(Protocol):
         pet_profile_update: PetProfileUpdate,
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``update_pet_profile`` operation, not sent."""
+        """The finished request of the ``update_pet_profile`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_certificate(
@@ -1823,7 +2430,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: UploadPetCertificateOptions,
     ) -> ApiResponse:
-        """The ``upload_pet_certificate`` operation."""
+        """The ``upload_pet_certificate`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_certificate_with_http_info(
@@ -1831,7 +2441,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: UploadPetCertificateOptions,
     ) -> "ApiResult[ApiResponse]":
-        """The ``upload_pet_certificate`` operation with its status code, headers and body."""
+        """The ``upload_pet_certificate`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_certificate_as_request(
@@ -1839,7 +2452,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: UploadPetCertificateOptions,
     ) -> BuiltRequest:
-        """The finished request of the ``upload_pet_certificate`` operation, not sent."""
+        """The finished request of the ``upload_pet_certificate`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_certificate_with_streaming_response(
@@ -1847,7 +2463,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: UploadPetCertificateOptions,
     ) -> ByteStream:
-        """The ``upload_pet_certificate`` operation with its unread response body."""
+        """The ``upload_pet_certificate`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_document(
@@ -1855,7 +2474,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: UploadPetDocumentOptions,
     ) -> ApiResponse:
-        """The ``upload_pet_document`` operation."""
+        """The ``upload_pet_document`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_document_with_http_info(
@@ -1863,7 +2485,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: UploadPetDocumentOptions,
     ) -> "ApiResult[ApiResponse]":
-        """The ``upload_pet_document`` operation with its status code, headers and body."""
+        """The ``upload_pet_document`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_document_as_request(
@@ -1871,7 +2496,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: UploadPetDocumentOptions,
     ) -> BuiltRequest:
-        """The finished request of the ``upload_pet_document`` operation, not sent."""
+        """The finished request of the ``upload_pet_document`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_document_with_streaming_response(
@@ -1879,7 +2507,10 @@ class PetApiProtocol(Protocol):
         pet_id: Int64,
         options: UploadPetDocumentOptions,
     ) -> ByteStream:
-        """The ``upload_pet_document`` operation with its unread response body."""
+        """The ``upload_pet_document`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_document_octet(
@@ -1888,7 +2519,10 @@ class PetApiProtocol(Protocol):
         body: BodySource,
         options: Optional[UploadPetDocumentOctetOptions] = None,
     ) -> ApiResponse:
-        """The ``upload_pet_document_octet`` operation."""
+        """The ``upload_pet_document_octet`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_document_octet_with_http_info(
@@ -1897,7 +2531,10 @@ class PetApiProtocol(Protocol):
         body: BodySource,
         options: Optional[UploadPetDocumentOctetOptions] = None,
     ) -> "ApiResult[ApiResponse]":
-        """The ``upload_pet_document_octet`` operation with its status code, headers and body."""
+        """The ``upload_pet_document_octet`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_document_octet_as_request(
@@ -1906,7 +2543,10 @@ class PetApiProtocol(Protocol):
         body: BodySource,
         options: Optional[UploadPetDocumentOctetOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``upload_pet_document_octet`` operation, not sent."""
+        """The finished request of the ``upload_pet_document_octet`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_document_octet_with_streaming_response(
@@ -1915,7 +2555,10 @@ class PetApiProtocol(Protocol):
         body: BodySource,
         options: Optional[UploadPetDocumentOctetOptions] = None,
     ) -> ByteStream:
-        """The ``upload_pet_document_octet`` operation with its unread response body."""
+        """The ``upload_pet_document_octet`` operation with its unread response body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_scan(
@@ -1925,7 +2568,10 @@ class PetApiProtocol(Protocol):
         options: Optional[UploadPetScanOptions] = None,
         request_content_type: Optional[str] = None,
     ) -> ByteStream:
-        """The ``upload_pet_scan`` operation."""
+        """The ``upload_pet_scan`` operation.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_scan_with_http_info(
@@ -1935,7 +2581,10 @@ class PetApiProtocol(Protocol):
         options: Optional[UploadPetScanOptions] = None,
         request_content_type: Optional[str] = None,
     ) -> "ApiResult[ByteStream]":
-        """The ``upload_pet_scan`` operation with its status code, headers and body."""
+        """The ``upload_pet_scan`` operation with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_pet_scan_as_request(
@@ -1945,7 +2594,10 @@ class PetApiProtocol(Protocol):
         options: Optional[UploadPetScanOptions] = None,
         request_content_type: Optional[str] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``upload_pet_scan`` operation, not sent."""
+        """The finished request of the ``upload_pet_scan`` operation, not sent.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
 
@@ -1966,12 +2618,29 @@ class PetApi(BaseApi):
     ):
         super().__init__(api_client, config, authenticator, scheme_authenticators)
 
+    _add_pet_operation = OperationMetadata(
+        operation_id="addPet",
+        method="POST",
+        url_template="/pet",
+        tags=["pet"],
+        summary="Add a new pet to the store",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("apiKeyHeader", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_add_pet_operation)
     async def add_pet(
         self,
         pet: Pet,
         options: Optional[AddPetOptions] = None,
     ) -> Pet:
         """Add a new pet to the store
+        Tags: pet
+        Security: apiKeyHeader or petStoreBearer
         :param pet: Create a new pet in the store (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: Pet
@@ -1996,12 +2665,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_add_pet_operation)
     async def add_pet_with_http_info(
         self,
         pet: Pet,
         options: Optional[AddPetOptions] = None,
     ) -> "ApiResult[Pet]":
         """Add a new pet to the store, with its status code, headers and body.
+        Tags: pet
+        Security: apiKeyHeader or petStoreBearer
         :param pet: Create a new pet in the store (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -2040,17 +2712,19 @@ class PetApi(BaseApi):
             "Pet",
             auth=self._scheme_authenticator("apiKeyHeader", "petStoreBearer"),
             operation_name="add_pet",
-            operation_id="addPet",
-            url_template="/pet",
+            metadata=self._add_pet_operation,
             request_options=options,
         )
 
+    @_operation_details(_add_pet_operation)
     async def add_pet_as_request(
         self,
         pet: Pet,
         options: Optional[AddPetOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``add_pet`` and return it without sending it.
+        Tags: pet
+        Security: apiKeyHeader or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -2064,12 +2738,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_add_pet_operation)
     async def add_pet_with_streaming_response(
         self,
         pet: Pet,
         options: Optional[AddPetOptions] = None,
     ) -> ByteStream:
         """Perform the ``add_pet`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: apiKeyHeader or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -2083,6 +2760,21 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _add_pet_label_operation = OperationMetadata(
+        operation_id="addPetLabel",
+        method="POST",
+        url_template="/pet/{petId}/label",
+        tags=["pet"],
+        summary="Add a label to a pet",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_add_pet_label_operation)
     async def add_pet_label(
         self,
         pet_id: Int64,
@@ -2090,6 +2782,8 @@ class PetApi(BaseApi):
         options: Optional[AddPetLabelOptions] = None,
     ) -> None:
         """Add a label to a pet
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
         :param pet_id:  (required)
         :param pet_label:  (required)
@@ -2105,6 +2799,7 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_add_pet_label_operation)
     async def add_pet_label_with_http_info(
         self,
         pet_id: Int64,
@@ -2112,6 +2807,8 @@ class PetApi(BaseApi):
         options: Optional[AddPetLabelOptions] = None,
     ) -> "ApiResult[None]":
         """Add a label to a pet, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
         :param pet_id:  (required)
         :param pet_label:  (required)
@@ -2167,11 +2864,11 @@ class PetApi(BaseApi):
             None,
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="add_pet_label",
-            operation_id="addPetLabel",
-            url_template="/pet/{petId}/label",
+            metadata=self._add_pet_label_operation,
             request_options=options,
         )
 
+    @_operation_details(_add_pet_label_operation)
     async def add_pet_label_as_request(
         self,
         pet_id: Int64,
@@ -2179,6 +2876,8 @@ class PetApi(BaseApi):
         options: Optional[AddPetLabelOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``add_pet_label`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -2193,12 +2892,29 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _add_pet_label_form_operation = OperationMetadata(
+        operation_id="addPetLabel_form",
+        method="POST",
+        url_template="/pet/{petId}/label",
+        tags=["pet"],
+        summary="Add a label to a pet",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_add_pet_label_form_operation)
     async def add_pet_label_form(
         self,
         pet_id: Int64,
         options: AddPetLabelFormOptions,
     ) -> None:
         """Add a label to a pet
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2212,12 +2928,15 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_add_pet_label_form_operation)
     async def add_pet_label_form_with_http_info(
         self,
         pet_id: Int64,
         options: AddPetLabelFormOptions,
     ) -> "ApiResult[None]":
         """Add a label to a pet, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2272,17 +2991,19 @@ class PetApi(BaseApi):
             None,
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="add_pet_label_form",
-            operation_id="addPetLabel_form",
-            url_template="/pet/{petId}/label",
+            metadata=self._add_pet_label_form_operation,
             request_options=options,
         )
 
+    @_operation_details(_add_pet_label_form_operation)
     async def add_pet_label_form_as_request(
         self,
         pet_id: Int64,
         options: AddPetLabelFormOptions,
     ) -> BuiltRequest:
         """Build the request of ``add_pet_label_form`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -2296,12 +3017,29 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _add_pet_photos_operation = OperationMetadata(
+        operation_id="addPetPhotos",
+        method="POST",
+        url_template="/pet/{petId}/photos",
+        tags=["pet"],
+        summary="Add photos to the pet's gallery",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_add_pet_photos_operation)
     async def add_pet_photos(
         self,
         pet_id: Int64,
         options: AddPetPhotosOptions,
     ) -> List[Photo]:
         """Add photos to the pet's gallery
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2327,12 +3065,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_add_pet_photos_operation)
     async def add_pet_photos_with_http_info(
         self,
         pet_id: Int64,
         options: AddPetPhotosOptions,
     ) -> "ApiResult[List[Photo]]":
         """Add photos to the pet's gallery, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2396,17 +3137,19 @@ class PetApi(BaseApi):
             "List[Photo]",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="add_pet_photos",
-            operation_id="addPetPhotos",
-            url_template="/pet/{petId}/photos",
+            metadata=self._add_pet_photos_operation,
             request_options=options,
         )
 
+    @_operation_details(_add_pet_photos_operation)
     async def add_pet_photos_as_request(
         self,
         pet_id: Int64,
         options: AddPetPhotosOptions,
     ) -> BuiltRequest:
         """Build the request of ``add_pet_photos`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -2420,12 +3163,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_add_pet_photos_operation)
     async def add_pet_photos_with_streaming_response(
         self,
         pet_id: Int64,
         options: AddPetPhotosOptions,
     ) -> ByteStream:
         """Perform the ``add_pet_photos`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -2439,6 +3185,18 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _add_pet_treatment_operation = OperationMetadata(
+        operation_id="addPetTreatment",
+        method="POST",
+        url_template="/pet/{petId}/treatment",
+        tags=["pet"],
+        summary="Record a treatment for a pet",
+        deprecated=False,
+        security=[[SecurityRequirement("petstore_auth", ["write:pets"])]],
+        extensions={},
+    )
+
+    @_operation_details(_add_pet_treatment_operation)
     async def add_pet_treatment(
         self,
         pet_id: Int64,
@@ -2446,6 +3204,8 @@ class PetApi(BaseApi):
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> PetTreatment:
         """Record a treatment for a pet
+        Tags: pet
+        Security: petstore_auth (write:pets)
         :param pet_id:  (required)
         :param pet_treatment:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2471,6 +3231,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_add_pet_treatment_operation)
     async def add_pet_treatment_with_http_info(
         self,
         pet_id: Int64,
@@ -2478,6 +3239,8 @@ class PetApi(BaseApi):
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> "ApiResult[PetTreatment]":
         """Record a treatment for a pet, with its status code, headers and body.
+        Tags: pet
+        Security: petstore_auth (write:pets)
         :param pet_id:  (required)
         :param pet_treatment:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2531,11 +3294,11 @@ class PetApi(BaseApi):
             "PetTreatment",
             auth=None,
             operation_name="add_pet_treatment",
-            operation_id="addPetTreatment",
-            url_template="/pet/{petId}/treatment",
+            metadata=self._add_pet_treatment_operation,
             request_options=options,
         )
 
+    @_operation_details(_add_pet_treatment_operation)
     async def add_pet_treatment_as_request(
         self,
         pet_id: Int64,
@@ -2543,6 +3306,8 @@ class PetApi(BaseApi):
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``add_pet_treatment`` and return it without sending it.
+        Tags: pet
+        Security: petstore_auth (write:pets)
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -2557,6 +3322,7 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_add_pet_treatment_operation)
     async def add_pet_treatment_with_streaming_response(
         self,
         pet_id: Int64,
@@ -2564,6 +3330,8 @@ class PetApi(BaseApi):
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> ByteStream:
         """Perform the ``add_pet_treatment`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petstore_auth (write:pets)
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -2578,12 +3346,29 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _append_pet_note_operation = OperationMetadata(
+        operation_id="appendPetNote",
+        method="POST",
+        url_template="/pet/{petId}/notes/append",
+        tags=["pet"],
+        summary="Appends a note to a pet, where every option is optional and the body is a form",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_append_pet_note_operation)
     async def append_pet_note(
         self,
         pet_id: Int64,
         options: Optional[AppendPetNoteOptions] = None,
     ) -> None:
         """Appends a note to a pet, where every option is optional and the body is a form
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :raises ApiException: if fails to make API call
@@ -2595,12 +3380,15 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_append_pet_note_operation)
     async def append_pet_note_with_http_info(
         self,
         pet_id: Int64,
         options: Optional[AppendPetNoteOptions] = None,
     ) -> "ApiResult[None]":
         """Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -2650,17 +3438,19 @@ class PetApi(BaseApi):
             None,
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="append_pet_note",
-            operation_id="appendPetNote",
-            url_template="/pet/{petId}/notes/append",
+            metadata=self._append_pet_note_operation,
             request_options=options,
         )
 
+    @_operation_details(_append_pet_note_operation)
     async def append_pet_note_as_request(
         self,
         pet_id: Int64,
         options: Optional[AppendPetNoteOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``append_pet_note`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -2674,12 +3464,29 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _attach_pet_files_operation = OperationMetadata(
+        operation_id="attachPetFiles",
+        method="POST",
+        url_template="/pet/{petId}/attachments",
+        tags=["pet"],
+        summary="Attach files in a multipart/mixed request",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_attach_pet_files_operation)
     async def attach_pet_files(
         self,
         pet_id: Int64,
         options: AttachPetFilesOptions,
     ) -> ApiResponse:
         """Attach files in a multipart/mixed request
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2704,12 +3511,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_attach_pet_files_operation)
     async def attach_pet_files_with_http_info(
         self,
         pet_id: Int64,
         options: AttachPetFilesOptions,
     ) -> "ApiResult[ApiResponse]":
         """Attach files in a multipart/mixed request, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2770,17 +3580,19 @@ class PetApi(BaseApi):
             "ApiResponse",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="attach_pet_files",
-            operation_id="attachPetFiles",
-            url_template="/pet/{petId}/attachments",
+            metadata=self._attach_pet_files_operation,
             request_options=options,
         )
 
+    @_operation_details(_attach_pet_files_operation)
     async def attach_pet_files_as_request(
         self,
         pet_id: Int64,
         options: AttachPetFilesOptions,
     ) -> BuiltRequest:
         """Build the request of ``attach_pet_files`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -2794,12 +3606,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_attach_pet_files_operation)
     async def attach_pet_files_with_streaming_response(
         self,
         pet_id: Int64,
         options: AttachPetFilesOptions,
     ) -> ByteStream:
         """Perform the ``attach_pet_files`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -2813,12 +3628,29 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _attach_pet_image_operation = OperationMetadata(
+        operation_id="attachPetImage",
+        method="POST",
+        url_template="/pet/{petId}/images",
+        tags=["pet"],
+        summary="Upload an image whose content type the caller chooses",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_attach_pet_image_operation)
     async def attach_pet_image(
         self,
         pet_id: Int64,
         options: AttachPetImageOptions,
     ) -> ApiResponse:
         """Upload an image whose content type the caller chooses
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2843,12 +3675,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_attach_pet_image_operation)
     async def attach_pet_image_with_http_info(
         self,
         pet_id: Int64,
         options: AttachPetImageOptions,
     ) -> "ApiResult[ApiResponse]":
         """Upload an image whose content type the caller chooses, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2922,17 +3757,19 @@ class PetApi(BaseApi):
             "ApiResponse",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="attach_pet_image",
-            operation_id="attachPetImage",
-            url_template="/pet/{petId}/images",
+            metadata=self._attach_pet_image_operation,
             request_options=options,
         )
 
+    @_operation_details(_attach_pet_image_operation)
     async def attach_pet_image_as_request(
         self,
         pet_id: Int64,
         options: AttachPetImageOptions,
     ) -> BuiltRequest:
         """Build the request of ``attach_pet_image`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -2946,12 +3783,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_attach_pet_image_operation)
     async def attach_pet_image_with_streaming_response(
         self,
         pet_id: Int64,
         options: AttachPetImageOptions,
     ) -> ByteStream:
         """Perform the ``attach_pet_image`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -2965,12 +3805,26 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _create_adoption_operation = OperationMetadata(
+        operation_id="createAdoption",
+        method="POST",
+        url_template="/adoptions",
+        tags=["adoptions", "pet"],
+        summary="Create an adoption request",
+        deprecated=False,
+        security=[[SecurityRequirement("adoptionAuth", ["adoptions:write"])]],
+        extensions={},
+    )
+
+    @_operation_details(_create_adoption_operation)
     async def create_adoption(
         self,
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> Adoption:
         """Create an adoption request
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
         Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2995,12 +3849,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_create_adoption_operation)
     async def create_adoption_with_http_info(
         self,
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> "ApiResult[Adoption]":
         """Create an adoption request, with its status code, headers and body.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
         Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3044,17 +3901,19 @@ class PetApi(BaseApi):
                 },
             ),
             operation_name="create_adoption",
-            operation_id="createAdoption",
-            url_template="/adoptions",
+            metadata=self._create_adoption_operation,
             request_options=options,
         )
 
+    @_operation_details(_create_adoption_operation)
     async def create_adoption_as_request(
         self,
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``create_adoption`` and return it without sending it.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -3068,12 +3927,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_create_adoption_operation)
     async def create_adoption_with_streaming_response(
         self,
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> ByteStream:
         """Perform the ``create_adoption`` operation and return once the response headers arrive.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -3087,12 +3949,29 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _delete_pet_operation = OperationMetadata(
+        operation_id="deletePet",
+        method="DELETE",
+        url_template="/pet/{petId}",
+        tags=["pet"],
+        summary="Deletes a pet",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("adminBasic", [])],
+            [SecurityRequirement("machineAuth", ["pets:write"])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_delete_pet_operation)
     async def delete_pet(
         self,
         pet_id: Int64,
         options: Optional[DeletePetOptions] = None,
     ) -> None:
         """Deletes a pet
+        Tags: pet
+        Security: adminBasic or machineAuth (pets:write)
         Requires the OAuth scopes `pets:write` of `machineAuth`.
         :param pet_id: Pet id to delete (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3106,12 +3985,15 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_delete_pet_operation)
     async def delete_pet_with_http_info(
         self,
         pet_id: Int64,
         options: Optional[DeletePetOptions] = None,
     ) -> "ApiResult[None]":
         """Deletes a pet, with its status code, headers and body.
+        Tags: pet
+        Security: adminBasic or machineAuth (pets:write)
         Requires the OAuth scopes `pets:write` of `machineAuth`.
         :param pet_id: Pet id to delete (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3186,17 +4068,19 @@ class PetApi(BaseApi):
                 },
             ),
             operation_name="delete_pet",
-            operation_id="deletePet",
-            url_template="/pet/{petId}",
+            metadata=self._delete_pet_operation,
             request_options=options,
         )
 
+    @_operation_details(_delete_pet_operation)
     async def delete_pet_as_request(
         self,
         pet_id: Int64,
         options: Optional[DeletePetOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``delete_pet`` and return it without sending it.
+        Tags: pet
+        Security: adminBasic or machineAuth (pets:write)
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -3210,6 +4094,21 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _download_pet_document_operation = OperationMetadata(
+        operation_id="downloadPetDocument",
+        method="GET",
+        url_template="/pet/{petId}/documents/{documentId}",
+        tags=["pet"],
+        summary="Download a vet document",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_download_pet_document_operation)
     async def download_pet_document(
         self,
         pet_id: Int64,
@@ -3217,6 +4116,8 @@ class PetApi(BaseApi):
         options: Optional[DownloadPetDocumentOptions] = None,
     ) -> ByteStream:
         """Download a vet document
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
         :param pet_id:  (required)
         :param document_id:  (required)
@@ -3244,6 +4145,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_download_pet_document_operation)
     async def download_pet_document_with_http_info(
         self,
         pet_id: Int64,
@@ -3251,6 +4153,8 @@ class PetApi(BaseApi):
         options: Optional[DownloadPetDocumentOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """Download a vet document, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
         :param pet_id:  (required)
         :param document_id:  (required)
@@ -3313,11 +4217,11 @@ class PetApi(BaseApi):
             "application/json",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="download_pet_document",
-            operation_id="downloadPetDocument",
-            url_template="/pet/{petId}/documents/{documentId}",
+            metadata=self._download_pet_document_operation,
             request_options=options,
         )
 
+    @_operation_details(_download_pet_document_operation)
     async def download_pet_document_as_request(
         self,
         pet_id: Int64,
@@ -3325,6 +4229,8 @@ class PetApi(BaseApi):
         options: Optional[DownloadPetDocumentOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``download_pet_document`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -3339,12 +4245,29 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _find_pets_born_on_operation = OperationMetadata(
+        operation_id="findPetsBornOn",
+        method="GET",
+        url_template="/pet/born-on/{bornOn}",
+        tags=["pet"],
+        summary="List pets born on a given date",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_find_pets_born_on_operation)
     async def find_pets_born_on(
         self,
         born_on: date,
         options: Optional[FindPetsBornOnOptions] = None,
     ) -> List[Pet]:
         """List pets born on a given date
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param born_on: Date of birth to match (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: List[Pet]
@@ -3368,12 +4291,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_find_pets_born_on_operation)
     async def find_pets_born_on_with_http_info(
         self,
         born_on: date,
         options: Optional[FindPetsBornOnOptions] = None,
     ) -> "ApiResult[List[Pet]]":
         """List pets born on a given date, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param born_on: Date of birth to match (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -3419,17 +4345,19 @@ class PetApi(BaseApi):
             "List[Pet]",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="find_pets_born_on",
-            operation_id="findPetsBornOn",
-            url_template="/pet/born-on/{bornOn}",
+            metadata=self._find_pets_born_on_operation,
             request_options=options,
         )
 
+    @_operation_details(_find_pets_born_on_operation)
     async def find_pets_born_on_as_request(
         self,
         born_on: date,
         options: Optional[FindPetsBornOnOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``find_pets_born_on`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -3443,12 +4371,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_find_pets_born_on_operation)
     async def find_pets_born_on_with_streaming_response(
         self,
         born_on: date,
         options: Optional[FindPetsBornOnOptions] = None,
     ) -> ByteStream:
         """Perform the ``find_pets_born_on`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -3462,11 +4393,34 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _find_pets_by_status_operation = OperationMetadata(
+        operation_id="findPetsByStatus",
+        method="GET",
+        url_template="/pet/findByStatus",
+        tags=["pet", "adoptions"],
+        summary="Finds Pets by status",
+        deprecated=True,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={
+            "x-speakeasy-deprecation-message": '"Listing by status moved to the paged catalog"',
+            "x-speakeasy-deprecation-replacement": '"listPetCatalog"',
+            "x-ms-deprecation": '{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}',
+        },
+    )
+
+    @_operation_details(_find_pets_by_status_operation)
     async def find_pets_by_status(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> List[Pet]:
         """Finds Pets by status
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: List[Pet]
         :raises ApiException: if fails to make API call
@@ -3495,11 +4449,16 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_find_pets_by_status_operation)
     async def find_pets_by_status_with_http_info(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
         """Finds Pets by status, with its status code, headers and body.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -3606,16 +4565,20 @@ class PetApi(BaseApi):
             "List[Pet]",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="find_pets_by_status",
-            operation_id="findPetsByStatus",
-            url_template="/pet/findByStatus",
+            metadata=self._find_pets_by_status_operation,
             request_options=options,
         )
 
+    @_operation_details(_find_pets_by_status_operation)
     async def find_pets_by_status_as_request(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``find_pets_by_status`` and return it without sending it.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -3631,11 +4594,16 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_find_pets_by_status_operation)
     async def find_pets_by_status_with_streaming_response(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> ByteStream:
         """Perform the ``find_pets_by_status`` operation and return once the response headers arrive.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -3651,6 +4619,21 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _get_external_pet_info_operation = OperationMetadata(
+        operation_id="getExternalPetInfo",
+        method="GET",
+        url_template="/pet/{petId}/external",
+        tags=["pet"],
+        summary="Get external pet info",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_get_external_pet_info_operation)
     async def get_external_pet_info(
         self,
         pet_id: Int64,
@@ -3658,6 +4641,8 @@ class PetApi(BaseApi):
         options: Optional[GetExternalPetInfoOptions] = None,
     ) -> Pet:
         """Get external pet info
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param server: The server to send the request to, or None for the default.
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3683,6 +4668,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_external_pet_info_operation)
     async def get_external_pet_info_with_http_info(
         self,
         pet_id: Int64,
@@ -3690,6 +4676,8 @@ class PetApi(BaseApi):
         options: Optional[GetExternalPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
         """Get external pet info, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param server: The server to send the request to, or None for the default.
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3742,11 +4730,11 @@ class PetApi(BaseApi):
             "Pet",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_external_pet_info",
-            operation_id="getExternalPetInfo",
-            url_template="/pet/{petId}/external",
+            metadata=self._get_external_pet_info_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_external_pet_info_operation)
     async def get_external_pet_info_as_request(
         self,
         pet_id: Int64,
@@ -3754,6 +4742,8 @@ class PetApi(BaseApi):
         options: Optional[GetExternalPetInfoOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``get_external_pet_info`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -3768,6 +4758,7 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_get_external_pet_info_operation)
     async def get_external_pet_info_with_streaming_response(
         self,
         pet_id: Int64,
@@ -3775,6 +4766,8 @@ class PetApi(BaseApi):
         options: Optional[GetExternalPetInfoOptions] = None,
     ) -> ByteStream:
         """Perform the ``get_external_pet_info`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -3789,6 +4782,21 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _get_multi_server_pet_info_operation = OperationMetadata(
+        operation_id="getMultiServerPetInfo",
+        method="GET",
+        url_template="/pet/{petId}/multi",
+        tags=["pet"],
+        summary="Get multi-server pet info",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_get_multi_server_pet_info_operation)
     async def get_multi_server_pet_info(
         self,
         pet_id: Int64,
@@ -3796,6 +4804,8 @@ class PetApi(BaseApi):
         options: Optional[GetMultiServerPetInfoOptions] = None,
     ) -> Pet:
         """Get multi-server pet info
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param server: The server to send the request to, or None for the default.
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3821,6 +4831,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_multi_server_pet_info_operation)
     async def get_multi_server_pet_info_with_http_info(
         self,
         pet_id: Int64,
@@ -3828,6 +4839,8 @@ class PetApi(BaseApi):
         options: Optional[GetMultiServerPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
         """Get multi-server pet info, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param server: The server to send the request to, or None for the default.
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3880,11 +4893,11 @@ class PetApi(BaseApi):
             "Pet",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_multi_server_pet_info",
-            operation_id="getMultiServerPetInfo",
-            url_template="/pet/{petId}/multi",
+            metadata=self._get_multi_server_pet_info_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_multi_server_pet_info_operation)
     async def get_multi_server_pet_info_as_request(
         self,
         pet_id: Int64,
@@ -3892,6 +4905,8 @@ class PetApi(BaseApi):
         options: Optional[GetMultiServerPetInfoOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``get_multi_server_pet_info`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -3906,6 +4921,7 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_get_multi_server_pet_info_operation)
     async def get_multi_server_pet_info_with_streaming_response(
         self,
         pet_id: Int64,
@@ -3913,6 +4929,8 @@ class PetApi(BaseApi):
         options: Optional[GetMultiServerPetInfoOptions] = None,
     ) -> ByteStream:
         """Perform the ``get_multi_server_pet_info`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -3927,12 +4945,29 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _get_pet_avatar_operation = OperationMetadata(
+        operation_id="getPetAvatar",
+        method="GET",
+        url_template="/pet/{petId}/avatar",
+        tags=["pet"],
+        summary="Get the pet's profile photo",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_get_pet_avatar_operation)
     async def get_pet_avatar(
         self,
         pet_id: Int64,
         options: Optional[GetPetAvatarOptions] = None,
     ) -> ByteStream:
         """Get the pet's profile photo
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns the raw image bytes of the pet's current avatar.
         :param pet_id:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3958,12 +4993,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_pet_avatar_operation)
     async def get_pet_avatar_with_http_info(
         self,
         pet_id: Int64,
         options: Optional[GetPetAvatarOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """Get the pet's profile photo, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns the raw image bytes of the pet's current avatar.
         :param pet_id:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4010,17 +5048,19 @@ class PetApi(BaseApi):
             "application/json",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_avatar",
-            operation_id="getPetAvatar",
-            url_template="/pet/{petId}/avatar",
+            metadata=self._get_pet_avatar_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_pet_avatar_operation)
     async def get_pet_avatar_as_request(
         self,
         pet_id: Int64,
         options: Optional[GetPetAvatarOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``get_pet_avatar`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -4034,12 +5074,29 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _get_pet_avatar_thumbnail_operation = OperationMetadata(
+        operation_id="getPetAvatarThumbnail",
+        method="GET",
+        url_template="/pet/{petId}/avatar/thumbnail",
+        tags=["pet"],
+        summary="Get the pet's avatar thumbnail as base64",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_get_pet_avatar_thumbnail_operation)
     async def get_pet_avatar_thumbnail(
         self,
         pet_id: Int64,
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> bytes:
         """Get the pet's avatar thumbnail as base64
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
         :param pet_id:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4065,12 +5122,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_pet_avatar_thumbnail_operation)
     async def get_pet_avatar_thumbnail_with_http_info(
         self,
         pet_id: Int64,
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> "ApiResult[bytes]":
         """Get the pet's avatar thumbnail as base64, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
         :param pet_id:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4118,17 +5178,19 @@ class PetApi(BaseApi):
             "bytes",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_avatar_thumbnail",
-            operation_id="getPetAvatarThumbnail",
-            url_template="/pet/{petId}/avatar/thumbnail",
+            metadata=self._get_pet_avatar_thumbnail_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_pet_avatar_thumbnail_operation)
     async def get_pet_avatar_thumbnail_as_request(
         self,
         pet_id: Int64,
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``get_pet_avatar_thumbnail`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -4142,12 +5204,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_get_pet_avatar_thumbnail_operation)
     async def get_pet_avatar_thumbnail_with_streaming_response(
         self,
         pet_id: Int64,
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> ByteStream:
         """Perform the ``get_pet_avatar_thumbnail`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -4161,6 +5226,21 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _get_pet_by_id_operation = OperationMetadata(
+        operation_id="getPetById",
+        method="GET",
+        url_template="/pet/{petId}",
+        tags=["pet"],
+        summary="Find pet by ID",
+        deprecated=True,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_get_pet_by_id_operation)
     async def get_pet_by_id(
         self,
         pet_id: Int64,
@@ -4168,6 +5248,9 @@ class PetApi(BaseApi):
         options: Optional[GetPetByIdOptions] = None,
     ) -> Pet:
         """Find pet by ID
+        Tags: pet
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
         Returns a single pet
         :param pet_id: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes. (required)
         # Small breed ID
@@ -4208,6 +5291,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_pet_by_id_operation)
     async def get_pet_by_id_with_http_info(
         self,
         pet_id: Int64,
@@ -4215,6 +5299,9 @@ class PetApi(BaseApi):
         options: Optional[GetPetByIdOptions] = None,
     ) -> "ApiResult[Pet]":
         """Find pet by ID, with its status code, headers and body.
+        Tags: pet
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
         Returns a single pet
         :param pet_id: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes. (required)
         :param server: The server to send the request to, or None for the default.
@@ -4273,11 +5360,11 @@ class PetApi(BaseApi):
             "Pet",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_by_id",
-            operation_id="getPetById",
-            url_template="/pet/{petId}",
+            metadata=self._get_pet_by_id_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_pet_by_id_operation)
     async def get_pet_by_id_as_request(
         self,
         pet_id: Int64,
@@ -4285,6 +5372,9 @@ class PetApi(BaseApi):
         options: Optional[GetPetByIdOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``get_pet_by_id`` and return it without sending it.
+        Tags: pet
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -4302,6 +5392,7 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_get_pet_by_id_operation)
     async def get_pet_by_id_with_streaming_response(
         self,
         pet_id: Int64,
@@ -4309,6 +5400,9 @@ class PetApi(BaseApi):
         options: Optional[GetPetByIdOptions] = None,
     ) -> ByteStream:
         """Perform the ``get_pet_by_id`` operation and return once the response headers arrive.
+        Tags: pet
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -4326,12 +5420,29 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _get_pet_by_name_operation = OperationMetadata(
+        operation_id="getPetByName",
+        method="GET",
+        url_template="/pet/byName/{name}",
+        tags=["pet"],
+        summary="Look up a pet by name (simple string path param + required query)",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_get_pet_by_name_operation)
     async def get_pet_by_name(
         self,
         name: StrictStr,
         options: GetPetByNameOptions,
     ) -> Pet:
         """Look up a pet by name (simple string path param + required query)
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param name:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: Pet
@@ -4355,12 +5466,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_pet_by_name_operation)
     async def get_pet_by_name_with_http_info(
         self,
         name: StrictStr,
         options: GetPetByNameOptions,
     ) -> "ApiResult[Pet]":
         """Look up a pet by name (simple string path param + required query), with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param name:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -4450,17 +5564,19 @@ class PetApi(BaseApi):
             "Pet",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_by_name",
-            operation_id="getPetByName",
-            url_template="/pet/byName/{name}",
+            metadata=self._get_pet_by_name_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_pet_by_name_operation)
     async def get_pet_by_name_as_request(
         self,
         name: StrictStr,
         options: GetPetByNameOptions,
     ) -> BuiltRequest:
         """Build the request of ``get_pet_by_name`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -4474,12 +5590,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_get_pet_by_name_operation)
     async def get_pet_by_name_with_streaming_response(
         self,
         name: StrictStr,
         options: GetPetByNameOptions,
     ) -> ByteStream:
         """Perform the ``get_pet_by_name`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -4493,11 +5612,28 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _get_pet_by_note_operation = OperationMetadata(
+        operation_id="getPetByNote",
+        method="GET",
+        url_template="/pet/byNote",
+        tags=["pet"],
+        summary="Look up a pet by note (required query parameters whose value may be null)",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_get_pet_by_note_operation)
     async def get_pet_by_note(
         self,
         options: GetPetByNoteOptions,
     ) -> Pet:
         """Look up a pet by note (required query parameters whose value may be null)
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: Pet
         :raises ApiException: if fails to make API call
@@ -4519,11 +5655,14 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_pet_by_note_operation)
     async def get_pet_by_note_with_http_info(
         self,
         options: GetPetByNoteOptions,
     ) -> "ApiResult[Pet]":
         """Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -4591,16 +5730,18 @@ class PetApi(BaseApi):
             "Pet",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_by_note",
-            operation_id="getPetByNote",
-            url_template="/pet/byNote",
+            metadata=self._get_pet_by_note_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_pet_by_note_operation)
     async def get_pet_by_note_as_request(
         self,
         options: GetPetByNoteOptions,
     ) -> BuiltRequest:
         """Build the request of ``get_pet_by_note`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -4613,11 +5754,14 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_get_pet_by_note_operation)
     async def get_pet_by_note_with_streaming_response(
         self,
         options: GetPetByNoteOptions,
     ) -> ByteStream:
         """Perform the ``get_pet_by_note`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -4630,12 +5774,30 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _get_pet_passport_operation = OperationMetadata(
+        operation_id="getPetPassport",
+        method="GET",
+        url_template="/pet/{petId}/passport",
+        tags=["pet"],
+        summary="Get the pet's passport",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={"x-fern-availability": '"beta"'},
+    )
+
+    @_operation_details(_get_pet_passport_operation)
     async def get_pet_passport(
         self,
         pet_id: Int64,
         options: Optional[GetPetPassportOptions] = None,
     ) -> PetPassport:
         """Get the pet's passport
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-fern-availability="beta"
         Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
         :param pet_id:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4661,12 +5823,16 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_pet_passport_operation)
     async def get_pet_passport_with_http_info(
         self,
         pet_id: Int64,
         options: Optional[GetPetPassportOptions] = None,
     ) -> "ApiResult[PetPassport]":
         """Get the pet's passport, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-fern-availability="beta"
         Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
         :param pet_id:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4714,17 +5880,20 @@ class PetApi(BaseApi):
             "PetPassport",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_passport",
-            operation_id="getPetPassport",
-            url_template="/pet/{petId}/passport",
+            metadata=self._get_pet_passport_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_pet_passport_operation)
     async def get_pet_passport_as_request(
         self,
         pet_id: Int64,
         options: Optional[GetPetPassportOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``get_pet_passport`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-fern-availability="beta"
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -4738,12 +5907,16 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_get_pet_passport_operation)
     async def get_pet_passport_with_streaming_response(
         self,
         pet_id: Int64,
         options: Optional[GetPetPassportOptions] = None,
     ) -> ByteStream:
         """Perform the ``get_pet_passport`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-fern-availability="beta"
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -4757,6 +5930,21 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _get_pet_photo_operation = OperationMetadata(
+        operation_id="getPetPhoto",
+        method="GET",
+        url_template="/pet/{petId}/photos/{photoId}",
+        tags=["pet"],
+        summary="Get a photo or its metadata",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_get_pet_photo_operation)
     async def get_pet_photo(
         self,
         pet_id: Int64,
@@ -4764,6 +5952,8 @@ class PetApi(BaseApi):
         options: Optional[GetPetPhotoOptions] = None,
     ) -> ByteStream:
         """Get a photo or its metadata
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
         :param pet_id:  (required)
         :param photo_id:  (required)
@@ -4791,6 +5981,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_pet_photo_operation)
     async def get_pet_photo_with_http_info(
         self,
         pet_id: Int64,
@@ -4798,6 +5989,8 @@ class PetApi(BaseApi):
         options: Optional[GetPetPhotoOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """Get a photo or its metadata, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
         :param pet_id:  (required)
         :param photo_id:  (required)
@@ -4860,11 +6053,11 @@ class PetApi(BaseApi):
             "application/json",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_photo",
-            operation_id="getPetPhoto",
-            url_template="/pet/{petId}/photos/{photoId}",
+            metadata=self._get_pet_photo_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_pet_photo_operation)
     async def get_pet_photo_as_request(
         self,
         pet_id: Int64,
@@ -4872,6 +6065,8 @@ class PetApi(BaseApi):
         options: Optional[GetPetPhotoOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``get_pet_photo`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -4886,6 +6081,21 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _get_pet_photo_jpeg_operation = OperationMetadata(
+        operation_id="getPetPhoto_jpeg",
+        method="GET",
+        url_template="/pet/{petId}/photos/{photoId}",
+        tags=["pet"],
+        summary="Get a photo or its metadata",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_get_pet_photo_jpeg_operation)
     async def get_pet_photo_jpeg(
         self,
         pet_id: Int64,
@@ -4893,6 +6103,8 @@ class PetApi(BaseApi):
         options: Optional[GetPetPhotoJpegOptions] = None,
     ) -> ByteStream:
         """Get a photo or its metadata
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
         :param pet_id:  (required)
         :param photo_id:  (required)
@@ -4920,6 +6132,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_pet_photo_jpeg_operation)
     async def get_pet_photo_jpeg_with_http_info(
         self,
         pet_id: Int64,
@@ -4927,6 +6140,8 @@ class PetApi(BaseApi):
         options: Optional[GetPetPhotoJpegOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """Get a photo or its metadata, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
         :param pet_id:  (required)
         :param photo_id:  (required)
@@ -4989,11 +6204,11 @@ class PetApi(BaseApi):
             "application/json",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_photo_jpeg",
-            operation_id="getPetPhoto_jpeg",
-            url_template="/pet/{petId}/photos/{photoId}",
+            metadata=self._get_pet_photo_jpeg_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_pet_photo_jpeg_operation)
     async def get_pet_photo_jpeg_as_request(
         self,
         pet_id: Int64,
@@ -5001,6 +6216,8 @@ class PetApi(BaseApi):
         options: Optional[GetPetPhotoJpegOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``get_pet_photo_jpeg`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -5015,6 +6232,21 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _get_pet_photo_png_operation = OperationMetadata(
+        operation_id="getPetPhoto_png",
+        method="GET",
+        url_template="/pet/{petId}/photos/{photoId}",
+        tags=["pet"],
+        summary="Get a photo or its metadata",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_get_pet_photo_png_operation)
     async def get_pet_photo_png(
         self,
         pet_id: Int64,
@@ -5022,6 +6254,8 @@ class PetApi(BaseApi):
         options: Optional[GetPetPhotoPngOptions] = None,
     ) -> ByteStream:
         """Get a photo or its metadata
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
         :param pet_id:  (required)
         :param photo_id:  (required)
@@ -5049,6 +6283,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_pet_photo_png_operation)
     async def get_pet_photo_png_with_http_info(
         self,
         pet_id: Int64,
@@ -5056,6 +6291,8 @@ class PetApi(BaseApi):
         options: Optional[GetPetPhotoPngOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """Get a photo or its metadata, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
         :param pet_id:  (required)
         :param photo_id:  (required)
@@ -5118,11 +6355,11 @@ class PetApi(BaseApi):
             "application/json",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_photo_png",
-            operation_id="getPetPhoto_png",
-            url_template="/pet/{petId}/photos/{photoId}",
+            metadata=self._get_pet_photo_png_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_pet_photo_png_operation)
     async def get_pet_photo_png_as_request(
         self,
         pet_id: Int64,
@@ -5130,6 +6367,8 @@ class PetApi(BaseApi):
         options: Optional[GetPetPhotoPngOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``get_pet_photo_png`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -5144,6 +6383,21 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _get_pet_summary_operation = OperationMetadata(
+        operation_id="getPetSummary",
+        method="GET",
+        url_template="/pet/{petId}/summary/{asOf}",
+        tags=["pet"],
+        summary='Get a <plain> "text" summary & it\'s short',
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_get_pet_summary_operation)
     async def get_pet_summary(
         self,
         pet_id: Int64,
@@ -5151,6 +6405,8 @@ class PetApi(BaseApi):
         options: GetPetSummaryOptions,
     ) -> StrictStr:
         """Get a <plain> \"text\" summary & it's short
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns '''plain''' text for /pets/#{id} and <b> & \"c\" it's done
         :param pet_id:  (required)
         :param as_of: Summary date, sent as a matrix-style path segment (required)
@@ -5181,6 +6437,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_pet_summary_operation)
     async def get_pet_summary_with_http_info(
         self,
         pet_id: Int64,
@@ -5188,6 +6445,8 @@ class PetApi(BaseApi):
         options: GetPetSummaryOptions,
     ) -> "ApiResult[StrictStr]":
         """Get a <plain> \"text\" summary & it's short, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Returns '''plain''' text for /pets/#{id} and <b> & \"c\" it's done
         :param pet_id:  (required)
         :param as_of: Summary date, sent as a matrix-style path segment (required)
@@ -5295,11 +6554,11 @@ class PetApi(BaseApi):
             "StrictStr",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_summary",
-            operation_id="getPetSummary",
-            url_template="/pet/{petId}/summary/{asOf}",
+            metadata=self._get_pet_summary_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_pet_summary_operation)
     async def get_pet_summary_as_request(
         self,
         pet_id: Int64,
@@ -5307,6 +6566,8 @@ class PetApi(BaseApi):
         options: GetPetSummaryOptions,
     ) -> BuiltRequest:
         """Build the request of ``get_pet_summary`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -5321,6 +6582,7 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_get_pet_summary_operation)
     async def get_pet_summary_with_streaming_response(
         self,
         pet_id: Int64,
@@ -5328,6 +6590,8 @@ class PetApi(BaseApi):
         options: GetPetSummaryOptions,
     ) -> ByteStream:
         """Perform the ``get_pet_summary`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -5342,6 +6606,21 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _get_pet_tag_operation = OperationMetadata(
+        operation_id="getPetTag",
+        method="GET",
+        url_template="/pet/{petId}/tag/{tagName}",
+        tags=["pet"],
+        summary="Get a tag for a pet",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_get_pet_tag_operation)
     async def get_pet_tag(
         self,
         pet_id: Int64,
@@ -5349,6 +6628,8 @@ class PetApi(BaseApi):
         options: Optional[GetPetTagOptions] = None,
     ) -> Pet:
         """Get a tag for a pet
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param tag_name:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5374,6 +6655,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_pet_tag_operation)
     async def get_pet_tag_with_http_info(
         self,
         pet_id: Int64,
@@ -5381,6 +6663,8 @@ class PetApi(BaseApi):
         options: Optional[GetPetTagOptions] = None,
     ) -> "ApiResult[Pet]":
         """Get a tag for a pet, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param tag_name:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5598,11 +6882,11 @@ class PetApi(BaseApi):
             "Pet",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_pet_tag",
-            operation_id="getPetTag",
-            url_template="/pet/{petId}/tag/{tagName}",
+            metadata=self._get_pet_tag_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_pet_tag_operation)
     async def get_pet_tag_as_request(
         self,
         pet_id: Int64,
@@ -5610,6 +6894,8 @@ class PetApi(BaseApi):
         options: Optional[GetPetTagOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``get_pet_tag`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -5624,6 +6910,7 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_get_pet_tag_operation)
     async def get_pet_tag_with_streaming_response(
         self,
         pet_id: Int64,
@@ -5631,6 +6918,8 @@ class PetApi(BaseApi):
         options: Optional[GetPetTagOptions] = None,
     ) -> ByteStream:
         """Perform the ``get_pet_tag`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -5645,6 +6934,21 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _get_staging_pet_info_operation = OperationMetadata(
+        operation_id="getStagingPetInfo",
+        method="GET",
+        url_template="/pet/{petId}/staging",
+        tags=["pet"],
+        summary="Get staging pet info",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_get_staging_pet_info_operation)
     async def get_staging_pet_info(
         self,
         pet_id: Int64,
@@ -5652,6 +6956,8 @@ class PetApi(BaseApi):
         options: Optional[GetStagingPetInfoOptions] = None,
     ) -> Pet:
         """Get staging pet info
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param server: The server to send the request to, or None for the default.
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5677,6 +6983,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_staging_pet_info_operation)
     async def get_staging_pet_info_with_http_info(
         self,
         pet_id: Int64,
@@ -5684,6 +6991,8 @@ class PetApi(BaseApi):
         options: Optional[GetStagingPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
         """Get staging pet info, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param server: The server to send the request to, or None for the default.
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5736,11 +7045,11 @@ class PetApi(BaseApi):
             "Pet",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="get_staging_pet_info",
-            operation_id="getStagingPetInfo",
-            url_template="/pet/{petId}/staging",
+            metadata=self._get_staging_pet_info_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_staging_pet_info_operation)
     async def get_staging_pet_info_as_request(
         self,
         pet_id: Int64,
@@ -5748,6 +7057,8 @@ class PetApi(BaseApi):
         options: Optional[GetStagingPetInfoOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``get_staging_pet_info`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -5762,6 +7073,7 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_get_staging_pet_info_operation)
     async def get_staging_pet_info_with_streaming_response(
         self,
         pet_id: Int64,
@@ -5769,6 +7081,8 @@ class PetApi(BaseApi):
         options: Optional[GetStagingPetInfoOptions] = None,
     ) -> ByteStream:
         """Perform the ``get_staging_pet_info`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -5783,11 +7097,25 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _list_pet_archive_operation = OperationMetadata(
+        operation_id="listPetArchive",
+        method="GET",
+        url_template="/pet/archive",
+        tags=["pet"],
+        summary="Lists archived pets; it looks paged, and the generator option says it is not",
+        deprecated=False,
+        security=[[SecurityRequirement("petStoreBearer", [])]],
+        extensions={},
+    )
+
+    @_operation_details(_list_pet_archive_operation)
     async def list_pet_archive(
         self,
         options: Optional[ListPetArchiveOptions] = None,
     ) -> PetArchivePage:
         """Lists archived pets; it looks paged, and the generator option says it is not
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: PetArchivePage
         :raises ApiException: if fails to make API call
@@ -5809,11 +7137,14 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_list_pet_archive_operation)
     async def list_pet_archive_with_http_info(
         self,
         options: Optional[ListPetArchiveOptions] = None,
     ) -> "ApiResult[PetArchivePage]":
         """Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -5861,16 +7192,18 @@ class PetApi(BaseApi):
             "PetArchivePage",
             auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_archive",
-            operation_id="listPetArchive",
-            url_template="/pet/archive",
+            metadata=self._list_pet_archive_operation,
             request_options=options,
         )
 
+    @_operation_details(_list_pet_archive_operation)
     async def list_pet_archive_as_request(
         self,
         options: Optional[ListPetArchiveOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``list_pet_archive`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -5883,11 +7216,14 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_list_pet_archive_operation)
     async def list_pet_archive_with_streaming_response(
         self,
         options: Optional[ListPetArchiveOptions] = None,
     ) -> ByteStream:
         """Perform the ``list_pet_archive`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -5900,11 +7236,25 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _list_pet_catalog_operation = OperationMetadata(
+        operation_id="listPetCatalog",
+        method="GET",
+        url_template="/pet/catalog",
+        tags=["pet"],
+        summary="Lists the pet catalog one page at a time with a next-cursor token",
+        deprecated=False,
+        security=[[SecurityRequirement("petStoreBearer", [])]],
+        extensions={},
+    )
+
+    @_operation_details(_list_pet_catalog_operation)
     async def list_pet_catalog(
         self,
         options: Optional[ListPetCatalogOptions] = None,
     ) -> PetCatalogPage:
         """Lists the pet catalog one page at a time with a next-cursor token
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: PetCatalogPage
         :raises ApiException: if fails to make API call
@@ -5926,11 +7276,14 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_list_pet_catalog_operation)
     async def list_pet_catalog_with_http_info(
         self,
         options: Optional[ListPetCatalogOptions] = None,
     ) -> "ApiResult[PetCatalogPage]":
         """Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -6014,16 +7367,18 @@ class PetApi(BaseApi):
             "PetCatalogPage",
             auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_catalog",
-            operation_id="listPetCatalog",
-            url_template="/pet/catalog",
+            metadata=self._list_pet_catalog_operation,
             request_options=options,
         )
 
+    @_operation_details(_list_pet_catalog_operation)
     async def list_pet_catalog_as_request(
         self,
         options: Optional[ListPetCatalogOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``list_pet_catalog`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -6036,11 +7391,14 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_list_pet_catalog_operation)
     async def list_pet_catalog_with_streaming_response(
         self,
         options: Optional[ListPetCatalogOptions] = None,
     ) -> ByteStream:
         """Perform the ``list_pet_catalog`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -6053,11 +7411,14 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    @_operation_details(_list_pet_catalog_operation)
     def list_pet_catalog_pages(
         self,
         options: Optional[ListPetCatalogOptions] = None,
     ) -> "Paginator[Pet, StrictStr]":
         """Lists the pet catalog one page at a time with a next-cursor token (as a paginator)
+        Tags: pet
+        Security: petStoreBearer
 
         Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
         item or a page, and each next page is requested only when you ask for more. Every page is
@@ -6090,11 +7451,25 @@ class PetApi(BaseApi):
             "/pet/catalog",
         )
 
+    _list_pet_events_operation = OperationMetadata(
+        operation_id="listPetEvents",
+        method="GET",
+        url_template="/pet/events",
+        tags=["pet"],
+        summary="Lists pet events; only the generator option says it is paged",
+        deprecated=False,
+        security=[[SecurityRequirement("petStoreBearer", [])]],
+        extensions={},
+    )
+
+    @_operation_details(_list_pet_events_operation)
     async def list_pet_events(
         self,
         options: Optional[ListPetEventsOptions] = None,
     ) -> PetEventPage:
         """Lists pet events; only the generator option says it is paged
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: PetEventPage
         :raises ApiException: if fails to make API call
@@ -6116,11 +7491,14 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_list_pet_events_operation)
     async def list_pet_events_with_http_info(
         self,
         options: Optional[ListPetEventsOptions] = None,
     ) -> "ApiResult[PetEventPage]":
         """Lists pet events; only the generator option says it is paged, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -6168,16 +7546,18 @@ class PetApi(BaseApi):
             "PetEventPage",
             auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_events",
-            operation_id="listPetEvents",
-            url_template="/pet/events",
+            metadata=self._list_pet_events_operation,
             request_options=options,
         )
 
+    @_operation_details(_list_pet_events_operation)
     async def list_pet_events_as_request(
         self,
         options: Optional[ListPetEventsOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``list_pet_events`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -6190,11 +7570,14 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_list_pet_events_operation)
     async def list_pet_events_with_streaming_response(
         self,
         options: Optional[ListPetEventsOptions] = None,
     ) -> ByteStream:
         """Perform the ``list_pet_events`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -6207,11 +7590,14 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    @_operation_details(_list_pet_events_operation)
     def list_pet_events_pages(
         self,
         options: Optional[ListPetEventsOptions] = None,
     ) -> "Paginator[StrictStr, StrictStr]":
         """Lists pet events; only the generator option says it is paged (as a paginator)
+        Tags: pet
+        Security: petStoreBearer
 
         Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
         item or a page, and each next page is requested only when you ask for more. Every page is
@@ -6244,11 +7630,25 @@ class PetApi(BaseApi):
             "/pet/events",
         )
 
+    _list_pet_feed_operation = OperationMetadata(
+        operation_id="listPetFeed",
+        method="GET",
+        url_template="/pet/feed",
+        tags=["pet"],
+        summary="Lists the pet feed one page at a time with a Link header",
+        deprecated=False,
+        security=[[SecurityRequirement("petStoreBearer", [])]],
+        extensions={},
+    )
+
+    @_operation_details(_list_pet_feed_operation)
     async def list_pet_feed(
         self,
         options: Optional[ListPetFeedOptions] = None,
     ) -> List[Pet]:
         """Lists the pet feed one page at a time with a Link header
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: List[Pet]
         :raises ApiException: if fails to make API call
@@ -6270,11 +7670,14 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_list_pet_feed_operation)
     async def list_pet_feed_with_http_info(
         self,
         options: Optional[ListPetFeedOptions] = None,
     ) -> "ApiResult[List[Pet]]":
         """Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -6322,16 +7725,18 @@ class PetApi(BaseApi):
             "List[Pet]",
             auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_feed",
-            operation_id="listPetFeed",
-            url_template="/pet/feed",
+            metadata=self._list_pet_feed_operation,
             request_options=options,
         )
 
+    @_operation_details(_list_pet_feed_operation)
     async def list_pet_feed_as_request(
         self,
         options: Optional[ListPetFeedOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``list_pet_feed`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -6344,11 +7749,14 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_list_pet_feed_operation)
     async def list_pet_feed_with_streaming_response(
         self,
         options: Optional[ListPetFeedOptions] = None,
     ) -> ByteStream:
         """Perform the ``list_pet_feed`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -6361,11 +7769,14 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    @_operation_details(_list_pet_feed_operation)
     def list_pet_feed_pages(
         self,
         options: Optional[ListPetFeedOptions] = None,
     ) -> "Paginator[Pet, None]":
         """Lists the pet feed one page at a time with a Link header (as a paginator)
+        Tags: pet
+        Security: petStoreBearer
 
         Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
         item or a page, and each next page is requested only when you ask for more. Every page is
@@ -6395,11 +7806,25 @@ class PetApi(BaseApi):
             "/pet/feed",
         )
 
+    _list_pet_matches_operation = OperationMetadata(
+        operation_id="listPetMatches",
+        method="GET",
+        url_template="/pet/matches",
+        tags=["pet"],
+        summary="Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+        deprecated=False,
+        security=[[SecurityRequirement("petStoreBearer", [])]],
+        extensions={},
+    )
+
+    @_operation_details(_list_pet_matches_operation)
     async def list_pet_matches(
         self,
         options: Optional[ListPetMatchesOptions] = None,
     ) -> PetMatchPage:
         """Finds pets and their owners; two lists make it ambiguous, so it is not paged
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: PetMatchPage
         :raises ApiException: if fails to make API call
@@ -6421,11 +7846,14 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_list_pet_matches_operation)
     async def list_pet_matches_with_http_info(
         self,
         options: Optional[ListPetMatchesOptions] = None,
     ) -> "ApiResult[PetMatchPage]":
         """Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -6473,16 +7901,18 @@ class PetApi(BaseApi):
             "PetMatchPage",
             auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_matches",
-            operation_id="listPetMatches",
-            url_template="/pet/matches",
+            metadata=self._list_pet_matches_operation,
             request_options=options,
         )
 
+    @_operation_details(_list_pet_matches_operation)
     async def list_pet_matches_as_request(
         self,
         options: Optional[ListPetMatchesOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``list_pet_matches`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -6495,11 +7925,14 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_list_pet_matches_operation)
     async def list_pet_matches_with_streaming_response(
         self,
         options: Optional[ListPetMatchesOptions] = None,
     ) -> ByteStream:
         """Perform the ``list_pet_matches`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -6512,11 +7945,25 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _list_pet_next_url_operation = OperationMetadata(
+        operation_id="listPetNextUrl",
+        method="GET",
+        url_template="/pet/next",
+        tags=["pet"],
+        summary="Lists pets with the URL of the next page in the body",
+        deprecated=False,
+        security=[[SecurityRequirement("petStoreBearer", [])]],
+        extensions={},
+    )
+
+    @_operation_details(_list_pet_next_url_operation)
     async def list_pet_next_url(
         self,
         options: Optional[ListPetNextUrlOptions] = None,
     ) -> PetNextUrlPage:
         """Lists pets with the URL of the next page in the body
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: PetNextUrlPage
         :raises ApiException: if fails to make API call
@@ -6538,11 +7985,14 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_list_pet_next_url_operation)
     async def list_pet_next_url_with_http_info(
         self,
         options: Optional[ListPetNextUrlOptions] = None,
     ) -> "ApiResult[PetNextUrlPage]":
         """Lists pets with the URL of the next page in the body, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -6590,16 +8040,18 @@ class PetApi(BaseApi):
             "PetNextUrlPage",
             auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_next_url",
-            operation_id="listPetNextUrl",
-            url_template="/pet/next",
+            metadata=self._list_pet_next_url_operation,
             request_options=options,
         )
 
+    @_operation_details(_list_pet_next_url_operation)
     async def list_pet_next_url_as_request(
         self,
         options: Optional[ListPetNextUrlOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``list_pet_next_url`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -6612,11 +8064,14 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_list_pet_next_url_operation)
     async def list_pet_next_url_with_streaming_response(
         self,
         options: Optional[ListPetNextUrlOptions] = None,
     ) -> ByteStream:
         """Perform the ``list_pet_next_url`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -6629,11 +8084,14 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    @_operation_details(_list_pet_next_url_operation)
     def list_pet_next_url_pages(
         self,
         options: Optional[ListPetNextUrlOptions] = None,
     ) -> "Paginator[Pet, None]":
         """Lists pets with the URL of the next page in the body (as a paginator)
+        Tags: pet
+        Security: petStoreBearer
 
         Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
         item or a page, and each next page is requested only when you ask for more. Every page is
@@ -6664,11 +8122,28 @@ class PetApi(BaseApi):
             "/pet/next",
         )
 
+    _list_pet_notes_operation = OperationMetadata(
+        operation_id="listPetNotes",
+        method="GET",
+        url_template="/pet/notes",
+        tags=["pet"],
+        summary="Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+        deprecated=False,
+        security=[[SecurityRequirement("petStoreBearer", [])]],
+        extensions={
+            "x-fern-pagination": '{"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}'
+        },
+    )
+
+    @_operation_details(_list_pet_notes_operation)
     async def list_pet_notes(
         self,
         options: Optional[ListPetNotesOptions] = None,
     ) -> PetNotePage:
         """Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: PetNotePage
         :raises ApiException: if fails to make API call
@@ -6690,11 +8165,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_list_pet_notes_operation)
     async def list_pet_notes_with_http_info(
         self,
         options: Optional[ListPetNotesOptions] = None,
     ) -> "ApiResult[PetNotePage]":
         """Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -6736,16 +8215,19 @@ class PetApi(BaseApi):
             "PetNotePage",
             auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_notes",
-            operation_id="listPetNotes",
-            url_template="/pet/notes",
+            metadata=self._list_pet_notes_operation,
             request_options=options,
         )
 
+    @_operation_details(_list_pet_notes_operation)
     async def list_pet_notes_as_request(
         self,
         options: Optional[ListPetNotesOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``list_pet_notes`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -6758,11 +8240,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_list_pet_notes_operation)
     async def list_pet_notes_with_streaming_response(
         self,
         options: Optional[ListPetNotesOptions] = None,
     ) -> ByteStream:
         """Perform the ``list_pet_notes`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -6775,11 +8261,15 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    @_operation_details(_list_pet_notes_operation)
     def list_pet_notes_pages(
         self,
         options: Optional[ListPetNotesOptions] = None,
     ) -> "Paginator[StrictStr, StrictStr]":
         """Lists pet notes; the names are not a known cursor, a vendor hint says it is paged (as a paginator)
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
 
         Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
         item or a page, and each next page is requested only when you ask for more. Every page is
@@ -6812,11 +8302,25 @@ class PetApi(BaseApi):
             "/pet/notes",
         )
 
+    _list_pet_offsets_operation = OperationMetadata(
+        operation_id="listPetOffsets",
+        method="GET",
+        url_template="/pet/offsets",
+        tags=["pet"],
+        summary="Lists pets by offset and limit; the list ends on an empty page",
+        deprecated=False,
+        security=[[SecurityRequirement("petStoreBearer", [])]],
+        extensions={},
+    )
+
+    @_operation_details(_list_pet_offsets_operation)
     async def list_pet_offsets(
         self,
         options: Optional[ListPetOffsetsOptions] = None,
     ) -> PetOffsetPage:
         """Lists pets by offset and limit; the list ends on an empty page
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: PetOffsetPage
         :raises ApiException: if fails to make API call
@@ -6838,11 +8342,14 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_list_pet_offsets_operation)
     async def list_pet_offsets_with_http_info(
         self,
         options: Optional[ListPetOffsetsOptions] = None,
     ) -> "ApiResult[PetOffsetPage]":
         """Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -6908,16 +8415,18 @@ class PetApi(BaseApi):
             "PetOffsetPage",
             auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_offsets",
-            operation_id="listPetOffsets",
-            url_template="/pet/offsets",
+            metadata=self._list_pet_offsets_operation,
             request_options=options,
         )
 
+    @_operation_details(_list_pet_offsets_operation)
     async def list_pet_offsets_as_request(
         self,
         options: Optional[ListPetOffsetsOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``list_pet_offsets`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -6930,11 +8439,14 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_list_pet_offsets_operation)
     async def list_pet_offsets_with_streaming_response(
         self,
         options: Optional[ListPetOffsetsOptions] = None,
     ) -> ByteStream:
         """Perform the ``list_pet_offsets`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -6947,11 +8459,14 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    @_operation_details(_list_pet_offsets_operation)
     def list_pet_offsets_pages(
         self,
         options: Optional[ListPetOffsetsOptions] = None,
     ) -> "Paginator[Pet, int]":
         """Lists pets by offset and limit; the list ends on an empty page (as a paginator)
+        Tags: pet
+        Security: petStoreBearer
 
         Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
         item or a page, and each next page is requested only when you ask for more. Every page is
@@ -6985,11 +8500,25 @@ class PetApi(BaseApi):
             "/pet/offsets",
         )
 
+    _list_pet_page_numbers_operation = OperationMetadata(
+        operation_id="listPetPageNumbers",
+        method="GET",
+        url_template="/pet/pages",
+        tags=["pet"],
+        summary="Lists pets one numbered page at a time; the list ends on an empty page",
+        deprecated=False,
+        security=[[SecurityRequirement("petStoreBearer", [])]],
+        extensions={},
+    )
+
+    @_operation_details(_list_pet_page_numbers_operation)
     async def list_pet_page_numbers(
         self,
         options: Optional[ListPetPageNumbersOptions] = None,
     ) -> PetPageNumberPage:
         """Lists pets one numbered page at a time; the list ends on an empty page
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: PetPageNumberPage
         :raises ApiException: if fails to make API call
@@ -7011,11 +8540,14 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_list_pet_page_numbers_operation)
     async def list_pet_page_numbers_with_http_info(
         self,
         options: Optional[ListPetPageNumbersOptions] = None,
     ) -> "ApiResult[PetPageNumberPage]":
         """Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -7075,16 +8607,18 @@ class PetApi(BaseApi):
             "PetPageNumberPage",
             auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pet_page_numbers",
-            operation_id="listPetPageNumbers",
-            url_template="/pet/pages",
+            metadata=self._list_pet_page_numbers_operation,
             request_options=options,
         )
 
+    @_operation_details(_list_pet_page_numbers_operation)
     async def list_pet_page_numbers_as_request(
         self,
         options: Optional[ListPetPageNumbersOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``list_pet_page_numbers`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -7097,11 +8631,14 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_list_pet_page_numbers_operation)
     async def list_pet_page_numbers_with_streaming_response(
         self,
         options: Optional[ListPetPageNumbersOptions] = None,
     ) -> ByteStream:
         """Perform the ``list_pet_page_numbers`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -7114,11 +8651,14 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    @_operation_details(_list_pet_page_numbers_operation)
     def list_pet_page_numbers_pages(
         self,
         options: Optional[ListPetPageNumbersOptions] = None,
     ) -> "Paginator[Pet, int]":
         """Lists pets one numbered page at a time; the list ends on an empty page (as a paginator)
+        Tags: pet
+        Security: petStoreBearer
 
         Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
         item or a page, and each next page is requested only when you ask for more. Every page is
@@ -7152,11 +8692,25 @@ class PetApi(BaseApi):
             "/pet/pages",
         )
 
+    _list_pets_after_operation = OperationMetadata(
+        operation_id="listPetsAfter",
+        method="GET",
+        url_template="/pet/after",
+        tags=["pet"],
+        summary="Lists pets after the id of the last one; the has_more flag says when the list ends",
+        deprecated=False,
+        security=[[SecurityRequirement("petStoreBearer", [])]],
+        extensions={},
+    )
+
+    @_operation_details(_list_pets_after_operation)
     async def list_pets_after(
         self,
         options: Optional[ListPetsAfterOptions] = None,
     ) -> PetAfterPage:
         """Lists pets after the id of the last one; the has_more flag says when the list ends
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: PetAfterPage
         :raises ApiException: if fails to make API call
@@ -7178,11 +8732,14 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_list_pets_after_operation)
     async def list_pets_after_with_http_info(
         self,
         options: Optional[ListPetsAfterOptions] = None,
     ) -> "ApiResult[PetAfterPage]":
         """Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -7248,16 +8805,18 @@ class PetApi(BaseApi):
             "PetAfterPage",
             auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="list_pets_after",
-            operation_id="listPetsAfter",
-            url_template="/pet/after",
+            metadata=self._list_pets_after_operation,
             request_options=options,
         )
 
+    @_operation_details(_list_pets_after_operation)
     async def list_pets_after_as_request(
         self,
         options: Optional[ListPetsAfterOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``list_pets_after`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -7270,11 +8829,14 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_list_pets_after_operation)
     async def list_pets_after_with_streaming_response(
         self,
         options: Optional[ListPetsAfterOptions] = None,
     ) -> ByteStream:
         """Perform the ``list_pets_after`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -7287,11 +8849,14 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    @_operation_details(_list_pets_after_operation)
     def list_pets_after_pages(
         self,
         options: Optional[ListPetsAfterOptions] = None,
     ) -> "Paginator[Pet, StrictStr]":
         """Lists pets after the id of the last one; the has_more flag says when the list ends (as a paginator)
+        Tags: pet
+        Security: petStoreBearer
 
         Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
         item or a page, and each next page is requested only when you ask for more. Every page is
@@ -7326,12 +8891,25 @@ class PetApi(BaseApi):
             lambda page: page.has_more,
         )
 
+    _post_note_operation = OperationMetadata(
+        operation_id="postNote",
+        method="POST",
+        url_template="/notes",
+        tags=["pet"],
+        summary="Post a note in either JSON or XML",
+        deprecated=False,
+        security=[],
+        extensions={},
+    )
+
+    @_operation_details(_post_note_operation)
     async def post_note(
         self,
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteOptions] = None,
     ) -> None:
         """Post a note in either JSON or XML
+        Tags: pet
         :param post_note_request:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :raises ApiException: if fails to make API call
@@ -7343,12 +8921,14 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_post_note_operation)
     async def post_note_with_http_info(
         self,
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteOptions] = None,
     ) -> "ApiResult[None]":
         """Post a note in either JSON or XML, with its status code, headers and body.
+        Tags: pet
         :param post_note_request:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -7386,17 +8966,18 @@ class PetApi(BaseApi):
             None,
             auth=NO_AUTH,
             operation_name="post_note",
-            operation_id="postNote",
-            url_template="/notes",
+            metadata=self._post_note_operation,
             request_options=options,
         )
 
+    @_operation_details(_post_note_operation)
     async def post_note_as_request(
         self,
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``post_note`` and return it without sending it.
+        Tags: pet
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -7410,12 +8991,25 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _post_note_xml_operation = OperationMetadata(
+        operation_id="postNote_xml",
+        method="POST",
+        url_template="/notes",
+        tags=["pet"],
+        summary="Post a note in either JSON or XML",
+        deprecated=False,
+        security=[],
+        extensions={},
+    )
+
+    @_operation_details(_post_note_xml_operation)
     async def post_note_xml(
         self,
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteXmlOptions] = None,
     ) -> None:
         """Post a note in either JSON or XML
+        Tags: pet
         :param post_note_request:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :raises ApiException: if fails to make API call
@@ -7427,12 +9021,14 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_post_note_xml_operation)
     async def post_note_xml_with_http_info(
         self,
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteXmlOptions] = None,
     ) -> "ApiResult[None]":
         """Post a note in either JSON or XML, with its status code, headers and body.
+        Tags: pet
         :param post_note_request:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -7470,17 +9066,18 @@ class PetApi(BaseApi):
             None,
             auth=NO_AUTH,
             operation_name="post_note_xml",
-            operation_id="postNote_xml",
-            url_template="/notes",
+            metadata=self._post_note_xml_operation,
             request_options=options,
         )
 
+    @_operation_details(_post_note_xml_operation)
     async def post_note_xml_as_request(
         self,
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteXmlOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``post_note_xml`` and return it without sending it.
+        Tags: pet
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -7494,12 +9091,26 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _read_pet_as_machine_operation = OperationMetadata(
+        operation_id="readPetAsMachine",
+        method="GET",
+        url_template="/pet/{petId}/machine-read",
+        tags=["pet"],
+        summary="Reads a pet as a machine client",
+        deprecated=False,
+        security=[[SecurityRequirement("machineAuth", ["pets:read"])]],
+        extensions={},
+    )
+
+    @_operation_details(_read_pet_as_machine_operation)
     async def read_pet_as_machine(
         self,
         pet_id: Int64,
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> Pet:
         """Reads a pet as a machine client
+        Tags: pet
+        Security: machineAuth (pets:read)
         Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
         Requires the OAuth scopes `pets:read` of `machineAuth`.
         :param pet_id:  (required)
@@ -7526,12 +9137,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_read_pet_as_machine_operation)
     async def read_pet_as_machine_with_http_info(
         self,
         pet_id: Int64,
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> "ApiResult[Pet]":
         """Reads a pet as a machine client, with its status code, headers and body.
+        Tags: pet
+        Security: machineAuth (pets:read)
         Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
         Requires the OAuth scopes `pets:read` of `machineAuth`.
         :param pet_id:  (required)
@@ -7585,17 +9199,19 @@ class PetApi(BaseApi):
                 },
             ),
             operation_name="read_pet_as_machine",
-            operation_id="readPetAsMachine",
-            url_template="/pet/{petId}/machine-read",
+            metadata=self._read_pet_as_machine_operation,
             request_options=options,
         )
 
+    @_operation_details(_read_pet_as_machine_operation)
     async def read_pet_as_machine_as_request(
         self,
         pet_id: Int64,
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``read_pet_as_machine`` and return it without sending it.
+        Tags: pet
+        Security: machineAuth (pets:read)
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -7609,12 +9225,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_read_pet_as_machine_operation)
     async def read_pet_as_machine_with_streaming_response(
         self,
         pet_id: Int64,
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> ByteStream:
         """Perform the ``read_pet_as_machine`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: machineAuth (pets:read)
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -7628,6 +9247,21 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _record_pet_catalog_entry_operation = OperationMetadata(
+        operation_id="recordPetCatalogEntry",
+        method="POST",
+        url_template="/pet/{petId}/catalog-entries",
+        tags=["pet"],
+        summary="Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_record_pet_catalog_entry_operation)
     async def record_pet_catalog_entry(
         self,
         pet_id: Int64,
@@ -7635,6 +9269,8 @@ class PetApi(BaseApi):
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> None:
         """Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -7648,6 +9284,7 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_record_pet_catalog_entry_operation)
     async def record_pet_catalog_entry_with_http_info(
         self,
         pet_id: Int64,
@@ -7655,6 +9292,8 @@ class PetApi(BaseApi):
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> "ApiResult[None]":
         """Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -7711,11 +9350,11 @@ class PetApi(BaseApi):
             None,
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="record_pet_catalog_entry",
-            operation_id="recordPetCatalogEntry",
-            url_template="/pet/{petId}/catalog-entries",
+            metadata=self._record_pet_catalog_entry_operation,
             request_options=options,
         )
 
+    @_operation_details(_record_pet_catalog_entry_operation)
     async def record_pet_catalog_entry_as_request(
         self,
         pet_id: Int64,
@@ -7723,6 +9362,8 @@ class PetApi(BaseApi):
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``record_pet_catalog_entry`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -7737,12 +9378,29 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _register_pet_webhook_operation = OperationMetadata(
+        operation_id="registerPetWebhook",
+        method="POST",
+        url_template="/pet/{petId}/webhooks",
+        tags=["pet"],
+        summary="Registers a callback for a pet, with a uri query parameter and a required uri form field",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_register_pet_webhook_operation)
     async def register_pet_webhook(
         self,
         pet_id: Int64,
         options: RegisterPetWebhookOptions,
     ) -> None:
         """Registers a callback for a pet, with a uri query parameter and a required uri form field
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :raises ApiException: if fails to make API call
@@ -7754,12 +9412,15 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_register_pet_webhook_operation)
     async def register_pet_webhook_with_http_info(
         self,
         pet_id: Int64,
         options: RegisterPetWebhookOptions,
     ) -> "ApiResult[None]":
         """Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -7851,17 +9512,19 @@ class PetApi(BaseApi):
             None,
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="register_pet_webhook",
-            operation_id="registerPetWebhook",
-            url_template="/pet/{petId}/webhooks",
+            metadata=self._register_pet_webhook_operation,
             request_options=options,
         )
 
+    @_operation_details(_register_pet_webhook_operation)
     async def register_pet_webhook_as_request(
         self,
         pet_id: Int64,
         options: RegisterPetWebhookOptions,
     ) -> BuiltRequest:
         """Build the request of ``register_pet_webhook`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -7875,6 +9538,21 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _schedule_pet_reminder_operation = OperationMetadata(
+        operation_id="schedulePetReminder",
+        method="POST",
+        url_template="/pet/{petId}/reminder",
+        tags=["pet"],
+        summary="Schedule a reminder for a pet",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_schedule_pet_reminder_operation)
     async def schedule_pet_reminder(
         self,
         pet_id: Int64,
@@ -7882,6 +9560,8 @@ class PetApi(BaseApi):
         pet_label: Optional[PetLabel] = None,
     ) -> None:
         """Schedule a reminder for a pet
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param pet_label:  (optional)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -7896,6 +9576,7 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_schedule_pet_reminder_operation)
     async def schedule_pet_reminder_with_http_info(
         self,
         pet_id: Int64,
@@ -7903,6 +9584,8 @@ class PetApi(BaseApi):
         pet_label: Optional[PetLabel] = None,
     ) -> "ApiResult[None]":
         """Schedule a reminder for a pet, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id:  (required)
         :param pet_label:  (optional)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -7993,11 +9676,11 @@ class PetApi(BaseApi):
             None,
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="schedule_pet_reminder",
-            operation_id="schedulePetReminder",
-            url_template="/pet/{petId}/reminder",
+            metadata=self._schedule_pet_reminder_operation,
             request_options=options,
         )
 
+    @_operation_details(_schedule_pet_reminder_operation)
     async def schedule_pet_reminder_as_request(
         self,
         pet_id: Int64,
@@ -8005,6 +9688,8 @@ class PetApi(BaseApi):
         pet_label: Optional[PetLabel] = None,
     ) -> BuiltRequest:
         """Build the request of ``schedule_pet_reminder`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -8019,11 +9704,28 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _search_pets_by_owner_operation = OperationMetadata(
+        operation_id="searchPetsByOwner",
+        method="GET",
+        url_template="/pet/search",
+        tags=["pet"],
+        summary="Searches pets by owner; a required query sits beside optional array filters, and the list is paged",
+        deprecated=False,
+        security=[[SecurityRequirement("petStoreBearer", [])]],
+        extensions={
+            "x-fern-pagination": '{"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}'
+        },
+    )
+
+    @_operation_details(_search_pets_by_owner_operation)
     async def search_pets_by_owner(
         self,
         options: SearchPetsByOwnerOptions,
     ) -> PetNotePage:
         """Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: PetNotePage
         :raises ApiException: if fails to make API call
@@ -8045,11 +9747,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_search_pets_by_owner_operation)
     async def search_pets_by_owner_with_http_info(
         self,
         options: SearchPetsByOwnerOptions,
     ) -> "ApiResult[PetNotePage]":
         """Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -8168,16 +9874,19 @@ class PetApi(BaseApi):
             "PetNotePage",
             auth=self._scheme_authenticator("petStoreBearer"),
             operation_name="search_pets_by_owner",
-            operation_id="searchPetsByOwner",
-            url_template="/pet/search",
+            metadata=self._search_pets_by_owner_operation,
             request_options=options,
         )
 
+    @_operation_details(_search_pets_by_owner_operation)
     async def search_pets_by_owner_as_request(
         self,
         options: SearchPetsByOwnerOptions,
     ) -> BuiltRequest:
         """Build the request of ``search_pets_by_owner`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -8190,11 +9899,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_search_pets_by_owner_operation)
     async def search_pets_by_owner_with_streaming_response(
         self,
         options: SearchPetsByOwnerOptions,
     ) -> ByteStream:
         """Perform the ``search_pets_by_owner`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -8207,11 +9920,15 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    @_operation_details(_search_pets_by_owner_operation)
     def search_pets_by_owner_pages(
         self,
         options: SearchPetsByOwnerOptions,
     ) -> "Paginator[StrictStr, StrictStr]":
         """Searches pets by owner; a required query sits beside optional array filters, and the list is paged (as a paginator)
+        Tags: pet
+        Security: petStoreBearer
+        Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
 
         Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
         item or a page, and each next page is requested only when you ask for more. Every page is
@@ -8244,6 +9961,21 @@ class PetApi(BaseApi):
             "/pet/search",
         )
 
+    _set_pet_avatar_operation = OperationMetadata(
+        operation_id="setPetAvatar",
+        method="PUT",
+        url_template="/pet/{petId}/avatar",
+        tags=["pet"],
+        summary="Set the pet's profile photo",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_set_pet_avatar_operation)
     async def set_pet_avatar(
         self,
         pet_id: Int64,
@@ -8251,6 +9983,8 @@ class PetApi(BaseApi):
         options: Optional[SetPetAvatarOptions] = None,
     ) -> None:
         """Set the pet's profile photo
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param set_pet_avatar_request:  (required)
@@ -8266,6 +10000,7 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_set_pet_avatar_operation)
     async def set_pet_avatar_with_http_info(
         self,
         pet_id: Int64,
@@ -8273,6 +10008,8 @@ class PetApi(BaseApi):
         options: Optional[SetPetAvatarOptions] = None,
     ) -> "ApiResult[None]":
         """Set the pet's profile photo, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param set_pet_avatar_request:  (required)
@@ -8328,11 +10065,11 @@ class PetApi(BaseApi):
             None,
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="set_pet_avatar",
-            operation_id="setPetAvatar",
-            url_template="/pet/{petId}/avatar",
+            metadata=self._set_pet_avatar_operation,
             request_options=options,
         )
 
+    @_operation_details(_set_pet_avatar_operation)
     async def set_pet_avatar_as_request(
         self,
         pet_id: Int64,
@@ -8340,6 +10077,8 @@ class PetApi(BaseApi):
         options: Optional[SetPetAvatarOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``set_pet_avatar`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -8354,6 +10093,21 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _set_pet_avatar_jpeg_operation = OperationMetadata(
+        operation_id="setPetAvatar_jpeg",
+        method="PUT",
+        url_template="/pet/{petId}/avatar",
+        tags=["pet"],
+        summary="Set the pet's profile photo",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_set_pet_avatar_jpeg_operation)
     async def set_pet_avatar_jpeg(
         self,
         pet_id: Int64,
@@ -8361,6 +10115,8 @@ class PetApi(BaseApi):
         options: Optional[SetPetAvatarJpegOptions] = None,
     ) -> None:
         """Set the pet's profile photo
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param body:  (required)
@@ -8376,6 +10132,7 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_set_pet_avatar_jpeg_operation)
     async def set_pet_avatar_jpeg_with_http_info(
         self,
         pet_id: Int64,
@@ -8383,6 +10140,8 @@ class PetApi(BaseApi):
         options: Optional[SetPetAvatarJpegOptions] = None,
     ) -> "ApiResult[None]":
         """Set the pet's profile photo, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param body:  (required)
@@ -8439,11 +10198,11 @@ class PetApi(BaseApi):
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             raw_body=True,
             operation_name="set_pet_avatar_jpeg",
-            operation_id="setPetAvatar_jpeg",
-            url_template="/pet/{petId}/avatar",
+            metadata=self._set_pet_avatar_jpeg_operation,
             request_options=options,
         )
 
+    @_operation_details(_set_pet_avatar_jpeg_operation)
     async def set_pet_avatar_jpeg_as_request(
         self,
         pet_id: Int64,
@@ -8451,6 +10210,8 @@ class PetApi(BaseApi):
         options: Optional[SetPetAvatarJpegOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``set_pet_avatar_jpeg`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -8465,6 +10226,21 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _set_pet_avatar_png_operation = OperationMetadata(
+        operation_id="setPetAvatar_png",
+        method="PUT",
+        url_template="/pet/{petId}/avatar",
+        tags=["pet"],
+        summary="Set the pet's profile photo",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_set_pet_avatar_png_operation)
     async def set_pet_avatar_png(
         self,
         pet_id: Int64,
@@ -8472,6 +10248,8 @@ class PetApi(BaseApi):
         options: Optional[SetPetAvatarPngOptions] = None,
     ) -> None:
         """Set the pet's profile photo
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param body:  (required)
@@ -8487,6 +10265,7 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_set_pet_avatar_png_operation)
     async def set_pet_avatar_png_with_http_info(
         self,
         pet_id: Int64,
@@ -8494,6 +10273,8 @@ class PetApi(BaseApi):
         options: Optional[SetPetAvatarPngOptions] = None,
     ) -> "ApiResult[None]":
         """Set the pet's profile photo, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
         :param body:  (required)
@@ -8550,11 +10331,11 @@ class PetApi(BaseApi):
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             raw_body=True,
             operation_name="set_pet_avatar_png",
-            operation_id="setPetAvatar_png",
-            url_template="/pet/{petId}/avatar",
+            metadata=self._set_pet_avatar_png_operation,
             request_options=options,
         )
 
+    @_operation_details(_set_pet_avatar_png_operation)
     async def set_pet_avatar_png_as_request(
         self,
         pet_id: Int64,
@@ -8562,6 +10343,8 @@ class PetApi(BaseApi):
         options: Optional[SetPetAvatarPngOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``set_pet_avatar_png`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -8576,6 +10359,21 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _set_pet_avatar_thumbnail_operation = OperationMetadata(
+        operation_id="setPetAvatarThumbnail",
+        method="PUT",
+        url_template="/pet/{petId}/avatar/thumbnail",
+        tags=["pet"],
+        summary="Set the pet's avatar thumbnail as base64",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_set_pet_avatar_thumbnail_operation)
     async def set_pet_avatar_thumbnail(
         self,
         pet_id: Int64,
@@ -8583,6 +10381,8 @@ class PetApi(BaseApi):
         options: Optional[SetPetAvatarThumbnailOptions] = None,
     ) -> None:
         """Set the pet's avatar thumbnail as base64
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
         :param pet_id:  (required)
         :param set_pet_avatar_thumbnail_request:  (required)
@@ -8598,6 +10398,7 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_set_pet_avatar_thumbnail_operation)
     async def set_pet_avatar_thumbnail_with_http_info(
         self,
         pet_id: Int64,
@@ -8605,6 +10406,8 @@ class PetApi(BaseApi):
         options: Optional[SetPetAvatarThumbnailOptions] = None,
     ) -> "ApiResult[None]":
         """Set the pet's avatar thumbnail as base64, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
         :param pet_id:  (required)
         :param set_pet_avatar_thumbnail_request:  (required)
@@ -8660,11 +10463,11 @@ class PetApi(BaseApi):
             None,
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="set_pet_avatar_thumbnail",
-            operation_id="setPetAvatarThumbnail",
-            url_template="/pet/{petId}/avatar/thumbnail",
+            metadata=self._set_pet_avatar_thumbnail_operation,
             request_options=options,
         )
 
+    @_operation_details(_set_pet_avatar_thumbnail_operation)
     async def set_pet_avatar_thumbnail_as_request(
         self,
         pet_id: Int64,
@@ -8672,6 +10475,8 @@ class PetApi(BaseApi):
         options: Optional[SetPetAvatarThumbnailOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``set_pet_avatar_thumbnail`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -8686,12 +10491,29 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _set_pet_preferences_operation = OperationMetadata(
+        operation_id="setPetPreferences",
+        method="POST",
+        url_template="/pet/{petId}/preferences",
+        tags=["pet"],
+        summary="Update a pet's notification preferences",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_set_pet_preferences_operation)
     async def set_pet_preferences(
         self,
         pet_id: Int64,
         options: SetPetPreferencesOptions,
     ) -> ApiResponse:
         """Update a pet's notification preferences
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8717,12 +10539,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_set_pet_preferences_operation)
     async def set_pet_preferences_with_http_info(
         self,
         pet_id: Int64,
         options: SetPetPreferencesOptions,
     ) -> "ApiResult[ApiResponse]":
         """Update a pet's notification preferences, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8820,17 +10645,19 @@ class PetApi(BaseApi):
             "ApiResponse",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="set_pet_preferences",
-            operation_id="setPetPreferences",
-            url_template="/pet/{petId}/preferences",
+            metadata=self._set_pet_preferences_operation,
             request_options=options,
         )
 
+    @_operation_details(_set_pet_preferences_operation)
     async def set_pet_preferences_as_request(
         self,
         pet_id: Int64,
         options: SetPetPreferencesOptions,
     ) -> BuiltRequest:
         """Build the request of ``set_pet_preferences`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -8844,12 +10671,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_set_pet_preferences_operation)
     async def set_pet_preferences_with_streaming_response(
         self,
         pet_id: Int64,
         options: SetPetPreferencesOptions,
     ) -> ByteStream:
         """Perform the ``set_pet_preferences`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -8863,6 +10693,21 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _update_pet_operation = OperationMetadata(
+        operation_id="updatePet",
+        method="PUT",
+        url_template="/pet/{petId}",
+        tags=["pet"],
+        summary="Update an existing pet",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_update_pet_operation)
     async def update_pet(
         self,
         pet_id: Int64,
@@ -8870,6 +10715,8 @@ class PetApi(BaseApi):
         options: Optional[UpdatePetOptions] = None,
     ) -> Pet:
         """Update an existing pet
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id: ID of pet to update (required)
         :param pet: Pet object that needs to be updated (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8897,6 +10744,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_update_pet_operation)
     async def update_pet_with_http_info(
         self,
         pet_id: Int64,
@@ -8904,6 +10752,8 @@ class PetApi(BaseApi):
         options: Optional[UpdatePetOptions] = None,
     ) -> "ApiResult[Pet]":
         """Update an existing pet, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         :param pet_id: ID of pet to update (required)
         :param pet: Pet object that needs to be updated (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8959,11 +10809,11 @@ class PetApi(BaseApi):
             "Pet",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="update_pet",
-            operation_id="updatePet",
-            url_template="/pet/{petId}",
+            metadata=self._update_pet_operation,
             request_options=options,
         )
 
+    @_operation_details(_update_pet_operation)
     async def update_pet_as_request(
         self,
         pet_id: Int64,
@@ -8971,6 +10821,8 @@ class PetApi(BaseApi):
         options: Optional[UpdatePetOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``update_pet`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -8985,6 +10837,7 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_update_pet_operation)
     async def update_pet_with_streaming_response(
         self,
         pet_id: Int64,
@@ -8992,6 +10845,8 @@ class PetApi(BaseApi):
         options: Optional[UpdatePetOptions] = None,
     ) -> ByteStream:
         """Perform the ``update_pet`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -9006,6 +10861,21 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _update_pet_profile_operation = OperationMetadata(
+        operation_id="updatePetProfile",
+        method="PATCH",
+        url_template="/pet/{petId}/profile",
+        tags=["pet"],
+        summary="Update a part of a pet's profile",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_update_pet_profile_operation)
     async def update_pet_profile(
         self,
         pet_id: Int64,
@@ -9013,6 +10883,8 @@ class PetApi(BaseApi):
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> None:
         """Update a part of a pet's profile
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         A property that is left out keeps its value, and a property that is null is cleared.
         :param pet_id: ID of the pet to update (required)
         :param pet_profile_update:  (required)
@@ -9027,6 +10899,7 @@ class PetApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_update_pet_profile_operation)
     async def update_pet_profile_with_http_info(
         self,
         pet_id: Int64,
@@ -9034,6 +10907,8 @@ class PetApi(BaseApi):
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> "ApiResult[None]":
         """Update a part of a pet's profile, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         A property that is left out keeps its value, and a property that is null is cleared.
         :param pet_id: ID of the pet to update (required)
         :param pet_profile_update:  (required)
@@ -9088,11 +10963,11 @@ class PetApi(BaseApi):
             None,
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="update_pet_profile",
-            operation_id="updatePetProfile",
-            url_template="/pet/{petId}/profile",
+            metadata=self._update_pet_profile_operation,
             request_options=options,
         )
 
+    @_operation_details(_update_pet_profile_operation)
     async def update_pet_profile_as_request(
         self,
         pet_id: Int64,
@@ -9100,6 +10975,8 @@ class PetApi(BaseApi):
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``update_pet_profile`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -9114,12 +10991,29 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    _upload_pet_certificate_operation = OperationMetadata(
+        operation_id="uploadPetCertificate",
+        method="POST",
+        url_template="/pet/{petId}/certificate",
+        tags=["pet"],
+        summary="Upload the pet's adoption certificate",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_upload_pet_certificate_operation)
     async def upload_pet_certificate(
         self,
         pet_id: Int64,
         options: UploadPetCertificateOptions,
     ) -> ApiResponse:
         """Upload the pet's adoption certificate
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Attaches a single adoption certificate document. No metadata fields are required alongside the file.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -9145,12 +11039,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_upload_pet_certificate_operation)
     async def upload_pet_certificate_with_http_info(
         self,
         pet_id: Int64,
         options: UploadPetCertificateOptions,
     ) -> "ApiResult[ApiResponse]":
         """Upload the pet's adoption certificate, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Attaches a single adoption certificate document. No metadata fields are required alongside the file.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -9205,17 +11102,19 @@ class PetApi(BaseApi):
             "ApiResponse",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="upload_pet_certificate",
-            operation_id="uploadPetCertificate",
-            url_template="/pet/{petId}/certificate",
+            metadata=self._upload_pet_certificate_operation,
             request_options=options,
         )
 
+    @_operation_details(_upload_pet_certificate_operation)
     async def upload_pet_certificate_as_request(
         self,
         pet_id: Int64,
         options: UploadPetCertificateOptions,
     ) -> BuiltRequest:
         """Build the request of ``upload_pet_certificate`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -9229,12 +11128,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_upload_pet_certificate_operation)
     async def upload_pet_certificate_with_streaming_response(
         self,
         pet_id: Int64,
         options: UploadPetCertificateOptions,
     ) -> ByteStream:
         """Perform the ``upload_pet_certificate`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -9248,12 +11150,29 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _upload_pet_document_operation = OperationMetadata(
+        operation_id="uploadPetDocument",
+        method="POST",
+        url_template="/pet/{petId}/documents",
+        tags=["pet"],
+        summary="Attach a vet document or health record",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_upload_pet_document_operation)
     async def upload_pet_document(
         self,
         pet_id: Int64,
         options: UploadPetDocumentOptions,
     ) -> ApiResponse:
         """Attach a vet document or health record
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -9279,12 +11198,15 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_upload_pet_document_operation)
     async def upload_pet_document_with_http_info(
         self,
         pet_id: Int64,
         options: UploadPetDocumentOptions,
     ) -> "ApiResult[ApiResponse]":
         """Attach a vet document or health record, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
         :param pet_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -9351,17 +11273,19 @@ class PetApi(BaseApi):
             "ApiResponse",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="upload_pet_document",
-            operation_id="uploadPetDocument",
-            url_template="/pet/{petId}/documents",
+            metadata=self._upload_pet_document_operation,
             request_options=options,
         )
 
+    @_operation_details(_upload_pet_document_operation)
     async def upload_pet_document_as_request(
         self,
         pet_id: Int64,
         options: UploadPetDocumentOptions,
     ) -> BuiltRequest:
         """Build the request of ``upload_pet_document`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -9375,12 +11299,15 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_upload_pet_document_operation)
     async def upload_pet_document_with_streaming_response(
         self,
         pet_id: Int64,
         options: UploadPetDocumentOptions,
     ) -> ByteStream:
         """Perform the ``upload_pet_document`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -9394,6 +11321,21 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _upload_pet_document_octet_operation = OperationMetadata(
+        operation_id="uploadPetDocument_octet",
+        method="POST",
+        url_template="/pet/{petId}/documents",
+        tags=["pet"],
+        summary="Attach a vet document or health record",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_upload_pet_document_octet_operation)
     async def upload_pet_document_octet(
         self,
         pet_id: Int64,
@@ -9401,6 +11343,8 @@ class PetApi(BaseApi):
         options: Optional[UploadPetDocumentOctetOptions] = None,
     ) -> ApiResponse:
         """Attach a vet document or health record
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
         :param pet_id:  (required)
         :param body:  (required)
@@ -9428,6 +11372,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_upload_pet_document_octet_operation)
     async def upload_pet_document_octet_with_http_info(
         self,
         pet_id: Int64,
@@ -9435,6 +11380,8 @@ class PetApi(BaseApi):
         options: Optional[UploadPetDocumentOctetOptions] = None,
     ) -> "ApiResult[ApiResponse]":
         """Attach a vet document or health record, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
         :param pet_id:  (required)
         :param body:  (required)
@@ -9491,11 +11438,11 @@ class PetApi(BaseApi):
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             raw_body=True,
             operation_name="upload_pet_document_octet",
-            operation_id="uploadPetDocument_octet",
-            url_template="/pet/{petId}/documents",
+            metadata=self._upload_pet_document_octet_operation,
             request_options=options,
         )
 
+    @_operation_details(_upload_pet_document_octet_operation)
     async def upload_pet_document_octet_as_request(
         self,
         pet_id: Int64,
@@ -9503,6 +11450,8 @@ class PetApi(BaseApi):
         options: Optional[UploadPetDocumentOctetOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``upload_pet_document_octet`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -9517,6 +11466,7 @@ class PetApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_upload_pet_document_octet_operation)
     async def upload_pet_document_octet_with_streaming_response(
         self,
         pet_id: Int64,
@@ -9524,6 +11474,8 @@ class PetApi(BaseApi):
         options: Optional[UploadPetDocumentOctetOptions] = None,
     ) -> ByteStream:
         """Perform the ``upload_pet_document_octet`` operation and return once the response headers arrive.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -9538,6 +11490,21 @@ class PetApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _upload_pet_scan_operation = OperationMetadata(
+        operation_id="uploadPetScan",
+        method="PUT",
+        url_template="/pet/{petId}/scan",
+        tags=["pet"],
+        summary="Upload a scan of the pet's paperwork",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_upload_pet_scan_operation)
     async def upload_pet_scan(
         self,
         pet_id: Int64,
@@ -9546,6 +11513,8 @@ class PetApi(BaseApi):
         request_content_type: Optional[str] = None,
     ) -> ByteStream:
         """Upload a scan of the pet's paperwork
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
         :param pet_id:  (required)
         :param body: The scanned paperwork (required)
@@ -9575,6 +11544,7 @@ class PetApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_upload_pet_scan_operation)
     async def upload_pet_scan_with_http_info(
         self,
         pet_id: Int64,
@@ -9583,6 +11553,8 @@ class PetApi(BaseApi):
         request_content_type: Optional[str] = None,
     ) -> "ApiResult[ByteStream]":
         """Upload a scan of the pet's paperwork, with its status code, headers and body.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
         Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
         :param pet_id:  (required)
         :param body: The scanned paperwork (required)
@@ -9672,11 +11644,11 @@ class PetApi(BaseApi):
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             raw_body=True,
             operation_name="upload_pet_scan",
-            operation_id="uploadPetScan",
-            url_template="/pet/{petId}/scan",
+            metadata=self._upload_pet_scan_operation,
             request_options=options,
         )
 
+    @_operation_details(_upload_pet_scan_operation)
     async def upload_pet_scan_as_request(
         self,
         pet_id: Int64,
@@ -9685,6 +11657,8 @@ class PetApi(BaseApi):
         request_content_type: Optional[str] = None,
     ) -> BuiltRequest:
         """Build the request of ``upload_pet_scan`` and return it without sending it.
+        Tags: pet
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.

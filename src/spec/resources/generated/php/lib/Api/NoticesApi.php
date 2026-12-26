@@ -22,6 +22,8 @@ use PetstoreClient\ApiResult;
 use PetstoreClient\BuiltRequest;
 use PetstoreClient\ByteStream;
 use PetstoreClient\Configuration;
+use PetstoreClient\OperationDetails;
+use PetstoreClient\OperationMetadata;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\ValueSerializer;
 use PetstoreClient\Auth\NoAuth;
@@ -33,8 +35,21 @@ use PetstoreClient\Api\Options\AttachNoticeImageOptions;
  */
 class NoticesApi extends BaseApi implements NoticesApiInterface
 {
+    /** What the specification says about acknowledgeNotice. */
+    private const array ACKNOWLEDGE_NOTICE_OPERATION = [
+        'operationId' => 'acknowledgeNotice',
+        'method' => 'POST',
+        'urlTemplate' => '/notices/acknowledgement',
+        'tags' => ['notices'],
+        'summary' => 'Acknowledge a notice',
+        'deprecated' => false,
+        'security' => [],
+        'extensions' => [],
+    ];
+
     /**
      * Acknowledge a notice
+     * Tags: notices
      *
      * Response 200 example: Example
      * {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
@@ -45,6 +60,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ACKNOWLEDGE_NOTICE_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function acknowledgeNotice(?AcknowledgeNoticeOptions $options = null): \PetstoreClient\Models\NoticeAcknowledgement
     {
@@ -69,6 +85,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
 
     /**
      * Acknowledge a notice, with its status code, headers and body.
+     * Tags: notices
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -78,6 +95,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ACKNOWLEDGE_NOTICE_OPERATION)]
     public function acknowledgeNoticeWithHttpInfo(?AcknowledgeNoticeOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\NoticeAcknowledgement> $result */
@@ -133,8 +151,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [],
             'errorSchemas' => [],
-            'operationId' => 'acknowledgeNotice',
-            'urlTemplate' => '/notices/acknowledgement',
+            'metadata' => OperationMetadata::fromArray(self::ACKNOWLEDGE_NOTICE_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -146,12 +163,14 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * Builds the request of acknowledgeNotice and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: notices
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::ACKNOWLEDGE_NOTICE_OPERATION)]
     public function acknowledgeNoticeAsRequest(?AcknowledgeNoticeOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfAcknowledgeNotice($options));
@@ -160,6 +179,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
     /**
      * Performs acknowledgeNotice and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: notices
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AcknowledgeNoticeOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -167,6 +187,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ACKNOWLEDGE_NOTICE_OPERATION)]
     public function acknowledgeNoticeWithStreamingResponse(?AcknowledgeNoticeOptions $options = null): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -176,8 +197,21 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
         return $stream;
     }
 
+    /** What the specification says about attachNoticeImage. */
+    private const array ATTACH_NOTICE_IMAGE_OPERATION = [
+        'operationId' => 'attachNoticeImage',
+        'method' => 'PUT',
+        'urlTemplate' => '/notices/attachment',
+        'tags' => ['notices'],
+        'summary' => 'Attach an image to the notice board',
+        'deprecated' => false,
+        'security' => [],
+        'extensions' => [],
+    ];
+
     /**
      * Attach an image to the notice board
+     * Tags: notices
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -187,6 +221,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ATTACH_NOTICE_IMAGE_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function attachNoticeImage(\PetstoreClient\BodySource $body, ?AttachNoticeImageOptions $options = null, ?string $requestContentType = null): void
     {
@@ -195,6 +230,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
 
     /**
      * Attach an image to the notice board, with its status code, headers and body.
+     * Tags: notices
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -206,6 +242,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ATTACH_NOTICE_IMAGE_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function attachNoticeImageWithHttpInfo(\PetstoreClient\BodySource $body, ?AttachNoticeImageOptions $options = null, ?string $requestContentType = null): ApiResult
     {
@@ -292,8 +329,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [],
             'errorSchemas' => [],
-            'operationId' => 'attachNoticeImage',
-            'urlTemplate' => '/notices/attachment',
+            'metadata' => OperationMetadata::fromArray(self::ATTACH_NOTICE_IMAGE_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -305,6 +341,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * Builds the request of attachNoticeImage and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: notices
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AttachNoticeImageOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -313,6 +350,7 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::ATTACH_NOTICE_IMAGE_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function attachNoticeImageAsRequest(\PetstoreClient\BodySource $body, ?AttachNoticeImageOptions $options = null, ?string $requestContentType = null): BuiltRequest
     {

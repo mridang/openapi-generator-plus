@@ -122,7 +122,7 @@ function loggedCall(): array
 {
     /** @var \ArrayObject<int, array{mixed, array<mixed>}> $records */
     $records = new \ArrayObject();
-    $info = new CallInfo('getItem', 'GET', '/items/{id}', 'https://api.example.com/items/7?key=hidden-value', 'api.example.com', new SystemClock());
+    $info = new CallInfo('getItem', 'GET', '/items/{id}', 'https://api.example.com/items/7?key=hidden-value', 'api.example.com', new SystemClock(), ['items']);
     $headers = [
         'Authorization' => 'Bearer hidden-value',
         'traceparent' => '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01',

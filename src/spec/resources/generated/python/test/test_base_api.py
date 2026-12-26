@@ -6064,6 +6064,11 @@ class TestCallHook:
                 url=server.url + "/pet/findByStatus",
                 server_address="127.0.0.1",
                 clock=fake_clock,
+                tags=("pet", "adoptions"),
+                summary="Finds Pets by status",
+                deprecated=True,
+                security=hook.infos[0].security,
+                extensions=hook.infos[0].extensions,
             )
         ]
         assert hook.infos[0].clock is fake_clock

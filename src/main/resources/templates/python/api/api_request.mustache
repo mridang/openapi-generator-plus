@@ -34,8 +34,7 @@
             raw_body=True,
 {{/vendorExtensions.py.rawBodyArgument}}
             operation_name='{{operationId}}',
-            operation_id='{{{vendorExtensions.decided.opIdLiteral}}}',
-            url_template='{{{vendorExtensions.decided.opUrlTemplate}}}',
+            metadata=self.{{vendorExtensions.py.metadataName}},
             request_options=options,
 {{#vendorExtensions.py.maxRetriesArgument}}
             max_retries={{{.}}},
@@ -52,11 +51,13 @@
 {{/vendorExtensions.py.when.typedErrors}}
         )
 
+{{>api/operation_annotation}}
     async def {{vendorExtensions.op.asRequestName}}(
         self,
 {{>api/operation_args}}{{#vendorExtensions.py.streamOptionsParameters}}        {{{.}}},
 {{/vendorExtensions.py.streamOptionsParameters}}    ) -> BuiltRequest:
         """Build the request of ``{{vendorExtensions.op.helperName}}`` and return it without sending it.
+{{>api/operation_doc_metadata}}
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.

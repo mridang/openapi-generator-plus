@@ -1,0 +1,14 @@
+{{#vendorExtensions.op.metadataDeclarations}}
+    /** What the specification says about {{operationId}}. */
+    private const {{{vendorExtensions.phpView.metadataName}}} = [
+        'operationId' => '{{{operationId}}}',
+        'method' => '{{{method}}}',
+        'urlTemplate' => '{{{urlTemplate}}}',
+        'tags' => [{{#tags}}{{lead}}'{{{value}}}'{{/tags}}],
+        'summary' => '{{{summary}}}',
+        'deprecated' => {{deprecated}},
+        'security' => [{{#security}}{{lead}}[{{#requirements}}{{lead}}['scheme' => '{{{scheme}}}', 'scopes' => [{{#scopes}}{{lead}}'{{{value}}}'{{/scopes}}]]{{/requirements}}]{{/security}}],
+        'extensions' => [{{#extensions}}{{lead}}'{{{name}}}' => '{{{value}}}'{{/extensions}}],
+    ];
+
+{{/vendorExtensions.op.metadataDeclarations}}
