@@ -503,27 +503,25 @@ abstract class BaseApi {
     }
 
     /**
-     * The credentials of a call one of which, [owner], has a challenge callback, and the state in which
-     * the call was sent.
+     * The credentials of a call one of which has a challenge callback, held by [responder], and the
+     * state in which the call was sent.
      */
     private class Challenged(
         val configured: Authenticator,
-        val owner: BaseAuthenticator,
+        val responder: ChallengeResponder,
     ) {
-        val responder: ChallengeResponder = owner.challengeResponder
-
         /** The finished runs of the callback, read before the credentials are. */
         val runs: Long = responder.runs
 
-        /** The credentials of the callback that the call was sent with; null for those of [owner]. */
+        /** The credentials of the callback that the call was sent with; null for the configured ones. */
         val given: Authenticator? = responder.given
     }
 
     /** The first credential of a call that has a challenge callback, or null when none has. */
     private fun challengedOf(configured: Authenticator?): Challenged? {
         val parts = if (configured is AllOfAuthenticator) configured.parts else listOfNotNull(configured)
-        val owner = parts.filterIsInstance<BaseAuthenticator>().firstOrNull { it.challengeResponder.isActive }
-        return if (configured == null || owner == null) null else Challenged(configured, owner)
+        val responder = parts.filterIsInstance<BaseAuthenticator>().map { it.challengeResponder }.firstOrNull { it.isActive }
+        return if (configured == null || responder == null) null else Challenged(configured, responder)
     }
 
     /** The credentials to send now: those a challenge callback gave in place of their authenticator. */
@@ -878,7 +876,7 @@ abstract class BaseApi {
         val effectiveAuth = if (challenged == null) configuredAuth else currentCredentials(challenged.configured)
         /* The auth headers are fetched first: an authenticator whose credential comes from a
          * provider refreshes it here, and its query and cookie values follow that refresh. */
-        val authHeaders = effectiveAuth?.getAuthHeaders().orEmpty()
+        val authHeaders = LinkedHashMap(effectiveAuth?.getAuthHeaders().orEmpty())
         if (effectiveAuth != null) {
             for ((key, value) in effectiveAuth.getQueryParams()) {
                 queryParams[key] = value
@@ -916,6 +914,7 @@ abstract class BaseApi {
                 effectiveAuth.authorization(call.method.uppercase(java.util.Locale.ROOT), requestTargetOf(url))?.let { answer ->
                     headers.keys.removeAll { it.equals("Authorization", ignoreCase = true) }
                     headers["Authorization"] = answer
+                    authHeaders["Authorization"] = answer
                 }
             }
             val cookies = effectiveAuth.getCookieParams()
@@ -1235,7 +1234,6 @@ abstract class BaseApi {
                     challenge,
                     callInfoOf(request),
                     AuthServerClient(apiClient),
-                    challenged.owner,
                     challenged.runs,
                 )
             budget.leaveOut(askedAt.elapsedNow())
@@ -1249,11 +1247,16 @@ abstract class BaseApi {
         val renewed = currentCredentials(challenged.configured)
         val fresh =
             try {
-                renewed.getAuthHeaders()
+                LinkedHashMap(renewed.getAuthHeaders())
             } catch (_: com.example.petstore.errors.OpenAPIException) {
                 // Credentials that cannot be read leave the refused response as the answer.
                 return false
             }
+        // A Digest authenticator that remembers a challenge answers it here as well (D192).
+        if (renewed is DigestAuthenticator) {
+            val method = request.call.method.uppercase(java.util.Locale.ROOT)
+            renewed.authorization(method, requestTargetOf(request.url))?.let { fresh["Authorization"] = it }
+        }
         request.renew(renewed, fresh, withAuthHeaders(request, fresh, kept))
         return true
     }
@@ -1313,6 +1316,10 @@ abstract class BaseApi {
         kept: Set<String>,
     ): (suspend () -> Map<String, String>)? {
         val auth = request.auth ?: return null
+        // A retry repeats the answer of a Digest authenticator, which is no header it can give again.
+        if (auth is DigestAuthenticator) {
+            return null
+        }
         return {
             val fresh = withContext(CallSettings(null, null, null)) { auth.getAuthHeaders() }
             withAuthHeaders(request, fresh, kept)

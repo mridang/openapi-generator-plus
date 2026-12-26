@@ -20,6 +20,7 @@ import com.example.petstore.auth.BearerAuthenticator
 import com.example.petstore.auth.ChallengeCallback
 import com.example.petstore.auth.oauth.AuthServerClient
 import com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator
+import com.example.petstore.auth.oauth.OAuth2Token
 import com.example.petstore.errors.*
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeoutCapability
@@ -5555,6 +5556,7 @@ class BaseApiTest {
     class Received(
         val method: String,
         val path: String,
+        val query: String?,
         val authorization: String?,
         val body: String,
         val headers: com.sun.net.httpserver.Headers,
@@ -5578,6 +5580,7 @@ class BaseApiTest {
                     Received(
                         exchange.requestMethod,
                         exchange.requestURI.path.removePrefix(exchange.httpContext.path),
+                        exchange.requestURI.rawQuery,
                         exchange.requestHeaders.getFirst("Authorization"),
                         String(exchange.requestBody.readAllBytes(), Charsets.UTF_8),
                         exchange.requestHeaders,
@@ -5618,12 +5621,14 @@ class BaseApiTest {
             authenticator: Authenticator?,
             schemes: Map<String, Authenticator> = emptyMap(),
             hook: CallHook? = null,
+            defaults: Map<String, String> = emptyMap(),
         ) : com.example.petstore.api.BaseApi(
                 client,
                 Configuration
                     .builder()
                     .baseUrl(url)
                     .callHook(hook)
+                    .defaultHeaders(defaults)
                     .build(),
                 authenticator,
                 schemes,
@@ -5920,6 +5925,52 @@ class BaseApiTest {
                 }
                 assertEquals(2, runs.get())
                 assertEquals(4, server.requests.size)
+            }
+
+        @Test
+        @Tag("challenge007")
+        @DisplayName("a timeout inside the callback is its error and the calls that wait for it share it")
+        fun aTimeoutInsideTheCallbackIsItsErrorAndTheCallsThatWaitForItShareIt() =
+            ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
+                val authenticator = BearerAuthenticator(server.url, "old")
+                authenticator.setChallengeCallback { _, _, _ ->
+                    runs.incrementAndGet()
+                    withTimeout(30_000) {
+                        while (server.requests.size < 2) {
+                            delay(5.milliseconds)
+                        }
+                    }
+                    withTimeout(1) { kotlinx.coroutines.awaitCancellation() }
+                }
+                calling(server, authenticator) { api ->
+                    val failures =
+                        withContext(Dispatchers.IO) { List(2) { async { runCatching { api.get() }.exceptionOrNull() } }.awaitAll() }
+                    val own = failures.filterIsInstance<kotlinx.coroutines.TimeoutCancellationException>().single()
+                    val shared = failures.single { it !== own }
+                    assertEquals(IllegalStateException::class, checkNotNull(shared)::class)
+                    assertSame(own, shared.cause)
+                }
+                assertEquals(1, runs.get())
+                assertEquals(2, server.requests.size)
+            }
+
+        @Test
+        @Tag("challenge007")
+        @DisplayName("a callback that uses the client it answers for gets the error of the API")
+        fun aCallbackThatUsesTheClientItAnswersForGetsTheErrorOfTheAPI() =
+            ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
+                val authenticator = BearerAuthenticator(server.url, "old")
+                calling(server, authenticator) { api ->
+                    authenticator.setChallengeCallback { _, _, _ ->
+                        runs.incrementAndGet()
+                        val inner = runCatching { api.get() }.exceptionOrNull()
+                        assertInstanceOf(UnauthorizedException::class.java, inner)
+                        BearerAuthenticator(server.url, "new")
+                    }
+                    assertEquals(200, withTimeout(30_000) { api.get() }.statusCode)
+                }
+                assertEquals(1, runs.get())
+                assertEquals(listOf("Bearer old", "Bearer old", "Bearer new"), server.sent("/items/7"))
             }
 
         @Test
@@ -6278,6 +6329,148 @@ class BaseApiTest {
                 assertEquals(4, sent.size)
                 assertTrue(sent[1].startsWith("Digest ") && "nc=00000002" in sent[2], sent.toString())
                 assertEquals("Bearer new", sent[3])
+            }
+
+        @Test
+        @Tag("challenge022")
+        @DisplayName("the answer that a Digest authenticator sent up front is gone when the new credentials use another header")
+        fun theAnswerThatADigestAuthenticatorSentUpFrontIsGoneWhenTheNewCredentialsUseAnotherHeader() =
+            ChallengingServer {
+                val sent = it.authorization.orEmpty()
+                when {
+                    it.headers.getFirst("X-Api-Key") == "k" || "nc=00000001" in sent -> Answer(200, "{}")
+                    sent.isEmpty() -> Answer(401, "{}", "Digest realm=\"items\", nonce=\"n\", qop=\"auth\"")
+                    else -> Answer(401, "{}", stepUp)
+                }
+            }.use { server ->
+                val authenticator =
+                    com.example.petstore.auth
+                        .DigestAuthenticator(server.url, "ada", listOf("sec", "ret").joinToString(""))
+                authenticator.setChallengeCallback { challenge, _, _ ->
+                    challenge.error?.let { ApiKeyAuthenticator(server.url, "X-Api-Key", "k", ApiKeyLocation.HEADER) }
+                }
+                calling(server, authenticator) { api ->
+                    api.get()
+                    assertEquals(200, api.get().statusCode)
+                }
+                assertEquals(4, server.requests.size)
+                assertNull(server.requests[3].authorization)
+            }
+
+        @Test
+        @Tag("challenge022")
+        @DisplayName("a Digest authenticator the callback gives answers the nonce it remembers and a retry repeats the answer")
+        fun aDigestAuthenticatorTheCallbackGivesAnswersTheNonceItRemembersAndARetryRepeatsTheAnswer() {
+            val busy =
+                java.util.concurrent.atomic
+                    .AtomicBoolean(true)
+            ChallengingServer {
+                when {
+                    !it.authorization.orEmpty().startsWith("Digest") -> Answer(401, "{}", stepUp)
+                    busy.getAndSet(false) -> Answer(503, "{}")
+                    else -> Answer(200, "{}")
+                }
+            }.use { server ->
+                val digest =
+                    com.example.petstore.auth
+                        .DigestAuthenticator(server.url, "ada", listOf("sec", "ret").joinToString(""))
+                assertTrue(digest.acceptChallenge("Digest realm=\"items\", nonce=\"n\", qop=\"auth\""))
+                val authenticator = BearerAuthenticator(server.url, "old")
+                authenticator.setChallengeCallback { _, _, _ -> digest }
+                calling(server, authenticator) { api -> assertEquals(200, api.get().statusCode) }
+                val sent = server.sent("/items/7").map { it.orEmpty() }
+                assertEquals(3, sent.size)
+                assertTrue("nc=00000001" in sent[1], sent.toString())
+                assertEquals(sent[1], sent[2])
+            }
+        }
+
+        @Test
+        @Tag("challenge023")
+        @DisplayName("a callback that returns the authenticator itself sends its own credentials with the scopes of the call")
+        fun aCallbackThatReturnsTheAuthenticatorItselfSendsItsOwnCredentialsWithTheScopesOfTheCall() =
+            ChallengingServer {
+                if (it.path == "/token") {
+                    Answer(200, "{\"access_token\":\"issued\"}")
+                } else {
+                    accepting(it, "restored", 401, stepUp)
+                }
+            }.use { server ->
+                val authenticator =
+                    OAuth2ClientCredentialsAuthenticator(server.url, "id", "secret", "${server.url}/token", listOf("items:read"))
+                val scopes = listOf("items:write")
+                authenticator.setChallengeCallback { _, _, _ ->
+                    runs.incrementAndGet()
+                    authenticator.restoreToken(OAuth2Token(SecretString("restored"), scopes = scopes))
+                    authenticator
+                }
+                calling(server, authenticator) { api ->
+                    repeat(2) { assertEquals(200, api.get(authenticator.withScopes(scopes)).statusCode) }
+                }
+                assertEquals(1, runs.get())
+                assertEquals(listOf("Bearer issued", "Bearer restored", "Bearer restored"), server.sent("/items/7"))
+                assertEquals(1, server.forms("/token").size)
+            }
+
+        @Test
+        @Tag("challenge024")
+        @DisplayName("new credentials replace a default header of the same name and remove the header of the old ones")
+        fun newCredentialsReplaceADefaultHeaderOfTheSameNameAndRemoveTheHeaderOfTheOldOnes() =
+            ChallengingServer {
+                if (it.headers.getFirst("X-Api-Key") == "secret") Answer(200, "{}") else Answer(401, "{}", stepUp)
+            }.use { server ->
+                val authenticator = BearerAuthenticator(server.url, "old")
+                authenticator.setChallengeCallback { _, _, _ ->
+                    ApiKeyAuthenticator(server.url, "X-Api-Key", "secret", ApiKeyLocation.HEADER)
+                }
+                transport().use { client ->
+                    val api = ChallengedApi(client, server.url, authenticator, defaults = mapOf("X-Api-Key" to "public"))
+                    runBlocking { assertEquals(200, api.get().statusCode) }
+                }
+                assertEquals(listOf("public", "secret"), server.requests.map { it.headers.getFirst("X-Api-Key") })
+                assertEquals(listOf("Bearer old", null), server.sent("/items/7"))
+            }
+
+        @Test
+        @Tag("challenge025")
+        @DisplayName("the replay takes the headers of new credentials only and a later call their query as well")
+        fun theReplayTakesTheHeadersOfNewCredentialsOnlyAndALaterCallTheirQueryAsWell() {
+            val requests =
+                java.util.concurrent.atomic
+                    .AtomicInteger()
+            ChallengingServer {
+                if (requests.incrementAndGet() == 1) Answer(401, "{}", stepUp) else Answer(200, "{}")
+            }.use { server ->
+                val authenticator = ApiKeyAuthenticator(server.url, "key", "old", ApiKeyLocation.QUERY)
+                authenticator.setChallengeCallback { _, _, _ ->
+                    ApiKeyAuthenticator(server.url, "key", "new", ApiKeyLocation.QUERY)
+                }
+                calling(server, authenticator) { api -> repeat(2) { api.get() } }
+                assertEquals(listOf("key=old", "key=old", "key=new"), server.requests.map { it.query })
+            }
+        }
+
+        @Test
+        @Tag("challenge026")
+        @DisplayName("a callback that is replaced while it runs gives nothing")
+        fun aCallbackThatIsReplacedWhileItRunsGivesNothing() =
+            ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
+                val authenticator = BearerAuthenticator(server.url, "old")
+                val failure = IllegalStateException("the user said no")
+                calling(server, authenticator) { api ->
+                    authenticator.setChallengeCallback { _, _, _ ->
+                        authenticator.setChallengeCallback(null)
+                        BearerAuthenticator(server.url, "new")
+                    }
+                    assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.get() } }
+                    assertEquals(listOf("Bearer old"), server.sent("/items/7"))
+
+                    authenticator.setChallengeCallback { _, _, _ ->
+                        authenticator.setChallengeCallback(null)
+                        throw failure
+                    }
+                    assertSame(failure, assertThrowsExactly(IllegalStateException::class.java) { runBlocking { api.get() } })
+                }
             }
 
         @Test
