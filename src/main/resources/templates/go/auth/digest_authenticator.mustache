@@ -94,6 +94,7 @@ func NewDigestAuthenticator(host, username, password string) (*DigestAuthenticat
 		return nil, ErrDigestUsernameQuote
 	}
 	return &DigestAuthenticator{
+		BaseAuthenticator: NewBaseAuthenticator(),
 		host:     host,
 		username: username,
 		password: password,
@@ -185,7 +186,11 @@ func (a *DigestAuthenticator) Authorization(method, requestTarget string) (strin
 // qop, and its algorithm is absent or one of MD5, MD5-sess, SHA-256 and
 // SHA-256-sess. It resets the nonce count and reports whether one was taken.
 func (a *DigestAuthenticator) AcceptChallenge(wwwAuthenticate string) bool {
-	for _, params := range parseDigestChallenges(wwwAuthenticate) {
+	for _, offer := range ParseAuthenticationChallenges(wwwAuthenticate) {
+		if !strings.EqualFold(offer.Scheme, "Digest") {
+			continue
+		}
+		params := offer.Parameters
 		algorithm, hasAlgorithm := params["algorithm"]
 		if hasAlgorithm {
 			switch strings.ToUpper(algorithm) {
@@ -221,67 +226,6 @@ func (a *DigestAuthenticator) AcceptChallenge(wwwAuthenticate string) bool {
 		return true
 	}
 	return false
-}
-
-// parseDigestChallenges returns the parameters of every Digest challenge in a
-// WWW-Authenticate value, keyed by lower-case name, in order. The value may
-// hold several challenges of several schemes; a parameter is name=token or
-// name="quoted string" with backslash escapes.
-func parseDigestChallenges(value string) []map[string]string {
-	var challenges []map[string]string
-	var current map[string]string
-	inDigest := false
-	i := 0
-	for i < len(value) {
-		for i < len(value) && (value[i] == ' ' || value[i] == '\t' || value[i] == ',') {
-			i++
-		}
-		if i >= len(value) {
-			break
-		}
-		start := i
-		for i < len(value) && value[i] != ' ' && value[i] != '\t' && value[i] != ',' && value[i] != '=' {
-			i++
-		}
-		token := value[start:i]
-		j := i
-		for j < len(value) && (value[j] == ' ' || value[j] == '\t') {
-			j++
-		}
-		if j < len(value) && value[j] == '=' {
-			i = j + 1
-			for i < len(value) && (value[i] == ' ' || value[i] == '\t') {
-				i++
-			}
-			var param strings.Builder
-			if i < len(value) && value[i] == '"' {
-				i++
-				for i < len(value) && value[i] != '"' {
-					if value[i] == '\\' && i+1 < len(value) {
-						i++
-					}
-					param.WriteByte(value[i])
-					i++
-				}
-				i++
-			} else {
-				for i < len(value) && value[i] != ',' && value[i] != ' ' && value[i] != '\t' {
-					param.WriteByte(value[i])
-					i++
-				}
-			}
-			if inDigest {
-				current[strings.ToLower(token)] = param.String()
-			}
-			continue
-		}
-		inDigest = strings.EqualFold(token, "Digest")
-		if inDigest {
-			current = map[string]string{}
-			challenges = append(challenges, current)
-		}
-	}
-	return challenges
 }
 
 // digestQuote escapes a backslash and a double quote for a quoted field.

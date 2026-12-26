@@ -3,7 +3,8 @@
 // type, struct field and method of the SDK's packages under ./pkg, one signature per line with
 // every type qualified by its import path and parameter names left out. Packages with an
 // `internal` path segment are not API; a public signature that names one of their types is
-// reported as internal-but-exported.
+// reported as internal-but-exported, and one that a public package exports as an alias has its
+// fields and methods listed under the name of the alias.
 //
 // Usage, from a directory outside the module: go run go-surface.go <SDK root>
 package main
@@ -186,7 +187,11 @@ func describe(obj types.Object, lines map[string]bool) {
 		lines["@@T "+name] = true
 		lines["@@E "+name] = true
 		if o.IsAlias() {
-			lines["@@S type "+name+" = "+typ(types.Unalias(o.Type()))] = true
+			target := types.Unalias(o.Type())
+			lines["@@S type "+name+" = "+typ(target)] = true
+			if named, ok := target.(*types.Named); ok && named.Obj().Pkg() != nil && isInternal(named.Obj().Pkg().Path()) {
+				describeMembers(name, named, lines)
+			}
 			return
 		}
 		named, ok := o.Type().(*types.Named)
@@ -200,49 +205,58 @@ func describe(obj types.Object, lines map[string]bool) {
 		switch u := named.Underlying().(type) {
 		case *types.Struct:
 			lines["@@S type "+name+params+" struct"] = true
-			for i := 0; i < u.NumFields(); i++ {
-				f := u.Field(i)
-				if !f.Exported() {
-					continue
-				}
-				embedded := ""
-				if f.Embedded() {
-					embedded = " embedded"
-				}
-				tag := ""
-				if t := u.Tag(i); t != "" {
-					tag = " `" + t + "`"
-				}
-				lines["@@S field "+name+"."+f.Name()+" "+typ(f.Type())+embedded+tag] = true
-			}
 		case *types.Interface:
 			lines["@@S type "+name+params+" interface"] = true
-			for i := 0; i < u.NumEmbeddeds(); i++ {
-				lines["@@S embeds "+name+" "+typ(u.EmbeddedType(i))] = true
-			}
-			for i := 0; i < u.NumExplicitMethods(); i++ {
-				m := u.ExplicitMethod(i)
-				if !m.Exported() {
-					lines["@@S type "+name+" has unexported methods"] = true
-					continue
-				}
-				lines["@@S method "+name+"."+m.Name()+signature(m.Type().(*types.Signature))] = true
-			}
 		default:
 			lines["@@S type "+name+params+" "+typ(u)] = true
 		}
-		for i := 0; i < named.NumMethods(); i++ {
-			m := named.Method(i)
-			if !m.Exported() {
+		describeMembers(name, named, lines)
+	}
+}
+
+// describeMembers lists the exported fields and methods of a type under the given name.
+func describeMembers(name string, named *types.Named, lines map[string]bool) {
+	switch u := named.Underlying().(type) {
+	case *types.Struct:
+		for i := 0; i < u.NumFields(); i++ {
+			f := u.Field(i)
+			if !f.Exported() {
 				continue
 			}
-			sig := m.Type().(*types.Signature)
-			recv := "(" + name + ")"
-			if _, ptr := sig.Recv().Type().(*types.Pointer); ptr {
-				recv = "(*" + name + ")"
+			embedded := ""
+			if f.Embedded() {
+				embedded = " embedded"
 			}
-			lines["@@S method "+recv+"."+m.Name()+signature(sig)] = true
+			tag := ""
+			if t := u.Tag(i); t != "" {
+				tag = " `" + t + "`"
+			}
+			lines["@@S field "+name+"."+f.Name()+" "+typ(f.Type())+embedded+tag] = true
 		}
+	case *types.Interface:
+		for i := 0; i < u.NumEmbeddeds(); i++ {
+			lines["@@S embeds "+name+" "+typ(u.EmbeddedType(i))] = true
+		}
+		for i := 0; i < u.NumExplicitMethods(); i++ {
+			m := u.ExplicitMethod(i)
+			if !m.Exported() {
+				lines["@@S type "+name+" has unexported methods"] = true
+				continue
+			}
+			lines["@@S method "+name+"."+m.Name()+signature(m.Type().(*types.Signature))] = true
+		}
+	}
+	for i := 0; i < named.NumMethods(); i++ {
+		m := named.Method(i)
+		if !m.Exported() {
+			continue
+		}
+		sig := m.Type().(*types.Signature)
+		recv := "(" + name + ")"
+		if _, ptr := sig.Recv().Type().(*types.Pointer); ptr {
+			recv = "(*" + name + ")"
+		}
+		lines["@@S method "+recv+"."+m.Name()+signature(sig)] = true
 	}
 }
 

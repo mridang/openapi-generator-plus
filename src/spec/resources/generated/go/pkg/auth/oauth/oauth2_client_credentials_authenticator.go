@@ -39,13 +39,14 @@ type OAuth2ClientCredentialsAuthenticator struct {
 // Use WithClientAuthMethod to switch to HTTP Basic authentication for the token request.
 func NewOAuth2ClientCredentialsAuthenticator(host, clientID, clientSecret, tokenURL string, scopes []string) *OAuth2ClientCredentialsAuthenticator {
 	return &OAuth2ClientCredentialsAuthenticator{
-		host:             host,
-		clientID:         clientID,
-		clientSecret:     clientSecret,
-		tokenURL:         tokenURL,
-		scopes:           scopes,
-		clientAuthMethod: ClientAuthMethodBody,
-		tokenManager:     NewOAuth2TokenManager(),
+		BaseAuthenticator: auth.NewBaseAuthenticator(),
+		host:              host,
+		clientID:          clientID,
+		clientSecret:      clientSecret,
+		tokenURL:          tokenURL,
+		scopes:            scopes,
+		clientAuthMethod:  ClientAuthMethodBody,
+		tokenManager:      NewOAuth2TokenManager(),
 	}
 }
 

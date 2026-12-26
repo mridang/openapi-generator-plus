@@ -18,9 +18,12 @@ template go/api_result.mustache
 template go/api_stream_response.mustache
 template go/auth/api_key_authenticator.mustache
 template go/auth/api_key_location.mustache
+template go/auth/auth_server_client.mustache
+template go/auth/authentication_challenge.mustache
 template go/auth/base_authenticator.mustache
 template go/auth/basic_authenticator.mustache
 template go/auth/bearer_authenticator.mustache
+template go/auth/challenge_responder.mustache
 template go/auth/digest_authenticator.mustache
 template go/auth/http_aware_authenticator.mustache
 template go/auth/oauth/client_auth_method.mustache
@@ -85,6 +88,9 @@ template go/gitignore.mustache
 template go/go_mod.mustache
 template go/golangci.mustache
 template go/header_selector.mustache
+template go/internal/authform.mustache
+template go/internal/callinfo.mustache
+template go/internal/challengeseam.mustache
 template go/internal/clock.mustache
 template go/internal/decodepath.mustache
 template go/internal/digestseam.mustache
@@ -107,6 +113,8 @@ template go/page.mustache
 template go/paginator.mustache
 template go/path_utils.mustache
 template go/readme.mustache
+template go/recipes/backchannel_sign_in.mustache
+template go/recipes/step_up.mustache
 template go/request_option.mustache
 template go/server_configuration.mustache
 template go/server_sent_event.mustache
@@ -165,6 +173,7 @@ template go/usage_statements.mustache
 template go/value_serializer.mustache
 loop arrayBody
 loop booleanParser
+loop challenges.cases
 loop dateTimeParser
 loop envPreferenceRunLines
 loop go.deprecationLines

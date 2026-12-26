@@ -68,10 +68,11 @@ func NewApiKeyAuthenticator(host, keyParamName, apiKey string, location ApiKeyLo
 		return nil, err
 	}
 	return &ApiKeyAuthenticator{
-		host:         host,
-		keyParamName: keyParamName,
-		apiKey:       secret.NewSecretString(apiKey),
-		location:     location,
+		BaseAuthenticator: NewBaseAuthenticator(),
+		host:              host,
+		keyParamName:      keyParamName,
+		apiKey:            secret.NewSecretString(apiKey),
+		location:          location,
 	}, nil
 }
 
@@ -92,10 +93,11 @@ func NewApiKeyAuthenticatorWithProvider(host, keyParamName string, provider KeyP
 		return nil, &invalidApiKeyError{fmt.Sprintf("API key provider for '%s' must not be nil", keyParamName)}
 	}
 	return &ApiKeyAuthenticator{
-		host:         host,
-		keyParamName: keyParamName,
-		provider:     provider,
-		location:     location,
+		BaseAuthenticator: NewBaseAuthenticator(),
+		host:              host,
+		keyParamName:      keyParamName,
+		provider:          provider,
+		location:          location,
 	}, nil
 }
 

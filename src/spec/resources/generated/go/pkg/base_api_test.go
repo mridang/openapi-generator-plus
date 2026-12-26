@@ -23,6 +23,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"petstore/pkg/auth"
+	"petstore/pkg/auth/oauth"
 	"petstore/pkg/models"
 	"regexp"
 	"slices"
@@ -1629,6 +1630,710 @@ func TestBaseApiUnit_AnUnnamedFilePartTakesItsFilenameAndMediaTypeFromItsBodySou
 		}
 		if body := string(server.bodies[0]); !strings.Contains(body, want) {
 			t.Errorf("expected %q in %q", want, body)
+		}
+	}
+}
+
+const (
+	stepUpChallenge    = `Bearer error="insufficient_user_authentication", acr_values="urn:mfa", max_age="300"`
+	moreScopeChallenge = `Bearer error="insufficient_scope", scope="items:read items:write"`
+)
+
+// challengedRequest is a request that a challengingServer received.
+type challengedRequest struct {
+	method  string
+	path    string
+	body    string
+	headers http.Header
+}
+
+// challengeReply is an answer, with the lines of its WWW-Authenticate header.
+type challengeReply struct {
+	status     int
+	body       string
+	challenges []string
+}
+
+// challengingServer is an API and an authorization server on one local port; a
+// function answers each request.
+type challengingServer struct {
+	*httptest.Server
+	mu       sync.Mutex
+	requests []challengedRequest
+}
+
+func newChallengingServer(t *testing.T, answer func(received challengedRequest) challengeReply) *challengingServer {
+	t.Helper()
+	server := &challengingServer{}
+	server.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		received := challengedRequest{method: r.Method, path: r.URL.Path, body: string(body), headers: r.Header.Clone()}
+		server.mu.Lock()
+		server.requests = append(server.requests, received)
+		server.mu.Unlock()
+		reply := answer(received)
+		w.Header().Set("Content-Type", "application/json")
+		for _, challenge := range reply.challenges {
+			w.Header().Add("WWW-Authenticate", challenge)
+		}
+		w.WriteHeader(reply.status)
+		_, _ = io.WriteString(w, reply.body)
+	}))
+	t.Cleanup(server.Close)
+	return server
+}
+
+// accepting accepts one token and refuses every other one with a challenge.
+func accepting(received challengedRequest, token string, status int, challenges ...string) challengeReply {
+	if received.headers.Get("Authorization") == "Bearer "+token {
+		return challengeReply{status: http.StatusOK, body: `{"ok":true}`}
+	}
+	return challengeReply{status: status, body: `{}`, challenges: challenges}
+}
+
+func (s *challengingServer) count() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return len(s.requests)
+}
+
+// expectSent checks the credentials of the requests to the API, in the order they arrived.
+func (s *challengingServer) expectSent(t *testing.T, want ...string) {
+	t.Helper()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var got []string
+	for _, received := range s.requests {
+		if received.path == "/items/7" {
+			got = append(got, received.headers.Get("Authorization"))
+		}
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("expected the credentials %q, got %q", want, got)
+	}
+}
+
+func bearer(t *testing.T, token string) *auth.BearerAuthenticator {
+	t.Helper()
+	authenticator, err := auth.NewBearerAuthenticator("", token)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	return authenticator
+}
+
+// answeringBearer sends the token old until its callback, which counts its runs,
+// gives newToken; an empty one gives nothing.
+func answeringBearer(t *testing.T, newToken string) (*auth.BearerAuthenticator, *atomic.Int32) {
+	t.Helper()
+	runs := &atomic.Int32{}
+	authenticator := bearer(t, "old")
+	authenticator.SetChallengeCallback(func(context.Context, auth.AuthenticationChallenge, CallInfo, *auth.AuthServerClient) (auth.Authenticator, error) {
+		runs.Add(1)
+		if newToken == "" {
+			return nil, nil
+		}
+		return auth.NewBearerAuthenticator("", newToken)
+	})
+	return authenticator, runs
+}
+
+func challengedAPI(t *testing.T, server *challengingServer, authenticator Authenticator) *baseApi {
+	t.Helper()
+	client := newDefaultApiClient(nil, &attemptClock{now: time.Unix(1_700_000_000, 0), log: &attemptLog{}})
+	t.Cleanup(func() { _ = client.Close() })
+	return newBaseApi(client, NewConfigurationBuilder().BaseURL(server.URL).Build(), authenticator)
+}
+
+func itemParams() invokeApiParams {
+	return invokeApiParams{
+		method: "GET", path: "/items/7", accepts: []string{"application/json"},
+		operationID: "echo_operation", urlTemplate: "/items/{id}",
+	}
+}
+
+func getItem(api *baseApi) error {
+	_, err := api.invokeApiForResult(itemParams())
+	return err
+}
+
+func expectUnauthorized(t *testing.T, err error) *pkgerrors.UnauthorizedException {
+	t.Helper()
+	var refused *pkgerrors.UnauthorizedException
+	if !errors.As(err, &refused) {
+		t.Fatalf("expected an *UnauthorizedException, got %v", err)
+	}
+	return refused
+}
+
+// bhv: challenge001
+func TestBaseApiUnit_AChallengeHeaderIsReadTheSameWayByEverySDKAndAMalformedOneNeverFails(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct{ header, expected string }{
+		{"Bearer error=\"insufficient_user_authentication\", error_description=\"Sign in again\", acr_values=\"urn:mfa urn:hardware\", max_age=\"300\"", "Bearer|-|insufficient_user_authentication|Sign in again|-|urn:mfa urn:hardware|300"},
+		{"Bearer realm=\"orders\", error=\"insufficient_scope\", scope=\"orders:read orders:write\"", "Bearer|orders|insufficient_scope|-|orders:read orders:write|-|-"},
+		{"Bearer realm=orders, error=invalid_token, max_age=60", "Bearer|orders|invalid_token|-|-|-|60"},
+		{"bEaReR ERROR=\"insufficient_scope\", Scope=\"a\"", "bEaReR|-|insufficient_scope|-|a|-|-"},
+		{"Basic realm=\"files\", Bearer error=\"insufficient_scope\", scope=\"a\"", "Basic|files|-|-|-|-|-;Bearer|-|insufficient_scope|-|a|-|-"},
+		{"Negotiate, Basic realm=\"files\"", "Negotiate|-|-|-|-|-|-;Basic|files|-|-|-|-|-"},
+		{"Negotiate YIIB/a+b==, Bearer error=\"invalid_token\"", "Negotiate|-|-|-|-|-|-;Bearer|-|invalid_token|-|-|-|-"},
+		{"Bearer realm=\"a \\\"quoted\\\" name, with a comma\", error=\"invalid_token\"", "Bearer|a \"quoted\" name, with a comma|invalid_token|-|-|-|-"},
+		{"Bearer realm = \"spaced\" ,, error = invalid_token", "Bearer|spaced|invalid_token|-|-|-|-"},
+		{"Bearer realm=\"no commas\" error=\"invalid_token\" scope=\"a b\"", "Bearer|no commas|invalid_token|-|a b|-|-"},
+		{"Bearer error=\"first\", error=\"second\"", "Bearer|-|first|-|-|-|-"},
+		{"Bearer error=\"\", scope=\"a\"", "Bearer|-||-|a|-|-"},
+		{"Bearer max_age=\"soon\"", "Bearer|-|-|-|-|-|-"},
+		{"Bearer max_age=\"-1\"", "Bearer|-|-|-|-|-|-"},
+		{"Bearer max_age=\"4000000000\"", "Bearer|-|-|-|-|-|-"},
+		{"Bearer error=\"never closed, scope=a", "Bearer|-|never closed, scope=a|-|-|-|-"},
+		{"Bearer error=\"ends with a backslash\\", "Bearer|-|ends with a backslash\\|-|-|-|-"},
+		{"Bearer @ error=\"invalid_token\"", "Bearer|-|invalid_token|-|-|-|-"},
+		{"error=\"no scheme\", Bearer scope=\"a\"", "Bearer|-|-|-|a|-|-"},
+		{"=\"stray\", Bearer scope=\"a\"", "Bearer|-|-|-|a|-|-"},
+		{"Bearer", "Bearer|-|-|-|-|-|-"},
+		{" , ,", ""},
+		{"", ""},
+	} {
+		var read []string
+		for _, challenge := range auth.ParseAuthenticationChallenges(tc.header) {
+			if challenge.RawHeader != tc.header {
+				t.Errorf("%q: unexpected raw header %q", tc.header, challenge.RawHeader)
+			}
+			texts := []string{challenge.Scheme}
+			for _, field := range []struct{ name, value string }{
+				{"realm", challenge.Realm},
+				{"error", challenge.Error},
+				{"error_description", challenge.ErrorDescription},
+				{"scope", challenge.Scope},
+				{"acr_values", challenge.AcrValues},
+			} {
+				value, present := challenge.Parameters[field.name]
+				if field.value != value {
+					t.Errorf("%q: the field of %s is %q and the parameter %q", tc.header, field.name, field.value, value)
+				}
+				if !present {
+					value = "-"
+				}
+				texts = append(texts, value)
+			}
+			maxAge := "-"
+			if challenge.MaxAge != nil {
+				maxAge = strconv.Itoa(*challenge.MaxAge)
+			}
+			read = append(read, strings.Join(append(texts, maxAge), "|"))
+		}
+		if got := strings.Join(read, ";"); got != tc.expected {
+			t.Errorf("%q: expected %q, got %q", tc.header, tc.expected, got)
+		}
+	}
+}
+
+// bhv: challenge002
+func TestBaseApiUnit_NewCredentialsFromTheCallbackAreSentOnceMoreAndKeptForLaterCalls(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		return accepting(received, "new", 401, `Basic realm="items"`, stepUpChallenge)
+	})
+	authenticator := bearer(t, "old")
+	var asked []string
+	authenticator.SetChallengeCallback(func(_ context.Context, challenge auth.AuthenticationChallenge, call CallInfo, _ *auth.AuthServerClient) (auth.Authenticator, error) {
+		asked = append(asked, strings.Join([]string{
+			challenge.Scheme, challenge.Error, challenge.AcrValues, strconv.Itoa(*challenge.MaxAge),
+			call.OperationID, call.Method, call.URLTemplate, call.URL,
+		}, " "))
+		return auth.NewBearerAuthenticator("", "new")
+	})
+	api := challengedAPI(t, server, authenticator)
+
+	for range 2 {
+		if err := getItem(api); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	}
+
+	server.expectSent(t, "Bearer old", "Bearer new", "Bearer new")
+	want := "Bearer insufficient_user_authentication urn:mfa 300 echo_operation GET /items/{id} " + server.URL + "/items/7"
+	if !slices.Equal(asked, []string{want}) {
+		t.Errorf("expected the callback to be told %q, got %q", want, asked)
+	}
+}
+
+// bhv: challenge003
+func TestBaseApiUnit_ACallbackThatGivesNothingLeavesTheErrorAndSendsNothingMore(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		return accepting(received, "new", 401, stepUpChallenge)
+	})
+	authenticator, runs := answeringBearer(t, "")
+	refused := expectUnauthorized(t, getItem(challengedAPI(t, server, authenticator)))
+	if got := refused.ResponseHeaders().Values("www-authenticate"); !slices.Equal(got, []string{stepUpChallenge}) {
+		t.Errorf("unexpected challenge %q", got)
+	}
+	if runs.Load() != 1 || server.count() != 1 {
+		t.Errorf("expected one run and one request, got %d and %d", runs.Load(), server.count())
+	}
+}
+
+// bhv: challenge004
+func TestBaseApiUnit_WithoutACallbackAChallengeIsTheErrorItWasBefore(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		return accepting(received, "new", 403, moreScopeChallenge)
+	})
+	var refused *pkgerrors.ForbiddenException
+	if err := getItem(challengedAPI(t, server, bearer(t, "old"))); !errors.As(err, &refused) {
+		t.Fatalf("expected a *ForbiddenException, got %v", err)
+	}
+	if got := refused.ResponseHeaders().Values("www-authenticate"); !slices.Equal(got, []string{moreScopeChallenge}) {
+		t.Errorf("unexpected challenge %q", got)
+	}
+	if server.count() != 1 {
+		t.Errorf("expected one request, got %d", server.count())
+	}
+}
+
+// bhv: challenge005
+func TestBaseApiUnit_ASecondRefusalIsReportedAndTheCallbackIsNotAskedAgain(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		return accepting(received, "other", 401, stepUpChallenge)
+	})
+	authenticator, runs := answeringBearer(t, "new")
+	_ = expectUnauthorized(t, getItem(challengedAPI(t, server, authenticator)))
+	if runs.Load() != 1 {
+		t.Errorf("expected one run, got %d", runs.Load())
+	}
+	server.expectSent(t, "Bearer old", "Bearer new")
+}
+
+// bhv: challenge006
+func TestBaseApiUnit_ABodyThatCanBeSentOnlyOnceIsNotSentAgainAndTheCallbackIsNotAsked(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		return accepting(received, "new", 401, stepUpChallenge)
+	})
+	authenticator, runs := answeringBearer(t, "new")
+	_, err := challengedAPI(t, server, authenticator).invokeApiForResult(invokeApiParams{
+		method: "POST", path: "/items", accepts: []string{"application/json"}, contentType: "application/octet-stream",
+		body: BodyFromReader(io.MultiReader(strings.NewReader("123"))),
+	})
+	_ = expectUnauthorized(t, err)
+	if runs.Load() != 0 || server.count() != 1 {
+		t.Errorf("expected no run and one request, got %d and %d", runs.Load(), server.count())
+	}
+}
+
+// bhv: challenge007
+func TestBaseApiUnit_ConcurrentCallsThatMeetOneChallengeRunTheCallbackOnceAndShareItsAnswer(t *testing.T) {
+	t.Parallel()
+	const calls = 8
+	var refused sync.WaitGroup
+	refused.Add(calls)
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		answer := accepting(received, "new", 401, stepUpChallenge)
+		if answer.status == 401 {
+			refused.Done()
+		}
+		return answer
+	})
+	authenticator := bearer(t, "old")
+	var runs atomic.Int32
+	authenticator.SetChallengeCallback(func(context.Context, auth.AuthenticationChallenge, CallInfo, *auth.AuthServerClient) (auth.Authenticator, error) {
+		/* Every call has been sent with the old token before the first answer is given. */
+		refused.Wait()
+		runs.Add(1)
+		return auth.NewBearerAuthenticator("", "new")
+	})
+	api := challengedAPI(t, server, authenticator)
+
+	failures := make(chan error, calls)
+	for range calls {
+		go func() { failures <- getItem(api) }()
+	}
+	for range calls {
+		if err := <-failures; err != nil {
+			t.Errorf("unexpected error: %v", err)
+		}
+	}
+	if runs.Load() != 1 || server.count() != 2*calls {
+		t.Errorf("expected one run and %d requests, got %d and %d", 2*calls, runs.Load(), server.count())
+	}
+	t.Run("a cancelled run is no outcome", expectNoOutcomeOfACancelledRun)
+}
+
+// expectNoOutcomeOfACancelledRun checks that a run its own caller cancelled answers
+// nothing for the others, and that a call which waits for a run stops waiting when
+// its own context ends.
+func expectNoOutcomeOfACancelledRun(t *testing.T) {
+	t.Helper()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		return accepting(received, "new", 401, stepUpChallenge)
+	})
+	authenticator := bearer(t, "old")
+	started := make(chan struct{})
+	var runs atomic.Int32
+	authenticator.SetChallengeCallback(func(ctx context.Context, _ auth.AuthenticationChallenge, _ CallInfo, _ *auth.AuthServerClient) (auth.Authenticator, error) {
+		if runs.Add(1) == 1 {
+			close(started)
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}
+		return auth.NewBearerAuthenticator("", "new")
+	})
+	api := challengedAPI(t, server, authenticator)
+	send := func(ctx context.Context) chan error {
+		failure := make(chan error, 1)
+		params := itemParams()
+		params.ctx = ctx
+		go func() {
+			_, err := api.invokeApiForResult(params)
+			failure <- err
+		}()
+		return failure
+	}
+
+	first, cancelFirst := context.WithCancel(context.Background())
+	defer cancelFirst()
+	firstFailure := send(first)
+	<-started
+	waiting, cancelWaiting := context.WithCancel(context.Background())
+	defer cancelWaiting()
+	waitingFailure := send(waiting)
+	other := send(context.Background())
+
+	cancelWaiting()
+	if err := <-waitingFailure; !errors.Is(err, context.Canceled) {
+		t.Errorf("expected the waiting call to end as cancelled, got %v", err)
+	}
+	if runs.Load() != 1 {
+		t.Errorf("expected the first run to go on alone, got %d runs", runs.Load())
+	}
+	cancelFirst()
+	if err := <-firstFailure; !errors.Is(err, context.Canceled) {
+		t.Errorf("expected the first call to end as cancelled, got %v", err)
+	}
+	if err := <-other; err != nil {
+		t.Errorf("expected the other call to run the callback itself, got %v", err)
+	}
+	if runs.Load() != 2 {
+		t.Errorf("expected two runs, got %d", runs.Load())
+	}
+}
+
+// bhv: challenge008
+func TestBaseApiUnit_A403ChallengeIsAnsweredAndARefusalWithoutAChallengeIsNot(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		return accepting(received, "new", 403, moreScopeChallenge)
+	})
+	authenticator, runs := answeringBearer(t, "new")
+	if err := getItem(challengedAPI(t, server, authenticator)); err != nil || runs.Load() != 1 {
+		t.Errorf("expected one run and no error, got %d and %v", runs.Load(), err)
+	}
+	for _, status := range []int{401, 403} {
+		plain := newChallengingServer(t, func(received challengedRequest) challengeReply {
+			return accepting(received, "new", status)
+		})
+		authenticator, runs := answeringBearer(t, "new")
+		var refused *pkgerrors.ClientException
+		if err := getItem(challengedAPI(t, plain, authenticator)); !errors.As(err, &refused) {
+			t.Errorf("%d: expected a *ClientException, got %v", status, err)
+		}
+		if runs.Load() != 0 || plain.count() != 1 {
+			t.Errorf("%d: expected no run and one request, got %d and %d", status, runs.Load(), plain.count())
+		}
+	}
+}
+
+// bhv: challenge009
+func TestBaseApiUnit_TheCallbackIsAskedBeforeATokenIsRenewedAndTheTokenIsRenewedWhenItGivesNothing(t *testing.T) {
+	t.Parallel()
+	var issued atomic.Int32
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		if received.path == "/token" {
+			return challengeReply{status: 200, body: `{"access_token":"t` + strconv.Itoa(int(issued.Add(1))) + `"}`}
+		}
+		return accepting(received, "t2", 401, `Bearer error="invalid_token"`)
+	})
+	authenticator := oauth.NewOAuth2ClientCredentialsAuthenticator(server.URL, "id", "secret", server.URL+"/token", nil)
+	var asked []string
+	authenticator.SetChallengeCallback(func(_ context.Context, challenge auth.AuthenticationChallenge, _ CallInfo, _ *auth.AuthServerClient) (auth.Authenticator, error) {
+		asked = append(asked, challenge.Error+" "+strconv.Itoa(int(issued.Load())))
+		return nil, nil
+	})
+	api := challengedAPI(t, server, authenticator)
+	authenticator.SetApiClient(&authApiClientAdapter{inner: api.apiClient})
+	/* An operation that names scopes uses a view of the authenticator, which
+	 * answers with the same callback. */
+	params := itemParams()
+	params.scopes = map[string][]string{"any": {"items:read"}}
+	if _, err := api.invokeApiForResult(params); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !slices.Equal(asked, []string{"invalid_token 1"}) {
+		t.Errorf("expected the callback before the renewal, got %q", asked)
+	}
+	server.expectSent(t, "Bearer t1", "Bearer t2")
+}
+
+// bhv: challenge010
+func TestBaseApiUnit_AStreamedCallIsAnsweredLikeABufferedOne(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		return accepting(received, "new", 401, stepUpChallenge)
+	})
+	authenticator, runs := answeringBearer(t, "new")
+	streamed, err := challengedAPI(t, server, authenticator).invokeApiForStream(itemParams())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	body, err := io.ReadAll(streamed.Body)
+	_ = streamed.Body.Close()
+	if err != nil || string(body) != `{"ok":true}` {
+		t.Errorf("unexpected body %q (%v)", body, err)
+	}
+	if runs.Load() != 1 || server.count() != 2 {
+		t.Errorf("expected one run and two requests, got %d and %d", runs.Load(), server.count())
+	}
+}
+
+// bhv: challenge011
+func TestBaseApiUnit_AnErrorOfTheCallbackEndsTheCallAndReachesTheCaller(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		return accepting(received, "new", 401, stepUpChallenge)
+	})
+	authenticator := bearer(t, "old")
+	failure := errors.New("the user said no")
+	authenticator.SetChallengeCallback(func(context.Context, auth.AuthenticationChallenge, CallInfo, *auth.AuthServerClient) (auth.Authenticator, error) {
+		return nil, failure
+	})
+	if err := getItem(challengedAPI(t, server, authenticator)); err != failure {
+		t.Errorf("expected the error of the callback unchanged, got %v", err)
+	}
+	if server.count() != 1 {
+		t.Errorf("expected one request, got %d", server.count())
+	}
+}
+
+// bhv: challenge012
+func TestBaseApiUnit_TheTimeOfTheCallbackDoesNotCountAgainstTheTimeoutOfTheCall(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		return accepting(received, "new", 401, stepUpChallenge)
+	})
+	authenticator := bearer(t, "old")
+	authenticator.SetChallengeCallback(func(ctx context.Context, _ auth.AuthenticationChallenge, call CallInfo, _ *auth.AuthServerClient) (auth.Authenticator, error) {
+		if err := call.Clock.Sleep(ctx, 10*time.Minute); err != nil {
+			return nil, err
+		}
+		return auth.NewBearerAuthenticator("", "new")
+	})
+	timeout := 30 * time.Second
+	params := itemParams()
+	params.settings = &callSettings{timeout: &timeout}
+	if _, err := challengedAPI(t, server, authenticator).invokeApiForResult(params); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if server.count() != 2 {
+		t.Errorf("expected two requests, got %d", server.count())
+	}
+}
+
+// bhv: challenge013
+func TestBaseApiUnit_CredentialsOfTheCallbackThatA401RefusesLaterAreDroppedForTheAuthenticatorsOwn(t *testing.T) {
+	t.Parallel()
+	var accepted atomic.Value
+	accepted.Store("new")
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		token, _ := accepted.Load().(string)
+		return accepting(received, token, 401, stepUpChallenge)
+	})
+	authenticator := bearer(t, "old")
+	runs := 0
+	authenticator.SetChallengeCallback(func(context.Context, auth.AuthenticationChallenge, CallInfo, *auth.AuthServerClient) (auth.Authenticator, error) {
+		if runs++; runs > 1 {
+			return nil, nil
+		}
+		return auth.NewBearerAuthenticator("", "new")
+	})
+	api := challengedAPI(t, server, authenticator)
+	if err := getItem(api); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	accepted.Store("old")
+	_ = expectUnauthorized(t, getItem(api))
+	if err := getItem(api); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	server.expectSent(t, "Bearer old", "Bearer new", "Bearer new", "Bearer old")
+}
+
+// bhv: challenge014
+func TestBaseApiUnit_TheCallbackWorksOnACredentialOfASecuritySchemeThatIsSentTogetherWithAnother(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		return accepting(received, "new", 401, stepUpChallenge)
+	})
+	authenticator, _ := answeringBearer(t, "new")
+	api := challengedAPI(t, server, nil)
+	api.credentials = map[string]Authenticator{
+		"key":   &baseApiKey{key: "k"},
+		"token": authenticator,
+	}
+	params := itemParams()
+	params.schemes = []string{"key", "token"}
+	params.schemeGroups = [][]string{{"key", "token"}}
+	if _, err := api.invokeApiForResult(params); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	server.expectSent(t, "Bearer old", "Bearer new")
+	if got := server.requests[1].headers.Get("X-Api-Key"); got != "k" {
+		t.Errorf("expected the key beside the new token, got %q", got)
+	}
+}
+
+// baseApiKey is an authenticator of a caller that embeds the base one.
+type baseApiKey struct {
+	auth.BaseAuthenticator
+	key string
+}
+
+func (a *baseApiKey) Host() string                   { return "" }
+func (a *baseApiKey) AuthHeaders() map[string]string { return map[string]string{"X-Api-Key": a.key} }
+
+// bhv: challenge015
+func TestBaseApiUnit_TheClientForTheAuthorizationServerPostsOneFormOverTheTransportWithoutItsDefaultHeaders(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		switch received.path {
+		case "/ok":
+			return challengeReply{status: 200, body: `{"interval":2,"id":"a"}`}
+		case "/list":
+			return challengeReply{status: 200, body: `["secret-token"]`}
+		}
+		return challengeReply{status: 503, body: `{"error":"busy","error_description":"later"}`}
+	})
+	transport, err := NewTransportOptionsBuilder().DefaultHeaders(map[string]string{"X-Internal": "secret"}).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client := NewDefaultApiClient(transport)
+	t.Cleanup(func() { _ = client.Close() })
+	authServer := auth.NewAuthServerClient(&authApiClientAdapter{inner: client})
+
+	answer, err := authServer.PostForm(context.Background(), server.URL+"/ok", map[string]string{"scope": "a b", "client_id": "c&d"})
+	if err != nil || len(answer) != 2 || answer["interval"] != 2.0 || answer["id"] != "a" {
+		t.Errorf("unexpected answer %v (%v)", answer, err)
+	}
+	sent := server.requests[0]
+	if sent.method != "POST" || sent.body != "client_id=c%26d&scope=a+b" {
+		t.Errorf("unexpected request %s %q", sent.method, sent.body)
+	}
+	if got := sent.headers.Get("Content-Type"); got != "application/x-www-form-urlencoded" {
+		t.Errorf("unexpected content type %q", got)
+	}
+	if got := sent.headers.Values("X-Internal"); len(got) != 0 {
+		t.Errorf("expected no default header, got %q", got)
+	}
+
+	_, err = authServer.PostForm(context.Background(), server.URL+"/busy", nil)
+	var busy *pkgerrors.OAuth2ServerException
+	if !errors.As(err, &busy) || busy.StatusCode() != 503 || busy.Code() != "busy" || busy.Description() != "later" {
+		t.Errorf("unexpected refusal %v", err)
+	}
+	if server.count() != 2 {
+		t.Errorf("expected the form to be sent once, got %d requests", server.count())
+	}
+
+	_, err = authServer.PostForm(context.Background(), server.URL+"/list", nil)
+	var list *pkgerrors.OAuth2TokenException
+	if !errors.As(err, &list) || list.Error() != "The authorization server did not answer with a JSON object" {
+		t.Errorf("unexpected error %v", err)
+	}
+}
+
+// bhv: challenge020
+func TestBaseApiUnit_AHeaderThatTheCallHookChangedStaysWhenTheCallIsSentWithNewCredentials(t *testing.T) {
+	t.Parallel()
+	for hooked, edit := range map[string]func(headers map[string]string){
+		"Bearer hooked": func(headers map[string]string) { headers["Authorization"] = "Bearer hooked" },
+		"":              func(headers map[string]string) { delete(headers, "Authorization") },
+	} {
+		server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+			return accepting(received, "new", 401, stepUpChallenge)
+		})
+		authenticator, runs := answeringBearer(t, "new")
+		api := challengedAPI(t, server, authenticator)
+		api.config = NewConfigurationBuilder().BaseURL(server.URL).CallHook(&attemptHook{log: &attemptLog{}, edit: edit}).Build()
+		params := itemParams()
+		params.call = &callState{}
+		_, err := api.invokeApiForResult(params)
+		_ = expectUnauthorized(t, err)
+		if runs.Load() != 1 {
+			t.Errorf("%q: expected one run, got %d", hooked, runs.Load())
+		}
+		server.expectSent(t, hooked, hooked)
+	}
+}
+
+// bhv: challenge021
+func TestBaseApiUnit_NewCredentialsThatCannotBeReadLeaveTheErrorOfTheAPI(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		switch received.path {
+		case "/token":
+			return challengeReply{status: 400, body: `{"error":"invalid_client"}`}
+		case "/own-token":
+			return challengeReply{status: 200, body: `{"access_token":"own"}`}
+		}
+		return accepting(received, "new", 401, stepUpChallenge)
+	})
+	unreadable := func(context.Context, auth.AuthenticationChallenge, CallInfo, *auth.AuthServerClient) (auth.Authenticator, error) {
+		return oauth.NewOAuth2ClientCredentialsAuthenticator(server.URL, "id", "secret", server.URL+"/token", nil), nil
+	}
+	tokenRequests := func() (count int) {
+		server.mu.Lock()
+		defer server.mu.Unlock()
+		for _, received := range server.requests {
+			if received.path == "/token" {
+				count++
+			}
+		}
+		return count
+	}
+	authenticator := bearer(t, "old")
+	authenticator.SetChallengeCallback(unreadable)
+	_ = expectUnauthorized(t, getItem(challengedAPI(t, server, authenticator)))
+	server.expectSent(t, "Bearer old")
+	if got := tokenRequests(); got != 1 {
+		t.Errorf("expected one token request, got %d", got)
+	}
+
+	/* The token of an OAuth 2 authenticator is then renewed, as without a callback. */
+	renewable := oauth.NewOAuth2ClientCredentialsAuthenticator(server.URL, "id", "secret", server.URL+"/own-token", nil)
+	renewable.SetChallengeCallback(unreadable)
+	api := challengedAPI(t, server, renewable)
+	renewable.SetApiClient(&authApiClientAdapter{inner: api.apiClient})
+	_ = expectUnauthorized(t, getItem(api))
+	server.expectSent(t, "Bearer old", "Bearer own", "Bearer own")
+	if got := tokenRequests(); got != 2 {
+		t.Errorf("expected one more token request, got %d", got)
+	}
+}
+
+// bhv: challenge019
+func TestBaseApiUnit_TheStringFormOfAChallengeNamesItsSchemeAndErrorAndNothingElse(t *testing.T) {
+	t.Parallel()
+	challenges := auth.ParseAuthenticationChallenges(stepUpChallenge + ", Basic")
+	for i, want := range []string{
+		`AuthenticationChallenge{scheme: "Bearer", error: "insufficient_user_authentication"}`,
+		`AuthenticationChallenge{scheme: "Basic", error: nil}`,
+	} {
+		for _, format := range []string{"%v", "%+v", "%#v"} {
+			if got := fmt.Sprintf(format, challenges[i]); got != want {
+				t.Errorf("%s: expected %s, got %s", format, want, got)
+			}
 		}
 	}
 }

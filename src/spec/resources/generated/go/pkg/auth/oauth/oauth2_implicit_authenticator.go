@@ -18,6 +18,7 @@ import (
 	"sync"
 
 	"petstore/pkg/auth"
+	"petstore/pkg/internal/authform"
 )
 
 // ErrInvalidAccessToken is returned by SetAccessToken when the token contains a
@@ -70,10 +71,11 @@ func (a *OAuth2ImplicitAuthenticator) token() string {
 // NewOAuth2ImplicitAuthenticator creates a new implicit flow authenticator.
 func NewOAuth2ImplicitAuthenticator(host, clientID, authorizationURL string, scopes []string) *OAuth2ImplicitAuthenticator {
 	return &OAuth2ImplicitAuthenticator{
-		host:             host,
-		clientID:         clientID,
-		authorizationURL: authorizationURL,
-		scopes:           scopes,
+		BaseAuthenticator: auth.NewBaseAuthenticator(),
+		host:              host,
+		clientID:          clientID,
+		authorizationURL:  authorizationURL,
+		scopes:            scopes,
 	}
 }
 
@@ -135,7 +137,7 @@ func (a *OAuth2ImplicitAuthenticator) BuildAuthorizationURL(state string) string
 	}
 	// url.QueryEscape emits '+' for a space; RFC 3986 requires %20 in a query
 	// component (a strict server reads '+' as a literal plus), matching the other SDKs.
-	return a.authorizationURL + separator + strings.ReplaceAll(encodeOrderedQuery(params), "+", "%20")
+	return a.authorizationURL + separator + strings.ReplaceAll(authform.EncodeOrdered(params), "+", "%20")
 }
 
 // String implements fmt.Stringer so the default string/format representation
