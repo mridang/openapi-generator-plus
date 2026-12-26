@@ -99,7 +99,7 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
             ResponseHeaders? headers = outcome.Headers;
             if (logger.IsEnabled(LogLevel.Debug))
             {
-                Record record = Described("{{callLog.finishedMessage}}", string.Join(',', info.Tags));
+                Record record = Described("{{callLog.finishedMessage}}", string.Join(',', call.Tags));
                 record.AddIfPresent("{{callLog.status}}", outcome.StatusCode > 0 ? outcome.StatusCode : null);
                 record.Add(new("{{callLog.duration}}", outcome.Duration.TotalSeconds));
                 record.Add(new("{{callLog.attempts}}", _attempts));

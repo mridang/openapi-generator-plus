@@ -128,7 +128,7 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
             ResponseHeaders? headers = outcome.Headers;
             if (logger.IsEnabled(LogLevel.Debug))
             {
-                Record record = Described("HTTP call finished", string.Join(',', info.Tags));
+                Record record = Described("HTTP call finished", string.Join(',', call.Tags));
                 record.AddIfPresent(
                     "http.response.status_code",
                     outcome.StatusCode > 0 ? outcome.StatusCode : null
