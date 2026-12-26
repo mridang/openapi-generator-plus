@@ -21,6 +21,7 @@
 
     /**
      * {{{vendorExtensions.phpView.httpInfoSummary}}}
+{{>api/operation_doc_metadata}}
      *
 {{>api/operation_info_doc}}
      * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
@@ -30,6 +31,7 @@
 {{>api/operation_doc_deprecated}}
 {{>api/operation_doc_see}}
      */
+{{>api/operation_annotation}}
     public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult
     {
 {{#vendorExtensions.phpView.urlPaged}}

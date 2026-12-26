@@ -33,6 +33,8 @@ interface AdoptionsApiInterface
 {
     /**
      * Create an adoption request
+     * Tags: adoptions, pet
+     * Security: adoptionAuth (adoptions:write)
      * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -44,6 +46,8 @@ interface AdoptionsApiInterface
 
     /**
      * Create an adoption request, with its status code, headers and body.
+     * Tags: adoptions, pet
+     * Security: adoptionAuth (adoptions:write)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -57,6 +61,8 @@ interface AdoptionsApiInterface
     /**
      * Builds the request of createAdoption and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: adoptions, pet
+     * Security: adoptionAuth (adoptions:write)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -68,6 +74,8 @@ interface AdoptionsApiInterface
     /**
      * Performs createAdoption and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: adoptions, pet
+     * Security: adoptionAuth (adoptions:write)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -79,6 +87,11 @@ interface AdoptionsApiInterface
 
     /**
      * Finds Pets by status
+     * Tags: pet, adoptions
+     * Deprecated: yes
+     * Security: petStoreBasic or petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return \Ds\Vector<\PetstoreClient\Models\Pet>
@@ -93,6 +106,11 @@ interface AdoptionsApiInterface
 
     /**
      * Finds Pets by status, with its status code, headers and body.
+     * Tags: pet, adoptions
+     * Deprecated: yes
+     * Security: petStoreBasic or petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -109,6 +127,11 @@ interface AdoptionsApiInterface
     /**
      * Builds the request of findPetsByStatus and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: pet, adoptions
+     * Deprecated: yes
+     * Security: petStoreBasic or petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -121,6 +144,11 @@ interface AdoptionsApiInterface
     /**
      * Performs findPetsByStatus and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: pet, adoptions
+     * Deprecated: yes
+     * Security: petStoreBasic or petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -134,6 +162,8 @@ interface AdoptionsApiInterface
 
     /**
      * Fetch the decision on an adoption
+     * Tags: adoptions
+     * Security: adoptionClientAuth (adoptions:read)
      * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -146,6 +176,8 @@ interface AdoptionsApiInterface
 
     /**
      * Fetch the decision on an adoption, with its status code, headers and body.
+     * Tags: adoptions
+     * Security: adoptionClientAuth (adoptions:read)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -160,6 +192,8 @@ interface AdoptionsApiInterface
     /**
      * Builds the request of getAdoption and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: adoptions
+     * Security: adoptionClientAuth (adoptions:read)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -171,6 +205,8 @@ interface AdoptionsApiInterface
     /**
      * Performs getAdoption and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: adoptions
+     * Security: adoptionClientAuth (adoptions:read)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetAdoptionOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -183,6 +219,8 @@ interface AdoptionsApiInterface
 
     /**
      * Upload the signed adoption contract
+     * Tags: adoptions
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param UploadAdoptionContractOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -194,6 +232,8 @@ interface AdoptionsApiInterface
 
     /**
      * Upload the signed adoption contract, with its status code, headers and body.
+     * Tags: adoptions
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param UploadAdoptionContractOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -208,6 +248,8 @@ interface AdoptionsApiInterface
     /**
      * Builds the request of uploadAdoptionContract and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: adoptions
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param UploadAdoptionContractOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.

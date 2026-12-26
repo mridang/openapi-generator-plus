@@ -28,10 +28,27 @@ public struct CallInfo: Sendable {
     /// The clock the client was built with.
     public let clock: any SDKClock
 
+    /// The tags of the operation, in document order.
+    public let tags: [String]
+
+    /// The summary of the operation, empty when it has none.
+    public let summary: String
+
+    /// Whether the operation is deprecated.
+    public let deprecated: Bool
+
+    /// The security requirements: one entry per alternative, each the schemes that are
+    /// needed together.
+    public let security: [[SecurityRequirement]]
+
+    /// The vendor extensions of the operation, each value as JSON text.
+    public let extensions: [String: String]
+
     /// Creates the description of one call.
     public init(
         operationId: String, method: String, urlTemplate: String, url: String, serverAddress: String,
-        clock: any SDKClock
+        clock: any SDKClock, tags: [String] = [], summary: String = "", deprecated: Bool = false,
+        security: [[SecurityRequirement]] = [], extensions: [String: String] = [:]
     ) {
         self.operationId = operationId
         self.method = method
@@ -39,13 +56,21 @@ public struct CallInfo: Sendable {
         self.url = url
         self.serverAddress = serverAddress
         self.clock = clock
+        self.tags = tags
+        self.summary = summary
+        self.deprecated = deprecated
+        self.security = security
+        self.extensions = extensions
     }
 
     /// Builds the description of a call from the target of its request.
     ///
     /// A query string and a fragment are dropped from `target` before it is
     /// stored, and a `target` that is not a URL has an empty ``serverAddress``.
-    init(operationId: String, method: String, urlTemplate: String, target: String, clock: any SDKClock) {
+    init(
+        operationId: String, method: String, urlTemplate: String, target: String, clock: any SDKClock,
+        metadata: OperationMetadata? = nil
+    ) {
         var url = Substring(target)
         for cut in ["?", "#"] {
             if let index = url.range(of: cut)?.lowerBound {
@@ -54,7 +79,10 @@ public struct CallInfo: Sendable {
         }
         self.init(
             operationId: operationId, method: method.uppercased(), urlTemplate: urlTemplate,
-            url: String(url), serverAddress: CallInfo.host(of: url), clock: clock)
+            url: String(url), serverAddress: CallInfo.host(of: url), clock: clock,
+            tags: metadata?.tags ?? [], summary: metadata?.summary ?? "",
+            deprecated: metadata?.deprecated ?? false, security: metadata?.security ?? [],
+            extensions: metadata?.extensions ?? [:])
     }
 
     /// The lower-case host of an absolute URL, without a port, userinfo or the

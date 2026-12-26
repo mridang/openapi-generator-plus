@@ -79,6 +79,7 @@ interface StoreApiInterface
 {
     /**
      * Audit the shelves, answering with the slots or with a task that was accepted
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AuditShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -89,6 +90,7 @@ interface StoreApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AuditShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -101,6 +103,7 @@ interface StoreApiInterface
     /**
      * Builds the request of auditShelves and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AuditShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -111,6 +114,7 @@ interface StoreApiInterface
     /**
      * Performs auditShelves and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AuditShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -121,6 +125,7 @@ interface StoreApiInterface
 
     /**
      * Checks the ticket audit log
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AUDITR153Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -130,6 +135,7 @@ interface StoreApiInterface
 
     /**
      * Checks the ticket audit log, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AUDITR153Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -142,6 +148,7 @@ interface StoreApiInterface
     /**
      * Builds the request of auditr153 and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AUDITR153Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -151,6 +158,7 @@ interface StoreApiInterface
 
     /**
      * Count the shelves, answering with the counts or with a task that was accepted
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CountShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -161,6 +169,7 @@ interface StoreApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CountShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -173,6 +182,7 @@ interface StoreApiInterface
     /**
      * Builds the request of countShelves and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CountShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -183,6 +193,7 @@ interface StoreApiInterface
     /**
      * Performs countShelves and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CountShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -193,6 +204,8 @@ interface StoreApiInterface
 
     /**
      * Create an account
+     * Tags: store
+     * Extensions: x-fern-retries={"disabled":true}
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CreateAccountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -203,6 +216,8 @@ interface StoreApiInterface
 
     /**
      * Create an account, with its status code, headers and body.
+     * Tags: store
+     * Extensions: x-fern-retries={"disabled":true}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CreateAccountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -216,6 +231,8 @@ interface StoreApiInterface
     /**
      * Builds the request of createAccount and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
+     * Extensions: x-fern-retries={"disabled":true}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CreateAccountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -227,6 +244,8 @@ interface StoreApiInterface
     /**
      * Performs createAccount and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
+     * Extensions: x-fern-retries={"disabled":true}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CreateAccountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -238,6 +257,8 @@ interface StoreApiInterface
 
     /**
      * Delete purchase order by ID
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      * @param int $orderId ID of the order to delete (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param DeleteOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -250,6 +271,8 @@ interface StoreApiInterface
 
     /**
      * Delete purchase order by ID, with its status code, headers and body.
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param int $orderId ID of the order to delete (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -265,6 +288,8 @@ interface StoreApiInterface
     /**
      * Builds the request of deleteOrder and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param int $orderId ID of the order to delete (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -275,6 +300,7 @@ interface StoreApiInterface
 
     /**
      * Exports every order as JSON Lines, with an item schema beside the array schema
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ExportOrderLinesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -289,6 +315,7 @@ interface StoreApiInterface
     /**
      * Builds the request of exportOrderLines and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ExportOrderLinesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -301,6 +328,7 @@ interface StoreApiInterface
 
     /**
      * Exports every order as a multipart/mixed body, one order per part
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ExportOrderPartsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -315,6 +343,7 @@ interface StoreApiInterface
     /**
      * Builds the request of exportOrderParts and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ExportOrderPartsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -327,6 +356,7 @@ interface StoreApiInterface
 
     /**
      * Exports every order as JSON Lines
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ExportOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -341,6 +371,7 @@ interface StoreApiInterface
     /**
      * Builds the request of exportOrders and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ExportOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -353,6 +384,7 @@ interface StoreApiInterface
 
     /**
      * Exports every order as a JSON text sequence
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ExportOrdersSequenceOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -367,6 +399,7 @@ interface StoreApiInterface
     /**
      * Builds the request of exportOrdersSequence and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ExportOrdersSequenceOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -379,6 +412,7 @@ interface StoreApiInterface
 
     /**
      * Export the shelves, answering with the file or with the receipt of an export that was accepted
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ExportShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -389,6 +423,7 @@ interface StoreApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ExportShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -401,6 +436,7 @@ interface StoreApiInterface
     /**
      * Builds the request of exportShelves and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ExportShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -411,6 +447,7 @@ interface StoreApiInterface
     /**
      * Performs exportShelves and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ExportShelvesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -421,6 +458,7 @@ interface StoreApiInterface
 
     /**
      * Returns the latest order change, or streams the changes as server-sent events
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -431,6 +469,7 @@ interface StoreApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -443,6 +482,7 @@ interface StoreApiInterface
     /**
      * Builds the request of followOrders and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -453,6 +493,7 @@ interface StoreApiInterface
     /**
      * Performs followOrders and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -463,6 +504,7 @@ interface StoreApiInterface
 
     /**
      * Returns the latest order change, or streams the changes as server-sent events
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -477,6 +519,7 @@ interface StoreApiInterface
     /**
      * Builds the request of followOrders and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FollowOrdersOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -489,6 +532,8 @@ interface StoreApiInterface
 
     /**
      * Read the audit trail, which needs a bearer token and an API key together
+     * Tags: store
+     * Security: petStoreBearer and apiKeyHeader
      * One security requirement that names two schemes, so a request carries both credentials.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetAuditTrailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -499,6 +544,8 @@ interface StoreApiInterface
 
     /**
      * Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
+     * Tags: store
+     * Security: petStoreBearer and apiKeyHeader
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetAuditTrailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -511,6 +558,8 @@ interface StoreApiInterface
     /**
      * Builds the request of getAuditTrail and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
+     * Security: petStoreBearer and apiKeyHeader
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetAuditTrailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -521,6 +570,8 @@ interface StoreApiInterface
     /**
      * Performs getAuditTrail and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
+     * Security: petStoreBearer and apiKeyHeader
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetAuditTrailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -531,6 +582,7 @@ interface StoreApiInterface
 
     /**
      * Echoes a swatch supplied via path, query and header parameters.
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetBySwatchOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -541,6 +593,7 @@ interface StoreApiInterface
 
     /**
      * Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetBySwatchOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -553,6 +606,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getBySwatch and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetBySwatchOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -563,6 +617,7 @@ interface StoreApiInterface
     /**
      * Performs getBySwatch and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetBySwatchOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -574,6 +629,7 @@ interface StoreApiInterface
 
     /**
      * Returns a model exercising schema defaults on deserialize.
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetDefaultsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -583,6 +639,7 @@ interface StoreApiInterface
 
     /**
      * Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetDefaultsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -595,6 +652,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getDefaults and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetDefaultsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -605,6 +663,7 @@ interface StoreApiInterface
     /**
      * Performs getDefaults and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetDefaultsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -615,6 +674,7 @@ interface StoreApiInterface
 
     /**
      * Returns a department (mutual-recursion codegen fixture).
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetDepartmentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -624,6 +684,7 @@ interface StoreApiInterface
 
     /**
      * Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetDepartmentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -636,6 +697,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getDepartment and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetDepartmentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -646,6 +708,7 @@ interface StoreApiInterface
     /**
      * Performs getDepartment and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetDepartmentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -656,6 +719,7 @@ interface StoreApiInterface
 
     /**
      * Returns categories grouped into an array of string-keyed maps.
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetGroupedCategoriesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return \Ds\Vector<\Ds\Map<string, \PetstoreClient\Models\Category>>
@@ -666,6 +730,7 @@ interface StoreApiInterface
 
     /**
      * Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetGroupedCategoriesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -678,6 +743,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getGroupedCategories and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetGroupedCategoriesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -688,6 +754,7 @@ interface StoreApiInterface
     /**
      * Performs getGroupedCategories and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetGroupedCategoriesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -698,6 +765,7 @@ interface StoreApiInterface
 
     /**
      * Returns pet inventories by status
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetInventoryOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return \Ds\Map<string, int>
@@ -708,6 +776,7 @@ interface StoreApiInterface
 
     /**
      * Returns pet inventories by status, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetInventoryOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -720,6 +789,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getInventory and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetInventoryOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -730,6 +800,7 @@ interface StoreApiInterface
     /**
      * Performs getInventory and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetInventoryOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -740,6 +811,8 @@ interface StoreApiInterface
 
     /**
      * Read a ledger entry, whose path parameter is named like a local of the generated method
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      * The query parameter has the wire name of a path parameter, and the path parameter is named path.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetLedgerEntryOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -752,6 +825,8 @@ interface StoreApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetLedgerEntryOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -765,6 +840,8 @@ interface StoreApiInterface
     /**
      * Builds the request of getLedgerEntry and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetLedgerEntryOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -776,6 +853,8 @@ interface StoreApiInterface
     /**
      * Performs getLedgerEntry and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetLedgerEntryOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -787,6 +866,7 @@ interface StoreApiInterface
 
     /**
      * Returns a matrix as an array of integer arrays.
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetMatrixOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return \Ds\Vector<\Ds\Vector<int>>
@@ -797,6 +877,7 @@ interface StoreApiInterface
 
     /**
      * Returns a matrix as an array of integer arrays, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetMatrixOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -809,6 +890,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getMatrix and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetMatrixOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -819,6 +901,7 @@ interface StoreApiInterface
     /**
      * Performs getMatrix and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetMatrixOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -829,6 +912,7 @@ interface StoreApiInterface
 
     /**
      * Reads a memo from the server its path declares
+     * Tags: store
      *
      * Response 200 example: A short memo
      * {"memoId":"m1","text":"Restock on Friday"}
@@ -849,6 +933,7 @@ interface StoreApiInterface
 
     /**
      * Reads a memo from the server its path declares, with its status code, headers and body.
+     * Tags: store
      *
      * @param string $memoId The memo to address (required)
      * @param GetMemoServer|null $server The server to send the request to, or null for the default.
@@ -866,6 +951,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getMemo and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * @param string $memoId The memo to address (required)
      * @param GetMemoServer|null $server The server to send the request to, or null for the default.
@@ -879,6 +965,7 @@ interface StoreApiInterface
     /**
      * Performs getMemo and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * @param string $memoId The memo to address (required)
      * @param GetMemoServer|null $server The server to send the request to, or null for the default.
@@ -894,6 +981,7 @@ interface StoreApiInterface
 
     /**
      * Reads one exact decimal as the whole response body.
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetNativeAmountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -903,6 +991,7 @@ interface StoreApiInterface
 
     /**
      * Reads one exact decimal as the whole response body, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetNativeAmountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -915,6 +1004,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getNativeAmount and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetNativeAmountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -925,6 +1015,7 @@ interface StoreApiInterface
     /**
      * Performs getNativeAmount and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetNativeAmountOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -935,6 +1026,7 @@ interface StoreApiInterface
 
     /**
      * Reads values of the formats the SDKs type natively.
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetNativeValuesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -944,6 +1036,7 @@ interface StoreApiInterface
 
     /**
      * Reads values of the formats the SDKs type natively, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetNativeValuesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -956,6 +1049,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getNativeValues and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetNativeValuesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -966,6 +1060,7 @@ interface StoreApiInterface
     /**
      * Performs getNativeValues and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetNativeValuesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -976,6 +1071,8 @@ interface StoreApiInterface
 
     /**
      * Find purchase order by ID
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      * @param int $orderId ID of order to return (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetOrderByIdOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -988,6 +1085,8 @@ interface StoreApiInterface
 
     /**
      * Find purchase order by ID, with its status code, headers and body.
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param int $orderId ID of order to return (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1003,6 +1102,8 @@ interface StoreApiInterface
     /**
      * Builds the request of getOrderById and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param int $orderId ID of order to return (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1014,6 +1115,8 @@ interface StoreApiInterface
     /**
      * Performs getOrderById and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param int $orderId ID of order to return (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1027,6 +1130,7 @@ interface StoreApiInterface
 
     /**
      * Find purchase order by tracking id
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetOrderByTrackingIdOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -1037,6 +1141,7 @@ interface StoreApiInterface
 
     /**
      * Find purchase order by tracking id, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetOrderByTrackingIdOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1050,6 +1155,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getOrderByTrackingId and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetOrderByTrackingIdOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1061,6 +1167,7 @@ interface StoreApiInterface
     /**
      * Performs getOrderByTrackingId and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetOrderByTrackingIdOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1072,6 +1179,7 @@ interface StoreApiInterface
 
     /**
      * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetStockItemOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -1082,6 +1190,7 @@ interface StoreApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetStockItemOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1094,6 +1203,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getStockItem and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetStockItemOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1104,6 +1214,7 @@ interface StoreApiInterface
     /**
      * Performs getStockItem and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetStockItemOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1114,6 +1225,7 @@ interface StoreApiInterface
 
     /**
      * Returns a bare enum (value-type response codegen fixture).
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetSwatchOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -1123,6 +1235,7 @@ interface StoreApiInterface
 
     /**
      * Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetSwatchOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1135,6 +1248,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getSwatch and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetSwatchOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1145,6 +1259,7 @@ interface StoreApiInterface
     /**
      * Performs getSwatch and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetSwatchOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1155,6 +1270,7 @@ interface StoreApiInterface
 
     /**
      * Returns swatches grouped as an array of string-keyed enum maps.
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetSwatchGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return \Ds\Vector<\Ds\Map<string, \PetstoreClient\Models\Swatch>>
@@ -1165,6 +1281,7 @@ interface StoreApiInterface
 
     /**
      * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetSwatchGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1177,6 +1294,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getSwatchGroups and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetSwatchGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1187,6 +1305,7 @@ interface StoreApiInterface
     /**
      * Performs getSwatchGroups and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetSwatchGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1197,6 +1316,7 @@ interface StoreApiInterface
 
     /**
      * Returns timestamps grouped as an array of string-keyed maps.
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetTimestampGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return \Ds\Vector<\Ds\Map<string, \DateTime>>
@@ -1207,6 +1327,7 @@ interface StoreApiInterface
 
     /**
      * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetTimestampGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1219,6 +1340,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getTimestampGroups and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetTimestampGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1229,6 +1351,7 @@ interface StoreApiInterface
     /**
      * Performs getTimestampGroups and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetTimestampGroupsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1239,6 +1362,7 @@ interface StoreApiInterface
 
     /**
      * Returns a self-referential tree (recursive-type codegen fixture)
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetTreeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -1248,6 +1372,7 @@ interface StoreApiInterface
 
     /**
      * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetTreeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1260,6 +1385,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getTree and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetTreeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1270,6 +1396,7 @@ interface StoreApiInterface
     /**
      * Performs getTree and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetTreeOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1280,6 +1407,7 @@ interface StoreApiInterface
 
     /**
      * Reads a workspace
+     * Tags: store
      *
      * Response 200 example: Example
      * {"accept":"*_/*"}
@@ -1292,6 +1420,7 @@ interface StoreApiInterface
 
     /**
      * Reads a workspace, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetWorkspaceOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1304,6 +1433,7 @@ interface StoreApiInterface
     /**
      * Builds the request of getWorkspace and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetWorkspaceOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1314,6 +1444,7 @@ interface StoreApiInterface
     /**
      * Performs getWorkspace and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetWorkspaceOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1324,6 +1455,7 @@ interface StoreApiInterface
 
     /**
      * Checks that a memo exists with a HEAD request
+     * Tags: store
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param string $memoId The memo whose revisions are read or changed (required)
      * @example m1 Example
@@ -1336,6 +1468,7 @@ interface StoreApiInterface
 
     /**
      * Checks that a memo exists with a HEAD request, with its status code, headers and body.
+     * Tags: store
      *
      * @param string $memoId The memo whose revisions are read or changed (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1349,6 +1482,7 @@ interface StoreApiInterface
     /**
      * Builds the request of headMemo and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * @param string $memoId The memo whose revisions are read or changed (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1359,6 +1493,7 @@ interface StoreApiInterface
 
     /**
      * Reads a list of exact decimals as the whole response body.
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListNativeAmountsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return \Ds\Vector<\Brick\Math\BigDecimal>
@@ -1369,6 +1504,7 @@ interface StoreApiInterface
 
     /**
      * Reads a list of exact decimals as the whole response body, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListNativeAmountsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1381,6 +1517,7 @@ interface StoreApiInterface
     /**
      * Builds the request of listNativeAmounts and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListNativeAmountsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1391,6 +1528,7 @@ interface StoreApiInterface
     /**
      * Performs listNativeAmounts and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListNativeAmountsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1401,6 +1539,7 @@ interface StoreApiInterface
 
     /**
      * Looks an account up by a password-formatted query and header value
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param LookupAccountOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -1410,6 +1549,7 @@ interface StoreApiInterface
 
     /**
      * Looks an account up by a password-formatted query and header value, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param LookupAccountOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1422,6 +1562,7 @@ interface StoreApiInterface
     /**
      * Builds the request of lookupAccount and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param LookupAccountOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1432,6 +1573,7 @@ interface StoreApiInterface
     /**
      * Performs lookupAccount and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param LookupAccountOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1442,6 +1584,7 @@ interface StoreApiInterface
 
     /**
      * Lists the methods a memo accepts with an OPTIONS request
+     * Tags: store
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param string $memoId The memo whose revisions are read or changed (required)
      * @example m1 Example
@@ -1454,6 +1597,7 @@ interface StoreApiInterface
 
     /**
      * Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
+     * Tags: store
      *
      * @param string $memoId The memo whose revisions are read or changed (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1467,6 +1611,7 @@ interface StoreApiInterface
     /**
      * Builds the request of optionsMemo and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * @param string $memoId The memo whose revisions are read or changed (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1477,6 +1622,7 @@ interface StoreApiInterface
 
     /**
      * Changes a memo with a PATCH request
+     * Tags: store
      * Revisions of one memo, read and changed with the less common HTTP methods.
      *
      * Request body example: A short memo
@@ -1500,6 +1646,7 @@ interface StoreApiInterface
 
     /**
      * Changes a memo with a PATCH request, with its status code, headers and body.
+     * Tags: store
      *
      * @param string $memoId The memo whose revisions are read or changed (required)
      * @param \PetstoreClient\Models\Memo $memo The fields of the memo to change (required)
@@ -1515,6 +1662,7 @@ interface StoreApiInterface
     /**
      * Builds the request of patchMemo and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * @param string $memoId The memo whose revisions are read or changed (required)
      * @param \PetstoreClient\Models\Memo $memo The fields of the memo to change (required)
@@ -1528,6 +1676,7 @@ interface StoreApiInterface
     /**
      * Performs patchMemo and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * @param string $memoId The memo whose revisions are read or changed (required)
      * @param \PetstoreClient\Models\Memo $memo The fields of the memo to change (required)
@@ -1541,6 +1690,8 @@ interface StoreApiInterface
 
     /**
      * Place an order for a pet
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PlaceOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -1552,6 +1703,8 @@ interface StoreApiInterface
 
     /**
      * Place an order for a pet, with its status code, headers and body.
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PlaceOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1566,6 +1719,8 @@ interface StoreApiInterface
     /**
      * Builds the request of placeOrder and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PlaceOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1577,6 +1732,8 @@ interface StoreApiInterface
     /**
      * Performs placeOrder and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PlaceOrderOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1589,6 +1746,7 @@ interface StoreApiInterface
 
     /**
      * Plan the shelves
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PlanShelvesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -1598,6 +1756,7 @@ interface StoreApiInterface
 
     /**
      * Plan the shelves, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PlanShelvesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1610,6 +1769,7 @@ interface StoreApiInterface
     /**
      * Builds the request of planShelves and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PlanShelvesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1620,6 +1780,7 @@ interface StoreApiInterface
     /**
      * Performs planShelves and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PlanShelvesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1630,6 +1791,7 @@ interface StoreApiInterface
 
     /**
      * Reserve stock, answering with the existing or a new reservation
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1642,6 +1804,7 @@ interface StoreApiInterface
 
     /**
      * Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ReserveStockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1655,6 +1818,7 @@ interface StoreApiInterface
     /**
      * Builds the request of reserveStock and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ReserveStockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1665,6 +1829,7 @@ interface StoreApiInterface
     /**
      * Performs reserveStock and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ReserveStockOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1676,6 +1841,7 @@ interface StoreApiInterface
 
     /**
      * Searches the store; exercises content-encoded, Set and time-of-day parameters.
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchStoreOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return \Ds\Vector<\PetstoreClient\Models\Order>
@@ -1687,6 +1853,7 @@ interface StoreApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchStoreOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1699,6 +1866,7 @@ interface StoreApiInterface
     /**
      * Builds the request of searchStore and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchStoreOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1709,6 +1877,7 @@ interface StoreApiInterface
     /**
      * Performs searchStore and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchStoreOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1719,6 +1888,8 @@ interface StoreApiInterface
 
     /**
      * Submit an allowance whose schema uses every validation keyword
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SubmitAllowanceOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -1729,6 +1900,8 @@ interface StoreApiInterface
 
     /**
      * Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SubmitAllowanceOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1742,6 +1915,8 @@ interface StoreApiInterface
     /**
      * Builds the request of submitAllowance and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SubmitAllowanceOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1752,6 +1927,7 @@ interface StoreApiInterface
 
     /**
      * Submits a support ticket
+     * Tags: store
      *
      * Request body example: A ticket that refers to an external schema URL.
      * The first line of the description and its second line.
@@ -1772,6 +1948,7 @@ interface StoreApiInterface
 
     /**
      * Submits a support ticket, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SubmitTicketOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1791,6 +1968,7 @@ interface StoreApiInterface
     /**
      * Builds the request of submitTicket and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SubmitTicketOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1802,6 +1980,7 @@ interface StoreApiInterface
     /**
      * Performs submitTicket and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SubmitTicketOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1819,6 +1998,7 @@ interface StoreApiInterface
 
     /**
      * Submits the last ticket again
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SubmitTicket0Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -1828,6 +2008,7 @@ interface StoreApiInterface
 
     /**
      * Submits the last ticket again, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SubmitTicket0Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1840,6 +2021,7 @@ interface StoreApiInterface
     /**
      * Builds the request of submitTicket_0 and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SubmitTicket0Options|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1849,6 +2031,7 @@ interface StoreApiInterface
 
     /**
      * Reads the settings of a ticket
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TicketsSettingsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -1859,6 +2042,7 @@ interface StoreApiInterface
 
     /**
      * Reads the settings of a ticket, with its status code, headers and body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TicketsSettingsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1871,6 +2055,7 @@ interface StoreApiInterface
     /**
      * Builds the request of ticketsSettings and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TicketsSettingsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1881,6 +2066,7 @@ interface StoreApiInterface
     /**
      * Performs ticketsSettings and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TicketsSettingsOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1892,6 +2078,7 @@ interface StoreApiInterface
 
     /**
      * Echoes a memo request with a TRACE request
+     * Tags: store
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param string $memoId The memo whose revisions are read or changed (required)
      * @example m1 Example
@@ -1904,6 +2091,7 @@ interface StoreApiInterface
 
     /**
      * Echoes a memo request with a TRACE request, with its status code, headers and body.
+     * Tags: store
      *
      * @param string $memoId The memo whose revisions are read or changed (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1917,6 +2105,7 @@ interface StoreApiInterface
     /**
      * Builds the request of traceMemo and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * @param string $memoId The memo whose revisions are read or changed (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1927,6 +2116,7 @@ interface StoreApiInterface
 
     /**
      * Streams plain text notices as server-sent events
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param WatchNoticesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1941,6 +2131,7 @@ interface StoreApiInterface
     /**
      * Builds the request of watchNotices and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param WatchNoticesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1953,6 +2144,7 @@ interface StoreApiInterface
 
     /**
      * Streams order changes as server-sent events whose data is JSON
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param WatchOrderEnvelopesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1967,6 +2159,7 @@ interface StoreApiInterface
     /**
      * Builds the request of watchOrderEnvelopes and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param WatchOrderEnvelopesOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1979,6 +2172,7 @@ interface StoreApiInterface
 
     /**
      * Streams order changes as server-sent events
+     * Tags: store
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param WatchOrdersOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1993,6 +2187,7 @@ interface StoreApiInterface
     /**
      * Builds the request of watchOrders and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: store
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param WatchOrdersOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.

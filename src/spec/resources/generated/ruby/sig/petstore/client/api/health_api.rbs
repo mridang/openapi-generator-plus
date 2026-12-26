@@ -12,11 +12,13 @@ module Petstore::Client
     end
     class HealthApi < BaseApi
       def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
+      PING_HEALTH_METADATA: ::Petstore::Client::OperationMetadata
       def ping_health: (?Options::PingHealthOptions? options) -> String
       def ping_health_with_http_info: (?Options::PingHealthOptions? options) -> ::Petstore::Client::ApiResult[String]
       def ping_health_with_streaming_response: (?Options::PingHealthOptions? options) -> ::Petstore::Client::ByteStream
       def ping_health_as_request: (?Options::PingHealthOptions? options) -> ::Petstore::Client::BuiltRequest
       private def ping_health_call_description: (?Options::PingHealthOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
+      PROBE_HEALTH_METADATA: ::Petstore::Client::OperationMetadata
       def probe_health: (Models::ProbeHealthProbeParameter probe, ?Options::ProbeHealthOptions? options) -> String
       def probe_health_with_http_info: (Models::ProbeHealthProbeParameter probe, ?Options::ProbeHealthOptions? options) -> ::Petstore::Client::ApiResult[String]
       def probe_health_with_streaming_response: (Models::ProbeHealthProbeParameter probe, ?Options::ProbeHealthOptions? options) -> ::Petstore::Client::ByteStream

@@ -23,6 +23,8 @@ module Petstore::Client
       end
       def initialize(api_client = T.unsafe(nil), config = T.unsafe(nil), authenticator = T.unsafe(nil), scheme_authenticators = T.unsafe(nil)); end
 
+      AUDIT_SHELVES_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::AuditShelvesOptions)).returns(Models::AuditShelvesResponse) }
       def audit_shelves(options = T.unsafe(nil)); end
 
@@ -39,6 +41,8 @@ module Petstore::Client
       sig { params(options: T.nilable(Options::AuditShelvesOptions)).returns(::Petstore::Client::BuiltRequest) }
       def audit_shelves_as_request(options = T.unsafe(nil)); end
 
+      AUDITR153_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::Auditr153Options)).void }
       def auditr153(options = T.unsafe(nil)); end
 
@@ -47,6 +51,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::Auditr153Options)).returns(::Petstore::Client::BuiltRequest) }
       def auditr153_as_request(options = T.unsafe(nil)); end
+
+      COUNT_SHELVES_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(options: T.nilable(Options::CountShelvesOptions)).returns(Models::CountShelvesResponse) }
       def count_shelves(options = T.unsafe(nil)); end
@@ -63,6 +69,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::CountShelvesOptions)).returns(::Petstore::Client::BuiltRequest) }
       def count_shelves_as_request(options = T.unsafe(nil)); end
+
+      CREATE_ACCOUNT_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -96,6 +104,8 @@ module Petstore::Client
       end
       def create_account_as_request(account, options = T.unsafe(nil)); end
 
+      DELETE_ORDER_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(order_id: Integer, options: T.nilable(Options::DeleteOrderOptions)).void }
       def delete_order(order_id, options = T.unsafe(nil)); end
 
@@ -115,6 +125,8 @@ module Petstore::Client
       end
       def delete_order_as_request(order_id, options = T.unsafe(nil)); end
 
+      EXPORT_ORDER_LINES_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           options: T.nilable(Options::ExportOrderLinesOptions),
@@ -130,6 +142,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def export_order_lines_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
+
+      EXPORT_ORDER_PARTS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -147,6 +161,8 @@ module Petstore::Client
       end
       def export_order_parts_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
+      EXPORT_ORDERS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           options: T.nilable(Options::ExportOrdersOptions),
@@ -162,6 +178,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def export_orders_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
+
+      EXPORT_ORDERS_SEQUENCE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -179,6 +197,8 @@ module Petstore::Client
       end
       def export_orders_sequence_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
+      EXPORT_SHELVES_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::ExportShelvesOptions)).returns(Models::ExportShelvesResponse) }
       def export_shelves(options = T.unsafe(nil)); end
 
@@ -194,6 +214,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::ExportShelvesOptions)).returns(::Petstore::Client::BuiltRequest) }
       def export_shelves_as_request(options = T.unsafe(nil)); end
+
+      FOLLOW_ORDERS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(options: T.nilable(Options::FollowOrdersOptions)).returns(Models::Order) }
       def follow_orders(options = T.unsafe(nil)); end
@@ -227,6 +249,8 @@ module Petstore::Client
       end
       def follow_orders_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
+      GET_AUDIT_TRAIL_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::GetAuditTrailOptions)).returns(Models::ApiResponse) }
       def get_audit_trail(options = T.unsafe(nil)); end
 
@@ -242,6 +266,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::GetAuditTrailOptions)).returns(::Petstore::Client::BuiltRequest) }
       def get_audit_trail_as_request(options = T.unsafe(nil)); end
+
+      GET_BY_SWATCH_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -275,6 +301,8 @@ module Petstore::Client
       end
       def get_by_swatch_as_request(path_swatch, options = T.unsafe(nil)); end
 
+      GET_DEFAULTS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::GetDefaultsOptions)).returns(Models::Defaults) }
       def get_defaults(options = T.unsafe(nil)); end
 
@@ -291,6 +319,8 @@ module Petstore::Client
       sig { params(options: T.nilable(Options::GetDefaultsOptions)).returns(::Petstore::Client::BuiltRequest) }
       def get_defaults_as_request(options = T.unsafe(nil)); end
 
+      GET_DEPARTMENT_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::GetDepartmentOptions)).returns(Models::Department) }
       def get_department(options = T.unsafe(nil)); end
 
@@ -306,6 +336,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::GetDepartmentOptions)).returns(::Petstore::Client::BuiltRequest) }
       def get_department_as_request(options = T.unsafe(nil)); end
+
+      GET_GROUPED_CATEGORIES_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -327,6 +359,8 @@ module Petstore::Client
       sig { params(options: T.nilable(Options::GetGroupedCategoriesOptions)).returns(::Petstore::Client::BuiltRequest) }
       def get_grouped_categories_as_request(options = T.unsafe(nil)); end
 
+      GET_INVENTORY_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::GetInventoryOptions)).returns(T::Hash[String, Integer]) }
       def get_inventory(options = T.unsafe(nil)); end
 
@@ -342,6 +376,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::GetInventoryOptions)).returns(::Petstore::Client::BuiltRequest) }
       def get_inventory_as_request(options = T.unsafe(nil)); end
+
+      GET_LEDGER_ENTRY_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -379,6 +415,8 @@ module Petstore::Client
       end
       def get_ledger_entry_as_request(account_id, path_param, options = T.unsafe(nil)); end
 
+      GET_MATRIX_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::GetMatrixOptions)).returns(T::Array[T::Array[Integer]]) }
       def get_matrix(options = T.unsafe(nil)); end
 
@@ -394,6 +432,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::GetMatrixOptions)).returns(::Petstore::Client::BuiltRequest) }
       def get_matrix_as_request(options = T.unsafe(nil)); end
+
+      GET_MEMO_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -431,6 +471,8 @@ module Petstore::Client
       end
       def get_memo_as_request(memo_id, options = T.unsafe(nil), server: T.unsafe(nil)); end
 
+      GET_NATIVE_AMOUNT_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::GetNativeAmountOptions)).returns(BigDecimal) }
       def get_native_amount(options = T.unsafe(nil)); end
 
@@ -447,6 +489,8 @@ module Petstore::Client
       sig { params(options: T.nilable(Options::GetNativeAmountOptions)).returns(::Petstore::Client::BuiltRequest) }
       def get_native_amount_as_request(options = T.unsafe(nil)); end
 
+      GET_NATIVE_VALUES_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::GetNativeValuesOptions)).returns(Models::NativeValues) }
       def get_native_values(options = T.unsafe(nil)); end
 
@@ -462,6 +506,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::GetNativeValuesOptions)).returns(::Petstore::Client::BuiltRequest) }
       def get_native_values_as_request(options = T.unsafe(nil)); end
+
+      GET_ORDER_BY_ID_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(order_id: Integer, options: T.nilable(Options::GetOrderByIdOptions)).returns(Models::Order) }
       def get_order_by_id(order_id, options = T.unsafe(nil)); end
@@ -490,6 +536,8 @@ module Petstore::Client
       end
       def get_order_by_id_as_request(order_id, options = T.unsafe(nil)); end
 
+      GET_ORDER_BY_TRACKING_ID_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(tracking_id: String, options: Options::GetOrderByTrackingIdOptions).returns(Models::Order) }
       def get_order_by_tracking_id(tracking_id, options); end
 
@@ -517,6 +565,8 @@ module Petstore::Client
       end
       def get_order_by_tracking_id_as_request(tracking_id, options); end
 
+      GET_STOCK_ITEM_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::GetStockItemOptions)).returns(Models::StockItem) }
       def get_stock_item(options = T.unsafe(nil)); end
 
@@ -533,6 +583,8 @@ module Petstore::Client
       sig { params(options: T.nilable(Options::GetStockItemOptions)).returns(::Petstore::Client::BuiltRequest) }
       def get_stock_item_as_request(options = T.unsafe(nil)); end
 
+      GET_SWATCH_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::GetSwatchOptions)).returns(Models::Swatch) }
       def get_swatch(options = T.unsafe(nil)); end
 
@@ -548,6 +600,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::GetSwatchOptions)).returns(::Petstore::Client::BuiltRequest) }
       def get_swatch_as_request(options = T.unsafe(nil)); end
+
+      GET_SWATCH_GROUPS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -569,6 +623,8 @@ module Petstore::Client
       sig { params(options: T.nilable(Options::GetSwatchGroupsOptions)).returns(::Petstore::Client::BuiltRequest) }
       def get_swatch_groups_as_request(options = T.unsafe(nil)); end
 
+      GET_TIMESTAMP_GROUPS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::GetTimestampGroupsOptions)).returns(T::Array[T::Hash[String, Time]]) }
       def get_timestamp_groups(options = T.unsafe(nil)); end
 
@@ -584,6 +640,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::GetTimestampGroupsOptions)).returns(::Petstore::Client::BuiltRequest) }
       def get_timestamp_groups_as_request(options = T.unsafe(nil)); end
+
+      GET_TREE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(options: T.nilable(Options::GetTreeOptions)).returns(Models::TreeNode) }
       def get_tree(options = T.unsafe(nil)); end
@@ -601,6 +659,8 @@ module Petstore::Client
       sig { params(options: T.nilable(Options::GetTreeOptions)).returns(::Petstore::Client::BuiltRequest) }
       def get_tree_as_request(options = T.unsafe(nil)); end
 
+      GET_WORKSPACE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(quote: String, options: Options::GetWorkspaceOptions).returns(Models::Workspace) }
       def get_workspace(quote, options); end
 
@@ -617,6 +677,8 @@ module Petstore::Client
 
       sig { params(quote: String, options: Options::GetWorkspaceOptions).returns(::Petstore::Client::BuiltRequest) }
       def get_workspace_as_request(quote, options); end
+
+      HEAD_MEMO_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(memo_id: String, options: T.nilable(Options::HeadMemoOptions)).void }
       def head_memo(memo_id, options = T.unsafe(nil)); end
@@ -637,6 +699,8 @@ module Petstore::Client
       end
       def head_memo_as_request(memo_id, options = T.unsafe(nil)); end
 
+      LIST_NATIVE_AMOUNTS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::ListNativeAmountsOptions)).returns(T::Array[BigDecimal]) }
       def list_native_amounts(options = T.unsafe(nil)); end
 
@@ -653,6 +717,8 @@ module Petstore::Client
       sig { params(options: T.nilable(Options::ListNativeAmountsOptions)).returns(::Petstore::Client::BuiltRequest) }
       def list_native_amounts_as_request(options = T.unsafe(nil)); end
 
+      LOOKUP_ACCOUNT_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: Options::LookupAccountOptions).returns(Models::Account) }
       def lookup_account(options); end
 
@@ -664,6 +730,8 @@ module Petstore::Client
 
       sig { params(options: Options::LookupAccountOptions).returns(::Petstore::Client::BuiltRequest) }
       def lookup_account_as_request(options); end
+
+      OPTIONS_MEMO_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(memo_id: String, options: T.nilable(Options::OptionsMemoOptions)).void }
       def options_memo(memo_id, options = T.unsafe(nil)); end
@@ -683,6 +751,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def options_memo_as_request(memo_id, options = T.unsafe(nil)); end
+
+      PATCH_MEMO_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -720,6 +790,8 @@ module Petstore::Client
       end
       def patch_memo_as_request(memo_id, memo, options = T.unsafe(nil)); end
 
+      PLACE_ORDER_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           order: T.nilable(Models::Order),
@@ -752,6 +824,8 @@ module Petstore::Client
       end
       def place_order_as_request(order, options = T.unsafe(nil)); end
 
+      PLAN_SHELVES_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: Options::PlanShelvesOptions).returns(Models::File2) }
       def plan_shelves(options); end
 
@@ -763,6 +837,8 @@ module Petstore::Client
 
       sig { params(options: Options::PlanShelvesOptions).returns(::Petstore::Client::BuiltRequest) }
       def plan_shelves_as_request(options); end
+
+      RESERVE_STOCK_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(options: T.nilable(Options::ReserveStockOptions)).returns(Models::ReserveStockResponse) }
       def reserve_stock(options = T.unsafe(nil)); end
@@ -780,6 +856,8 @@ module Petstore::Client
       sig { params(options: T.nilable(Options::ReserveStockOptions)).returns(::Petstore::Client::BuiltRequest) }
       def reserve_stock_as_request(options = T.unsafe(nil)); end
 
+      SEARCH_STORE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::SearchStoreOptions)).returns(T::Array[Models::Order]) }
       def search_store(options = T.unsafe(nil)); end
 
@@ -795,6 +873,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::SearchStoreOptions)).returns(::Petstore::Client::BuiltRequest) }
       def search_store_as_request(options = T.unsafe(nil)); end
+
+      SUBMIT_ALLOWANCE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(allowance: Models::Allowance, options: T.nilable(Options::SubmitAllowanceOptions)).void }
       def submit_allowance(allowance, options = T.unsafe(nil)); end
@@ -814,6 +894,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def submit_allowance_as_request(allowance, options = T.unsafe(nil)); end
+
+      SUBMIT_TICKET_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -847,6 +929,8 @@ module Petstore::Client
       end
       def submit_ticket_as_request(submit_ticket, options = T.unsafe(nil)); end
 
+      SUBMIT_TICKET_0_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::SubmitTicket0Options)).void }
       def submit_ticket_0(options = T.unsafe(nil)); end
 
@@ -855,6 +939,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::SubmitTicket0Options)).returns(::Petstore::Client::BuiltRequest) }
       def submit_ticket_0_as_request(options = T.unsafe(nil)); end
+
+      TICKETS_SETTINGS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -888,6 +974,8 @@ module Petstore::Client
       end
       def tickets_settings_as_request(ticket_code, options = T.unsafe(nil)); end
 
+      TRACE_MEMO_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(memo_id: String, options: T.nilable(Options::TraceMemoOptions)).void }
       def trace_memo(memo_id, options = T.unsafe(nil)); end
 
@@ -907,6 +995,8 @@ module Petstore::Client
       end
       def trace_memo_as_request(memo_id, options = T.unsafe(nil)); end
 
+      WATCH_NOTICES_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           options: T.nilable(Options::WatchNoticesOptions),
@@ -923,6 +1013,8 @@ module Petstore::Client
       end
       def watch_notices_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
 
+      WATCH_ORDER_ENVELOPES_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           options: T.nilable(Options::WatchOrderEnvelopesOptions),
@@ -938,6 +1030,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def watch_order_envelopes_stream_as_request(options = T.unsafe(nil), stream_options = T.unsafe(nil)); end
+
+      WATCH_ORDERS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(

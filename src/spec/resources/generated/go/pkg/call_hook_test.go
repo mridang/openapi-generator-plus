@@ -126,7 +126,7 @@ func TestCallHook_CallHookChainFinishesTheObserversAlreadyStartedWhenAlaterHookF
 func TestCallHook_ACallHookGetsCallInfoThatCutsTheQueryAndFragmentAndReadsTheHost(t *testing.T) {
 	t.Parallel()
 	clk := &chainClock{now: time.Unix(1_700_000_000, 0)}
-	info := newCallInfo("op", "get", "/items/{id}", "https://Host.Example:8443/items/1?a=1#x", clk)
+	info := newCallInfo(operationMetadata{OperationID: "op", URLTemplate: "/items/{id}"}, "get", "https://Host.Example:8443/items/1?a=1#x", clk)
 	if info.URL != "https://Host.Example:8443/items/1" || info.ServerAddress != "host.example" || info.Method != "GET" {
 		t.Errorf("unexpected info %+v", info)
 	}
@@ -220,6 +220,7 @@ func loggedCall(t *testing.T, lowest slog.Level) []slog.Record {
 	info := CallInfo{
 		OperationID: "getItem", Method: "GET", URLTemplate: "/items/{id}",
 		URL: "https://api.example.com/items/7?key=hidden-value", ServerAddress: "api.example.com",
+		Tags: []string{"items"},
 	}
 	observer, err := NewLoggingCallHook(slog.New(handler)).Start(context.Background(), info, map[string]string{
 		"Authorization": "Bearer hidden-value",
@@ -252,7 +253,7 @@ func TestCallHook_TheLoggingHookWritesOneDebugRecordWithTheAgreedFields(t *testi
 		t.Fatalf("expected one debug record, got %v", records)
 	}
 	names, _ := attributesOf(records[0])
-	if got, want := strings.Join(names, ","), "operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id"; got != want {
+	if got, want := strings.Join(names, ","), "operation.name,operation.tags,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id"; got != want {
 		t.Errorf("expected %q, got %q", want, got)
 	}
 }

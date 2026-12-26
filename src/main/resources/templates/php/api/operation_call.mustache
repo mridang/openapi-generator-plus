@@ -29,6 +29,7 @@
      * Builds the request of {{operationId}} and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+{{>api/operation_doc_metadata}}
      *
 {{>api/operation_info_doc}}
 {{#vendorExtensions.phpView.streamOptionsTags}}
@@ -39,6 +40,7 @@
      * @throws \{{invokerPackage}}\Errors\SerializationException when the request body cannot be encoded
 {{>api/operation_doc_deprecated}}
      */
+{{>api/operation_annotation}}
     public function {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}{{{vendorExtensions.phpView.streamOptionsParameter}}}): BuiltRequest
     {
         return $this->invokeApiForRequest({{{vendorExtensions.phpView.callExpression}}}{{{vendorExtensions.phpView.requestStreamArguments}}});

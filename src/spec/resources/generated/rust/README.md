@@ -339,7 +339,7 @@ fn timed_client() -> Result<Client, ConfigurationException> {
 }
 ```
 
-`start(info, headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `info` carries `operation_id` (as written in the spec), `method`, `url_template`, `url` (without query string and fragment), `server_address` and `clock`, the clock the client was built with. It returns the observer to call when the call ends, or `None`. `finish(outcome)` runs exactly once on every way the call can end, with `status_code` (`0` when no response arrived), the lower-cased response `headers` (`None` when no response arrived), the `error` the caller receives (`None` on success) and `duration`, the time on the client's clock from right after `start` returns to the moment the outcome is known, before `finish` runs (zero when a hook refused the call before it starts); a call whose future is dropped finishes with `CallCancelled`. An error thrown by `start` (a panic) reaches the caller unchanged, nothing is sent and `finish` is not called; an error thrown by `finish` is swallowed. The hook never changes the result or the error of the call. Combine several hooks with `call_hook::chain(vec![first, second])`: they start in the order given and finish in the reverse order. Set a hook with `Client::with_call_hook` or `ConfigurationBuilder::call_hook`.
+`start(info, headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `info` carries `operation_id` (as written in the spec), `method`, `url_template`, `url` (without query string and fragment), `server_address`, `clock` (the clock the client was built with), `tags`, `summary`, `deprecated`, `security` and `extensions`. It returns the observer to call when the call ends, or `None`. `finish(outcome)` runs exactly once on every way the call can end, with `status_code` (`0` when no response arrived), the lower-cased response `headers` (`None` when no response arrived), the `error` the caller receives (`None` on success) and `duration`, the time on the client's clock from right after `start` returns to the moment the outcome is known, before `finish` runs (zero when a hook refused the call before it starts) and `request_body_size`; a call whose future is dropped finishes with `CallCancelled`. An error thrown by `start` (a panic) reaches the caller unchanged, nothing is sent and `finish` is not called; an error thrown by `finish` is swallowed. The hook never changes the result or the error of the call. Combine several hooks with `call_hook::chain(vec![first, second])`: they start in the order given and finish in the reverse order. Set a hook with `Client::with_call_hook` or `ConfigurationBuilder::call_hook`.
 
 `OpenTelemetryCallHook` is the hook that records one span, one request count and one duration histogram per call with the OpenTelemetry API. Enable the `opentelemetry` feature (the SDK itself does not need the OpenTelemetry SDK), then pass `OpenTelemetryCallHook::new()` for the global providers or `OpenTelemetryCallHook::with_providers(&tracer_provider, &meter_provider)` for your own.
 
@@ -360,6 +360,38 @@ The span is named with the operation id, has kind client and carries `http.reque
 #### Retry notifications
 
 The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications. In Rust it is the method `retry(info)` of `CallObserver`, which does nothing unless you write it; `info` is a `RetryInfo` with `attempt`, `delay`, `status_code` and `error`.
+
+### Operation metadata
+
+Every operation carries what the specification says about it: the operation id, the HTTP method, the path template, the tags, the summary, the deprecated flag, the security requirements (the schemes and scopes of each alternative) and the vendor extensions (`x-...`), each value as JSON text.
+
+- **Call hook.** The call information that a hook is told holds these values: `operation_id`, `method`, `url_template`, `tags`, `summary`, `deprecated`, `security` and `extensions`.
+- **Documentation.** The documentation comment of every operation method shows its tags, deprecation, security and extensions.
+- **Annotation.** Rust cannot carry an annotation on a method, so the metadata is in the call information and the documentation only.
+
+To refuse the calls of operations with a tag such as `unsafe`, add a hook that panics when the call starts. Nothing is sent, and the panic reaches the caller.
+
+```rust file
+use std::collections::HashMap;
+use std::sync::Arc;
+use petstore::{CallHook, CallInfo, CallObserver, ConfigurationException};
+use petstore::Client;
+
+struct RefuseUnsafe;
+
+impl CallHook for RefuseUnsafe {
+    fn start(&self, info: &CallInfo, _headers: &mut HashMap<String, String>) -> Option<Box<dyn CallObserver>> {
+        assert!(!info.tags.contains(&"unsafe"), "{} is tagged unsafe", info.operation_id);
+        None
+    }
+}
+
+fn refusing_client() -> Result<Client, ConfigurationException> {
+    let client = Client::with_token(Some("https://api.example.com"), Some("token"), None)?
+        .with_call_hook(Arc::new(RefuseUnsafe));
+    Ok(client)
+}
+```
 
 ### Operations and OAuth scopes
 

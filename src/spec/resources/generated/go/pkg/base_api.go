@@ -299,8 +299,7 @@ type invokeApiParams struct {
 	ctx            context.Context         // per-call context; cancelling it aborts the request (nil means Background)
 	order          []string                // spec declaration order of the query and form parameter names
 	settings       *callSettings           // per-call options (timeout, headers, retries); nil means the client's own
-	operationID    string                  // the operation id as written in the spec, for the call hook
-	urlTemplate    string                  // the spec path template of the operation, for the call hook
+	metadata       operationMetadata       // what the specification says about the operation, for the call hook
 	call           *callState              // the progress of the call through the call hook; nil when the caller does not follow it
 	built          *BuiltRequest           // when set, the first attempt is written here and nothing is sent
 	errorFactories map[string]errorFactory // the error factory of each error response the operation declares, by status, range or default; nil when it declares none
@@ -770,7 +769,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		 * headers the fresh authentication of that attempt set. */
 		if hook != nil && params.call != nil {
 			if !params.call.started {
-				info := newCallInfo(params.operationID, params.method, params.urlTemplate, requestURL, clk)
+				info := newCallInfo(params.metadata, params.method, requestURL, clk)
 				if startErr := params.call.begin(ctx, hook, info, headers, clk); startErr != nil {
 					return "", nil, startErr
 				}
@@ -1447,8 +1446,7 @@ func (b *baseApi) request(ctx context.Context, method, path string, query map[st
 		ctx:         ctx,
 		auth:        credential,
 		settings:    settings,
-		operationID: "request",
-		urlTemplate: path,
+		metadata:    operationMetadata{OperationID: "request", URLTemplate: path},
 		call:        call,
 		method:      upper,
 		path:        path,

@@ -26,33 +26,61 @@ import com.example.petstore.models.NoticeAcknowledgement
  * default values of the parameters live here, so an override does not restate them.
  */
 interface NoticesApiInterface {
-    /** The `acknowledgeNotice` operation. */
+    /**
+     * The `acknowledgeNotice` operation.
+     *
+     * - Tags: notices
+     */
     suspend fun acknowledgeNotice(options: AcknowledgeNoticeOptions? = null): NoticeAcknowledgement
 
-    /** The `acknowledgeNotice` operation with its status code, headers and body. */
+    /**
+     * The `acknowledgeNotice` operation with its status code, headers and body.
+     *
+     * - Tags: notices
+     */
     suspend fun acknowledgeNoticeWithHttpInfo(options: AcknowledgeNoticeOptions? = null): ApiResult<NoticeAcknowledgement>
 
-    /** The request that `acknowledgeNotice` would send first, built and not sent. */
+    /**
+     * The request that `acknowledgeNotice` would send first, built and not sent.
+     *
+     * - Tags: notices
+     */
     suspend fun acknowledgeNoticeAsRequest(options: AcknowledgeNoticeOptions? = null): BuiltRequest
 
-    /** The `acknowledgeNotice` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `acknowledgeNotice` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: notices
+     */
     suspend fun acknowledgeNoticeWithStreamingResponse(options: AcknowledgeNoticeOptions? = null): ByteStream
 
-    /** The `attachNoticeImage` operation. */
+    /**
+     * The `attachNoticeImage` operation.
+     *
+     * - Tags: notices
+     */
     suspend fun attachNoticeImage(
         body: BodySource,
         options: AttachNoticeImageOptions? = null,
         requestContentType: String? = null,
     ): Unit
 
-    /** The `attachNoticeImage` operation with its status code, headers and body. */
+    /**
+     * The `attachNoticeImage` operation with its status code, headers and body.
+     *
+     * - Tags: notices
+     */
     suspend fun attachNoticeImageWithHttpInfo(
         body: BodySource,
         options: AttachNoticeImageOptions? = null,
         requestContentType: String? = null,
     ): ApiResult<Unit>
 
-    /** The request that `attachNoticeImage` would send first, built and not sent. */
+    /**
+     * The request that `attachNoticeImage` would send first, built and not sent.
+     *
+     * - Tags: notices
+     */
     suspend fun attachNoticeImageAsRequest(
         body: BodySource,
         options: AttachNoticeImageOptions? = null,

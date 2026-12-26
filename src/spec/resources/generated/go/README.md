@@ -385,6 +385,36 @@ The span is named with the operation id, has kind client and carries `http.reque
 
 The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications. In Go it is the method `Retry(info)` of `RetryObserver`, a `CallObserver` that also has that method; `info` is a `RetryInfo` with `Attempt`, `Delay`, `StatusCode` and `Error`.
 
+### Operation metadata
+
+Every operation carries what the specification says about it: the operation id, the HTTP method, the path template, the tags, the summary, the deprecated flag, the security requirements (the schemes and scopes of each alternative) and the vendor extensions (`x-...`), each value as JSON text.
+
+- **Call hook.** The call information that a hook is told holds these values: `OperationID`, `Method`, `URLTemplate`, `Tags`, `Summary`, `Deprecated`, `Security` and `Extensions`.
+- **Documentation.** The documentation comment of every operation method shows its tags, deprecation, security and extensions.
+- **Annotation.** Go cannot carry an annotation on a method, so the metadata is in the call information and the documentation only.
+
+To refuse the calls of operations with a tag such as `unsafe`, add a hook that returns an error when the call starts. Nothing is sent, and the caller receives the error.
+
+```go file
+import (
+	"context"
+	"fmt"
+	"slices"
+
+	"petstore/pkg"
+)
+
+func newRefusing() (*petstore.Client, error) {
+	refuseUnsafe := petstore.CallHookFunc(func(_ context.Context, info petstore.CallInfo, _ map[string]string) (petstore.CallObserver, error) {
+		if slices.Contains(info.Tags, "unsafe") {
+			return nil, fmt.Errorf("%s is tagged unsafe", info.OperationID)
+		}
+		return nil, nil
+	})
+	return petstore.NewClientWithToken("https://api.example.com", "your-token", nil, petstore.WithCallHook(refuseUnsafe))
+}
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.

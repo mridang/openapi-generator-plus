@@ -430,6 +430,46 @@ The span is named with the operation id, has kind client and carries `http.reque
 
 The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications. In Java it is the method `retry(info)` of `CallObserver`, which does nothing unless you override it; `info` is a `RetryInfo` with `attempt()`, `delay()`, `statusCode()` and `error()`.
 
+### Operation metadata
+
+Every operation carries what the specification says about it: the operation id, the HTTP method, the path template, the tags, the summary, the deprecated flag, the security requirements (the schemes and scopes of each alternative) and the vendor extensions (`x-...`), each value as JSON text.
+
+- **Call hook.** The call information that a hook is told holds these values: `operationId`, `method`, `urlTemplate`, `tags`, `summary`, `deprecated`, `security` and `extensions`.
+- **Documentation.** The documentation comment of every operation method shows its tags, deprecation, security and extensions.
+- **Annotation.** Every operation method carries `@OperationDetails` with the same values, readable with reflection.
+
+To refuse the calls of operations with a tag such as `unsafe`, add a hook that throws when the call starts. Nothing is sent, and the caller receives the error.
+
+```java statements
+import {{invokerPackage}}.CallHook;
+import {{invokerPackage}}.{{clientClassName}};
+
+CallHook refuseUnsafe = (info, headers) -> {
+    if (info.tags().contains("unsafe")) {
+        throw new IllegalStateException(info.operationId() + " is tagged unsafe");
+    }
+    return null;
+};
+{{clientClassName}} client = {{clientClassName}}.builder("https://api.example.com")
+        .callHook(refuseUnsafe)
+        .build();
+```
+
+To read the annotation:
+
+```java statements
+import {{invokerPackage}}.{{clientClassName}};
+import {{invokerPackage}}.OperationDetails;
+
+{{clientClassName}} client = {{clientClassName}}.builder("https://api.example.com").build();
+for (java.lang.reflect.Method method : client.get{{#javaFiles.firstGroups}}{{clientAccessorSuffix}}{{/javaFiles.firstGroups}}().getClass().getMethods()) {
+    OperationDetails details = method.getAnnotation(OperationDetails.class);
+    if (details != null) {
+        System.out.println(details.operationId() + " " + String.join(",", details.tags()));
+    }
+}
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.

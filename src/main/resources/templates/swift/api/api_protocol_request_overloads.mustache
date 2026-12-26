@@ -1,5 +1,6 @@
 
     /// The `{{vendorExtensions.op.asRequestName}}` operation with every optional parameter left out.
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
     public func {{vendorExtensions.op.asRequestName}}({{#vendorExtensions.swiftView.requiredSignature}}{{{paramName}}}: {{{dataType}}}{{separator}}{{/vendorExtensions.swiftView.requiredSignature}}) async throws -> BuiltRequest {
         try await self.{{vendorExtensions.op.asRequestName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeNil}}}{{{vendorExtensions.swiftView.streamOptionsNil}}})
@@ -7,6 +8,7 @@
 {{#vendorExtensions.decided.when.opHasStreamingResponse}}
 
     /// The `{{vendorExtensions.op.streamingResponseName}}` operation with every optional parameter left out.
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
     public func {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.swiftView.requiredSignature}}{{{paramName}}}: {{{dataType}}}{{separator}}{{/vendorExtensions.swiftView.requiredSignature}}) async throws -> ByteStream {
         try await self.{{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeNil}}})

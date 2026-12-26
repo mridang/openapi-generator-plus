@@ -75,6 +75,7 @@ public final class {{operations.classname}}: BaseApi, {{operations.apiInterfaceN
             schemeAuthenticators: schemeAuthenticators)
     }
 {{#operations.operation}}
+{{>api/operation_metadata}}
 
 {{#vendorExtensions.swiftView.summaries}}
     /// {{{.}}}
@@ -135,10 +136,12 @@ public final class {{operations.classname}}: BaseApi, {{operations.apiInterfaceN
     /// Extension {{{name}}}: {{{value}}}
 {{/vendorExtensions.swiftView.exposedExtensions}}
 {{#vendorExtensions.swiftView.when.streamOnly}}
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
 {{>api/api_stream_only}}
 {{/vendorExtensions.swiftView.when.streamOnly}}
 {{#vendorExtensions.swiftView.when.calls}}
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
 {{>api/api_calls}}
 {{/vendorExtensions.swiftView.when.calls}}

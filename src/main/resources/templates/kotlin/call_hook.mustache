@@ -75,14 +75,24 @@ fun interface CallObserver {
  *   brackets of an IPv6 literal
  * @property clock the clock the client was built with; a hook that needs the start of a call takes
  *   its [Clock.markNow] here, so a fake clock times the call the same way it times retries
+ * @property tags the tags of the operation, in document order
+ * @property summary the summary of the operation, empty when it has none
+ * @property deprecated whether the operation is deprecated
+ * @property security the security alternatives, each the schemes that are needed together
+ * @property extensions the vendor extensions of the operation, each value as JSON text
  */
-data class CallInfo(
+data class CallInfo @JvmOverloads constructor(
     val operationId: String,
     val method: String,
     val urlTemplate: String,
     val url: String,
     val serverAddress: String,
     val clock: Clock = SystemClock,
+    val tags: List<String> = emptyList(),
+    val summary: String = "",
+    val deprecated: Boolean = false,
+    val security: List<List<SecurityRequirement>> = emptyList(),
+    val extensions: Map<String, String> = emptyMap(),
 )
 
 /**

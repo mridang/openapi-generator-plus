@@ -1,0 +1,13 @@
+{{>api_info}}
+
+defmodule {{moduleName}}.SecurityRequirement do
+  @moduledoc """
+  One security scheme that an alternative of the security requirements of an
+  operation names, with the scopes it asks for.
+  """
+
+  @type t :: %__MODULE__{scheme: String.t(), scopes: [String.t()]}
+
+  @enforce_keys [:scheme, :scopes]
+  defstruct [:scheme, :scopes]
+end

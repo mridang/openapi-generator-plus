@@ -21,9 +21,22 @@ public final class TasksApi: BaseApi, TasksApiProtocol, @unchecked Sendable {
       schemeAuthenticators: schemeAuthenticators)
   }
 
+  /* What the specification says about getCurrentTask. */
+  private static let getCurrentTaskMetadata = OperationMetadata(
+    operationId: "getCurrentTask",
+    method: "GET",
+    urlTemplate: "/tasks/current",
+    tags: ["tasks"],
+    summary: "",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: tasks
   public func getCurrentTask(options: GetCurrentTaskOptions? = nil) async throws -> Task {
     let result = try await getCurrentTaskWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -38,6 +51,8 @@ public final class TasksApi: BaseApi, TasksApiProtocol, @unchecked Sendable {
   }
 
   /// The getCurrentTask operation, with its status code, headers and body.
+  ///
+  /// - Tags: tasks
   public func getCurrentTaskWithHTTPInfo(options: GetCurrentTaskOptions? = nil) async throws
     -> ApiResult<Task>
   {
@@ -58,7 +73,7 @@ public final class TasksApi: BaseApi, TasksApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getCurrentTaskMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -68,8 +83,9 @@ public final class TasksApi: BaseApi, TasksApiProtocol, @unchecked Sendable {
         returnType: "Task",
         auth: BaseApi.noAuthSentinel,
         operation: "TasksApi.getCurrentTask",
-        operationId: "getCurrentTask",
-        urlTemplate: "/tasks/current",
+        operationId: Self.getCurrentTaskMetadata.operationId,
+        urlTemplate: Self.getCurrentTaskMetadata.urlTemplate,
+        metadata: Self.getCurrentTaskMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -84,6 +100,8 @@ public final class TasksApi: BaseApi, TasksApiProtocol, @unchecked Sendable {
   /// Builds the request of getCurrentTask and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: tasks
   public func getCurrentTaskAsRequest(options: GetCurrentTaskOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -93,6 +111,8 @@ public final class TasksApi: BaseApi, TasksApiProtocol, @unchecked Sendable {
   /// Performs the getCurrentTask operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: tasks
   public func getCurrentTaskWithStreamingResponse(options: GetCurrentTaskOptions? = nil)
     async throws -> ByteStream
   {

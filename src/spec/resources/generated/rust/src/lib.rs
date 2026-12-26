@@ -41,6 +41,7 @@ pub mod built_request;
 pub mod call_hook;
 pub mod configuration;
 pub mod credentials;
+pub mod operation_metadata;
 /* SDK-owned `format: date-time` newtype. Owns its `Serialize`/`Deserialize`, so the
  * canonical wire form (`+00:00` offset, fixed three-digit millisecond fraction) is
  * produced in every position a date-time appears. */
@@ -118,6 +119,7 @@ pub use configuration::{Configuration, ConfigurationBuilder};
 pub use credentials::Credentials;
 pub use default_api_client::DefaultApiClient;
 pub use json_lines_stream::JsonLinesStream;
+pub use operation_metadata::SecurityRequirement;
 pub use paginator::{Page, Paginator};
 pub use request_options::RequestOptions;
 pub use secret_string::SecretString;

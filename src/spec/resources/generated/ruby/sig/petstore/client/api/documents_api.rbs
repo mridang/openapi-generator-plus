@@ -8,6 +8,7 @@ module Petstore::Client
     end
     class DocumentsApi < BaseApi
       def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
+      SEARCH_DOCUMENTS_METADATA: ::Petstore::Client::OperationMetadata
       def search_documents: (?Options::SearchDocumentsOptions? options) -> Models::DocumentShapes
       def search_documents_with_http_info: (?Options::SearchDocumentsOptions? options) -> ::Petstore::Client::ApiResult[Models::DocumentShapes]
       def search_documents_with_streaming_response: (?Options::SearchDocumentsOptions? options) -> ::Petstore::Client::ByteStream

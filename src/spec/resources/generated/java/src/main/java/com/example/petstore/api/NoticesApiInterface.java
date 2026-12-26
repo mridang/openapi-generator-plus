@@ -31,6 +31,8 @@ public interface NoticesApiInterface {
   /**
    * Acknowledge a notice
    *
+   * <p>Tags: notices
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -43,6 +45,8 @@ public interface NoticesApiInterface {
 
   /**
    * Acknowledge a notice
+   *
+   * <p>Tags: notices
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -57,6 +61,8 @@ public interface NoticesApiInterface {
   /**
    * Acknowledge a notice
    *
+   * <p>Tags: notices
+   *
    * <p>Response 200 example: Example {@code {"ok":true,"hosts":"see [Mozilla's code of conduct
    * enforcement ladder][Mozilla CoC]"}}
    *
@@ -69,6 +75,8 @@ public interface NoticesApiInterface {
 
   /**
    * Acknowledge a notice, with its status code, headers and body.
+   *
+   * <p>Tags: notices
    *
    * <p>Response 200 example: Example {@code {"ok":true,"hosts":"see [Mozilla's code of conduct
    * enforcement ladder][Mozilla CoC]"}}
@@ -84,6 +92,8 @@ public interface NoticesApiInterface {
   /**
    * Acknowledge a notice
    *
+   * <p>Tags: notices
+   *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
    * the call hook is not called.
@@ -98,6 +108,8 @@ public interface NoticesApiInterface {
   /**
    * Acknowledge a notice
    *
+   * <p>Tags: notices
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -109,6 +121,8 @@ public interface NoticesApiInterface {
 
   /**
    * Acknowledge a notice
+   *
+   * <p>Tags: notices
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -123,6 +137,8 @@ public interface NoticesApiInterface {
   /**
    * Acknowledge a notice
    *
+   * <p>Tags: notices
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the open response body; close it when you are done
@@ -134,6 +150,8 @@ public interface NoticesApiInterface {
 
   /**
    * Attach an image to the notice board
+   *
+   * <p>Tags: notices
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -147,6 +165,8 @@ public interface NoticesApiInterface {
 
   /**
    * Attach an image to the notice board
+   *
+   * <p>Tags: notices
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -162,6 +182,8 @@ public interface NoticesApiInterface {
   /**
    * Attach an image to the notice board
    *
+   * <p>Tags: notices
+   *
    * @param body (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -171,6 +193,8 @@ public interface NoticesApiInterface {
 
   /**
    * Attach an image to the notice board
+   *
+   * <p>Tags: notices
    *
    * <p>Overload that selects the request content-type among the types this operation declares
    * ({@code image/*}). The selected value is sent as the {@code Content-Type} request header.
@@ -191,6 +215,8 @@ public interface NoticesApiInterface {
   /**
    * Attach an image to the notice board
    *
+   * <p>Tags: notices
+   *
    * <p>Overload that selects the request content-type among the types this operation declares
    * ({@code image/*}). The selected value is sent as the {@code Content-Type} request header.
    * Passing {@code null} defaults to the first declared type.
@@ -210,6 +236,8 @@ public interface NoticesApiInterface {
   /**
    * Attach an image to the notice board, with its status code, headers and body.
    *
+   * <p>Tags: notices
+   *
    * @param body (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -221,6 +249,8 @@ public interface NoticesApiInterface {
 
   /**
    * Attach an image to the notice board
+   *
+   * <p>Tags: notices
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -241,6 +271,8 @@ public interface NoticesApiInterface {
   /**
    * Attach an image to the notice board
    *
+   * <p>Tags: notices
+   *
    * <p>Convenience overload of {@link #attachNoticeImageAsRequest} that sends the default request
    * content-type.
    *
@@ -257,6 +289,8 @@ public interface NoticesApiInterface {
 
   /**
    * Attach an image to the notice board
+   *
+   * <p>Tags: notices
    *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *

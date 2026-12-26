@@ -10,15 +10,18 @@ public protocol {{operations.apiInterfaceName}}: Sendable {
 {{#operations.operation}}
 {{#vendorExtensions.swiftView.when.streamOnly}}
     /// The `{{operationId}}` operation as a stream; it has no buffered form.
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
     func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: StreamOptions?) async throws -> {{{returnType}}}
 {{/vendorExtensions.swiftView.when.streamOnly}}
 {{#vendorExtensions.swiftView.when.calls}}
     /// The `{{operationId}}` operation.
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
 {{>api/api_protocol_calls}}
 {{/vendorExtensions.swiftView.when.calls}}
     /// The request of the `{{operationId}}` operation, built and not sent.
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
 {{>api/api_protocol_request}}
 {{/operations.operation}}
@@ -29,6 +32,7 @@ extension {{operations.apiInterfaceName}} {
 {{#vendorExtensions.swiftView.when.streamOnly}}
 
     /// The `{{vendorExtensions.op.streamMethodName}}` operation with every optional parameter left out.
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
     public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.requiredSignature}}{{{paramName}}}: {{{dataType}}}{{separator}}{{/vendorExtensions.swiftView.requiredSignature}}) async throws -> {{{returnType}}} {
         try await self.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeNil}}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: nil)

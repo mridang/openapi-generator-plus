@@ -113,6 +113,9 @@ defmodule PetstoreClient.Api.NoticesApi do
 
   @behaviour PetstoreClient.Api.NoticesApiBehaviour
 
+  # The metadata of every operation, readable at run time with `__info__(:attributes)`.
+  Module.register_attribute(__MODULE__, :operation_metadata, accumulate: true, persist: true)
+
   @type t :: %__MODULE__{
           api_client: term(),
           config: PetstoreClient.Configuration.t(),
@@ -154,8 +157,22 @@ defmodule PetstoreClient.Api.NoticesApi do
     }
   end
 
+  @acknowledge_notice_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "acknowledgeNotice",
+    method: "POST",
+    url_template: "/notices/acknowledgement",
+    tags: ["notices"],
+    summary: "Acknowledge a notice",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @acknowledge_notice_metadata
+
   @doc """
   Acknowledge a notice
+
+  - Tags: notices
 
   ## Parameters
 
@@ -207,6 +224,8 @@ defmodule PetstoreClient.Api.NoticesApi do
 
   @doc """
   Bang version of `acknowledge_notice`. Raises on error.
+
+  - Tags: notices
   """
   @spec acknowledge_notice!(
           t(),
@@ -224,6 +243,8 @@ defmodule PetstoreClient.Api.NoticesApi do
 
   @doc """
   Acknowledge a notice, with its status code, headers and body.
+
+  - Tags: notices
   """
   @spec acknowledge_notice_with_http_info(
           t(),
@@ -289,7 +310,10 @@ defmodule PetstoreClient.Api.NoticesApi do
       content_type: "application/x-www-form-urlencoded",
       return_type: "NoticeAcknowledgement",
       auth: auth,
-      call: Keyword.put(call, :operation, {"acknowledgeNotice", "/notices/acknowledgement"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"acknowledgeNotice", "/notices/acknowledgement"})
+        |> Keyword.put(:metadata, @acknowledge_notice_metadata),
       errors: %{}
     })
   end
@@ -299,6 +323,8 @@ defmodule PetstoreClient.Api.NoticesApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: notices
   """
   @spec acknowledge_notice_as_request(
           t(),
@@ -312,6 +338,8 @@ defmodule PetstoreClient.Api.NoticesApi do
 
   @doc """
   Bang version of `acknowledge_notice_as_request`. Raises on error.
+
+  - Tags: notices
   """
   @spec acknowledge_notice_as_request!(
           t(),
@@ -329,6 +357,8 @@ defmodule PetstoreClient.Api.NoticesApi do
   @doc """
   Performs `acknowledge_notice` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: notices
   """
   @spec acknowledge_notice_with_streaming_response(
           t(),
@@ -345,6 +375,8 @@ defmodule PetstoreClient.Api.NoticesApi do
 
   @doc """
   Bang version of `acknowledge_notice_with_streaming_response`. Raises on error.
+
+  - Tags: notices
   """
   @spec acknowledge_notice_with_streaming_response!(
           t(),
@@ -359,8 +391,22 @@ defmodule PetstoreClient.Api.NoticesApi do
     end
   end
 
+  @attach_notice_image_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "attachNoticeImage",
+    method: "PUT",
+    url_template: "/notices/attachment",
+    tags: ["notices"],
+    summary: "Attach an image to the notice board",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @attach_notice_image_metadata
+
   @doc """
   Attach an image to the notice board
+
+  - Tags: notices
 
   ## Parameters
     * `body` - PetstoreClient.BodySource.t()
@@ -394,6 +440,8 @@ defmodule PetstoreClient.Api.NoticesApi do
 
   @doc """
   Bang version of `attach_notice_image`. Raises on error.
+
+  - Tags: notices
   """
   @spec attach_notice_image!(
           t(),
@@ -412,6 +460,8 @@ defmodule PetstoreClient.Api.NoticesApi do
 
   @doc """
   Attach an image to the notice board, with its status code, headers and body.
+
+  - Tags: notices
   """
   @spec attach_notice_image_with_http_info(
           t(),
@@ -520,7 +570,10 @@ defmodule PetstoreClient.Api.NoticesApi do
       content_type: content_type,
       return_type: nil,
       auth: auth,
-      call: Keyword.put(call, :operation, {"attachNoticeImage", "/notices/attachment"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"attachNoticeImage", "/notices/attachment"})
+        |> Keyword.put(:metadata, @attach_notice_image_metadata),
       errors: %{}
     })
   end
@@ -530,6 +583,8 @@ defmodule PetstoreClient.Api.NoticesApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: notices
   """
   @spec attach_notice_image_as_request(
           t(),
@@ -547,6 +602,8 @@ defmodule PetstoreClient.Api.NoticesApi do
 
   @doc """
   Bang version of `attach_notice_image_as_request`. Raises on error.
+
+  - Tags: notices
   """
   @spec attach_notice_image_as_request!(
           t(),

@@ -11,6 +11,7 @@ import type { ReadableSpan } from '@opentelemetry/sdk-trace-base';
 import type { ApiClient } from '../src/api-client{{importFileExtension}}';
 import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
 import { BaseApi } from '../src/api/base-api{{importFileExtension}}';
+import { operationMetadata } from '../src/operation-metadata{{importFileExtension}}';
 import type { CallHook, CallInfo, CallOutcome } from '../src/call-hook{{importFileExtension}}';
 import { Configuration } from '../src/configuration{{importFileExtension}}';
 import { DefaultApiClient } from '../src/default-api-client{{importFileExtension}}';
@@ -55,7 +56,8 @@ class TestableApi extends BaseApi {
   call(path: string, query: Record<string, unknown> = {}, headerParams: Record<string, string> = {}, signal?: AbortSignal) {
     return this.invokeApiForResult(
       'GET', path, query, headerParams, null, ['application/json'], 'application/json', null,
-      undefined, false, undefined, '', signal ? { signal } : undefined, undefined, 'getItem', '/items/{id}');
+      undefined, false, undefined, '', signal ? { signal } : undefined, undefined,
+      operationMetadata({ operationId: 'getItem', method: 'GET', urlTemplate: '/items/{id}' }));
   }
 }
 

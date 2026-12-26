@@ -1,8 +1,10 @@
 
+{{>api/operation_annotation}}
     async def {{vendorExtensions.op.streamingResponseName}}(
         self,
 {{>api/operation_args}}    ) -> ByteStream:
         """Perform the ``{{vendorExtensions.op.helperName}}`` operation and return once the response headers arrive.
+{{>api/operation_doc_metadata}}
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.

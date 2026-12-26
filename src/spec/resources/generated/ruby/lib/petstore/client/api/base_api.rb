@@ -175,6 +175,8 @@ module Petstore::Client
       #   data is then the open {ByteStream} and the raw body is empty (see {#invoke_api_for_stream})
       # @param idle_timeout [Numeric, nil] for a stream call, the longest silence in the body in
       #   milliseconds (+0+ disables it); nil keeps the transport's
+      # @param metadata [OperationMetadata, nil] what the spec says about the operation, which the call hook
+      #   is told; nil for a request that no operation describes
       # @param max_retries [Integer, nil] the retry count that wins over the one of +request_options+:
       #   0 for an operation whose document turns its retries off (D1102)
       # @return [ApiResult] ApiResult containing deserialized data, status code, raw body, and headers
@@ -185,7 +187,7 @@ module Petstore::Client
         method, path, query_params, header_params, body,
         accepts, content_type, return_type, auth = nil, raw_body: false, operation_id: nil, request_options: nil,
         error_schemas: nil, spec_operation_id: nil, url_template: nil, stream: false, idle_timeout: nil,
-        max_retries: nil
+        max_retries: nil, metadata: nil
       )
         started_at = ::Petstore::Client.clock_of(@api_client).monotonic
         call = prepare_call(method, path, query_params, header_params, body, accepts, content_type, auth, raw_body, request_options)
@@ -207,7 +209,7 @@ module Petstore::Client
         observer = nil
         before = nil
         if call_hook
-          info = call_info_of(method, url, spec_operation_id || operation_id || self.class.name.to_s, url_template)
+          info = call_info_of(method, url, spec_operation_id || operation_id || self.class.name.to_s, url_template, metadata)
           before = request_headers.dup
           observer = call_hook.start(info, request_headers)
         end
@@ -355,13 +357,14 @@ module Petstore::Client
       def invoke_api_for_stream(
         method, path, query_params, header_params, body,
         accepts, content_type, auth = nil, raw_body: false, operation_id: nil, request_options: nil,
-        error_schemas: nil, spec_operation_id: nil, url_template: nil, max_retries: nil
+        error_schemas: nil, spec_operation_id: nil, url_template: nil, max_retries: nil, metadata: nil
       )
         invoke_api_for_result(
           method, path, query_params, header_params, body,
           accepts, content_type, nil, auth, raw_body: raw_body, operation_id: operation_id,
                                             request_options: request_options, error_schemas: error_schemas,
-                                            spec_operation_id: spec_operation_id, url_template: url_template, stream: true, max_retries: max_retries
+                                            spec_operation_id: spec_operation_id, url_template: url_template, stream: true, max_retries: max_retries,
+                                            metadata: metadata
         )
       end
 
@@ -391,7 +394,7 @@ module Petstore::Client
         method, path, query_params, header_params, body,
         accepts, content_type, auth = nil, item_type: nil, stream_options: nil, raw_body: false, operation_id: nil,
         request_options: nil, error_schemas: nil, spec_operation_id: nil, url_template: nil, record_separated: false,
-        max_retries: nil
+        max_retries: nil, metadata: nil
       )
         options = stream_options || ::Petstore::Client::StreamOptions.new
         source = invoke_api_for_result(
@@ -399,7 +402,7 @@ module Petstore::Client
           accepts, content_type, nil, auth, raw_body: raw_body, operation_id: operation_id,
                                             request_options: request_options, error_schemas: error_schemas,
                                             spec_operation_id: spec_operation_id, url_template: url_template, stream: true,
-                                            idle_timeout: options.idle_timeout, max_retries: max_retries
+                                            idle_timeout: options.idle_timeout, max_retries: max_retries, metadata: metadata
         ).data
         ::Petstore::Client::JsonLinesStream.new(
           source: source, decoder: stream_decoder(item_type), max_line_bytes: options.max_event_bytes || (1024 * 1024),
@@ -437,7 +440,7 @@ module Petstore::Client
         method, path, query_params, header_params, body,
         accepts, content_type, auth = nil, item_type: nil, terminator: nil, stream_options: nil, raw_body: false,
         operation_id: nil, request_options: nil, error_schemas: nil, spec_operation_id: nil, url_template: nil,
-        max_retries: nil
+        max_retries: nil, metadata: nil
       )
         options = stream_options || ::Petstore::Client::StreamOptions.new
         event_headers = event_stream_headers(header_params, request_options)
@@ -449,7 +452,7 @@ module Petstore::Client
             accepts, content_type, nil, auth, raw_body: raw_body, operation_id: operation_id,
                                               request_options: request_options, error_schemas: error_schemas,
                                               spec_operation_id: spec_operation_id, url_template: url_template, stream: true,
-                                              idle_timeout: options.idle_timeout, max_retries: max_retries
+                                              idle_timeout: options.idle_timeout, max_retries: max_retries, metadata: metadata
           ).data
         end
         ::Petstore::Client::SseStream.open(
@@ -877,15 +880,17 @@ module Petstore::Client
       # The call hook's view of a call: the spec operation id and path template
       # and the request URL without its query string and fragment, and the clock
       # the client was built with.
-      def call_info_of(method, url, spec_operation_id, url_template)
+      def call_info_of(method, url, spec_operation_id, url_template, metadata)
         bare = url.split(/[?#]/, 2).first.to_s
+        described = metadata ? metadata.to_h.slice(:tags, :summary, :deprecated, :security, :extensions) : {} # : Hash[Symbol, untyped]
         ::Petstore::Client::CallInfo.new(
           operation_id: spec_operation_id,
           http_method: method.to_s.upcase,
           url_template: url_template || request_path_of(url),
           url: bare,
           server_address: server_address_of(bare),
-          clock: ::Petstore::Client.clock_of(@api_client)
+          clock: ::Petstore::Client.clock_of(@api_client),
+          **described
         )
       end
 

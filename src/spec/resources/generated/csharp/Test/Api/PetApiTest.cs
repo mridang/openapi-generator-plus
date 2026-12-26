@@ -4370,4 +4370,127 @@ public class PetApiTest
 
         Assert.Single(server.Seen);
     }
+
+    private sealed class MetadataHook(Action<CallInfo> told) : ICallHook
+    {
+        public ICallObserver? Start(CallInfo info, IDictionary<string, string> headers)
+        {
+            told(info);
+            return null;
+        }
+    }
+
+    /* What a call hook is told of findPetsByStatus, whose reply the client makes up. */
+    private static async global::System.Threading.Tasks.Task<CallInfo> FindPetsByStatusInfoAsync()
+    {
+        List<CallInfo> told = [];
+        var api = new PetApi(
+            new QueryCapturingApiClient(),
+            new Configuration("http://localhost", null, new MetadataHook(told.Add))
+        );
+        _ = await api.FindPetsByStatusAsync();
+        return Assert.Single(told);
+    }
+
+    [Fact(
+        DisplayName = "the call hook is told the tags, summary, deprecation, security and extensions of the operation"
+    )]
+    [Trait("bhv", "opmeta001")]
+    public async global::System.Threading.Tasks.Task TheCallHookIsToldTheMetadataOfTheOperation()
+    {
+        CallInfo info = await FindPetsByStatusInfoAsync();
+
+        Assert.Equal("findPetsByStatus", info.OperationId);
+        Assert.Equal(["pet", "adoptions"], info.Tags);
+        Assert.Equal("Finds Pets by status", info.Summary);
+        Assert.True(info.Deprecated);
+        Assert.Equal(
+            ["petStoreBasic:", "petStoreBearer:"],
+            info.Security.Select(alternative =>
+                string.Join(
+                    ',',
+                    alternative.Select(requirement =>
+                        requirement.Scheme + ":" + string.Join(' ', requirement.Scopes)
+                    )
+                )
+            )
+        );
+        Assert.Equal(
+            [
+                "x-speakeasy-deprecation-message",
+                "x-speakeasy-deprecation-replacement",
+                "x-ms-deprecation",
+            ],
+            info.Extensions.Keys
+        );
+        Assert.Equal(
+            "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}",
+            info.Extensions["x-ms-deprecation"]
+        );
+    }
+
+    [Fact(DisplayName = "the annotation of an operation method holds what the call hook is told")]
+    [Trait("bhv", "opmeta002")]
+    public async global::System.Threading.Tasks.Task TheAnnotationOfAnOperationMethodHoldsWhatTheCallHookIsTold()
+    {
+        CallInfo info = await FindPetsByStatusInfoAsync();
+        System.Reflection.MethodInfo method = typeof(PetApi).GetMethod(
+            nameof(PetApi.FindPetsByStatusAsync),
+            [typeof(FindPetsByStatusOptions), typeof(CancellationToken)]
+        )!;
+        var details = Assert.Single(
+            method.GetCustomAttributes(false).OfType<OperationDetailsAttribute>()
+        );
+
+        Assert.Equal(info.OperationId, details.OperationId);
+        Assert.Equal(info.Method, details.Method);
+        Assert.Equal(info.UrlTemplate, details.UrlTemplate);
+        Assert.Equal(info.Tags, details.Tags);
+        Assert.Equal(info.Summary, details.Summary);
+        Assert.Equal(info.Deprecated, details.Deprecated);
+        Assert.Equal(
+            info.Security.SelectMany(
+                (alternative, index) =>
+                    alternative.Select(requirement =>
+                        $"{index} {requirement.Scheme} {string.Join(' ', requirement.Scopes)}"
+                    )
+            ),
+            method
+                .GetCustomAttributes(false)
+                .OfType<OperationSecurityAttribute>()
+                .Select(security =>
+                    $"{security.Alternative} {security.Scheme} {string.Join(' ', security.Scopes)}"
+                )
+        );
+        Assert.Equal(
+            info.Extensions.Select(extension => (extension.Key, extension.Value)),
+            method
+                .GetCustomAttributes(false)
+                .OfType<OperationExtensionAttribute>()
+                .Select(extension => (extension.Name, extension.Value))
+        );
+    }
+
+    [Fact(DisplayName = "a call hook refuses an operation by its tag and nothing is sent")]
+    [Trait("bhv", "opmeta003")]
+    public async global::System.Threading.Tasks.Task ACallHookRefusesAnOperationByItsTagAndNothingIsSent()
+    {
+        var refusal = new InvalidOperationException("refused");
+        var client = new QueryCapturingApiClient();
+        var hook = new MetadataHook(info =>
+        {
+            if (info.Tags.Contains("adoptions"))
+            {
+                throw refusal;
+            }
+        });
+        var api = new PetApi(client, new Configuration("http://localhost", null, hook));
+
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            api.FindPetsByStatusAsync()
+        );
+
+        Assert.Same(refusal, thrown);
+        Assert.Null(client.CapturedUrl);
+    }
 }

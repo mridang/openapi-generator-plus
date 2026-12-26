@@ -567,3 +567,14 @@ loop vendorExtensions.nodeView.stageTags
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+template node/api/operation_annotation.mustache
+template node/api/operation_constant.mustache
+template node/api/operation_doc_metadata.mustache
+template node/operation_metadata.mustache
+loop vendorExtensions.op.metadata
+loop vendorExtensions.op.metadataDeclarations
+loop vendorExtensions.nodeView.metadataDocLines
+loop security
+loop requirements
+loop scopes
+loop extensions

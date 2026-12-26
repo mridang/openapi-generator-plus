@@ -406,6 +406,57 @@ internal sealed class RetryLogHook : ICallHook
 }
 ```
 
+### Operation metadata
+
+Every operation carries what the specification says about it: the operation id, the HTTP method, the path template, the tags, the summary, the deprecated flag, the security requirements (the schemes and scopes of each alternative) and the vendor extensions (`x-...`), each value as JSON text.
+
+- **Call hook.** The call information that a hook is told holds these values: `OperationId`, `Method`, `UrlTemplate`, `Tags`, `Summary`, `Deprecated`, `Security` and `Extensions`.
+- **Documentation.** The documentation comment of every operation method shows its tags, deprecation, security and extensions.
+- **Annotation.** Every operation method carries `[OperationDetails]`, `[OperationSecurity]` and `[OperationExtension]` with the same values, readable with reflection.
+
+To refuse the calls of operations with a tag such as `unsafe`, add a hook that throws when the call starts. Nothing is sent, and the caller receives the error.
+
+```csharp file
+using PetstoreClient;
+
+public static class RefusalExample
+{
+    public static Client Create() =>
+        Client.WithToken("https://api.example.com", "your-token", callHook: new RefuseUnsafe());
+}
+
+internal sealed class RefuseUnsafe : ICallHook
+{
+    public ICallObserver? Start(CallInfo info, IDictionary<string, string> headers) =>
+        info.Tags.Contains("unsafe")
+            ? throw new InvalidOperationException($"{info.OperationId} is tagged unsafe")
+            : null;
+}
+```
+
+To read the annotation:
+
+```csharp file
+using System.Reflection;
+using PetstoreClient;
+
+public static class AnnotationExample
+{
+    public static void Main()
+    {
+        using var client = Client.WithToken("https://api.example.com", "your-token");
+        foreach (MethodInfo method in client.Adoptions.GetType().GetMethods())
+        {
+            OperationDetailsAttribute? details = method.GetCustomAttribute<OperationDetailsAttribute>();
+            if (details is not null)
+            {
+                Console.WriteLine($"{details.OperationId} {string.Join(",", details.Tags)}");
+            }
+        }
+    }
+}
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.

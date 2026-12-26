@@ -495,6 +495,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 filePlan.add(
                         "trace_context_util.mustache", "pkg", "trace_context_util.go");
                 filePlan.add("call_hook.mustache", "pkg", "call_hook.go");
+                filePlan.add("operation_metadata.mustache", "pkg", "operation_metadata.go");
                 filePlan.add("otelhook.mustache", "pkg/otelhook", "otelhook.go");
                 filePlan.add("internal/codec.mustache", "pkg/internal/codec", "codec.go");
                 filePlan.add("codecs.mustache", "pkg/codecs", "codecs.go");

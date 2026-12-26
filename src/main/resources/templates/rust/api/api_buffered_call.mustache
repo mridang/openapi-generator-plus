@@ -28,6 +28,7 @@
 {{#vendorExtensions.rust.optionsSlots}}
     /// * `options`: {{{vendorExtensions.decided.opOptionsDoc}}}
 {{/vendorExtensions.rust.optionsSlots}}
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.rust.when.opHasErrorResponses}}
     /// # Errors
     ///
@@ -134,6 +135,7 @@
 {{#vendorExtensions.rust.externalDocs}}
     /// See <{{{url}}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.rust.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.rust.deprecationLines}}

@@ -18,10 +18,32 @@ import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
 import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
+import { operationDetails, operationMetadata } from "../operation-metadata.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import { NoticeAcknowledgement } from "../models/index.js";
 import type { AcknowledgeNoticeOptions } from "./options/acknowledge-notice-options.js";
 
+const acknowledgeNoticeOperation = operationMetadata({
+  operationId: "acknowledgeNotice",
+  method: "POST",
+  urlTemplate: "/notices/acknowledgement",
+  tags: ["notices"],
+  summary: "Acknowledge a notice",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const attachNoticeImageOperation = operationMetadata({
+  operationId: "attachNoticeImage",
+  method: "PUT",
+  urlTemplate: "/notices/attachment",
+  tags: ["notices"],
+  summary: "Attach an image to the notice board",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
 /**
  * The contract of {@link NoticesApi}: every operation of the Notices API group and its
  * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
@@ -30,6 +52,7 @@ import type { AcknowledgeNoticeOptions } from "./options/acknowledge-notice-opti
 export interface NoticesApiInterface {
   /**
    * The `acknowledgeNotice` operation.
+   * Tags: notices
    */
   acknowledgeNotice(
     options?: AcknowledgeNoticeOptions,
@@ -37,6 +60,7 @@ export interface NoticesApiInterface {
   ): Promise<NoticeAcknowledgement>;
   /**
    * The `acknowledgeNotice` operation with its status code, headers and body.
+   * Tags: notices
    */
   acknowledgeNoticeWithHttpInfo(
     options?: AcknowledgeNoticeOptions,
@@ -44,6 +68,7 @@ export interface NoticesApiInterface {
   ): Promise<ApiResult<NoticeAcknowledgement>>;
   /**
    * The `acknowledgeNotice` operation as a finished request that is not sent.
+   * Tags: notices
    */
   acknowledgeNoticeAsRequest(
     options?: AcknowledgeNoticeOptions,
@@ -51,6 +76,7 @@ export interface NoticesApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `acknowledgeNotice` operation with its response body as an unread stream.
+   * Tags: notices
    */
   acknowledgeNoticeWithStreamingResponse(
     options?: AcknowledgeNoticeOptions,
@@ -58,6 +84,7 @@ export interface NoticesApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `attachNoticeImage` operation.
+   * Tags: notices
    */
   attachNoticeImage(
     body: BodySource,
@@ -66,6 +93,7 @@ export interface NoticesApiInterface {
   ): Promise<void>;
   /**
    * The `attachNoticeImage` operation with its status code, headers and body.
+   * Tags: notices
    */
   attachNoticeImageWithHttpInfo(
     body: BodySource,
@@ -74,6 +102,7 @@ export interface NoticesApiInterface {
   ): Promise<ApiResult<void>>;
   /**
    * The `attachNoticeImage` operation as a finished request that is not sent.
+   * Tags: notices
    */
   attachNoticeImageAsRequest(
     body: BodySource,
@@ -97,6 +126,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
 
   /**
    * Acknowledge a notice
+   * Tags: notices
    *
    * Response 200 example: Example
    * {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
@@ -106,6 +136,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
    * @return NoticeAcknowledgement
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(acknowledgeNoticeOperation)
   async acknowledgeNotice(
     options?: AcknowledgeNoticeOptions,
     requestOptions?: RequestOptions,
@@ -131,9 +162,11 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
 
   /**
    * Acknowledge a notice, with its status code, headers and body.
+   * Tags: notices
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(acknowledgeNoticeOperation)
   async acknowledgeNoticeWithHttpInfo(
     options?: AcknowledgeNoticeOptions,
     requestOptions?: RequestOptions,
@@ -150,9 +183,11 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Builds the request of `acknowledgeNotice` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: notices
    *
    * @returns the finished request
    */
+  @operationDetails(acknowledgeNoticeOperation)
   async acknowledgeNoticeAsRequest(
     options?: AcknowledgeNoticeOptions,
     requestOptions?: RequestOptions,
@@ -188,18 +223,19 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
       operationName: "acknowledgeNotice",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "acknowledgeNotice",
-      urlTemplate: "/notices/acknowledgement",
+      metadata: acknowledgeNoticeOperation,
     });
   }
 
   /**
    * Performs `acknowledgeNotice` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: notices
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(acknowledgeNoticeOperation)
   async acknowledgeNoticeWithStreamingResponse(
     options?: AcknowledgeNoticeOptions,
     requestOptions?: RequestOptions,
@@ -212,11 +248,13 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
 
   /**
    * Attach an image to the notice board
+   * Tags: notices
    * @param body  (required)
    * @param requestContentType optional request Content-Type; one of image/*. Defaults to the first declared type (application/octet-stream) when omitted.
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(attachNoticeImageOperation)
   async attachNoticeImage(
     body: BodySource,
     requestContentType?: string,
@@ -231,9 +269,11 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
 
   /**
    * Attach an image to the notice board, with its status code, headers and body.
+   * Tags: notices
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(attachNoticeImageOperation)
   async attachNoticeImageWithHttpInfo(
     body: BodySource,
     requestContentType?: string,
@@ -250,9 +290,11 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
    * Builds the request of `attachNoticeImage` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: notices
    *
    * @returns the finished request
    */
+  @operationDetails(attachNoticeImageOperation)
   async attachNoticeImageAsRequest(
     body: BodySource,
     requestContentType?: string,
@@ -322,8 +364,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
       operationName: "attachNoticeImage",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "attachNoticeImage",
-      urlTemplate: "/notices/attachment",
+      metadata: attachNoticeImageOperation,
     });
   }
 }

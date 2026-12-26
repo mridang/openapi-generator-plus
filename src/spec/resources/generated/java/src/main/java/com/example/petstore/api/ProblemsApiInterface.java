@@ -34,6 +34,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a fallback, declaring a default response
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -49,6 +51,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read a fallback, declaring a default response
+   *
+   * <p>Tags: problems
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -66,6 +70,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a fallback, declaring a default response
    *
+   * <p>Tags: problems
+   *
    * @param fallbackId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -78,6 +84,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read a fallback, declaring a default response, with its status code, headers and body.
+   *
+   * <p>Tags: problems
    *
    * @param fallbackId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -92,6 +100,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read a fallback, declaring a default response
+   *
+   * <p>Tags: problems
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -108,6 +118,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a fallback, declaring a default response
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param fallbackId (required)
@@ -120,6 +132,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read a fallback, declaring a default response
+   *
+   * <p>Tags: problems
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -136,6 +150,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a fallback, declaring a default response
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param fallbackId (required)
@@ -148,6 +164,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read a member, declaring a 404 with a different schema
+   *
+   * <p>Tags: problems
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -165,6 +183,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a member, declaring a 404 with a different schema
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -181,6 +201,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a member, declaring a 404 with a different schema
    *
+   * <p>Tags: problems
+   *
    * @param memberId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -194,6 +216,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
    *
+   * <p>Tags: problems
+   *
    * @param memberId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -206,6 +230,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read a member, declaring a 404 with a different schema
+   *
+   * <p>Tags: problems
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -222,6 +248,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a member, declaring a 404 with a different schema
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param memberId (required)
@@ -234,6 +262,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read a member, declaring a 404 with a different schema
+   *
+   * <p>Tags: problems
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -249,6 +279,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a member, declaring a 404 with a different schema
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param memberId (required)
@@ -261,6 +293,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read a project, declaring a 404 with its own schema
+   *
+   * <p>Tags: problems
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -278,6 +312,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a project, declaring a 404 with its own schema
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -294,6 +330,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a project, declaring a 404 with its own schema
    *
+   * <p>Tags: problems
+   *
    * @param projectId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -307,6 +345,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
    *
+   * <p>Tags: problems
+   *
    * @param projectId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -319,6 +359,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read a project, declaring a 404 with its own schema
+   *
+   * <p>Tags: problems
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -335,6 +377,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a project, declaring a 404 with its own schema
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param projectId (required)
@@ -347,6 +391,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read a project, declaring a 404 with its own schema
+   *
+   * <p>Tags: problems
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -362,6 +408,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a project, declaring a 404 with its own schema
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param projectId (required)
@@ -374,6 +422,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read a range, declaring one schema for every 4XX status
+   *
+   * <p>Tags: problems
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -391,6 +441,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a range, declaring one schema for every 4XX status
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -407,6 +459,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a range, declaring one schema for every 4XX status
    *
+   * <p>Tags: problems
+   *
    * @param rangeId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -421,6 +475,8 @@ public interface ProblemsApiInterface {
    * Read a range, declaring one schema for every 4XX status, with its status code, headers and
    * body.
    *
+   * <p>Tags: problems
+   *
    * @param rangeId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -433,6 +489,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read a range, declaring one schema for every 4XX status
+   *
+   * <p>Tags: problems
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -449,6 +507,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a range, declaring one schema for every 4XX status
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param rangeId (required)
@@ -461,6 +521,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read a range, declaring one schema for every 4XX status
+   *
+   * <p>Tags: problems
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -476,6 +538,8 @@ public interface ProblemsApiInterface {
   /**
    * Read a range, declaring one schema for every 4XX status
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param rangeId (required)
@@ -488,6 +552,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read an upstream, declaring one schema for every 5XX status
+   *
+   * <p>Tags: problems
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -505,6 +571,8 @@ public interface ProblemsApiInterface {
   /**
    * Read an upstream, declaring one schema for every 5XX status
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -521,6 +589,8 @@ public interface ProblemsApiInterface {
   /**
    * Read an upstream, declaring one schema for every 5XX status
    *
+   * <p>Tags: problems
+   *
    * @param upstreamId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -535,6 +605,8 @@ public interface ProblemsApiInterface {
    * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and
    * body.
    *
+   * <p>Tags: problems
+   *
    * @param upstreamId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -548,6 +620,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read an upstream, declaring one schema for every 5XX status
+   *
+   * <p>Tags: problems
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -564,6 +638,8 @@ public interface ProblemsApiInterface {
   /**
    * Read an upstream, declaring one schema for every 5XX status
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param upstreamId (required)
@@ -576,6 +652,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Read an upstream, declaring one schema for every 5XX status
+   *
+   * <p>Tags: problems
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -592,6 +670,8 @@ public interface ProblemsApiInterface {
   /**
    * Read an upstream, declaring one schema for every 5XX status
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param upstreamId (required)
@@ -604,6 +684,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Take a lock, declaring one schema under two statuses
+   *
+   * <p>Tags: problems
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -623,6 +705,8 @@ public interface ProblemsApiInterface {
   /**
    * Take a lock, declaring one schema under two statuses
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -641,6 +725,8 @@ public interface ProblemsApiInterface {
   /**
    * Take a lock, declaring one schema under two statuses
    *
+   * <p>Tags: problems
+   *
    * @param lockId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -655,6 +741,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+   *
+   * <p>Tags: problems
    *
    * @param lockId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -671,6 +759,8 @@ public interface ProblemsApiInterface {
   /**
    * Take a lock, declaring one schema under two statuses
    *
+   * <p>Tags: problems
+   *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
    * the call hook is not called.
@@ -686,6 +776,8 @@ public interface ProblemsApiInterface {
   /**
    * Take a lock, declaring one schema under two statuses
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @param lockId (required)
@@ -698,6 +790,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Take a lock, declaring one schema under two statuses
+   *
+   * <p>Tags: problems
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -712,6 +806,8 @@ public interface ProblemsApiInterface {
 
   /**
    * Take a lock, declaring one schema under two statuses
+   *
+   * <p>Tags: problems
    *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *

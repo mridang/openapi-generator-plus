@@ -54,6 +54,7 @@ public class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
     private static final java.lang.reflect.Type {{{vendorExtensions.javaOp.resultTypeReferenceName}}} =
             new TypeReference<{{{returnType}}}>() {}.getType();
 {{/vendorExtensions.javaOp.when.resultTypeReferences}}
+{{>api/operation_constant}}
 {{/operation}}
 
 {{#serverTypeDefs}}
@@ -175,6 +176,16 @@ public class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 {{>api/operation_pages}}
 {{/vendorExtensions.javaOp.when.callPaged}}
     {{/operation}}
+
+    /* The extensions in document order, which Map.of does not keep. */
+    @SafeVarargs
+    private static Map<String, String> orderedEntries(Map.Entry<String, String>... entries) {
+        Map<String, String> ordered = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : entries) {
+            ordered.put(entry.getKey(), entry.getValue());
+        }
+        return ordered;
+    }
 
 {{#javaBodyReturns}}
     /**

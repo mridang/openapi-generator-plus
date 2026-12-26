@@ -1,4 +1,5 @@
     /// The request of the `{{operationId}}` operation, built and not sent.
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.rust.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.rust.deprecationLines}}
@@ -8,6 +9,7 @@
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
 {{#vendorExtensions.decided.when.opHasStreamingResponse}}
     /// The `{{operationId}}` operation with its body unread and undecoded.
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.rust.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.rust.deprecationLines}}

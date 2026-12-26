@@ -112,5 +112,11 @@ class {{classname}} : BaseApi, {{apiInterfaceName}} {
 {{>api/operation_pages}}
 {{/vendorExtensions.kt.paged}}
     {{/operation}}
+
+    private companion object {
+{{#operation}}
+{{>api/operation_constant}}
+{{/operation}}
+    }
 }
 {{/kotlinApi.groups}}

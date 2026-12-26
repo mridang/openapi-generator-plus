@@ -17,6 +17,10 @@ from petstore_client.byte_stream import ByteStream
 
 from ..api_client import ApiClient
 from ..api_result import ApiResult
+from ..operation_metadata import (
+    OperationMetadata,
+    operation_details as _operation_details,
+)
 from ..configuration import Configuration
 from ..built_request import BuiltRequest
 from .base_api import BaseApi, _ApiCall
@@ -37,28 +41,36 @@ class NoticesApiProtocol(Protocol):
         self,
         options: Optional[AcknowledgeNoticeOptions] = None,
     ) -> NoticeAcknowledgement:
-        """The ``acknowledge_notice`` operation."""
+        """The ``acknowledge_notice`` operation.
+        Tags: notices
+        """
         ...
 
     async def acknowledge_notice_with_http_info(
         self,
         options: Optional[AcknowledgeNoticeOptions] = None,
     ) -> "ApiResult[NoticeAcknowledgement]":
-        """The ``acknowledge_notice`` operation with its status code, headers and body."""
+        """The ``acknowledge_notice`` operation with its status code, headers and body.
+        Tags: notices
+        """
         ...
 
     async def acknowledge_notice_as_request(
         self,
         options: Optional[AcknowledgeNoticeOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``acknowledge_notice`` operation, not sent."""
+        """The finished request of the ``acknowledge_notice`` operation, not sent.
+        Tags: notices
+        """
         ...
 
     async def acknowledge_notice_with_streaming_response(
         self,
         options: Optional[AcknowledgeNoticeOptions] = None,
     ) -> ByteStream:
-        """The ``acknowledge_notice`` operation with its unread response body."""
+        """The ``acknowledge_notice`` operation with its unread response body.
+        Tags: notices
+        """
         ...
 
     async def attach_notice_image(
@@ -67,7 +79,9 @@ class NoticesApiProtocol(Protocol):
         options: Optional[AttachNoticeImageOptions] = None,
         request_content_type: Optional[str] = None,
     ) -> None:
-        """The ``attach_notice_image`` operation."""
+        """The ``attach_notice_image`` operation.
+        Tags: notices
+        """
         ...
 
     async def attach_notice_image_with_http_info(
@@ -76,7 +90,9 @@ class NoticesApiProtocol(Protocol):
         options: Optional[AttachNoticeImageOptions] = None,
         request_content_type: Optional[str] = None,
     ) -> "ApiResult[None]":
-        """The ``attach_notice_image`` operation with its status code, headers and body."""
+        """The ``attach_notice_image`` operation with its status code, headers and body.
+        Tags: notices
+        """
         ...
 
     async def attach_notice_image_as_request(
@@ -85,7 +101,9 @@ class NoticesApiProtocol(Protocol):
         options: Optional[AttachNoticeImageOptions] = None,
         request_content_type: Optional[str] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``attach_notice_image`` operation, not sent."""
+        """The finished request of the ``attach_notice_image`` operation, not sent.
+        Tags: notices
+        """
         ...
 
 
@@ -101,11 +119,24 @@ class NoticesApi(BaseApi):
     ):
         super().__init__(api_client, config, authenticator, scheme_authenticators)
 
+    _acknowledge_notice_operation = OperationMetadata(
+        operation_id="acknowledgeNotice",
+        method="POST",
+        url_template="/notices/acknowledgement",
+        tags=["notices"],
+        summary="Acknowledge a notice",
+        deprecated=False,
+        security=[],
+        extensions={},
+    )
+
+    @_operation_details(_acknowledge_notice_operation)
     async def acknowledge_notice(
         self,
         options: Optional[AcknowledgeNoticeOptions] = None,
     ) -> NoticeAcknowledgement:
         """Acknowledge a notice
+        Tags: notices
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: NoticeAcknowledgement
         :raises ApiException: if fails to make API call
@@ -130,11 +161,13 @@ class NoticesApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_acknowledge_notice_operation)
     async def acknowledge_notice_with_http_info(
         self,
         options: Optional[AcknowledgeNoticeOptions] = None,
     ) -> "ApiResult[NoticeAcknowledgement]":
         """Acknowledge a notice, with its status code, headers and body.
+        Tags: notices
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -166,16 +199,17 @@ class NoticesApi(BaseApi):
             "NoticeAcknowledgement",
             auth=NO_AUTH,
             operation_name="acknowledge_notice",
-            operation_id="acknowledgeNotice",
-            url_template="/notices/acknowledgement",
+            metadata=self._acknowledge_notice_operation,
             request_options=options,
         )
 
+    @_operation_details(_acknowledge_notice_operation)
     async def acknowledge_notice_as_request(
         self,
         options: Optional[AcknowledgeNoticeOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``acknowledge_notice`` and return it without sending it.
+        Tags: notices
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -188,11 +222,13 @@ class NoticesApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_acknowledge_notice_operation)
     async def acknowledge_notice_with_streaming_response(
         self,
         options: Optional[AcknowledgeNoticeOptions] = None,
     ) -> ByteStream:
         """Perform the ``acknowledge_notice`` operation and return once the response headers arrive.
+        Tags: notices
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -205,6 +241,18 @@ class NoticesApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _attach_notice_image_operation = OperationMetadata(
+        operation_id="attachNoticeImage",
+        method="PUT",
+        url_template="/notices/attachment",
+        tags=["notices"],
+        summary="Attach an image to the notice board",
+        deprecated=False,
+        security=[],
+        extensions={},
+    )
+
+    @_operation_details(_attach_notice_image_operation)
     async def attach_notice_image(
         self,
         body: BodySource,
@@ -212,6 +260,7 @@ class NoticesApi(BaseApi):
         request_content_type: Optional[str] = None,
     ) -> None:
         """Attach an image to the notice board
+        Tags: notices
         :param body:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/*``); defaults to the first declared type when omitted.
@@ -225,6 +274,7 @@ class NoticesApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_attach_notice_image_operation)
     async def attach_notice_image_with_http_info(
         self,
         body: BodySource,
@@ -232,6 +282,7 @@ class NoticesApi(BaseApi):
         request_content_type: Optional[str] = None,
     ) -> "ApiResult[None]":
         """Attach an image to the notice board, with its status code, headers and body.
+        Tags: notices
         :param body:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/*``); defaults to the first declared type when omitted.
@@ -304,11 +355,11 @@ class NoticesApi(BaseApi):
             auth=NO_AUTH,
             raw_body=True,
             operation_name="attach_notice_image",
-            operation_id="attachNoticeImage",
-            url_template="/notices/attachment",
+            metadata=self._attach_notice_image_operation,
             request_options=options,
         )
 
+    @_operation_details(_attach_notice_image_operation)
     async def attach_notice_image_as_request(
         self,
         body: BodySource,
@@ -316,6 +367,7 @@ class NoticesApi(BaseApi):
         request_content_type: Optional[str] = None,
     ) -> BuiltRequest:
         """Build the request of ``attach_notice_image`` and return it without sending it.
+        Tags: notices
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.

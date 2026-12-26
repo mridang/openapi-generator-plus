@@ -549,6 +549,35 @@ public final class PythonOperationView {
         return rows;
     }
 
+    /** The metadata constant of the operation, as no item or one, with the deprecated flag as Python spells it. */
+    public List<Map<String, Object>> metadataDeclarations() {
+        final List<Map<String, Object>> rows = separated(decorators.get("metadataDeclarations"), "");
+        for (final Map<String, Object> row : rows) {
+            row.put("pyDeprecated", Boolean.TRUE.equals(row.get("deprecated")) ? "True" : "False");
+        }
+        return rows;
+    }
+
+    /** The name of the class constant that holds the metadata; a stream twin of a call shares it. */
+    public String metadataName() {
+        return "_" + operation.operationId + "_operation";
+    }
+
+    /** The metadata block of the docstring, one line for each part that the operation has. */
+    public List<String> metadataDocLines() {
+        final Object lines = decorators.get("metadataDocLines");
+        final List<String> out = new ArrayList<>();
+        for (final Object line : lines instanceof List ? (List<?>) lines : List.of()) {
+            out.add(docstringText(String.valueOf(line)));
+        }
+        return out;
+    }
+
+    /** The line break in front of the closing quotes of a one-line docstring that has the metadata block. */
+    public List<Boolean> metadataDocEnd() {
+        return when(!metadataDocLines().isEmpty());
+    }
+
     /** The vendor extensions the caller asked to document, each as one line of the docstring. */
     public List<String> extensionLines() {
         final List<String> lines = new ArrayList<>();

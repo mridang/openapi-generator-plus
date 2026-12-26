@@ -384,6 +384,40 @@ val retryHook = CallHook { call, _ ->
 }
 ```
 
+### Operation metadata
+
+Every operation carries what the specification says about it: the operation id, the HTTP method, the path template, the tags, the summary, the deprecated flag, the security requirements (the schemes and scopes of each alternative) and the vendor extensions (`x-...`), each value as JSON text.
+
+- **Call hook.** The call information that a hook is told holds these values: `operationId`, `method`, `urlTemplate`, `tags`, `summary`, `deprecated`, `security` and `extensions`.
+- **Documentation.** The documentation comment of every operation method shows its tags, deprecation, security and extensions.
+- **Annotation.** Every operation method carries `@OperationDetails` with the same values, readable with reflection.
+
+To refuse the calls of operations with a tag such as `unsafe`, add a hook that throws when the call starts. Nothing is sent, and the caller receives the error.
+
+```kotlin statements
+import {{invokerPackage}}.CallHook
+import {{invokerPackage}}.{{clientClassName}}
+
+val refuseUnsafe = CallHook { info, _ ->
+    check("unsafe" !in info.tags) { "${info.operationId} is tagged unsafe" }
+    null
+}
+val client = {{clientClassName}}.withToken("https://api.example.com", "token", callHook = refuseUnsafe)
+```
+
+To read the annotation:
+
+```kotlin statements
+import {{invokerPackage}}.{{clientClassName}}
+import {{invokerPackage}}.OperationDetails
+
+val client = {{clientClassName}}.withToken("https://api.example.com", "token")
+for (method in client.{{#kotlinClient.firstGroups}}{{clientPropertyName}}{{/kotlinClient.firstGroups}}.javaClass.methods) {
+    val details = method.getAnnotation(OperationDetails::class.java) ?: continue
+    println("${details.operationId} ${details.tags.joinToString(",")}")
+}
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.

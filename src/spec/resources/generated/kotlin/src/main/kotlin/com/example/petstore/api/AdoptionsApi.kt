@@ -52,11 +52,32 @@ class AdoptionsApi :
 
     /**
      * Create an adoption request
+     *
+     * - Tags: adoptions, pet
+     * - Security: adoptionAuth (adoptions:write)
      * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
      * @param adoption  (required)
      * @return Adoption
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "createAdoption",
+        method = "POST",
+        urlTemplate = "/adoptions",
+        tags = ["adoptions", "pet"],
+        summary = "Create an adoption request",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("adoptionAuth", ["adoptions:write"]),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun createAdoption(
         adoption: Adoption,
         options: CreateAdoptionOptions?,
@@ -75,7 +96,28 @@ class AdoptionsApi :
 
     /**
      * Create an adoption request, with its status code, headers and body.
+     *
+     * - Tags: adoptions, pet
+     * - Security: adoptionAuth (adoptions:write)
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "createAdoption",
+        method = "POST",
+        urlTemplate = "/adoptions",
+        tags = ["adoptions", "pet"],
+        summary = "Create an adoption request",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("adoptionAuth", ["adoptions:write"]),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun createAdoptionWithHttpInfo(
         adoption: Adoption,
         options: CreateAdoptionOptions?,
@@ -84,7 +126,30 @@ class AdoptionsApi :
             createAdoptionDescribed(adoption, options),
         )
 
-    /** Builds the request of [createAdoption] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [createAdoption] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: adoptions, pet
+     * - Security: adoptionAuth (adoptions:write)
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "createAdoption",
+        method = "POST",
+        urlTemplate = "/adoptions",
+        tags = ["adoptions", "pet"],
+        summary = "Create an adoption request",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("adoptionAuth", ["adoptions:write"]),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun createAdoptionAsRequest(
         adoption: Adoption,
         options: CreateAdoptionOptions?,
@@ -119,12 +184,34 @@ class AdoptionsApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "AdoptionsApi.createAdoption",
-            operationId = "createAdoption",
-            urlTemplate = "/adoptions",
+            metadata = CREATE_ADOPTION_METADATA,
         )
     }
 
-    /** Same as [createAdoption] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [createAdoption] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: adoptions, pet
+     * - Security: adoptionAuth (adoptions:write)
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "createAdoption",
+        method = "POST",
+        urlTemplate = "/adoptions",
+        tags = ["adoptions", "pet"],
+        summary = "Create an adoption request",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("adoptionAuth", ["adoptions:write"]),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun createAdoptionWithStreamingResponse(
         adoption: Adoption,
         options: CreateAdoptionOptions?,
@@ -132,6 +219,11 @@ class AdoptionsApi :
 
     /**
      * Finds Pets by status
+     *
+     * - Tags: pet, adoptions
+     * - Deprecated: yes
+     * - Security: petStoreBasic or petStoreBearer
+     * - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
      * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return List<Pet>
      * @throws ApiException if fails to make API call
@@ -140,6 +232,35 @@ class AdoptionsApi :
      * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
      */
     @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
+    @com.example.petstore.OperationDetails(
+        operationId = "findPetsByStatus",
+        method = "GET",
+        urlTemplate = "/pet/findByStatus",
+        tags = ["pet", "adoptions"],
+        summary = "Finds Pets by status",
+        deprecated = true,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-speakeasy-deprecation-message", "\"Listing by status moved to the paged catalog\""), com.example.petstore.OperationDetails
+                .Extension("x-speakeasy-deprecation-replacement", "\"listPetCatalog\""), com.example.petstore.OperationDetails
+                .Extension("x-ms-deprecation", "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"),
+        ],
+    )
     override suspend fun findPetsByStatus(options: FindPetsByStatusOptions?): List<Pet> =
         findPetsByStatusWithHttpInfo(
             options,
@@ -154,16 +275,86 @@ class AdoptionsApi :
 
     /**
      * Finds Pets by status, with its status code, headers and body.
+     *
+     * - Tags: pet, adoptions
+     * - Deprecated: yes
+     * - Security: petStoreBasic or petStoreBearer
+     * - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
      * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
      */
     @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
+    @com.example.petstore.OperationDetails(
+        operationId = "findPetsByStatus",
+        method = "GET",
+        urlTemplate = "/pet/findByStatus",
+        tags = ["pet", "adoptions"],
+        summary = "Finds Pets by status",
+        deprecated = true,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-speakeasy-deprecation-message", "\"Listing by status moved to the paged catalog\""), com.example.petstore.OperationDetails
+                .Extension("x-speakeasy-deprecation-replacement", "\"listPetCatalog\""), com.example.petstore.OperationDetails
+                .Extension("x-ms-deprecation", "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"),
+        ],
+    )
     override suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions?): ApiResult<List<Pet>> =
         invokeForResult<List<Pet>>(
             findPetsByStatusDescribed(options),
         )
 
-    /** Builds the request of [findPetsByStatus] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [findPetsByStatus] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: pet, adoptions
+     * - Deprecated: yes
+     * - Security: petStoreBasic or petStoreBearer
+     * - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+     */
     @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
+    @com.example.petstore.OperationDetails(
+        operationId = "findPetsByStatus",
+        method = "GET",
+        urlTemplate = "/pet/findByStatus",
+        tags = ["pet", "adoptions"],
+        summary = "Finds Pets by status",
+        deprecated = true,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-speakeasy-deprecation-message", "\"Listing by status moved to the paged catalog\""), com.example.petstore.OperationDetails
+                .Extension("x-speakeasy-deprecation-replacement", "\"listPetCatalog\""), com.example.petstore.OperationDetails
+                .Extension("x-ms-deprecation", "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"),
+        ],
+    )
     override suspend fun findPetsByStatusAsRequest(options: FindPetsByStatusOptions?): BuiltRequest = buildRequest(findPetsByStatusDescribed(options))
 
     // Checks the arguments of findPetsByStatus and describes its call, for every method that sends or builds it.
@@ -211,17 +402,55 @@ class AdoptionsApi :
                             .describedFactory("Invalid status value"),
                 ),
             operation = "AdoptionsApi.findPetsByStatus",
-            operationId = "findPetsByStatus",
-            urlTemplate = "/pet/findByStatus",
+            metadata = FIND_PETS_BY_STATUS_METADATA,
         )
     }
 
-    /** Same as [findPetsByStatus] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [findPetsByStatus] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: pet, adoptions
+     * - Deprecated: yes
+     * - Security: petStoreBasic or petStoreBearer
+     * - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+     */
     @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
+    @com.example.petstore.OperationDetails(
+        operationId = "findPetsByStatus",
+        method = "GET",
+        urlTemplate = "/pet/findByStatus",
+        tags = ["pet", "adoptions"],
+        summary = "Finds Pets by status",
+        deprecated = true,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-speakeasy-deprecation-message", "\"Listing by status moved to the paged catalog\""), com.example.petstore.OperationDetails
+                .Extension("x-speakeasy-deprecation-replacement", "\"listPetCatalog\""), com.example.petstore.OperationDetails
+                .Extension("x-ms-deprecation", "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"),
+        ],
+    )
     override suspend fun findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions?): ByteStream = openStream(findPetsByStatusDescribed(options))
 
     /**
      * Fetch the decision on an adoption
+     *
+     * - Tags: adoptions
+     * - Security: adoptionClientAuth (adoptions:read)
      * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
      * @param adoptionId  (required)
      * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -229,6 +458,24 @@ class AdoptionsApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getAdoption",
+        method = "GET",
+        urlTemplate = "/adoptions/{adoptionId}",
+        tags = ["adoptions"],
+        summary = "Fetch the decision on an adoption",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("adoptionClientAuth", ["adoptions:read"]),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getAdoption(
         adoptionId: Uuid,
         options: GetAdoptionOptions?,
@@ -247,7 +494,28 @@ class AdoptionsApi :
 
     /**
      * Fetch the decision on an adoption, with its status code, headers and body.
+     *
+     * - Tags: adoptions
+     * - Security: adoptionClientAuth (adoptions:read)
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getAdoption",
+        method = "GET",
+        urlTemplate = "/adoptions/{adoptionId}",
+        tags = ["adoptions"],
+        summary = "Fetch the decision on an adoption",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("adoptionClientAuth", ["adoptions:read"]),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getAdoptionWithHttpInfo(
         adoptionId: Uuid,
         options: GetAdoptionOptions?,
@@ -256,7 +524,30 @@ class AdoptionsApi :
             getAdoptionDescribed(adoptionId, options),
         )
 
-    /** Builds the request of [getAdoption] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getAdoption] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: adoptions
+     * - Security: adoptionClientAuth (adoptions:read)
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getAdoption",
+        method = "GET",
+        urlTemplate = "/adoptions/{adoptionId}",
+        tags = ["adoptions"],
+        summary = "Fetch the decision on an adoption",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("adoptionClientAuth", ["adoptions:read"]),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getAdoptionAsRequest(
         adoptionId: Uuid,
         options: GetAdoptionOptions?,
@@ -308,12 +599,34 @@ class AdoptionsApi :
                             .describedFactory("Adoption not found"),
                 ),
             operation = "AdoptionsApi.getAdoption",
-            operationId = "getAdoption",
-            urlTemplate = "/adoptions/{adoptionId}",
+            metadata = GET_ADOPTION_METADATA,
         )
     }
 
-    /** Same as [getAdoption] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getAdoption] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: adoptions
+     * - Security: adoptionClientAuth (adoptions:read)
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getAdoption",
+        method = "GET",
+        urlTemplate = "/adoptions/{adoptionId}",
+        tags = ["adoptions"],
+        summary = "Fetch the decision on an adoption",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("adoptionClientAuth", ["adoptions:read"]),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getAdoptionWithStreamingResponse(
         adoptionId: Uuid,
         options: GetAdoptionOptions?,
@@ -321,11 +634,38 @@ class AdoptionsApi :
 
     /**
      * Upload the signed adoption contract
+     *
+     * - Tags: adoptions
+     * - Security: petStoreBasic or petStoreBearer
      * @param adoptionId  (required)
      * @param body  (required)
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "uploadAdoptionContract",
+        method = "PUT",
+        urlTemplate = "/adoptions/{adoptionId}/contract",
+        tags = ["adoptions"],
+        summary = "Upload the signed adoption contract",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun uploadAdoptionContract(
         adoptionId: Uuid,
         body: BodySource,
@@ -340,7 +680,34 @@ class AdoptionsApi :
 
     /**
      * Upload the signed adoption contract, with its status code, headers and body.
+     *
+     * - Tags: adoptions
+     * - Security: petStoreBasic or petStoreBearer
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "uploadAdoptionContract",
+        method = "PUT",
+        urlTemplate = "/adoptions/{adoptionId}/contract",
+        tags = ["adoptions"],
+        summary = "Upload the signed adoption contract",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun uploadAdoptionContractWithHttpInfo(
         adoptionId: Uuid,
         body: BodySource,
@@ -350,7 +717,36 @@ class AdoptionsApi :
             uploadAdoptionContractDescribed(adoptionId, body, options),
         )
 
-    /** Builds the request of [uploadAdoptionContract] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [uploadAdoptionContract] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: adoptions
+     * - Security: petStoreBasic or petStoreBearer
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "uploadAdoptionContract",
+        method = "PUT",
+        urlTemplate = "/adoptions/{adoptionId}/contract",
+        tags = ["adoptions"],
+        summary = "Upload the signed adoption contract",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun uploadAdoptionContractAsRequest(
         adoptionId: Uuid,
         body: BodySource,
@@ -401,8 +797,54 @@ class AdoptionsApi :
                             .describedFactory("Adoption not found"),
                 ),
             operation = "AdoptionsApi.uploadAdoptionContract",
-            operationId = "uploadAdoptionContract",
-            urlTemplate = "/adoptions/{adoptionId}/contract",
+            metadata = UPLOAD_ADOPTION_CONTRACT_METADATA,
         )
+    }
+
+    private companion object {
+        private val CREATE_ADOPTION_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "createAdoption",
+                method = "POST",
+                urlTemplate = "/adoptions",
+                tags = listOf("adoptions", "pet"),
+                summary = "Create an adoption request",
+                deprecated = false,
+                security = listOf(listOf(com.example.petstore.SecurityRequirement("adoptionAuth", listOf("adoptions:write")))),
+                extensions = mapOf(),
+            )
+        private val FIND_PETS_BY_STATUS_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "findPetsByStatus",
+                method = "GET",
+                urlTemplate = "/pet/findByStatus",
+                tags = listOf("pet", "adoptions"),
+                summary = "Finds Pets by status",
+                deprecated = true,
+                security = listOf(listOf(com.example.petstore.SecurityRequirement("petStoreBasic", listOf())), listOf(com.example.petstore.SecurityRequirement("petStoreBearer", listOf()))),
+                extensions = mapOf("x-speakeasy-deprecation-message" to "\"Listing by status moved to the paged catalog\"", "x-speakeasy-deprecation-replacement" to "\"listPetCatalog\"", "x-ms-deprecation" to "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"),
+            )
+        private val GET_ADOPTION_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getAdoption",
+                method = "GET",
+                urlTemplate = "/adoptions/{adoptionId}",
+                tags = listOf("adoptions"),
+                summary = "Fetch the decision on an adoption",
+                deprecated = false,
+                security = listOf(listOf(com.example.petstore.SecurityRequirement("adoptionClientAuth", listOf("adoptions:read")))),
+                extensions = mapOf(),
+            )
+        private val UPLOAD_ADOPTION_CONTRACT_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "uploadAdoptionContract",
+                method = "PUT",
+                urlTemplate = "/adoptions/{adoptionId}/contract",
+                tags = listOf("adoptions"),
+                summary = "Upload the signed adoption contract",
+                deprecated = false,
+                security = listOf(listOf(com.example.petstore.SecurityRequirement("petStoreBasic", listOf())), listOf(com.example.petstore.SecurityRequirement("petStoreBearer", listOf()))),
+                extensions = mapOf(),
+            )
     }
 }

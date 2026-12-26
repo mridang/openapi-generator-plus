@@ -166,6 +166,20 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       schemeAuthenticators: schemeAuthenticators)
   }
 
+  /* What the specification says about addPet. */
+  private static let addPetMetadata = OperationMetadata(
+    operationId: "addPet",
+    method: "POST",
+    urlTemplate: "/pet",
+    tags: ["pet"],
+    summary: "Add a new pet to the store",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "apiKeyHeader", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
+
   /// Add a new pet to the store
   ///
   /// - Parameters:
@@ -174,6 +188,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: pet
+  /// - Security: apiKeyHeader or petStoreBearer
   public func addPet(pet: Pet, options: AddPetOptions? = nil) async throws -> Pet {
     let result = try await addPetWithHTTPInfo(pet: pet, options: options)
     guard let data = result.data else {
@@ -191,6 +208,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: pet
+  /// - Security: apiKeyHeader or petStoreBearer
   public func addPetWithHTTPInfo(pet: Pet, options: AddPetOptions? = nil) async throws -> ApiResult<
     Pet
   > {
@@ -211,7 +231,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = pet
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.addPetMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -221,8 +241,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "Pet",
         auth: schemeAuthenticator(["apiKeyHeader", "petStoreBearer"]),
         operation: "PetApi.addPet",
-        operationId: "addPet",
-        urlTemplate: "/pet",
+        operationId: Self.addPetMetadata.operationId,
+        urlTemplate: Self.addPetMetadata.urlTemplate,
+        metadata: Self.addPetMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -240,6 +261,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of addPet and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: apiKeyHeader or petStoreBearer
   public func addPetAsRequest(pet: Pet, options: AddPetOptions? = nil) async throws -> BuiltRequest
   {
     return try await buildRequest(addPetParams(pet: pet, options: options))
@@ -251,11 +275,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: pet
+  /// - Security: apiKeyHeader or petStoreBearer
   public func addPetWithStreamingResponse(pet: Pet, options: AddPetOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(addPetParams(pet: pet, options: options))
   }
+
+  /* What the specification says about addPetLabel. */
+  private static let addPetLabelMetadata = OperationMetadata(
+    operationId: "addPetLabel",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/label",
+    tags: ["pet"],
+    summary: "Add a label to a pet",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Add a label to a pet
   /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
@@ -267,6 +308,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func addPetLabel(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions? = nil)
     async throws
   {
@@ -279,6 +323,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func addPetLabelWithHTTPInfo(
     petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -308,7 +355,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = petLabel
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.addPetLabelMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -318,8 +365,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.addPetLabel",
-        operationId: "addPetLabel",
-        urlTemplate: "/pet/{petId}/label",
+        operationId: Self.addPetLabelMetadata.operationId,
+        urlTemplate: Self.addPetLabelMetadata.urlTemplate,
+        metadata: Self.addPetLabelMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -337,12 +385,29 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of addPetLabel and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func addPetLabelAsRequest(
     petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions? = nil
   ) async throws -> BuiltRequest {
     return try await buildRequest(
       addPetLabelParams(petId: petId, petLabel: petLabel, options: options))
   }
+
+  /* What the specification says about addPetLabelForm. */
+  private static let addPetLabelFormMetadata = OperationMetadata(
+    operationId: "addPetLabel_form",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/label",
+    tags: ["pet"],
+    summary: "Add a label to a pet",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Add a label to a pet
   /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
@@ -353,6 +418,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func addPetLabelForm(petId: Int64, options: AddPetLabelFormOptions) async throws {
     let result = try await addPetLabelFormWithHTTPInfo(petId: petId, options: options)
     _ = result
@@ -362,6 +430,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func addPetLabelFormWithHTTPInfo(petId: Int64, options: AddPetLabelFormOptions)
     async throws -> ApiResult<Void>
   {
@@ -403,7 +474,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = formBody
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.addPetLabelFormMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -413,8 +484,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.addPetLabelForm",
-        operationId: "addPetLabel_form",
-        urlTemplate: "/pet/{petId}/label",
+        operationId: Self.addPetLabelFormMetadata.operationId,
+        urlTemplate: Self.addPetLabelFormMetadata.urlTemplate,
+        metadata: Self.addPetLabelFormMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -432,11 +504,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of addPetLabelForm and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func addPetLabelFormAsRequest(petId: Int64, options: AddPetLabelFormOptions) async throws
     -> BuiltRequest
   {
     return try await buildRequest(addPetLabelFormParams(petId: petId, options: options))
   }
+
+  /* What the specification says about addPetPhotos. */
+  private static let addPetPhotosMetadata = OperationMetadata(
+    operationId: "addPetPhotos",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/photos",
+    tags: ["pet"],
+    summary: "Add photos to the pet's gallery",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Add photos to the pet's gallery
   /// Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
@@ -447,6 +536,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func addPetPhotos(petId: Int64, options: AddPetPhotosOptions) async throws -> [Photo] {
     let result = try await addPetPhotosWithHTTPInfo(petId: petId, options: options)
     guard let data = result.data else {
@@ -464,6 +556,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func addPetPhotosWithHTTPInfo(petId: Int64, options: AddPetPhotosOptions) async throws
     -> ApiResult<[Photo]>
   {
@@ -503,7 +598,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = formBody
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.addPetPhotosMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -513,8 +608,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "[Photo]",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.addPetPhotos",
-        operationId: "addPetPhotos",
-        urlTemplate: "/pet/{petId}/photos",
+        operationId: Self.addPetPhotosMetadata.operationId,
+        urlTemplate: Self.addPetPhotosMetadata.urlTemplate,
+        metadata: Self.addPetPhotosMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -532,6 +628,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of addPetPhotos and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func addPetPhotosAsRequest(petId: Int64, options: AddPetPhotosOptions) async throws
     -> BuiltRequest
   {
@@ -544,11 +643,25 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func addPetPhotosWithStreamingResponse(petId: Int64, options: AddPetPhotosOptions)
     async throws -> ByteStream
   {
     return try await openedStream(addPetPhotosParams(petId: petId, options: options))
   }
+
+  /* What the specification says about addPetTreatment. */
+  private static let addPetTreatmentMetadata = OperationMetadata(
+    operationId: "addPetTreatment",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/treatment",
+    tags: ["pet"],
+    summary: "Record a treatment for a pet",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "petstore_auth", scopes: ["write:pets"])]],
+    extensions: [:])
 
   /// Record a treatment for a pet
   ///
@@ -556,6 +669,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - petTreatment: The request body.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petstore_auth (write:pets)
   public func addPetTreatment(
     petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions? = nil
   ) async throws -> PetTreatment {
@@ -573,6 +689,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Record a treatment for a pet, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petstore_auth (write:pets)
   public func addPetTreatmentWithHTTPInfo(
     petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions? = nil
   ) async throws -> ApiResult<PetTreatment> {
@@ -603,7 +722,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = petTreatment
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.addPetTreatmentMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -613,8 +732,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "PetTreatment",
         auth: nil,
         operation: "PetApi.addPetTreatment",
-        operationId: "addPetTreatment",
-        urlTemplate: "/pet/{petId}/treatment",
+        operationId: Self.addPetTreatmentMetadata.operationId,
+        urlTemplate: Self.addPetTreatmentMetadata.urlTemplate,
+        metadata: Self.addPetTreatmentMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -629,6 +749,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of addPetTreatment and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petstore_auth (write:pets)
   public func addPetTreatmentAsRequest(
     petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions? = nil
   ) async throws -> BuiltRequest {
@@ -639,6 +762,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the addPetTreatment operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petstore_auth (write:pets)
   public func addPetTreatmentWithStreamingResponse(
     petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions? = nil
   ) async throws -> ByteStream {
@@ -646,17 +772,37 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       addPetTreatmentParams(petId: petId, petTreatment: petTreatment, options: options))
   }
 
+  /* What the specification says about appendPetNote. */
+  private static let appendPetNoteMetadata = OperationMetadata(
+    operationId: "appendPetNote",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/notes/append",
+    tags: ["pet"],
+    summary: "Appends a note to a pet, where every option is optional and the body is a form",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
+
   /// Appends a note to a pet, where every option is optional and the body is a form
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func appendPetNote(petId: Int64, options: AppendPetNoteOptions? = nil) async throws {
     let result = try await appendPetNoteWithHTTPInfo(petId: petId, options: options)
     _ = result
   }
 
   /// Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func appendPetNoteWithHTTPInfo(petId: Int64, options: AppendPetNoteOptions? = nil)
     async throws -> ApiResult<Void>
   {
@@ -699,7 +845,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = formBody
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.appendPetNoteMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -709,8 +855,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.appendPetNote",
-        operationId: "appendPetNote",
-        urlTemplate: "/pet/{petId}/notes/append",
+        operationId: Self.appendPetNoteMetadata.operationId,
+        urlTemplate: Self.appendPetNoteMetadata.urlTemplate,
+        metadata: Self.appendPetNoteMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -725,11 +872,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of appendPetNote and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func appendPetNoteAsRequest(petId: Int64, options: AppendPetNoteOptions? = nil)
     async throws -> BuiltRequest
   {
     return try await buildRequest(appendPetNoteParams(petId: petId, options: options))
   }
+
+  /* What the specification says about attachPetFiles. */
+  private static let attachPetFilesMetadata = OperationMetadata(
+    operationId: "attachPetFiles",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/attachments",
+    tags: ["pet"],
+    summary: "Attach files in a multipart/mixed request",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Attach files in a multipart/mixed request
   /// Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
@@ -737,6 +901,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws
     -> ApiResponse
   {
@@ -753,6 +920,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Attach files in a multipart/mixed request, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func attachPetFilesWithHTTPInfo(petId: Int64, options: AttachPetFilesOptions) async throws
     -> ApiResult<ApiResponse>
   {
@@ -795,7 +965,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = formBody
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.attachPetFilesMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -805,8 +975,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "ApiResponse",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.attachPetFiles",
-        operationId: "attachPetFiles",
-        urlTemplate: "/pet/{petId}/attachments",
+        operationId: Self.attachPetFilesMetadata.operationId,
+        urlTemplate: Self.attachPetFilesMetadata.urlTemplate,
+        metadata: Self.attachPetFilesMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -821,6 +992,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of attachPetFiles and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func attachPetFilesAsRequest(petId: Int64, options: AttachPetFilesOptions) async throws
     -> BuiltRequest
   {
@@ -830,11 +1004,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the attachPetFiles operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func attachPetFilesWithStreamingResponse(petId: Int64, options: AttachPetFilesOptions)
     async throws -> ByteStream
   {
     return try await openedStream(attachPetFilesParams(petId: petId, options: options))
   }
+
+  /* What the specification says about attachPetImage. */
+  private static let attachPetImageMetadata = OperationMetadata(
+    operationId: "attachPetImage",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/images",
+    tags: ["pet"],
+    summary: "Upload an image whose content type the caller chooses",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Upload an image whose content type the caller chooses
   /// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
@@ -842,6 +1033,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func attachPetImage(petId: Int64, options: AttachPetImageOptions) async throws
     -> ApiResponse
   {
@@ -858,6 +1052,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Upload an image whose content type the caller chooses, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func attachPetImageWithHTTPInfo(petId: Int64, options: AttachPetImageOptions) async throws
     -> ApiResult<ApiResponse>
   {
@@ -906,7 +1103,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = formBody
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.attachPetImageMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -916,8 +1113,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "ApiResponse",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.attachPetImage",
-        operationId: "attachPetImage",
-        urlTemplate: "/pet/{petId}/images",
+        operationId: Self.attachPetImageMetadata.operationId,
+        urlTemplate: Self.attachPetImageMetadata.urlTemplate,
+        metadata: Self.attachPetImageMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -932,6 +1130,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of attachPetImage and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func attachPetImageAsRequest(petId: Int64, options: AttachPetImageOptions) async throws
     -> BuiltRequest
   {
@@ -941,11 +1142,25 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the attachPetImage operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func attachPetImageWithStreamingResponse(petId: Int64, options: AttachPetImageOptions)
     async throws -> ByteStream
   {
     return try await openedStream(attachPetImageParams(petId: petId, options: options))
   }
+
+  /* What the specification says about createAdoption. */
+  private static let createAdoptionMetadata = OperationMetadata(
+    operationId: "createAdoption",
+    method: "POST",
+    urlTemplate: "/adoptions",
+    tags: ["adoptions", "pet"],
+    summary: "Create an adoption request",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "adoptionAuth", scopes: ["adoptions:write"])]],
+    extensions: [:])
 
   /// Create an adoption request
   /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
@@ -953,6 +1168,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - adoption: The request body.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws
     -> Adoption
   {
@@ -969,6 +1187,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Create an adoption request, with its status code, headers and body.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   public func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions? = nil)
     async throws -> ApiResult<Adoption>
   {
@@ -991,7 +1212,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = adoption
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.createAdoptionMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1001,8 +1222,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "Adoption",
         auth: schemeAuthenticator(["adoptionAuth"], scopes: ["adoptionAuth": ["adoptions:write"]]),
         operation: "PetApi.createAdoption",
-        operationId: "createAdoption",
-        urlTemplate: "/adoptions",
+        operationId: Self.createAdoptionMetadata.operationId,
+        urlTemplate: Self.createAdoptionMetadata.urlTemplate,
+        metadata: Self.createAdoptionMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1017,6 +1239,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of createAdoption and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   public func createAdoptionAsRequest(adoption: Adoption, options: CreateAdoptionOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -1026,11 +1251,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the createAdoption operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   public func createAdoptionWithStreamingResponse(
     adoption: Adoption, options: CreateAdoptionOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(createAdoptionParams(adoption: adoption, options: options))
   }
+
+  /* What the specification says about deletePet. */
+  private static let deletePetMetadata = OperationMetadata(
+    operationId: "deletePet",
+    method: "DELETE",
+    urlTemplate: "/pet/{petId}",
+    tags: ["pet"],
+    summary: "Deletes a pet",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "adminBasic", scopes: [])],
+      [SecurityRequirement(scheme: "machineAuth", scopes: ["pets:write"])],
+    ],
+    extensions: [:])
 
   /// Deletes a pet
   /// Requires the OAuth scopes `pets:write` of `machineAuth`.
@@ -1041,6 +1283,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: pet
+  /// - Security: adminBasic or machineAuth (pets:write)
   public func deletePet(petId: Int64, options: DeletePetOptions? = nil) async throws {
     let result = try await deletePetWithHTTPInfo(petId: petId, options: options)
     _ = result
@@ -1050,6 +1295,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: pet
+  /// - Security: adminBasic or machineAuth (pets:write)
   public func deletePetWithHTTPInfo(petId: Int64, options: DeletePetOptions? = nil) async throws
     -> ApiResult<Void>
   {
@@ -1099,7 +1347,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "DELETE",
+        method: Self.deletePetMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1110,8 +1358,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         auth: schemeAuthenticator(
           ["adminBasic", "machineAuth"], scopes: ["machineAuth": ["pets:write"]]),
         operation: "PetApi.deletePet",
-        operationId: "deletePet",
-        urlTemplate: "/pet/{petId}",
+        operationId: Self.deletePetMetadata.operationId,
+        urlTemplate: Self.deletePetMetadata.urlTemplate,
+        metadata: Self.deletePetMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1129,11 +1378,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of deletePet and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: adminBasic or machineAuth (pets:write)
   public func deletePetAsRequest(petId: Int64, options: DeletePetOptions? = nil) async throws
     -> BuiltRequest
   {
     return try await buildRequest(deletePetParams(petId: petId, options: options))
   }
+
+  /* What the specification says about downloadPetDocument. */
+  private static let downloadPetDocumentMetadata = OperationMetadata(
+    operationId: "downloadPetDocument",
+    method: "GET",
+    urlTemplate: "/pet/{petId}/documents/{documentId}",
+    tags: ["pet"],
+    summary: "Download a vet document",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Download a vet document
   /// Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
@@ -1145,6 +1411,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func downloadPetDocument(
     petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions? = nil
   ) async throws -> ByteStream {
@@ -1165,6 +1434,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func downloadPetDocumentWithHTTPInfo(
     petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions? = nil
   ) async throws -> ApiResult<ByteStream> {
@@ -1202,7 +1474,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.downloadPetDocumentMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1212,8 +1484,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "ByteStream",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.downloadPetDocument",
-        operationId: "downloadPetDocument",
-        urlTemplate: "/pet/{petId}/documents/{documentId}",
+        operationId: Self.downloadPetDocumentMetadata.operationId,
+        urlTemplate: Self.downloadPetDocumentMetadata.urlTemplate,
+        metadata: Self.downloadPetDocumentMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1231,6 +1504,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of downloadPetDocument and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func downloadPetDocumentAsRequest(
     petId: Int64, documentId: Int64, options: DownloadPetDocumentOptions? = nil
   ) async throws -> BuiltRequest {
@@ -1238,11 +1514,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       downloadPetDocumentParams(petId: petId, documentId: documentId, options: options))
   }
 
+  /* What the specification says about findPetsBornOn. */
+  private static let findPetsBornOnMetadata = OperationMetadata(
+    operationId: "findPetsBornOn",
+    method: "GET",
+    urlTemplate: "/pet/born-on/{bornOn}",
+    tags: ["pet"],
+    summary: "List pets born on a given date",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
+
   /// List pets born on a given date
   ///
   /// - Parameters:
   ///   - bornOn: Date of birth to match (required)
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func findPetsBornOn(bornOn: DateComponents, options: FindPetsBornOnOptions? = nil)
     async throws -> [Pet]
   {
@@ -1259,6 +1552,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// List pets born on a given date, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func findPetsBornOnWithHTTPInfo(
     bornOn: DateComponents, options: FindPetsBornOnOptions? = nil
   ) async throws -> ApiResult<[Pet]> {
@@ -1289,7 +1585,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.findPetsBornOnMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1299,8 +1595,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "[Pet]",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.findPetsBornOn",
-        operationId: "findPetsBornOn",
-        urlTemplate: "/pet/born-on/{bornOn}",
+        operationId: Self.findPetsBornOnMetadata.operationId,
+        urlTemplate: Self.findPetsBornOnMetadata.urlTemplate,
+        metadata: Self.findPetsBornOnMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1315,6 +1612,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of findPetsBornOn and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func findPetsBornOnAsRequest(bornOn: DateComponents, options: FindPetsBornOnOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -1324,11 +1624,33 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the findPetsBornOn operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func findPetsBornOnWithStreamingResponse(
     bornOn: DateComponents, options: FindPetsBornOnOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(findPetsBornOnParams(bornOn: bornOn, options: options))
   }
+
+  /* What the specification says about findPetsByStatus. */
+  private static let findPetsByStatusMetadata = OperationMetadata(
+    operationId: "findPetsByStatus",
+    method: "GET",
+    urlTemplate: "/pet/findByStatus",
+    tags: ["pet", "adoptions"],
+    summary: "Finds Pets by status",
+    deprecated: true,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [
+      "x-speakeasy-deprecation-message": "\"Listing by status moved to the paged catalog\"",
+      "x-speakeasy-deprecation-replacement": "\"listPetCatalog\"",
+      "x-ms-deprecation":
+        "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}",
+    ])
 
   /// Finds Pets by status
   /// See https://example.com/docs/filtering Find out more about filtering
@@ -1338,6 +1660,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -1361,6 +1688,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -1420,7 +1752,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.findPetsByStatusMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1430,8 +1762,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "[Pet]",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.findPetsByStatus",
-        operationId: "findPetsByStatus",
-        urlTemplate: "/pet/findByStatus",
+        operationId: Self.findPetsByStatusMetadata.operationId,
+        urlTemplate: Self.findPetsByStatusMetadata.urlTemplate,
+        metadata: Self.findPetsByStatusMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1449,6 +1782,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of findPetsByStatus and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -1466,6 +1804,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -1477,12 +1820,29 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return try await openedStream(findPetsByStatusParams(options: options))
   }
 
+  /* What the specification says about getExternalPetInfo. */
+  private static let getExternalPetInfoMetadata = OperationMetadata(
+    operationId: "getExternalPetInfo",
+    method: "GET",
+    urlTemplate: "/pet/{petId}/external",
+    tags: ["pet"],
+    summary: "Get external pet info",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
+
   /// Get external pet info
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - server: The server to send the request to, or nil for the default.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getExternalPetInfo(
     petId: Int64, server: (any GetExternalPetInfoServer)? = nil,
     options: GetExternalPetInfoOptions? = nil
@@ -1501,6 +1861,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Get external pet info, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getExternalPetInfoWithHTTPInfo(
     petId: Int64, server: (any GetExternalPetInfoServer)? = nil,
     options: GetExternalPetInfoOptions? = nil
@@ -1537,7 +1900,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getExternalPetInfoMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1547,8 +1910,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "Pet",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getExternalPetInfo",
-        operationId: "getExternalPetInfo",
-        urlTemplate: "/pet/{petId}/external",
+        operationId: Self.getExternalPetInfoMetadata.operationId,
+        urlTemplate: Self.getExternalPetInfoMetadata.urlTemplate,
+        metadata: Self.getExternalPetInfoMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1563,6 +1927,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getExternalPetInfo and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getExternalPetInfoAsRequest(
     petId: Int64, server: (any GetExternalPetInfoServer)? = nil,
     options: GetExternalPetInfoOptions? = nil
@@ -1574,6 +1941,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the getExternalPetInfo operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getExternalPetInfoWithStreamingResponse(
     petId: Int64, server: (any GetExternalPetInfoServer)? = nil,
     options: GetExternalPetInfoOptions? = nil
@@ -1582,12 +1952,29 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       getExternalPetInfoParams(petId: petId, server: server, options: options))
   }
 
+  /* What the specification says about getMultiServerPetInfo. */
+  private static let getMultiServerPetInfoMetadata = OperationMetadata(
+    operationId: "getMultiServerPetInfo",
+    method: "GET",
+    urlTemplate: "/pet/{petId}/multi",
+    tags: ["pet"],
+    summary: "Get multi-server pet info",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
+
   /// Get multi-server pet info
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - server: The server to send the request to, or nil for the default.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getMultiServerPetInfo(
     petId: Int64, server: (any GetMultiServerPetInfoServer)? = nil,
     options: GetMultiServerPetInfoOptions? = nil
@@ -1606,6 +1993,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Get multi-server pet info, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getMultiServerPetInfoWithHTTPInfo(
     petId: Int64, server: (any GetMultiServerPetInfoServer)? = nil,
     options: GetMultiServerPetInfoOptions? = nil
@@ -1642,7 +2032,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getMultiServerPetInfoMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1652,8 +2042,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "Pet",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getMultiServerPetInfo",
-        operationId: "getMultiServerPetInfo",
-        urlTemplate: "/pet/{petId}/multi",
+        operationId: Self.getMultiServerPetInfoMetadata.operationId,
+        urlTemplate: Self.getMultiServerPetInfoMetadata.urlTemplate,
+        metadata: Self.getMultiServerPetInfoMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1668,6 +2059,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getMultiServerPetInfo and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getMultiServerPetInfoAsRequest(
     petId: Int64, server: (any GetMultiServerPetInfoServer)? = nil,
     options: GetMultiServerPetInfoOptions? = nil
@@ -1679,6 +2073,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the getMultiServerPetInfo operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getMultiServerPetInfoWithStreamingResponse(
     petId: Int64, server: (any GetMultiServerPetInfoServer)? = nil,
     options: GetMultiServerPetInfoOptions? = nil
@@ -1686,6 +2083,20 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return try await openedStream(
       getMultiServerPetInfoParams(petId: petId, server: server, options: options))
   }
+
+  /* What the specification says about getPetAvatar. */
+  private static let getPetAvatarMetadata = OperationMetadata(
+    operationId: "getPetAvatar",
+    method: "GET",
+    urlTemplate: "/pet/{petId}/avatar",
+    tags: ["pet"],
+    summary: "Get the pet's profile photo",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Get the pet's profile photo
   /// Returns the raw image bytes of the pet's current avatar.
@@ -1696,6 +2107,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetAvatar(petId: Int64, options: GetPetAvatarOptions? = nil) async throws
     -> ByteStream
   {
@@ -1715,6 +2129,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetAvatarWithHTTPInfo(petId: Int64, options: GetPetAvatarOptions? = nil)
     async throws -> ApiResult<ByteStream>
   {
@@ -1744,7 +2161,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getPetAvatarMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1754,8 +2171,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "ByteStream",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getPetAvatar",
-        operationId: "getPetAvatar",
-        urlTemplate: "/pet/{petId}/avatar",
+        operationId: Self.getPetAvatarMetadata.operationId,
+        urlTemplate: Self.getPetAvatarMetadata.urlTemplate,
+        metadata: Self.getPetAvatarMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1773,11 +2191,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getPetAvatar and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetAvatarAsRequest(petId: Int64, options: GetPetAvatarOptions? = nil) async throws
     -> BuiltRequest
   {
     return try await buildRequest(getPetAvatarParams(petId: petId, options: options))
   }
+
+  /* What the specification says about getPetAvatarThumbnail. */
+  private static let getPetAvatarThumbnailMetadata = OperationMetadata(
+    operationId: "getPetAvatarThumbnail",
+    method: "GET",
+    urlTemplate: "/pet/{petId}/avatar/thumbnail",
+    tags: ["pet"],
+    summary: "Get the pet's avatar thumbnail as base64",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Get the pet's avatar thumbnail as base64
   /// Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
@@ -1788,6 +2223,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetAvatarThumbnail(petId: Int64, options: GetPetAvatarThumbnailOptions? = nil)
     async throws -> Data
   {
@@ -1807,6 +2245,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetAvatarThumbnailWithHTTPInfo(
     petId: Int64, options: GetPetAvatarThumbnailOptions? = nil
   ) async throws -> ApiResult<Data> {
@@ -1836,7 +2277,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getPetAvatarThumbnailMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1846,8 +2287,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "Data",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getPetAvatarThumbnail",
-        operationId: "getPetAvatarThumbnail",
-        urlTemplate: "/pet/{petId}/avatar/thumbnail",
+        operationId: Self.getPetAvatarThumbnailMetadata.operationId,
+        urlTemplate: Self.getPetAvatarThumbnailMetadata.urlTemplate,
+        metadata: Self.getPetAvatarThumbnailMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1865,6 +2307,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getPetAvatarThumbnail and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetAvatarThumbnailAsRequest(
     petId: Int64, options: GetPetAvatarThumbnailOptions? = nil
   ) async throws -> BuiltRequest {
@@ -1877,11 +2322,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetAvatarThumbnailWithStreamingResponse(
     petId: Int64, options: GetPetAvatarThumbnailOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(getPetAvatarThumbnailParams(petId: petId, options: options))
   }
+
+  /* What the specification says about getPetById. */
+  private static let getPetByIdMetadata = OperationMetadata(
+    operationId: "getPetById",
+    method: "GET",
+    urlTemplate: "/pet/{petId}",
+    tags: ["pet"],
+    summary: "Find pet by ID",
+    deprecated: true,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Find pet by ID
   /// Returns a single pet
@@ -1912,6 +2374,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// ```json
   /// 7
   /// ```
+  ///
+  /// - Tags: pet
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
   @available(*, deprecated, message: "This operation is deprecated.")
   public func getPetById(
     petId: Int64, server: (any GetPetByIdServer)? = nil, options: GetPetByIdOptions? = nil
@@ -1933,6 +2399,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
   @available(*, deprecated, message: "This operation is deprecated.")
   public func getPetByIdWithHTTPInfo(
     petId: Int64, server: (any GetPetByIdServer)? = nil, options: GetPetByIdOptions? = nil
@@ -1970,7 +2440,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getPetByIdMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1980,8 +2450,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "Pet",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getPetById",
-        operationId: "getPetById",
-        urlTemplate: "/pet/{petId}",
+        operationId: Self.getPetByIdMetadata.operationId,
+        urlTemplate: Self.getPetByIdMetadata.urlTemplate,
+        metadata: Self.getPetByIdMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2000,6 +2471,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getPetById and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
   @available(*, deprecated, message: "This operation is deprecated.")
   public func getPetByIdAsRequest(
     petId: Int64, server: (any GetPetByIdServer)? = nil, options: GetPetByIdOptions? = nil
@@ -2014,6 +2489,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
   @available(*, deprecated, message: "This operation is deprecated.")
   public func getPetByIdWithStreamingResponse(
     petId: Int64, server: (any GetPetByIdServer)? = nil, options: GetPetByIdOptions? = nil
@@ -2021,11 +2500,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return try await openedStream(getPetByIdParams(petId: petId, server: server, options: options))
   }
 
+  /* What the specification says about getPetByName. */
+  private static let getPetByNameMetadata = OperationMetadata(
+    operationId: "getPetByName",
+    method: "GET",
+    urlTemplate: "/pet/byName/{name}",
+    tags: ["pet"],
+    summary: "Look up a pet by name (simple string path param + required query)",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
+
   /// Look up a pet by name (simple string path param + required query)
   ///
   /// - Parameters:
   ///   - name: The name path parameter.
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetByName(name: String, options: GetPetByNameOptions) async throws -> Pet {
     let result = try await getPetByNameWithHTTPInfo(name: name, options: options)
     guard let data = result.data else {
@@ -2040,6 +2536,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Look up a pet by name (simple string path param + required query), with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetByNameWithHTTPInfo(name: String, options: GetPetByNameOptions) async throws
     -> ApiResult<Pet>
   {
@@ -2089,7 +2588,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getPetByNameMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2099,8 +2598,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "Pet",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getPetByName",
-        operationId: "getPetByName",
-        urlTemplate: "/pet/byName/{name}",
+        operationId: Self.getPetByNameMetadata.operationId,
+        urlTemplate: Self.getPetByNameMetadata.urlTemplate,
+        metadata: Self.getPetByNameMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -2115,6 +2615,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getPetByName and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetByNameAsRequest(name: String, options: GetPetByNameOptions) async throws
     -> BuiltRequest
   {
@@ -2124,16 +2627,36 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the getPetByName operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetByNameWithStreamingResponse(name: String, options: GetPetByNameOptions)
     async throws -> ByteStream
   {
     return try await openedStream(getPetByNameParams(name: name, options: options))
   }
 
+  /* What the specification says about getPetByNote. */
+  private static let getPetByNoteMetadata = OperationMetadata(
+    operationId: "getPetByNote",
+    method: "GET",
+    urlTemplate: "/pet/byNote",
+    tags: ["pet"],
+    summary: "Look up a pet by note (required query parameters whose value may be null)",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
+
   /// Look up a pet by note (required query parameters whose value may be null)
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetByNote(options: GetPetByNoteOptions) async throws -> Pet {
     let result = try await getPetByNoteWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2148,6 +2671,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetByNoteWithHTTPInfo(options: GetPetByNoteOptions) async throws -> ApiResult<Pet>
   {
     let params = try getPetByNoteParams(options: options)
@@ -2187,7 +2713,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getPetByNoteMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2197,8 +2723,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "Pet",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getPetByNote",
-        operationId: "getPetByNote",
-        urlTemplate: "/pet/byNote",
+        operationId: Self.getPetByNoteMetadata.operationId,
+        urlTemplate: Self.getPetByNoteMetadata.urlTemplate,
+        metadata: Self.getPetByNoteMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -2213,6 +2740,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getPetByNote and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetByNoteAsRequest(options: GetPetByNoteOptions) async throws -> BuiltRequest {
     return try await buildRequest(getPetByNoteParams(options: options))
   }
@@ -2220,11 +2750,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the getPetByNote operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetByNoteWithStreamingResponse(options: GetPetByNoteOptions) async throws
     -> ByteStream
   {
     return try await openedStream(getPetByNoteParams(options: options))
   }
+
+  /* What the specification says about getPetPassport. */
+  private static let getPetPassportMetadata = OperationMetadata(
+    operationId: "getPetPassport",
+    method: "GET",
+    urlTemplate: "/pet/{petId}/passport",
+    tags: ["pet"],
+    summary: "Get the pet's passport",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: ["x-fern-availability": "\"beta\""])
 
   /// Get the pet's passport
   /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
@@ -2235,6 +2782,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-fern-availability="beta"
   public func getPetPassport(petId: Int64, options: GetPetPassportOptions? = nil) async throws
     -> PetPassport
   {
@@ -2254,6 +2805,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-fern-availability="beta"
   public func getPetPassportWithHTTPInfo(petId: Int64, options: GetPetPassportOptions? = nil)
     async throws -> ApiResult<PetPassport>
   {
@@ -2283,7 +2838,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getPetPassportMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2293,8 +2848,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "PetPassport",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getPetPassport",
-        operationId: "getPetPassport",
-        urlTemplate: "/pet/{petId}/passport",
+        operationId: Self.getPetPassportMetadata.operationId,
+        urlTemplate: Self.getPetPassportMetadata.urlTemplate,
+        metadata: Self.getPetPassportMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2312,6 +2868,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getPetPassport and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-fern-availability="beta"
   public func getPetPassportAsRequest(petId: Int64, options: GetPetPassportOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -2324,11 +2884,29 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-fern-availability="beta"
   public func getPetPassportWithStreamingResponse(
     petId: Int64, options: GetPetPassportOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(getPetPassportParams(petId: petId, options: options))
   }
+
+  /* What the specification says about getPetPhoto. */
+  private static let getPetPhotoMetadata = OperationMetadata(
+    operationId: "getPetPhoto",
+    method: "GET",
+    urlTemplate: "/pet/{petId}/photos/{photoId}",
+    tags: ["pet"],
+    summary: "Get a photo or its metadata",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Get a photo or its metadata
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
@@ -2340,6 +2918,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetPhoto(petId: Int64, photoId: Int64, options: GetPetPhotoOptions? = nil)
     async throws -> ByteStream
   {
@@ -2359,6 +2940,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetPhotoWithHTTPInfo(
     petId: Int64, photoId: Int64, options: GetPetPhotoOptions? = nil
   ) async throws -> ApiResult<ByteStream> {
@@ -2395,7 +2979,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getPetPhotoMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2405,8 +2989,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "ByteStream",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getPetPhoto",
-        operationId: "getPetPhoto",
-        urlTemplate: "/pet/{petId}/photos/{photoId}",
+        operationId: Self.getPetPhotoMetadata.operationId,
+        urlTemplate: Self.getPetPhotoMetadata.urlTemplate,
+        metadata: Self.getPetPhotoMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2424,12 +3009,29 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getPetPhoto and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetPhotoAsRequest(petId: Int64, photoId: Int64, options: GetPetPhotoOptions? = nil)
     async throws -> BuiltRequest
   {
     return try await buildRequest(
       getPetPhotoParams(petId: petId, photoId: photoId, options: options))
   }
+
+  /* What the specification says about getPetPhotoJpeg. */
+  private static let getPetPhotoJpegMetadata = OperationMetadata(
+    operationId: "getPetPhoto_jpeg",
+    method: "GET",
+    urlTemplate: "/pet/{petId}/photos/{photoId}",
+    tags: ["pet"],
+    summary: "Get a photo or its metadata",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Get a photo or its metadata
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
@@ -2441,6 +3043,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetPhotoJpeg(petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions? = nil)
     async throws -> ByteStream
   {
@@ -2461,6 +3066,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetPhotoJpegWithHTTPInfo(
     petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions? = nil
   ) async throws -> ApiResult<ByteStream> {
@@ -2497,7 +3105,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getPetPhotoJpegMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2507,8 +3115,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "ByteStream",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getPetPhotoJpeg",
-        operationId: "getPetPhoto_jpeg",
-        urlTemplate: "/pet/{petId}/photos/{photoId}",
+        operationId: Self.getPetPhotoJpegMetadata.operationId,
+        urlTemplate: Self.getPetPhotoJpegMetadata.urlTemplate,
+        metadata: Self.getPetPhotoJpegMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2526,12 +3135,29 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getPetPhotoJpeg and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetPhotoJpegAsRequest(
     petId: Int64, photoId: Int64, options: GetPetPhotoJpegOptions? = nil
   ) async throws -> BuiltRequest {
     return try await buildRequest(
       getPetPhotoJpegParams(petId: petId, photoId: photoId, options: options))
   }
+
+  /* What the specification says about getPetPhotoPng. */
+  private static let getPetPhotoPngMetadata = OperationMetadata(
+    operationId: "getPetPhoto_png",
+    method: "GET",
+    urlTemplate: "/pet/{petId}/photos/{photoId}",
+    tags: ["pet"],
+    summary: "Get a photo or its metadata",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Get a photo or its metadata
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
@@ -2543,6 +3169,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetPhotoPng(petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions? = nil)
     async throws -> ByteStream
   {
@@ -2563,6 +3192,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetPhotoPngWithHTTPInfo(
     petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions? = nil
   ) async throws -> ApiResult<ByteStream> {
@@ -2599,7 +3231,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getPetPhotoPngMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2609,8 +3241,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "ByteStream",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getPetPhotoPng",
-        operationId: "getPetPhoto_png",
-        urlTemplate: "/pet/{petId}/photos/{photoId}",
+        operationId: Self.getPetPhotoPngMetadata.operationId,
+        urlTemplate: Self.getPetPhotoPngMetadata.urlTemplate,
+        metadata: Self.getPetPhotoPngMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2628,12 +3261,29 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getPetPhotoPng and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetPhotoPngAsRequest(
     petId: Int64, photoId: Int64, options: GetPetPhotoPngOptions? = nil
   ) async throws -> BuiltRequest {
     return try await buildRequest(
       getPetPhotoPngParams(petId: petId, photoId: photoId, options: options))
   }
+
+  /* What the specification says about getPetSummary. */
+  private static let getPetSummaryMetadata = OperationMetadata(
+    operationId: "getPetSummary",
+    method: "GET",
+    urlTemplate: "/pet/{petId}/summary/{asOf}",
+    tags: ["pet"],
+    summary: "Get a <plain> \"text\" summary & it's short",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Get a <plain> \"text\" summary & it's short
   /// Returns '''plain''' text for /pets/#{id} and <b> & \"c\" it's done
@@ -2650,6 +3300,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// ```json
   /// hello
   /// ```
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions)
     async throws -> String
   {
@@ -2669,6 +3322,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetSummaryWithHTTPInfo(
     petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
   ) async throws -> ApiResult<String> {
@@ -2736,7 +3392,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getPetSummaryMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2746,8 +3402,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "String",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getPetSummary",
-        operationId: "getPetSummary",
-        urlTemplate: "/pet/{petId}/summary/{asOf}",
+        operationId: Self.getPetSummaryMetadata.operationId,
+        urlTemplate: Self.getPetSummaryMetadata.urlTemplate,
+        metadata: Self.getPetSummaryMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -2765,6 +3422,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getPetSummary and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetSummaryAsRequest(
     petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
   ) async throws -> BuiltRequest {
@@ -2777,11 +3437,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetSummaryWithStreamingResponse(
     petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
   ) async throws -> ByteStream {
     return try await openedStream(getPetSummaryParams(petId: petId, asOf: asOf, options: options))
   }
+
+  /* What the specification says about getPetTag. */
+  private static let getPetTagMetadata = OperationMetadata(
+    operationId: "getPetTag",
+    method: "GET",
+    urlTemplate: "/pet/{petId}/tag/{tagName}",
+    tags: ["pet"],
+    summary: "Get a tag for a pet",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Get a tag for a pet
   ///
@@ -2789,6 +3466,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - tagName: The tagName path parameter.
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetTag(petId: Int64, tagName: String, options: GetPetTagOptions? = nil)
     async throws -> Pet
   {
@@ -2805,6 +3485,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Get a tag for a pet, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetTagWithHTTPInfo(petId: Int64, tagName: String, options: GetPetTagOptions? = nil)
     async throws -> ApiResult<Pet>
   {
@@ -2901,7 +3584,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getPetTagMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2911,8 +3594,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "Pet",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getPetTag",
-        operationId: "getPetTag",
-        urlTemplate: "/pet/{petId}/tag/{tagName}",
+        operationId: Self.getPetTagMetadata.operationId,
+        urlTemplate: Self.getPetTagMetadata.urlTemplate,
+        metadata: Self.getPetTagMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2927,6 +3611,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getPetTag and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetTagAsRequest(petId: Int64, tagName: String, options: GetPetTagOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -2936,11 +3623,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the getPetTag operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getPetTagWithStreamingResponse(
     petId: Int64, tagName: String, options: GetPetTagOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(getPetTagParams(petId: petId, tagName: tagName, options: options))
   }
+
+  /* What the specification says about getStagingPetInfo. */
+  private static let getStagingPetInfoMetadata = OperationMetadata(
+    operationId: "getStagingPetInfo",
+    method: "GET",
+    urlTemplate: "/pet/{petId}/staging",
+    tags: ["pet"],
+    summary: "Get staging pet info",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Get staging pet info
   ///
@@ -2948,6 +3652,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - server: The server to send the request to, or nil for the default.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getStagingPetInfo(
     petId: Int64, server: (any GetStagingPetInfoServer)? = nil,
     options: GetStagingPetInfoOptions? = nil
@@ -2966,6 +3673,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Get staging pet info, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getStagingPetInfoWithHTTPInfo(
     petId: Int64, server: (any GetStagingPetInfoServer)? = nil,
     options: GetStagingPetInfoOptions? = nil
@@ -3002,7 +3712,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getStagingPetInfoMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3012,8 +3722,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "Pet",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.getStagingPetInfo",
-        operationId: "getStagingPetInfo",
-        urlTemplate: "/pet/{petId}/staging",
+        operationId: Self.getStagingPetInfoMetadata.operationId,
+        urlTemplate: Self.getStagingPetInfoMetadata.urlTemplate,
+        metadata: Self.getStagingPetInfoMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3028,6 +3739,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of getStagingPetInfo and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getStagingPetInfoAsRequest(
     petId: Int64, server: (any GetStagingPetInfoServer)? = nil,
     options: GetStagingPetInfoOptions? = nil
@@ -3039,6 +3753,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the getStagingPetInfo operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func getStagingPetInfoWithStreamingResponse(
     petId: Int64, server: (any GetStagingPetInfoServer)? = nil,
     options: GetStagingPetInfoOptions? = nil
@@ -3047,10 +3764,24 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       getStagingPetInfoParams(petId: petId, server: server, options: options))
   }
 
+  /* What the specification says about listPetArchive. */
+  private static let listPetArchiveMetadata = OperationMetadata(
+    operationId: "listPetArchive",
+    method: "GET",
+    urlTemplate: "/pet/archive",
+    tags: ["pet"],
+    summary: "Lists archived pets; it looks paged, and the generator option says it is not",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "petStoreBearer", scopes: [])]],
+    extensions: [:])
+
   /// Lists archived pets; it looks paged, and the generator option says it is not
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetArchive(options: ListPetArchiveOptions? = nil) async throws -> PetArchivePage {
     let result = try await listPetArchiveWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3065,6 +3796,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetArchiveWithHTTPInfo(options: ListPetArchiveOptions? = nil) async throws
     -> ApiResult<PetArchivePage>
   {
@@ -3091,7 +3825,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.listPetArchiveMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3101,8 +3835,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "PetArchivePage",
         auth: schemeAuthenticator(["petStoreBearer"]),
         operation: "PetApi.listPetArchive",
-        operationId: "listPetArchive",
-        urlTemplate: "/pet/archive",
+        operationId: Self.listPetArchiveMetadata.operationId,
+        urlTemplate: Self.listPetArchiveMetadata.urlTemplate,
+        metadata: Self.listPetArchiveMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3117,6 +3852,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of listPetArchive and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetArchiveAsRequest(options: ListPetArchiveOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -3126,16 +3864,33 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the listPetArchive operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetArchiveWithStreamingResponse(options: ListPetArchiveOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(listPetArchiveParams(options: options))
   }
 
+  /* What the specification says about listPetCatalog. */
+  private static let listPetCatalogMetadata = OperationMetadata(
+    operationId: "listPetCatalog",
+    method: "GET",
+    urlTemplate: "/pet/catalog",
+    tags: ["pet"],
+    summary: "Lists the pet catalog one page at a time with a next-cursor token",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "petStoreBearer", scopes: [])]],
+    extensions: [:])
+
   /// Lists the pet catalog one page at a time with a next-cursor token
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetCatalog(options: ListPetCatalogOptions? = nil) async throws -> PetCatalogPage {
     let result = try await listPetCatalogWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3150,6 +3905,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetCatalogWithHTTPInfo(options: ListPetCatalogOptions? = nil) async throws
     -> ApiResult<PetCatalogPage>
   {
@@ -3188,7 +3946,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.listPetCatalogMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3198,8 +3956,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "PetCatalogPage",
         auth: schemeAuthenticator(["petStoreBearer"]),
         operation: "PetApi.listPetCatalog",
-        operationId: "listPetCatalog",
-        urlTemplate: "/pet/catalog",
+        operationId: Self.listPetCatalogMetadata.operationId,
+        urlTemplate: Self.listPetCatalogMetadata.urlTemplate,
+        metadata: Self.listPetCatalogMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3214,6 +3973,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of listPetCatalog and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetCatalogAsRequest(options: ListPetCatalogOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -3223,6 +3985,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the listPetCatalog operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetCatalogWithStreamingResponse(options: ListPetCatalogOptions? = nil)
     async throws -> ByteStream
   {
@@ -3236,6 +4001,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// call of `listPetCatalogWithHTTPInfo`, with the same options on each page.
   /// The value of the `cursor` option is where the list starts, and the
   /// page after each one is requested with the `next_cursor` it returned.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetCatalogPages(options: ListPetCatalogOptions? = nil) -> Paginator<Pet, String> {
     return Paginator<Pet, String>.ofCursor(
       start: options?.cursor,
@@ -3253,10 +4021,24 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       next: { $0.nextCursor })
   }
 
+  /* What the specification says about listPetEvents. */
+  private static let listPetEventsMetadata = OperationMetadata(
+    operationId: "listPetEvents",
+    method: "GET",
+    urlTemplate: "/pet/events",
+    tags: ["pet"],
+    summary: "Lists pet events; only the generator option says it is paged",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "petStoreBearer", scopes: [])]],
+    extensions: [:])
+
   /// Lists pet events; only the generator option says it is paged
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetEvents(options: ListPetEventsOptions? = nil) async throws -> PetEventPage {
     let result = try await listPetEventsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3271,6 +4053,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Lists pet events; only the generator option says it is paged, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetEventsWithHTTPInfo(options: ListPetEventsOptions? = nil) async throws
     -> ApiResult<PetEventPage>
   {
@@ -3297,7 +4082,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.listPetEventsMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3307,8 +4092,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "PetEventPage",
         auth: schemeAuthenticator(["petStoreBearer"]),
         operation: "PetApi.listPetEvents",
-        operationId: "listPetEvents",
-        urlTemplate: "/pet/events",
+        operationId: Self.listPetEventsMetadata.operationId,
+        urlTemplate: Self.listPetEventsMetadata.urlTemplate,
+        metadata: Self.listPetEventsMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3323,6 +4109,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of listPetEvents and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetEventsAsRequest(options: ListPetEventsOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -3332,6 +4121,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the listPetEvents operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetEventsWithStreamingResponse(options: ListPetEventsOptions? = nil) async throws
     -> ByteStream
   {
@@ -3345,6 +4137,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// call of `listPetEventsWithHTTPInfo`, with the same options on each page.
   /// The value of the `since` option is where the list starts, and the
   /// page after each one is requested with the `upto` it returned.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetEventsPages(options: ListPetEventsOptions? = nil) -> Paginator<String, String>
   {
     return Paginator<String, String>.ofCursor(
@@ -3363,10 +4158,24 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       next: { $0.upto })
   }
 
+  /* What the specification says about listPetFeed. */
+  private static let listPetFeedMetadata = OperationMetadata(
+    operationId: "listPetFeed",
+    method: "GET",
+    urlTemplate: "/pet/feed",
+    tags: ["pet"],
+    summary: "Lists the pet feed one page at a time with a Link header",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "petStoreBearer", scopes: [])]],
+    extensions: [:])
+
   /// Lists the pet feed one page at a time with a Link header
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetFeed(options: ListPetFeedOptions? = nil) async throws -> [Pet] {
     let result = try await listPetFeedWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3381,6 +4190,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetFeedWithHTTPInfo(options: ListPetFeedOptions? = nil) async throws -> ApiResult<
     [Pet]
   > {
@@ -3416,7 +4228,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.listPetFeedMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3426,8 +4238,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "[Pet]",
         auth: schemeAuthenticator(["petStoreBearer"]),
         operation: "PetApi.listPetFeed",
-        operationId: "listPetFeed",
-        urlTemplate: "/pet/feed",
+        operationId: Self.listPetFeedMetadata.operationId,
+        urlTemplate: Self.listPetFeedMetadata.urlTemplate,
+        metadata: Self.listPetFeedMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3442,6 +4255,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of listPetFeed and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetFeedAsRequest(options: ListPetFeedOptions? = nil) async throws -> BuiltRequest
   {
     return try await buildRequest(listPetFeedParams(options: options))
@@ -3450,6 +4266,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the listPetFeed operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetFeedWithStreamingResponse(options: ListPetFeedOptions? = nil) async throws
     -> ByteStream
   {
@@ -3463,6 +4282,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// call of `listPetFeedWithHTTPInfo`, with the same options on each page.
   /// The page after each one is the `rel="next"` link of its `Link` header, followed only within
   /// the origin of the client.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetFeedPages(options: ListPetFeedOptions? = nil) -> Paginator<Pet, Void> {
     return Paginator<Pet, Void>.ofLink(
       baseURL: config.baseURL,
@@ -3473,10 +4295,24 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       items: { $0 })
   }
 
+  /* What the specification says about listPetMatches. */
+  private static let listPetMatchesMetadata = OperationMetadata(
+    operationId: "listPetMatches",
+    method: "GET",
+    urlTemplate: "/pet/matches",
+    tags: ["pet"],
+    summary: "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "petStoreBearer", scopes: [])]],
+    extensions: [:])
+
   /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetMatches(options: ListPetMatchesOptions? = nil) async throws -> PetMatchPage {
     let result = try await listPetMatchesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3491,6 +4327,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetMatchesWithHTTPInfo(options: ListPetMatchesOptions? = nil) async throws
     -> ApiResult<PetMatchPage>
   {
@@ -3517,7 +4356,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.listPetMatchesMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3527,8 +4366,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "PetMatchPage",
         auth: schemeAuthenticator(["petStoreBearer"]),
         operation: "PetApi.listPetMatches",
-        operationId: "listPetMatches",
-        urlTemplate: "/pet/matches",
+        operationId: Self.listPetMatchesMetadata.operationId,
+        urlTemplate: Self.listPetMatchesMetadata.urlTemplate,
+        metadata: Self.listPetMatchesMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3543,6 +4383,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of listPetMatches and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetMatchesAsRequest(options: ListPetMatchesOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -3552,16 +4395,33 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the listPetMatches operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetMatchesWithStreamingResponse(options: ListPetMatchesOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(listPetMatchesParams(options: options))
   }
 
+  /* What the specification says about listPetNextUrl. */
+  private static let listPetNextUrlMetadata = OperationMetadata(
+    operationId: "listPetNextUrl",
+    method: "GET",
+    urlTemplate: "/pet/next",
+    tags: ["pet"],
+    summary: "Lists pets with the URL of the next page in the body",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "petStoreBearer", scopes: [])]],
+    extensions: [:])
+
   /// Lists pets with the URL of the next page in the body
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetNextUrl(options: ListPetNextUrlOptions? = nil) async throws -> PetNextUrlPage {
     let result = try await listPetNextUrlWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3576,6 +4436,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Lists pets with the URL of the next page in the body, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetNextUrlWithHTTPInfo(options: ListPetNextUrlOptions? = nil) async throws
     -> ApiResult<PetNextUrlPage>
   {
@@ -3611,7 +4474,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.listPetNextUrlMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3621,8 +4484,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "PetNextUrlPage",
         auth: schemeAuthenticator(["petStoreBearer"]),
         operation: "PetApi.listPetNextUrl",
-        operationId: "listPetNextUrl",
-        urlTemplate: "/pet/next",
+        operationId: Self.listPetNextUrlMetadata.operationId,
+        urlTemplate: Self.listPetNextUrlMetadata.urlTemplate,
+        metadata: Self.listPetNextUrlMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3637,6 +4501,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of listPetNextUrl and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetNextUrlAsRequest(options: ListPetNextUrlOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -3646,6 +4513,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the listPetNextUrl operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetNextUrlWithStreamingResponse(options: ListPetNextUrlOptions? = nil)
     async throws -> ByteStream
   {
@@ -3659,6 +4529,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// call of `listPetNextUrlWithHTTPInfo`, with the same options on each page.
   /// The page after each one is the URL in its `nextUrl` property,
   /// followed only within the origin of the client.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetNextUrlPages(options: ListPetNextUrlOptions? = nil) -> Paginator<Pet, Void> {
     return Paginator<Pet, Void>.ofNextUrl(
       baseURL: config.baseURL,
@@ -3670,10 +4543,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       next: { $0.nextUrl })
   }
 
+  /* What the specification says about listPetNotes. */
+  private static let listPetNotesMetadata = OperationMetadata(
+    operationId: "listPetNotes",
+    method: "GET",
+    urlTemplate: "/pet/notes",
+    tags: ["pet"],
+    summary: "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "petStoreBearer", scopes: [])]],
+    extensions: [
+      "x-fern-pagination":
+        "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"
+    ])
+
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
   public func listPetNotes(options: ListPetNotesOptions? = nil) async throws -> PetNotePage {
     let result = try await listPetNotesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3688,6 +4579,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
   public func listPetNotesWithHTTPInfo(options: ListPetNotesOptions? = nil) async throws
     -> ApiResult<PetNotePage>
   {
@@ -3714,7 +4609,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.listPetNotesMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3724,8 +4619,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "PetNotePage",
         auth: schemeAuthenticator(["petStoreBearer"]),
         operation: "PetApi.listPetNotes",
-        operationId: "listPetNotes",
-        urlTemplate: "/pet/notes",
+        operationId: Self.listPetNotesMetadata.operationId,
+        urlTemplate: Self.listPetNotesMetadata.urlTemplate,
+        metadata: Self.listPetNotesMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3740,6 +4636,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of listPetNotes and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
   public func listPetNotesAsRequest(options: ListPetNotesOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -3749,6 +4649,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the listPetNotes operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
   public func listPetNotesWithStreamingResponse(options: ListPetNotesOptions? = nil) async throws
     -> ByteStream
   {
@@ -3762,6 +4666,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// call of `listPetNotesWithHTTPInfo`, with the same options on each page.
   /// The value of the `pos` option is where the list starts, and the
   /// page after each one is requested with the `following` it returned.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
   public func listPetNotesPages(options: ListPetNotesOptions? = nil) -> Paginator<String, String> {
     return Paginator<String, String>.ofCursor(
       start: options?.pos,
@@ -3779,10 +4687,24 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       next: { $0.following })
   }
 
+  /* What the specification says about listPetOffsets. */
+  private static let listPetOffsetsMetadata = OperationMetadata(
+    operationId: "listPetOffsets",
+    method: "GET",
+    urlTemplate: "/pet/offsets",
+    tags: ["pet"],
+    summary: "Lists pets by offset and limit; the list ends on an empty page",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "petStoreBearer", scopes: [])]],
+    extensions: [:])
+
   /// Lists pets by offset and limit; the list ends on an empty page
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetOffsets(options: ListPetOffsetsOptions? = nil) async throws -> PetOffsetPage {
     let result = try await listPetOffsetsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3797,6 +4719,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetOffsetsWithHTTPInfo(options: ListPetOffsetsOptions? = nil) async throws
     -> ApiResult<PetOffsetPage>
   {
@@ -3829,7 +4754,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.listPetOffsetsMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3839,8 +4764,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "PetOffsetPage",
         auth: schemeAuthenticator(["petStoreBearer"]),
         operation: "PetApi.listPetOffsets",
-        operationId: "listPetOffsets",
-        urlTemplate: "/pet/offsets",
+        operationId: Self.listPetOffsetsMetadata.operationId,
+        urlTemplate: Self.listPetOffsetsMetadata.urlTemplate,
+        metadata: Self.listPetOffsetsMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3855,6 +4781,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of listPetOffsets and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetOffsetsAsRequest(options: ListPetOffsetsOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -3864,6 +4793,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the listPetOffsets operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetOffsetsWithStreamingResponse(options: ListPetOffsetsOptions? = nil)
     async throws -> ByteStream
   {
@@ -3878,6 +4810,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// The value of the `offset` option is the offset of the first item,
   /// and each page after one is requested at the offset past the items it received. The list ends on an empty
   /// page or when its `hasMore` is false.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetOffsetsPages(options: ListPetOffsetsOptions? = nil) -> Paginator<Pet, Int> {
     return Paginator<Pet, Int>.ofOffset(
       start: options?.offset,
@@ -3895,10 +4830,24 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       hasMore: { $0.hasMore })
   }
 
+  /* What the specification says about listPetPageNumbers. */
+  private static let listPetPageNumbersMetadata = OperationMetadata(
+    operationId: "listPetPageNumbers",
+    method: "GET",
+    urlTemplate: "/pet/pages",
+    tags: ["pet"],
+    summary: "Lists pets one numbered page at a time; the list ends on an empty page",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "petStoreBearer", scopes: [])]],
+    extensions: [:])
+
   /// Lists pets one numbered page at a time; the list ends on an empty page
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetPageNumbers(options: ListPetPageNumbersOptions? = nil) async throws
     -> PetPageNumberPage
   {
@@ -3915,6 +4864,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetPageNumbersWithHTTPInfo(options: ListPetPageNumbersOptions? = nil) async throws
     -> ApiResult<PetPageNumberPage>
   {
@@ -3949,7 +4901,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.listPetPageNumbersMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3959,8 +4911,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "PetPageNumberPage",
         auth: schemeAuthenticator(["petStoreBearer"]),
         operation: "PetApi.listPetPageNumbers",
-        operationId: "listPetPageNumbers",
-        urlTemplate: "/pet/pages",
+        operationId: Self.listPetPageNumbersMetadata.operationId,
+        urlTemplate: Self.listPetPageNumbersMetadata.urlTemplate,
+        metadata: Self.listPetPageNumbersMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3975,6 +4928,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of listPetPageNumbers and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetPageNumbersAsRequest(options: ListPetPageNumbersOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -3984,6 +4940,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the listPetPageNumbers operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetPageNumbersWithStreamingResponse(options: ListPetPageNumbersOptions? = nil)
     async throws -> ByteStream
   {
@@ -3998,6 +4957,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// The value of the `page` option is the page number of the first
   /// request, and each page after one is requested with the next page number. The list ends on an empty
   /// page or when its `hasMore` is false.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetPageNumbersPages(options: ListPetPageNumbersOptions? = nil) -> Paginator<
     Pet, Int
   > {
@@ -4017,10 +4979,24 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       hasMore: { $0.hasMore })
   }
 
+  /* What the specification says about listPetsAfter. */
+  private static let listPetsAfterMetadata = OperationMetadata(
+    operationId: "listPetsAfter",
+    method: "GET",
+    urlTemplate: "/pet/after",
+    tags: ["pet"],
+    summary: "Lists pets after the id of the last one; the has_more flag says when the list ends",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "petStoreBearer", scopes: [])]],
+    extensions: [:])
+
   /// Lists pets after the id of the last one; the has_more flag says when the list ends
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetsAfter(options: ListPetsAfterOptions? = nil) async throws -> PetAfterPage {
     let result = try await listPetsAfterWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -4035,6 +5011,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetsAfterWithHTTPInfo(options: ListPetsAfterOptions? = nil) async throws
     -> ApiResult<PetAfterPage>
   {
@@ -4067,7 +5046,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.listPetsAfterMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4077,8 +5056,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "PetAfterPage",
         auth: schemeAuthenticator(["petStoreBearer"]),
         operation: "PetApi.listPetsAfter",
-        operationId: "listPetsAfter",
-        urlTemplate: "/pet/after",
+        operationId: Self.listPetsAfterMetadata.operationId,
+        urlTemplate: Self.listPetsAfterMetadata.urlTemplate,
+        metadata: Self.listPetsAfterMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -4093,6 +5073,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of listPetsAfter and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetsAfterAsRequest(options: ListPetsAfterOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -4102,6 +5085,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the listPetsAfter operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetsAfterWithStreamingResponse(options: ListPetsAfterOptions? = nil) async throws
     -> ByteStream
   {
@@ -4116,6 +5102,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// The value of the `starting_after` option is where the list starts, the
   /// page after each one is requested with the `last_id` it returned,
   /// and the list ends when its `hasMore` is false.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
   public func listPetsAfterPages(options: ListPetsAfterOptions? = nil) -> Paginator<Pet, String> {
     return Paginator<Pet, String>.ofCursor(
       start: options?.startingAfter,
@@ -4134,11 +5123,24 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       hasMore: { $0.hasMore })
   }
 
+  /* What the specification says about postNote. */
+  private static let postNoteMetadata = OperationMetadata(
+    operationId: "postNote",
+    method: "POST",
+    urlTemplate: "/notes",
+    tags: ["pet"],
+    summary: "Post a note in either JSON or XML",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Post a note in either JSON or XML
   ///
   /// - Parameters:
   ///   - postNoteRequest: The request body.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
   public func postNote(postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil)
     async throws
   {
@@ -4147,6 +5149,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Post a note in either JSON or XML, with its status code, headers and body.
+  ///
+  /// - Tags: pet
   public func postNoteWithHTTPInfo(
     postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -4169,7 +5173,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = postNoteRequest
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.postNoteMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4179,8 +5183,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: BaseApi.noAuthSentinel,
         operation: "PetApi.postNote",
-        operationId: "postNote",
-        urlTemplate: "/notes",
+        operationId: Self.postNoteMetadata.operationId,
+        urlTemplate: Self.postNoteMetadata.urlTemplate,
+        metadata: Self.postNoteMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -4195,6 +5200,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of postNote and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
   public func postNoteAsRequest(postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -4202,11 +5209,24 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       postNoteParams(postNoteRequest: postNoteRequest, options: options))
   }
 
+  /* What the specification says about postNoteXml. */
+  private static let postNoteXmlMetadata = OperationMetadata(
+    operationId: "postNote_xml",
+    method: "POST",
+    urlTemplate: "/notes",
+    tags: ["pet"],
+    summary: "Post a note in either JSON or XML",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Post a note in either JSON or XML
   ///
   /// - Parameters:
   ///   - postNoteRequest: The request body.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
   public func postNoteXml(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions? = nil)
     async throws
   {
@@ -4216,6 +5236,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Post a note in either JSON or XML, with its status code, headers and body.
+  ///
+  /// - Tags: pet
   public func postNoteXmlWithHTTPInfo(
     postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -4238,7 +5260,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = postNoteRequest
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.postNoteXmlMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4248,8 +5270,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: BaseApi.noAuthSentinel,
         operation: "PetApi.postNoteXml",
-        operationId: "postNote_xml",
-        urlTemplate: "/notes",
+        operationId: Self.postNoteXmlMetadata.operationId,
+        urlTemplate: Self.postNoteXmlMetadata.urlTemplate,
+        metadata: Self.postNoteXmlMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -4264,12 +5287,25 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of postNoteXml and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
   public func postNoteXmlAsRequest(
     postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions? = nil
   ) async throws -> BuiltRequest {
     return try await buildRequest(
       postNoteXmlParams(postNoteRequest: postNoteRequest, options: options))
   }
+
+  /* What the specification says about readPetAsMachine. */
+  private static let readPetAsMachineMetadata = OperationMetadata(
+    operationId: "readPetAsMachine",
+    method: "GET",
+    urlTemplate: "/pet/{petId}/machine-read",
+    tags: ["pet"],
+    summary: "Reads a pet as a machine client",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "machineAuth", scopes: ["pets:read"])]],
+    extensions: [:])
 
   /// Reads a pet as a machine client
   /// Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
@@ -4281,6 +5317,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: machineAuth (pets:read)
   public func readPetAsMachine(petId: Int64, options: ReadPetAsMachineOptions? = nil) async throws
     -> Pet
   {
@@ -4300,6 +5339,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: machineAuth (pets:read)
   public func readPetAsMachineWithHTTPInfo(petId: Int64, options: ReadPetAsMachineOptions? = nil)
     async throws -> ApiResult<Pet>
   {
@@ -4329,7 +5371,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.readPetAsMachineMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4339,8 +5381,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "Pet",
         auth: schemeAuthenticator(["machineAuth"], scopes: ["machineAuth": ["pets:read"]]),
         operation: "PetApi.readPetAsMachine",
-        operationId: "readPetAsMachine",
-        urlTemplate: "/pet/{petId}/machine-read",
+        operationId: Self.readPetAsMachineMetadata.operationId,
+        urlTemplate: Self.readPetAsMachineMetadata.urlTemplate,
+        metadata: Self.readPetAsMachineMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -4358,6 +5401,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of readPetAsMachine and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: machineAuth (pets:read)
   public func readPetAsMachineAsRequest(petId: Int64, options: ReadPetAsMachineOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -4370,11 +5416,29 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: machineAuth (pets:read)
   public func readPetAsMachineWithStreamingResponse(
     petId: Int64, options: ReadPetAsMachineOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(readPetAsMachineParams(petId: petId, options: options))
   }
+
+  /* What the specification says about recordPetCatalogEntry. */
+  private static let recordPetCatalogEntryMetadata = OperationMetadata(
+    operationId: "recordPetCatalogEntry",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/catalog-entries",
+    tags: ["pet"],
+    summary:
+      "Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
   ///
@@ -4382,6 +5446,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: The request body.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func recordPetCatalogEntry(
     petId: Int64,
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
@@ -4397,6 +5464,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func recordPetCatalogEntryWithHTTPInfo(
     petId: Int64,
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
@@ -4437,7 +5507,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.recordPetCatalogEntryMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4447,8 +5517,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.recordPetCatalogEntry",
-        operationId: "recordPetCatalogEntry",
-        urlTemplate: "/pet/{petId}/catalog-entries",
+        operationId: Self.recordPetCatalogEntryMetadata.operationId,
+        urlTemplate: Self.recordPetCatalogEntryMetadata.urlTemplate,
+        metadata: Self.recordPetCatalogEntryMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -4463,6 +5534,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of recordPetCatalogEntry and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func recordPetCatalogEntryAsRequest(
     petId: Int64,
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
@@ -4477,17 +5551,38 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         options: options))
   }
 
+  /* What the specification says about registerPetWebhook. */
+  private static let registerPetWebhookMetadata = OperationMetadata(
+    operationId: "registerPetWebhook",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/webhooks",
+    tags: ["pet"],
+    summary:
+      "Registers a callback for a pet, with a uri query parameter and a required uri form field",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
+
   /// Registers a callback for a pet, with a uri query parameter and a required uri form field
   ///
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws {
     let result = try await registerPetWebhookWithHTTPInfo(petId: petId, options: options)
     _ = result
   }
 
   /// Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions)
     async throws -> ApiResult<Void>
   {
@@ -4546,7 +5641,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = formBody
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.registerPetWebhookMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4556,8 +5651,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.registerPetWebhook",
-        operationId: "registerPetWebhook",
-        urlTemplate: "/pet/{petId}/webhooks",
+        operationId: Self.registerPetWebhookMetadata.operationId,
+        urlTemplate: Self.registerPetWebhookMetadata.urlTemplate,
+        metadata: Self.registerPetWebhookMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -4572,11 +5668,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of registerPetWebhook and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func registerPetWebhookAsRequest(petId: Int64, options: RegisterPetWebhookOptions)
     async throws -> BuiltRequest
   {
     return try await buildRequest(registerPetWebhookParams(petId: petId, options: options))
   }
+
+  /* What the specification says about schedulePetReminder. */
+  private static let schedulePetReminderMetadata = OperationMetadata(
+    operationId: "schedulePetReminder",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/reminder",
+    tags: ["pet"],
+    summary: "Schedule a reminder for a pet",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Schedule a reminder for a pet
   ///
@@ -4587,6 +5700,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func schedulePetReminder(
     petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil
   ) async throws {
@@ -4599,6 +5715,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func schedulePetReminderWithHTTPInfo(
     petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil
   ) async throws -> ApiResult<Void> {
@@ -4645,7 +5764,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = petLabel
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.schedulePetReminderMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4655,8 +5774,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.schedulePetReminder",
-        operationId: "schedulePetReminder",
-        urlTemplate: "/pet/{petId}/reminder",
+        operationId: Self.schedulePetReminderMetadata.operationId,
+        urlTemplate: Self.schedulePetReminderMetadata.urlTemplate,
+        metadata: Self.schedulePetReminderMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -4674,6 +5794,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of schedulePetReminder and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func schedulePetReminderAsRequest(
     petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil
   ) async throws -> BuiltRequest {
@@ -4681,10 +5804,29 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       schedulePetReminderParams(petId: petId, options: options, petLabel: petLabel))
   }
 
+  /* What the specification says about searchPetsByOwner. */
+  private static let searchPetsByOwnerMetadata = OperationMetadata(
+    operationId: "searchPetsByOwner",
+    method: "GET",
+    urlTemplate: "/pet/search",
+    tags: ["pet"],
+    summary:
+      "Searches pets by owner; a required query sits beside optional array filters, and the list is paged",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "petStoreBearer", scopes: [])]],
+    extensions: [
+      "x-fern-pagination":
+        "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"
+    ])
+
   /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
   public func searchPetsByOwner(options: SearchPetsByOwnerOptions) async throws -> PetNotePage {
     let result = try await searchPetsByOwnerWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -4699,6 +5841,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
   public func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws
     -> ApiResult<PetNotePage>
   {
@@ -4755,7 +5901,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.searchPetsByOwnerMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4765,8 +5911,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "PetNotePage",
         auth: schemeAuthenticator(["petStoreBearer"]),
         operation: "PetApi.searchPetsByOwner",
-        operationId: "searchPetsByOwner",
-        urlTemplate: "/pet/search",
+        operationId: Self.searchPetsByOwnerMetadata.operationId,
+        urlTemplate: Self.searchPetsByOwnerMetadata.urlTemplate,
+        metadata: Self.searchPetsByOwnerMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -4781,6 +5928,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of searchPetsByOwner and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
   public func searchPetsByOwnerAsRequest(options: SearchPetsByOwnerOptions) async throws
     -> BuiltRequest
   {
@@ -4790,6 +5941,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the searchPetsByOwner operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
   public func searchPetsByOwnerWithStreamingResponse(options: SearchPetsByOwnerOptions) async throws
     -> ByteStream
   {
@@ -4803,6 +5958,10 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// call of `searchPetsByOwnerWithHTTPInfo`, with the same options on each page.
   /// The value of the `cursor` option is where the list starts, and the
   /// page after each one is requested with the `following` it returned.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
   public func searchPetsByOwnerPages(options: SearchPetsByOwnerOptions) -> Paginator<String, String>
   {
     return Paginator<String, String>.ofCursor(
@@ -4821,6 +5980,20 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       next: { $0.following })
   }
 
+  /* What the specification says about setPetAvatar. */
+  private static let setPetAvatarMetadata = OperationMetadata(
+    operationId: "setPetAvatar",
+    method: "PUT",
+    urlTemplate: "/pet/{petId}/avatar",
+    tags: ["pet"],
+    summary: "Set the pet's profile photo",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
+
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
   ///
@@ -4831,6 +6004,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetAvatar(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions? = nil
   ) async throws {
@@ -4843,6 +6019,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetAvatarWithHTTPInfo(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -4873,7 +6052,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = setPetAvatarRequest
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "PUT",
+        method: Self.setPetAvatarMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4883,8 +6062,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.setPetAvatar",
-        operationId: "setPetAvatar",
-        urlTemplate: "/pet/{petId}/avatar",
+        operationId: Self.setPetAvatarMetadata.operationId,
+        urlTemplate: Self.setPetAvatarMetadata.urlTemplate,
+        metadata: Self.setPetAvatarMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -4902,12 +6082,29 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of setPetAvatar and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetAvatarAsRequest(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions? = nil
   ) async throws -> BuiltRequest {
     return try await buildRequest(
       setPetAvatarParams(petId: petId, setPetAvatarRequest: setPetAvatarRequest, options: options))
   }
+
+  /* What the specification says about setPetAvatarJpeg. */
+  private static let setPetAvatarJpegMetadata = OperationMetadata(
+    operationId: "setPetAvatar_jpeg",
+    method: "PUT",
+    urlTemplate: "/pet/{petId}/avatar",
+    tags: ["pet"],
+    summary: "Set the pet's profile photo",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
@@ -4919,6 +6116,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetAvatarJpeg(
     petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions? = nil
   ) async throws {
@@ -4930,6 +6130,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetAvatarJpegWithHTTPInfo(
     petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -4959,7 +6162,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = body
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "PUT",
+        method: Self.setPetAvatarJpegMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4969,8 +6172,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.setPetAvatarJpeg",
-        operationId: "setPetAvatar_jpeg",
-        urlTemplate: "/pet/{petId}/avatar",
+        operationId: Self.setPetAvatarJpegMetadata.operationId,
+        urlTemplate: Self.setPetAvatarJpegMetadata.urlTemplate,
+        metadata: Self.setPetAvatarJpegMetadata,
         rawBody: true,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
@@ -4989,12 +6193,29 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of setPetAvatarJpeg and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetAvatarJpegAsRequest(
     petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions? = nil
   ) async throws -> BuiltRequest {
     return try await buildRequest(
       setPetAvatarJpegParams(petId: petId, body: body, options: options))
   }
+
+  /* What the specification says about setPetAvatarPng. */
+  private static let setPetAvatarPngMetadata = OperationMetadata(
+    operationId: "setPetAvatar_png",
+    method: "PUT",
+    urlTemplate: "/pet/{petId}/avatar",
+    tags: ["pet"],
+    summary: "Set the pet's profile photo",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
@@ -5006,6 +6227,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetAvatarPng(
     petId: Int64, body: BodySource, options: SetPetAvatarPngOptions? = nil
   ) async throws {
@@ -5017,6 +6241,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetAvatarPngWithHTTPInfo(
     petId: Int64, body: BodySource, options: SetPetAvatarPngOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -5046,7 +6273,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = body
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "PUT",
+        method: Self.setPetAvatarPngMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5056,8 +6283,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.setPetAvatarPng",
-        operationId: "setPetAvatar_png",
-        urlTemplate: "/pet/{petId}/avatar",
+        operationId: Self.setPetAvatarPngMetadata.operationId,
+        urlTemplate: Self.setPetAvatarPngMetadata.urlTemplate,
+        metadata: Self.setPetAvatarPngMetadata,
         rawBody: true,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
@@ -5076,11 +6304,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of setPetAvatarPng and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetAvatarPngAsRequest(
     petId: Int64, body: BodySource, options: SetPetAvatarPngOptions? = nil
   ) async throws -> BuiltRequest {
     return try await buildRequest(setPetAvatarPngParams(petId: petId, body: body, options: options))
   }
+
+  /* What the specification says about setPetAvatarThumbnail. */
+  private static let setPetAvatarThumbnailMetadata = OperationMetadata(
+    operationId: "setPetAvatarThumbnail",
+    method: "PUT",
+    urlTemplate: "/pet/{petId}/avatar/thumbnail",
+    tags: ["pet"],
+    summary: "Set the pet's avatar thumbnail as base64",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Set the pet's avatar thumbnail as base64
   /// Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
@@ -5092,6 +6337,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetAvatarThumbnail(
     petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
     options: SetPetAvatarThumbnailOptions? = nil
@@ -5105,6 +6353,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetAvatarThumbnailWithHTTPInfo(
     petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
     options: SetPetAvatarThumbnailOptions? = nil
@@ -5137,7 +6388,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = setPetAvatarThumbnailRequest
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "PUT",
+        method: Self.setPetAvatarThumbnailMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5147,8 +6398,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.setPetAvatarThumbnail",
-        operationId: "setPetAvatarThumbnail",
-        urlTemplate: "/pet/{petId}/avatar/thumbnail",
+        operationId: Self.setPetAvatarThumbnailMetadata.operationId,
+        urlTemplate: Self.setPetAvatarThumbnailMetadata.urlTemplate,
+        metadata: Self.setPetAvatarThumbnailMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -5166,6 +6418,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of setPetAvatarThumbnail and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetAvatarThumbnailAsRequest(
     petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
     options: SetPetAvatarThumbnailOptions? = nil
@@ -5174,6 +6429,20 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       setPetAvatarThumbnailParams(
         petId: petId, setPetAvatarThumbnailRequest: setPetAvatarThumbnailRequest, options: options))
   }
+
+  /* What the specification says about setPetPreferences. */
+  private static let setPetPreferencesMetadata = OperationMetadata(
+    operationId: "setPetPreferences",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/preferences",
+    tags: ["pet"],
+    summary: "Update a pet's notification preferences",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Update a pet's notification preferences
   /// Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
@@ -5184,6 +6453,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetPreferences(petId: Int64, options: SetPetPreferencesOptions) async throws
     -> ApiResponse
   {
@@ -5203,6 +6475,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetPreferencesWithHTTPInfo(petId: Int64, options: SetPetPreferencesOptions)
     async throws -> ApiResult<ApiResponse>
   {
@@ -5283,7 +6558,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = formBody
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.setPetPreferencesMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5293,8 +6568,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "ApiResponse",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.setPetPreferences",
-        operationId: "setPetPreferences",
-        urlTemplate: "/pet/{petId}/preferences",
+        operationId: Self.setPetPreferencesMetadata.operationId,
+        urlTemplate: Self.setPetPreferencesMetadata.urlTemplate,
+        metadata: Self.setPetPreferencesMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -5312,6 +6588,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of setPetPreferences and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetPreferencesAsRequest(petId: Int64, options: SetPetPreferencesOptions)
     async throws -> BuiltRequest
   {
@@ -5324,11 +6603,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func setPetPreferencesWithStreamingResponse(
     petId: Int64, options: SetPetPreferencesOptions
   ) async throws -> ByteStream {
     return try await openedStream(setPetPreferencesParams(petId: petId, options: options))
   }
+
+  /* What the specification says about updatePet. */
+  private static let updatePetMetadata = OperationMetadata(
+    operationId: "updatePet",
+    method: "PUT",
+    urlTemplate: "/pet/{petId}",
+    tags: ["pet"],
+    summary: "Update an existing pet",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Update an existing pet
   ///
@@ -5340,6 +6636,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func updatePet(petId: Int64, pet: Pet, options: UpdatePetOptions? = nil) async throws
     -> Pet
   {
@@ -5360,6 +6659,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func updatePetWithHTTPInfo(petId: Int64, pet: Pet, options: UpdatePetOptions? = nil)
     async throws -> ApiResult<Pet>
   {
@@ -5389,7 +6691,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = pet
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "PUT",
+        method: Self.updatePetMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5399,8 +6701,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "Pet",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.updatePet",
-        operationId: "updatePet",
-        urlTemplate: "/pet/{petId}",
+        operationId: Self.updatePetMetadata.operationId,
+        urlTemplate: Self.updatePetMetadata.urlTemplate,
+        metadata: Self.updatePetMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -5419,6 +6722,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of updatePet and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func updatePetAsRequest(petId: Int64, pet: Pet, options: UpdatePetOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -5432,11 +6738,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func updatePetWithStreamingResponse(
     petId: Int64, pet: Pet, options: UpdatePetOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(updatePetParams(petId: petId, pet: pet, options: options))
   }
+
+  /* What the specification says about updatePetProfile. */
+  private static let updatePetProfileMetadata = OperationMetadata(
+    operationId: "updatePetProfile",
+    method: "PATCH",
+    urlTemplate: "/pet/{petId}/profile",
+    tags: ["pet"],
+    summary: "Update a part of a pet's profile",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Update a part of a pet's profile
   /// A property that is left out keeps its value, and a property that is null is cleared.
@@ -5445,6 +6768,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: ID of the pet to update (required)
   ///   - petProfileUpdate: The request body.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func updatePetProfile(
     petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions? = nil
   ) async throws {
@@ -5454,6 +6780,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Update a part of a pet's profile, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func updatePetProfileWithHTTPInfo(
     petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -5484,7 +6813,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = petProfileUpdate
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "PATCH",
+        method: Self.updatePetProfileMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5494,8 +6823,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.updatePetProfile",
-        operationId: "updatePetProfile",
-        urlTemplate: "/pet/{petId}/profile",
+        operationId: Self.updatePetProfileMetadata.operationId,
+        urlTemplate: Self.updatePetProfileMetadata.urlTemplate,
+        metadata: Self.updatePetProfileMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -5510,12 +6840,29 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of updatePetProfile and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func updatePetProfileAsRequest(
     petId: Int64, petProfileUpdate: PetProfileUpdate, options: UpdatePetProfileOptions? = nil
   ) async throws -> BuiltRequest {
     return try await buildRequest(
       updatePetProfileParams(petId: petId, petProfileUpdate: petProfileUpdate, options: options))
   }
+
+  /* What the specification says about uploadPetCertificate. */
+  private static let uploadPetCertificateMetadata = OperationMetadata(
+    operationId: "uploadPetCertificate",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/certificate",
+    tags: ["pet"],
+    summary: "Upload the pet's adoption certificate",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Upload the pet's adoption certificate
   /// Attaches a single adoption certificate document. No metadata fields are required alongside the file.
@@ -5526,6 +6873,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetCertificate(petId: Int64, options: UploadPetCertificateOptions) async throws
     -> ApiResponse
   {
@@ -5545,6 +6895,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetCertificateWithHTTPInfo(petId: Int64, options: UploadPetCertificateOptions)
     async throws -> ApiResult<ApiResponse>
   {
@@ -5582,7 +6935,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = formBody
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.uploadPetCertificateMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5592,8 +6945,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "ApiResponse",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.uploadPetCertificate",
-        operationId: "uploadPetCertificate",
-        urlTemplate: "/pet/{petId}/certificate",
+        operationId: Self.uploadPetCertificateMetadata.operationId,
+        urlTemplate: Self.uploadPetCertificateMetadata.urlTemplate,
+        metadata: Self.uploadPetCertificateMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -5611,6 +6965,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of uploadPetCertificate and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetCertificateAsRequest(petId: Int64, options: UploadPetCertificateOptions)
     async throws -> BuiltRequest
   {
@@ -5623,11 +6980,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetCertificateWithStreamingResponse(
     petId: Int64, options: UploadPetCertificateOptions
   ) async throws -> ByteStream {
     return try await openedStream(uploadPetCertificateParams(petId: petId, options: options))
   }
+
+  /* What the specification says about uploadPetDocument. */
+  private static let uploadPetDocumentMetadata = OperationMetadata(
+    operationId: "uploadPetDocument",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/documents",
+    tags: ["pet"],
+    summary: "Attach a vet document or health record",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Attach a vet document or health record
   /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
@@ -5638,6 +7012,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetDocument(petId: Int64, options: UploadPetDocumentOptions) async throws
     -> ApiResponse
   {
@@ -5657,6 +7034,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetDocumentWithHTTPInfo(petId: Int64, options: UploadPetDocumentOptions)
     async throws -> ApiResult<ApiResponse>
   {
@@ -5712,7 +7092,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = formBody
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.uploadPetDocumentMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5722,8 +7102,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "ApiResponse",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.uploadPetDocument",
-        operationId: "uploadPetDocument",
-        urlTemplate: "/pet/{petId}/documents",
+        operationId: Self.uploadPetDocumentMetadata.operationId,
+        urlTemplate: Self.uploadPetDocumentMetadata.urlTemplate,
+        metadata: Self.uploadPetDocumentMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -5741,6 +7122,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of uploadPetDocument and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetDocumentAsRequest(petId: Int64, options: UploadPetDocumentOptions)
     async throws -> BuiltRequest
   {
@@ -5753,11 +7137,28 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetDocumentWithStreamingResponse(
     petId: Int64, options: UploadPetDocumentOptions
   ) async throws -> ByteStream {
     return try await openedStream(uploadPetDocumentParams(petId: petId, options: options))
   }
+
+  /* What the specification says about uploadPetDocumentOctet. */
+  private static let uploadPetDocumentOctetMetadata = OperationMetadata(
+    operationId: "uploadPetDocument_octet",
+    method: "POST",
+    urlTemplate: "/pet/{petId}/documents",
+    tags: ["pet"],
+    summary: "Attach a vet document or health record",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Attach a vet document or health record
   /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
@@ -5769,6 +7170,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetDocumentOctet(
     petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions? = nil
   ) async throws -> ApiResponse {
@@ -5789,6 +7193,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetDocumentOctetWithHTTPInfo(
     petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions? = nil
   ) async throws -> ApiResult<ApiResponse> {
@@ -5818,7 +7225,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = body
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.uploadPetDocumentOctetMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5828,8 +7235,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "ApiResponse",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.uploadPetDocumentOctet",
-        operationId: "uploadPetDocument_octet",
-        urlTemplate: "/pet/{petId}/documents",
+        operationId: Self.uploadPetDocumentOctetMetadata.operationId,
+        urlTemplate: Self.uploadPetDocumentOctetMetadata.urlTemplate,
+        metadata: Self.uploadPetDocumentOctetMetadata,
         rawBody: true,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
@@ -5848,6 +7256,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of uploadPetDocumentOctet and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetDocumentOctetAsRequest(
     petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions? = nil
   ) async throws -> BuiltRequest {
@@ -5861,12 +7272,29 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetDocumentOctetWithStreamingResponse(
     petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(
       uploadPetDocumentOctetParams(petId: petId, body: body, options: options))
   }
+
+  /* What the specification says about uploadPetScan. */
+  private static let uploadPetScanMetadata = OperationMetadata(
+    operationId: "uploadPetScan",
+    method: "PUT",
+    urlTemplate: "/pet/{petId}/scan",
+    tags: ["pet"],
+    summary: "Upload a scan of the pet's paperwork",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Upload a scan of the pet's paperwork
   /// Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
@@ -5879,6 +7307,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetScan(
     petId: Int64, body: BodySource, options: UploadPetScanOptions? = nil,
     requestContentType: String? = nil
@@ -5900,6 +7331,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetScanWithHTTPInfo(
     petId: Int64, body: BodySource, options: UploadPetScanOptions? = nil,
     requestContentType: String? = nil
@@ -5960,7 +7394,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let requestBody: Any? = body
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "PUT",
+        method: Self.uploadPetScanMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5970,8 +7404,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         returnType: "ByteStream",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "PetApi.uploadPetScan",
-        operationId: "uploadPetScan",
-        urlTemplate: "/pet/{petId}/scan",
+        operationId: Self.uploadPetScanMetadata.operationId,
+        urlTemplate: Self.uploadPetScanMetadata.urlTemplate,
+        metadata: Self.uploadPetScanMetadata,
         rawBody: true,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
@@ -5990,6 +7425,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Builds the request of uploadPetScan and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadPetScanAsRequest(
     petId: Int64, body: BodySource, options: UploadPetScanOptions? = nil,
     requestContentType: String? = nil

@@ -19,6 +19,7 @@ from {{packageName}}.call_hook import CallHook, CallInfo
 from {{packageName}}.clock import SystemClock
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.default_api_client import DefaultApiClient
+from {{packageName}}.operation_metadata import OperationMetadata
 from {{packageName}}.errors import (
     NetworkException,
     NetworkTimeoutException,
@@ -101,8 +102,7 @@ class _Api(BaseApi):
             ['application/json'],
             'application/json',
             extra.pop('return_type', None),
-            operation_id='getItem',
-            url_template='/items/{id}',
+            metadata=OperationMetadata('getItem', 'GET', '/items/{id}'),
         ))
 
 

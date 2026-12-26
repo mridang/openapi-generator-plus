@@ -20,31 +20,46 @@ namespace PetstoreClient.Api;
 /// </summary>
 public interface IStoreApi
 {
-    /// <summary>The <c>AUDITR153</c> operation.</summary>
+    /// <summary>
+    /// The <c>AUDITR153</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task AUDITR153Async(
         AUDITR153Options? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>AUDITR153</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>AUDITR153</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<object?>> AUDITR153WithHttpInfoAsync(
         AUDITR153Options? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>AUDITR153</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>AUDITR153</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> AUDITR153AsRequestAsync(
         AUDITR153Options? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>AuditShelves</c> operation.</summary>
+    /// <summary>
+    /// The <c>AuditShelves</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<AuditShelvesResponse> AuditShelvesAsync(
         AuditShelvesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>AuditShelves</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>AuditShelves</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<
         ApiResult<AuditShelvesResponse>
     > AuditShelvesWithHttpInfoAsync(
@@ -52,25 +67,37 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>AuditShelves</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>AuditShelves</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> AuditShelvesAsRequestAsync(
         AuditShelvesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>AuditShelves</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>AuditShelves</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> AuditShelvesWithStreamingResponseAsync(
         AuditShelvesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>CountShelves</c> operation.</summary>
+    /// <summary>
+    /// The <c>CountShelves</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<CountShelvesResponse> CountShelvesAsync(
         CountShelvesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>CountShelves</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>CountShelves</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<
         ApiResult<CountShelvesResponse>
     > CountShelvesWithHttpInfoAsync(
@@ -78,130 +105,194 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>CountShelves</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>CountShelves</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> CountShelvesAsRequestAsync(
         CountShelvesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>CountShelves</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>CountShelves</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> CountShelvesWithStreamingResponseAsync(
         CountShelvesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>CreateAccount</c> operation.</summary>
+    /// <summary>
+    /// The <c>CreateAccount</c> operation.
+    /// <para>Tags: store</para>
+    /// <para>Extensions: x-fern-retries={"disabled":true}</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Account> CreateAccountAsync(
         Account account,
         CreateAccountOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>CreateAccount</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>CreateAccount</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Extensions: x-fern-retries={"disabled":true}</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Account>> CreateAccountWithHttpInfoAsync(
         Account account,
         CreateAccountOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>CreateAccount</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>CreateAccount</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// <para>Extensions: x-fern-retries={"disabled":true}</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> CreateAccountAsRequestAsync(
         Account account,
         CreateAccountOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>CreateAccount</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>CreateAccount</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// <para>Extensions: x-fern-retries={"disabled":true}</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> CreateAccountWithStreamingResponseAsync(
         Account account,
         CreateAccountOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>DeleteOrder</c> operation.</summary>
+    /// <summary>
+    /// The <c>DeleteOrder</c> operation.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task DeleteOrderAsync(
         long orderId,
         DeleteOrderOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>DeleteOrder</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>DeleteOrder</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<object?>> DeleteOrderWithHttpInfoAsync(
         long orderId,
         DeleteOrderOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>DeleteOrder</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>DeleteOrder</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> DeleteOrderAsRequestAsync(
         long orderId,
         DeleteOrderOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ExportOrderLines</c> operation as a stream of JSON Lines items.</summary>
+    /// <summary>
+    /// The <c>ExportOrderLines</c> operation as a stream of JSON Lines items.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<JsonLinesStream<Order>> ExportOrderLinesStreamAsync(
         ExportOrderLinesOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>ExportOrderLines</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>ExportOrderLines</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> ExportOrderLinesStreamAsRequestAsync(
         ExportOrderLinesOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ExportOrderParts</c> operation as a stream of JSON Lines items.</summary>
+    /// <summary>
+    /// The <c>ExportOrderParts</c> operation as a stream of JSON Lines items.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<JsonLinesStream<Order>> ExportOrderPartsStreamAsync(
         ExportOrderPartsOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>ExportOrderParts</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>ExportOrderParts</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> ExportOrderPartsStreamAsRequestAsync(
         ExportOrderPartsOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ExportOrders</c> operation as a stream of JSON Lines items.</summary>
+    /// <summary>
+    /// The <c>ExportOrders</c> operation as a stream of JSON Lines items.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<JsonLinesStream<Order>> ExportOrdersStreamAsync(
         ExportOrdersOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>ExportOrders</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>ExportOrders</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> ExportOrdersStreamAsRequestAsync(
         ExportOrdersOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ExportOrdersSequence</c> operation as a stream of JSON Lines items.</summary>
+    /// <summary>
+    /// The <c>ExportOrdersSequence</c> operation as a stream of JSON Lines items.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<JsonLinesStream<Order>> ExportOrdersSequenceStreamAsync(
         ExportOrdersSequenceOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>ExportOrdersSequence</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>ExportOrdersSequence</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> ExportOrdersSequenceStreamAsRequestAsync(
         ExportOrdersSequenceOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ExportShelves</c> operation.</summary>
+    /// <summary>
+    /// The <c>ExportShelves</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ExportShelvesResponse> ExportShelvesAsync(
         ExportShelvesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ExportShelves</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>ExportShelves</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<
         ApiResult<ExportShelvesResponse>
     > ExportShelvesWithHttpInfoAsync(
@@ -209,157 +300,236 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>ExportShelves</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>ExportShelves</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> ExportShelvesAsRequestAsync(
         ExportShelvesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ExportShelves</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>ExportShelves</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> ExportShelvesWithStreamingResponseAsync(
         ExportShelvesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>FollowOrders</c> operation.</summary>
+    /// <summary>
+    /// The <c>FollowOrders</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Order> FollowOrdersAsync(
         FollowOrdersOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>FollowOrders</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>FollowOrders</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Order>> FollowOrdersWithHttpInfoAsync(
         FollowOrdersOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>FollowOrders</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>FollowOrders</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> FollowOrdersAsRequestAsync(
         FollowOrdersOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>FollowOrders</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>FollowOrders</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> FollowOrdersWithStreamingResponseAsync(
         FollowOrdersOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>FollowOrders</c> operation as a stream of server-sent events.</summary>
+    /// <summary>
+    /// The <c>FollowOrders</c> operation as a stream of server-sent events.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<SseStream<Order>> FollowOrdersStreamAsync(
         FollowOrdersOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>FollowOrders</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>FollowOrders</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> FollowOrdersStreamAsRequestAsync(
         FollowOrdersOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetAuditTrail</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetAuditTrail</c> operation.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBearer and apiKeyHeader</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResponse> GetAuditTrailAsync(
         GetAuditTrailOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetAuditTrail</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetAuditTrail</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBearer and apiKeyHeader</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> GetAuditTrailWithHttpInfoAsync(
         GetAuditTrailOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetAuditTrail</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetAuditTrail</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBearer and apiKeyHeader</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetAuditTrailAsRequestAsync(
         GetAuditTrailOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetAuditTrail</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetAuditTrail</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBearer and apiKeyHeader</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetAuditTrailWithStreamingResponseAsync(
         GetAuditTrailOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetBySwatch</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetBySwatch</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Category> GetBySwatchAsync(
         Swatch pathSwatch,
         GetBySwatchOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetBySwatch</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetBySwatch</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Category>> GetBySwatchWithHttpInfoAsync(
         Swatch pathSwatch,
         GetBySwatchOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetBySwatch</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetBySwatch</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetBySwatchAsRequestAsync(
         Swatch pathSwatch,
         GetBySwatchOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetBySwatch</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetBySwatch</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetBySwatchWithStreamingResponseAsync(
         Swatch pathSwatch,
         GetBySwatchOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetDefaults</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetDefaults</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Defaults> GetDefaultsAsync(
         GetDefaultsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetDefaults</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetDefaults</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Defaults>> GetDefaultsWithHttpInfoAsync(
         GetDefaultsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetDefaults</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetDefaults</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetDefaultsAsRequestAsync(
         GetDefaultsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetDefaults</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetDefaults</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetDefaultsWithStreamingResponseAsync(
         GetDefaultsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetDepartment</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetDepartment</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Department> GetDepartmentAsync(
         GetDepartmentOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetDepartment</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetDepartment</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Department>> GetDepartmentWithHttpInfoAsync(
         GetDepartmentOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetDepartment</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetDepartment</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetDepartmentAsRequestAsync(
         GetDepartmentOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetDepartment</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetDepartment</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetDepartmentWithStreamingResponseAsync(
         GetDepartmentOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetGroupedCategories</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetGroupedCategories</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<
         List<Dictionary<string, Category>>
     > GetGroupedCategoriesAsync(
@@ -367,7 +537,10 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetGroupedCategories</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetGroupedCategories</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<
         ApiResult<List<Dictionary<string, Category>>>
     > GetGroupedCategoriesWithHttpInfoAsync(
@@ -375,25 +548,37 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetGroupedCategories</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetGroupedCategories</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetGroupedCategoriesAsRequestAsync(
         GetGroupedCategoriesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetGroupedCategories</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetGroupedCategories</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetGroupedCategoriesWithStreamingResponseAsync(
         GetGroupedCategoriesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetInventory</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetInventory</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Dictionary<string, int>> GetInventoryAsync(
         GetInventoryOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetInventory</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetInventory</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<
         ApiResult<Dictionary<string, int>>
     > GetInventoryWithHttpInfoAsync(
@@ -401,19 +586,29 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetInventory</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetInventory</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetInventoryAsRequestAsync(
         GetInventoryOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetInventory</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetInventory</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetInventoryWithStreamingResponseAsync(
         GetInventoryOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetLedgerEntry</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetLedgerEntry</c> operation.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResponse> GetLedgerEntryAsync(
         string accountId,
         string pathParam,
@@ -421,7 +616,11 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetLedgerEntry</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetLedgerEntry</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> GetLedgerEntryWithHttpInfoAsync(
         string accountId,
         string pathParam,
@@ -429,7 +628,11 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetLedgerEntry</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetLedgerEntry</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetLedgerEntryAsRequestAsync(
         string accountId,
         string pathParam,
@@ -437,7 +640,11 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetLedgerEntry</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetLedgerEntry</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetLedgerEntryWithStreamingResponseAsync(
         string accountId,
         string pathParam,
@@ -445,31 +652,46 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetMatrix</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetMatrix</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<List<List<int>>> GetMatrixAsync(
         GetMatrixOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetMatrix</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetMatrix</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<List<List<int>>>> GetMatrixWithHttpInfoAsync(
         GetMatrixOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetMatrix</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetMatrix</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetMatrixAsRequestAsync(
         GetMatrixOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetMatrix</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetMatrix</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetMatrixWithStreamingResponseAsync(
         GetMatrixOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetMemo</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetMemo</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Memo> GetMemoAsync(
         string memoId,
         GetMemoServer? server = null,
@@ -477,7 +699,10 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetMemo</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetMemo</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Memo>> GetMemoWithHttpInfoAsync(
         string memoId,
         GetMemoServer? server = null,
@@ -485,7 +710,10 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetMemo</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetMemo</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetMemoAsRequestAsync(
         string memoId,
         GetMemoServer? server = null,
@@ -493,7 +721,10 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetMemo</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetMemo</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetMemoWithStreamingResponseAsync(
         string memoId,
         GetMemoServer? server = null,
@@ -501,165 +732,247 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetNativeAmount</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetNativeAmount</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<decimal> GetNativeAmountAsync(
         GetNativeAmountOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetNativeAmount</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetNativeAmount</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<decimal>> GetNativeAmountWithHttpInfoAsync(
         GetNativeAmountOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetNativeAmount</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetNativeAmount</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetNativeAmountAsRequestAsync(
         GetNativeAmountOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetNativeAmount</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetNativeAmount</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetNativeAmountWithStreamingResponseAsync(
         GetNativeAmountOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetNativeValues</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetNativeValues</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<NativeValues> GetNativeValuesAsync(
         GetNativeValuesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetNativeValues</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetNativeValues</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<NativeValues>> GetNativeValuesWithHttpInfoAsync(
         GetNativeValuesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetNativeValues</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetNativeValues</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetNativeValuesAsRequestAsync(
         GetNativeValuesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetNativeValues</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetNativeValues</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetNativeValuesWithStreamingResponseAsync(
         GetNativeValuesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetOrderById</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetOrderById</c> operation.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Order> GetOrderByIdAsync(
         long orderId,
         GetOrderByIdOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetOrderById</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetOrderById</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Order>> GetOrderByIdWithHttpInfoAsync(
         long orderId,
         GetOrderByIdOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetOrderById</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetOrderById</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetOrderByIdAsRequestAsync(
         long orderId,
         GetOrderByIdOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetOrderById</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetOrderById</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetOrderByIdWithStreamingResponseAsync(
         long orderId,
         GetOrderByIdOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetOrderByTrackingId</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetOrderByTrackingId</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Order> GetOrderByTrackingIdAsync(
         Guid trackingId,
         GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetOrderByTrackingId</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetOrderByTrackingId</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Order>> GetOrderByTrackingIdWithHttpInfoAsync(
         Guid trackingId,
         GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetOrderByTrackingId</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetOrderByTrackingId</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetOrderByTrackingIdAsRequestAsync(
         Guid trackingId,
         GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetOrderByTrackingId</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetOrderByTrackingId</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetOrderByTrackingIdWithStreamingResponseAsync(
         Guid trackingId,
         GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetStockItem</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetStockItem</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<StockItem> GetStockItemAsync(
         GetStockItemOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetStockItem</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetStockItem</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<StockItem>> GetStockItemWithHttpInfoAsync(
         GetStockItemOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetStockItem</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetStockItem</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetStockItemAsRequestAsync(
         GetStockItemOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetStockItem</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetStockItem</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetStockItemWithStreamingResponseAsync(
         GetStockItemOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetSwatch</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetSwatch</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Swatch> GetSwatchAsync(
         GetSwatchOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetSwatch</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetSwatch</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Swatch>> GetSwatchWithHttpInfoAsync(
         GetSwatchOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetSwatch</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetSwatch</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetSwatchAsRequestAsync(
         GetSwatchOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetSwatch</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetSwatch</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetSwatchWithStreamingResponseAsync(
         GetSwatchOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetSwatchGroups</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetSwatchGroups</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<List<Dictionary<string, Swatch>>> GetSwatchGroupsAsync(
         GetSwatchGroupsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetSwatchGroups</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetSwatchGroups</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<
         ApiResult<List<Dictionary<string, Swatch>>>
     > GetSwatchGroupsWithHttpInfoAsync(
@@ -667,19 +980,28 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetSwatchGroups</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetSwatchGroups</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetSwatchGroupsAsRequestAsync(
         GetSwatchGroupsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetSwatchGroups</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetSwatchGroups</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetSwatchGroupsWithStreamingResponseAsync(
         GetSwatchGroupsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetTimestampGroups</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetTimestampGroups</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<
         List<Dictionary<string, DateTimeOffset>>
     > GetTimestampGroupsAsync(
@@ -687,7 +1009,10 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetTimestampGroups</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetTimestampGroups</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<
         ApiResult<List<Dictionary<string, DateTimeOffset>>>
     > GetTimestampGroupsWithHttpInfoAsync(
@@ -695,98 +1020,143 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetTimestampGroups</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetTimestampGroups</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetTimestampGroupsAsRequestAsync(
         GetTimestampGroupsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetTimestampGroups</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetTimestampGroups</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetTimestampGroupsWithStreamingResponseAsync(
         GetTimestampGroupsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetTree</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetTree</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<TreeNode> GetTreeAsync(
         GetTreeOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetTree</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetTree</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<TreeNode>> GetTreeWithHttpInfoAsync(
         GetTreeOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetTree</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetTree</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetTreeAsRequestAsync(
         GetTreeOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetTree</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetTree</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetTreeWithStreamingResponseAsync(
         GetTreeOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetWorkspace</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetWorkspace</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Workspace> GetWorkspaceAsync(
         string quote,
         GetWorkspaceOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetWorkspace</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetWorkspace</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Workspace>> GetWorkspaceWithHttpInfoAsync(
         string quote,
         GetWorkspaceOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetWorkspace</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetWorkspace</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetWorkspaceAsRequestAsync(
         string quote,
         GetWorkspaceOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetWorkspace</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetWorkspace</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetWorkspaceWithStreamingResponseAsync(
         string quote,
         GetWorkspaceOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>HeadMemo</c> operation.</summary>
+    /// <summary>
+    /// The <c>HeadMemo</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task HeadMemoAsync(
         string memoId,
         HeadMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>HeadMemo</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>HeadMemo</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<object?>> HeadMemoWithHttpInfoAsync(
         string memoId,
         HeadMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>HeadMemo</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>HeadMemo</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> HeadMemoAsRequestAsync(
         string memoId,
         HeadMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ListNativeAmounts</c> operation.</summary>
+    /// <summary>
+    /// The <c>ListNativeAmounts</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<List<decimal>> ListNativeAmountsAsync(
         ListNativeAmountsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ListNativeAmounts</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>ListNativeAmounts</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<
         ApiResult<List<decimal>>
     > ListNativeAmountsWithHttpInfoAsync(
@@ -794,64 +1164,94 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>ListNativeAmounts</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>ListNativeAmounts</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> ListNativeAmountsAsRequestAsync(
         ListNativeAmountsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ListNativeAmounts</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>ListNativeAmounts</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> ListNativeAmountsWithStreamingResponseAsync(
         ListNativeAmountsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>LookupAccount</c> operation.</summary>
+    /// <summary>
+    /// The <c>LookupAccount</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Account> LookupAccountAsync(
         LookupAccountOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>LookupAccount</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>LookupAccount</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Account>> LookupAccountWithHttpInfoAsync(
         LookupAccountOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>LookupAccount</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>LookupAccount</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> LookupAccountAsRequestAsync(
         LookupAccountOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>LookupAccount</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>LookupAccount</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> LookupAccountWithStreamingResponseAsync(
         LookupAccountOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>OptionsMemo</c> operation.</summary>
+    /// <summary>
+    /// The <c>OptionsMemo</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task OptionsMemoAsync(
         string memoId,
         OptionsMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>OptionsMemo</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>OptionsMemo</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<object?>> OptionsMemoWithHttpInfoAsync(
         string memoId,
         OptionsMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>OptionsMemo</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>OptionsMemo</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> OptionsMemoAsRequestAsync(
         string memoId,
         OptionsMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>PatchMemo</c> operation.</summary>
+    /// <summary>
+    /// The <c>PatchMemo</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Memo> PatchMemoAsync(
         string memoId,
         Memo memo,
@@ -859,7 +1259,10 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>PatchMemo</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>PatchMemo</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Memo>> PatchMemoWithHttpInfoAsync(
         string memoId,
         Memo memo,
@@ -867,7 +1270,10 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>PatchMemo</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>PatchMemo</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> PatchMemoAsRequestAsync(
         string memoId,
         Memo memo,
@@ -875,7 +1281,10 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>PatchMemo</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>PatchMemo</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> PatchMemoWithStreamingResponseAsync(
         string memoId,
         Memo memo,
@@ -883,65 +1292,99 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>PlaceOrder</c> operation.</summary>
+    /// <summary>
+    /// The <c>PlaceOrder</c> operation.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Order> PlaceOrderAsync(
         Order? order = null,
         PlaceOrderOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>PlaceOrder</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>PlaceOrder</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Order>> PlaceOrderWithHttpInfoAsync(
         Order? order = null,
         PlaceOrderOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>PlaceOrder</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>PlaceOrder</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> PlaceOrderAsRequestAsync(
         Order? order = null,
         PlaceOrderOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>PlaceOrder</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>PlaceOrder</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> PlaceOrderWithStreamingResponseAsync(
         Order? order = null,
         PlaceOrderOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>PlanShelves</c> operation.</summary>
+    /// <summary>
+    /// The <c>PlanShelves</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<File2> PlanShelvesAsync(
         PlanShelvesOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>PlanShelves</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>PlanShelves</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<File2>> PlanShelvesWithHttpInfoAsync(
         PlanShelvesOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>PlanShelves</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>PlanShelves</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> PlanShelvesAsRequestAsync(
         PlanShelvesOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>PlanShelves</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>PlanShelves</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> PlanShelvesWithStreamingResponseAsync(
         PlanShelvesOptions options,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ReserveStock</c> operation.</summary>
+    /// <summary>
+    /// The <c>ReserveStock</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ReserveStockResponse> ReserveStockAsync(
         ReserveStockOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ReserveStock</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>ReserveStock</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<
         ApiResult<ReserveStockResponse>
     > ReserveStockWithHttpInfoAsync(
@@ -949,194 +1392,284 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>ReserveStock</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>ReserveStock</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> ReserveStockAsRequestAsync(
         ReserveStockOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ReserveStock</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>ReserveStock</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> ReserveStockWithStreamingResponseAsync(
         ReserveStockOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>SearchStore</c> operation.</summary>
+    /// <summary>
+    /// The <c>SearchStore</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<List<Order>> SearchStoreAsync(
         SearchStoreOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>SearchStore</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>SearchStore</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<List<Order>>> SearchStoreWithHttpInfoAsync(
         SearchStoreOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>SearchStore</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>SearchStore</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> SearchStoreAsRequestAsync(
         SearchStoreOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>SearchStore</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>SearchStore</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> SearchStoreWithStreamingResponseAsync(
         SearchStoreOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>SubmitAllowance</c> operation.</summary>
+    /// <summary>
+    /// The <c>SubmitAllowance</c> operation.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task SubmitAllowanceAsync(
         Allowance allowance,
         SubmitAllowanceOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>SubmitAllowance</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>SubmitAllowance</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<object?>> SubmitAllowanceWithHttpInfoAsync(
         Allowance allowance,
         SubmitAllowanceOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>SubmitAllowance</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>SubmitAllowance</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> SubmitAllowanceAsRequestAsync(
         Allowance allowance,
         SubmitAllowanceOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>SubmitTicket</c> operation.</summary>
+    /// <summary>
+    /// The <c>SubmitTicket</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<SubmitTicket> SubmitTicketAsync(
         SubmitTicket submitTicket,
         SubmitTicketOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>SubmitTicket</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>SubmitTicket</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<SubmitTicket>> SubmitTicketWithHttpInfoAsync(
         SubmitTicket submitTicket,
         SubmitTicketOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>SubmitTicket</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>SubmitTicket</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> SubmitTicketAsRequestAsync(
         SubmitTicket submitTicket,
         SubmitTicketOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>SubmitTicket</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>SubmitTicket</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> SubmitTicketWithStreamingResponseAsync(
         SubmitTicket submitTicket,
         SubmitTicketOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>SubmitTicket_0</c> operation.</summary>
+    /// <summary>
+    /// The <c>SubmitTicket_0</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task SubmitTicket_0Async(
         SubmitTicket0Options? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>SubmitTicket_0</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>SubmitTicket_0</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<object?>> SubmitTicket_0WithHttpInfoAsync(
         SubmitTicket0Options? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>SubmitTicket_0</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>SubmitTicket_0</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> SubmitTicket_0AsRequestAsync(
         SubmitTicket0Options? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>TicketsSettings</c> operation.</summary>
+    /// <summary>
+    /// The <c>TicketsSettings</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<TicketSettings> TicketsSettingsAsync(
         string ticketCode,
         TicketsSettingsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>TicketsSettings</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>TicketsSettings</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<TicketSettings>> TicketsSettingsWithHttpInfoAsync(
         string ticketCode,
         TicketsSettingsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>TicketsSettings</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>TicketsSettings</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> TicketsSettingsAsRequestAsync(
         string ticketCode,
         TicketsSettingsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>TicketsSettings</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>TicketsSettings</c> operation with its response body unread and undecoded.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> TicketsSettingsWithStreamingResponseAsync(
         string ticketCode,
         TicketsSettingsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>TraceMemo</c> operation.</summary>
+    /// <summary>
+    /// The <c>TraceMemo</c> operation.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task TraceMemoAsync(
         string memoId,
         TraceMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>TraceMemo</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>TraceMemo</c> operation with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<object?>> TraceMemoWithHttpInfoAsync(
         string memoId,
         TraceMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>TraceMemo</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>TraceMemo</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> TraceMemoAsRequestAsync(
         string memoId,
         TraceMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>WatchNotices</c> operation as a stream of server-sent events.</summary>
+    /// <summary>
+    /// The <c>WatchNotices</c> operation as a stream of server-sent events.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<SseStream<string>> WatchNoticesStreamAsync(
         WatchNoticesOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>WatchNotices</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>WatchNotices</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> WatchNoticesStreamAsRequestAsync(
         WatchNoticesOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>WatchOrderEnvelopes</c> operation as a stream of server-sent events.</summary>
+    /// <summary>
+    /// The <c>WatchOrderEnvelopes</c> operation as a stream of server-sent events.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<SseStream<Order>> WatchOrderEnvelopesStreamAsync(
         WatchOrderEnvelopesOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>WatchOrderEnvelopes</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>WatchOrderEnvelopes</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> WatchOrderEnvelopesStreamAsRequestAsync(
         WatchOrderEnvelopesOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>WatchOrders</c> operation as a stream of server-sent events.</summary>
+    /// <summary>
+    /// The <c>WatchOrders</c> operation as a stream of server-sent events.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<SseStream<Order>> WatchOrdersStreamAsync(
         WatchOrdersOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>WatchOrders</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>WatchOrders</c> operation, built and not sent.
+    /// <para>Tags: store</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> WatchOrdersStreamAsRequestAsync(
         WatchOrdersOptions? options = null,
         StreamOptions? streamOptions = null,

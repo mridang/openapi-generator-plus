@@ -42,7 +42,8 @@ import { BearerAuthenticator } from "../../src/auth/bearer-authenticator.js";
 import { BodySource } from "../../src/body-source.js";
 import { BuiltRequest } from "../../src/built-request.js";
 import { ByteStream } from "../../src/byte-stream.js";
-import type { CallHook } from "../../src/call-hook.js";
+import type { CallHook, CallInfo } from "../../src/call-hook.js";
+import { operationMetadataOf } from "../../src/operation-metadata.js";
 import { Configuration } from "../../src/configuration.js";
 import { DefaultApiClient } from "../../src/default-api-client.js";
 import { TransportOptions } from "../../src/transport-options.js";
@@ -3412,5 +3413,87 @@ describe("PetApi request controls", () => {
     ).rejects.toBeInstanceOf(NotFoundException);
 
     expect(server.seen).toHaveLength(1);
+  });
+});
+
+describe("operation metadata", () => {
+  let sent = 0;
+  const listing: ApiClient = {
+    async sendRequest(): Promise<ApiHttpResponse> {
+      sent++;
+      return {
+        statusCode: 200,
+        body: "[]",
+        headers: new ResponseHeaders({ "content-type": "application/json" }),
+      };
+    },
+  };
+  const hooked = (hook: CallHook): PetApi =>
+    new PetApi(
+      listing,
+      Configuration.builder()
+        .baseUrl("http://localhost")
+        .callHook(hook)
+        .build(),
+    );
+
+  /** What a call hook is told of findPetsByStatus, whose reply the transport makes up. */
+  async function findPetsByStatusInfo(): Promise<CallInfo> {
+    const told: CallInfo[] = [];
+    await hooked({ start: (info) => void told.push(info) }).findPetsByStatus();
+    return told[0]!;
+  }
+
+  // bhv: opmeta001
+  test("the call hook is told the tags summary deprecation security and extensions of the operation", async () => {
+    const info = await findPetsByStatusInfo();
+
+    expect(info.operationId).toBe("findPetsByStatus");
+    expect(info.tags).toEqual(["pet", "adoptions"]);
+    expect(info.summary).toBe("Finds Pets by status");
+    expect(info.deprecated).toBe(true);
+    expect(info.security).toEqual([
+      [{ scheme: "petStoreBasic", scopes: [] }],
+      [{ scheme: "petStoreBearer", scopes: [] }],
+    ]);
+    expect(Object.keys(info.extensions ?? {})).toEqual([
+      "x-speakeasy-deprecation-message",
+      "x-speakeasy-deprecation-replacement",
+      "x-ms-deprecation",
+    ]);
+    expect(info.extensions?.["x-ms-deprecation"]).toBe(
+      '{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}',
+    );
+  });
+
+  // bhv: opmeta002
+  test("the annotation of an operation method holds what the call hook is told", async () => {
+    const info = await findPetsByStatusInfo();
+    const metadata = operationMetadataOf(PetApi.prototype.findPetsByStatus)!;
+
+    expect(metadata.operationId).toBe(info.operationId);
+    expect(metadata.method).toBe(info.method);
+    expect(metadata.urlTemplate).toBe(info.urlTemplate);
+    expect(metadata.tags).toEqual(info.tags);
+    expect(metadata.summary).toBe(info.summary);
+    expect(metadata.deprecated).toBe(info.deprecated);
+    expect(metadata.security).toEqual(info.security);
+    expect(metadata.extensions).toEqual(info.extensions);
+  });
+
+  // bhv: opmeta003
+  test("a call hook refuses an operation by its tag and nothing is sent", async () => {
+    const refusal = new Error("refused");
+    const api = hooked({
+      start: (info) => {
+        if (info.tags?.includes("adoptions")) {
+          throw refusal;
+        }
+      },
+    });
+    sent = 0;
+
+    await expect(api.findPetsByStatus()).rejects.toBe(refusal);
+    expect(sent).toBe(0);
   });
 });

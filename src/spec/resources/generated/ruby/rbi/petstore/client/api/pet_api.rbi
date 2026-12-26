@@ -113,6 +113,8 @@ module Petstore::Client
       end
       def initialize(api_client = T.unsafe(nil), config = T.unsafe(nil), authenticator = T.unsafe(nil), scheme_authenticators = T.unsafe(nil)); end
 
+      ADD_PET_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(pet: Models::Pet, options: T.nilable(Options::AddPetOptions)).returns(Models::Pet) }
       def add_pet(pet, options = T.unsafe(nil)); end
 
@@ -140,6 +142,8 @@ module Petstore::Client
       end
       def add_pet_as_request(pet, options = T.unsafe(nil)); end
 
+      ADD_PET_LABEL_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(pet_id: Integer, pet_label: Models::PetLabel, options: T.nilable(Options::AddPetLabelOptions)).void }
       def add_pet_label(pet_id, pet_label, options = T.unsafe(nil)); end
 
@@ -161,6 +165,8 @@ module Petstore::Client
       end
       def add_pet_label_as_request(pet_id, pet_label, options = T.unsafe(nil)); end
 
+      ADD_PET_LABEL_FORM_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(pet_id: Integer, options: Options::AddPetLabelFormOptions).void }
       def add_pet_label_form(pet_id, options); end
 
@@ -180,6 +186,8 @@ module Petstore::Client
       end
       def add_pet_label_form_as_request(pet_id, options); end
 
+      ADD_PET_PHOTOS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(pet_id: Integer, options: Options::AddPetPhotosOptions).returns(T::Array[Models::Photo]) }
       def add_pet_photos(pet_id, options); end
 
@@ -196,6 +204,8 @@ module Petstore::Client
 
       sig { params(pet_id: Integer, options: Options::AddPetPhotosOptions).returns(::Petstore::Client::BuiltRequest) }
       def add_pet_photos_as_request(pet_id, options); end
+
+      ADD_PET_TREATMENT_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -233,6 +243,8 @@ module Petstore::Client
       end
       def add_pet_treatment_as_request(pet_id, pet_treatment, options = T.unsafe(nil)); end
 
+      APPEND_PET_NOTE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(pet_id: Integer, options: T.nilable(Options::AppendPetNoteOptions)).void }
       def append_pet_note(pet_id, options = T.unsafe(nil)); end
 
@@ -252,6 +264,8 @@ module Petstore::Client
       end
       def append_pet_note_as_request(pet_id, options = T.unsafe(nil)); end
 
+      ATTACH_PET_FILES_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(pet_id: Integer, options: Options::AttachPetFilesOptions).returns(Models::ApiResponse) }
       def attach_pet_files(pet_id, options); end
 
@@ -269,6 +283,8 @@ module Petstore::Client
       sig { params(pet_id: Integer, options: Options::AttachPetFilesOptions).returns(::Petstore::Client::BuiltRequest) }
       def attach_pet_files_as_request(pet_id, options); end
 
+      ATTACH_PET_IMAGE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(pet_id: Integer, options: Options::AttachPetImageOptions).returns(Models::ApiResponse) }
       def attach_pet_image(pet_id, options); end
 
@@ -285,6 +301,8 @@ module Petstore::Client
 
       sig { params(pet_id: Integer, options: Options::AttachPetImageOptions).returns(::Petstore::Client::BuiltRequest) }
       def attach_pet_image_as_request(pet_id, options); end
+
+      CREATE_ADOPTION_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -318,6 +336,8 @@ module Petstore::Client
       end
       def create_adoption_as_request(adoption, options = T.unsafe(nil)); end
 
+      DELETE_PET_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(pet_id: Integer, options: T.nilable(Options::DeletePetOptions)).void }
       def delete_pet(pet_id, options = T.unsafe(nil)); end
 
@@ -336,6 +356,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def delete_pet_as_request(pet_id, options = T.unsafe(nil)); end
+
+      DOWNLOAD_PET_DOCUMENT_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -364,6 +386,8 @@ module Petstore::Client
       end
       def download_pet_document_as_request(pet_id, document_id, options = T.unsafe(nil)); end
 
+      FIND_PETS_BORN_ON_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(born_on: Date, options: T.nilable(Options::FindPetsBornOnOptions)).returns(T::Array[Models::Pet]) }
       def find_pets_born_on(born_on, options = T.unsafe(nil)); end
 
@@ -391,6 +415,8 @@ module Petstore::Client
       end
       def find_pets_born_on_as_request(born_on, options = T.unsafe(nil)); end
 
+      FIND_PETS_BY_STATUS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::FindPetsByStatusOptions)).returns(T::Array[Models::Pet]) }
       def find_pets_by_status(options = T.unsafe(nil)); end
 
@@ -406,6 +432,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::FindPetsByStatusOptions)).returns(::Petstore::Client::BuiltRequest) }
       def find_pets_by_status_as_request(options = T.unsafe(nil)); end
+
+      GET_EXTERNAL_PET_INFO_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -443,6 +471,8 @@ module Petstore::Client
       end
       def get_external_pet_info_as_request(pet_id, options = T.unsafe(nil), server: T.unsafe(nil)); end
 
+      GET_MULTI_SERVER_PET_INFO_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           pet_id: Integer,
@@ -479,6 +509,8 @@ module Petstore::Client
       end
       def get_multi_server_pet_info_as_request(pet_id, options = T.unsafe(nil), server: T.unsafe(nil)); end
 
+      GET_PET_AVATAR_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           pet_id: Integer,
@@ -502,6 +534,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def get_pet_avatar_as_request(pet_id, options = T.unsafe(nil)); end
+
+      GET_PET_AVATAR_THUMBNAIL_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(pet_id: Integer, options: T.nilable(Options::GetPetAvatarThumbnailOptions)).returns(String) }
       def get_pet_avatar_thumbnail(pet_id, options = T.unsafe(nil)); end
@@ -529,6 +563,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def get_pet_avatar_thumbnail_as_request(pet_id, options = T.unsafe(nil)); end
+
+      GET_PET_BY_ID_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -566,6 +602,8 @@ module Petstore::Client
       end
       def get_pet_by_id_as_request(pet_id, options = T.unsafe(nil), server: T.unsafe(nil)); end
 
+      GET_PET_BY_NAME_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(name: String, options: Options::GetPetByNameOptions).returns(Models::Pet) }
       def get_pet_by_name(name, options); end
 
@@ -583,6 +621,8 @@ module Petstore::Client
       sig { params(name: String, options: Options::GetPetByNameOptions).returns(::Petstore::Client::BuiltRequest) }
       def get_pet_by_name_as_request(name, options); end
 
+      GET_PET_BY_NOTE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: Options::GetPetByNoteOptions).returns(Models::Pet) }
       def get_pet_by_note(options); end
 
@@ -594,6 +634,8 @@ module Petstore::Client
 
       sig { params(options: Options::GetPetByNoteOptions).returns(::Petstore::Client::BuiltRequest) }
       def get_pet_by_note_as_request(options); end
+
+      GET_PET_PASSPORT_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(pet_id: Integer, options: T.nilable(Options::GetPetPassportOptions)).returns(Models::PetPassport) }
       def get_pet_passport(pet_id, options = T.unsafe(nil)); end
@@ -622,6 +664,8 @@ module Petstore::Client
       end
       def get_pet_passport_as_request(pet_id, options = T.unsafe(nil)); end
 
+      GET_PET_PHOTO_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           pet_id: Integer,
@@ -648,6 +692,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def get_pet_photo_as_request(pet_id, photo_id, options = T.unsafe(nil)); end
+
+      GET_PET_PHOTO_JPEG_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -676,6 +722,8 @@ module Petstore::Client
       end
       def get_pet_photo_jpeg_as_request(pet_id, photo_id, options = T.unsafe(nil)); end
 
+      GET_PET_PHOTO_PNG_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           pet_id: Integer,
@@ -702,6 +750,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def get_pet_photo_png_as_request(pet_id, photo_id, options = T.unsafe(nil)); end
+
+      GET_PET_SUMMARY_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(pet_id: Integer, as_of: Date, options: Options::GetPetSummaryOptions).returns(String) }
       def get_pet_summary(pet_id, as_of, options); end
@@ -732,6 +782,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def get_pet_summary_as_request(pet_id, as_of, options); end
+
+      GET_PET_TAG_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -769,6 +821,8 @@ module Petstore::Client
       end
       def get_pet_tag_as_request(pet_id, tag_name, options = T.unsafe(nil)); end
 
+      GET_STAGING_PET_INFO_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           pet_id: Integer,
@@ -805,6 +859,8 @@ module Petstore::Client
       end
       def get_staging_pet_info_as_request(pet_id, options = T.unsafe(nil), server: T.unsafe(nil)); end
 
+      LIST_PET_ARCHIVE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::ListPetArchiveOptions)).returns(Models::PetArchivePage) }
       def list_pet_archive(options = T.unsafe(nil)); end
 
@@ -820,6 +876,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::ListPetArchiveOptions)).returns(::Petstore::Client::BuiltRequest) }
       def list_pet_archive_as_request(options = T.unsafe(nil)); end
+
+      LIST_PET_CATALOG_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(options: T.nilable(Options::ListPetCatalogOptions)).returns(Models::PetCatalogPage) }
       def list_pet_catalog(options = T.unsafe(nil)); end
@@ -844,6 +902,8 @@ module Petstore::Client
       end
       def list_pet_catalog_pages(options = T.unsafe(nil)); end
 
+      LIST_PET_EVENTS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::ListPetEventsOptions)).returns(Models::PetEventPage) }
       def list_pet_events(options = T.unsafe(nil)); end
 
@@ -866,6 +926,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::Paginator[String, String])
       end
       def list_pet_events_pages(options = T.unsafe(nil)); end
+
+      LIST_PET_FEED_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(options: T.nilable(Options::ListPetFeedOptions)).returns(T::Array[Models::Pet]) }
       def list_pet_feed(options = T.unsafe(nil)); end
@@ -890,6 +952,8 @@ module Petstore::Client
       end
       def list_pet_feed_pages(options = T.unsafe(nil)); end
 
+      LIST_PET_MATCHES_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::ListPetMatchesOptions)).returns(Models::PetMatchPage) }
       def list_pet_matches(options = T.unsafe(nil)); end
 
@@ -905,6 +969,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::ListPetMatchesOptions)).returns(::Petstore::Client::BuiltRequest) }
       def list_pet_matches_as_request(options = T.unsafe(nil)); end
+
+      LIST_PET_NEXT_URL_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(options: T.nilable(Options::ListPetNextUrlOptions)).returns(Models::PetNextUrlPage) }
       def list_pet_next_url(options = T.unsafe(nil)); end
@@ -929,6 +995,8 @@ module Petstore::Client
       end
       def list_pet_next_url_pages(options = T.unsafe(nil)); end
 
+      LIST_PET_NOTES_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::ListPetNotesOptions)).returns(Models::PetNotePage) }
       def list_pet_notes(options = T.unsafe(nil)); end
 
@@ -951,6 +1019,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::Paginator[String, String])
       end
       def list_pet_notes_pages(options = T.unsafe(nil)); end
+
+      LIST_PET_OFFSETS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(options: T.nilable(Options::ListPetOffsetsOptions)).returns(Models::PetOffsetPage) }
       def list_pet_offsets(options = T.unsafe(nil)); end
@@ -975,6 +1045,8 @@ module Petstore::Client
       end
       def list_pet_offsets_pages(options = T.unsafe(nil)); end
 
+      LIST_PET_PAGE_NUMBERS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::ListPetPageNumbersOptions)).returns(Models::PetPageNumberPage) }
       def list_pet_page_numbers(options = T.unsafe(nil)); end
 
@@ -997,6 +1069,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::Paginator[Models::Pet, Integer])
       end
       def list_pet_page_numbers_pages(options = T.unsafe(nil)); end
+
+      LIST_PETS_AFTER_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(options: T.nilable(Options::ListPetsAfterOptions)).returns(Models::PetAfterPage) }
       def list_pets_after(options = T.unsafe(nil)); end
@@ -1021,6 +1095,8 @@ module Petstore::Client
       end
       def list_pets_after_pages(options = T.unsafe(nil)); end
 
+      POST_NOTE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(post_note_request: Models::PostNoteRequest, options: T.nilable(Options::PostNoteOptions)).void }
       def post_note(post_note_request, options = T.unsafe(nil)); end
 
@@ -1040,6 +1116,8 @@ module Petstore::Client
       end
       def post_note_as_request(post_note_request, options = T.unsafe(nil)); end
 
+      POST_NOTE_XML_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(post_note_request: Models::PostNoteRequest, options: T.nilable(Options::PostNoteXmlOptions)).void }
       def post_note_xml(post_note_request, options = T.unsafe(nil)); end
 
@@ -1058,6 +1136,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def post_note_xml_as_request(post_note_request, options = T.unsafe(nil)); end
+
+      READ_PET_AS_MACHINE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(pet_id: Integer, options: T.nilable(Options::ReadPetAsMachineOptions)).returns(Models::Pet) }
       def read_pet_as_machine(pet_id, options = T.unsafe(nil)); end
@@ -1086,6 +1166,8 @@ module Petstore::Client
       end
       def read_pet_as_machine_as_request(pet_id, options = T.unsafe(nil)); end
 
+      RECORD_PET_CATALOG_ENTRY_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           pet_id: Integer,
@@ -1113,6 +1195,8 @@ module Petstore::Client
       end
       def record_pet_catalog_entry_as_request(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = T.unsafe(nil)); end
 
+      REGISTER_PET_WEBHOOK_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(pet_id: Integer, options: Options::RegisterPetWebhookOptions).void }
       def register_pet_webhook(pet_id, options); end
 
@@ -1131,6 +1215,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def register_pet_webhook_as_request(pet_id, options); end
+
+      SCHEDULE_PET_REMINDER_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -1159,6 +1245,8 @@ module Petstore::Client
       end
       def schedule_pet_reminder_as_request(pet_id, options, pet_label); end
 
+      SEARCH_PETS_BY_OWNER_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: Options::SearchPetsByOwnerOptions).returns(Models::PetNotePage) }
       def search_pets_by_owner(options); end
 
@@ -1177,6 +1265,8 @@ module Petstore::Client
 
       sig { params(options: Options::SearchPetsByOwnerOptions).returns(::Petstore::Client::Paginator[String, String]) }
       def search_pets_by_owner_pages(options); end
+
+      SET_PET_AVATAR_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -1205,6 +1295,8 @@ module Petstore::Client
       end
       def set_pet_avatar_as_request(pet_id, set_pet_avatar_request, options = T.unsafe(nil)); end
 
+      SET_PET_AVATAR_JPEG_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           pet_id: Integer,
@@ -1231,6 +1323,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def set_pet_avatar_jpeg_as_request(pet_id, body, options = T.unsafe(nil)); end
+
+      SET_PET_AVATAR_PNG_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -1259,6 +1353,8 @@ module Petstore::Client
       end
       def set_pet_avatar_png_as_request(pet_id, body, options = T.unsafe(nil)); end
 
+      SET_PET_AVATAR_THUMBNAIL_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           pet_id: Integer,
@@ -1286,6 +1382,8 @@ module Petstore::Client
       end
       def set_pet_avatar_thumbnail_as_request(pet_id, set_pet_avatar_thumbnail_request, options = T.unsafe(nil)); end
 
+      SET_PET_PREFERENCES_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(pet_id: Integer, options: Options::SetPetPreferencesOptions).returns(Models::ApiResponse) }
       def set_pet_preferences(pet_id, options); end
 
@@ -1312,6 +1410,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def set_pet_preferences_as_request(pet_id, options); end
+
+      UPDATE_PET_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -1349,6 +1449,8 @@ module Petstore::Client
       end
       def update_pet_as_request(pet_id, pet, options = T.unsafe(nil)); end
 
+      UPDATE_PET_PROFILE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig do
         params(
           pet_id: Integer,
@@ -1375,6 +1477,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def update_pet_profile_as_request(pet_id, pet_profile_update, options = T.unsafe(nil)); end
+
+      UPLOAD_PET_CERTIFICATE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig { params(pet_id: Integer, options: Options::UploadPetCertificateOptions).returns(Models::ApiResponse) }
       def upload_pet_certificate(pet_id, options); end
@@ -1403,6 +1507,8 @@ module Petstore::Client
       end
       def upload_pet_certificate_as_request(pet_id, options); end
 
+      UPLOAD_PET_DOCUMENT_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(pet_id: Integer, options: Options::UploadPetDocumentOptions).returns(Models::ApiResponse) }
       def upload_pet_document(pet_id, options); end
 
@@ -1429,6 +1535,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def upload_pet_document_as_request(pet_id, options); end
+
+      UPLOAD_PET_DOCUMENT_OCTET_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(
@@ -1465,6 +1573,8 @@ module Petstore::Client
         ).returns(::Petstore::Client::BuiltRequest)
       end
       def upload_pet_document_octet_as_request(pet_id, body, options = T.unsafe(nil)); end
+
+      UPLOAD_PET_SCAN_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(

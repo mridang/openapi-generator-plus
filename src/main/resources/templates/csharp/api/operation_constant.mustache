@@ -1,0 +1,11 @@
+{{#vendorExtensions.op.metadataDeclarations}}
+
+    private static readonly {{{packageName}}}.OperationMetadata {{vendorExtensions.cs.metadataName}} = new("{{{operationId}}}", "{{{method}}}", "{{{urlTemplate}}}")
+    {
+        Tags = [{{#tags}}{{lead}}"{{{value}}}"{{/tags}}],
+        Summary = "{{{summary}}}",
+        Deprecated = {{deprecated}},
+        Security = [{{#security}}{{lead}}[{{#requirements}}{{lead}}new {{{packageName}}}.SecurityRequirement("{{{scheme}}}", [{{#scopes}}{{lead}}"{{{value}}}"{{/scopes}}]){{/requirements}}]{{/security}}],
+        Extensions = new Dictionary<string, string> { {{#extensions}}{{lead}}["{{{name}}}"] = "{{{value}}}"{{/extensions}} }.AsReadOnly(),
+    };
+{{/vendorExtensions.op.metadataDeclarations}}

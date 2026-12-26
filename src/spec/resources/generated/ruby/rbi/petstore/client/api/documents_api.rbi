@@ -13,6 +13,8 @@ module Petstore::Client
       end
       def initialize(api_client = T.unsafe(nil), config = T.unsafe(nil), authenticator = T.unsafe(nil), scheme_authenticators = T.unsafe(nil)); end
 
+      SEARCH_DOCUMENTS_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::SearchDocumentsOptions)).returns(Models::DocumentShapes) }
       def search_documents(options = T.unsafe(nil)); end
 

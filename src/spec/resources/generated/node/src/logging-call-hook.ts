@@ -63,8 +63,9 @@ export function createLoggingCallHook(logger?: CallLogger): CallHook {
       if (logger === undefined) {
         return;
       }
+      const tags = info.tags?.join(",") || undefined;
+      const operation = { "operation.name": info.operationId };
       const described = {
-        "operation.name": info.operationId,
         "http.request.method": info.method,
         "server.address": info.serverAddress,
         "url.template": info.urlTemplate,
@@ -77,6 +78,7 @@ export function createLoggingCallHook(logger?: CallLogger): CallHook {
           logger.warn(
             "HTTP call will be retried",
             present({
+              ...operation,
               ...described,
               "retry.reason": retryReasonOf(retry),
               "retry.attempt": retry.attempt,
@@ -91,6 +93,8 @@ export function createLoggingCallHook(logger?: CallLogger): CallHook {
           logger.debug(
             "HTTP call finished",
             present({
+              ...operation,
+              "operation.tags": tags,
               ...described,
               "http.response.status_code":
                 outcome.statusCode > 0 ? outcome.statusCode : undefined,

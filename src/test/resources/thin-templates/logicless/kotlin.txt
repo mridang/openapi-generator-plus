@@ -479,3 +479,17 @@ loop downloadCalls
 template kotlin/models/union_match.mustache
 loop ktMatches
 loop matchCases
+template kotlin/api/operation_annotation.mustache
+template kotlin/api/operation_constant.mustache
+template kotlin/api/operation_metadata_doc.mustache
+template kotlin/operation_details.mustache
+template kotlin/operation_metadata.mustache
+template kotlin/security_requirement.mustache
+loop vendorExtensions.op.metadata
+loop vendorExtensions.op.metadataDeclarations
+loop tags
+loop security
+loop requirements
+loop scopes
+loop extensions
+loop vendorExtensions.kt.metadataDocLines

@@ -33,6 +33,7 @@ use crate::errors::api_exception::ApiException;
 use crate::errors::configuration_exception::ConfigurationException;
 use crate::header_selector::HeaderSelector;
 use crate::json_lines_stream::JsonLinesStream;
+use crate::operation_metadata::OperationMetadata;
 use crate::sse_stream::{EventOpener, SseStream};
 use crate::stream_options::StreamOptions;
 use crate::trace_context_util;
@@ -267,6 +268,8 @@ pub(crate) struct InvokeApiParams<'a> {
     pub operation_id: &'a str,
     /// The path template of the operation, handed to the call hook.
     pub url_template: &'a str,
+    /// What the specification says about the operation, handed to the call hook.
+    pub metadata: &'static OperationMetadata,
     /// Query parameters as `(name, value, allow_reserved)` triples. When
     /// `allow_reserved` is true (OAS `allowReserved: true`), the value's RFC 3986
     /// reserved characters are left literal on the wire; otherwise the value is
@@ -335,6 +338,7 @@ pub(crate) struct OperationCall {
     pub path: String,
     pub operation_id: &'static str,
     pub url_template: &'static str,
+    pub metadata: &'static OperationMetadata,
     pub query_params: Vec<(String, String, bool)>,
     pub header_params: HashMap<String, String>,
     pub body: Option<Vec<u8>>,
@@ -358,6 +362,7 @@ impl OperationCall {
             path: &self.path,
             operation_id: self.operation_id,
             url_template: self.url_template,
+            metadata: self.metadata,
             query_params: std::mem::take(&mut self.query_params),
             header_params: std::mem::take(&mut self.header_params),
             body: self.body.take(),
@@ -995,6 +1000,11 @@ impl BaseApi {
             url: strip_query_and_fragment(&request_url[..url_end]).to_string(),
             server_address: server_address_of(&request_url[..url_end]),
             clock: clock.clone(),
+            tags: params.metadata.tags,
+            summary: params.metadata.summary,
+            deprecated: params.metadata.deprecated,
+            security: params.metadata.security,
+            extensions: params.metadata.extensions,
         });
         let hooked = scope.is_hooked();
         /* A number the hook replaced or removed stays as the hook left it. */
@@ -2955,6 +2965,7 @@ mod tests {
             path: "/items",
             operation_id: "echo_operation",
             url_template: "/items/{id}",
+            metadata: &crate::operation_metadata::OperationMetadata::NONE,
             query_params: Vec::new(),
             header_params,
             body: None,
@@ -3050,6 +3061,7 @@ mod tests {
             path: "/slow",
             operation_id: "echo_operation",
             url_template: "/items/{id}",
+            metadata: &crate::operation_metadata::OperationMetadata::NONE,
             query_params: Vec::new(),
             header_params: HashMap::new(),
             body: None,
@@ -3142,6 +3154,7 @@ mod tests {
             path: "/probe",
             operation_id: "echo_operation",
             url_template: "/items/{id}",
+            metadata: &crate::operation_metadata::OperationMetadata::NONE,
             query_params: Vec::new(),
             header_params: HashMap::new(),
             body: None,
@@ -3204,6 +3217,7 @@ mod tests {
             path: "/probe",
             operation_id: "echo_operation",
             url_template: "/items/{id}",
+            metadata: &crate::operation_metadata::OperationMetadata::NONE,
             query_params: Vec::new(),
             header_params: HashMap::from([("X-Request-ID".to_string(), "mine".to_string())]),
             body: None,
@@ -3246,6 +3260,7 @@ mod tests {
             path: "/probe/echo",
             operation_id: "echo_operation",
             url_template: "/items/{id}",
+            metadata: &crate::operation_metadata::OperationMetadata::NONE,
             query_params: Vec::new(),
             header_params: HashMap::new(),
             body: None,
@@ -3385,6 +3400,7 @@ mod tests {
             path: "/items/7",
             operation_id: "echo_operation",
             url_template: "/items/{id}",
+            metadata: &crate::operation_metadata::OperationMetadata::NONE,
             query_params: vec![("token".to_string(), "secret".to_string(), false)],
             header_params,
             body: None,
@@ -4027,6 +4043,7 @@ mod tests {
             path: "/text",
             operation_id: "echo_operation",
             url_template: "/items/{id}",
+            metadata: &crate::operation_metadata::OperationMetadata::NONE,
             query_params: Vec::new(),
             header_params: HashMap::new(),
             body: None,
@@ -5247,6 +5264,7 @@ mod tests {
             path: "/items/7".to_string(),
             operation_id: "echo_operation",
             url_template: "/items/{id}",
+            metadata: &crate::operation_metadata::OperationMetadata::NONE,
             query_params: Vec::new(),
             header_params: HashMap::new(),
             body: None,
