@@ -6031,7 +6031,8 @@ public class BaseApiTest
         string Method,
         string Path,
         string Body,
-        IReadOnlyDictionary<string, string> Headers
+        IReadOnlyDictionary<string, string> Headers,
+        string Query = ""
     )
     {
         public string? Authorization => Headers.GetValueOrDefault("Authorization");
@@ -6127,7 +6128,8 @@ public class BaseApiTest
                     request.Method.Method,
                     request.RequestUri!.AbsolutePath,
                     body,
-                    headers
+                    headers,
+                    request.RequestUri.Query
                 )
             );
             var response = new HttpResponseMessage((System.Net.HttpStatusCode)answer.Status)
@@ -6587,6 +6589,44 @@ public class BaseApiTest
         );
         Assert.Same(failure, raised);
         Assert.Single(api.Requests);
+
+        /* A timeout inside the callback is such an error too: no call was cancelled, so the call that
+           waited for the run gets it as well and does not run the callback again. */
+        int runs = 0;
+        var timeout = new TaskCanceledException("the sign-in page timed out");
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var authenticator = new BearerAuthenticator(ChallengingApi.Host, "old");
+        HookedApi shared = Hooked(Over(api), null, ChallengingApi.Host);
+        global::System.Threading.Tasks.Task<ApiResult<object>> CallAsync() =>
+            shared.CallAsync<object>("/items/7", auth: authenticator);
+        authenticator.SetChallengeCallback(
+            async (challenge, call, authServer, cancellationToken) =>
+            {
+                runs++;
+                await gate.Task;
+                throw timeout;
+            }
+        );
+        global::System.Threading.Tasks.Task<ApiResult<object>> first = CallAsync();
+        global::System.Threading.Tasks.Task<ApiResult<object>> second = CallAsync();
+        gate.SetResult();
+        Assert.Same(timeout, await Assert.ThrowsAsync<TaskCanceledException>(() => first));
+        Assert.Same(timeout, await Assert.ThrowsAsync<TaskCanceledException>(() => second));
+        Assert.Equal(1, runs);
+
+        /* A callback that uses the client it answers for gets the error of the API and does not hang. */
+        authenticator.SetChallengeCallback(
+            async (challenge, call, authServer, cancellationToken) =>
+            {
+                runs++;
+                _ = await CallAsync();
+                return null;
+            }
+        );
+        _ = await Assert
+            .ThrowsAsync<UnauthorizedException>(CallAsync)
+            .WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.Equal(2, runs);
     }
 
     [Fact(DisplayName = "the time of the callback does not count against the timeout of the call")]
@@ -6962,6 +7002,140 @@ public class BaseApiTest
         Assert.StartsWith("Digest ", sent[1], StringComparison.Ordinal);
         Assert.Contains("nc=00000002", sent[2], StringComparison.Ordinal);
         Assert.Equal("Bearer new", sent[3]);
+    }
+
+    [Fact(
+        DisplayName = "a callback that returns the authenticator itself sends its own credentials with the scopes of the call"
+    )]
+    [Trait("bhv", "challenge023")]
+    public async global::System.Threading.Tasks.Task ACallbackThatReturnsTheAuthenticatorItselfSendsItsOwnCredentialsWithTheScopesOfTheCall()
+    {
+        using var api = new ChallengingApi(request =>
+            request.Path == "/token"
+                ? new ChallengedAnswer(200, "{\"access_token\":\"issued\"}")
+                : Accepting(request, "restored", 401, StepUpChallenge)
+        );
+        string[] scopes = ["items:write"];
+        int runs = 0;
+        var authenticator = new OAuth2ClientCredentialsAuthenticator(
+            ChallengingApi.Host,
+            "id",
+            new SecretString("secret"),
+            new Uri(ChallengingApi.Host + "/token"),
+            ["items:read"]
+        );
+        authenticator.SetChallengeCallback(
+            (challenge, call, authServer, cancellationToken) =>
+            {
+                runs++;
+                authenticator.RestoreToken(
+                    new OAuth2Token { AccessToken = new SecretString("restored"), Scopes = scopes }
+                );
+                return global::System.Threading.Tasks.Task.FromResult<IAuthenticator?>(
+                    authenticator
+                );
+            }
+        );
+        _ = await GetItemAsync(api, authenticator.WithScopes(scopes));
+        _ = await GetItemAsync(api, authenticator.WithScopes(scopes));
+        Assert.Equal(1, runs);
+        Assert.Equal(["Bearer issued", "Bearer restored", "Bearer restored"], api.Sent("/items/7"));
+        Assert.Single(api.Forms("/token"));
+    }
+
+    [Fact(
+        DisplayName = "new credentials replace a default header of the same name and remove the header of the old ones"
+    )]
+    [Trait("bhv", "challenge024")]
+    public async global::System.Threading.Tasks.Task NewCredentialsReplaceADefaultHeaderOfTheSameNameAndRemoveTheHeaderOfTheOldOnes()
+    {
+        using var api = new ChallengingApi(request =>
+            request.Headers.GetValueOrDefault("X-Api-Key") == "secret"
+                ? new ChallengedAnswer(200, "{}")
+                : new ChallengedAnswer(401, "{}", StepUpChallenge)
+        );
+        var authenticator = new BearerAuthenticator(ChallengingApi.Host, "old");
+        authenticator.SetChallengeCallback(
+            (challenge, call, authServer, cancellationToken) =>
+                global::System.Threading.Tasks.Task.FromResult<IAuthenticator?>(
+                    new ApiKeyAuthenticator(
+                        ChallengingApi.Host,
+                        "X-Api-Key",
+                        "secret",
+                        ApiKeyLocation.Header
+                    )
+                )
+        );
+        var configuration = new Configuration(
+            ChallengingApi.Host,
+            new Dictionary<string, string> { ["X-Api-Key"] = "public" }
+        );
+        ApiResult<object> result = await new HookedApi(Over(api), configuration).CallAsync<object>(
+            "/items/7",
+            auth: authenticator
+        );
+        Assert.Equal(200, result.StatusCode);
+        Assert.Equal(
+            ["public", "secret"],
+            api.Requests.Select(request => request.Headers["X-Api-Key"])
+        );
+        Assert.Equal(["Bearer old", null], api.Sent("/items/7"));
+    }
+
+    [Theory(
+        DisplayName = "the replay takes the headers of new credentials only and a later call their query as well"
+    )]
+    [Trait("bhv", "challenge025")]
+    [InlineData(ApiKeyLocation.Query)]
+    [InlineData(ApiKeyLocation.Cookie)]
+    public async global::System.Threading.Tasks.Task TheReplayTakesTheHeadersOfNewCredentialsOnlyAndALaterCallTheirQueryAsWell(
+        ApiKeyLocation location
+    )
+    {
+        int requests = 0;
+        using var api = new ChallengingApi(_ =>
+            ++requests == 1
+                ? new ChallengedAnswer(401, "{}", StepUpChallenge)
+                : new ChallengedAnswer(200, "{}")
+        );
+        var authenticator = new ApiKeyAuthenticator(ChallengingApi.Host, "key", "old", location);
+        authenticator.SetChallengeCallback(
+            (challenge, call, authServer, cancellationToken) =>
+                global::System.Threading.Tasks.Task.FromResult<IAuthenticator?>(
+                    new ApiKeyAuthenticator(ChallengingApi.Host, "key", "new", location)
+                )
+        );
+        _ = await GetItemAsync(api, authenticator);
+        _ = await GetItemAsync(api, authenticator);
+        Assert.Equal(
+            ["key=old", "key=old", "key=new"],
+            api.Requests.Select(request =>
+                location == ApiKeyLocation.Query
+                    ? request.Query.TrimStart('?')
+                    : request.Headers["Cookie"]
+            )
+        );
+    }
+
+    [Fact(DisplayName = "a callback that is replaced while it runs gives nothing")]
+    [Trait("bhv", "challenge026")]
+    public async global::System.Threading.Tasks.Task ACallbackThatIsReplacedWhileItRunsGivesNothing()
+    {
+        using var api = new ChallengingApi(request =>
+            Accepting(request, "new", 401, StepUpChallenge)
+        );
+        var authenticator = new BearerAuthenticator(ChallengingApi.Host, "old");
+        authenticator.SetChallengeCallback(
+            (challenge, call, authServer, cancellationToken) =>
+            {
+                authenticator.SetChallengeCallback(null);
+                return global::System.Threading.Tasks.Task.FromResult<IAuthenticator?>(
+                    new BearerAuthenticator(ChallengingApi.Host, "new")
+                );
+            }
+        );
+        _ = await Assert.ThrowsAsync<UnauthorizedException>(() => GetItemAsync(api, authenticator));
+        Assert.Equal(["Bearer old"], api.Sent("/items/7"));
     }
 
     [Fact(

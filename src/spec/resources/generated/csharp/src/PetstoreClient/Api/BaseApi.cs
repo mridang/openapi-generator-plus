@@ -1057,7 +1057,6 @@ public abstract class BaseApi
     /// <summary>The authenticator of a call whose challenge callback is set, and the state it was sent in.</summary>
     private sealed record Challenged(
         IAuthenticator Configured,
-        IAuthenticator Owner,
         ChallengeResponder Responder,
         IAuthenticator? Given,
         long Runs
@@ -1086,7 +1085,6 @@ public abstract class BaseApi
                 {
                     return new Challenged(
                         configured,
-                        part,
                         authenticator.ChallengeResponder,
                         given,
                         runs
@@ -1136,7 +1134,6 @@ public abstract class BaseApi
                     challenge,
                     info,
                     new AuthServerClient(ApiClient),
-                    challenged.Owner,
                     challenged.Runs,
                     cancellationToken
                 )
