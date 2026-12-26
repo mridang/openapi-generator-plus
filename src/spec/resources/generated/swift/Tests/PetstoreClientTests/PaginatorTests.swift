@@ -22,14 +22,16 @@ import Testing
   private struct PagedReply: Sendable {
     var status = 200
     var body = "{}"
-    var headers: [String] = []
+    var headers: [String: String] = [:]
     var delayMillis = 0
 
-    static func ok(_ body: String, _ headers: String...) -> PagedReply {
+    static func ok(_ body: String, _ headers: [String: String] = [:]) -> PagedReply {
       return PagedReply(body: body, headers: headers)
     }
 
-    static func failed(_ status: Int, _ body: String = "{}", _ headers: String...) -> PagedReply {
+    static func failed(_ status: Int, _ body: String = "{}", _ headers: [String: String] = [:])
+      -> PagedReply
+    {
       return PagedReply(status: status, body: body, headers: headers)
     }
 
@@ -46,40 +48,31 @@ import Testing
     let query: [String: String]
     let headers: [String: String]
 
-    init(head: String) {
-      let lines = head.components(separatedBy: "\r\n")
-      let target = lines.first?.split(separator: " ").dropFirst().first.map(String.init) ?? "/"
-      let parts = URLComponents(string: "http://host" + target)
-      path = parts?.path ?? target
+    init(_ request: LoopbackRequest) {
+      let parts = URLComponents(string: "http://host" + request.target)
+      path = parts?.path ?? request.target
       var found: [String: String] = [:]
       for item in parts?.queryItems ?? [] { found[item.name] = item.value ?? "" }
       query = found
-      var seenHeaders: [String: String] = [:]
-      for line in lines.dropFirst() {
-        guard let colon = line.firstIndex(of: ":") else { continue }
-        let name = line[..<colon].lowercased()
-        seenHeaders[name] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
-      }
-      headers = seenHeaders
+      headers = Dictionary(
+        request.headers.map { ($0.key.lowercased(), $0.value) },
+        uniquingKeysWith: { _, last in last })
     }
 
     func param(_ name: String) -> String? { query[name] }
   }
 
   private func pagedServer(
-    _ answer: @escaping @Sendable (PagedRequest, Int) -> PagedReply
-  ) throws -> RawServer {
-    return try RawServer { connection, hit, head in
-      let reply = answer(PagedRequest(head: head), hit)
-      if reply.delayMillis > 0 {
-        Foundation.Thread.sleep(forTimeInterval: Double(reply.delayMillis) / 1000)
-      }
-      let bytes = Data(reply.body.utf8)
-      var text = "HTTP/1.1 \(reply.status) Test\r\nContent-Type: application/json\r\n"
-      for header in reply.headers { text += header + "\r\n" }
-      text += "Content-Length: \(bytes.count)\r\nConnection: close\r\n\r\n"
-      connection.send(Data(text.utf8) + bytes)
+    ownOrigin: Bool = false, _ answer: @escaping @Sendable (PagedRequest, Int) -> PagedReply
+  ) throws -> LoopbackServer {
+    let handler: @Sendable (LoopbackRequest, Int) -> LoopbackResponse = { request, hit in
+      let reply = answer(PagedRequest(request), hit)
+      return LoopbackResponse(
+        status: reply.status,
+        headers: reply.headers.merging(["Content-Type": "application/json"]) { given, _ in given },
+        body: Data(reply.body.utf8), delay: Double(reply.delayMillis) / 1000)
     }
+    return try ownOrigin ? LoopbackServer(handler: handler) : LoopbackServer.mount(handler: handler)
   }
 
   private func pagedPet(_ name: String) -> String {
@@ -94,7 +87,7 @@ import Testing
   }
 
   /// A catalog of `pages` pages of `size` pets; the cursor of page n is "c" and n.
-  private func catalogServer(_ pages: Int, _ size: Int) throws -> RawServer {
+  private func catalogServer(_ pages: Int, _ size: Int) throws -> LoopbackServer {
     return try pagedServer { request, _ in
       let page = request.param("cursor").flatMap { Int($0.dropFirst()) } ?? 0
       return .ok(self.catalogBody(page, size, pages))
@@ -102,14 +95,14 @@ import Testing
   }
 
   /// A feed of `pages` pages of one pet each; every page but the last names the next one in a Link header.
-  private func feedServer(_ pages: Int) throws -> RawServer {
+  private func feedServer(_ pages: Int) throws -> LoopbackServer {
     let origin = LockedValue<String>("")
     let server = try pagedServer { request, _ in
       let index = request.param("page").flatMap { Int($0) } ?? 0
       let link =
         "</pet/feed?page=\(index)>; rel=\"prev\", <\(origin.get())/pet/feed?page=\(index + 1)&secret=s3>; title=\"a, b\"; rel=\"next\""
       return index + 1 < pages
-        ? .ok("[\(self.pagedPet("f\(index)"))]", "Link: \(link)")
+        ? .ok("[\(self.pagedPet("f\(index)"))]", ["Link": link])
         : .ok("[\(self.pagedPet("f\(index)"))]")
     }
     origin.set(server.origin)
@@ -117,7 +110,7 @@ import Testing
   }
 
   /// Five pets in total, served two at a time from the offset the request names.
-  private func offsetServer() throws -> RawServer {
+  private func offsetServer() throws -> LoopbackServer {
     return try pagedServer { request, _ in
       let from = request.param("offset").flatMap { Int($0) } ?? 0
       return .ok("{\"items\":[\(self.petsJSON(min(from, 5), min(from + 2, 5)))]}")
@@ -125,7 +118,7 @@ import Testing
   }
 
   /// Five pets in total, two to a numbered page, from page 1.
-  private func pageNumberServer() throws -> RawServer {
+  private func pageNumberServer() throws -> LoopbackServer {
     return try pagedServer { request, _ in
       let index = request.param("page").flatMap { Int($0) } ?? 1
       let from = (index - 1) * 2
@@ -135,7 +128,7 @@ import Testing
   }
 
   /// Five pets in total, two to a page, each page with the id of its last pet and a has_more flag.
-  private func afterServer() throws -> RawServer {
+  private func afterServer() throws -> LoopbackServer {
     return try pagedServer { request, _ in
       let from = request.param("starting_after").flatMap { Int($0.dropFirst()) }.map { $0 + 1 } ?? 0
       let to = min(from + 2, 5)
@@ -145,7 +138,7 @@ import Testing
   }
 
   /// Three pets, one to a page, each page with the URL of the next one in its body.
-  private func nextUrlServer(_ pages: Int) throws -> RawServer {
+  private func nextUrlServer(_ pages: Int) throws -> LoopbackServer {
     let origin = LockedValue<String>("")
     let server = try pagedServer { request, _ in
       let index = request.param("p").flatMap { Int($0) } ?? 0
@@ -164,10 +157,10 @@ import Testing
   }
 
   private func pagedPetApi(
-    _ server: RawServer, maxRetries: Int = 0, headers: [String: String] = [:],
+    _ origin: String, maxRetries: Int = 0, headers: [String: String] = [:],
     authenticator: Authenticator? = nil
   ) throws -> PetApi {
-    var config = ConfigurationBuilder().baseURL(server.origin)
+    var config = ConfigurationBuilder().baseURL(origin)
     for (name, value) in headers { config = config.defaultHeader(name: name, value: value) }
     let transport = try TransportOptionsBuilder().maxRetries(maxRetries).build()
     return PetApi(
@@ -181,8 +174,8 @@ import Testing
     return found
   }
 
-  private func paramsSeen(_ server: RawServer, _ name: String) -> [String?] {
-    return server.heads.map { PagedRequest(head: $0).param(name) }
+  private func paramsSeen(_ server: LoopbackServer, _ name: String) -> [String?] {
+    return server.requests.map { PagedRequest($0).param(name) }
   }
 
   /// An authenticator whose header differs on every call.
@@ -213,7 +206,7 @@ import Testing
   func testAPagedOperationReadsNoPageUntilTheFirstItemOrPageIsRequested() async throws {
     let server = try catalogServer(2, 2)
     defer { server.stop() }
-    let paginator = try pagedPetApi(server).listPetCatalogPages()
+    let paginator = try pagedPetApi(server.origin).listPetCatalogPages()
     #expect(server.hits == 0, "the method sends nothing")
     let items = paginator.items()
     let pages = paginator.pages()
@@ -235,7 +228,7 @@ import Testing
     let server = try catalogServer(3, 2)
     defer { server.stop() }
     #expect(
-      try await names(try pagedPetApi(server).listPetCatalogPages().items())
+      try await names(try pagedPetApi(server.origin).listPetCatalogPages().items())
         == ["p0-0", "p0-1", "p1-0", "p1-1", "p2-0", "p2-1"])
     #expect(paramsSeen(server, "cursor") == [nil, "c1", "c2"])
   }
@@ -246,7 +239,7 @@ import Testing
   func testTheNextRequestIsSentOnlyWhenTheConsumerAsksForMoreItems() async throws {
     let server = try catalogServer(3, 2)
     defer { server.stop() }
-    var items = try pagedPetApi(server).listPetCatalogPages().items().makeAsyncIterator()
+    var items = try pagedPetApi(server.origin).listPetCatalogPages().items().makeAsyncIterator()
     #expect(try await items.next() != nil)
     #expect(try await items.next() != nil)
     try await _Concurrency.Task.sleep(nanoseconds: 100_000_000)
@@ -266,7 +259,7 @@ import Testing
     let server = try offsetServer()
     defer { server.stop() }
     #expect(
-      try await names(try pagedPetApi(server).listPetOffsetsPages().items()) == [
+      try await names(try pagedPetApi(server.origin).listPetOffsetsPages().items()) == [
         "p0", "p1", "p2", "p3", "p4",
       ])
     #expect(paramsSeen(server, "offset") == [nil, "2", "4", "5"])
@@ -279,7 +272,7 @@ import Testing
     let server = try pageNumberServer()
     defer { server.stop() }
     #expect(
-      try await names(try pagedPetApi(server).listPetPageNumbersPages().items()) == [
+      try await names(try pagedPetApi(server.origin).listPetPageNumbersPages().items()) == [
         "p0", "p1", "p2", "p3", "p4",
       ])
     #expect(paramsSeen(server, "page") == [nil, "2", "3", "4"])
@@ -292,7 +285,7 @@ import Testing
     let server = try afterServer()
     defer { server.stop() }
     #expect(
-      try await names(try pagedPetApi(server).listPetsAfterPages().items()) == [
+      try await names(try pagedPetApi(server.origin).listPetsAfterPages().items()) == [
         "p0", "p1", "p2", "p3", "p4",
       ])
     #expect(paramsSeen(server, "starting_after") == [nil, "p1", "p3"])
@@ -306,25 +299,28 @@ import Testing
     let server = try feedServer(3)
     defer { server.stop() }
     #expect(
-      try await names(try pagedPetApi(server).listPetFeedPages().items()) == ["f0", "f1", "f2"])
+      try await names(try pagedPetApi(server.origin).listPetFeedPages().items()) == [
+        "f0", "f1", "f2",
+      ])
     #expect(paramsSeen(server, "page") == [nil, "1", "2"])
-    #expect(PagedRequest(head: server.heads[2]).path == "/pet/feed")
+    #expect(PagedRequest(server.requests[2]).path == "/pet/feed")
   }
 
   /* A Link next URL on another origin is refused and no credentials are sent to it. */
   // bhv: pagination008
   @Test("a link next URL on another origin is refused and no credentials are sent to it")
   func testALinkNextURLOnAnotherOriginIsRefusedAndNoCredentialsAreSentToIt() async throws {
-    let elsewhere = try pagedServer { _, _ in .ok("[\(self.pagedPet("stolen"))]") }
+    let elsewhere = try pagedServer(ownOrigin: true) { _, _ in .ok("[\(self.pagedPet("stolen"))]") }
     defer { elsewhere.stop() }
-    let origin = try pagedServer { _, _ in
-      .ok("[\(self.pagedPet("f0"))]", "Link: <\(elsewhere.origin)/pet/feed?page=1>; rel=\"next\"")
+    let origin = try pagedServer(ownOrigin: true) { _, _ in
+      .ok(
+        "[\(self.pagedPet("f0"))]", ["Link": "<\(elsewhere.origin)/pet/feed?page=1>; rel=\"next\""])
     }
     defer { origin.stop() }
-    let api = try pagedPetApi(origin, headers: ["Authorization": "Bearer secret"])
+    let api = try pagedPetApi(origin.origin, headers: ["Authorization": "Bearer secret"])
     var items = api.listPetFeedPages().items().makeAsyncIterator()
     #expect(try await items.next()?.name == "f0", "the page before the foreign link is delivered")
-    #expect(PagedRequest(head: origin.heads[0]).headers["authorization"] == "Bearer secret")
+    #expect(PagedRequest(origin.requests[0]).headers["authorization"] == "Bearer secret")
     let error = await #expect(throws: PaginationException.self) { _ = try await items.next() }
     #expect(error?.message.contains("page=1") == false)
     #expect(elsewhere.hits == 0, "nothing was sent to the other origin")
@@ -346,8 +342,8 @@ import Testing
       }
       defer { server.stop() }
       #expect(
-        try await names(try pagedPetApi(server).listPetCatalogPages().items()) == ["only"], "\(end)"
-      )
+        try await names(try pagedPetApi(server.origin).listPetCatalogPages().items()) == ["only"],
+        "\(end)")
       #expect(server.hits == 2, "the empty page continued and the end ended: \(end)")
     }
   }
@@ -358,11 +354,11 @@ import Testing
   func testPagesYieldOnePagePerResponseWithItsItemsStatusHeadersBodyAndNextCursor() async throws {
     let server = try pagedServer { request, _ in
       let page = request.param("cursor").flatMap { Int($0.dropFirst()) } ?? 0
-      return .ok(self.catalogBody(page, 2, 2), "X-Page: \(page)")
+      return .ok(self.catalogBody(page, 2, 2), ["X-Page": "\(page)"])
     }
     defer { server.stop() }
     var pages: [Page<Pet, String>] = []
-    for try await page in try pagedPetApi(server).listPetCatalogPages().pages() {
+    for try await page in try pagedPetApi(server.origin).listPetCatalogPages().pages() {
       pages.append(page)
     }
     #expect(pages.count == 2)
@@ -385,11 +381,11 @@ import Testing
   {
     let server = try catalogServer(3, 1)
     defer { server.stop() }
-    let api = try pagedPetApi(server)
+    let api = try pagedPetApi(server.origin)
     #expect(
       try await names(api.listPetCatalogPages(options: ListPetCatalogOptions(cursor: "c1")).items())
         == ["p1-0", "p2-0"])
-    #expect(PagedRequest(head: server.heads[0]).param("cursor") == "c1")
+    #expect(PagedRequest(server.requests[0]).param("cursor") == "c1")
   }
 
   /* Resuming with the next cursor of a page continues with the following page. */
@@ -398,7 +394,7 @@ import Testing
   func testResumingWithTheNextCursorOfAPageContinuesWithTheFollowingPage() async throws {
     let server = try catalogServer(3, 1)
     defer { server.stop() }
-    let api = try pagedPetApi(server)
+    let api = try pagedPetApi(server.origin)
     var pages = api.listPetCatalogPages().pages().makeAsyncIterator()
     let first = try #require(try await pages.next())
     let resume = try #require(first.nextCursor)
@@ -418,12 +414,12 @@ import Testing
     let server = try catalogServer(3, 1)
     defer { server.stop() }
     _ = try await names(
-      try pagedPetApi(server).listPetCatalogPages(
+      try pagedPetApi(server.origin).listPetCatalogPages(
         options: ListPetCatalogOptions(limit: 1, headers: ["X-Keep": "yes"])
       ).items())
     #expect(server.hits == 3)
-    for head in server.heads {
-      let request = PagedRequest(head: head)
+    for head in server.requests {
+      let request = PagedRequest(head)
       #expect(request.param("limit") == "1")
       #expect(request.headers["x-keep"] == "yes")
     }
@@ -439,7 +435,7 @@ import Testing
       .ok("{\"items\":[\(self.pagedPet("p\(number)"))],\"next_cursor\":\"c1\"}")
     }
     defer { server.stop() }
-    var items = try pagedPetApi(server).listPetCatalogPages().items().makeAsyncIterator()
+    var items = try pagedPetApi(server.origin).listPetCatalogPages().items().makeAsyncIterator()
     #expect(try await items.next()?.name == "p1")
     #expect(
       try await items.next()?.name == "p2", "the page that repeated the cursor is still delivered")
@@ -460,7 +456,7 @@ import Testing
       request.param("cursor") == nil ? .ok(self.catalogBody(0, 2, 3)) : .failed(404)
     }
     defer { server.stop() }
-    var items = try pagedPetApi(server).listPetCatalogPages().items().makeAsyncIterator()
+    var items = try pagedPetApi(server.origin).listPetCatalogPages().items().makeAsyncIterator()
     #expect(try await items.next()?.name == "p0-0")
     #expect(try await items.next()?.name == "p0-1")
     let error = await #expect(throws: NotFoundException.self) { _ = try await items.next() }
@@ -475,13 +471,13 @@ import Testing
   func testA503OnTheSecondPageIsRetriedUnderTheRetryRulesAndIterationContinues() async throws {
     let server = try pagedServer { _, number in
       number == 2
-        ? .failed(503, "{}", "Retry-After: 0") : .ok(self.catalogBody(number == 1 ? 0 : 1, 1, 2))
+        ? .failed(503, "{}", ["Retry-After": "0"])
+        : .ok(self.catalogBody(number == 1 ? 0 : 1, 1, 2))
     }
     defer { server.stop() }
     #expect(
-      try await names(try pagedPetApi(server, maxRetries: 2).listPetCatalogPages().items()) == [
-        "p0-0", "p1-0",
-      ])
+      try await names(try pagedPetApi(server.origin, maxRetries: 2).listPetCatalogPages().items())
+        == ["p0-0", "p1-0"])
     #expect(paramsSeen(server, "cursor") == [nil, "c1", "c1"])
   }
 
@@ -491,15 +487,16 @@ import Testing
   func testThePerCallTimeoutHeadersAndRetryCountApplyToEachPageRequest() async throws {
     let server = try pagedServer { _, number in
       number % 2 == 1
-        ? .failed(503, "{}", "Retry-After: 0") : .ok(self.catalogBody(number == 2 ? 0 : 1, 1, 2))
+        ? .failed(503, "{}", ["Retry-After": "0"])
+        : .ok(self.catalogBody(number == 2 ? 0 : 1, 1, 2))
     }
     defer { server.stop() }
     _ = try await names(
-      try pagedPetApi(server, maxRetries: 5).listPetCatalogPages(
+      try pagedPetApi(server.origin, maxRetries: 5).listPetCatalogPages(
         options: ListPetCatalogOptions(headers: ["X-Trace": "t1"], maxRetries: 1)
       ).items())
     #expect(server.hits == 4, "each page was tried twice: one try and one retry")
-    for head in server.heads { #expect(PagedRequest(head: head).headers["x-trace"] == "t1") }
+    for head in server.requests { #expect(PagedRequest(head).headers["x-trace"] == "t1") }
 
     /* The per-call timeout reaches the transport on every page request: the transport allows
      * 0.3 seconds, the call 2 seconds, so two pages that take 0.6 seconds each arrive, and the
@@ -527,7 +524,7 @@ import Testing
   func testStoppingEarlySendsNoFurtherRequestAndLeavesNothingToClose() async throws {
     let server = try catalogServer(3, 2)
     defer { server.stop() }
-    let api = try pagedPetApi(server)
+    let api = try pagedPetApi(server.origin)
     for try await pet in api.listPetCatalogPages().items() {
       #expect(pet.name == "p0-0")
       break
@@ -556,7 +553,7 @@ import Testing
       }
     }
     defer { server.stop() }
-    let paginator = try pagedPetApi(server).listPetCatalogPages(
+    let paginator = try pagedPetApi(server.origin).listPetCatalogPages(
       options: ListPetCatalogOptions(timeout: 20_000))
     let call = _Concurrency.Task { () -> Error? in
       do {
@@ -585,7 +582,7 @@ import Testing
   func testIteratingASecondTimeStartsAgainFromTheStartingPosition() async throws {
     let server = try catalogServer(2, 2)
     defer { server.stop() }
-    let paginator = try pagedPetApi(server).listPetCatalogPages()
+    let paginator = try pagedPetApi(server.origin).listPetCatalogPages()
     let first = try await names(paginator.items())
     let second = try await names(paginator.items())
     #expect(second == first)
@@ -603,7 +600,7 @@ import Testing
         : .ok("{\"items\":[{\"id\":\"not a number\",\"name\":\"x\",\"photoUrls\":[]}]}")
     }
     defer { server.stop() }
-    var items = try pagedPetApi(server).listPetCatalogPages().items().makeAsyncIterator()
+    var items = try pagedPetApi(server.origin).listPetCatalogPages().items().makeAsyncIterator()
     #expect(try await items.next()?.name == "p0-0")
     await #expect(throws: SerializationException.self) { _ = try await items.next() }
     #expect(try await items.next() == nil)
@@ -616,9 +613,9 @@ import Testing
     let server = try catalogServer(3, 1)
     defer { server.stop() }
     _ = try await names(
-      try pagedPetApi(server, authenticator: CountingAuth()).listPetCatalogPages().items())
+      try pagedPetApi(server.origin, authenticator: CountingAuth()).listPetCatalogPages().items())
     #expect(
-      server.heads.map { PagedRequest(head: $0).headers["authorization"] }
+      server.requests.map { PagedRequest($0).headers["authorization"] }
         == ["Bearer n1", "Bearer n2", "Bearer n3"])
   }
 
@@ -626,13 +623,13 @@ import Testing
   // bhv: pagination023
   @Test("an error from a link driven page request carries the path without the query")
   func testAnErrorFromALinkDrivenPageRequestCarriesThePathWithoutTheQuery() async throws {
-    let server = try pagedServer { request, _ in
+    let server = try pagedServer(ownOrigin: true) { request, _ in
       request.param("page") != nil
         ? .failed(500)
-        : .ok("[\(self.pagedPet("f0"))]", "Link: </pet/feed?page=1&secret=s3>; rel=\"next\"")
+        : .ok("[\(self.pagedPet("f0"))]", ["Link": "</pet/feed?page=1&secret=s3>; rel=\"next\""])
     }
     defer { server.stop() }
-    var items = try pagedPetApi(server).listPetFeedPages().items().makeAsyncIterator()
+    var items = try pagedPetApi(server.origin).listPetFeedPages().items().makeAsyncIterator()
     #expect(try await items.next()?.name == "f0")
     let error = await #expect(throws: ApiException.self) { _ = try await items.next() }
     #expect(error?.statusCode == 500)
@@ -675,7 +672,7 @@ import Testing
       .ok(request.path == "/pet/feed" ? "[\(self.pagedPet("f0"))]" : "{}")
     }
     defer { server.stop() }
-    let api = try pagedPetApi(server)
+    let api = try pagedPetApi(server.origin)
     let catalog = ListPetCatalogOptions(limit: 1)
     let feed = ListPetFeedOptions(limit: 1)
     let notes = ListPetNotesOptions()
@@ -708,7 +705,9 @@ import Testing
     }
     defer { server.stop() }
     var events: [String] = []
-    for try await event in try pagedPetApi(server).listPetEventsPages() { events.append(event) }
+    for try await event in try pagedPetApi(server.origin).listPetEventsPages() {
+      events.append(event)
+    }
     #expect(events == ["e1", "e2"])
     #expect(paramsSeen(server, "since") == [nil, "u1"])
   }
@@ -720,14 +719,14 @@ import Testing
     let server = try feedServer(3)
     defer { server.stop() }
     _ = try await names(
-      try pagedPetApi(server).listPetFeedPages(
+      try pagedPetApi(server.origin).listPetFeedPages(
         options: ListPetFeedOptions(limit: 1, headers: ["X-Keep": "yes"])
       ).items())
     #expect(server.hits == 3)
-    for head in server.heads { #expect(PagedRequest(head: head).headers["x-keep"] == "yes") }
+    for head in server.requests { #expect(PagedRequest(head).headers["x-keep"] == "yes") }
     #expect(
-      PagedRequest(head: server.heads[0]).param("limit") == "1",
-      "the first page carries the page size")
+      PagedRequest(server.requests[0]).param("limit") == "1", "the first page carries the page size"
+    )
   }
 
   /* The cursor for the next page is taken from the accepted response, never from a retried attempt. */
@@ -736,15 +735,14 @@ import Testing
   func testTheNextPagesCursorComesFromTheAcceptedResponseNeverFromARetriedAttempt() async throws {
     let server = try pagedServer { request, number in
       if number == 1 {
-        return .failed(503, "{\"items\":[],\"next_cursor\":\"WRONG\"}", "Retry-After: 0")
+        return .failed(503, "{\"items\":[],\"next_cursor\":\"WRONG\"}", ["Retry-After": "0"])
       }
       return .ok(self.catalogBody(request.param("cursor") == nil ? 0 : 1, 1, 2))
     }
     defer { server.stop() }
     #expect(
-      try await names(try pagedPetApi(server, maxRetries: 2).listPetCatalogPages().items()) == [
-        "p0-0", "p1-0",
-      ])
+      try await names(try pagedPetApi(server.origin, maxRetries: 2).listPetCatalogPages().items())
+        == ["p0-0", "p1-0"])
     #expect(paramsSeen(server, "cursor") == [nil, nil, "c1"])
   }
 
@@ -823,15 +821,19 @@ import Testing
     let server = try nextUrlServer(3)
     defer { server.stop() }
     #expect(
-      try await names(try pagedPetApi(server).listPetNextUrlPages().items()) == ["f0", "f1", "f2"])
+      try await names(try pagedPetApi(server.origin).listPetNextUrlPages().items()) == [
+        "f0", "f1", "f2",
+      ])
     #expect(paramsSeen(server, "p") == [nil, "1", "2"])
-    let elsewhere = try pagedServer { _, _ in .ok("{\"items\":[\(self.pagedPet("stolen"))]}") }
+    let elsewhere = try pagedServer(ownOrigin: true) { _, _ in
+      .ok("{\"items\":[\(self.pagedPet("stolen"))]}")
+    }
     defer { elsewhere.stop() }
-    let origin = try pagedServer { _, _ in
+    let origin = try pagedServer(ownOrigin: true) { _, _ in
       .ok("{\"items\":[\(self.pagedPet("f0"))],\"next_url\":\"\(elsewhere.origin)/pet/next?p=1\"}")
     }
     defer { origin.stop() }
-    var items = try pagedPetApi(origin, headers: ["Authorization": "Bearer secret"])
+    var items = try pagedPetApi(origin.origin, headers: ["Authorization": "Bearer secret"])
       .listPetNextUrlPages().items().makeAsyncIterator()
     #expect(try await items.next()?.name == "f0", "the page before the foreign URL is delivered")
     let error = await #expect(throws: PaginationException.self) { _ = try await items.next() }
@@ -850,7 +852,7 @@ import Testing
     }
     defer { server.stop() }
     var rows: [String] = []
-    for try await row in try pagedPetApi(server).listPetNotesPages() { rows.append(row) }
+    for try await row in try pagedPetApi(server.origin).listPetNotesPages() { rows.append(row) }
     #expect(
       rows == ["a", "b", "c"], "the operation whose names are no known cursor is paged by its hint")
     #expect(paramsSeen(server, "pos") == [nil, "n1"])
@@ -868,8 +870,9 @@ import Testing
     #expect(root is PaginationException)
     do {
       _ = try await names(
-        try pagedPetApi(server).listPetCatalogPages(options: ListPetCatalogOptions(cursor: "c1"))
-          .items())
+        try pagedPetApi(server.origin).listPetCatalogPages(
+          options: ListPetCatalogOptions(cursor: "c1")
+        ).items())
       Issue.record("the repeated cursor must raise")
     } catch let error {
       #expect(error is PaginationException)
@@ -893,22 +896,25 @@ import Testing
   func testARequestUrlOnAPagesMethodIsTheFirstPageOnly() async throws {
     let server = try catalogServer(3, 1)
     defer { server.stop() }
-    let paginator = try pagedPetApi(server).listPetCatalogPages(
-      options: ListPetCatalogOptions(requestUrl: server.url("/saved/list?cursor=c1")))
+    let paginator = try pagedPetApi(server.origin).listPetCatalogPages(
+      options: ListPetCatalogOptions(requestUrl: server.origin + "/saved/list?cursor=c1"))
     /* Every read starts again from the URL. */
     for _ in 0..<2 {
       #expect(try await names(paginator.items()) == ["p1-0", "p2-0"])
     }
     #expect(paramsSeen(server, "cursor") == ["c1", "c2", "c1", "c2"])
-    #expect(server.heads.map { $0.hasPrefix("GET /saved/list?") } == [true, false, true, false])
+    #expect(
+      server.requests.map { "\($0.method) \($0.target)".hasPrefix("GET /saved/list?") } == [
+        true, false, true, false,
+      ])
 
     /* A cursor of the caller is where the documented list starts; the URL still comes first. */
     let resumed = try catalogServer(3, 1)
     defer { resumed.stop() }
     _ = try await names(
-      try pagedPetApi(resumed).listPetCatalogPages(
+      try pagedPetApi(resumed.origin).listPetCatalogPages(
         options: ListPetCatalogOptions(
-          cursor: "c0", requestUrl: resumed.url("/saved/list?cursor=c1"))
+          cursor: "c0", requestUrl: resumed.origin + "/saved/list?cursor=c1")
       ).items())
     #expect(paramsSeen(resumed, "cursor") == ["c1", "c2"])
 
@@ -916,21 +922,24 @@ import Testing
     defer { links.stop() }
     #expect(
       try await names(
-        try pagedPetApi(links).listPetNextUrlPages(
-          options: ListPetNextUrlOptions(requestUrl: links.url("/saved/feed?p=1"))
+        try pagedPetApi(links.origin).listPetNextUrlPages(
+          options: ListPetNextUrlOptions(requestUrl: links.origin + "/saved/feed?p=1")
         ).items()) == ["f1", "f2"])
-    #expect(links.heads.map { $0.hasPrefix("GET /saved/feed?") } == [true, false])
+    #expect(
+      links.requests.map { "\($0.method) \($0.target)".hasPrefix("GET /saved/feed?") } == [
+        true, false,
+      ])
 
     /* The credential follows the URL of each page: a next page at home has it again. */
-    let elsewhere = try pagedServer { _, _ in
+    let elsewhere = try pagedServer(ownOrigin: true) { _, _ in
       .ok("{\"items\":[\(self.pagedPet("f0"))],\"next_url\":\"\(links.origin)/pet/next?p=2\"}")
     }
     defer { elsewhere.stop() }
     _ = try await names(
-      try pagedPetApi(links, authenticator: CountingAuth()).listPetNextUrlPages(
-        options: ListPetNextUrlOptions(requestUrl: elsewhere.url("/saved/feed"))
+      try pagedPetApi(links.origin, authenticator: CountingAuth()).listPetNextUrlPages(
+        options: ListPetNextUrlOptions(requestUrl: elsewhere.origin + "/saved/feed")
       ).items())
-    #expect(elsewhere.heads.first?.contains("Bearer n") == false)
-    #expect(links.heads.last?.contains("Bearer n") == true)
+    #expect(elsewhere.requests.map { $0.header("Authorization") } == [nil])
+    #expect(links.requests.last?.header("Authorization")?.hasPrefix("Bearer n") == true)
   }
 }

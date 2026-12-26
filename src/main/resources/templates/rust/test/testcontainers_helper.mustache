@@ -74,9 +74,7 @@ fn resolve_host(container: &testcontainers::Container<GenericImage>) -> String {
 /// `start()` returns once the container is running, but Docker publishes the
 /// port mapping a moment later. Under load that gap widens, and the first read
 /// fails with `PortNotExposed` — which failed roughly one run in two here,
-/// taking a different test with it each time. Squid has no startup log line to
-/// wait on, so a fixed three-second sleep stood in for readiness and lost the
-/// race whenever the daemon was busy.
+/// taking a different test with it each time.
 fn port_when_mapped(
     container: &testcontainers::Container<GenericImage>,
     port: u16,
@@ -93,6 +91,36 @@ fn port_when_mapped(
                 std::thread::sleep(std::time::Duration::from_millis(250));
             }
         }
+    }
+}
+
+/// Waits until the proxy serves on a port, and returns `host:port`.
+///
+/// Squid has no startup log line to wait on, and a published port accepts
+/// connections before the proxy behind it does. Squid answers a plain `GET /`
+/// with a 400 as soon as it serves, so a status line is the sign it is ready.
+fn when_proxy_answers(host: &str, port: u16) -> String {
+    use std::io::{Read, Write};
+
+    let address = format!("{host}:{port}");
+    let answers = || -> std::io::Result<bool> {
+        let mut stream = std::net::TcpStream::connect(&address)?;
+        stream.set_read_timeout(Some(std::time::Duration::from_secs(5)))?;
+        stream.write_all(b"GET / HTTP/1.1\r\nHost: proxy\r\nConnection: close\r\n\r\n")?;
+        let mut start = [0u8; 5];
+        stream.read_exact(&mut start)?;
+        Ok(&start == b"HTTP/")
+    };
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    loop {
+        let outcome = answers();
+        if matches!(outcome, Ok(true)) {
+            return address;
+        }
+        if std::time::Instant::now() >= deadline {
+            panic!("Squid did not answer on {address} within 60s: {outcome:?}");
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
     }
 }
 
@@ -257,10 +285,10 @@ fn init_containers_inner() -> TestContainers {
             .expect("Failed to start Squid container");
 
         let squid_host = resolve_host(&squid);
-        let squid_port = port_when_mapped(&squid, 3128, "Squid");
+        let squid_address = when_proxy_answers(&squid_host, port_when_mapped(&squid, 3128, "Squid"));
         // 3129 is the same proxy but answers 407 unless the request carries
         // Proxy-Authorization credentials.
-        let squid_auth_port = port_when_mapped(&squid, 3129, "Squid (auth)");
+        let squid_auth_address = when_proxy_answers(&squid_host, port_when_mapped(&squid, 3129, "Squid (auth)"));
 
         // Start Chasm
         let chasm_cert_path = fixtures.join("certs").join("server.pem");
@@ -308,8 +336,8 @@ fn init_containers_inner() -> TestContainers {
         std::mem::forget(chasm);
 
         TestContainers {
-            proxy_url: format!("http://{}:{}", squid_host, squid_port),
-            auth_proxy_url: format!("http://{}:{}", squid_host, squid_auth_port),
+            proxy_url: format!("http://{}", squid_address),
+            auth_proxy_url: format!("http://{}", squid_auth_address),
             chasm_url: format!("http://{}:{}", chasm_host, chasm_port),
             chasm_http_url: format!("http://{}:{}", chasm_host, chasm_port),
             chasm_https_url: format!("https://{}:{}", chasm_host, chasm_https_port),

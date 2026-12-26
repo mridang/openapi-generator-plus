@@ -82,6 +82,7 @@ class FileRoleNormaliserTest {
             row("rust", "examples/quickstart.rs", Kind.EXAMPLE, "quickstart"),
             row("java", "pom.xml", Kind.MANIFEST, "pomxml"),
             row("go", "go.mod", Kind.MANIFEST, "gomod"),
+            row("elixir", ".gitattributes", Kind.MANIFEST, "gitattributes"),
             row("java", "stray-build-output.log", Kind.UNKNOWN, "straybuildoutput"))
         .map(
             r ->

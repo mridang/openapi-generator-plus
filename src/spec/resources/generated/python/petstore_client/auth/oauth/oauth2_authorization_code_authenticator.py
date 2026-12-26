@@ -14,12 +14,13 @@ from typing import Callable, Dict, Mapping, Optional, Sequence
 from urllib.parse import quote, urlencode
 
 from ...api_client import ApiClient
+from ..base_authenticator import BaseAuthenticator
 from ..http_aware_authenticator import HttpAwareAuthenticator
 from .oauth2_token import OAuth2Token
 from .oauth2_token_manager import OAuth2TokenManager
 
 
-class OAuth2AuthorizationCodeAuthenticator(HttpAwareAuthenticator):
+class OAuth2AuthorizationCodeAuthenticator(BaseAuthenticator, HttpAwareAuthenticator):
     """Authenticator for the OAuth2 Authorization Code flow.
 
     Implements :class:`HttpAwareAuthenticator` so that token exchange requests

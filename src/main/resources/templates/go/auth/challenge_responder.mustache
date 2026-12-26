@@ -1,0 +1,199 @@
+{{>api_info}}
+package auth
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"reflect"
+	"strings"
+	"sync"
+
+	errors_pkg "{{packageName}}/pkg/errors"
+	"{{packageName}}/pkg/internal/callinfo"
+	"{{packageName}}/pkg/internal/challengeseam"
+)
+
+// askedFor is what a challenge asks for. A challenge is the same one when the
+// server asks for the same thing: the description and any other parameter may
+// differ from one response to the next.
+type askedFor struct {
+	scheme    string
+	realm     string
+	error     string
+	scope     string
+	acrValues string
+	maxAge    int
+}
+
+// challengeAnswer is how a run of the callback ended, and its number.
+type challengeAnswer struct {
+	run     uint64
+	given   bool
+	failure error
+}
+
+// challengeResponder is the challenge callback of an authenticator and the
+// credentials it gave. The dispatch of a call, which is in the root package,
+// reaches it through the challengeseam package.
+type challengeResponder struct {
+	/* running is a lock of one slot that a run of the callback holds. A waiter
+	 * takes it with a select, so it can leave when its context ends. mu guards the
+	 * fields and is never held while the callback runs. */
+	running  chan struct{}
+	mu       sync.Mutex
+	callback ChallengeCallback
+	/* The number of times a callback was set: a run of a replaced callback gives
+	 * nothing. */
+	settings uint64
+	given    Authenticator
+	/* The run that gave the credentials. */
+	givenBy uint64
+	runs    uint64
+	answers map[askedFor]challengeAnswer
+}
+
+func newChallengeResponder() *challengeResponder {
+	return &challengeResponder{running: make(chan struct{}, 1), answers: map[askedFor]challengeAnswer{}}
+}
+
+func init() {
+	challengeseam.ResponderOf = func(authenticator any) any {
+		/* The method is promoted from the embedded BaseAuthenticator, in whichever
+		 * package the authenticator is declared. */
+		holder, ok := authenticator.(interface{ challengeResponder() *challengeResponder })
+		if !ok {
+			return nil
+		}
+		if responder := holder.challengeResponder(); responder != nil && responder.isActive() {
+			return responder
+		}
+		return nil
+	}
+}
+
+func (r *challengeResponder) setCallback(callback ChallengeCallback) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.callback = callback
+	r.settings++
+	r.given = nil
+	clear(r.answers)
+}
+
+func (r *challengeResponder) isActive() bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.callback != nil
+}
+
+// Snapshot returns the credentials the callback gave last, nil when the
+// authenticator sends its own, and the number of finished runs. A call notes the
+// number before it is sent, which tells a call that was under way during a run
+// from one that was sent after it.
+func (r *challengeResponder) Snapshot() (Authenticator, uint64) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.given, r.runs
+}
+
+// Forget drops the credentials the API refused, unless newer ones have replaced
+// them. runsWhenSent is the number of finished runs before the call was sent.
+func (r *challengeResponder) Forget(runsWhenSent uint64) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.givenBy <= runsWhenSent {
+		r.given = nil
+	}
+}
+
+// Answer runs the callback for a challenge, or takes the answer of the run that
+// ended while the refused call was under way, and reports whether there are new
+// credentials to send the call with. One run at a time; the other calls wait for
+// it, each until its own ctx ends. owner is the authenticator the callback is set
+// on, and runsWhenSent the number of finished runs before the call was sent.
+func (r *challengeResponder) Answer(ctx context.Context, challenge AuthenticationChallenge, call callinfo.CallInfo, authServer *AuthServerClient, owner Authenticator, runsWhenSent uint64) (bool, error) {
+	if err := r.beginRun(ctx); err != nil {
+		return false, err
+	}
+	defer func() { <-r.running }()
+
+	asked := askedFor{
+		scheme:    strings.ToLower(challenge.Scheme),
+		realm:     challenge.Realm,
+		error:     challenge.Error,
+		scope:     challenge.Scope,
+		acrValues: challenge.AcrValues,
+		maxAge:    -1,
+	}
+	if challenge.MaxAge != nil {
+		asked.maxAge = *challenge.MaxAge
+	}
+	r.mu.Lock()
+	earlier, known := r.answers[asked]
+	callback, settings := r.callback, r.settings
+	r.mu.Unlock()
+	if known && earlier.run > runsWhenSent {
+		return earlier.given, earlier.failure
+	}
+	if callback == nil {
+		return false, nil
+	}
+
+	given, err := callback(ctx, challenge, call, authServer)
+	if err != nil {
+		given = nil
+		/* When the caller of this one call gave up, that answers nothing for the
+		 * others: the next one that waits runs the callback itself. */
+		if ctx.Err() != nil || errors.Is(err, context.Canceled) {
+			return false, err
+		}
+	}
+	if httpAware, ok := given.(HttpAwareAuthenticator); ok {
+		httpAware.SetApiClient(authServer.apiClient)
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.settings != settings {
+		return false, err
+	}
+	r.runs++
+	if given != nil {
+		r.given, r.givenBy = given, r.runs
+		/* The authenticator itself means that its own credentials are good again. */
+		if isSameAuthenticator(given, owner) {
+			r.given = nil
+		}
+	}
+	/* A server that names a new scope on every call must not make this grow. */
+	if len(r.answers) >= {{{challenges.rememberedAnswers}}} {
+		clear(r.answers)
+	}
+	r.answers[asked] = challengeAnswer{run: r.runs, given: given != nil, failure: err}
+	return given != nil, err
+}
+
+// isSameAuthenticator compares two authenticators. Values of a type that Go cannot
+// compare are never the same.
+func isSameAuthenticator(a, b Authenticator) bool {
+	return reflect.TypeOf(a).Comparable() && a == b
+}
+
+// beginRun waits until no other run of the callback goes on, or until ctx ends.
+func (r *challengeResponder) beginRun(ctx context.Context) error {
+	select {
+	case r.running <- struct{}{}:
+		return nil
+	default:
+	}
+	select {
+	case r.running <- struct{}{}:
+		return nil
+	case <-ctx.Done():
+		if errors.Is(ctx.Err(), context.Canceled) {
+			return fmt.Errorf("the call was cancelled: %w", context.Canceled)
+		}
+		return errors_pkg.NewNetworkTimeoutException("The call timed out while waiting for the challenge callback", ctx.Err())
+	}
+}

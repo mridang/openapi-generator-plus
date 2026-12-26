@@ -16,24 +16,10 @@ from typing import Callable, Dict, Iterable, Mapping, Optional, Tuple
 
 from ...api_client import ApiClient
 from ...clock import Clock, SystemClock, clock_of
-from ...errors.oauth2_server_exception import OAuth2ServerException
 from ...errors.oauth2_token_exception import OAuth2TokenException
 from ...secret_string import SecretString
+from ..auth_server_client import _post_form
 from .oauth2_token import OAuth2Token
-
-# The fixed order of the token request body keys shared by every SDK; keys outside it
-# follow, sorted.
-_TOKEN_FORM_KEY_ORDER = (
-    "grant_type",
-    "code",
-    "refresh_token",
-    "username",
-    "password",
-    "client_id",
-    "client_secret",
-    "redirect_uri",
-    "scope",
-)
 
 
 class OAuth2TokenManager:
@@ -583,67 +569,7 @@ class OAuth2TokenManager:
                 "Ensure the Client constructor calls set_api_client() "
                 "on HttpAwareAuthenticator before making API requests."
             )
-
-        from urllib.parse import urlencode
-
-        ordered = [key for key in _TOKEN_FORM_KEY_ORDER if key in params]
-        ordered += sorted(key for key in params if key not in _TOKEN_FORM_KEY_ORDER)
-        body = urlencode([(key, params[key]) for key in ordered])
-
-        headers: Dict[str, str] = {
-            "Content-Type": "application/x-www-form-urlencoded",
-            "Accept": "application/json",
-        }
-        if extra_headers:
-            headers.update(extra_headers)
-
-        # no_redirect=True: refuse 307/308 on the token POST so a malicious
-        # redirect cannot silently replay the client_id/client_secret (or
-        # the resource owner's password grant credentials) against an
-        # attacker-controlled endpoint. RFC 6749 §3.2 forbids token-endpoint
-        # redirection chains in any case, but we enforce it on the client
-        # side for defence in depth.
-        response = self._api_client.send_request(
-            "POST", url, headers, body, no_redirect=True, no_default_headers=True
-        )
-        # RFC 6749 §3.2 forbids redirects at the token endpoint. With
-        # no_redirect=True the transport surfaces the 3xx verbatim rather
-        # than replaying the credential-bearing POST, so a 3xx fails closed
-        # below like every other non-2xx status instead of leaking the
-        # client_secret / refresh_token to the redirect target.
-        if response.status_code < 200 or response.status_code >= 300:
-            # RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
-            # `error` (required), `error_description`, `error_uri`. Parse
-            # them into a typed OAuth2ServerException so callers can recover.
-            # Fall back to the raw body when the response is not a valid
-            # error object.
-            raise self._parse_oauth2_server_error(response.status_code, response.body)
-        return response.body
-
-    @staticmethod
-    def _parse_oauth2_server_error(
-        status_code: int, body: str
-    ) -> "OAuth2ServerException":
-        """Parse an RFC 6749 §5.2 OAuth2 error response body into a typed
-        :class:`OAuth2ServerException`. Falls back to a generic error using the
-        raw body when the body is not a valid OAuth2 error object."""
-        try:
-            parsed = json.loads(body)
-        except ValueError:
-            return OAuth2ServerException(status_code, None, None, None, body)
-        if isinstance(parsed, dict):
-            code = parsed.get("error")
-            if isinstance(code, str) and code:
-                description = parsed.get("error_description")
-                uri = parsed.get("error_uri")
-                return OAuth2ServerException(
-                    status_code,
-                    code,
-                    description if isinstance(description, str) else None,
-                    uri if isinstance(uri, str) else None,
-                    body,
-                )
-        return OAuth2ServerException(status_code, None, None, None, body)
+        return _post_form(self._api_client, url, params, extra_headers)
 
     @staticmethod
     def _parse_expires_in(raw: object) -> int:

@@ -132,4 +132,12 @@ class RustWorkspaceLayoutTest {
       return java.util.Objects.requireNonNull(java.util.Objects.requireNonNull(found.getParent()).getParent());
     }
   }
+
+  @Test
+  void theModelCratesOfASplitSdkAreMarkedAsGenerated(@TempDir Path work) throws IOException {
+    final Path out = generate(work, Map.of("modelsPerCrate", "2"));
+    assertThat(out.resolve("crates/models_1/src")).isDirectory();
+    assertThat(Files.readAllLines(out.resolve(".gitattributes")))
+        .contains("crates/models_*/src/** linguist-generated=true");
+  }
 }

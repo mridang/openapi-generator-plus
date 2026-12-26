@@ -10,6 +10,8 @@
 package com.example.petstore
 
 import org.testcontainers.containers.GenericContainer
+import org.testcontainers.containers.wait.strategy.Wait
+import org.testcontainers.containers.wait.strategy.WaitAllStrategy
 import org.testcontainers.utility.MountableFile
 import java.nio.file.Path
 import java.time.Duration
@@ -41,6 +43,13 @@ object SquidContainer {
                         "/var/log/squid" to "rw,mode=1777",
                         "/var/spool/squid" to "rw,mode=1777",
                     ),
+                )
+                // Squid opens its ports before it serves; once it does, a request that names no
+                // origin is answered with 400.
+                .waitingFor(
+                    WaitAllStrategy()
+                        .withStrategy(Wait.forHttp("/").forPort(3128).forStatusCode(400))
+                        .withStrategy(Wait.forHttp("/").forPort(3129).forStatusCode(400)),
                 ).withStartupTimeout(Duration.ofSeconds(120))
                 .withLabel("com.mridang.openapi.testcontainer", "true")
         container.start()
@@ -49,7 +58,6 @@ object SquidContainer {
                 if (container.isRunning) container.stop()
             },
         )
-        Thread.sleep(3000)
         container
     }
 

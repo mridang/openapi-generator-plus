@@ -409,6 +409,7 @@ Differences from before the shared generator (all intended and harmless): a long
 - Do not add a native-binary dependency; the SDK has only the NetAnalyzers package.
 - Generated tests are emitted only for what a client actually gets: a test that needs `assertj`-style or container-only dependencies belongs in the golden-only set, and `.openapi-generator/DEV-DEPENDENCIES` must list only emitted dependencies.
 - The test project is `OutputType=Exe` on Microsoft Testing Platform; do not add `Microsoft.NET.Test.Sdk` or `xunit.runner.visualstudio`, which route to VSTest and silently skip the container specs.
+- xunit runs collections in parallel in one process. A test that changes an environment variable, `HttpClient.DefaultProxy` or `DistributedContextPropagator.Current` belongs to the collection `ProcessState`, which has `DisableParallelization` and runs after all the others. A refused connection comes from `RefusingPort`, a socket that is bound and never listens.
 - Container-backed fixtures need `ExposedPorts` for every published port, verified on CI.
 
 ## Verify

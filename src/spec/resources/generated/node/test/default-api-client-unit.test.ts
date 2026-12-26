@@ -49,11 +49,47 @@ class SamplePart {
   readonly n2fa = true;
 }
 
+/* One HTTP server for the whole file. A test mounts its handler under a path of its own, and the
+ * handler sees the request target without it, so no test opens a port or gives one back. */
+const mounts = new Map<string, http.RequestListener>();
+let mountCount = 0;
+let mountUrl: string;
+
+/** Serves `handler` until the test ends and returns the base URL it answers under. */
+function mount(handler: http.RequestListener): string {
+  const name = `mount-${++mountCount}`;
+  mounts.set(name, handler);
+  return `${mountUrl}/${name}`;
+}
+
+/** Hands a request to the handler that owns its first path segment, and says whether there is one. */
+function serveMount(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+): boolean {
+  const [, name = "", rest = ""] = /^\/([^/?]*)(.*)$/.exec(req.url ?? "") ?? [];
+  const handler = mounts.get(name);
+  if (handler === undefined) {
+    return false;
+  }
+  req.url = rest.startsWith("/") ? rest : `/${rest}`;
+  handler(req, res);
+  return true;
+}
+
+afterEach(() => {
+  mounts.clear();
+});
+
 let server: http.Server;
 let baseUrl: string;
 
 beforeAll(async () => {
   server = http.createServer((req, res) => {
+    if (serveMount(req, res)) {
+      return;
+    }
+
     if (req.url === "/not-found") {
       res.writeHead(404);
       res.end("not found");
@@ -160,10 +196,38 @@ beforeAll(async () => {
 
   const addr = server.address() as { port: number };
   baseUrl = `http://127.0.0.1:${addr.port}`;
+  mountUrl = baseUrl;
 });
 
 afterAll(async () => {
+  server.closeAllConnections();
   await new Promise<void>((resolve) => server.close(() => resolve()));
+});
+
+/* A URL of 127.0.0.1 that refuses every connection with the error of the operating system: one end
+ * of an open connection holds its port, so nothing listens on it and nothing can take it. */
+let refusedUrl: string;
+let portHolder: net.Server;
+let heldPort: net.Socket;
+
+beforeAll(async () => {
+  portHolder = net.createServer();
+  await new Promise<void>((resolve) =>
+    portHolder.listen(0, "127.0.0.1", resolve),
+  );
+  const { port } = portHolder.address() as net.AddressInfo;
+  heldPort = net.connect({
+    port,
+    host: "127.0.0.1",
+    localAddress: "127.0.0.1",
+  });
+  await new Promise<void>((resolve) => heldPort.once("connect", resolve));
+  refusedUrl = `http://127.0.0.1:${heldPort.localPort}`;
+});
+
+afterAll(async () => {
+  heldPort.destroy();
+  await new Promise<void>((resolve) => portHolder.close(() => resolve()));
 });
 
 /* A client that records each backoff wait instead of sleeping, and takes its jitter from the test when it gives one. */
@@ -233,13 +297,11 @@ function neverAnsweringFetch(): { stub: typeof fetch; called: Promise<void> } {
 describe("DefaultApiClient unit", () => {
   // bhv: transport082
   it("a client built with default configuration or only a timeout completes a request", async () => {
-    const ok = http.createServer((_req, res) => {
+    const serverUrl = mount((_req, res) => {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end('{"ok":true}');
     });
-    await new Promise<void>((resolve) => ok.listen(0, "127.0.0.1", resolve));
-    const port = (ok.address() as { port: number }).port;
-    const url = `http://127.0.0.1:${port}/ping`;
+    const url = `${serverUrl}/ping`;
     const defaults = new DefaultApiClient(TransportOptions.builder().build());
     const timed = new DefaultApiClient(
       TransportOptions.builder().timeout(5000).build(),
@@ -254,8 +316,6 @@ describe("DefaultApiClient unit", () => {
     } finally {
       await defaults.close();
       await timed.close();
-      ok.closeAllConnections();
-      await new Promise<void>((resolve) => ok.close(() => resolve()));
     }
   });
 
@@ -837,11 +897,11 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
     );
-    // Port 1 has no listener on the loopback interface; the connect attempt
-    // fails before any response is received.
+    // Nothing listens on the port; the connect attempt fails before any
+    // response is received.
     let caught: ApiException | undefined;
     try {
-      await client.sendRequest("GET", "http://127.0.0.1:1/never", {}, null);
+      await client.sendRequest("GET", `${refusedUrl}/never`, {}, null);
     } catch (e) {
       caught = e as ApiException;
     } finally {
@@ -873,7 +933,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     try {
       await client.sendRequest(
         "GET",
-        "http://127.0.0.1:1/never?token=secretvalue",
+        `${refusedUrl}/never?token=secretvalue`,
         {},
         null,
       );
@@ -899,7 +959,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     try {
       await client.sendRequest(
         "DELETE",
-        "http://127.0.0.1:1/items/7?force=1",
+        `${refusedUrl}/items/7?force=1`,
         {},
         null,
       );
@@ -915,30 +975,22 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
 
   // bhv: transport070
   it("a per call timeout is passed to the transport and never exceeded by the request deadline", async () => {
-    const slow = http.createServer(() => {
+    const serverUrl = mount(() => {
       /* never respond */
     });
-    await new Promise<void>((resolve) => slow.listen(0, "127.0.0.1", resolve));
-    const port = (slow.address() as { port: number }).port;
     const client = new DefaultApiClient(
       TransportOptions.builder().timeout(60000).maxRetries(0).build(),
     );
     const started = Date.now();
     let caught: unknown;
     try {
-      await client.sendRequest(
-        "GET",
-        `http://127.0.0.1:${port}/slow`,
-        {},
-        null,
-        { timeout: 50 },
-      );
+      await client.sendRequest("GET", `${serverUrl}/slow`, {}, null, {
+        timeout: 50,
+      });
     } catch (e) {
       caught = e;
     } finally {
       await client.close();
-      slow.closeAllConnections();
-      await new Promise<void>((resolve) => slow.close(() => resolve()));
     }
     expect((caught as Error).constructor).toBe(NetworkTimeoutException);
     expect(Date.now() - started).toBeLessThan(5000);
@@ -946,29 +998,20 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
 
   // bhv: transport071
   it("a single configured timeout applies to every timed phase of a request and the overall deadline", async () => {
-    const slow = http.createServer(() => {
+    const serverUrl = mount(() => {
       /* never respond */
     });
-    await new Promise<void>((resolve) => slow.listen(0, "127.0.0.1", resolve));
-    const port = (slow.address() as { port: number }).port;
     const client = new DefaultApiClient(
       TransportOptions.builder().timeout(50).maxRetries(0).build(),
     );
     const started = Date.now();
     let caught: unknown;
     try {
-      await client.sendRequest(
-        "GET",
-        `http://127.0.0.1:${port}/slow`,
-        {},
-        null,
-      );
+      await client.sendRequest("GET", `${serverUrl}/slow`, {}, null);
     } catch (e) {
       caught = e;
     } finally {
       await client.close();
-      slow.closeAllConnections();
-      await new Promise<void>((resolve) => slow.close(() => resolve()));
     }
     expect((caught as Error).constructor).toBe(NetworkTimeoutException);
     expect(Date.now() - started).toBeLessThan(5000);
@@ -981,7 +1024,7 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
     );
     let caught: unknown;
     try {
-      await client.sendRequest("GET", "http://127.0.0.1:1/never", {}, null);
+      await client.sendRequest("GET", `${refusedUrl}/never`, {}, null);
     } catch (e) {
       caught = e;
     } finally {
@@ -1028,29 +1071,21 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
 
   // bhv: transport028
   it("a per call timeout replaces the transport timeout", async () => {
-    const slow = http.createServer(() => {
+    const serverUrl = mount(() => {
       /* never respond */
     });
-    await new Promise<void>((resolve) => slow.listen(0, "127.0.0.1", resolve));
-    const port = (slow.address() as { port: number }).port;
     const client = new DefaultApiClient(
       TransportOptions.builder().timeout(60000).maxRetries(0).build(),
     );
     let caught: unknown;
     try {
-      await client.sendRequest(
-        "GET",
-        `http://127.0.0.1:${port}/slow`,
-        {},
-        null,
-        { timeout: 50 },
-      );
+      await client.sendRequest("GET", `${serverUrl}/slow`, {}, null, {
+        timeout: 50,
+      });
     } catch (e) {
       caught = e;
     } finally {
       await client.close();
-      slow.closeAllConnections();
-      await new Promise<void>((resolve) => slow.close(() => resolve()));
     }
     expect((caught as Error).constructor).toBe(NetworkTimeoutException);
   });
@@ -1245,28 +1280,19 @@ describe("DefaultApiClient transport-failure responseHeaders", () => {
 
   // bhv: transport058
   it("timeout raises NetworkTimeoutError", async () => {
-    const slow = http.createServer(() => {
+    const serverUrl = mount(() => {
       /* never respond */
     });
-    await new Promise<void>((resolve) => slow.listen(0, "127.0.0.1", resolve));
-    const port = (slow.address() as { port: number }).port;
     const client = new DefaultApiClient(
       TransportOptions.builder().timeout(50).build(),
     );
     let caught: unknown;
     try {
-      await client.sendRequest(
-        "GET",
-        `http://127.0.0.1:${port}/slow`,
-        {},
-        null,
-      );
+      await client.sendRequest("GET", `${serverUrl}/slow`, {}, null);
     } catch (e) {
       caught = e;
     } finally {
       await client.close();
-      slow.closeAllConnections();
-      await new Promise<void>((resolve) => slow.close(() => resolve()));
     }
     expect((caught as Error).constructor).toBe(NetworkTimeoutException);
     expect(caught).toBeInstanceOf(NetworkException);
@@ -1655,141 +1681,118 @@ describe("DefaultApiClient.mimeTypeForFilename (canonical behavior #4)", () => {
 // name as raw UTF-8 bytes (never '?'-mangled or stripped). A local server
 // captures the exact request bytes so the assertions check the wire form.
 describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", () => {
-  function captureRawBody(): Promise<{
+  function captureRawBody(): {
     url: string;
     getBody: () => Buffer;
-    close: () => void;
-  }> {
-    return new Promise((resolve) => {
-      let chunks: Buffer[] = [];
-      const srv = http.createServer((req, res) => {
-        chunks = [];
-        req.on("data", (chunk: Buffer) => chunks.push(chunk));
-        req.on("end", () => {
-          res.writeHead(200, { "Content-Type": "application/json" });
-          res.end('{"ok":true}');
-        });
-      });
-      srv.listen(0, "127.0.0.1", () => {
-        const addr = srv.address() as { port: number };
-        resolve({
-          url: `http://127.0.0.1:${addr.port}/upload`,
-          getBody: () => Buffer.concat(chunks),
-          close: () => srv.close(),
-        });
+  } {
+    let chunks: Buffer[] = [];
+    const serverUrl = mount((req, res) => {
+      chunks = [];
+      req.on("data", (chunk: Buffer) => chunks.push(chunk));
+      req.on("end", () => {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end('{"ok":true}');
       });
     });
+    return {
+      url: `${serverUrl}/upload`,
+      getBody: () => Buffer.concat(chunks),
+    };
   }
 
   // bhv: serializationwire037
   it("multipart file part content type follows the filename extension", async () => {
-    const { url, getBody, close } = await captureRawBody();
-    try {
-      const client = new DefaultApiClient();
-      // The field name doubles as the filename for Buffer parts, so the
-      // extension on the field name drives the per-part Content-Type.
-      await client.sendRequest(
-        "POST",
-        url,
-        {},
-        { "avatar.png": Buffer.from([0x89, 0x50, 0x4e, 0x47]) },
-      );
-      const body = getBody().toString("binary");
-      expect(body).toContain("Content-Type: image/png");
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawBody();
+    const client = new DefaultApiClient();
+    // The field name doubles as the filename for Buffer parts, so the
+    // extension on the field name drives the per-part Content-Type.
+    await client.sendRequest(
+      "POST",
+      url,
+      {},
+      { "avatar.png": Buffer.from([0x89, 0x50, 0x4e, 0x47]) },
+    );
+    const body = getBody().toString("binary");
+    expect(body).toContain("Content-Type: image/png");
   });
 
   // bhv: serializationwire510
   it("a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part", async () => {
-    const { url, getBody, close } = await captureRawBody();
-    try {
-      await new DefaultApiClient().sendRequest(
-        "POST",
-        url,
-        {},
-        {
-          price: new Decimal("12.5"),
-          code: new SecretString("abc"),
-          sizes: [1, 300],
-          labels: { a: 1 },
-        },
-      );
-      const body = getBody().toString("utf-8");
-      expect(body).toContain(
-        'Content-Disposition: form-data; name="price"\r\n\r\n12.5\r\n',
-      );
-      expect(body).toContain(
-        'Content-Disposition: form-data; name="code"\r\n\r\nabc\r\n',
-      );
-      expect(body).toContain(
-        'Content-Disposition: form-data; name="sizes"\r\n\r\n1\r\n',
-      );
-      expect(body).toContain(
-        'Content-Disposition: form-data; name="sizes"\r\n\r\n300\r\n',
-      );
-      expect(body).toContain(
-        'Content-Disposition: form-data; name="labels"\r\nContent-Type: application/json\r\n\r\n{"a":1}\r\n',
-      );
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawBody();
+    await new DefaultApiClient().sendRequest(
+      "POST",
+      url,
+      {},
+      {
+        price: new Decimal("12.5"),
+        code: new SecretString("abc"),
+        sizes: [1, 300],
+        labels: { a: 1 },
+      },
+    );
+    const body = getBody().toString("utf-8");
+    expect(body).toContain(
+      'Content-Disposition: form-data; name="price"\r\n\r\n12.5\r\n',
+    );
+    expect(body).toContain(
+      'Content-Disposition: form-data; name="code"\r\n\r\nabc\r\n',
+    );
+    expect(body).toContain(
+      'Content-Disposition: form-data; name="sizes"\r\n\r\n1\r\n',
+    );
+    expect(body).toContain(
+      'Content-Disposition: form-data; name="sizes"\r\n\r\n300\r\n',
+    );
+    expect(body).toContain(
+      'Content-Disposition: form-data; name="labels"\r\nContent-Type: application/json\r\n\r\n{"a":1}\r\n',
+    );
   });
 
   // bhv: serializationwire511
   it("a multipart part that cannot be serialized raises the serialization error and sends nothing", async () => {
-    const { url, getBody, close } = await captureRawBody();
-    try {
-      await expect(
-        new DefaultApiClient().sendRequest(
-          "POST",
-          url,
-          {},
-          { meta: { v: Number.NaN } },
-        ),
-      ).rejects.toThrow(SerializationException);
-      expect(getBody()).toHaveLength(0);
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawBody();
+    await expect(
+      new DefaultApiClient().sendRequest(
+        "POST",
+        url,
+        {},
+        { meta: { v: Number.NaN } },
+      ),
+    ).rejects.toThrow(SerializationException);
+    expect(getBody()).toHaveLength(0);
   });
 
   // bhv: serializationwire048
   it("multipart primitive parts are plain text and only models are json", async () => {
-    const { url, getBody, close } = await captureRawBody();
-    try {
-      const client = new DefaultApiClient();
-      await client.sendRequest(
-        "POST",
-        url,
-        {},
-        {
-          flag: true,
-          count: 3,
-          when: new Date(Date.UTC(2024, 0, 15, 10, 30, 0)),
-          colour: "red",
-          payload: { label: "sample" },
-        },
-      );
-      const body = getBody().toString("utf-8");
-      const part = (name: string) =>
-        body.split("\r\n--").find((p) => p.includes(`name="${name}"`))!;
-      expect(part("flag")).toMatch(/name="flag"\r\n\r\ntrue$/);
-      expect(part("count")).toMatch(/name="count"\r\n\r\n3$/);
-      expect(part("when")).toMatch(
-        /name="when"\r\n\r\n2024-01-15T10:30:00\.000\+00:00$/,
-      );
-      expect(part("colour")).toMatch(/name="colour"\r\n\r\nred$/);
-      for (const name of ["flag", "count", "when", "colour"]) {
-        expect(part(name)).not.toContain("Content-Type");
-      }
-      expect(part("payload")).toContain(
-        'name="payload"\r\nContent-Type: application/json\r\n\r\n{"label":"sample"}',
-      );
-    } finally {
-      close();
+    const { url, getBody } = captureRawBody();
+    const client = new DefaultApiClient();
+    await client.sendRequest(
+      "POST",
+      url,
+      {},
+      {
+        flag: true,
+        count: 3,
+        when: new Date(Date.UTC(2024, 0, 15, 10, 30, 0)),
+        colour: "red",
+        payload: { label: "sample" },
+      },
+    );
+    const body = getBody().toString("utf-8");
+    const part = (name: string) =>
+      body.split("\r\n--").find((p) => p.includes(`name="${name}"`))!;
+    expect(part("flag")).toMatch(/name="flag"\r\n\r\ntrue$/);
+    expect(part("count")).toMatch(/name="count"\r\n\r\n3$/);
+    expect(part("when")).toMatch(
+      /name="when"\r\n\r\n2024-01-15T10:30:00\.000\+00:00$/,
+    );
+    expect(part("colour")).toMatch(/name="colour"\r\n\r\nred$/);
+    for (const name of ["flag", "count", "when", "colour"]) {
+      expect(part(name)).not.toContain("Content-Type");
     }
+    expect(part("payload")).toContain(
+      'name="payload"\r\nContent-Type: application/json\r\n\r\n{"label":"sample"}',
+    );
   });
 
   // bhv: misc100
@@ -1803,7 +1806,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
       ],
     ] as const) {
       let contentType: string | undefined;
-      const srv = http.createServer((req, res) => {
+      const serverUrl = mount((req, res) => {
         contentType = req.headers["content-type"];
         req.resume();
         req.on("end", () => {
@@ -1811,165 +1814,127 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
           res.end('{"ok":true}');
         });
       });
-      await new Promise<void>((resolve) => srv.listen(0, "127.0.0.1", resolve));
-      try {
-        const port = (srv.address() as { port: number }).port;
-        await new DefaultApiClient().sendRequest(
-          "POST",
-          `http://127.0.0.1:${port}/upload`,
-          { "Content-Type": declared },
-          { note: "hello" },
-        );
-        expect(contentType!.startsWith(expectedPrefix)).toBe(true);
-        expect(contentType).not.toContain("form-data");
-      } finally {
-        srv.close();
-      }
+      await new DefaultApiClient().sendRequest(
+        "POST",
+        `${serverUrl}/upload`,
+        { "Content-Type": declared },
+        { note: "hello" },
+      );
+      expect(contentType!.startsWith(expectedPrefix)).toBe(true);
+      expect(contentType).not.toContain("form-data");
     }
   });
 
   // bhv: langnode067
   it("a multipart file with an unknown extension is sent as application octet stream", async () => {
-    const { url, getBody, close } = await captureRawBody();
-    try {
-      const client = new DefaultApiClient();
-      await client.sendRequest(
-        "POST",
-        url,
-        {},
-        { "data.xyzzy": Buffer.from([0x00, 0x01, 0x02]) },
-      );
-      const body = getBody().toString("binary");
-      expect(body).toContain("Content-Type: application/octet-stream");
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawBody();
+    const client = new DefaultApiClient();
+    await client.sendRequest(
+      "POST",
+      url,
+      {},
+      { "data.xyzzy": Buffer.from([0x00, 0x01, 0x02]) },
+    );
+    const body = getBody().toString("binary");
+    expect(body).toContain("Content-Type: application/octet-stream");
   });
 
   // bhv: serializationwire049
   it("multipart raw bytes part reuses field name as filename with octet stream", async () => {
-    const { url, getBody, close } = await captureRawBody();
-    try {
-      const client = new DefaultApiClient();
-      // Field name "file" has no extension: the field name doubles as the
-      // filename and the per-part Content-Type falls back to octet-stream.
-      await client.sendRequest(
-        "POST",
-        url,
-        {},
-        { file: Buffer.from([0x00, 0x01, 0x02]) },
-      );
-      const body = getBody().toString("binary");
-      expect(body).toContain('name="file"; filename="file"');
-      expect(body).toContain("Content-Type: application/octet-stream");
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawBody();
+    const client = new DefaultApiClient();
+    // Field name "file" has no extension: the field name doubles as the
+    // filename and the per-part Content-Type falls back to octet-stream.
+    await client.sendRequest(
+      "POST",
+      url,
+      {},
+      { file: Buffer.from([0x00, 0x01, 0x02]) },
+    );
+    const body = getBody().toString("binary");
+    expect(body).toContain('name="file"; filename="file"');
+    expect(body).toContain("Content-Type: application/octet-stream");
   });
 
   // bhv: serializationwire061
   it("a multipart filename with an embedded quote is backslash escaped", async () => {
-    const { url, getBody, close } = await captureRawBody();
-    try {
-      const client = new DefaultApiClient();
-      await client.sendRequest(
-        "POST",
-        url,
-        {},
-        { 'a"b.png': Buffer.from([0x89, 0x50, 0x4e, 0x47]) },
-      );
-      const body = getBody().toString("binary");
-      expect(body).toContain('filename="a\\"b.png"');
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawBody();
+    const client = new DefaultApiClient();
+    await client.sendRequest(
+      "POST",
+      url,
+      {},
+      { 'a"b.png': Buffer.from([0x89, 0x50, 0x4e, 0x47]) },
+    );
+    const body = getBody().toString("binary");
+    expect(body).toContain('filename="a\\"b.png"');
   });
 
   // bhv: serialization058
   it("a multipart part with no filename is sent as application octet stream", async () => {
-    const { url, getBody, close } = await captureRawBody();
-    try {
-      const client = new DefaultApiClient();
-      await client.sendRequest(
-        "POST",
-        url,
-        {},
-        { blob: Buffer.from([0x00, 0x01]) },
-      );
-      const body = getBody().toString("binary");
-      expect(body).toContain("Content-Type: application/octet-stream");
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawBody();
+    const client = new DefaultApiClient();
+    await client.sendRequest(
+      "POST",
+      url,
+      {},
+      { blob: Buffer.from([0x00, 0x01]) },
+    );
+    const body = getBody().toString("binary");
+    expect(body).toContain("Content-Type: application/octet-stream");
   });
 
   // bhv: serialization059
   it("a byte stream or raw binary value sent as a multipart part is a file part with exactly its bytes", async () => {
-    const { url, getBody, close } = await captureRawBody();
-    try {
-      const client = new DefaultApiClient();
-      const bytes = Buffer.from([0x00, 0xff, 0x7f, 0x0d, 0x0a]);
-      await client.sendRequest("POST", url, {}, { "data.bin": bytes });
-      const body = getBody();
-      expect(body.includes(bytes)).toBe(true);
-      expect(body.toString("binary")).toContain('filename="data.bin"');
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawBody();
+    const client = new DefaultApiClient();
+    const bytes = Buffer.from([0x00, 0xff, 0x7f, 0x0d, 0x0a]);
+    await client.sendRequest("POST", url, {}, { "data.bin": bytes });
+    const body = getBody();
+    expect(body.includes(bytes)).toBe(true);
+    expect(body.toString("binary")).toContain('filename="data.bin"');
   });
 
   // bhv: serialization060
   it("a model sent as a multipart part declares the application json media type", async () => {
-    const { url, getBody, close } = await captureRawBody();
-    try {
-      const client = new DefaultApiClient();
-      await client.sendRequest("POST", url, {}, { edge: new SamplePart() });
-      const body = getBody().toString("utf-8");
-      expect(body).toContain("Content-Type: application/json");
-      expect(body).toContain('"2fa":true');
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawBody();
+    const client = new DefaultApiClient();
+    await client.sendRequest("POST", url, {}, { edge: new SamplePart() });
+    const body = getBody().toString("utf-8");
+    expect(body).toContain("Content-Type: application/json");
+    expect(body).toContain('"2fa":true');
   });
 
   // bhv: serializationwire045
   it("multipart model part uses wire property names and date time format", async () => {
-    const { url, getBody, close } = await captureRawBody();
-    try {
-      const client = new DefaultApiClient();
-      await client.sendRequest(
-        "POST",
-        url,
-        {},
-        {
-          edge: new SamplePart(),
-          stamp: { at: new Date(Date.UTC(2024, 0, 15, 10, 30, 0)) },
-        },
-      );
-      const body = getBody().toString("utf-8");
-      expect(body).toContain('"2fa":true');
-      expect(body).not.toContain("n2fa");
-      expect(body).toContain('"at":"2024-01-15T10:30:00.000+00:00"');
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawBody();
+    const client = new DefaultApiClient();
+    await client.sendRequest(
+      "POST",
+      url,
+      {},
+      {
+        edge: new SamplePart(),
+        stamp: { at: new Date(Date.UTC(2024, 0, 15, 10, 30, 0)) },
+      },
+    );
+    const body = getBody().toString("utf-8");
+    expect(body).toContain('"2fa":true');
+    expect(body).not.toContain("n2fa");
+    expect(body).toContain('"at":"2024-01-15T10:30:00.000+00:00"');
   });
 
   // bhv: serializationwire046
   it("a multipart field name with non-ASCII characters stays UTF-8 in the part header", async () => {
-    const { url, getBody, close } = await captureRawBody();
-    try {
-      const client = new DefaultApiClient();
-      await client.sendRequest("POST", url, {}, { café: "crème" });
-      const body = getBody();
-      // The field name must appear verbatim as UTF-8 bytes — not '?'-mangled
-      // (latin1 lossy encode) and not stripped.
-      expect(body.toString("utf-8")).toContain('name="café"');
-      const cafeUtf8 = Buffer.from("café", "utf-8");
-      expect(body.includes(cafeUtf8)).toBe(true);
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawBody();
+    const client = new DefaultApiClient();
+    await client.sendRequest("POST", url, {}, { café: "crème" });
+    const body = getBody();
+    // The field name must appear verbatim as UTF-8 bytes — not '?'-mangled
+    // (latin1 lossy encode) and not stripped.
+    expect(body.toString("utf-8")).toContain('name="café"');
+    const cafeUtf8 = Buffer.from("café", "utf-8");
+    expect(body.includes(cafeUtf8)).toBe(true);
   });
 });
 
@@ -2925,24 +2890,17 @@ describe("HTTPS -> HTTP body replay guard", () => {
   // bhv: headers810
   it("a request without a body carries no content length unless its method is POST PUT or PATCH", async () => {
     const lengths: Array<string | undefined> = [];
-    const receiver = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       lengths.push(req.headers["content-length"]);
       res.writeHead(204);
       res.end();
     });
-    await new Promise<void>((resolve) =>
-      receiver.listen(0, "127.0.0.1", resolve),
-    );
-    try {
-      const url = `http://127.0.0.1:${(receiver.address() as net.AddressInfo).port}/items`;
-      const client = new DefaultApiClient();
-      for (const method of ["GET", "DELETE", "OPTIONS", "POST"]) {
-        await client.sendRequest(method, url, {}, null);
-      }
-      expect(lengths).toEqual([undefined, undefined, undefined, "0"]);
-    } finally {
-      await new Promise((resolve) => receiver.close(resolve));
+    const url = `${serverUrl}/items`;
+    const client = new DefaultApiClient();
+    for (const method of ["GET", "DELETE", "OPTIONS", "POST"]) {
+      await client.sendRequest(method, url, {}, null);
     }
+    expect(lengths).toEqual([undefined, undefined, undefined, "0"]);
   });
 
   // bhv: redirects043
@@ -4141,58 +4099,46 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
 
   // bhv: errors042
   it("surfaces ApiError for an unsupported Content-Encoding", async () => {
-    const srv = http.createServer((_req, res) => {
+    const serverUrl = mount((_req, res) => {
       res.writeHead(200, {
         "Content-Type": "application/json",
         "Content-Encoding": "made-up-codec",
       });
       res.end("payload");
     });
-    await new Promise<void>((resolve) => srv.listen(0, "127.0.0.1", resolve));
-    try {
-      const port = (srv.address() as { port: number }).port;
-      const client = new DefaultApiClient();
-      const error = await client
-        .sendRequest("GET", `http://127.0.0.1:${port}/enc`, {}, null)
-        .catch((e: unknown) => e);
-      expect(error).toBeInstanceOf(ApiException);
-      expect(error).not.toBeInstanceOf(NetworkException);
-      expect((error as ApiException).statusCode).toBe(200);
-    } finally {
-      await new Promise<void>((resolve) => srv.close(() => resolve()));
-    }
+    const client = new DefaultApiClient();
+    const error = await client
+      .sendRequest("GET", `${serverUrl}/enc`, {}, null)
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiException);
+    expect(error).not.toBeInstanceOf(NetworkException);
+    expect((error as ApiException).statusCode).toBe(200);
   });
 
   // bhv: transport035
   it("decompresses a zlib wrapped deflate response", async () => {
     const body = zlib.deflateSync(Buffer.from('{"userId":1}', "utf-8"));
-    const srv = http.createServer((_req, res) => {
+    const serverUrl = mount((_req, res) => {
       res.writeHead(200, {
         "Content-Type": "application/json",
         "Content-Encoding": "deflate",
       });
       res.end(body);
     });
-    await new Promise<void>((resolve) => srv.listen(0, "127.0.0.1", resolve));
-    try {
-      const port = (srv.address() as { port: number }).port;
-      const client = new DefaultApiClient();
-      const response = await client.sendRequest(
-        "GET",
-        `http://127.0.0.1:${port}/deflate`,
-        {},
-        null,
-      );
-      expect(response.body).toBe('{"userId":1}');
-    } finally {
-      await new Promise<void>((resolve) => srv.close(() => resolve()));
-    }
+    const client = new DefaultApiClient();
+    const response = await client.sendRequest(
+      "GET",
+      `${serverUrl}/deflate`,
+      {},
+      null,
+    );
+    expect(response.body).toBe('{"userId":1}');
   });
 
   // bhv: transport027
   it("a decoded body drops the Content-Encoding and Content-Length headers", async () => {
     const body = zlib.gzipSync(Buffer.from('{"userId":1}', "utf-8"));
-    const srv = http.createServer((_req, res) => {
+    const serverUrl = mount((_req, res) => {
       res.writeHead(200, {
         "Content-Type": "application/json",
         "Content-Encoding": "gzip",
@@ -4200,13 +4146,11 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
       });
       res.end(body);
     });
-    await new Promise<void>((resolve) => srv.listen(0, "127.0.0.1", resolve));
     const client = new DefaultApiClient();
     try {
-      const port = (srv.address() as { port: number }).port;
       const response = await client.sendRequest(
         "GET",
-        `http://127.0.0.1:${port}/gzip`,
+        `${serverUrl}/gzip`,
         {},
         null,
       );
@@ -4216,27 +4160,22 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
       expect(response.headers.get("content-type")).toBe("application/json");
     } finally {
       await client.close();
-      await new Promise<void>((resolve) => srv.close(() => resolve()));
     }
   });
 
   // bhv: transport067
   it("a successful response with no body is returned as a success with an empty body", async () => {
-    const noBody = http.createServer((_req, res) => {
+    const serverUrl = mount((_req, res) => {
       res.writeHead(204);
       res.end();
     });
-    await new Promise<void>((resolve) =>
-      noBody.listen(0, "127.0.0.1", resolve),
-    );
-    const port = (noBody.address() as { port: number }).port;
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
     );
     try {
       const response = await client.sendRequest(
         "DELETE",
-        `http://127.0.0.1:${port}/gone`,
+        `${serverUrl}/gone`,
         {},
         null,
       );
@@ -4244,8 +4183,6 @@ describe("Content-Encoding lie surfaces ApiError (canonical AL)", () => {
       expect(response.body).toBe("");
     } finally {
       await client.close();
-      noBody.closeAllConnections();
-      await new Promise<void>((resolve) => noBody.close(() => resolve()));
     }
   });
 
@@ -4573,7 +4510,7 @@ describe("the client keeps no ambient state between requests", () => {
   it("leaves proxy auth header null when no proxy configured", async () => {
     for (const name of proxyVariables) {
       savedEnvironment.set(name, process.env[name]);
-      process.env[name] = "http://127.0.0.1:9";
+      process.env[name] = "http://proxy.invalid";
     }
     let seenInit: Record<string, unknown> | undefined;
     global.fetch = (async (_url: unknown, init: Record<string, unknown>) => {
@@ -4596,7 +4533,7 @@ describe("the client keeps no ambient state between requests", () => {
   it("ignores ambient proxy environment variables when no proxy is configured", async () => {
     for (const name of proxyVariables) {
       savedEnvironment.set(name, process.env[name]);
-      process.env[name] = "http://127.0.0.1:9";
+      process.env[name] = "http://proxy.invalid";
     }
     const urls: string[] = [];
     let seenInit: Record<string, unknown> | undefined;
@@ -5517,22 +5454,6 @@ describe("automatic retries and cancellation", () => {
 });
 
 describe("DefaultApiClient misc transport behaviours", () => {
-  async function localServer(
-    handler: http.RequestListener,
-  ): Promise<{ url: string; close: () => Promise<void> }> {
-    const srv = http.createServer(handler);
-    await new Promise<void>((resolve) => srv.listen(0, "127.0.0.1", resolve));
-    const port = (srv.address() as net.AddressInfo).port;
-    return {
-      url: `http://127.0.0.1:${port}`,
-      close: () =>
-        new Promise<void>((resolve) => {
-          srv.closeAllConnections();
-          srv.close(() => resolve());
-        }),
-    };
-  }
-
   async function recordingProxy(
     seen: Array<string | undefined>,
   ): Promise<{ url: string; close: () => Promise<void> }> {
@@ -5588,47 +5509,39 @@ describe("DefaultApiClient misc transport behaviours", () => {
 
   // bhv: misc032
   it("the raw HTTP response exposes its status code body and headers under public names", async () => {
-    const local = await localServer((_req, res) => {
+    const serverUrl = mount((_req, res) => {
       res.writeHead(201, { "Content-Type": "text/plain", "X-Raw": "yes" });
       res.end("raw-body");
     });
-    try {
-      const client = new DefaultApiClient(TransportOptions.builder().build());
-      const response = await client.sendRequest(
-        "GET",
-        `${local.url}/x`,
-        {},
-        null,
-      );
-      expect(response.statusCode).toBe(201);
-      expect(response.body).toBe("raw-body");
-      expect(response.headers.get("x-raw")).toBe("yes");
-    } finally {
-      await local.close();
-    }
+    const client = new DefaultApiClient(TransportOptions.builder().build());
+    const response = await client.sendRequest(
+      "GET",
+      `${serverUrl}/x`,
+      {},
+      null,
+    );
+    expect(response.statusCode).toBe(201);
+    expect(response.body).toBe("raw-body");
+    expect(response.headers.get("x-raw")).toBe("yes");
   });
 
   // bhv: misc037
   it("a response body that is not decoded keeps its Content-Length header", async () => {
-    const local = await localServer((_req, res) => {
+    const serverUrl = mount((_req, res) => {
       res.writeHead(200, {
         "Content-Type": "text/plain",
         "Content-Length": "5",
       });
       res.end("hello");
     });
-    try {
-      const client = new DefaultApiClient(TransportOptions.builder().build());
-      const response = await client.sendRequest(
-        "GET",
-        `${local.url}/x`,
-        {},
-        null,
-      );
-      expect(response.headers.get("content-length")).toBe("5");
-    } finally {
-      await local.close();
-    }
+    const client = new DefaultApiClient(TransportOptions.builder().build());
+    const response = await client.sendRequest(
+      "GET",
+      `${serverUrl}/x`,
+      {},
+      null,
+    );
+    expect(response.headers.get("content-length")).toBe("5");
   });
 
   // bhv: misc038
@@ -5664,29 +5577,25 @@ describe("DefaultApiClient misc transport behaviours", () => {
 
   // bhv: misc040
   it("response header names are returned in lower case", async () => {
-    const local = await localServer((_req, res) => {
+    const serverUrl = mount((_req, res) => {
       res.writeHead(200, { "X-Custom-Thing": "v" });
       res.end();
     });
-    try {
-      const client = new DefaultApiClient(TransportOptions.builder().build());
-      const response = await client.sendRequest(
-        "GET",
-        `${local.url}/x`,
-        {},
-        null,
-      );
-      expect(response.headers.get("x-custom-thing")).toBe("v");
-    } finally {
-      await local.close();
-    }
+    const client = new DefaultApiClient(TransportOptions.builder().build());
+    const response = await client.sendRequest(
+      "GET",
+      `${serverUrl}/x`,
+      {},
+      null,
+    );
+    expect(response.headers.get("x-custom-thing")).toBe("v");
   });
 
   // bhv: misc041
   it("a request with an HTTP method outside the standard set is sent with its body intact", async () => {
     let method = "";
     let received = "";
-    const local = await localServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       method = req.method ?? "";
       const chunks: Buffer[] = [];
       req.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -5696,19 +5605,15 @@ describe("DefaultApiClient misc transport behaviours", () => {
         res.end();
       });
     });
-    try {
-      const client = new DefaultApiClient(TransportOptions.builder().build());
-      await client.sendRequest(
-        "PURGE",
-        `${local.url}/x`,
-        { "Content-Type": "text/plain" },
-        Buffer.from("payload"),
-      );
-      expect(method).toBe("PURGE");
-      expect(received).toBe("payload");
-    } finally {
-      await local.close();
-    }
+    const client = new DefaultApiClient(TransportOptions.builder().build());
+    await client.sendRequest(
+      "PURGE",
+      `${serverUrl}/x`,
+      { "Content-Type": "text/plain" },
+      Buffer.from("payload"),
+    );
+    expect(method).toBe("PURGE");
+    expect(received).toBe("payload");
   });
 
   // bhv: misc042
@@ -5722,89 +5627,70 @@ describe("DefaultApiClient misc transport behaviours", () => {
 });
 
 describe("DefaultApiClient multipart parts and bodies (misc behaviours)", () => {
-  function captureMultipartBody(): Promise<{
+  function captureMultipartBody(): {
     url: string;
     getBody: () => string;
-    close: () => void;
-  }> {
-    return new Promise((resolve) => {
-      let chunks: Buffer[] = [];
-      const srv = http.createServer((req, res) => {
-        chunks = [];
-        req.on("data", (chunk: Buffer) => chunks.push(chunk));
-        req.on("end", () => {
-          res.writeHead(200, { "Content-Type": "application/json" });
-          res.end('{"ok":true}');
-        });
-      });
-      srv.listen(0, "127.0.0.1", () => {
-        const addr = srv.address() as { port: number };
-        resolve({
-          url: `http://127.0.0.1:${addr.port}/upload`,
-          getBody: () => Buffer.concat(chunks).toString("binary"),
-          close: () => srv.close(),
-        });
+  } {
+    let chunks: Buffer[] = [];
+    const serverUrl = mount((req, res) => {
+      chunks = [];
+      req.on("data", (chunk: Buffer) => chunks.push(chunk));
+      req.on("end", () => {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end('{"ok":true}');
       });
     });
+    return {
+      url: `${serverUrl}/upload`,
+      getBody: () => Buffer.concat(chunks).toString("binary"),
+    };
   }
 
   // bhv: misc096
   it("a multipart part has no Content-Transfer-Encoding and a text part only its disposition", async () => {
-    const { url, getBody, close } = await captureMultipartBody();
-    try {
-      await new DefaultApiClient().sendRequest(
-        "POST",
-        url,
-        {},
-        { title: "hello" },
-      );
-      const body = getBody();
-      expect(body).toContain(
-        'Content-Disposition: form-data; name="title"\r\n\r\nhello\r\n',
-      );
-      expect(body).not.toContain("Content-Transfer-Encoding");
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureMultipartBody();
+    await new DefaultApiClient().sendRequest(
+      "POST",
+      url,
+      {},
+      { title: "hello" },
+    );
+    const body = getBody();
+    expect(body).toContain(
+      'Content-Disposition: form-data; name="title"\r\n\r\nhello\r\n',
+    );
+    expect(body).not.toContain("Content-Transfer-Encoding");
   });
 
   // bhv: misc097
   it("each element of a multipart array field is sent as its own part in order", async () => {
-    const { url, getBody, close } = await captureMultipartBody();
-    try {
-      await new DefaultApiClient().sendRequest(
-        "POST",
-        url,
-        {},
-        { tags: ["a", null, "b"], name: "x" },
-      );
-      const body = getBody();
-      expect(body.split('name="tags"').length - 1).toBe(2);
-      expect(body.indexOf("\r\n\r\na\r\n")).toBeLessThan(
-        body.indexOf("\r\n\r\nb\r\n"),
-      );
-      expect(body.split('name="name"').length - 1).toBe(1);
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureMultipartBody();
+    await new DefaultApiClient().sendRequest(
+      "POST",
+      url,
+      {},
+      { tags: ["a", null, "b"], name: "x" },
+    );
+    const body = getBody();
+    expect(body.split('name="tags"').length - 1).toBe(2);
+    expect(body.indexOf("\r\n\r\na\r\n")).toBeLessThan(
+      body.indexOf("\r\n\r\nb\r\n"),
+    );
+    expect(body.split('name="name"').length - 1).toBe(1);
   });
 
   // bhv: misc098
   it("a caller stream used as a multipart part is read into the body and never closed by the SDK", async () => {
-    const { url, getBody, close } = await captureMultipartBody();
-    try {
-      const stream = new Blob(["hello"], { type: "text/plain" });
-      await new DefaultApiClient().sendRequest(
-        "POST",
-        url,
-        {},
-        { upload: stream },
-      );
-      expect(getBody()).toContain("hello");
-      expect(await stream.text()).toBe("hello");
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureMultipartBody();
+    const stream = new Blob(["hello"], { type: "text/plain" });
+    await new DefaultApiClient().sendRequest(
+      "POST",
+      url,
+      {},
+      { upload: stream },
+    );
+    expect(getBody()).toContain("hello");
+    expect(await stream.text()).toBe("hello");
   });
 
   // bhv: misc101
@@ -6138,7 +6024,7 @@ describe("DefaultApiClient misc cause and redirects", () => {
     );
     let caught: ApiException | undefined;
     try {
-      await client.sendRequest("GET", "http://127.0.0.1:1/never", {}, null);
+      await client.sendRequest("GET", `${refusedUrl}/never`, {}, null);
     } catch (e) {
       caught = e as ApiException;
     } finally {
@@ -6194,88 +6080,61 @@ describe("DefaultApiClient misc cause and redirects", () => {
 });
 
 describe("DefaultApiClient transport and multipart behaviours", () => {
-  function hungServer(): Promise<{ url: string; close: () => Promise<void> }> {
-    return new Promise((resolve) => {
-      const srv = http.createServer(() => {
-        /* never answers, so the call stays in flight */
-      });
-      srv.listen(0, "127.0.0.1", () => {
-        const { port } = srv.address() as { port: number };
-        resolve({
-          url: `http://127.0.0.1:${port}/hang`,
-          close: () =>
-            new Promise<void>((done) => {
-              srv.closeAllConnections();
-              srv.close(() => done());
-            }),
-        });
-      });
-    });
-  }
+  /** The URL of a server that never answers, so the call stays in flight. */
+  const hungUrl = (): string => `${mount(() => undefined)}/hang`;
 
-  function captureRawMultipart(): Promise<{
+  function captureRawMultipart(): {
     url: string;
     getBody: () => string;
-    close: () => void;
-  }> {
-    return new Promise((resolve) => {
-      let chunks: Buffer[] = [];
-      const srv = http.createServer((req, res) => {
-        chunks = [];
-        req.on("data", (chunk: Buffer) => chunks.push(chunk));
-        req.on("end", () => {
-          res.writeHead(200, { "Content-Type": "application/json" });
-          res.end('{"ok":true}');
-        });
-      });
-      srv.listen(0, "127.0.0.1", () => {
-        const { port } = srv.address() as { port: number };
-        resolve({
-          url: `http://127.0.0.1:${port}/upload`,
-          getBody: () => Buffer.concat(chunks).toString("binary"),
-          close: () => srv.close(),
-        });
+  } {
+    let chunks: Buffer[] = [];
+    const serverUrl = mount((req, res) => {
+      chunks = [];
+      req.on("data", (chunk: Buffer) => chunks.push(chunk));
+      req.on("end", () => {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end('{"ok":true}');
       });
     });
+    return {
+      url: `${serverUrl}/upload`,
+      getBody: () => Buffer.concat(chunks).toString("binary"),
+    };
   }
 
   // bhv: transport084
   it("cancelling a call through its own signal stops that request at once", async () => {
-    const hung = await hungServer();
+    const url = hungUrl();
     const client = new DefaultApiClient();
     const controller = new AbortController();
     setTimeout(() => controller.abort(), 50);
     const started = Date.now();
     try {
       await expect(
-        client.sendRequest("GET", hung.url, {}, null, {
-          signal: controller.signal,
-        }),
+        client.sendRequest("GET", url, {}, null, { signal: controller.signal }),
       ).rejects.toMatchObject({ name: "AbortError" });
       expect(Date.now() - started).toBeLessThan(1000);
     } finally {
       await client.close();
-      await hung.close();
     }
   });
 
   // bhv: transport085
   it("a timeout still raises the network timeout error when an unused cancellation token is supplied", async () => {
-    const hung = await hungServer();
+    const url = hungUrl();
     const client = new DefaultApiClient(
       TransportOptions.builder().timeout(100).maxRetries(0).build(),
     );
     const controller = new AbortController();
     let caught: unknown;
     try {
-      await client.sendRequest("GET", hung.url, {}, null, {
+      await client.sendRequest("GET", url, {}, null, {
         signal: controller.signal,
       });
     } catch (e) {
       caught = e;
     } finally {
       await client.close();
-      await hung.close();
     }
     expect((caught as Error).constructor).toBe(NetworkTimeoutException);
   });
@@ -6285,7 +6144,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
     const client = new DefaultApiClient();
     let caught: unknown;
     try {
-      await client.sendRequest("GET", "http://127.0.0.1:1/never", {}, null);
+      await client.sendRequest("GET", `${refusedUrl}/never`, {}, null);
     } catch (e) {
       caught = e;
     } finally {
@@ -6449,54 +6308,37 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
 
   // bhv: serialization124
   it("a non ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form", async () => {
-    const { url, getBody, close } = await captureRawMultipart();
-    try {
-      const file = Object.assign(new Blob(["x"]), { name: "naïve.txt" });
-      await new DefaultApiClient().sendRequest("POST", url, {}, { file });
-      expect(getBody()).toContain(
-        Buffer.from("filename*=UTF-8''na%C3%AFve.txt").toString("binary"),
-      );
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawMultipart();
+    const file = Object.assign(new Blob(["x"]), { name: "naïve.txt" });
+    await new DefaultApiClient().sendRequest("POST", url, {}, { file });
+    expect(getBody()).toContain(
+      Buffer.from("filename*=UTF-8''na%C3%AFve.txt").toString("binary"),
+    );
   });
 
   // bhv: serialization126
   it("a non ASCII multipart field name is preserved as UTF-8 in the part header", async () => {
-    const { url, getBody, close } = await captureRawMultipart();
-    try {
-      await new DefaultApiClient().sendRequest(
-        "POST",
-        url,
-        {},
-        { "nom-é": "x" },
-      );
-      expect(getBody()).toContain(
-        Buffer.from('name="nom-é"', "utf-8").toString("binary"),
-      );
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawMultipart();
+    await new DefaultApiClient().sendRequest("POST", url, {}, { "nom-é": "x" });
+    expect(getBody()).toContain(
+      Buffer.from('name="nom-é"', "utf-8").toString("binary"),
+    );
   });
 
   // bhv: serialization127
   it("primitive multipart parts are sent as plain text and only model parts are sent as JSON", async () => {
-    const { url, getBody, close } = await captureRawMultipart();
-    try {
-      await new DefaultApiClient().sendRequest(
-        "POST",
-        url,
-        {},
-        { n: 5, meta: new SamplePart() },
-      );
-      const body = getBody();
-      expect(body).toContain(
-        'Content-Disposition: form-data; name="n"\r\n\r\n5\r\n',
-      );
-      expect(body.split("Content-Type: application/json").length - 1).toBe(1);
-    } finally {
-      close();
-    }
+    const { url, getBody } = captureRawMultipart();
+    await new DefaultApiClient().sendRequest(
+      "POST",
+      url,
+      {},
+      { n: 5, meta: new SamplePart() },
+    );
+    const body = getBody();
+    expect(body).toContain(
+      'Content-Disposition: form-data; name="n"\r\n\r\n5\r\n',
+    );
+    expect(body.split("Content-Type: application/json").length - 1).toBe(1);
   });
 });
 
@@ -6707,7 +6549,7 @@ describe("DefaultApiClient multipart upload misc behaviours", () => {
   // bhv: misc240
   it("a multipart form upload sends its file part with the file content in the request", async () => {
     let received = Buffer.alloc(0);
-    const srv = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       const chunks: Buffer[] = [];
       req.on("data", (chunk: Buffer) => chunks.push(chunk));
       req.on("end", () => {
@@ -6716,20 +6558,17 @@ describe("DefaultApiClient multipart upload misc behaviours", () => {
         res.end('{"ok":true}');
       });
     });
-    await new Promise<void>((resolve) => srv.listen(0, "127.0.0.1", resolve));
     const client = new DefaultApiClient();
     try {
-      const port = (srv.address() as { port: number }).port;
       await client.sendRequest(
         "POST",
-        `http://127.0.0.1:${port}/upload`,
+        `${serverUrl}/upload`,
         {},
         { "avatar.png": Buffer.from("PNGDATA") },
       );
       expect(received.toString("binary")).toContain("PNGDATA");
     } finally {
       await client.close();
-      await new Promise<void>((resolve) => srv.close(() => resolve()));
     }
   });
 });
@@ -6859,21 +6698,19 @@ describe("DefaultApiClient transport misc behaviours", () => {
 
   // bhv: misc271
   it("with no proxy configured the client connects directly even when a proxy variable is set", async () => {
-    const srv = http.createServer((_req, res) => {
+    const serverUrl = mount((_req, res) => {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end('{"direct":true}');
     });
-    await new Promise<void>((resolve) => srv.listen(0, "127.0.0.1", resolve));
     const saved = process.env["HTTP_PROXY"];
-    process.env["HTTP_PROXY"] = "http://127.0.0.1:9";
+    process.env["HTTP_PROXY"] = "http://proxy.invalid";
     const client = new DefaultApiClient(
       TransportOptions.builder().maxRetries(0).build(),
     );
     try {
-      const port = (srv.address() as { port: number }).port;
       const response = await client.sendRequest(
         "GET",
-        `http://127.0.0.1:${port}/direct`,
+        `${serverUrl}/direct`,
         {},
         null,
       );
@@ -6883,7 +6720,6 @@ describe("DefaultApiClient transport misc behaviours", () => {
       if (saved === undefined) delete process.env["HTTP_PROXY"];
       else process.env["HTTP_PROXY"] = saved;
       await client.close();
-      await new Promise<void>((resolve) => srv.close(() => resolve()));
     }
   });
 
@@ -8284,32 +8120,20 @@ describe("DefaultApiClient uploads", () => {
 });
 
 describe("DefaultApiClient maxResponseBytes", () => {
-  async function serving(
-    body: Buffer,
-    headers: Record<string, string>,
-  ): Promise<{ url: string; close: () => Promise<void> }> {
-    const srv = http.createServer((_req, res) => {
+  function serving(body: Buffer, headers: Record<string, string>): string {
+    const serverUrl = mount((_req, res) => {
       res.writeHead(200, {
         "Content-Type": "application/octet-stream",
         ...headers,
       });
       res.end(body);
     });
-    await new Promise<void>((resolve) => srv.listen(0, "127.0.0.1", resolve));
-    const port = (srv.address() as net.AddressInfo).port;
-    return {
-      url: `http://127.0.0.1:${port}/payload`,
-      close: () =>
-        new Promise<void>((resolve) => {
-          srv.closeAllConnections();
-          srv.close(() => resolve());
-        }),
-    };
+    return `${serverUrl}/payload`;
   }
 
   // bhv: transport095
   it("with a response size limit a larger buffered body fails with the too large error", async () => {
-    const target = await serving(Buffer.alloc(4096, 0x61), {});
+    const url = serving(Buffer.alloc(4096, 0x61), {});
     const limited = new DefaultApiClient(
       TransportOptions.builder().maxResponseBytes(1024).maxRetries(0).build(),
     );
@@ -8317,7 +8141,7 @@ describe("DefaultApiClient maxResponseBytes", () => {
       TransportOptions.builder().maxRetries(0).build(),
     );
     try {
-      const error = await limited.sendRequest("GET", target.url, {}, null).then(
+      const error = await limited.sendRequest("GET", url, {}, null).then(
         () => null,
         (e: unknown) => e,
       );
@@ -8328,13 +8152,12 @@ describe("DefaultApiClient maxResponseBytes", () => {
       expect((error as ResponseTooLargeException).statusCode).toBe(200);
       expect((error as ResponseTooLargeException).limit).toBe(1024);
       expect((error as ResponseTooLargeException).isRetryable).toBe(false);
-      const response = await unlimited.sendRequest("GET", target.url, {}, null);
+      const response = await unlimited.sendRequest("GET", url, {}, null);
       expect(response.statusCode).toBe(200);
       expect(Buffer.from(response.body, "base64").length).toBe(4096);
     } finally {
       await limited.close();
       await unlimited.close();
-      await target.close();
     }
   });
 
@@ -8342,12 +8165,12 @@ describe("DefaultApiClient maxResponseBytes", () => {
   it("with a response size limit a small compressed body that inflates past it fails the same way", async () => {
     const compressed = zlib.gzipSync(Buffer.alloc(100000, 0));
     expect(compressed.length).toBeLessThan(1024);
-    const target = await serving(compressed, { "Content-Encoding": "gzip" });
+    const url = serving(compressed, { "Content-Encoding": "gzip" });
     const client = new DefaultApiClient(
       TransportOptions.builder().maxResponseBytes(1024).maxRetries(0).build(),
     );
     try {
-      const error = await client.sendRequest("GET", target.url, {}, null).then(
+      const error = await client.sendRequest("GET", url, {}, null).then(
         () => null,
         (e: unknown) => e,
       );
@@ -8359,7 +8182,6 @@ describe("DefaultApiClient maxResponseBytes", () => {
       expect((error as ResponseTooLargeException).limit).toBe(1024);
     } finally {
       await client.close();
-      await target.close();
     }
   });
 });

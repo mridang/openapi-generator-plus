@@ -1,5 +1,6 @@
 alias petstore_client.GeoPoint = tuple[float, float, str]
 alias petstore_client.LetterRoute = tuple[str, int]
+alias petstore_client.auth.ChallengeCallback = Callable[[petstore_client.auth.authentication_challenge.AuthenticationChallenge, petstore_client.call_hook.CallInfo, petstore_client.auth.auth_server_client.AuthServerClient], petstore_client.auth.authenticator.Authenticator | None]
 alias petstore_client.errors.ErrorFactory = Callable[[int, petstore_client.api_http_response.ResponseHeaders | None, str | None, str | None, str | None], ApiException]
 class petstore_client.api.adoptions_api.AdoptionsApi(petstore_client.api.base_api.BaseApi)
 class petstore_client.api.documents_api.DocumentsApi(petstore_client.api.base_api.BaseApi)
@@ -135,6 +136,8 @@ class petstore_client.api.store_api.StoreApi(petstore_client.api.base_api.BaseAp
 class petstore_client.api.tasks_api.TasksApi(petstore_client.api.base_api.BaseApi)
 class petstore_client.auth.api_key_authenticator.ApiKeyAuthenticator(petstore_client.auth.base_authenticator.BaseAuthenticator)
 class petstore_client.auth.api_key_location.ApiKeyLocation(enum.Enum)
+class petstore_client.auth.auth_server_client.AuthServerClient
+class petstore_client.auth.authentication_challenge.AuthenticationChallenge
 class petstore_client.auth.authenticator.Authenticator(abc.ABC)
 class petstore_client.auth.base_authenticator.BaseAuthenticator(petstore_client.auth.authenticator.Authenticator)
 class petstore_client.auth.basic_authenticator.BasicAuthenticator(petstore_client.auth.base_authenticator.BaseAuthenticator)
@@ -142,15 +145,15 @@ class petstore_client.auth.bearer_authenticator.BearerAuthenticator(petstore_cli
 class petstore_client.auth.digest_authenticator.DigestAuthenticator(petstore_client.auth.base_authenticator.BaseAuthenticator)
 class petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator(petstore_client.auth.authenticator.Authenticator)
 class petstore_client.auth.oauth.client_auth_method.ClientAuthMethod(str, enum.Enum)
-class petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator(petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
-class petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator(petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
+class petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator(petstore_client.auth.base_authenticator.BaseAuthenticator, petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
+class petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator(petstore_client.auth.base_authenticator.BaseAuthenticator, petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
 class petstore_client.auth.oauth.oauth2_device_authorization_authenticator.DeviceAuthorization
-class petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator(petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
-class petstore_client.auth.oauth.oauth2_implicit_authenticator.OAuth2ImplicitAuthenticator(petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
-class petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator(petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
+class petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator(petstore_client.auth.base_authenticator.BaseAuthenticator, petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
+class petstore_client.auth.oauth.oauth2_implicit_authenticator.OAuth2ImplicitAuthenticator(petstore_client.auth.base_authenticator.BaseAuthenticator, petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
+class petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator(petstore_client.auth.base_authenticator.BaseAuthenticator, petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
 class petstore_client.auth.oauth.oauth2_token.OAuth2Token
 class petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager
-class petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator(petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
+class petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator(petstore_client.auth.base_authenticator.BaseAuthenticator, petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator)
 class petstore_client.body_source.BodySource
 class petstore_client.built_request.BuiltRequest
 class petstore_client.byte_stream.ByteStream
@@ -912,10 +915,13 @@ export petstore_client.api.options.WatchOrderEnvelopesOptions = petstore_client.
 export petstore_client.api.options.WatchOrdersOptions = petstore_client.api.options.watch_orders_options.WatchOrdersOptions
 export petstore_client.auth.ApiKeyAuthenticator = petstore_client.auth.api_key_authenticator.ApiKeyAuthenticator
 export petstore_client.auth.ApiKeyLocation = petstore_client.auth.api_key_location.ApiKeyLocation
+export petstore_client.auth.AuthServerClient = petstore_client.auth.auth_server_client.AuthServerClient
+export petstore_client.auth.AuthenticationChallenge = petstore_client.auth.authentication_challenge.AuthenticationChallenge
 export petstore_client.auth.Authenticator = petstore_client.auth.authenticator.Authenticator
 export petstore_client.auth.BaseAuthenticator = petstore_client.auth.base_authenticator.BaseAuthenticator
 export petstore_client.auth.BasicAuthenticator = petstore_client.auth.basic_authenticator.BasicAuthenticator
 export petstore_client.auth.BearerAuthenticator = petstore_client.auth.bearer_authenticator.BearerAuthenticator
+export petstore_client.auth.ChallengeCallback = petstore_client.auth.ChallengeCallback
 export petstore_client.auth.DigestAuthenticator = petstore_client.auth.digest_authenticator.DigestAuthenticator
 export petstore_client.auth.HttpAwareAuthenticator = petstore_client.auth.http_aware_authenticator.HttpAwareAuthenticator
 export petstore_client.auth.oauth.ClientAuthMethod = petstore_client.auth.oauth.client_auth_method.ClientAuthMethod
@@ -3928,6 +3934,24 @@ petstore_client.auth.api_key_location.ApiKeyLocation.COOKIE = 'cookie'
 petstore_client.auth.api_key_location.ApiKeyLocation.HEADER = 'header'
 petstore_client.auth.api_key_location.ApiKeyLocation.QUERY = 'query'
 petstore_client.auth.api_key_location.ApiKeyLocation.__new__(cls, value)
+petstore_client.auth.auth_server_client.AuthServerClient.__init__(self, api_client: petstore_client.api_client.ApiClient) -> None
+petstore_client.auth.auth_server_client.AuthServerClient.post_form(self, url: str, fields: collections.abc.Mapping[str, str]) -> dict[str, Any]
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.__delattr__(self, name)
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.__eq__(self, other)
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.__init__(self, scheme: str, realm: str | None, error: str | None, error_description: str | None, scope: str | None, acr_values: str | None, max_age: int | None, parameters: collections.abc.Mapping[str, str], raw_header: str) -> None
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.__post_init__(self) -> None
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.__repr__(self) -> str
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.__setattr__(self, name, value)
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.acr_values: str | None
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.error: str | None
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.error_description: str | None
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.max_age: int | None
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.parameters: collections.abc.Mapping[str, str]
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.raw_header: str
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.realm: str | None
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.scheme: str
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.scope: str | None
+petstore_client.auth.authentication_challenge.AuthenticationChallenge.static parse(header: str) -> list[petstore_client.auth.authentication_challenge.AuthenticationChallenge]
 petstore_client.auth.authenticator.Authenticator.get_auth_headers(self) -> dict[str, str]
 petstore_client.auth.authenticator.Authenticator.get_cookie_params(self) -> dict[str, str]
 petstore_client.auth.authenticator.Authenticator.get_host(self) -> str
@@ -3936,6 +3960,7 @@ petstore_client.auth.base_authenticator.BaseAuthenticator.get_auth_headers(self)
 petstore_client.auth.base_authenticator.BaseAuthenticator.get_cookie_params(self) -> dict[str, str]
 petstore_client.auth.base_authenticator.BaseAuthenticator.get_host(self) -> str
 petstore_client.auth.base_authenticator.BaseAuthenticator.get_query_params(self) -> dict[str, str]
+petstore_client.auth.base_authenticator.BaseAuthenticator.set_challenge_callback(self, callback: Callable[[petstore_client.auth.authentication_challenge.AuthenticationChallenge, petstore_client.call_hook.CallInfo, petstore_client.auth.auth_server_client.AuthServerClient], petstore_client.auth.authenticator.Authenticator | None] | None) -> None
 petstore_client.auth.basic_authenticator.BasicAuthenticator.__delattr__(self, name)
 petstore_client.auth.basic_authenticator.BasicAuthenticator.__init__(self, host: str, username: str, password: str | petstore_client.secret_string.SecretString) -> None
 petstore_client.auth.basic_authenticator.BasicAuthenticator.__post_init__(self) -> None

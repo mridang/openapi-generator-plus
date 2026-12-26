@@ -19,6 +19,13 @@ template python/api_response.mustache
 template python/api_result.mustache
 template python/api_stream_response.mustache
 template python/auth/_credentials.mustache
+template python/auth/auth_server_client.mustache
+template python/auth/authentication_challenge.mustache
+template python/auth/challenge_callback.mustache
+template python/auth/challenge_responder.mustache
+template python/recipes/backchannel_sign_in.mustache
+template python/recipes/step_up.mustache
+loop challenges.cases
 template python/auth/api_key_authenticator.mustache
 template python/auth/api_key_location.mustache
 template python/auth/base_authenticator.mustache
@@ -74,6 +81,7 @@ template python/errors/unauthorized_exception.mustache
 template python/errors/unprocessable_entity_exception.mustache
 template python/errors/unsupported_media_type_exception.mustache
 template python/event_stream.mustache
+template python/gitattributes.mustache
 template python/gitignore.mustache
 template python/header_selector.mustache
 template python/json_lines_stream.mustache
@@ -144,6 +152,7 @@ loop pyWithoutVariables
 loop queryParams
 loop requiredParams
 loop serverVariables
+loop generatedFilePatterns
 loop threeStateSections
 loop variants
 loop vendorExtensions.decided.callSignatureNoServer

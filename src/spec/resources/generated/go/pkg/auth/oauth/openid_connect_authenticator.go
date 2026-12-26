@@ -109,13 +109,14 @@ const idTokenClockSkew = 60 * time.Second
 // NewOpenIdConnectAuthenticator creates a new OpenID Connect authenticator.
 func NewOpenIdConnectAuthenticator(host, openIDConnectURL, clientID, clientSecret, redirectURI string, scopes []string) *OpenIdConnectAuthenticator {
 	return &OpenIdConnectAuthenticator{
-		host:             host,
-		openIDConnectURL: openIDConnectURL,
-		clientID:         clientID,
-		clientSecret:     clientSecret,
-		redirectURI:      redirectURI,
-		scopes:           withOpenIDScope(scopes),
-		discovering:      make(chan struct{}, 1),
+		BaseAuthenticator: auth.NewBaseAuthenticator(),
+		host:              host,
+		openIDConnectURL:  openIDConnectURL,
+		clientID:          clientID,
+		clientSecret:      clientSecret,
+		redirectURI:       redirectURI,
+		scopes:            withOpenIDScope(scopes),
+		discovering:       make(chan struct{}, 1),
 	}
 }
 

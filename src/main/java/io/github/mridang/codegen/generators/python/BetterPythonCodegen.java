@@ -695,6 +695,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             filePlan.add("makefile.mustache", "", "Makefile");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add("gitattributes.mustache", "", ".gitattributes");
         
         filePlan.when(FileCondition.EXAMPLES, () -> {
             filePlan.add("examples/quickstart.mustache", "examples", "quickstart.py");
@@ -1028,7 +1029,16 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     @Override
     protected String toAuthFilename(String stem) {
-        return stem + ".py";
+        /* The state of the challenge callback is internal, and a leading underscore says so in Python. */
+        return ("challenge_responder".equals(stem) ? "_" : "") + stem + ".py";
+    }
+
+    /** The callback type has a module of its own, so that callers can import it. */
+    @Override
+    protected void planChallengeFiles() {
+        super.planChallengeFiles();
+        filePlan.add(
+                "auth/challenge_callback.mustache", getAuthDir(), toAuthFilename("challenge_callback"));
     }
 
     @Override

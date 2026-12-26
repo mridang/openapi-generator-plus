@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Dict, Mapping, Optional, Sequence
 
 from ...api_client import ApiClient
+from ..base_authenticator import BaseAuthenticator
 from ..http_aware_authenticator import HttpAwareAuthenticator
 from .client_auth_method import ClientAuthMethod, _client_credentials
 from .oauth2_token import OAuth2Token
@@ -19,7 +20,7 @@ from .oauth2_token_manager import OAuth2TokenManager
 
 
 @dataclass(frozen=True, eq=False)
-class OAuth2PasswordAuthenticator(HttpAwareAuthenticator):
+class OAuth2PasswordAuthenticator(BaseAuthenticator, HttpAwareAuthenticator):
     """Authenticator for the OAuth2 Resource Owner Password flow.
 
     Implements :class:`HttpAwareAuthenticator` so that token exchange requests
@@ -157,6 +158,8 @@ class OAuth2PasswordAuthenticator(HttpAwareAuthenticator):
         """This authenticator for one operation's scopes, with that set's own token."""
         if not scopes or set(scopes) == set(self.scopes):
             return self
+        # The copy shares the challenge callback, one that is set later included.
+        self._own_challenge_responder()
         scoped = copy.copy(self)
         object.__setattr__(scoped, "scopes", tuple(scopes))
         object.__setattr__(

@@ -1,0 +1,18 @@
+# Your own sign-in: it sends the user to the authorization server and returns the new access token.
+SignIn = Callable[[Optional[str], Optional[int], Optional[str]], str]
+
+
+def create_step_up_client(host: str, token: str, sign_in: SignIn) -> {{clientClassName}}:
+    def on_challenge(
+        challenge: AuthenticationChallenge, call: CallInfo, auth_server: AuthServerClient
+    ) -> Optional[Authenticator]:
+        error = challenge.error
+        # Any other challenge keeps its error.
+        if error not in ("insufficient_user_authentication", "insufficient_scope"):
+            return None
+        new_token = sign_in(challenge.acr_values, challenge.max_age, challenge.scope)
+        return BearerAuthenticator(host, new_token)
+
+    authenticator = BearerAuthenticator(host, token)
+    authenticator.set_challenge_callback(on_challenge)
+    return {{clientClassName}}(authenticator)

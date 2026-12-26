@@ -16,6 +16,7 @@ from ...cancellation_token import CancellationToken
 from ...clock import Clock, SystemClock, clock_of
 from ...errors.oauth2_server_exception import OAuth2ServerException
 from ...errors.oauth2_token_exception import OAuth2TokenException
+from ..base_authenticator import BaseAuthenticator
 from ..http_aware_authenticator import HttpAwareAuthenticator
 from .oauth2_token import OAuth2Token
 from .oauth2_token_manager import OAuth2TokenManager
@@ -56,7 +57,7 @@ class DeviceAuthorization:
     interval: int
 
 
-class OAuth2DeviceAuthorizationAuthenticator(HttpAwareAuthenticator):
+class OAuth2DeviceAuthorizationAuthenticator(BaseAuthenticator, HttpAwareAuthenticator):
     """Authenticator for the OAuth2 Device Authorization Grant (RFC 8628).
 
     For devices without a browser or with limited input. Implements
