@@ -262,6 +262,69 @@ impl RawServer {
     }
 }
 
+/// A port of 127.0.0.1 that refuses every connection for as long as this value lives. The socket is
+/// bound, so no other process can be given the port, and it never listens. The standard library
+/// cannot bind without listening; the `net` feature of Tokio is on through reqwest.
+pub struct RefusedPort {
+    socket: tokio::net::TcpSocket,
+}
+
+impl RefusedPort {
+    /// Takes a free port.
+    pub fn bind() -> RefusedPort {
+        let socket = tokio::net::TcpSocket::new_v4().expect("a socket");
+        socket
+            .bind(std::net::SocketAddr::from(([127, 0, 0, 1], 0)))
+            .expect("failed to bind");
+        RefusedPort { socket }
+    }
+
+    /// The URL of `path` on this port.
+    pub fn url(&self, path: &str) -> String {
+        format!(
+            "http://{}{}",
+            self.socket.local_addr().expect("local address"),
+            path
+        )
+    }
+}
+
+/// Runs one test of this binary in a process of its own whose proxy variables name a proxy that does
+/// not exist. The environment belongs to the whole process, and the threads of other tests read it
+/// when they build a client, so no test sets these variables itself.
+///
+/// The test calls this first with its own name. In the new process it answers true and the test goes
+/// on. In the first process it answers false once the test passed there, and panics if it did not.
+pub fn in_process_with_dead_proxy(test: &str) -> bool {
+    const MARKER: &str = "TEST_RUNS_WITH_DEAD_PROXY";
+    if std::env::var_os(MARKER).is_some() {
+        return true;
+    }
+    let mut command = std::process::Command::new(std::env::current_exe().expect("the test binary"));
+    command
+        .args(["--exact", test])
+        .env(MARKER, "1")
+        .env_remove("NO_PROXY")
+        .env_remove("no_proxy");
+    for name in [
+        "HTTP_PROXY",
+        "http_proxy",
+        "HTTPS_PROXY",
+        "https_proxy",
+        "ALL_PROXY",
+        "all_proxy",
+    ] {
+        command.env(name, "http://proxy.invalid");
+    }
+    let output = command.output().expect("the test binary starts");
+    let report = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success() && report.contains("1 passed"),
+        "{test} failed with a dead proxy: {report}"
+    );
+    false
+}
+
 /// An HTTPS server on 127.0.0.1 that presents the test server certificate. It reads every
 /// request, head and body, and answers each with `status`, `headers` and an empty body. It
 /// stops accepting when it is dropped.

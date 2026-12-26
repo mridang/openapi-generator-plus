@@ -63,18 +63,59 @@ const config = Configuration.builder()
   .build();
 const api = new StoreApi(undefined, config);
 
-describe("StoreApi", () => {
-  beforeAll(async () => {
-    for (let i = 0; i < 5; i++) {
-      try {
-        await fetch(baseUrl, { method: "GET" });
-        return;
-      } catch {
-        await new Promise((resolve) => setTimeout(resolve, 500));
-      }
+/* One HTTP server for the whole file. A test mounts its handler under a path of its own, and the
+ * handler sees the request target without it, so no test opens a port or gives one back. */
+const mounts = new Map<string, http.RequestListener>();
+let mountCount = 0;
+let mountUrl: string;
+
+/** Serves `handler` until the test ends and returns the base URL it answers under. */
+function mount(handler: http.RequestListener): string {
+  const name = `mount-${++mountCount}`;
+  mounts.set(name, handler);
+  return `${mountUrl}/${name}`;
+}
+
+/** Hands a request to the handler that owns its first path segment, and says whether there is one. */
+function serveMount(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+): boolean {
+  const [, name = "", rest = ""] = /^\/([^/?]*)(.*)$/.exec(req.url ?? "") ?? [];
+  const handler = mounts.get(name);
+  if (handler === undefined) {
+    return false;
+  }
+  req.url = rest.startsWith("/") ? rest : `/${rest}`;
+  handler(req, res);
+  return true;
+}
+
+afterEach(() => {
+  mounts.clear();
+});
+
+let mountServer: http.Server;
+
+beforeAll(async () => {
+  mountServer = http.createServer((req, res) => {
+    if (!serveMount(req, res)) {
+      res.writeHead(404);
+      res.end();
     }
   });
+  await new Promise<void>((resolve) =>
+    mountServer.listen(0, "127.0.0.1", resolve),
+  );
+  mountUrl = `http://127.0.0.1:${(mountServer.address() as { port: number }).port}`;
+});
 
+afterAll(async () => {
+  mountServer.closeAllConnections();
+  await new Promise<void>((resolve) => mountServer.close(() => resolve()));
+});
+
+describe("StoreApi", () => {
   // bhv: langnode213
   test("a plain number query parameter is an exact Decimal", () => {
     const options: GetAdoptionOptions = {
@@ -303,24 +344,15 @@ function createMockServer(
   status: number,
   requestContentType: string,
   body: string,
-): Promise<{ api: StoreApi; server: http.Server; close: () => void }> {
-  return new Promise((resolve) => {
-    const server = http.createServer((_req, res) => {
-      res.writeHead(status, { "Content-Type": requestContentType });
-      res.end(body);
-    });
-    server.listen(0, "127.0.0.1", () => {
-      const addr = server.address() as { port: number };
-      const mockConfig = Configuration.builder()
-        .baseUrl(`http://127.0.0.1:${addr.port}`)
-        .build();
-      const mockApi = new StoreApi(
-        new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
-        mockConfig,
-      );
-      resolve({ api: mockApi, server, close: () => server.close() });
-    });
+): StoreApi {
+  const serverUrl = mount((_req, res) => {
+    res.writeHead(status, { "Content-Type": requestContentType });
+    res.end(body);
   });
+  return new StoreApi(
+    new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
+    Configuration.builder().baseUrl(serverUrl).build(),
+  );
 }
 
 describe("StoreApi nested container deserialization", () => {
@@ -331,23 +363,15 @@ describe("StoreApi nested container deserialization", () => {
     // Category instance, not left as a raw map, so field access and the
     // instanceof check both hold.
     const body = '[{"a":{"id":1,"name":"Dogs"}},{"b":{"id":2,"name":"Cats"}}]';
-    const { api: mockApi, close } = await createMockServer(
-      200,
-      "application/json",
-      body,
-    );
-    try {
-      const result = await mockApi.getGroupedCategories();
-      expect(Array.isArray(result)).toBe(true);
-      expect(result).toHaveLength(2);
-      expect(result[0]!["a"]).toBeInstanceOf(Category);
-      expect(result[0]!["a"]!.id).toBe(1n);
-      expect(result[0]!["a"]!.name).toBe("Dogs");
-      expect(result[1]!["b"]).toBeInstanceOf(Category);
-      expect(result[1]!["b"]!.name).toBe("Cats");
-    } finally {
-      close();
-    }
+    const mockApi = createMockServer(200, "application/json", body);
+    const result = await mockApi.getGroupedCategories();
+    expect(Array.isArray(result)).toBe(true);
+    expect(result).toHaveLength(2);
+    expect(result[0]!["a"]).toBeInstanceOf(Category);
+    expect(result[0]!["a"]!.id).toBe(1n);
+    expect(result[0]!["a"]!.name).toBe("Dogs");
+    expect(result[1]!["b"]).toBeInstanceOf(Category);
+    expect(result[1]!["b"]!.name).toBe("Cats");
   });
 
   // bhv: operations109
@@ -355,21 +379,13 @@ describe("StoreApi nested container deserialization", () => {
     // nested-container-deserialise: Array<Array<number>> — the leaves are not
     // maps, so the descent must not assume a map at any level.
     const body = "[[1,2],[3,4]]";
-    const { api: mockApi, close } = await createMockServer(
-      200,
-      "application/json",
-      body,
-    );
-    try {
-      const result = await mockApi.getMatrix();
-      expect(result).toEqual([
-        [1, 2],
-        [3, 4],
-      ]);
-      expect(typeof result[0]![0]).toBe("number");
-    } finally {
-      close();
-    }
+    const mockApi = createMockServer(200, "application/json", body);
+    const result = await mockApi.getMatrix();
+    expect(result).toEqual([
+      [1, 2],
+      [3, 4],
+    ]);
+    expect(typeof result[0]![0]).toBe("number");
   });
 
   // bhv: langnode017
@@ -379,18 +395,10 @@ describe("StoreApi nested container deserialization", () => {
       ["a fractional number", "[[1,2.5]]"],
       ["a null", "[[1,null]]"],
     ] as const) {
-      const { api: mockApi, close } = await createMockServer(
-        200,
-        "application/json",
-        body,
+      const mockApi = createMockServer(200, "application/json", body);
+      await expect(mockApi.getMatrix()).rejects.toBeInstanceOf(
+        SerializationException,
       );
-      try {
-        await expect(mockApi.getMatrix()).rejects.toBeInstanceOf(
-          SerializationException,
-        );
-      } finally {
-        close();
-      }
     }
   });
 
@@ -401,18 +409,10 @@ describe("StoreApi nested container deserialization", () => {
       ["a fractional number", '{"available":5.5}'],
       ["a null", '{"available":null}'],
     ] as const) {
-      const { api: mockApi, close } = await createMockServer(
-        200,
-        "application/json",
-        body,
+      const mockApi = createMockServer(200, "application/json", body);
+      await expect(mockApi.getInventory()).rejects.toBeInstanceOf(
+        SerializationException,
       );
-      try {
-        await expect(mockApi.getInventory()).rejects.toBeInstanceOf(
-          SerializationException,
-        );
-      } finally {
-        close();
-      }
     }
   });
 
@@ -422,19 +422,11 @@ describe("StoreApi nested container deserialization", () => {
     // leaf must be carried through as its enum value, not run through a model
     // class constructor.
     const body = '[{"a":"red"},{"b":"blue"}]';
-    const { api: mockApi, close } = await createMockServer(
-      200,
-      "application/json",
-      body,
-    );
-    try {
-      const result = await mockApi.getSwatchGroups();
-      expect(result).toHaveLength(2);
-      expect(result[0]!["a"]).toBe(Swatch.Red);
-      expect(result[1]!["b"]).toBe(Swatch.Blue);
-    } finally {
-      close();
-    }
+    const mockApi = createMockServer(200, "application/json", body);
+    const result = await mockApi.getSwatchGroups();
+    expect(result).toHaveLength(2);
+    expect(result[0]!["a"]).toBe(Swatch.Red);
+    expect(result[1]!["b"]).toBe(Swatch.Blue);
   });
 
   // bhv: operations115
@@ -442,183 +434,119 @@ describe("StoreApi nested container deserialization", () => {
     // nested-container-deserialise: Array<Record<string, Date>> — a date-time
     // leaf must be parsed into a Date, not left as a raw string.
     const body = '[{"t":"2020-01-02T03:04:05Z"}]';
-    const { api: mockApi, close } = await createMockServer(
-      200,
-      "application/json",
-      body,
-    );
-    try {
-      const result = await mockApi.getTimestampGroups();
-      expect(result).toHaveLength(1);
-      const ts = result[0]!["t"];
-      expect(ts).toBeInstanceOf(Date);
-      expect(ts!.getUTCFullYear()).toBe(2020);
-    } finally {
-      close();
-    }
+    const mockApi = createMockServer(200, "application/json", body);
+    const result = await mockApi.getTimestampGroups();
+    expect(result).toHaveLength(1);
+    const ts = result[0]!["t"];
+    expect(ts).toBeInstanceOf(Date);
+    expect(ts!.getUTCFullYear()).toBe(2020);
   });
 });
 
 describe("StoreApi response shapes", () => {
   // bhv: operations113
   test("getSwatch decodes a bare enum", async () => {
-    const { api: mockApi, close } = await createMockServer(
-      200,
-      "application/json",
-      '"green"',
-    );
-    try {
-      expect(await mockApi.getSwatch()).toBe(Swatch.Green);
-    } finally {
-      close();
-    }
+    const mockApi = createMockServer(200, "application/json", '"green"');
+    expect(await mockApi.getSwatch()).toBe(Swatch.Green);
   });
 
   // bhv: operations108
   test("getDepartment decodes the mutually recursive models", async () => {
     const body =
       '{"name":"eng","lead":{"name":"ann","department":{"name":"ops"}}}';
-    const { api: mockApi, close } = await createMockServer(
-      200,
-      "application/json",
-      body,
-    );
-    try {
-      const result = await mockApi.getDepartment();
-      expect(result.name).toBe("eng");
-      expect(result.lead!.name).toBe("ann");
-      expect(result.lead!.department!.name).toBe("ops");
-    } finally {
-      close();
-    }
+    const mockApi = createMockServer(200, "application/json", body);
+    const result = await mockApi.getDepartment();
+    expect(result.name).toBe("eng");
+    expect(result.lead!.name).toBe("ann");
+    expect(result.lead!.department!.name).toBe("ops");
   });
 
   // bhv: operations116
   test("getTree decodes the self recursive model", async () => {
     const body = '{"value":"a","child":{"value":"b","child":{"value":"c"}}}';
-    const { api: mockApi, close } = await createMockServer(
-      200,
-      "application/json",
-      body,
-    );
-    try {
-      const result = await mockApi.getTree();
-      expect(result).toBeInstanceOf(TreeNode);
-      expect(result.child).toBeInstanceOf(TreeNode);
-      expect(result.child!.child!.value).toBe("c");
-    } finally {
-      close();
-    }
+    const mockApi = createMockServer(200, "application/json", body);
+    const result = await mockApi.getTree();
+    expect(result).toBeInstanceOf(TreeNode);
+    expect(result.child).toBeInstanceOf(TreeNode);
+    expect(result.child!.child!.value).toBe("c");
   });
 
   // bhv: operations112
   test("getStockItem decodes the int enum and the nested arrays", async () => {
     const body = '{"priority":2,"availability":"on-hold","matrix":[[1,2],[3]]}';
-    const { api: mockApi, close } = await createMockServer(
-      200,
-      "application/json",
-      body,
-    );
-    try {
-      const result = await mockApi.getStockItem();
-      expect(result.priority).toBe(Priority.Number2);
-      expect(result.availability).toBe(Availability.OnHold);
-      expect(result.matrix).toEqual([[1, 2], [3]]);
-    } finally {
-      close();
-    }
+    const mockApi = createMockServer(200, "application/json", body);
+    const result = await mockApi.getStockItem();
+    expect(result.priority).toBe(Priority.Number2);
+    expect(result.availability).toBe(Availability.OnHold);
+    expect(result.matrix).toEqual([[1, 2], [3]]);
   });
 
   // bhv: operations129
   test("a 200 response from reserveStock decodes as the existing reservation", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       200,
       "application/json",
       '{"reservationId":31,"quantity":4}',
     );
-    try {
-      const result = await mockApi.reserveStock();
-      expect(result).toBeInstanceOf(ReserveStockResponse);
-      expect(result.asReservation()?.reservationId).toBe(31n);
-    } finally {
-      close();
-    }
+    const result = await mockApi.reserveStock();
+    expect(result).toBeInstanceOf(ReserveStockResponse);
+    expect(result.asReservation()?.reservationId).toBe(31n);
   });
 
   // bhv: misc048
   test("a success status no declared response names decodes as the operations union return type", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       202,
       "application/json",
       '{"reservationId":7,"quantity":2}',
     );
-    try {
-      const result = await mockApi.reserveStock();
-      expect(result).toBeInstanceOf(ReserveStockResponse);
-      expect(result.asReservation()?.reservationId).toBe(7n);
-    } finally {
-      close();
-    }
+    const result = await mockApi.reserveStock();
+    expect(result).toBeInstanceOf(ReserveStockResponse);
+    expect(result.asReservation()?.reservationId).toBe(7n);
   });
 
   // bhv: operations154
   test("a response body is checked only against the schema of its own status code", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       201,
       "application/json",
       '{"reservationId":31,"quantity":4}',
     );
-    try {
-      await expect(mockApi.reserveStock()).rejects.toThrow(
-        SerializationException,
-      );
-    } finally {
-      close();
-    }
+    await expect(mockApi.reserveStock()).rejects.toThrow(
+      SerializationException,
+    );
   });
 
   // bhv: unions036
   test("the response status selects which declared variant decodes a response and a misfit is refused", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       200,
       "application/json",
       '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}',
     );
-    try {
-      await expect(mockApi.reserveStock()).rejects.toThrow(
-        SerializationException,
-      );
-    } finally {
-      close();
-    }
+    await expect(mockApi.reserveStock()).rejects.toThrow(
+      SerializationException,
+    );
   });
 
   // bhv: misc079
   test("operations declaring different body types per success status decode each by its own status", async () => {
-    const { api: okApi, close: closeOk } = await createMockServer(
+    const okApi = createMockServer(
       200,
       "application/json",
       '{"reservationId":31,"quantity":4}',
     );
-    try {
-      const result = await okApi.reserveStock();
-      expect(result).toBeInstanceOf(ReserveStockResponse);
-      expect(result.asReservation()?.reservationId).toBe(31n);
-    } finally {
-      closeOk();
-    }
-    const { api: createdApi, close: closeCreated } = await createMockServer(
+    const result = await okApi.reserveStock();
+    expect(result).toBeInstanceOf(ReserveStockResponse);
+    expect(result.asReservation()?.reservationId).toBe(31n);
+    const createdApi = createMockServer(
       201,
       "application/json",
       '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}',
     );
-    try {
-      const result = await createdApi.reserveStock();
-      expect(result).toBeInstanceOf(ReserveStockResponse);
-      expect(result.asReservationReceipt()?.receiptCode).toBe("R-1");
-    } finally {
-      closeCreated();
-    }
+    const created = await createdApi.reserveStock();
+    expect(created).toBeInstanceOf(ReserveStockResponse);
+    expect(created.asReservationReceipt()?.receiptCode).toBe("R-1");
   });
 
   // bhv: serialization861
@@ -630,93 +558,65 @@ describe("StoreApi response shapes", () => {
       [202, "application/json", receipt],
       [203, "application/json", receipt],
     ] as const) {
-      const { api, close } = await createMockServer(status, type, body);
-      try {
-        const result = await api.exportShelves();
-        if (body === receipt) {
-          expect(result).toMatchObject({ receiptCode: "R-1" });
-        } else {
-          expect(result).toEqual(new TextEncoder().encode("shelf"));
-        }
-      } finally {
-        close();
+      const api = createMockServer(status, type, body);
+      const result = await api.exportShelves();
+      if (body === receipt) {
+        expect(result).toMatchObject({ receiptCode: "R-1" });
+      } else {
+        expect(result).toEqual(new TextEncoder().encode("shelf"));
       }
     }
   });
 
   // bhv: misc080
   test("a response body is decoded with the schema of its own status code so other bodies are refused", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       200,
       "application/json",
       '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}',
     );
-    try {
-      await expect(mockApi.reserveStock()).rejects.toThrow(
-        SerializationException,
-      );
-    } finally {
-      close();
-    }
+    await expect(mockApi.reserveStock()).rejects.toThrow(
+      SerializationException,
+    );
   });
 
   // bhv: operations120
   test("reserveStock decodes a 201 body as the new receipt", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       201,
       "application/json",
       '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}',
     );
-    try {
-      const result = await mockApi.reserveStock();
-      expect(result).toBeInstanceOf(ReserveStockResponse);
-      expect(result.asReservationReceipt()?.receiptCode).toBe("R-1");
-    } finally {
-      close();
-    }
+    const result = await mockApi.reserveStock();
+    expect(result).toBeInstanceOf(ReserveStockResponse);
+    expect(result.asReservationReceipt()?.receiptCode).toBe("R-1");
   });
 
   // bhv: operations123
   test("test get defaults applies the schema defaults to missing fields", async () => {
     const body = '{"label":null,"retries":7}';
-    const { api: mockApi, close } = await createMockServer(
-      200,
-      "application/json",
-      body,
-    );
-    try {
-      const result = await mockApi.getDefaults();
-      expect(result).toBeInstanceOf(Defaults);
-      expect(result.retries).toBe(7);
-      expect(result.label).toBeNull();
-      expect(result.mode).toBe(DefaultsModeEnum.Medium);
-      expect(result.ceiling).toBe(9000000000n);
-    } finally {
-      close();
-    }
+    const mockApi = createMockServer(200, "application/json", body);
+    const result = await mockApi.getDefaults();
+    expect(result).toBeInstanceOf(Defaults);
+    expect(result.retries).toBe(7);
+    expect(result.label).toBeNull();
+    expect(result.mode).toBe(DefaultsModeEnum.Medium);
+    expect(result.ceiling).toBe(9000000000n);
   });
 
   // bhv: misc215
   test("an input object with no fields is filled with every declared default value", async () => {
-    const { api: mockApi, close } = await createMockServer(
-      200,
-      "application/json",
-      "{}",
-    );
-    try {
-      const result = await mockApi.getDefaults();
-      expect(result.retries).toBe(3);
-      expect(result.label).toBe("untitled");
-      expect(result.scale).toBe(0.25);
-    } finally {
-      close();
-    }
+    const mockApi = createMockServer(200, "application/json", "{}");
+    const result = await mockApi.getDefaults();
+    expect(result.retries).toBe(3);
+    expect(result.label).toBe("untitled");
+    expect(result.scale).toBe(0.25);
   });
 
   // bhv: operations098
   test("createAccount sends the writeOnly password and decodes the readOnly id", async () => {
     let sentBody = "";
-    const server = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       const chunks: Buffer[] = [];
       req.on("data", (chunk: Buffer) => chunks.push(chunk));
       req.on("end", () => {
@@ -725,56 +625,36 @@ describe("StoreApi response shapes", () => {
         res.end('{"id":7,"username":"u","password":"p"}');
       });
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
+    const accountApi = new StoreApi(
+      undefined,
+      Configuration.builder().baseUrl(serverUrl).build(),
     );
-    try {
-      const addr = server.address() as { port: number };
-      const accountApi = new StoreApi(
-        undefined,
-        Configuration.builder()
-          .baseUrl(`http://127.0.0.1:${addr.port}`)
-          .build(),
-      );
 
-      const result = await accountApi.createAccount(
-        new Account({ username: "u", password: new SecretString("p") }),
-      );
+    const result = await accountApi.createAccount(
+      new Account({ username: "u", password: new SecretString("p") }),
+    );
 
-      expect(JSON.parse(sentBody)).toEqual({ username: "u", password: "p" });
-      expect(result).toBeInstanceOf(Account);
-      expect(result.id).toBe(7n);
-      expect(result.password?.expose()).toBe("p");
-    } finally {
-      server.close();
-    }
+    expect(JSON.parse(sentBody)).toEqual({ username: "u", password: "p" });
+    expect(result).toBeInstanceOf(Account);
+    expect(result.id).toBe(7n);
+    expect(result.password?.expose()).toBe("p");
   });
 });
 
 describe("StoreApi content-encoded query parameters", () => {
   async function captureSearch(q: PhotoMetadata): Promise<string> {
     let capturedUrl = "";
-    const server = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       capturedUrl = req.url ?? "";
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end("[]");
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
+    const searchApi = new StoreApi(
+      undefined,
+      Configuration.builder().baseUrl(serverUrl).build(),
     );
-    try {
-      const addr = server.address() as { port: number };
-      const searchApi = new StoreApi(
-        undefined,
-        Configuration.builder()
-          .baseUrl(`http://127.0.0.1:${addr.port}`)
-          .build(),
-      );
-      await searchApi.searchStore({ q });
-      return capturedUrl;
-    } finally {
-      server.close();
-    }
+    await searchApi.searchStore({ q });
+    return capturedUrl;
   }
 
   // bhv: misc211
@@ -811,29 +691,19 @@ describe("StoreApi content-encoded query parameters", () => {
     call: (storeApi: StoreApi) => Promise<unknown>,
   ): Promise<string> {
     let capturedUrl = "";
-    const server = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       hits++;
       capturedUrl = req.url ?? "";
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(capturedUrl.startsWith("/store/search") ? "[]" : '{"id":1}');
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
+    await call(
+      new StoreApi(
+        undefined,
+        Configuration.builder().baseUrl(serverUrl).build(),
+      ),
     );
-    try {
-      const addr = server.address() as { port: number };
-      await call(
-        new StoreApi(
-          undefined,
-          Configuration.builder()
-            .baseUrl(`http://127.0.0.1:${addr.port}`)
-            .build(),
-        ),
-      );
-      return capturedUrl;
-    } finally {
-      server.close();
-    }
+    return capturedUrl;
   }
 
   // bhv: operations155
@@ -956,25 +826,15 @@ describe("StoreApi content-encoded query parameters", () => {
   // bhv: operations121
   test("searchStore sends the content header X Filter as the ObjectSerializer JSON", async () => {
     let capturedHeader: string | string[] | undefined;
-    const server = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       capturedHeader = req.headers["x-filter"];
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end("[]");
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
-    );
-    try {
-      const addr = server.address() as { port: number };
-      await new StoreApi(
-        undefined,
-        Configuration.builder()
-          .baseUrl(`http://127.0.0.1:${addr.port}`)
-          .build(),
-      ).searchStore({ xFilter: { colour: "red", size: "a b" } });
-    } finally {
-      server.close();
-    }
+    await new StoreApi(
+      undefined,
+      Configuration.builder().baseUrl(serverUrl).build(),
+    ).searchStore({ xFilter: { colour: "red", size: "a b" } });
 
     expect(capturedHeader).toBe('{"colour":"red","size":"a b"}');
   });
@@ -1001,80 +861,59 @@ describe("StoreApi named-enum parameters", () => {
     // enum's value ('red'), never the language's enum member name.
     let capturedUrl: string | undefined;
     let capturedHeader: string | string[] | undefined;
-    const server = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       capturedUrl = req.url;
       capturedHeader = req.headers["preferred-swatch"];
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end('{"id":1,"name":"swatch-category"}');
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
+    const swatchApi = new StoreApi(
+      undefined,
+      Configuration.builder().baseUrl(serverUrl).build(),
     );
-    try {
-      const addr = server.address() as { port: number };
-      const swatchApi = new StoreApi(
-        undefined,
-        Configuration.builder()
-          .baseUrl(`http://127.0.0.1:${addr.port}`)
-          .build(),
-      );
 
-      const result = await swatchApi.getBySwatch(Swatch.Red, {
-        querySwatch: Swatch.Green,
-        preferredSwatch: Swatch.Blue,
-      });
+    const result = await swatchApi.getBySwatch(Swatch.Red, {
+      querySwatch: Swatch.Green,
+      preferredSwatch: Swatch.Blue,
+    });
 
-      expect(result).toBeInstanceOf(Category);
-      const url = new URL(capturedUrl!, "http://localhost");
-      expect(url.pathname).toBe("/store/by-swatch/red");
-      expect(url.searchParams.get("querySwatch")).toBe("green");
-      expect(capturedHeader).toBe("blue");
-    } finally {
-      server.close();
-    }
+    expect(result).toBeInstanceOf(Category);
+    const url = new URL(capturedUrl!, "http://localhost");
+    expect(url.pathname).toBe("/store/by-swatch/red");
+    expect(url.searchParams.get("querySwatch")).toBe("green");
+    expect(capturedHeader).toBe("blue");
   });
 
   // bhv: operations107
   test("getBySwatch omits the optional query parameter and header when they are not set", async () => {
     let capturedUrl: string | undefined;
     let capturedHeader: string | string[] | undefined;
-    const server = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       capturedUrl = req.url;
       capturedHeader = req.headers["preferred-swatch"];
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end('{"id":1,"name":"swatch-category"}');
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
+    const swatchApi = new StoreApi(
+      undefined,
+      Configuration.builder().baseUrl(serverUrl).build(),
     );
-    try {
-      const addr = server.address() as { port: number };
-      const swatchApi = new StoreApi(
-        undefined,
-        Configuration.builder()
-          .baseUrl(`http://127.0.0.1:${addr.port}`)
-          .build(),
-      );
 
-      await swatchApi.getBySwatch(Swatch.Blue);
+    await swatchApi.getBySwatch(Swatch.Blue);
 
-      expect(capturedUrl).toBe("/store/by-swatch/blue");
-      expect(capturedHeader).toBeUndefined();
-    } finally {
-      server.close();
-    }
+    expect(capturedUrl).toBe("/store/by-swatch/blue");
+    expect(capturedHeader).toBeUndefined();
   });
 });
 
 describe("StoreApi retries of one call", () => {
   let hits: number;
-  let server: http.Server;
   let store: StoreApi;
 
   /* A server that answers 503 to every request and counts them. */
-  beforeEach(async () => {
+  beforeEach(() => {
     hits = 0;
-    server = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       hits++;
       req.resume();
       req.on("end", () => {
@@ -1082,19 +921,10 @@ describe("StoreApi retries of one call", () => {
         res.end();
       });
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
-    );
-    const { port } = server.address() as { port: number };
     store = new StoreApi(
       new DefaultApiClient(),
-      Configuration.builder().baseUrl(`http://127.0.0.1:${port}`).build(),
+      Configuration.builder().baseUrl(serverUrl).build(),
     );
-  });
-
-  afterEach(async () => {
-    server.closeAllConnections();
-    await new Promise<void>((resolve) => server.close(() => resolve()));
   });
 
   // bhv: retries976
@@ -1155,58 +985,46 @@ describe("StoreApi error dispatch through the typed status routes", () => {
 describe("StoreApi", () => {
   // bhv: operations106
   test("getting an order that is not found raises the not found error", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       404,
       "application/json",
       '{"message":"Order not found"}',
     );
-    try {
-      await expect(mockApi.getOrderById(99999n)).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
-    } finally {
-      close();
-    }
+    await expect(mockApi.getOrderById(99999n)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   // bhv: operations118
   test("placing an order that fails with a server error raises the server error", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       500,
       "application/json",
       '{"message":"Internal server error"}',
     );
-    try {
-      const order = new Order({
-        id: 1n,
-        petId: 12345n,
-        quantity: 1,
-        shipDate: new Date(),
-        status: OrderStatusEnum.Placed,
-        complete: false,
-      });
-      await expect(mockApi.placeOrder(order)).rejects.toBeInstanceOf(
-        InternalServerErrorException,
-      );
-    } finally {
-      close();
-    }
+    const order = new Order({
+      id: 1n,
+      petId: 12345n,
+      quantity: 1,
+      shipDate: new Date(),
+      status: OrderStatusEnum.Placed,
+      complete: false,
+    });
+    await expect(mockApi.placeOrder(order)).rejects.toBeInstanceOf(
+      InternalServerErrorException,
+    );
   });
 
   // bhv: operations100
   test("deleting an order that is not found raises the not found error", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       404,
       "application/json",
       '{"message":"Order not found"}',
     );
-    try {
-      await expect(mockApi.deleteOrder(99999n)).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
-    } finally {
-      close();
-    }
+    await expect(mockApi.deleteOrder(99999n)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 });
 
@@ -1214,30 +1032,20 @@ describe("StoreApi operation without parameters or security", () => {
   // bhv: operations096
   test("an operation without parameters or security takes per call headers", async () => {
     const seen: Array<string | undefined> = [];
-    const server = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       seen.push(req.headers["x-call"] as string | undefined);
       res.writeHead(500, { "Content-Type": "application/json" });
       res.end('{"message":"Internal server error"}');
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", () => resolve()),
+    const mockApi = new StoreApi(
+      new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
+      Configuration.builder().baseUrl(serverUrl).build(),
     );
-    try {
-      const addr = server.address() as { port: number };
-      const mockApi = new StoreApi(
-        new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
-        Configuration.builder()
-          .baseUrl(`http://127.0.0.1:${addr.port}`)
-          .build(),
-      );
 
-      await expect(
-        mockApi.getInventory({ headers: { "X-Call": "1" }, maxRetries: 0 }),
-      ).rejects.toBeInstanceOf(InternalServerErrorException);
-      expect(seen).toEqual(["1"]);
-    } finally {
-      server.close();
-    }
+    await expect(
+      mockApi.getInventory({ headers: { "X-Call": "1" }, maxRetries: 0 }),
+    ).rejects.toBeInstanceOf(InternalServerErrorException);
+    expect(seen).toEqual(["1"]);
   });
 });
 
@@ -1260,18 +1068,14 @@ describe("StoreApi misc behaviours", () => {
 
   // bhv: misc114
   test("a success response is decoded by the decoder for the status code actually received", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       201,
       "application/json",
       '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}',
     );
-    try {
-      const result = await mockApi.reserveStock();
-      expect(result).toBeInstanceOf(ReserveStockResponse);
-      expect(result.asReservationReceipt()).toBeInstanceOf(ReservationReceipt);
-    } finally {
-      close();
-    }
+    const result = await mockApi.reserveStock();
+    expect(result).toBeInstanceOf(ReserveStockResponse);
+    expect(result.asReservationReceipt()).toBeInstanceOf(ReservationReceipt);
   });
 
   describe("against a recording client", () => {

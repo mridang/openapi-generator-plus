@@ -32,24 +32,6 @@ describe Petstore::Client::DefaultApiClient do
       _(response.body).wont_include('SdkDefault')
     end
 
-    # bhv: misc271
-    it 'with no proxy configured the client connects directly even when a proxy variable is set' do
-      chasm_url = ENV.fetch('CHASM_HTTP_URL')
-      dead = %w[HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy]
-      bypass = %w[NO_PROXY no_proxy]
-      saved = {} # : Hash[String, String?]
-      (dead + bypass).each { |name| saved[name] = ENV.fetch(name, nil) }
-      dead.each { |name| ENV[name] = 'http://127.0.0.1:1' }
-      bypass.each { |name| ENV.delete(name) }
-
-      client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.build)
-      response = client.send_request(:GET, "#{chasm_url}/test/echo", {}, nil)
-
-      _(response.status_code).must_equal(200)
-    ensure
-      saved&.each { |name, value| ENV[name] = value }
-    end
-
     # bhv: misc272
     it 'credentials in the proxy URL are accepted by an authenticating proxy end to end' do
       chasm_url = ENV.fetch('CHASM_INTERNAL_HTTP_URL')
@@ -228,24 +210,6 @@ describe Petstore::Client::DefaultApiClient do
       _(response.status_code).must_equal(200)
       json = JSON.parse(response.body)
       _(json['method']).must_equal('GET')
-    end
-
-    # bhv: transport009
-    it 'ignores ambient proxy environment variables when no proxy is configured' do
-      chasm_url = ENV.fetch('CHASM_HTTP_URL')
-      dead = %w[HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy]
-      bypass = %w[NO_PROXY no_proxy]
-      saved = {} # : Hash[String, String?]
-      (dead + bypass).each { |name| saved[name] = ENV.fetch(name, nil) }
-      dead.each { |name| ENV[name] = 'http://127.0.0.1:1' }
-      bypass.each { |name| ENV.delete(name) }
-
-      client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.build)
-      response = client.send_request(:GET, "#{chasm_url}/test/echo", {}, nil)
-
-      _(response.status_code).must_equal(200)
-    ensure
-      saved&.each { |name, value| ENV[name] = value }
     end
   end
 
@@ -748,26 +712,17 @@ describe Petstore::Client::DefaultApiClient do
   describe 'HTTP method and body' do
     # bhv: misc041
     it 'a request with an HTTP method outside the standard set is sent with its body intact' do
-      server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
-      seen = []
-      thread = Thread.new do
-        conn = server.accept
-        head = +''
-        head << conn.readline until head.end_with?("\r\n\r\n")
-        length = head[/content-length: *(\d+)/i, 1].to_i
-        seen = [head.lines.first.split.first, conn.read(length)]
-        conn.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
-        conn.close
+      seen = [] # : Array[String]
+      url = mount do |socket, head|
+        seen = [head.split.first.to_s, RawHttp.read_body(socket, head)]
+        RawHttp.reply(socket, 200, 'text/plain', 'ok')
       end
 
       client = Petstore::Client::DefaultApiClient.new(nil)
-      response = client.send_request(:PURGE, "http://127.0.0.1:#{server.addr[1]}/test", { 'Content-Type' => 'text/plain' }, 'payload')
-      thread.join(5)
+      response = client.send_request(:PURGE, "#{url}/test", { 'Content-Type' => 'text/plain' }, 'payload')
 
       _(response.status_code).must_equal(200)
       _(seen).must_equal(%w[PURGE payload])
-    ensure
-      server&.close
     end
   end
 
@@ -1780,5 +1735,45 @@ describe Petstore::Client::DefaultApiClient do
       client.close
       _(conn.closes).must_be_empty
     end
+  end
+end
+
+# These tests change the environment of the whole process, so they are not
+# parallelized: Minitest runs them before any test that is.
+describe Petstore::Client::DefaultApiClient, 'with proxy variables in the environment' do
+  # bhv: misc271
+  it 'with no proxy configured the client connects directly even when a proxy variable is set' do
+    chasm_url = ENV.fetch('CHASM_HTTP_URL')
+    dead = %w[HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy]
+    bypass = %w[NO_PROXY no_proxy]
+    saved = {} # : Hash[String, String?]
+    (dead + bypass).each { |name| saved[name] = ENV.fetch(name, nil) }
+    dead.each { |name| ENV[name] = 'http://proxy.invalid' }
+    bypass.each { |name| ENV.delete(name) }
+
+    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.build)
+    response = client.send_request(:GET, "#{chasm_url}/test/echo", {}, nil)
+
+    _(response.status_code).must_equal(200)
+  ensure
+    saved&.each { |name, value| ENV[name] = value }
+  end
+
+  # bhv: transport009
+  it 'ignores ambient proxy environment variables when no proxy is configured' do
+    chasm_url = ENV.fetch('CHASM_HTTP_URL')
+    dead = %w[HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy]
+    bypass = %w[NO_PROXY no_proxy]
+    saved = {} # : Hash[String, String?]
+    (dead + bypass).each { |name| saved[name] = ENV.fetch(name, nil) }
+    dead.each { |name| ENV[name] = 'http://proxy.invalid' }
+    bypass.each { |name| ENV.delete(name) }
+
+    client = Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.build)
+    response = client.send_request(:GET, "#{chasm_url}/test/echo", {}, nil)
+
+    _(response.status_code).must_equal(200)
+  ensure
+    saved&.each { |name, value| ENV[name] = value }
   end
 end

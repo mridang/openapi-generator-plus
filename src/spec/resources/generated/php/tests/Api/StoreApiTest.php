@@ -48,7 +48,7 @@ function newStoreApiForMock(int $statusCode, string $requestContentType, string 
 {
     $client = new StoreMockApiClient($statusCode, $body, $requestContentType);
     $config = Configuration::builder()
-        ->baseUrl('http://localhost:9999')
+        ->baseUrl('http://api.invalid')
         ->build();
     return new StoreApi(apiClient: $client, config: $config);
 }
@@ -82,7 +82,7 @@ function newHeaderCapturingStoreApi(): array
             return new \PetstoreClient\ApiHttpResponse(200, '{}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
-    $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
+    $config = Configuration::builder()->baseUrl('http://api.invalid')->build();
 
     return [new StoreApi(apiClient: $client, config: $config), $captured];
 }
@@ -111,11 +111,10 @@ test('an operation uses the first scheme of its security requirement that the cl
     };
     $api = new StoreApi(
         apiClient: $client,
-        config: Configuration::builder()->baseUrl('http://localhost:9999')->build(),
+        config: Configuration::builder()->baseUrl('http://api.invalid')->build(),
         schemeAuthenticators: [
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            'petStoreBasic' => new \PetstoreClient\Auth\BasicAuthenticator('http://localhost:9999', 'admin', 'password'),
-            'petStoreBearer' => new \PetstoreClient\Auth\BearerAuthenticator('http://localhost:9999', 'scheme-token'),
+            'petStoreBasic' => new \PetstoreClient\Auth\BasicAuthenticator('http://api.invalid', 'admin', 'password'),
+            'petStoreBearer' => new \PetstoreClient\Auth\BearerAuthenticator('http://api.invalid', 'scheme-token'),
         ],
     );
 
@@ -229,8 +228,7 @@ test('place order without an argument sends no body', function (): void {
             return new \PetstoreClient\ApiHttpResponse(200, '{"id":1}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    $api = new StoreApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://localhost:9999')->build());
+    $api = new StoreApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://api.invalid')->build());
 
     $api->placeOrder();
 
@@ -453,7 +451,7 @@ function newCapturingStoreApi(): array
     };
 
     $config = Configuration::builder()
-        ->baseUrl('http://localhost:9999')
+        ->baseUrl('http://api.invalid')
         ->build();
 
     return [new StoreApi(apiClient: $client, config: $config), $captured];
@@ -498,7 +496,7 @@ test('get by swatch sends the enum wire value in the path, query and header', fu
         )
     );
 
-    expect($captured->url)->toBe('http://localhost:9999/store/by-swatch/red?querySwatch=green');
+    expect($captured->url)->toBe('http://api.invalid/store/by-swatch/red?querySwatch=green');
     expect($captured->headers['Preferred-Swatch'] ?? null)->toBe('blue');
 })->group('operations122');
 
@@ -507,7 +505,7 @@ test('get By Swatch omits the optional query parameter and header when they are 
 
     $api->getBySwatch(\PetstoreClient\Models\Swatch::BLUE);
 
-    expect($captured->url)->toBe('http://localhost:9999/store/by-swatch/blue');
+    expect($captured->url)->toBe('http://api.invalid/store/by-swatch/blue');
     expect($captured->headers)->not->toHaveKey('Preferred-Swatch');
 })->group('operations107');
 
@@ -523,7 +521,7 @@ test('test get order by tracking id puts the lowercase uuid in the path', functi
     );
 
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    expect($captured->url)->toStartWith('http://localhost:9999/store/order/by-tracking/123e4567-e89b-12d3-a456-426614174000?');
+    expect($captured->url)->toStartWith('http://api.invalid/store/order/by-tracking/123e4567-e89b-12d3-a456-426614174000?');
 })->group('operations124');
 
 test('get Order By Tracking Id rejects a malformed uuid before sending a request', function (): void {
@@ -549,7 +547,7 @@ test('create Account sends the write Only password and decodes the read Only id'
         // The canned reply has no username, so decoding it may fail; only the request matters.
     }
 
-    expect($captured->url)->toBe('http://localhost:9999/store/account');
+    expect($captured->url)->toBe('http://api.invalid/store/account');
     expect($captured->headers['Content-Type'] ?? null)->toBe('application/json');
     expect($captured->headers)->not->toHaveKey('Authorization');
     expect($captured->body)->toContain('"username":"ada"');
@@ -701,8 +699,7 @@ test('an operation whose parameters are all optional runs with no arguments and 
             return new \PetstoreClient\ApiHttpResponse(200, '{}', new ResponseHeaders(['Content-Type' => 'application/json']));
         }
     };
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    $api = new StoreApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://localhost:9999')->build());
+    $api = new StoreApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://api.invalid')->build());
 
     $api->getInventory();
 
@@ -808,7 +805,7 @@ function newMethodRecordingStoreApi(): array
             return new \PetstoreClient\ApiHttpResponse($method === 'HEAD' ? 200 : 204, '', new ResponseHeaders([]));
         }
     };
-    $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
+    $config = Configuration::builder()->baseUrl('http://api.invalid')->build();
 
     return [new StoreApi(apiClient: $client, config: $config), $recorded];
 }
@@ -901,7 +898,7 @@ function newUnavailableStoreApi(): array
             ]);
         }
     );
-    $config = Configuration::builder()->baseUrl('http://localhost:9999')->build();
+    $config = Configuration::builder()->baseUrl('http://api.invalid')->build();
 
     return [new StoreApi(new \PetstoreClient\Test\StubbedDefaultApiClient($http), $config), $log];
 }

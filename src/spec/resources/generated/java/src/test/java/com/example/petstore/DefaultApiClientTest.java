@@ -244,12 +244,12 @@ class DefaultApiClientTest {
           saved.put(key, previous);
         }
       }
-      System.setProperty("http.proxyHost", "127.0.0.1");
-      System.setProperty("http.proxyPort", "1");
-      System.setProperty("https.proxyHost", "127.0.0.1");
-      System.setProperty("https.proxyPort", "1");
+      System.setProperty("http.proxyHost", "proxy.invalid");
+      System.setProperty("http.proxyPort", "3128");
+      System.setProperty("https.proxyHost", "proxy.invalid");
+      System.setProperty("https.proxyPort", "3128");
       /* Replace the default localhost exclusion so a local chasm host
-       * would also be routed through the dead proxy. */
+       * would also be routed through the proxy that does not exist. */
       System.setProperty("http.nonProxyHosts", "unused.invalid");
       try {
         DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().build());
@@ -1452,15 +1452,22 @@ class DefaultApiClientTest {
     @Tag("misc282")
     @DisplayName(
         "a network failure after the connection drops keeps the transport error as its cause")
-    void networkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsItsCause() {
-      DefaultApiClient client =
-          new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
+    void networkFailureAfterTheConnectionDropsKeepsTheTransportErrorAsItsCause() throws Exception {
+      try (java.net.Socket refusing = DefaultApiClientUnitTest.refusingPort()) {
+        DefaultApiClient client =
+            new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
 
-      com.example.petstore.errors.NetworkException ex =
-          assertThrows(
-              com.example.petstore.errors.NetworkException.class,
-              () -> client.sendRequest("GET", "http://127.0.0.1:1/x", new HashMap<>(), null));
-      assertNotNull(ex.getCause());
+        com.example.petstore.errors.NetworkException ex =
+            assertThrows(
+                com.example.petstore.errors.NetworkException.class,
+                () ->
+                    client.sendRequest(
+                        "GET",
+                        DefaultApiClientUnitTest.urlOf(refusing) + "/x",
+                        new HashMap<>(),
+                        null));
+        assertNotNull(ex.getCause());
+      }
     }
   }
 
@@ -1471,22 +1478,20 @@ class DefaultApiClientTest {
   void responseWithAnEncodingTheSDKCannotDecodeIsRefusedWithTheUnsupportedMessage()
       throws Exception {
     String message = "Unsupported Content-Encoding 'x-unknown'";
-    com.sun.net.httpserver.HttpServer server =
-        com.sun.net.httpserver.HttpServer.create(
-            new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          exchange.getResponseHeaders().add("Content-Encoding", "x-unknown");
-          exchange.sendResponseHeaders(200, 2);
-          exchange.getResponseBody().write("hi".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-          exchange.close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              exchange.getResponseHeaders().add("Content-Encoding", "x-unknown");
+              exchange.sendResponseHeaders(200, 2);
+              exchange
+                  .getResponseBody()
+                  .write("hi".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+              exchange.close();
+            });
     try {
       DefaultApiClient client =
           new DefaultApiClient(TransportOptions.builder().maxRetries(0).build());
-      String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/x";
+      String url = server.url() + "/x";
       Throwable cause =
           assertThrows(
               RuntimeException.class, () -> client.sendRequest("GET", url, new HashMap<>(), null));
@@ -1495,7 +1500,7 @@ class DefaultApiClientTest {
       }
       assertNotNull(cause, "no exception in the chain carries: " + message);
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1507,20 +1512,16 @@ class DefaultApiClientTest {
       throws Exception {
     java.util.concurrent.atomic.AtomicInteger hits =
         new java.util.concurrent.atomic.AtomicInteger();
-    com.sun.net.httpserver.HttpServer server =
-        com.sun.net.httpserver.HttpServer.create(
-            new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          hits.incrementAndGet();
-          exchange.sendResponseHeaders(500, -1);
-          exchange.close();
-        });
-    server.start();
+    ChasmContainer.Mount server =
+        ChasmContainer.mount(
+            exchange -> {
+              hits.incrementAndGet();
+              exchange.sendResponseHeaders(500, -1);
+              exchange.close();
+            });
     try {
       DefaultApiClient client = new DefaultApiClient(TransportOptions.builder().build());
-      String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/x";
+      String url = server.url() + "/x";
       try {
         client.sendRequest("GET", url, new HashMap<>(), null);
       } catch (RuntimeException expected) {
@@ -1528,7 +1529,7 @@ class DefaultApiClientTest {
       }
       assertEquals(3, hits.get());
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 
@@ -1555,29 +1556,21 @@ class DefaultApiClientTest {
   class PromisedTransportTests {
 
     private String bodyWithContentType(String contentType, byte[] bytes) throws Exception {
-      com.sun.net.httpserver.HttpServer server =
-          com.sun.net.httpserver.HttpServer.create(
-              new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
-      server.createContext(
-          "/",
-          exchange -> {
-            exchange.getResponseHeaders().add("Content-Type", contentType);
-            exchange.sendResponseHeaders(200, bytes.length);
-            try (java.io.OutputStream out = exchange.getResponseBody()) {
-              out.write(bytes);
-            }
-          });
-      server.start();
+      ChasmContainer.Mount server =
+          ChasmContainer.mount(
+              exchange -> {
+                exchange.getResponseHeaders().add("Content-Type", contentType);
+                exchange.sendResponseHeaders(200, bytes.length);
+                try (java.io.OutputStream out = exchange.getResponseBody()) {
+                  out.write(bytes);
+                }
+              });
       try {
         return new DefaultApiClient()
-            .sendRequest(
-                "GET",
-                "http://127.0.0.1:" + server.getAddress().getPort() + "/resource",
-                new HashMap<>(),
-                null)
+            .sendRequest("GET", server.url() + "/resource", new HashMap<>(), null)
             .body();
       } finally {
-        server.stop(0);
+        server.close();
       }
     }
 
@@ -1641,11 +1634,18 @@ class DefaultApiClientTest {
     @Test
     @Tag("transport087")
     @DisplayName("a connection that cannot be established raises the SDKs network error")
-    void connectionThatCannotBeEstablishedRaisesTheSDKsNetworkError() {
-      DefaultApiClient client = new DefaultApiClient();
-      assertThrows(
-          com.example.petstore.errors.NetworkException.class,
-          () -> client.sendRequest("GET", "http://127.0.0.1:1/unreachable", new HashMap<>(), null));
+    void connectionThatCannotBeEstablishedRaisesTheSDKsNetworkError() throws Exception {
+      try (java.net.Socket refusing = DefaultApiClientUnitTest.refusingPort()) {
+        DefaultApiClient client = new DefaultApiClient();
+        assertThrows(
+            com.example.petstore.errors.NetworkException.class,
+            () ->
+                client.sendRequest(
+                    "GET",
+                    DefaultApiClientUnitTest.urlOf(refusing) + "/unreachable",
+                    new HashMap<>(),
+                    null));
+      }
     }
 
     @Test
@@ -1668,31 +1668,22 @@ class DefaultApiClientTest {
             + " crash")
     void responseWhoseContentEncodingDoesNotMatchItsBodyRaisesTheAPIErrorNotACrash()
         throws Exception {
-      com.sun.net.httpserver.HttpServer server =
-          com.sun.net.httpserver.HttpServer.create(
-              new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
-      server.createContext(
-          "/",
-          exchange -> {
-            exchange.getResponseHeaders().add("Content-Encoding", "gzip");
-            exchange.sendResponseHeaders(200, 2);
-            try (java.io.OutputStream out = exchange.getResponseBody()) {
-              out.write("hi".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            }
-          });
-      server.start();
+      ChasmContainer.Mount server =
+          ChasmContainer.mount(
+              exchange -> {
+                exchange.getResponseHeaders().add("Content-Encoding", "gzip");
+                exchange.sendResponseHeaders(200, 2);
+                try (java.io.OutputStream out = exchange.getResponseBody()) {
+                  out.write("hi".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+              });
       try {
         DefaultApiClient client = new DefaultApiClient();
         assertThrows(
             com.example.petstore.errors.ApiException.class,
-            () ->
-                client.sendRequest(
-                    "GET",
-                    "http://127.0.0.1:" + server.getAddress().getPort() + "/resource",
-                    new HashMap<>(),
-                    null));
+            () -> client.sendRequest("GET", server.url() + "/resource", new HashMap<>(), null));
       } finally {
-        server.stop(0);
+        server.close();
       }
     }
 
@@ -1700,32 +1691,24 @@ class DefaultApiClientTest {
     @Tag("transport090")
     @DisplayName("response headers repeated on the wire are returned with every value present")
     void responseHeadersRepeatedOnTheWireAreReturnedWithEveryValuePresent() throws Exception {
-      com.sun.net.httpserver.HttpServer server =
-          com.sun.net.httpserver.HttpServer.create(
-              new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
-      server.createContext(
-          "/",
-          exchange -> {
-            exchange.getResponseHeaders().add("X-Repeated", "one");
-            exchange.getResponseHeaders().add("X-Repeated", "two");
-            exchange.sendResponseHeaders(200, 2);
-            try (java.io.OutputStream out = exchange.getResponseBody()) {
-              out.write("ok".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            }
-          });
-      server.start();
+      ChasmContainer.Mount server =
+          ChasmContainer.mount(
+              exchange -> {
+                exchange.getResponseHeaders().add("X-Repeated", "one");
+                exchange.getResponseHeaders().add("X-Repeated", "two");
+                exchange.sendResponseHeaders(200, 2);
+                try (java.io.OutputStream out = exchange.getResponseBody()) {
+                  out.write("ok".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+              });
       try {
         ApiHttpResponse response =
             new DefaultApiClient()
-                .sendRequest(
-                    "GET",
-                    "http://127.0.0.1:" + server.getAddress().getPort() + "/resource",
-                    new HashMap<>(),
-                    null);
+                .sendRequest("GET", server.url() + "/resource", new HashMap<>(), null);
         String values = String.join("|", response.headers().allValues("X-Repeated"));
         assertTrue(values.contains("one") && values.contains("two"), values);
       } finally {
-        server.stop(0);
+        server.close();
       }
     }
 

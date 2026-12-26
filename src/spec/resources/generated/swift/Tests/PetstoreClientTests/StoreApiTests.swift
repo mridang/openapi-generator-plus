@@ -415,7 +415,7 @@ import Testing
   func testAnOperationWhoseDocumentTurnsRetriesOffIsSentOnceWhateverMaxRetriesAndShouldRetrySay()
     async throws
   {
-    let server = try LoopbackServer { _, _ in
+    let server = try LoopbackServer.mount { _, _ in
       LoopbackResponse(status: 503, headers: ["Retry-After": "0"])
     }
     defer { server.stop() }
@@ -431,7 +431,7 @@ import Testing
   // bhv: retries977
   @Test("the shouldRetry of the per call options decides for that call only")
   func testTheShouldRetryOfThePerCallOptionsDecidesForThatCallOnly() async throws {
-    let server = try LoopbackServer { _, _ in
+    let server = try LoopbackServer.mount { _, _ in
       LoopbackResponse(status: 503, headers: ["Retry-After": "0"])
     }
     defer { server.stop() }

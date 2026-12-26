@@ -362,7 +362,7 @@ import Testing
   /// same server under another host name, which is another origin.
   private func scriptedStatuses(_ statuses: [Int]) throws -> LoopbackServer {
     let elsewhere = LockedValue("")
-    let server = try LoopbackServer { request, position in
+    let answer: @Sendable (LoopbackRequest, Int) -> LoopbackResponse = { request, position in
       let status = statuses[min(position, statuses.count) - 1]
       if status == 307 {
         return .redirect(307, to: elsewhere.get() + request.target)
@@ -371,6 +371,9 @@ import Testing
         status: status, headers: ["Content-Type": "application/json"],
         body: request.method == "HEAD" ? Data() : Data("{}".utf8))
     }
+    let server =
+      try statuses.contains(307)
+      ? LoopbackServer(handler: answer) : LoopbackServer.mount(handler: answer)
     elsewhere.set(server.alternateOrigin)
     return server
   }
@@ -635,7 +638,7 @@ import Testing
   // bhv: retries974
   @Test("a shouldRetry can retry a dropped connection of a POST which the SDK does not retry")
   func testAShouldRetryCanRetryADroppedConnectionOfAPOSTWhichTheSDKDoesNotRetry() async throws {
-    let server = try LoopbackServer { _, _ in .dropped }
+    let server = try LoopbackServer.mount { _, _ in .dropped }
     defer { server.stop() }
     let asked = LockedValue<[String]>([])
     var params = call("POST")
@@ -658,7 +661,7 @@ import Testing
   func testTheObserverIsToldOfEachRetryBeforeItsWaitWithTheAttemptTheWaitTheStatusCodeAndTheError()
     async throws
   {
-    let server = try LoopbackServer { _, position in
+    let server = try LoopbackServer.mount { _, position in
       switch position {
       case 1: return LoopbackResponse(status: 503, headers: ["Retry-After-Ms": "1500"])
       case 2: return .dropped
@@ -1430,9 +1433,11 @@ import Testing
   func testAnAuthenticatorThatMakesARequestReceivesTheCallersCancellationAndContextValues()
     async throws
   {
-    let api = try LoopbackServer { _, _ in .ok("{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}") }
+    let api = try LoopbackServer.mount { _, _ in
+      .ok("{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}")
+    }
     defer { api.stop() }
-    let tokenServer = try LoopbackServer { _, _ in
+    let tokenServer = try LoopbackServer.mount { _, _ in
       LoopbackResponse(
         status: 200, headers: ["Content-Type": "text/plain"], body: Data("auth-value".utf8))
     }
@@ -4687,7 +4692,7 @@ import Testing
   )
   func testAStreamingCallSendsTheSameUserAgentRequestIdTraceAndAuthHeadersAsBuffered() async throws
   {
-    let server = try LoopbackServer { _, _ in .ok("{}") }
+    let server = try LoopbackServer.mount { _, _ in .ok("{}") }
     defer { server.stop() }
     let hook = RecordingHook()
     hook.edit = { $0["traceparent"] = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01" }

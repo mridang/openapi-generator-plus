@@ -1,7 +1,17 @@
 defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
-  use ExUnit.Case, async: true
+  # Not async: the tests set the credential variable of the whole VM.
+  use ExUnit.Case, async: false
 
   alias PetstoreClient.Auth.ApiKeyAuthenticator
+
+  setup do
+    saved =
+      Map.new(["SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"], fn name ->
+        {name, System.get_env(name)}
+      end)
+
+    on_exit(fn -> System.put_env(saved) end)
+  end
 
   describe "ApiKeyAuthenticator" do
     @tag bhv: "authsecret001"
@@ -52,7 +62,6 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
     test "an API key is read from the environment when none is passed and a passed key wins" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
       System.put_env(name, "from-env")
-      on_exit(fn -> System.delete_env(name) end)
 
       auth = ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", nil, :header)
       assert ApiKeyAuthenticator.auth_headers(auth)["X-Api-Key"] == "from-env"
@@ -70,7 +79,6 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
     test "an explicit key wins over the environment" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
       System.put_env(name, "env-key")
-      on_exit(fn -> System.delete_env(name) end)
 
       auth =
         ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "explicit-key", :header)
@@ -81,7 +89,6 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
     @tag bhv: "authscheme012"
     test "an empty API key scheme environment variable counts as unset and fails naming it" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
-      on_exit(fn -> System.delete_env(name) end)
 
       message =
         "Missing the credential 'api_key': pass it, or set the environment variable #{name}"
@@ -493,7 +500,6 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
     test "an explicitly passed empty credential is refused and not replaced by the environment value" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
       System.put_env(name, "from-env")
-      on_exit(fn -> System.delete_env(name) end)
 
       assert_raise ArgumentError, ~r/must not be empty/, fn ->
         ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "", :header)
@@ -552,7 +558,6 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
     test "an environment variable that is set but empty is treated as unset" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
       System.put_env(name, "")
-      on_exit(fn -> System.delete_env(name) end)
 
       assert_raise ArgumentError, ~r/Missing the credential 'api_key'/, fn ->
         ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", nil, :header)
@@ -563,7 +568,6 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
     test "a value passed to a constructor takes precedence over the same environment variable" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
       System.put_env(name, "from-env")
-      on_exit(fn -> System.delete_env(name) end)
 
       auth = ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "explicit", :header)
       assert ApiKeyAuthenticator.auth_headers(auth) == %{"X-Api-Key" => "explicit"}
@@ -573,7 +577,6 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticatorTest do
     test "an explicitly passed empty value is rejected by its own validation not the environment" do
       name = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
       System.put_env(name, "from-env")
-      on_exit(fn -> System.delete_env(name) end)
 
       assert_raise ArgumentError, ~r/must not be empty/, fn ->
         ApiKeyAuthenticator.new("https://api.example.com", "X-Api-Key", "", :header)

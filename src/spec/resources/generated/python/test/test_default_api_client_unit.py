@@ -542,12 +542,9 @@ class TestDefaultApiClientUnit:
         assert id1 != id2
 
     @pytest.mark.bhv("transport044")
-    def test_keeps_multi_value_response_headers_as_separate_values(self) -> None:
-        import socketserver
-        import threading
-
-        multi_value_port = None
-
+    def test_keeps_multi_value_response_headers_as_separate_values(
+        self, mount: Any
+    ) -> None:
         class MultiValueHandler(BaseHTTPRequestHandler):
             def do_GET(self) -> None:
                 self.send_response(200)
@@ -559,15 +556,9 @@ class TestDefaultApiClientUnit:
             def log_message(self, format: str, *args: Any) -> None:
                 pass
 
-        with socketserver.TCPServer(("127.0.0.1", 0), MultiValueHandler) as httpd:
-            multi_value_port = httpd.server_address[1]
-            t = threading.Thread(target=httpd.handle_request)
-            t.start()
-            client = DefaultApiClient()
-            response = client.send_request(
-                "GET", f"http://127.0.0.1:{multi_value_port}/multi", {}, None
-            )
-            t.join()
+        response = DefaultApiClient().send_request(
+            "GET", f"{mount(MultiValueHandler)}/multi", {}, None
+        )
 
         assert response.status_code == 200
         assert response.headers.get_all("x-multi") == ("val1", "val2")
@@ -888,10 +879,7 @@ class TestCharsetDecoding:
         assert decoded == "Log"
 
     @pytest.mark.bhv("serializationwire033")
-    def test_decodes_response_body_using_declared_charset(self) -> None:
-        import socketserver
-        import threading
-
+    def test_decodes_response_body_using_declared_charset(self, mount: Any) -> None:
         class _Latin1Handler(BaseHTTPRequestHandler):
             def do_GET(self) -> None:
                 self.send_response(200)
@@ -902,13 +890,9 @@ class TestCharsetDecoding:
             def log_message(self, format: str, *args: Any) -> None:
                 pass
 
-        with socketserver.TCPServer(("127.0.0.1", 0), _Latin1Handler) as httpd:
-            port = httpd.server_address[1]
-            t = threading.Thread(target=httpd.handle_request)
-            t.start()
-            client = DefaultApiClient()
-            response = client.send_request("GET", f"http://127.0.0.1:{port}/", {}, None)
-            t.join()
+        response = DefaultApiClient().send_request(
+            "GET", f"{mount(_Latin1Handler)}/", {}, None
+        )
         assert response.body == "é"
 
 
@@ -1111,15 +1095,15 @@ class TestMultipartFilenameSanitization:
 
     @pytest.mark.bhv("misc036")
     def test_a_callers_body_part_stays_readable_after_the_request_it_was_sent_with_fails(
-        self,
+        self, refused_url: Any
     ) -> None:
-        with HTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler) as unused:
-            url = f"http://127.0.0.1:{unused.server_address[1]}/gone"
         stream = io.BytesIO(b"content")
         client = DefaultApiClient(TransportOptions.builder().max_retries(0).build())
 
         with pytest.raises(NetworkException):
-            client.send_request("POST", url, {}, {"file": BodySource.once(stream)})
+            client.send_request(
+                "POST", f"{refused_url}/gone", {}, {"file": BodySource.once(stream)}
+            )
 
         assert not stream.closed
         stream.seek(0)
@@ -2814,34 +2798,24 @@ class TestNetworkErrors:
 
     @pytest.mark.bhv("transport087")
     def test_a_connection_that_cannot_be_established_raises_the_sdks_network_error(
-        self,
+        self, refused_url: Any
     ) -> None:
-        import socket
         from petstore_client.errors import NetworkException
 
-        with socket.socket() as probe:
-            probe.bind(("127.0.0.1", 0))
-            port = probe.getsockname()[1]
         with pytest.raises(NetworkException):
-            DefaultApiClient().send_request(
-                "GET", f"http://127.0.0.1:{port}/x", {}, None
-            )
+            DefaultApiClient().send_request("GET", f"{refused_url}/x", {}, None)
 
     @pytest.mark.bhv("transport032")
-    def test_connection_refused_raises_network_error(self) -> None:
-        import socket
+    def test_connection_refused_raises_network_error(self, refused_url: Any) -> None:
         from petstore_client.errors import (
             ApiException,
             NetworkException,
             NetworkTimeoutException,
         )
 
-        with socket.socket() as probe:
-            probe.bind(("127.0.0.1", 0))
-            port = probe.getsockname()[1]
         client = DefaultApiClient()
         with pytest.raises(NetworkException) as excinfo:
-            client.send_request("GET", f"http://127.0.0.1:{port}/x", {}, None)
+            client.send_request("GET", f"{refused_url}/x", {}, None)
         assert type(excinfo.value) is NetworkException
         assert not isinstance(excinfo.value, NetworkTimeoutException)
         assert isinstance(excinfo.value, ApiException)
@@ -3004,7 +2978,7 @@ class TestPastDeadline:
         with pytest.raises(NetworkTimeoutException) as raised:
             client.send_request(
                 "GET",
-                "http://127.0.0.1:1/echo",
+                "http://api.invalid/echo",
                 {},
                 None,
                 False,

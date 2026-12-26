@@ -13,11 +13,8 @@ package petstore_test
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"net/http"
-	"net/http/httptest"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -268,17 +265,6 @@ func TestOAuth2TokenManager_TheTokenManagerStoresTheRefreshTokenFromATokenRespon
 // bhv: authoauthtwotokenmgr025
 func TestOAuth2TokenManager_ReturnsCachedTokenWhenNotExpired(t *testing.T) {
 	t.Parallel()
-	callCount := int32(0)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		atomic.AddInt32(&callCount, 1)
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"access_token": "tok1",
-			"expires_in":   3600,
-		})
-	}))
-	defer server.Close()
-
 	client := newFakeTokenClient(fakeResponse{
 		body:       `{"access_token":"tok1","expires_in":3600}`,
 		statusCode: 200,

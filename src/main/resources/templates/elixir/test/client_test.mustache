@@ -1,7 +1,13 @@
 defmodule {{moduleName}}.ClientTest do
-  use ExUnit.Case, async: true
+  # Not async: some tests set the credential variable of the whole VM.
+  use ExUnit.Case, async: false
 
   alias {{moduleName}}.ServerConfiguration
+
+  setup do
+    saved = Map.new(["{{envTokenVariable}}"], fn name -> {name, System.get_env(name)} end)
+    on_exit(fn -> System.put_env(saved) end)
+  end
 
   @tag bhv: "lifecycle012"
   test "a client can be built with an authenticator alone" do
@@ -69,7 +75,7 @@ defmodule {{moduleName}}.ClientTest do
 
     err =
       assert_raise RuntimeError, fn ->
-        {{moduleName}}.DefaultApiClient.send_request(client.api_client, :get, "http://127.0.0.1:1/never", %{}, nil)
+        {{moduleName}}.DefaultApiClient.send_request(client.api_client, :get, "http://api.invalid/never", %{}, nil)
       end
 
     assert err.message == "ApiClient has been closed and can no longer send requests"
@@ -235,7 +241,6 @@ defmodule {{moduleName}}.ClientTest do
   test "an explicit host and token win over the environment" do
     name = "{{envTokenVariable}}"
     System.put_env(name, "env-token")
-    on_exit(fn -> System.delete_env(name) end)
 
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("https://arg.example.com", "arg-token")
     client = {{moduleName}}.{{clientClassName}}.new(authenticator)
@@ -248,7 +253,6 @@ defmodule {{moduleName}}.ClientTest do
   test "a token passed to the client is preferred to the one in the environment" do
     name = "{{envTokenVariable}}"
     System.put_env(name, "env-token")
-    on_exit(fn -> System.delete_env(name) end)
 
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "passed-token")
     client = {{moduleName}}.{{clientClassName}}.new(authenticator)
@@ -443,7 +447,7 @@ defmodule {{moduleName}}.ClientTest do
 
     err =
       assert_raise RuntimeError, fn ->
-        {{moduleName}}.DefaultApiClient.send_request(client.api_client, :get, "http://127.0.0.1:1/never", %{}, nil)
+        {{moduleName}}.DefaultApiClient.send_request(client.api_client, :get, "http://api.invalid/never", %{}, nil)
       end
 
     assert err.message == "ApiClient has been closed and can no longer send requests"
@@ -584,7 +588,6 @@ defmodule {{moduleName}}.ClientTest do
   test "a credential not passed to the constructor is read from the matching environment variable" do
     name = "{{envTokenVariable}}"
     System.put_env(name, "from-env")
-    on_exit(fn -> System.delete_env(name) end)
 
     client = {{moduleName}}.{{clientClassName}}.new({{moduleName}}.Auth.BearerAuthenticator.new("https://api.example.com", nil))
 
