@@ -6,9 +6,14 @@ import {{invokerPackage}}.CallInfo
 import {{invokerPackage}}.auth.oauth.AuthServerClient
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** The challenge callback of an authenticator and the credentials it gave. */
 internal class ChallengeResponder {
@@ -37,6 +42,14 @@ internal class ChallengeResponder {
 
         /** Read and changed under [runMutex] only. */
         val answers = HashMap<Asked, Answer>()
+    }
+
+    /**
+     * Marks the coroutine of a running callback with the [responders] it answers for, so that a call
+     * the callback makes with the same authenticator is known and does not wait for itself.
+     */
+    private class Running(val responders: Set<ChallengeResponder>) : AbstractCoroutineContextElement(Key) {
+        companion object Key : CoroutineContext.Key<Running>
     }
 
     /** Single flight: held while the callback runs, so the other calls wait for its answer. */
@@ -77,7 +90,6 @@ internal class ChallengeResponder {
      * @param challenge the challenge of the refused call
      * @param call the refused call
      * @param authServer the client handed to the callback
-     * @param owner the authenticator the callback is set on
      * @param runsWhenSent what [runs] was before the call was sent
      * @return whether there are new credentials to send the call with
      */
@@ -85,9 +97,13 @@ internal class ChallengeResponder {
         challenge: AuthenticationChallenge,
         call: CallInfo,
         authServer: AuthServerClient,
-        owner: Authenticator,
         runsWhenSent: Long,
     ): Boolean {
+        val outer = currentCoroutineContext()[Running]?.responders.orEmpty()
+        if (this in outer) {
+            // The callback used the client it answers for, and its own call cannot wait for it.
+            return false
+        }
         val asked =
             Asked(
                 challenge.scheme.lowercase(Locale.ROOT),
@@ -101,28 +117,38 @@ internal class ChallengeResponder {
             val current = session
             val earlier = current.answers[asked]
             if (earlier != null && earlier.run > runsWhenSent) {
-                earlier.failure?.let { throw it }
+                earlier.failure?.let { throw sharedFailure(it) }
                 return earlier.given
             }
             val callback = current.callback ?: return false
-            val answer =
+            /* The error leaves withContext inside a Result, because withContext would throw a copy of it. */
+            val outcome =
                 try {
-                    callback(challenge, call, authServer)
+                    withContext(Running(outer + this)) { runCatching { callback(challenge, call, authServer) } }
                 } catch (e: CancellationException) {
-                    /* The caller of this one call gave up, which answers nothing for the others: the next
-                     * one that waits runs the callback itself. */
-                    throw e
-                } catch (e: Exception) {
-                    remember(current, asked, false, e)
-                    throw e
+                    Result.failure(e)
                 }
+            /* When the call itself was cancelled this throws, and nothing is kept: the next call that waits
+             * runs the callback. A cancellation of the callback alone, such as that of a withTimeout in it,
+             * is an error like any other. */
+            currentCoroutineContext().ensureActive()
+            (outcome.exceptionOrNull() as? Exception)?.let { remember(current, asked, false, it) }
+            val answer = outcome.getOrThrow()
             if (answer != null) {
-                current.given.set(answer.takeUnless { it === owner })
+                // The authenticator itself, or a view of it, means that its own credentials are good again.
+                current.given.set(answer.takeUnless { it is BaseAuthenticator && it.challengeResponder === this })
             }
             remember(current, asked, answer != null, null)
             return answer != null && current === session
         }
     }
+
+    /**
+     * The [failure] of a run as another call throws it. A cancellation would end the coroutine of that
+     * call without an error, so it is the cause of an error there.
+     */
+    private fun sharedFailure(failure: Exception): Exception =
+        if (failure is CancellationException) IllegalStateException("The challenge callback was cancelled", failure) else failure
 
     private fun remember(
         current: Session,
