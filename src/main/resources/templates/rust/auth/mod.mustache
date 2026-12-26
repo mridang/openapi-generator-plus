@@ -3,6 +3,18 @@
 mod authenticator;
 pub use authenticator::*;
 
+mod authentication_challenge;
+pub use authentication_challenge::*;
+
+/* Named as a module by the token manager, which sends its requests with `post`. */
+pub(crate) mod auth_server_client;
+pub use auth_server_client::AuthServerClient;
+
+mod challenge_responder;
+pub use challenge_responder::ChallengeCallback;
+#[doc(hidden)]
+pub use challenge_responder::ChallengeResponder;
+
 mod http_aware_authenticator;
 pub use http_aware_authenticator::*;
 

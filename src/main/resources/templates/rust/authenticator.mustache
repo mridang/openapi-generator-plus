@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use crate::api_client::ApiClient;
 
+use crate::auth::challenge_responder::ChallengeResponder;
 use crate::auth::http_aware_authenticator::HttpAwareAuthenticator;
 
 /// Interface for providing authentication credentials to the API client.
@@ -120,6 +121,20 @@ pub trait Authenticator: Send + Sync {
         false
     }
 
+    /// The challenge callback of this authenticator and the credentials it gave, or `None`
+    /// when it takes no callback. The built-in authenticators return theirs.
+    #[doc(hidden)]
+    fn challenge_responder(&self) -> Option<Arc<ChallengeResponder>> {
+        None
+    }
+
+    /// The credentials to send in place of this authenticator: those its challenge callback
+    /// gave last, or `None` when it sends its own.
+    #[doc(hidden)]
+    fn current_credentials(&self) -> Option<Arc<dyn Authenticator>> {
+        self.challenge_responder()?.given()
+    }
+
     /// Returns a mutable reference to this authenticator as an
     /// HttpAwareAuthenticator, if it implements that trait.
     ///
@@ -193,6 +208,14 @@ impl<T: Authenticator + ?Sized> Authenticator for Arc<T> {
 
     fn accept_challenge(&self, www_authenticate: &str) -> bool {
         (**self).accept_challenge(www_authenticate)
+    }
+
+    fn challenge_responder(&self) -> Option<Arc<ChallengeResponder>> {
+        (**self).challenge_responder()
+    }
+
+    fn current_credentials(&self) -> Option<Arc<dyn Authenticator>> {
+        (**self).current_credentials()
     }
 
     fn as_http_aware_mut(&mut self) -> Option<&mut dyn HttpAwareAuthenticator> {

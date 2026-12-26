@@ -19,7 +19,7 @@ use std::fmt;
 /// URL to a page describing the error. `raw_body` preserves the original
 /// response payload for diagnostics when the body is not a well-formed OAuth2
 /// error object.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct OAuth2ServerException {
     status_code: u16,
     code: Option<String>,

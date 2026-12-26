@@ -80,6 +80,7 @@ pub use oauth2_token_exception::OAuth2TokenException;
 pub(crate) use open_api_exception::api_error_of;
 pub use open_api_exception::Error;
 pub use open_api_exception::OpenAPIException;
+pub(crate) use open_api_exception::SharedError;
 pub use pagination_exception::PaginationException;
 pub use payload_too_large_exception::PayloadTooLargeException;
 pub use payment_required_exception::PaymentRequiredException;

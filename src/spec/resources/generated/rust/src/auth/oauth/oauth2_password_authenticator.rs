@@ -20,7 +20,7 @@ use crate::auth::http_aware_authenticator::HttpAwareAuthenticator;
 use crate::auth::oauth::client_auth_method::{client_credentials, ClientAuthMethod};
 use crate::auth::oauth::oauth2_token::{OAuth2Token, TokenListener};
 use crate::auth::oauth::oauth2_token_manager::OAuth2TokenManager;
-use crate::auth::Authenticator;
+use crate::auth::{Authenticator, ChallengeCallback, ChallengeResponder};
 
 /// Authenticator for the OAuth2 Resource Owner Password flow.
 ///
@@ -38,6 +38,7 @@ pub struct OAuth2PasswordAuthenticator {
     scopes: Vec<String>,
     client_auth_method: ClientAuthMethod,
     token_manager: std::sync::Arc<OAuth2TokenManager>,
+    challenge_responder: Arc<ChallengeResponder>,
 }
 
 impl OAuth2PasswordAuthenticator {
@@ -75,6 +76,7 @@ impl OAuth2PasswordAuthenticator {
             scopes,
             client_auth_method: ClientAuthMethod::Body,
             token_manager: std::sync::Arc::new(OAuth2TokenManager::new()),
+            challenge_responder: ChallengeResponder::new(),
         }
     }
 
@@ -97,6 +99,14 @@ impl OAuth2PasswordAuthenticator {
     /// removes it.
     pub fn set_token_listener(&self, listener: Option<TokenListener>) {
         self.token_manager.set_token_listener(listener);
+    }
+
+    /// Sets the callback that answers the challenge of a call the API refused with
+    /// 401 or 403. When it returns new credentials the call is sent once more with
+    /// them, and later calls use them too. Setting a callback goes back to the credentials
+    /// of this authenticator. `None` removes it.
+    pub fn set_challenge_callback(&self, callback: Option<ChallengeCallback>) {
+        self.challenge_responder.set_callback(callback);
     }
 
     /// Makes the authenticator use a token saved earlier, as if it had obtained
@@ -232,6 +242,7 @@ impl Authenticator for OAuth2PasswordAuthenticator {
             client_auth_method: self.client_auth_method,
             token_manager: self.token_manager.for_scopes(&scopes),
             scopes,
+            challenge_responder: self.challenge_responder.clone(),
         }))
     }
 
@@ -260,6 +271,10 @@ impl Authenticator for OAuth2PasswordAuthenticator {
 
     fn as_http_aware_mut(&mut self) -> Option<&mut dyn HttpAwareAuthenticator> {
         Some(self)
+    }
+
+    fn challenge_responder(&self) -> Option<Arc<ChallengeResponder>> {
+        Some(self.challenge_responder.clone())
     }
 }
 

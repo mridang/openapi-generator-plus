@@ -12,9 +12,9 @@
 use std::collections::HashMap;
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
-use super::Authenticator;
+use super::{AuthenticationChallenge, Authenticator, ChallengeCallback, ChallengeResponder};
 use crate::errors::configuration_exception::ConfigurationException;
 
 /// The part of a server's Digest challenge an answer needs.
@@ -47,6 +47,7 @@ pub struct DigestAuthenticator {
     password: String,
     state: Mutex<DigestState>,
     cnonce: Option<String>,
+    challenge_responder: Arc<ChallengeResponder>,
 }
 
 impl DigestAuthenticator {
@@ -82,6 +83,7 @@ impl DigestAuthenticator {
             password: password.to_string(),
             state: Mutex::new(DigestState::default()),
             cnonce: None,
+            challenge_responder: ChallengeResponder::new(),
         })
     }
 
@@ -92,6 +94,14 @@ impl DigestAuthenticator {
     pub fn with_cnonce(mut self, cnonce: &str) -> Self {
         self.cnonce = Some(cnonce.to_string());
         self
+    }
+
+    /// Sets the callback that answers the challenge of a call the API refused with
+    /// 401 or 403. When it returns new credentials the call is sent once more with
+    /// them, and later calls use them too. Setting a callback goes back to the credentials
+    /// of this authenticator. `None` removes it.
+    pub fn set_challenge_callback(&self, callback: Option<ChallengeCallback>) {
+        self.challenge_responder.set_callback(callback);
     }
 }
 
@@ -180,7 +190,11 @@ impl Authenticator for DigestAuthenticator {
     }
 
     fn accept_challenge(&self, www_authenticate: &str) -> bool {
-        for params in parse_digest_challenges(www_authenticate) {
+        for parsed in AuthenticationChallenge::parse(www_authenticate) {
+            if !parsed.scheme.eq_ignore_ascii_case("digest") {
+                continue;
+            }
+            let params = parsed.parameters;
             let algorithm = params.get("algorithm").cloned();
             if let Some(algorithm) = &algorithm {
                 if !matches!(
@@ -215,6 +229,10 @@ impl Authenticator for DigestAuthenticator {
         }
         false
     }
+
+    fn challenge_responder(&self) -> Option<Arc<ChallengeResponder>> {
+        Some(self.challenge_responder.clone())
+    }
 }
 
 /// The lower-case hex SHA-256 or MD5 of `text`.
@@ -243,67 +261,4 @@ fn random_cnonce() -> String {
 /// Escapes a backslash and a double quote for a quoted field.
 fn quote(value: &str) -> String {
     value.replace('\\', "\\\\").replace('"', "\\\"")
-}
-
-/// The parameters of every Digest challenge in a `WWW-Authenticate` value, keyed
-/// by lower-case name, in order. The value may hold several challenges of
-/// several schemes; a parameter is `name=token` or `name="quoted string"` with
-/// backslash escapes.
-fn parse_digest_challenges(value: &str) -> Vec<HashMap<String, String>> {
-    let chars: Vec<char> = value.chars().collect();
-    let is_space = |c: char| c == ' ' || c == '\t';
-    let mut challenges: Vec<HashMap<String, String>> = Vec::new();
-    let mut in_digest = false;
-    let mut i = 0;
-    while i < chars.len() {
-        while i < chars.len() && (is_space(chars[i]) || chars[i] == ',') {
-            i += 1;
-        }
-        if i >= chars.len() {
-            break;
-        }
-        let start = i;
-        while i < chars.len() && !is_space(chars[i]) && chars[i] != ',' && chars[i] != '=' {
-            i += 1;
-        }
-        let token: String = chars[start..i].iter().collect();
-        let mut j = i;
-        while j < chars.len() && is_space(chars[j]) {
-            j += 1;
-        }
-        if j < chars.len() && chars[j] == '=' {
-            i = j + 1;
-            while i < chars.len() && is_space(chars[i]) {
-                i += 1;
-            }
-            let mut param = String::new();
-            if i < chars.len() && chars[i] == '"' {
-                i += 1;
-                while i < chars.len() && chars[i] != '"' {
-                    if chars[i] == '\\' && i + 1 < chars.len() {
-                        i += 1;
-                    }
-                    param.push(chars[i]);
-                    i += 1;
-                }
-                i += 1;
-            } else {
-                while i < chars.len() && chars[i] != ',' && !is_space(chars[i]) {
-                    param.push(chars[i]);
-                    i += 1;
-                }
-            }
-            if in_digest {
-                if let Some(current) = challenges.last_mut() {
-                    current.insert(token.to_ascii_lowercase(), param);
-                }
-            }
-            continue;
-        }
-        in_digest = token.eq_ignore_ascii_case("Digest");
-        if in_digest {
-            challenges.push(HashMap::new());
-        }
-    }
-    challenges
 }
