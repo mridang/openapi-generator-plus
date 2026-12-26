@@ -23,6 +23,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
 
   use Agent
 
+  alias PetstoreClient.Auth.OAuth.AuthServerClient
+
   # One safety margin, applied once when the expiry is stored, so that a token
   # is refreshed slightly before it lapses (avoiding a race against the server
   # clock). It is capped at half the lifetime, so a 60 s token is reused for
@@ -230,10 +232,19 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   end
 
   defp revoke(state, revocation_url, params, request) do
-    case held_token(state) do
-      nil -> :ok
-      held -> send_form(state.api_client, revocation_url, Map.merge(held, params), request)
-    end
+    _answer =
+      case held_token(state) do
+        nil ->
+          nil
+
+        held ->
+          AuthServerClient.post(
+            state.api_client,
+            revocation_url,
+            Map.merge(held, params),
+            request
+          )
+      end
 
     {{:ok, :ok},
      %{
@@ -583,7 +594,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   @spec post_form(pid(), String.t(), %{optional(String.t()) => String.t()}) :: String.t()
   def post_form(manager, url, params) do
     client = read(manager, & &1.api_client)
-    send_form(client, url, params, {%{}, []}).body || ""
+    AuthServerClient.post(client, url, params, {%{}, []})
   catch
     :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
       raise PetstoreClient.Errors.OAuth2TokenException,
@@ -600,78 +611,22 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   end
 
   defp fetch_token(state, token_url, params, request) do
-    response =
-      send_form(state.api_client, token_url, Map.merge(state.token_params, params), request)
-
-    apply_token_response(state, response)
-  end
-
-  # `request` is the extra headers of the token request and its transport
-  # options (the caller's `:cancellation_token`, when it gave one).
-  defp send_form(client, token_url, params, {extra_headers, request_opts}) do
-    if is_nil(client) do
-      raise "ApiClient has not been injected. " <>
-              "Ensure the Client constructor calls set_api_client " <>
-              "on HttpAwareAuthenticator before making API requests."
-    end
-
-    headers =
-      Map.merge(
-        %{"Content-Type" => "application/x-www-form-urlencoded", "Accept" => "application/json"},
-        extra_headers
+    body =
+      AuthServerClient.post(
+        state.api_client,
+        token_url,
+        Map.merge(state.token_params, params),
+        request
       )
 
-    body = URI.encode_query(ordered_params(params))
-
-    # Refuse to follow a 307/308 redirect on a token-endpoint POST.
-    # 307 + 308 preserve method *and* body, so a malicious or compromised
-    # token server (or an MITM that can inject a Location: header) could
-    # use a single redirect to coerce this client into POSTing
-    # `client_secret` + `refresh_token` + grant params at an attacker host.
-    # We pass `no_redirect: true` to the ApiClient when it supports the
-    # 6-arity callback; impls that only define `send_request/5` keep the
-    # legacy behaviour and we enforce the refusal on the response below.
-    response =
-      case client do
-        %{__struct__: mod} = c ->
-          if function_exported?(mod, :send_request, 6) do
-            mod.send_request(
-              c,
-              :post,
-              token_url,
-              headers,
-              body,
-              [no_redirect: true, no_default_headers: true] ++ request_opts
-            )
-          else
-            mod.send_request(c, :post, token_url, headers, body)
-          end
-
-        mod when is_atom(mod) ->
-          mod.send_request(:post, token_url, headers, body)
-      end
-
-    if response.status_code < 200 or response.status_code >= 300 do
-      # Any non-2xx answer is an OAuth2ServerException carrying its status,
-      # including a 3xx: RFC 6749 §3.2 forbids redirects at the token
-      # endpoint, and with `no_redirect: true` the transport surfaces the 3xx
-      # verbatim instead of replaying the credential-bearing POST.
-      #
-      # RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
-      # `error` (required), `error_description`, `error_uri`. Raise a typed
-      # OAuth2ServerException so callers can rescue it specifically. Fall back
-      # to the raw body when the response is not a valid error object.
-      raise parse_oauth2_server_error(response.status_code, response.body)
-    end
-
-    response
+    apply_token_response(state, body)
   end
 
-  defp apply_token_response(state, response) do
+  defp apply_token_response(state, body) do
     # A 2xx answer the SDK cannot use is an OAuth2TokenException, never a leaked
     # Jason.DecodeError.
     parsed =
-      case Jason.decode(response.body || "") do
+      case Jason.decode(body) do
         {:ok, %{} = map} ->
           map
 
@@ -766,50 +721,6 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
       end
 
     new_state
-  end
-
-  # Token-request parameters go on the wire in one fixed order shared by every
-  # SDK; any key outside the list follows, sorted.
-  @param_order ~w(grant_type code refresh_token username password client_id client_secret redirect_uri scope)
-
-  defp ordered_params(params) do
-    {known, rest} = Enum.split_with(params, fn {key, _} -> key in @param_order end)
-
-    Enum.sort_by(known, fn {key, _} -> Enum.find_index(@param_order, &(&1 == key)) end) ++
-      Enum.sort_by(rest, fn {key, _} -> key end)
-  end
-
-  defp parse_oauth2_server_error(status_code, body) do
-    parsed =
-      case Jason.decode(body) do
-        {:ok, decoded} when is_map(decoded) -> decoded
-        _ -> nil
-      end
-
-    case parsed do
-      %{"error" => code} when is_binary(code) and code != "" ->
-        description =
-          if is_binary(parsed["error_description"]), do: parsed["error_description"], else: nil
-
-        uri = if is_binary(parsed["error_uri"]), do: parsed["error_uri"], else: nil
-
-        PetstoreClient.Errors.OAuth2ServerException.exception(
-          status_code: status_code,
-          code: code,
-          description: description,
-          uri: uri,
-          raw_body: body
-        )
-
-      _ ->
-        PetstoreClient.Errors.OAuth2ServerException.exception(
-          status_code: status_code,
-          code: nil,
-          description: nil,
-          uri: nil,
-          raw_body: body
-        )
-    end
   end
 
   defp parse_expires_in(value) when is_integer(value), do: value

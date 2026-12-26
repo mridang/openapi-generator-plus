@@ -12,11 +12,14 @@ template elixir/api_result.mustache
 template elixir/api_stream_response.mustache
 template elixir/auth/api_key_authenticator.mustache
 template elixir/auth/api_key_location.mustache
+template elixir/auth/authentication_challenge.mustache
 template elixir/auth/base_authenticator.mustache
 template elixir/auth/basic_authenticator.mustache
 template elixir/auth/bearer_authenticator.mustache
+template elixir/auth/challenge_responder.mustache
 template elixir/auth/digest_authenticator.mustache
 template elixir/auth/http_aware_authenticator.mustache
+template elixir/auth/oauth/auth_server_client.mustache
 template elixir/auth/oauth/client_auth_method.mustache
 template elixir/auth/oauth/oauth2_auth_code_authenticator.mustache
 template elixir/auth/oauth/oauth2_client_credentials_authenticator.mustache
@@ -97,6 +100,8 @@ template elixir/page.mustache
 template elixir/paginator.mustache
 template elixir/patch_value.mustache
 template elixir/readme.mustache
+template elixir/recipes/backchannel_sign_in.mustache
+template elixir/recipes/step_up.mustache
 template elixir/request_options.mustache
 template elixir/response_headers.mustache
 template elixir/retry_info.mustache
@@ -149,6 +154,7 @@ loop elixirView.testsDirectories
 loop exRows
 loop secretImports
 loop checks
+loop challenges.cases
 loop constructorParams
 loop cookieParams
 loop elixirEnums

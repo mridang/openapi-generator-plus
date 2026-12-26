@@ -32,12 +32,13 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator do
           client_id: String.t(),
           authorization_url: String.t(),
           scopes: [String.t()],
-          access_token: String.t() | nil
+          access_token: String.t() | nil,
+          challenge_responder: pid() | nil
         }
 
   # Credential fields are masked as `***` in the Inspect representation (they stay
   # visible but never leak into logs or stack traces); see the impl below.
-  defstruct [:host, :client_id, :authorization_url, :scopes, :access_token]
+  defstruct [:host, :client_id, :authorization_url, :scopes, :access_token, :challenge_responder]
 
   defimpl Inspect do
     def inspect(auth, opts),

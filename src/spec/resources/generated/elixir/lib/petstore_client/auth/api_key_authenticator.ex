@@ -20,12 +20,13 @@ defmodule PetstoreClient.Auth.ApiKeyAuthenticator do
           host: String.t(),
           key_param_name: String.t(),
           api_key: PetstoreClient.SecretString.t() | (-> String.t()),
-          location: atom()
+          location: atom(),
+          challenge_responder: pid() | nil
         }
 
   # Credential fields are masked as `***` in the Inspect representation (they stay
   # visible but never leak into logs or stack traces); see the impl below.
-  defstruct [:host, :key_param_name, :api_key, :location]
+  defstruct [:host, :key_param_name, :api_key, :location, :challenge_responder]
 
   defimpl Inspect do
     def inspect(auth, opts), do: Inspect.Any.inspect(%{auth | api_key: mask(auth.api_key)}, opts)

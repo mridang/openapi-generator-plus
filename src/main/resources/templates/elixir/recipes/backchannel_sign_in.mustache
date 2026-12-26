@@ -1,0 +1,62 @@
+defmodule BackchannelSignIn do
+  @spec callback(String.t(), String.t(), String.t(), String.t(), String.t(), String.t()) ::
+          AuthenticationChallenge.callback()
+  def callback(host, backchannel_url, token_url, client_id, client_secret, login_hint) do
+    fn challenge, call, auth_server ->
+      # Any other challenge keeps its error.
+      if challenge.error == "insufficient_user_authentication" do
+        # Ask the authorization server to contact the user.
+        request = %{
+          "client_id" => client_id,
+          "client_secret" => client_secret,
+          "login_hint" => login_hint,
+          "scope" => "openid",
+          "binding_message" => "Approve #{call.operation_id}"
+        }
+
+        request =
+          if challenge.acr_values, do: Map.put(request, "acr_values", challenge.acr_values), else: request
+
+        started = AuthServerClient.post_form(auth_server, backchannel_url, request)
+
+        # Poll the token endpoint until the user has answered.
+        poll = %{
+          "grant_type" => "urn:openid:params:grant-type:ciba",
+          "auth_req_id" => started["auth_req_id"],
+          "client_id" => client_id,
+          "client_secret" => client_secret
+        }
+
+        interval = Map.get(started, "interval", 5)
+        ask = fn -> AuthServerClient.post_form(auth_server, token_url, poll) end
+        wait_for_token(host, ask, call.clock, interval)
+      end
+    end
+  end
+
+  defp wait_for_token(host, ask, clock, interval) do
+    clock.sleep(interval * 1000)
+    token = ask.()
+    BearerAuthenticator.new(host, token["access_token"])
+  rescue
+    refusal in OAuth2ServerException ->
+      code = refusal.code
+
+      case code do
+        "slow_down" ->
+          # The server asks for five more seconds between two polls.
+          wait_for_token(host, ask, clock, interval + 5)
+
+        "expired_token" ->
+          # The user did not answer in time, so the caller gets the error of the API.
+          nil
+
+        "authorization_pending" ->
+          wait_for_token(host, ask, clock, interval)
+
+        _other ->
+          # Any other refusal, such as access_denied, reaches the caller.
+          reraise refusal, __STACKTRACE__
+      end
+  end
+end

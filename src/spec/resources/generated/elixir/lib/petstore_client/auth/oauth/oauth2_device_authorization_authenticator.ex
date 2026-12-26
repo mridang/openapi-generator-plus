@@ -77,7 +77,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
           token_url: String.t(),
           refresh_url: String.t(),
           scopes: [String.t()],
-          token_manager: pid() | nil
+          token_manager: pid() | nil,
+          challenge_responder: pid() | nil
         }
 
   defstruct [
@@ -87,7 +88,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
     :token_url,
     :refresh_url,
     :scopes,
-    :token_manager
+    :token_manager,
+    :challenge_responder
   ]
 
   defimpl Inspect do

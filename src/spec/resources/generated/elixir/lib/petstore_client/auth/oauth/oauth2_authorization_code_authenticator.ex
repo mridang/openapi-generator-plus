@@ -36,7 +36,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
           refresh_url: String.t(),
           redirect_uri: String.t(),
           scopes: [String.t()],
-          token_manager: pid() | nil
+          token_manager: pid() | nil,
+          challenge_responder: pid() | nil
         }
 
   # Credential fields are masked as `***` in the Inspect representation (they stay
@@ -50,7 +51,8 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
     :refresh_url,
     :redirect_uri,
     :scopes,
-    :token_manager
+    :token_manager,
+    :challenge_responder
   ]
 
   defimpl Inspect do

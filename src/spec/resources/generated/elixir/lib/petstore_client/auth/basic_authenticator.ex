@@ -18,12 +18,13 @@ defmodule PetstoreClient.Auth.BasicAuthenticator do
   @type t :: %__MODULE__{
           host: String.t(),
           username: String.t(),
-          password: PetstoreClient.SecretString.t()
+          password: PetstoreClient.SecretString.t(),
+          challenge_responder: pid() | nil
         }
 
   # Credential fields are masked as `***` in the Inspect representation (they stay
   # visible but never leak into logs or stack traces); see the impl below.
-  defstruct [:host, :username, :password]
+  defstruct [:host, :username, :password, :challenge_responder]
 
   defimpl Inspect do
     def inspect(auth, opts),

@@ -27,14 +27,15 @@ defmodule PetstoreClient.Auth.DigestAuthenticator do
           username: String.t(),
           password: String.t(),
           state: pid(),
-          cnonce_source: (-> String.t())
+          cnonce_source: (-> String.t()),
+          challenge_responder: pid() | nil
         }
 
   # The remembered challenge and the nonce count live in a process that every
   # copy of this struct shares, as the token manager's token does. The password
   # is masked as `***` in the Inspect representation; see the impl below.
   # `cnonce_source` draws each answer's client nonce; a test fixes it.
-  defstruct [:host, :username, :password, :state, :cnonce_source]
+  defstruct [:host, :username, :password, :state, :cnonce_source, :challenge_responder]
 
   defimpl Inspect do
     def inspect(auth, opts), do: Inspect.Any.inspect(%{auth | password: "***"}, opts)
@@ -133,16 +134,16 @@ defmodule PetstoreClient.Auth.DigestAuthenticator do
       www_authenticate
       |> List.wrap()
       |> Enum.join(", ")
-      |> parse_challenges()
-      |> Enum.find(fn {scheme, params} ->
-        String.downcase(scheme) == "digest" and acceptable?(params)
-      end)
+      |> PetstoreClient.Auth.AuthenticationChallenge.parse()
+      |> Enum.find(
+        &(String.downcase(&1.scheme, :ascii) == "digest" and acceptable?(&1.parameters))
+      )
 
     case chosen do
       nil ->
         false
 
-      {_scheme, params} ->
+      %{parameters: params} ->
         challenge = %{
           realm: Map.get(params, "realm", ""),
           nonce: Map.get(params, "nonce", ""),
@@ -202,58 +203,4 @@ defmodule PetstoreClient.Auth.DigestAuthenticator do
   defp hex(algorithm, text), do: algorithm |> :crypto.hash(text) |> Base.encode16(case: :lower)
 
   defp quoted(value), do: "\"" <> String.replace(value, ["\\", "\""], &("\\" <> &1)) <> "\""
-
-  # The challenges of a header value as {scheme, params} pairs, in order;
-  # parameter names are lower-cased and quoted values unescaped.
-  defp parse_challenges(text), do: text |> scan([]) |> Enum.reverse()
-
-  defp scan("", acc), do: acc
-
-  defp scan(<<char, rest::binary>>, acc) when char in [?\s, ?\t, ?,], do: scan(rest, acc)
-
-  defp scan(text, acc) do
-    case Regex.run(~r/\A([!#$%&'*+\-.^_`|~0-9A-Za-z]+)(?:[ \t]*=[ \t]*)?/, text) do
-      nil ->
-        <<_char, rest::binary>> = text
-        scan(rest, acc)
-
-      [whole, token] ->
-        rest = binary_part(text, byte_size(whole), byte_size(text) - byte_size(whole))
-
-        if String.contains?(whole, "="),
-          do: param(token, rest, acc),
-          else: scan(rest, [{token, %{}} | acc])
-    end
-  end
-
-  defp param(name, text, acc) do
-    {value, rest} = param_value(text)
-
-    acc =
-      case acc do
-        [{scheme, params} | older] ->
-          [{scheme, Map.put(params, String.downcase(name), value)} | older]
-
-        [] ->
-          []
-      end
-
-    scan(rest, acc)
-  end
-
-  defp param_value(<<?", rest::binary>>), do: unquote_value(rest, "")
-
-  defp param_value(text) do
-    case Regex.run(~r/\A[!#$%&'*+\-.^_`|~0-9A-Za-z]*/, text) do
-      [token] -> {token, binary_part(text, byte_size(token), byte_size(text) - byte_size(token))}
-    end
-  end
-
-  defp unquote_value("", value), do: {value, ""}
-  defp unquote_value(<<?", rest::binary>>, value), do: {value, rest}
-
-  defp unquote_value(<<?\\, char, rest::binary>>, value),
-    do: unquote_value(rest, value <> <<char>>)
-
-  defp unquote_value(<<char, rest::binary>>, value), do: unquote_value(rest, value <> <<char>>)
 end
