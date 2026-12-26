@@ -1005,6 +1005,8 @@ public abstract class BaseApi {
         Map<String, String> sentAuthHeaders;
         /** What answers a challenge of the API with new credentials, or null when no callback is set. */
         @Nullable final Challenged challenged;
+        /** The lower-case names of the headers that the caller or the call hook set, which stay as they are. */
+        final java.util.Set<String> fixedHeaders = new java.util.HashSet<>();
         /** The header that numbers the attempts, or null when the option is off or the caller sends one. */
         @Nullable final String attemptHeader;
         /** The body the transport takes. */
@@ -1033,6 +1035,20 @@ public abstract class BaseApi {
             this.sentAuthHeaders = sentAuthHeaders;
             this.challenged = challenged;
             this.attemptHeader = attemptHeader;
+            if (headerParams != null) {
+                headerParams.keySet().forEach(name -> fixedHeaders.add(name.toLowerCase(java.util.Locale.ROOT)));
+            }
+        }
+
+        /** Notes what a call hook changed, added or removed since the headers were {@code before}. */
+        void fixHookEdits(Map<String, String> before) {
+            java.util.stream.Stream.concat(before.keySet().stream(), headers.keySet().stream())
+                    .filter(name -> !java.util.Objects.equals(headerNamed(before, name), headerNamed(headers, name)))
+                    .forEach(name -> fixedHeaders.add(name.toLowerCase(java.util.Locale.ROOT)));
+        }
+
+        boolean isFixed(String name) {
+            return fixedHeaders.contains(name.toLowerCase(java.util.Locale.ROOT));
         }
 
         /** Gives up the compression: the plain body replaces the gzipped one in every later send. */
@@ -1056,10 +1072,12 @@ public abstract class BaseApi {
         final CallHook hook = config.getCallHook();
         /* D232: the duration starts once the hook's start has returned, so the time the hook
          * spends starting is excluded; it runs to the moment the outcome is known. */
+        final Map<String, String> beforeHook = new java.util.HashMap<>(request.headers);
         final CallObserver observer =
                 hook == null
                         ? null
                         : hook.start(callInfoOf(request), request.headers);
+        request.fixHookEdits(beforeHook);
         if (observer == null) {
             return sendAndDecode(stream, request, returnType, idleTimeoutMillis, successDecoder);
         }
@@ -1813,7 +1831,6 @@ public abstract class BaseApi {
     /** The authenticator of a call whose challenge callback is set, and the state it was sent in. */
     private record Challenged(
             Authenticator configured,
-            Authenticator owner,
             ChallengeResponder responder,
             @Nullable Authenticator given,
             long runs) {
@@ -1830,7 +1847,7 @@ public abstract class BaseApi {
                     ChallengeResponder responder = base.challengeResponder();
                     long runs = responder.runs();
                     return new Challenged(
-                            java.util.Objects.requireNonNull(configured), part, responder, responder.given(), runs);
+                            java.util.Objects.requireNonNull(configured), responder, responder.given(), runs);
                 }
             }
             return null;
@@ -1877,7 +1894,6 @@ public abstract class BaseApi {
                                     challenge,
                                     callInfoOf(request),
                                     new AuthServerClient(apiClient),
-                                    challenged.owner(),
                                     challenged.runs());
             budget.leaveOut(apiClient.clock().nanoTime() - askedNanos);
         }
@@ -1890,20 +1906,31 @@ public abstract class BaseApi {
         Authenticator renewed = currentCredentials(challenged.configured());
         Map<String, String> fresh;
         try {
-            fresh = renewed.getAuthHeaders();
+            fresh = new java.util.HashMap<>(renewed.getAuthHeaders());
         } catch ({{invokerPackage}}.errors.{{rootErrorClassName}} ignored) {
             /* Credentials that cannot be read leave the refused response as the answer. */
             return false;
         }
-        Map<String, String> added =
-                renewedAuthHeaders(fresh, request.sentAuthHeaders, request.headers, request.headerParams);
-        for (Map.Entry<String, String> old : request.sentAuthHeaders.entrySet()) {
-            request.headers.entrySet().removeIf(sent ->
-                    sent.getKey().equalsIgnoreCase(old.getKey()) && sent.getValue().equals(old.getValue()));
+{{#decided.clientWhen.hasDigestAuth}}
+        if (renewed instanceof ChallengeAuthenticator digest) {
+            String answer =
+                    digest.authorization(
+                            request.method.toUpperCase(java.util.Locale.ROOT), requestTargetOf(request.url));
+            if (answer != null) {
+                fresh.put("Authorization", answer);
+            }
         }
+{{/decided.clientWhen.hasDigestAuth}}
+        /* The new headers replace the old ones; what the caller or the call hook set stays. */
         request.headers.keySet()
-                .removeIf(name -> added.keySet().stream().anyMatch(name::equalsIgnoreCase));
-        request.headers.putAll(added);
+                .removeIf(name -> headerNamed(request.sentAuthHeaders, name) != null && !request.isFixed(name));
+        for (Map.Entry<String, String> header : fresh.entrySet()) {
+            String name = header.getKey();
+            if (!request.isFixed(name)) {
+                request.headers.keySet().removeIf(name::equalsIgnoreCase);
+                request.headers.put(name, header.getValue());
+            }
+        }
         request.auth = renewed;
         request.sentAuthHeaders = fresh;
         return true;

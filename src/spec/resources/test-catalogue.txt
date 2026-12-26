@@ -373,6 +373,10 @@ challenge019 | The string form of a challenge names its scheme and error and not
 challenge020 | A header that the call hook changed stays when the call is sent once more with the credentials of the challenge callback
 challenge021 | When the credentials of the challenge callback cannot be read, because their own token request is refused, the error of the API is reported and the call is not sent again
 challenge022 | New credentials from the challenge callback replace the answer that a Digest authenticator sent up front for the nonce it remembers
+challenge023 | A challenge callback that returns the authenticator itself, also when the call uses a view of it with the scopes of the operation, makes the call and later ones send its own credentials again with those scopes
+challenge024 | New credentials from the challenge callback replace a default header of the same name on the replay, and the header of the old credentials is removed
+challenge025 | The replay after a challenge takes only the headers of the new credentials, and a later call takes their query parameter as well
+challenge026 | A challenge callback that is replaced while it runs gives nothing, and the call is not sent again
 clock001 | A call hook is told the duration of the call measured on the injected clock | multi
 clock002 | A call timeout ends a call once the injected clock passes it
 clock003 | A call that finishes before the injected clock passes its timeout is not cancelled | multi

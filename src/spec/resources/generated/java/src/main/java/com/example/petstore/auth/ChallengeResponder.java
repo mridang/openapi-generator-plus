@@ -41,23 +41,26 @@ public final class ChallengeResponder {
   /* How a run of the callback ended, and its number. */
   private record Answer(long run, boolean given, @Nullable RuntimeException failure) {}
 
-  private final ReentrantLock lock = new ReentrantLock();
+  /* Held while the callback runs. The state has a lock of its own, because a person may have to
+   * answer and nobody else is to wait for that. */
+  private final ReentrantLock running = new ReentrantLock();
+  private final Object state = new Object();
   private final Map<Asked, Answer> answers = new HashMap<>();
   @Nullable private volatile ChallengeCallback callback;
   @Nullable private volatile Authenticator given;
   private volatile long runs;
+  /* How often the callback was set, which tells a run of an earlier one. */
+  private int settings;
 
   /** Creates a responder without a callback. */
   public ChallengeResponder() {}
 
   void setCallback(@Nullable ChallengeCallback callback) {
-    lock.lock();
-    try {
+    synchronized (state) {
       this.callback = callback;
+      this.settings = this.settings + 1;
       this.given = null;
       this.answers.clear();
-    } finally {
-      lock.unlock();
     }
   }
 
@@ -96,13 +99,10 @@ public final class ChallengeResponder {
    * @param refused the credentials a call was refused with
    */
   public void forget(@Nullable Authenticator refused) {
-    lock.lock();
-    try {
+    synchronized (state) {
       if (given == refused) {
         given = null;
       }
-    } finally {
-      lock.unlock();
     }
   }
 
@@ -130,7 +130,6 @@ public final class ChallengeResponder {
    * @param challenge the challenge of the refused call
    * @param call the refused call
    * @param authServer the client handed to the callback
-   * @param owner the authenticator the callback is set on
    * @param runsWhenSent what {@link #runs()} was before the call was sent
    * @return whether there are new credentials to send the call with
    */
@@ -141,7 +140,6 @@ public final class ChallengeResponder {
       AuthenticationChallenge challenge,
       CallInfo call,
       AuthServerClient authServer,
-      Authenticator owner,
       long runsWhenSent) {
     Asked asked =
         new Asked(
@@ -151,48 +149,80 @@ public final class ChallengeResponder {
             challenge.scope(),
             challenge.acrValues(),
             challenge.maxAge());
-    lock.lock();
+    if (running.isHeldByCurrentThread()) {
+      /* The callback used the client it answers for, and its own call cannot wait for it. */
+      return false;
+    }
     try {
-      Answer earlier = answers.get(asked);
+      running.lockInterruptibly();
+    } catch (InterruptedException interrupted) {
+      throw cancelled();
+    }
+    try {
+      ChallengeCallback current;
+      int setting;
+      Answer earlier;
+      synchronized (state) {
+        current = callback;
+        setting = settings;
+        earlier = answers.get(asked);
+      }
       if (earlier != null && earlier.run() > runsWhenSent) {
         if (earlier.failure() != null) {
           throw earlier.failure();
         }
         return earlier.given();
       }
-      ChallengeCallback current = callback;
       if (current == null) {
         return false;
       }
       try {
-        Authenticator answer = current.onChallenge(challenge, call, authServer);
-        if (answer != null) {
-          given = answer == owner ? null : answer;
-        }
-        remember(asked, answer != null, null);
-        return answer != null;
+        return remember(asked, setting, current.onChallenge(challenge, call, authServer), null);
       } catch (InterruptedException interrupted) {
-        Thread.currentThread().interrupt();
-        throw new CancellationException("The challenge callback was interrupted");
+        throw cancelled();
       } catch (CancellationException cancelled) {
         /* The caller of this one call gave up, which answers nothing for the others. */
         throw cancelled;
       } catch (RuntimeException failure) {
-        remember(asked, false, failure);
+        remember(asked, setting, null, failure);
         throw failure;
       }
     } finally {
-      lock.unlock();
+      running.unlock();
     }
   }
 
-  private void remember(Asked asked, boolean isGiven, @Nullable RuntimeException failure) {
-    /* A server that names a new scope on every call must not make this grow. */
-    if (answers.size() >= 16) {
-      answers.clear();
+  private static CancellationException cancelled() {
+    Thread.currentThread().interrupt();
+    return new CancellationException("The challenge callback was interrupted");
+  }
+
+  /* Keeps how a run ended, and tells whether there are new credentials. A run of a callback that was
+   * replaced meanwhile gives nothing. */
+  private boolean remember(
+      Asked asked,
+      int setting,
+      @Nullable Authenticator answer,
+      @Nullable RuntimeException failure) {
+    synchronized (state) {
+      if (setting != settings) {
+        return false;
+      }
+      if (answer != null) {
+        /* The authenticator itself, or a view of it, means that its own credentials are good again. */
+        given =
+            answer instanceof BaseAuthenticator base && base.challengeResponder() == this
+                ? null
+                : answer;
+      }
+      /* A server that names a new scope on every call must not make this grow. */
+      if (answers.size() >= 16) {
+        answers.clear();
+      }
+      long run = runs + 1;
+      runs = run;
+      answers.put(asked, new Answer(run, answer != null, failure));
+      return answer != null;
     }
-    long run = runs + 1;
-    runs = run;
-    answers.put(asked, new Answer(run, isGiven, failure));
   }
 }

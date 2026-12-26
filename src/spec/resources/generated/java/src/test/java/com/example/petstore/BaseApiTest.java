@@ -1065,6 +1065,7 @@ public class BaseApiTest {
     record Received(
         String method,
         String path,
+        @Nullable String query,
         @Nullable String authorization,
         String body,
         com.sun.net.httpserver.Headers headers) {}
@@ -1091,6 +1092,7 @@ public class BaseApiTest {
                             .getRequestURI()
                             .getPath()
                             .substring(exchange.getHttpContext().getPath().length()),
+                        exchange.getRequestURI().getRawQuery(),
                         exchange.getRequestHeaders().getFirst("Authorization"),
                         new String(
                             exchange.getRequestBody().readAllBytes(),
@@ -1825,6 +1827,124 @@ public class BaseApiTest {
             server.sent("/items/7").stream()
                 .map(sent -> sent.startsWith("Digest") ? "Digest" : sent)
                 .toList());
+      }
+    }
+
+    @Test
+    @Tag("challenge023")
+    @DisplayName(
+        "a callback that returns the authenticator itself sends its own credentials with the scopes"
+            + " of the call")
+    void callbackThatReturnsTheAuthenticatorItselfSendsItsOwnCredentialsWithTheScopesOfTheCall()
+        throws Exception {
+      try (var server =
+          new ChallengingServer(
+              received ->
+                  received.path().equals("/token")
+                      ? new ChallengingServer.Answer(200, "{\"access_token\":\"issued\"}")
+                      : accepting(received, "restored", 401, STEP_UP))) {
+        var authenticator =
+            new com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator(
+                server.url, "id", "secret", server.url + "/token", List.of("items:read"));
+        List<String> scopes = List.of("items:write");
+        authenticator.setChallengeCallback(
+            (challenge, call, authServer) -> {
+              runs.incrementAndGet();
+              authenticator.restoreToken(
+                  new com.example.petstore.auth.oauth.OAuth2Token(
+                      new SecretString("restored"), null, null, scopes));
+              return authenticator;
+            });
+        TestableApi api = api(server, authenticator);
+        for (int call = 0; call < 2; call++) {
+          api.hooked(
+              "GET",
+              "/items/7",
+              "/items/{id}",
+              new HashMap<>(),
+              null,
+              authenticator.withScopes(scopes));
+        }
+        assertEquals(1, runs.get());
+        assertEquals(
+            List.of("Bearer issued", "Bearer restored", "Bearer restored"),
+            server.sent("/items/7"));
+        assertEquals(1, server.forms("/token").size());
+      }
+    }
+
+    @Test
+    @Tag("challenge024")
+    @DisplayName(
+        "new credentials replace a default header of the same name and remove the header of the old"
+            + " ones")
+    void newCredentialsReplaceADefaultHeaderOfTheSameNameAndRemoveTheHeaderOfTheOldOnes()
+        throws Exception {
+      try (var server =
+          new ChallengingServer(
+              received ->
+                  "secret".equals(received.headers().getFirst("X-Api-Key"))
+                      ? new ChallengingServer.Answer(200, "{}")
+                      : new ChallengingServer.Answer(401, "{}", STEP_UP))) {
+        var authenticator = new BearerAuthenticator(server.url, "old");
+        authenticator.setChallengeCallback(
+            (challenge, call, authServer) ->
+                new ApiKeyAuthenticator(server.url, "X-Api-Key", "secret", ApiKeyLocation.HEADER));
+        var api =
+            new TestableApi(
+                new DefaultApiClient(instantRetries().build()),
+                new Configuration(server.url, Map.of("X-Api-Key", "public")),
+                authenticator);
+        assertEquals(200, get(api).statusCode());
+        assertEquals(
+            List.of("public", "secret"),
+            server.requests.stream()
+                .map(received -> received.headers().getFirst("X-Api-Key"))
+                .toList());
+        assertEquals(List.of("Bearer old", "null"), server.sent("/items/7"));
+      }
+    }
+
+    @Test
+    @Tag("challenge025")
+    @DisplayName(
+        "the replay takes the headers of new credentials only and a later call their query as well")
+    void replayTakesTheHeadersOfNewCredentialsOnlyAndALaterCallTheirQueryAsWell() throws Exception {
+      var requests = new java.util.concurrent.atomic.AtomicInteger();
+      try (var server =
+          new ChallengingServer(
+              received ->
+                  requests.incrementAndGet() == 1
+                      ? new ChallengingServer.Answer(401, "{}", STEP_UP)
+                      : new ChallengingServer.Answer(200, "{}"))) {
+        var authenticator = new ApiKeyAuthenticator(server.url, "key", "old", ApiKeyLocation.QUERY);
+        authenticator.setChallengeCallback(
+            (challenge, call, authServer) ->
+                new ApiKeyAuthenticator(server.url, "key", "new", ApiKeyLocation.QUERY));
+        TestableApi api = api(server, authenticator);
+        get(api);
+        get(api);
+        assertEquals(
+            List.of("key=old", "key=old", "key=new"),
+            server.requests.stream().map(ChallengingServer.Received::query).toList());
+      }
+    }
+
+    @Test
+    @Tag("challenge026")
+    @DisplayName("a callback that is replaced while it runs gives nothing")
+    void callbackThatIsReplacedWhileItRunsGivesNothing() throws Exception {
+      try (var server =
+          new ChallengingServer(received -> accepting(received, "new", 401, STEP_UP))) {
+        var authenticator = new BearerAuthenticator(server.url, "old");
+        authenticator.setChallengeCallback(
+            (challenge, call, authServer) -> {
+              authenticator.setChallengeCallback(null);
+              return new BearerAuthenticator(server.url, "new");
+            });
+        TestableApi api = api(server, authenticator);
+        assertThrowsExactly(UnauthorizedException.class, () -> get(api));
+        assertEquals(List.of("Bearer old"), server.sent("/items/7"));
       }
     }
 
