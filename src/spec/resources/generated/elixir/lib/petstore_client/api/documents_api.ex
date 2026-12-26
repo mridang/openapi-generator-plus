@@ -73,6 +73,9 @@ defmodule PetstoreClient.Api.DocumentsApi do
 
   @behaviour PetstoreClient.Api.DocumentsApiBehaviour
 
+  # The metadata of every operation, readable at run time with `__info__(:attributes)`.
+  Module.register_attribute(__MODULE__, :operation_metadata, accumulate: true, persist: true)
+
   @type t :: %__MODULE__{
           api_client: term(),
           config: PetstoreClient.Configuration.t(),
@@ -114,7 +117,21 @@ defmodule PetstoreClient.Api.DocumentsApi do
     }
   end
 
+  @search_documents_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "searchDocuments",
+    method: "GET",
+    url_template: "/search/documents",
+    tags: ["documents"],
+    summary: "",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @search_documents_metadata
+
   @doc """
+
+  - Tags: documents
 
   ## Parameters
 
@@ -162,6 +179,8 @@ defmodule PetstoreClient.Api.DocumentsApi do
 
   @doc """
   Bang version of `search_documents`. Raises on error.
+
+  - Tags: documents
   """
   @spec search_documents!(
           t(),
@@ -179,6 +198,8 @@ defmodule PetstoreClient.Api.DocumentsApi do
 
   @doc """
   The search_documents operation, with its status code, headers and body.
+
+  - Tags: documents
   """
   @spec search_documents_with_http_info(
           t(),
@@ -262,7 +283,10 @@ defmodule PetstoreClient.Api.DocumentsApi do
       content_type: "application/json",
       return_type: "DocumentShapes",
       auth: auth,
-      call: Keyword.put(call, :operation, {"searchDocuments", "/search/documents"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"searchDocuments", "/search/documents"})
+        |> Keyword.put(:metadata, @search_documents_metadata),
       errors: %{}
     })
   end
@@ -272,6 +296,8 @@ defmodule PetstoreClient.Api.DocumentsApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: documents
   """
   @spec search_documents_as_request(
           t(),
@@ -285,6 +311,8 @@ defmodule PetstoreClient.Api.DocumentsApi do
 
   @doc """
   Bang version of `search_documents_as_request`. Raises on error.
+
+  - Tags: documents
   """
   @spec search_documents_as_request!(
           t(),
@@ -302,6 +330,8 @@ defmodule PetstoreClient.Api.DocumentsApi do
   @doc """
   Performs `search_documents` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: documents
   """
   @spec search_documents_with_streaming_response(
           t(),
@@ -318,6 +348,8 @@ defmodule PetstoreClient.Api.DocumentsApi do
 
   @doc """
   Bang version of `search_documents_with_streaming_response`. Raises on error.
+
+  - Tags: documents
   """
   @spec search_documents_with_streaming_response!(
           t(),

@@ -1,0 +1,10 @@
+{{>api_info}}
+
+namespace {{packageName}};
+
+/// <summary>
+/// One security scheme that an operation asks for, with the scopes it asks of it.
+/// </summary>
+/// <param name="Scheme">The name of the scheme in the specification.</param>
+/// <param name="Scopes">The scopes, in document order.</param>
+public sealed record SecurityRequirement(string Scheme, IReadOnlyList<string> Scopes);

@@ -72,6 +72,21 @@ public final class ElixirOperationBlocks {
         return io.github.mridang.codegen.generators.DecidedFlags.when(op, view, this);
     }
 
+    /** The name of the module attribute that holds the metadata of the operation (D1140). */
+    public String metadataName() {
+        return op.operationId + "_metadata";
+    }
+
+    /** The metadata block of the documentation, escaped for a heredoc; none when there is nothing to say. */
+    public List<Map<String, Object>> metadataDocBlocks() {
+        final Object lines = decorators.get("metadataDocLines");
+        final List<String> out = new ArrayList<>();
+        for (final Object line : lines instanceof List ? (List<?>) lines : List.of()) {
+            out.add(docLine.apply(text(line)));
+        }
+        return out.isEmpty() ? List.of() : List.of(Map.of("lines", out));
+    }
+
     /** The exposed specification extensions of the operation, none when it has none. */
     public List<?> exOpExposedExtensions() {
         return listOf(view.opExposedExtensions());

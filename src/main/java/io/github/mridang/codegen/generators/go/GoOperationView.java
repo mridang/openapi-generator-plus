@@ -449,6 +449,31 @@ public final class GoOperationView {
         return OptionalBlock.of(text(op.summary));
     }
 
+    private List<?> metadataRows(String key) {
+        final Object decorators = op.vendorExtensions.get("op");
+        final Object rows = decorators instanceof Map ? ((Map<?, ?>) decorators).get(key) : null;
+        return rows instanceof List ? (List<?>) rows : List.of();
+    }
+
+    /** Whether this method is the one that declares the metadata of its operation (D1140). */
+    public boolean declaresMetadata() {
+        return !metadataRows("metadataDeclarations").isEmpty();
+    }
+
+    /** Whether the operation has a metadata block in its documentation. */
+    public boolean metadataDoc() {
+        return !metadataRows("metadataDocLines").isEmpty();
+    }
+
+    /** The lines of the metadata block of the documentation, each on one line of a comment. */
+    public List<String> metadataDocLines() {
+        final List<String> out = new ArrayList<>();
+        for (final Object line : metadataRows("metadataDocLines")) {
+            out.add(doc.singleLine(String.valueOf(line)));
+        }
+        return out;
+    }
+
     /** The notes of the operation as a comment, when it has them. */
     public List<String> notesComments() {
         final String notes = text(op.notes);

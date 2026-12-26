@@ -1,10 +1,16 @@
-    /// <summary>The <c>{{operationId}}</c> operation.</summary>
+    /// <summary>
+    /// The <c>{{operationId}}</c> operation.
+{{>api/operation_metadata_doc}}
+    /// </summary>
 {{#vendorExtensions.cs.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.cs.deprecationLines}}
     {{builtin.Task}}{{{vendorExtensions.cs.taskArguments}}} {{vendorExtensions.cs.asyncName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default);
 
-    /// <summary>The <c>{{operationId}}</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>{{operationId}}</c> operation with its status code, headers and body.
+{{>api/operation_metadata_doc}}
+    /// </summary>
 {{#vendorExtensions.cs.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.cs.deprecationLines}}

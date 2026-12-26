@@ -1,0 +1,21 @@
+{{>api_info}}
+namespace {{invokerPackage}};
+
+/**
+ * One security scheme of an alternative, and the scopes that it needs.
+ *
+ * @category Class
+ * @package  {{invokerPackage}}
+ */
+final readonly class SecurityRequirement
+{
+    /**
+     * @param string       $scheme the name of the security scheme
+     * @param list<string> $scopes the scopes that the scheme needs
+     */
+    public function __construct(
+        public string $scheme,
+        public array $scopes = [],
+    ) {
+    }
+}

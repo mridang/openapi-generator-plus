@@ -1,6 +1,9 @@
 
     /**
      * {{{vendorExtensions.decided.opSummaryDoc}}}
+{{#vendorExtensions.javaOp.metadataDocLines}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.metadataDocLines}}
      *
      * <p>Performs the operation and returns as soon as the response headers arrive, with the body
      * unread and undecoded, so a very large response can be read as a stream.
@@ -21,6 +24,9 @@
 {{#vendorExtensions.javaOp.when.selectableContentType}}
     /**
      * {{{vendorExtensions.decided.opSummaryDoc}}}
+{{#vendorExtensions.javaOp.metadataDocLines}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.metadataDocLines}}
      *
      * <p>Convenience overload of {@link #{{vendorExtensions.op.streamingResponseName}}} that sends the default request
      * content-type.
@@ -41,6 +47,9 @@
 {{#vendorExtensions.javaOp.firstServers}}
     /**
      * {{{vendorExtensions.decided.opSummaryDoc}}}
+{{#vendorExtensions.javaOp.metadataDocLines}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.metadataDocLines}}
      *
      * <p>Convenience overload that uses the default server.
      *
@@ -59,6 +68,9 @@
 {{#vendorExtensions.javaOp.when.callOptionsOptional}}
     /**
      * {{{vendorExtensions.decided.opSummaryDoc}}}
+{{#vendorExtensions.javaOp.metadataDocLines}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.metadataDocLines}}
      *
      * <p>Convenience overload that omits the optional {@code options} argument.
      *
@@ -76,6 +88,9 @@
 {{#vendorExtensions.javaOp.when.optionalBodyOnly}}
     /**
      * {{{vendorExtensions.decided.opSummaryDoc}}}
+{{#vendorExtensions.javaOp.metadataDocLines}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.metadataDocLines}}
      *
      * <p>Convenience overload that omits the optional request body.
      *

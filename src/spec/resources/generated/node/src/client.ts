@@ -14,6 +14,7 @@ import { BaseApi, presentQuery } from "./api/base-api.js";
 import { isHttpAwareAuthenticator } from "./auth/http-aware-authenticator.js";
 import { BearerAuthenticator } from "./auth/bearer-authenticator.js";
 import type { CallHook } from "./call-hook.js";
+import { operationMetadata } from "./operation-metadata.js";
 import type { CredentialProvider } from "./auth/credentials.js";
 import { Configuration } from "./configuration.js";
 import { DefaultApiClient } from "#transport";
@@ -220,8 +221,11 @@ class UndocumentedApi extends BaseApi {
       "request",
       { ...options, headers: { ...headers, ...options?.headers } },
       undefined,
-      "request",
-      path,
+      operationMetadata({
+        operationId: "request",
+        method: method.toUpperCase(),
+        urlTemplate: path,
+      }),
     );
     if (
       result.rawBody.trim() === "" ||

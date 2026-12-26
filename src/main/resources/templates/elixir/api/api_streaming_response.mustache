@@ -2,6 +2,7 @@
   @doc """
   Performs `{{operationId}}` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+{{>api/api_metadata_doc}}
   """
 {{#vendorExtensions.ex.deprecatedAttributeLines}}
   {{{.}}}
@@ -14,6 +15,7 @@
 
   @doc """
   Bang version of `{{vendorExtensions.op.streamingResponseName}}`. Raises on error.
+{{>api/api_metadata_doc}}
   """
 {{#vendorExtensions.ex.deprecatedAttributeLines}}
   {{{.}}}

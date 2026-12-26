@@ -82,7 +82,8 @@ class _LogObserver implements RetryObserver {
   void finish(CallOutcome outcome) {
     final headers = outcome.headers;
     _logger.fine(() => <String, Object>{
-          ..._described('{{callLog.finishedMessage}}'),
+          ..._described('{{callLog.finishedMessage}}',
+              tags: _info.tags.join(',')),
           if (outcome.statusCode > 0)
             '{{callLog.status}}': outcome.statusCode,
           '{{callLog.duration}}': outcome.duration.inMicroseconds / 1e6,
@@ -109,9 +110,11 @@ class _LogObserver implements RetryObserver {
         });
   }
 
-  Map<String, Object> _described(String message) => {
+  /* Only the record of a finished call carries the tags. */
+  Map<String, Object> _described(String message, {String tags = ''}) => {
         'message': message,
         '{{callLog.operation}}': _info.operationId,
+        if (tags.isNotEmpty) '{{callLog.tags}}': tags,
         '{{callLog.method}}': _info.method,
         '{{callLog.host}}': _info.serverAddress,
         '{{callLog.template}}': _info.urlTemplate,

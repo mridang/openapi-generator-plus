@@ -1,0 +1,13 @@
+{{#vendorExtensions.py.metadataDeclarations}}
+
+    {{vendorExtensions.py.metadataName}} = OperationMetadata(
+        operation_id="{{{operationId}}}",
+        method="{{{method}}}",
+        url_template="{{{urlTemplate}}}",
+        tags=[{{#tags}}{{lead}}"{{{value}}}"{{/tags}}],
+        summary="{{{summary}}}",
+        deprecated={{pyDeprecated}},
+        security=[{{#security}}{{lead}}[{{#requirements}}{{lead}}SecurityRequirement("{{{scheme}}}", [{{#scopes}}{{lead}}"{{{value}}}"{{/scopes}}]){{/requirements}}]{{/security}}],
+        extensions={ {{#extensions}}{{lead}}"{{{name}}}": "{{{value}}}"{{/extensions}} },
+    )
+{{/vendorExtensions.py.metadataDeclarations}}

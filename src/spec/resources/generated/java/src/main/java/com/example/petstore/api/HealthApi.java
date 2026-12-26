@@ -36,8 +36,30 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
   private static final java.lang.reflect.Type pingHealthTypeRef =
       new TypeReference<String>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata PING_HEALTH_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "pingHealth",
+          "GET",
+          "/health/ping",
+          List.of("health"),
+          "Reports that the service is up, with a body that names no model",
+          false,
+          List.of(),
+          orderedEntries());
+
   private static final java.lang.reflect.Type probeHealthTypeRef =
       new TypeReference<String>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata PROBE_HEALTH_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "probeHealth",
+          "GET",
+          "/health/probe/{probe}",
+          List.of("health"),
+          "Probes one component, whose path parameter is an inline union with no schema name",
+          false,
+          List.of(),
+          orderedEntries());
 
   /** Creates an instance with the default client and configuration. */
   public HealthApi() {
@@ -87,12 +109,23 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
   /**
    * Reports that the service is up, with a body that names no model
    *
+   * <p>Tags: health
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code String}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "pingHealth",
+      method = "GET",
+      urlTemplate = "/health/ping",
+      tags = {"health"},
+      summary = "Reports that the service is up, with a body that names no model",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public String pingHealth() {
     return pingHealth(null);
@@ -101,12 +134,23 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
   /**
    * Reports that the service is up, with a body that names no model
    *
+   * <p>Tags: health
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code String}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "pingHealth",
+      method = "GET",
+      urlTemplate = "/health/ping",
+      tags = {"health"},
+      summary = "Reports that the service is up, with a body that names no model",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<String> pingHealthWithHttpInfo() {
     return pingHealthWithHttpInfo(null);
@@ -115,6 +159,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
   /**
    * Reports that the service is up, with a body that names no model
    *
+   * <p>Tags: health
+   *
    * <p>Response 200 example: Example {@code pong}
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -122,6 +168,15 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * @return {@code String}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "pingHealth",
+      method = "GET",
+      urlTemplate = "/health/ping",
+      tags = {"health"},
+      summary = "Reports that the service is up, with a body that names no model",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public String pingHealth(@Nullable PingHealthOptions options) {
     return requireBody(pingHealthWithHttpInfo(options), "pingHealth");
@@ -131,6 +186,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * Reports that the service is up, with a body that names no model, with its status code, headers
    * and body.
    *
+   * <p>Tags: health
+   *
    * <p>Response 200 example: Example {@code pong}
    *
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -138,12 +195,30 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * @return the API result wrapping {@code String}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "pingHealth",
+      method = "GET",
+      urlTemplate = "/health/ping",
+      tags = {"health"},
+      summary = "Reports that the service is up, with a body that names no model",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<String> pingHealthWithHttpInfo(@Nullable PingHealthOptions options) {
     DescribedCall call = pingHealthDescribed(options);
     return invokeForResult(call, pingHealthTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "pingHealth",
+      method = "GET",
+      urlTemplate = "/health/ping",
+      tags = {"health"},
+      summary = "Reports that the service is up, with a body that names no model",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest pingHealthAsRequest(@Nullable PingHealthOptions options) {
     return buildRequest(pingHealthDescribed(options), null);
@@ -179,8 +254,7 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "pingHealth",
-        "/health/ping",
+        PING_HEALTH_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -188,6 +262,15 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "pingHealth",
+      method = "GET",
+      urlTemplate = "/health/ping",
+      tags = {"health"},
+      summary = "Reports that the service is up, with a body that names no model",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ByteStream pingHealthWithStreamingResponse(@Nullable PingHealthOptions options) {
     return java.util.Objects.requireNonNull(invokeForStream(pingHealthDescribed(options)).data());
@@ -196,6 +279,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
   /**
    * Probes one component, whose path parameter is an inline union with no schema name
    *
+   * <p>Tags: health
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -203,6 +288,15 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * @return {@code String}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "probeHealth",
+      method = "GET",
+      urlTemplate = "/health/probe/{probe}",
+      tags = {"health"},
+      summary = "Probes one component, whose path parameter is an inline union with no schema name",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public String probeHealth(ProbeHealthProbeParameter probe) {
     return probeHealth(probe, null);
@@ -211,6 +305,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
   /**
    * Probes one component, whose path parameter is an inline union with no schema name
    *
+   * <p>Tags: health
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -218,6 +314,15 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * @return the API result wrapping {@code String}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "probeHealth",
+      method = "GET",
+      urlTemplate = "/health/probe/{probe}",
+      tags = {"health"},
+      summary = "Probes one component, whose path parameter is an inline union with no schema name",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<String> probeHealthWithHttpInfo(ProbeHealthProbeParameter probe) {
     return probeHealthWithHttpInfo(probe, null);
@@ -225,6 +330,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
 
   /**
    * Probes one component, whose path parameter is an inline union with no schema name
+   *
+   * <p>Tags: health
    *
    * <p>Response 200 example: Example {@code ok}
    *
@@ -234,6 +341,15 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * @return {@code String}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "probeHealth",
+      method = "GET",
+      urlTemplate = "/health/probe/{probe}",
+      tags = {"health"},
+      summary = "Probes one component, whose path parameter is an inline union with no schema name",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public String probeHealth(ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
     return requireBody(probeHealthWithHttpInfo(probe, options), "probeHealth");
@@ -243,6 +359,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * Probes one component, whose path parameter is an inline union with no schema name, with its
    * status code, headers and body.
    *
+   * <p>Tags: health
+   *
    * <p>Response 200 example: Example {@code ok}
    *
    * @param probe (required)
@@ -251,6 +369,15 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
    * @return the API result wrapping {@code String}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "probeHealth",
+      method = "GET",
+      urlTemplate = "/health/probe/{probe}",
+      tags = {"health"},
+      summary = "Probes one component, whose path parameter is an inline union with no schema name",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<String> probeHealthWithHttpInfo(
       ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
@@ -258,6 +385,15 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
     return invokeForResult(call, probeHealthTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "probeHealth",
+      method = "GET",
+      urlTemplate = "/health/probe/{probe}",
+      tags = {"health"},
+      summary = "Probes one component, whose path parameter is an inline union with no schema name",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest probeHealthAsRequest(
       ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
@@ -305,8 +441,7 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "probeHealth",
-        "/health/probe/{probe}",
+        PROBE_HEALTH_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -314,11 +449,30 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "probeHealth",
+      method = "GET",
+      urlTemplate = "/health/probe/{probe}",
+      tags = {"health"},
+      summary = "Probes one component, whose path parameter is an inline union with no schema name",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ByteStream probeHealthWithStreamingResponse(
       ProbeHealthProbeParameter probe, @Nullable ProbeHealthOptions options) {
     return java.util.Objects.requireNonNull(
         invokeForStream(probeHealthDescribed(probe, options)).data());
+  }
+
+  /* The extensions in document order, which Map.of does not keep. */
+  @SafeVarargs
+  private static Map<String, String> orderedEntries(Map.Entry<String, String>... entries) {
+    Map<String, String> ordered = new LinkedHashMap<>();
+    for (Map.Entry<String, String> entry : entries) {
+      ordered.put(entry.getKey(), entry.getValue());
+    }
+    return ordered;
   }
 
   /**

@@ -42,22 +42,48 @@ func NewNoticesApi(apiClient ApiClient, config *Configuration, authenticator Aut
 // on it instead of the struct to substitute a fake in your own tests.
 type NoticesApiInterface interface {
 	// The AcknowledgeNotice operation.
+	//
+	//   - Tags: notices
 	AcknowledgeNotice(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (*NoticeAcknowledgement, error)
 	// The AcknowledgeNotice operation with its status code, headers and body.
+	//
+	//   - Tags: notices
 	AcknowledgeNoticeWithHTTPInfo(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (*ApiResult[NoticeAcknowledgement], error)
 	// The AcknowledgeNotice operation as a finished request that is not sent.
+	//
+	//   - Tags: notices
 	AcknowledgeNoticeAsRequest(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AcknowledgeNotice operation with its response body as an unread stream.
+	//
+	//   - Tags: notices
 	AcknowledgeNoticeWithStreamingResponse(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The AttachNoticeImage operation.
+	//
+	//   - Tags: notices
 	AttachNoticeImage(ctx context.Context, body *BodySource, callOptions ...RequestOption) error
 	// The AttachNoticeImage operation with its status code, headers and body.
+	//
+	//   - Tags: notices
 	AttachNoticeImageWithHTTPInfo(ctx context.Context, body *BodySource, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The AttachNoticeImage operation as a finished request that is not sent.
+	//
+	//   - Tags: notices
 	AttachNoticeImageAsRequest(ctx context.Context, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error)
 }
 
 var _ NoticesApiInterface = (*NoticesApi)(nil)
+
+// metadataNoticesApiAcknowledgeNotice is what the specification says about AcknowledgeNotice.
+var metadataNoticesApiAcknowledgeNotice = operationMetadata{
+	OperationID: "acknowledgeNotice",
+	Method:      "POST",
+	URLTemplate: "/notices/acknowledgement",
+	Tags:        []string{"notices"},
+	Summary:     "Acknowledge a notice",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  extensionValues{},
+}
 
 // AcknowledgeNotice Acknowledge a notice
 //
@@ -67,6 +93,8 @@ var _ NoticesApiInterface = (*NoticesApi)(nil)
 //
 // Response 200 example: Example
 // {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
+//
+//   - Tags: notices
 //
 // POST /notices/acknowledgement
 func (a *NoticesApi) AcknowledgeNotice(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (*NoticeAcknowledgement, error) {
@@ -84,6 +112,8 @@ func (a *NoticesApi) AcknowledgeNotice(ctx context.Context, options *opts.Acknow
 }
 
 // AcknowledgeNoticeWithHTTPInfo Acknowledge a notice, with its status code, headers and body.
+//
+//   - Tags: notices
 func (a *NoticesApi) AcknowledgeNoticeWithHTTPInfo(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (_ *ApiResult[NoticeAcknowledgement], callErr error) {
 	params, err := a.acknowledgeNoticeParams(ctx, options, callOptions)
 	if err != nil {
@@ -189,8 +219,7 @@ func (a *NoticesApi) acknowledgeNoticeParams(ctx context.Context, options *opts.
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "acknowledgeNotice",
-		urlTemplate:  "/notices/acknowledgement",
+		metadata:     metadataNoticesApiAcknowledgeNotice,
 		order:        []string{"reference"},
 		method:       "POST",
 		path:         path,
@@ -209,6 +238,8 @@ func (a *NoticesApi) acknowledgeNoticeParams(ctx context.Context, options *opts.
 // AcknowledgeNoticeAsRequest builds the request of AcknowledgeNotice and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: notices
 func (a *NoticesApi) AcknowledgeNoticeAsRequest(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.acknowledgeNoticeParams(ctx, options, callOptions)
 	if err != nil {
@@ -220,6 +251,8 @@ func (a *NoticesApi) AcknowledgeNoticeAsRequest(ctx context.Context, options *op
 // AcknowledgeNoticeWithStreamingResponse performs the AcknowledgeNotice operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: notices
 func (a *NoticesApi) AcknowledgeNoticeWithStreamingResponse(ctx context.Context, options *opts.AcknowledgeNoticeOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.acknowledgeNoticeParams(ctx, options, callOptions)
 	if err != nil {
@@ -235,10 +268,24 @@ func (a *NoticesApi) AcknowledgeNoticeWithStreamingResponse(ctx context.Context,
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataNoticesApiAttachNoticeImage is what the specification says about AttachNoticeImage.
+var metadataNoticesApiAttachNoticeImage = operationMetadata{
+	OperationID: "attachNoticeImage",
+	Method:      "PUT",
+	URLTemplate: "/notices/attachment",
+	Tags:        []string{"notices"},
+	Summary:     "Attach an image to the notice board",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  extensionValues{},
+}
+
 // AttachNoticeImage Attach an image to the notice board
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry, WithRequestContentType)
+//
+//   - Tags: notices
 //
 // PUT /notices/attachment
 func (a *NoticesApi) AttachNoticeImage(ctx context.Context, body *BodySource, callOptions ...RequestOption) error {
@@ -251,6 +298,8 @@ func (a *NoticesApi) AttachNoticeImage(ctx context.Context, body *BodySource, ca
 }
 
 // AttachNoticeImageWithHTTPInfo Attach an image to the notice board, with its status code, headers and body.
+//
+//   - Tags: notices
 func (a *NoticesApi) AttachNoticeImageWithHTTPInfo(ctx context.Context, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.attachNoticeImageParams(ctx, body, callOptions)
 	if err != nil {
@@ -337,8 +386,7 @@ func (a *NoticesApi) attachNoticeImageParams(ctx context.Context, body *BodySour
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "attachNoticeImage",
-		urlTemplate:  "/notices/attachment",
+		metadata:     metadataNoticesApiAttachNoticeImage,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -358,6 +406,8 @@ func (a *NoticesApi) attachNoticeImageParams(ctx context.Context, body *BodySour
 // AttachNoticeImageAsRequest builds the request of AttachNoticeImage and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: notices
 func (a *NoticesApi) AttachNoticeImageAsRequest(ctx context.Context, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.attachNoticeImageParams(ctx, body, callOptions)
 	if err != nil {

@@ -97,769 +97,1539 @@ import kotlin.uuid.Uuid
  * default values of the parameters live here, so an override does not restate them.
  */
 interface StoreApiInterface {
-    /** The `auditShelves` operation. */
+    /**
+     * The `auditShelves` operation.
+     *
+     * - Tags: store
+     */
     suspend fun auditShelves(options: AuditShelvesOptions? = null): AuditShelvesResponse
 
-    /** The `auditShelves` operation with its status code, headers and body. */
+    /**
+     * The `auditShelves` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun auditShelvesWithHttpInfo(options: AuditShelvesOptions? = null): ApiResult<AuditShelvesResponse>
 
-    /** The request that `auditShelves` would send first, built and not sent. */
+    /**
+     * The request that `auditShelves` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun auditShelvesAsRequest(options: AuditShelvesOptions? = null): BuiltRequest
 
-    /** The `auditShelves` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `auditShelves` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun auditShelvesWithStreamingResponse(options: AuditShelvesOptions? = null): ByteStream
 
-    /** The `auditr153` operation. */
+    /**
+     * The `auditr153` operation.
+     *
+     * - Tags: store
+     */
     suspend fun auditr153(options: AUDITR153Options? = null): Unit
 
-    /** The `auditr153` operation with its status code, headers and body. */
+    /**
+     * The `auditr153` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun auditr153WithHttpInfo(options: AUDITR153Options? = null): ApiResult<Unit>
 
-    /** The request that `auditr153` would send first, built and not sent. */
+    /**
+     * The request that `auditr153` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun auditr153AsRequest(options: AUDITR153Options? = null): BuiltRequest
 
-    /** The `countShelves` operation. */
+    /**
+     * The `countShelves` operation.
+     *
+     * - Tags: store
+     */
     suspend fun countShelves(options: CountShelvesOptions? = null): CountShelvesResponse
 
-    /** The `countShelves` operation with its status code, headers and body. */
+    /**
+     * The `countShelves` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun countShelvesWithHttpInfo(options: CountShelvesOptions? = null): ApiResult<CountShelvesResponse>
 
-    /** The request that `countShelves` would send first, built and not sent. */
+    /**
+     * The request that `countShelves` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun countShelvesAsRequest(options: CountShelvesOptions? = null): BuiltRequest
 
-    /** The `countShelves` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `countShelves` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun countShelvesWithStreamingResponse(options: CountShelvesOptions? = null): ByteStream
 
-    /** The `createAccount` operation. */
+    /**
+     * The `createAccount` operation.
+     *
+     * - Tags: store
+     * - Extensions: x-fern-retries={"disabled":true}
+     */
     suspend fun createAccount(
         account: Account,
         options: CreateAccountOptions? = null,
     ): Account
 
-    /** The `createAccount` operation with its status code, headers and body. */
+    /**
+     * The `createAccount` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Extensions: x-fern-retries={"disabled":true}
+     */
     suspend fun createAccountWithHttpInfo(
         account: Account,
         options: CreateAccountOptions? = null,
     ): ApiResult<Account>
 
-    /** The request that `createAccount` would send first, built and not sent. */
+    /**
+     * The request that `createAccount` would send first, built and not sent.
+     *
+     * - Tags: store
+     * - Extensions: x-fern-retries={"disabled":true}
+     */
     suspend fun createAccountAsRequest(
         account: Account,
         options: CreateAccountOptions? = null,
     ): BuiltRequest
 
-    /** The `createAccount` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `createAccount` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     * - Extensions: x-fern-retries={"disabled":true}
+     */
     suspend fun createAccountWithStreamingResponse(
         account: Account,
         options: CreateAccountOptions? = null,
     ): ByteStream
 
-    /** The `deleteOrder` operation. */
+    /**
+     * The `deleteOrder` operation.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun deleteOrder(
         orderId: Long,
         options: DeleteOrderOptions? = null,
     ): Unit
 
-    /** The `deleteOrder` operation with its status code, headers and body. */
+    /**
+     * The `deleteOrder` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun deleteOrderWithHttpInfo(
         orderId: Long,
         options: DeleteOrderOptions? = null,
     ): ApiResult<Unit>
 
-    /** The request that `deleteOrder` would send first, built and not sent. */
+    /**
+     * The request that `deleteOrder` would send first, built and not sent.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun deleteOrderAsRequest(
         orderId: Long,
         options: DeleteOrderOptions? = null,
     ): BuiltRequest
 
-    /** The `exportOrderLines` operation as a stream; it has no buffered form. */
+    /**
+     * The `exportOrderLines` operation as a stream; it has no buffered form.
+     *
+     * - Tags: store
+     */
     suspend fun exportOrderLinesStream(
         options: ExportOrderLinesOptions? = null,
         streamOptions: StreamOptions? = null,
     ): JsonLinesStream<Order>
 
-    /** The request that `exportOrderLinesStream` would send first, built and not sent. */
+    /**
+     * The request that `exportOrderLinesStream` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun exportOrderLinesStreamAsRequest(
         options: ExportOrderLinesOptions? = null,
         streamOptions: StreamOptions? = null,
     ): BuiltRequest
 
-    /** The `exportOrderParts` operation as a stream; it has no buffered form. */
+    /**
+     * The `exportOrderParts` operation as a stream; it has no buffered form.
+     *
+     * - Tags: store
+     */
     suspend fun exportOrderPartsStream(
         options: ExportOrderPartsOptions? = null,
         streamOptions: StreamOptions? = null,
     ): JsonLinesStream<Order>
 
-    /** The request that `exportOrderPartsStream` would send first, built and not sent. */
+    /**
+     * The request that `exportOrderPartsStream` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun exportOrderPartsStreamAsRequest(
         options: ExportOrderPartsOptions? = null,
         streamOptions: StreamOptions? = null,
     ): BuiltRequest
 
-    /** The `exportOrders` operation as a stream; it has no buffered form. */
+    /**
+     * The `exportOrders` operation as a stream; it has no buffered form.
+     *
+     * - Tags: store
+     */
     suspend fun exportOrdersStream(
         options: ExportOrdersOptions? = null,
         streamOptions: StreamOptions? = null,
     ): JsonLinesStream<Order>
 
-    /** The request that `exportOrdersStream` would send first, built and not sent. */
+    /**
+     * The request that `exportOrdersStream` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun exportOrdersStreamAsRequest(
         options: ExportOrdersOptions? = null,
         streamOptions: StreamOptions? = null,
     ): BuiltRequest
 
-    /** The `exportOrdersSequence` operation as a stream; it has no buffered form. */
+    /**
+     * The `exportOrdersSequence` operation as a stream; it has no buffered form.
+     *
+     * - Tags: store
+     */
     suspend fun exportOrdersSequenceStream(
         options: ExportOrdersSequenceOptions? = null,
         streamOptions: StreamOptions? = null,
     ): JsonLinesStream<Order>
 
-    /** The request that `exportOrdersSequenceStream` would send first, built and not sent. */
+    /**
+     * The request that `exportOrdersSequenceStream` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun exportOrdersSequenceStreamAsRequest(
         options: ExportOrdersSequenceOptions? = null,
         streamOptions: StreamOptions? = null,
     ): BuiltRequest
 
-    /** The `exportShelves` operation. */
+    /**
+     * The `exportShelves` operation.
+     *
+     * - Tags: store
+     */
     suspend fun exportShelves(options: ExportShelvesOptions? = null): ExportShelvesResponse
 
-    /** The `exportShelves` operation with its status code, headers and body. */
+    /**
+     * The `exportShelves` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun exportShelvesWithHttpInfo(options: ExportShelvesOptions? = null): ApiResult<ExportShelvesResponse>
 
-    /** The request that `exportShelves` would send first, built and not sent. */
+    /**
+     * The request that `exportShelves` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun exportShelvesAsRequest(options: ExportShelvesOptions? = null): BuiltRequest
 
-    /** The `exportShelves` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `exportShelves` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun exportShelvesWithStreamingResponse(options: ExportShelvesOptions? = null): ByteStream
 
-    /** The `followOrders` operation. */
+    /**
+     * The `followOrders` operation.
+     *
+     * - Tags: store
+     */
     suspend fun followOrders(options: FollowOrdersOptions? = null): Order
 
-    /** The `followOrders` operation with its status code, headers and body. */
+    /**
+     * The `followOrders` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun followOrdersWithHttpInfo(options: FollowOrdersOptions? = null): ApiResult<Order>
 
-    /** The request that `followOrders` would send first, built and not sent. */
+    /**
+     * The request that `followOrders` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun followOrdersAsRequest(options: FollowOrdersOptions? = null): BuiltRequest
 
-    /** The `followOrders` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `followOrders` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun followOrdersWithStreamingResponse(options: FollowOrdersOptions? = null): ByteStream
 
-    /** The `followOrders` operation as a stream; it has no buffered form. */
+    /**
+     * The `followOrders` operation as a stream; it has no buffered form.
+     *
+     * - Tags: store
+     */
     suspend fun followOrdersStream(
         options: FollowOrdersOptions? = null,
         streamOptions: StreamOptions? = null,
     ): SseStream<Order>
 
-    /** The request that `followOrdersStream` would send first, built and not sent. */
+    /**
+     * The request that `followOrdersStream` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun followOrdersStreamAsRequest(
         options: FollowOrdersOptions? = null,
         streamOptions: StreamOptions? = null,
     ): BuiltRequest
 
-    /** The `getAuditTrail` operation. */
+    /**
+     * The `getAuditTrail` operation.
+     *
+     * - Tags: store
+     * - Security: petStoreBearer and apiKeyHeader
+     */
     suspend fun getAuditTrail(options: GetAuditTrailOptions? = null): ApiResponse
 
-    /** The `getAuditTrail` operation with its status code, headers and body. */
+    /**
+     * The `getAuditTrail` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Security: petStoreBearer and apiKeyHeader
+     */
     suspend fun getAuditTrailWithHttpInfo(options: GetAuditTrailOptions? = null): ApiResult<ApiResponse>
 
-    /** The request that `getAuditTrail` would send first, built and not sent. */
+    /**
+     * The request that `getAuditTrail` would send first, built and not sent.
+     *
+     * - Tags: store
+     * - Security: petStoreBearer and apiKeyHeader
+     */
     suspend fun getAuditTrailAsRequest(options: GetAuditTrailOptions? = null): BuiltRequest
 
-    /** The `getAuditTrail` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getAuditTrail` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     * - Security: petStoreBearer and apiKeyHeader
+     */
     suspend fun getAuditTrailWithStreamingResponse(options: GetAuditTrailOptions? = null): ByteStream
 
-    /** The `getBySwatch` operation. */
+    /**
+     * The `getBySwatch` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getBySwatch(
         pathSwatch: Swatch,
         options: GetBySwatchOptions? = null,
     ): Category
 
-    /** The `getBySwatch` operation with its status code, headers and body. */
+    /**
+     * The `getBySwatch` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getBySwatchWithHttpInfo(
         pathSwatch: Swatch,
         options: GetBySwatchOptions? = null,
     ): ApiResult<Category>
 
-    /** The request that `getBySwatch` would send first, built and not sent. */
+    /**
+     * The request that `getBySwatch` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getBySwatchAsRequest(
         pathSwatch: Swatch,
         options: GetBySwatchOptions? = null,
     ): BuiltRequest
 
-    /** The `getBySwatch` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getBySwatch` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getBySwatchWithStreamingResponse(
         pathSwatch: Swatch,
         options: GetBySwatchOptions? = null,
     ): ByteStream
 
-    /** The `getDefaults` operation. */
+    /**
+     * The `getDefaults` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getDefaults(options: GetDefaultsOptions? = null): Defaults
 
-    /** The `getDefaults` operation with its status code, headers and body. */
+    /**
+     * The `getDefaults` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getDefaultsWithHttpInfo(options: GetDefaultsOptions? = null): ApiResult<Defaults>
 
-    /** The request that `getDefaults` would send first, built and not sent. */
+    /**
+     * The request that `getDefaults` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getDefaultsAsRequest(options: GetDefaultsOptions? = null): BuiltRequest
 
-    /** The `getDefaults` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getDefaults` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getDefaultsWithStreamingResponse(options: GetDefaultsOptions? = null): ByteStream
 
-    /** The `getDepartment` operation. */
+    /**
+     * The `getDepartment` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getDepartment(options: GetDepartmentOptions? = null): Department
 
-    /** The `getDepartment` operation with its status code, headers and body. */
+    /**
+     * The `getDepartment` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getDepartmentWithHttpInfo(options: GetDepartmentOptions? = null): ApiResult<Department>
 
-    /** The request that `getDepartment` would send first, built and not sent. */
+    /**
+     * The request that `getDepartment` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getDepartmentAsRequest(options: GetDepartmentOptions? = null): BuiltRequest
 
-    /** The `getDepartment` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getDepartment` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getDepartmentWithStreamingResponse(options: GetDepartmentOptions? = null): ByteStream
 
-    /** The `getGroupedCategories` operation. */
+    /**
+     * The `getGroupedCategories` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getGroupedCategories(options: GetGroupedCategoriesOptions? = null): List<Map<String, Category>>
 
-    /** The `getGroupedCategories` operation with its status code, headers and body. */
+    /**
+     * The `getGroupedCategories` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getGroupedCategoriesWithHttpInfo(options: GetGroupedCategoriesOptions? = null): ApiResult<List<Map<String, Category>>>
 
-    /** The request that `getGroupedCategories` would send first, built and not sent. */
+    /**
+     * The request that `getGroupedCategories` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getGroupedCategoriesAsRequest(options: GetGroupedCategoriesOptions? = null): BuiltRequest
 
-    /** The `getGroupedCategories` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getGroupedCategories` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getGroupedCategoriesWithStreamingResponse(options: GetGroupedCategoriesOptions? = null): ByteStream
 
-    /** The `getInventory` operation. */
+    /**
+     * The `getInventory` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getInventory(options: GetInventoryOptions? = null): Map<String, Int>
 
-    /** The `getInventory` operation with its status code, headers and body. */
+    /**
+     * The `getInventory` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getInventoryWithHttpInfo(options: GetInventoryOptions? = null): ApiResult<Map<String, Int>>
 
-    /** The request that `getInventory` would send first, built and not sent. */
+    /**
+     * The request that `getInventory` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getInventoryAsRequest(options: GetInventoryOptions? = null): BuiltRequest
 
-    /** The `getInventory` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getInventory` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getInventoryWithStreamingResponse(options: GetInventoryOptions? = null): ByteStream
 
-    /** The `getLedgerEntry` operation. */
+    /**
+     * The `getLedgerEntry` operation.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun getLedgerEntry(
         accountId: String,
         pathParam: String,
         options: GetLedgerEntryOptions? = null,
     ): ApiResponse
 
-    /** The `getLedgerEntry` operation with its status code, headers and body. */
+    /**
+     * The `getLedgerEntry` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun getLedgerEntryWithHttpInfo(
         accountId: String,
         pathParam: String,
         options: GetLedgerEntryOptions? = null,
     ): ApiResult<ApiResponse>
 
-    /** The request that `getLedgerEntry` would send first, built and not sent. */
+    /**
+     * The request that `getLedgerEntry` would send first, built and not sent.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun getLedgerEntryAsRequest(
         accountId: String,
         pathParam: String,
         options: GetLedgerEntryOptions? = null,
     ): BuiltRequest
 
-    /** The `getLedgerEntry` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getLedgerEntry` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun getLedgerEntryWithStreamingResponse(
         accountId: String,
         pathParam: String,
         options: GetLedgerEntryOptions? = null,
     ): ByteStream
 
-    /** The `getMatrix` operation. */
+    /**
+     * The `getMatrix` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getMatrix(options: GetMatrixOptions? = null): List<List<Int>>
 
-    /** The `getMatrix` operation with its status code, headers and body. */
+    /**
+     * The `getMatrix` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getMatrixWithHttpInfo(options: GetMatrixOptions? = null): ApiResult<List<List<Int>>>
 
-    /** The request that `getMatrix` would send first, built and not sent. */
+    /**
+     * The request that `getMatrix` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getMatrixAsRequest(options: GetMatrixOptions? = null): BuiltRequest
 
-    /** The `getMatrix` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getMatrix` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getMatrixWithStreamingResponse(options: GetMatrixOptions? = null): ByteStream
 
-    /** Same as [getMemo] but sends the request to the default server. */
+    /**
+     * Same as [getMemo] but sends the request to the default server.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMemo",
+        method = "GET",
+        urlTemplate = "/store/memos/{memoId}",
+        tags = ["store"],
+        summary = "Reads a memo from the server its path declares",
+        deprecated = false,
+        security = [],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-audience", "\"internal-tools\""),
+        ],
+    )
     suspend fun getMemo(
         memoId: String,
         options: GetMemoOptions? = null,
     ): Memo = getMemo(memoId = memoId, options = options, server = null)
 
-    /** Same as [getMemoWithHttpInfo] but sends the request to the default server. */
+    /**
+     * Same as [getMemoWithHttpInfo] but sends the request to the default server.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMemo",
+        method = "GET",
+        urlTemplate = "/store/memos/{memoId}",
+        tags = ["store"],
+        summary = "Reads a memo from the server its path declares",
+        deprecated = false,
+        security = [],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-audience", "\"internal-tools\""),
+        ],
+    )
     suspend fun getMemoWithHttpInfo(
         memoId: String,
         options: GetMemoOptions? = null,
     ): ApiResult<Memo> = getMemoWithHttpInfo(memoId = memoId, options = options, server = null)
 
-    /** The `getMemo` operation. */
+    /**
+     * The `getMemo` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getMemo(
         memoId: String,
         server: StoreApi.GetMemoServer? = null,
         options: GetMemoOptions? = null,
     ): Memo
 
-    /** The `getMemo` operation with its status code, headers and body. */
+    /**
+     * The `getMemo` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getMemoWithHttpInfo(
         memoId: String,
         server: StoreApi.GetMemoServer? = null,
         options: GetMemoOptions? = null,
     ): ApiResult<Memo>
 
-    /** Same as [getMemoAsRequest] but builds the request for the default server. */
+    /**
+     * Same as [getMemoAsRequest] but builds the request for the default server.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMemo",
+        method = "GET",
+        urlTemplate = "/store/memos/{memoId}",
+        tags = ["store"],
+        summary = "Reads a memo from the server its path declares",
+        deprecated = false,
+        security = [],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-audience", "\"internal-tools\""),
+        ],
+    )
     suspend fun getMemoAsRequest(
         memoId: String,
         options: GetMemoOptions? = null,
     ): BuiltRequest = getMemoAsRequest(memoId = memoId, options = options, server = null)
 
-    /** The request that `getMemo` would send first, built and not sent. */
+    /**
+     * The request that `getMemo` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getMemoAsRequest(
         memoId: String,
         server: StoreApi.GetMemoServer? = null,
         options: GetMemoOptions? = null,
     ): BuiltRequest
 
-    /** Same as [getMemoWithStreamingResponse] but sends the request to the default server. */
+    /**
+     * Same as [getMemoWithStreamingResponse] but sends the request to the default server.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMemo",
+        method = "GET",
+        urlTemplate = "/store/memos/{memoId}",
+        tags = ["store"],
+        summary = "Reads a memo from the server its path declares",
+        deprecated = false,
+        security = [],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-audience", "\"internal-tools\""),
+        ],
+    )
     suspend fun getMemoWithStreamingResponse(
         memoId: String,
         options: GetMemoOptions? = null,
     ): ByteStream = getMemoWithStreamingResponse(memoId = memoId, options = options, server = null)
 
-    /** The `getMemo` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getMemo` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getMemoWithStreamingResponse(
         memoId: String,
         server: StoreApi.GetMemoServer? = null,
         options: GetMemoOptions? = null,
     ): ByteStream
 
-    /** The `getNativeAmount` operation. */
+    /**
+     * The `getNativeAmount` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getNativeAmount(options: GetNativeAmountOptions? = null): BigDecimal
 
-    /** The `getNativeAmount` operation with its status code, headers and body. */
+    /**
+     * The `getNativeAmount` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getNativeAmountWithHttpInfo(options: GetNativeAmountOptions? = null): ApiResult<BigDecimal>
 
-    /** The request that `getNativeAmount` would send first, built and not sent. */
+    /**
+     * The request that `getNativeAmount` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getNativeAmountAsRequest(options: GetNativeAmountOptions? = null): BuiltRequest
 
-    /** The `getNativeAmount` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getNativeAmount` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getNativeAmountWithStreamingResponse(options: GetNativeAmountOptions? = null): ByteStream
 
-    /** The `getNativeValues` operation. */
+    /**
+     * The `getNativeValues` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getNativeValues(options: GetNativeValuesOptions? = null): NativeValues
 
-    /** The `getNativeValues` operation with its status code, headers and body. */
+    /**
+     * The `getNativeValues` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getNativeValuesWithHttpInfo(options: GetNativeValuesOptions? = null): ApiResult<NativeValues>
 
-    /** The request that `getNativeValues` would send first, built and not sent. */
+    /**
+     * The request that `getNativeValues` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getNativeValuesAsRequest(options: GetNativeValuesOptions? = null): BuiltRequest
 
-    /** The `getNativeValues` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getNativeValues` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getNativeValuesWithStreamingResponse(options: GetNativeValuesOptions? = null): ByteStream
 
-    /** The `getOrderById` operation. */
+    /**
+     * The `getOrderById` operation.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun getOrderById(
         orderId: Long,
         options: GetOrderByIdOptions? = null,
     ): Order
 
-    /** The `getOrderById` operation with its status code, headers and body. */
+    /**
+     * The `getOrderById` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun getOrderByIdWithHttpInfo(
         orderId: Long,
         options: GetOrderByIdOptions? = null,
     ): ApiResult<Order>
 
-    /** The request that `getOrderById` would send first, built and not sent. */
+    /**
+     * The request that `getOrderById` would send first, built and not sent.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun getOrderByIdAsRequest(
         orderId: Long,
         options: GetOrderByIdOptions? = null,
     ): BuiltRequest
 
-    /** The `getOrderById` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getOrderById` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun getOrderByIdWithStreamingResponse(
         orderId: Long,
         options: GetOrderByIdOptions? = null,
     ): ByteStream
 
-    /** The `getOrderByTrackingId` operation. */
+    /**
+     * The `getOrderByTrackingId` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getOrderByTrackingId(
         trackingId: Uuid,
         options: GetOrderByTrackingIdOptions,
     ): Order
 
-    /** The `getOrderByTrackingId` operation with its status code, headers and body. */
+    /**
+     * The `getOrderByTrackingId` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getOrderByTrackingIdWithHttpInfo(
         trackingId: Uuid,
         options: GetOrderByTrackingIdOptions,
     ): ApiResult<Order>
 
-    /** The request that `getOrderByTrackingId` would send first, built and not sent. */
+    /**
+     * The request that `getOrderByTrackingId` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getOrderByTrackingIdAsRequest(
         trackingId: Uuid,
         options: GetOrderByTrackingIdOptions,
     ): BuiltRequest
 
-    /** The `getOrderByTrackingId` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getOrderByTrackingId` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getOrderByTrackingIdWithStreamingResponse(
         trackingId: Uuid,
         options: GetOrderByTrackingIdOptions,
     ): ByteStream
 
-    /** The `getStockItem` operation. */
+    /**
+     * The `getStockItem` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getStockItem(options: GetStockItemOptions? = null): StockItem
 
-    /** The `getStockItem` operation with its status code, headers and body. */
+    /**
+     * The `getStockItem` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getStockItemWithHttpInfo(options: GetStockItemOptions? = null): ApiResult<StockItem>
 
-    /** The request that `getStockItem` would send first, built and not sent. */
+    /**
+     * The request that `getStockItem` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getStockItemAsRequest(options: GetStockItemOptions? = null): BuiltRequest
 
-    /** The `getStockItem` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getStockItem` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getStockItemWithStreamingResponse(options: GetStockItemOptions? = null): ByteStream
 
-    /** The `getSwatch` operation. */
+    /**
+     * The `getSwatch` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getSwatch(options: GetSwatchOptions? = null): Swatch
 
-    /** The `getSwatch` operation with its status code, headers and body. */
+    /**
+     * The `getSwatch` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getSwatchWithHttpInfo(options: GetSwatchOptions? = null): ApiResult<Swatch>
 
-    /** The request that `getSwatch` would send first, built and not sent. */
+    /**
+     * The request that `getSwatch` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getSwatchAsRequest(options: GetSwatchOptions? = null): BuiltRequest
 
-    /** The `getSwatch` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getSwatch` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getSwatchWithStreamingResponse(options: GetSwatchOptions? = null): ByteStream
 
-    /** The `getSwatchGroups` operation. */
+    /**
+     * The `getSwatchGroups` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getSwatchGroups(options: GetSwatchGroupsOptions? = null): List<Map<String, Swatch>>
 
-    /** The `getSwatchGroups` operation with its status code, headers and body. */
+    /**
+     * The `getSwatchGroups` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getSwatchGroupsWithHttpInfo(options: GetSwatchGroupsOptions? = null): ApiResult<List<Map<String, Swatch>>>
 
-    /** The request that `getSwatchGroups` would send first, built and not sent. */
+    /**
+     * The request that `getSwatchGroups` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getSwatchGroupsAsRequest(options: GetSwatchGroupsOptions? = null): BuiltRequest
 
-    /** The `getSwatchGroups` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getSwatchGroups` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getSwatchGroupsWithStreamingResponse(options: GetSwatchGroupsOptions? = null): ByteStream
 
-    /** The `getTimestampGroups` operation. */
+    /**
+     * The `getTimestampGroups` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getTimestampGroups(options: GetTimestampGroupsOptions? = null): List<Map<String, OffsetDateTime>>
 
-    /** The `getTimestampGroups` operation with its status code, headers and body. */
+    /**
+     * The `getTimestampGroups` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getTimestampGroupsWithHttpInfo(options: GetTimestampGroupsOptions? = null): ApiResult<List<Map<String, OffsetDateTime>>>
 
-    /** The request that `getTimestampGroups` would send first, built and not sent. */
+    /**
+     * The request that `getTimestampGroups` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getTimestampGroupsAsRequest(options: GetTimestampGroupsOptions? = null): BuiltRequest
 
-    /** The `getTimestampGroups` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getTimestampGroups` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getTimestampGroupsWithStreamingResponse(options: GetTimestampGroupsOptions? = null): ByteStream
 
-    /** The `getTree` operation. */
+    /**
+     * The `getTree` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getTree(options: GetTreeOptions? = null): TreeNode
 
-    /** The `getTree` operation with its status code, headers and body. */
+    /**
+     * The `getTree` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getTreeWithHttpInfo(options: GetTreeOptions? = null): ApiResult<TreeNode>
 
-    /** The request that `getTree` would send first, built and not sent. */
+    /**
+     * The request that `getTree` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getTreeAsRequest(options: GetTreeOptions? = null): BuiltRequest
 
-    /** The `getTree` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getTree` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getTreeWithStreamingResponse(options: GetTreeOptions? = null): ByteStream
 
-    /** The `getWorkspace` operation. */
+    /**
+     * The `getWorkspace` operation.
+     *
+     * - Tags: store
+     */
     suspend fun getWorkspace(
         quote: String,
         options: GetWorkspaceOptions,
     ): Workspace
 
-    /** The `getWorkspace` operation with its status code, headers and body. */
+    /**
+     * The `getWorkspace` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun getWorkspaceWithHttpInfo(
         quote: String,
         options: GetWorkspaceOptions,
     ): ApiResult<Workspace>
 
-    /** The request that `getWorkspace` would send first, built and not sent. */
+    /**
+     * The request that `getWorkspace` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun getWorkspaceAsRequest(
         quote: String,
         options: GetWorkspaceOptions,
     ): BuiltRequest
 
-    /** The `getWorkspace` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getWorkspace` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun getWorkspaceWithStreamingResponse(
         quote: String,
         options: GetWorkspaceOptions,
     ): ByteStream
 
-    /** The `headMemo` operation. */
+    /**
+     * The `headMemo` operation.
+     *
+     * - Tags: store
+     */
     suspend fun headMemo(
         memoId: String,
         options: HeadMemoOptions? = null,
     ): Unit
 
-    /** The `headMemo` operation with its status code, headers and body. */
+    /**
+     * The `headMemo` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun headMemoWithHttpInfo(
         memoId: String,
         options: HeadMemoOptions? = null,
     ): ApiResult<Unit>
 
-    /** The request that `headMemo` would send first, built and not sent. */
+    /**
+     * The request that `headMemo` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun headMemoAsRequest(
         memoId: String,
         options: HeadMemoOptions? = null,
     ): BuiltRequest
 
-    /** The `listNativeAmounts` operation. */
+    /**
+     * The `listNativeAmounts` operation.
+     *
+     * - Tags: store
+     */
     suspend fun listNativeAmounts(options: ListNativeAmountsOptions? = null): List<BigDecimal>
 
-    /** The `listNativeAmounts` operation with its status code, headers and body. */
+    /**
+     * The `listNativeAmounts` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun listNativeAmountsWithHttpInfo(options: ListNativeAmountsOptions? = null): ApiResult<List<BigDecimal>>
 
-    /** The request that `listNativeAmounts` would send first, built and not sent. */
+    /**
+     * The request that `listNativeAmounts` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun listNativeAmountsAsRequest(options: ListNativeAmountsOptions? = null): BuiltRequest
 
-    /** The `listNativeAmounts` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `listNativeAmounts` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun listNativeAmountsWithStreamingResponse(options: ListNativeAmountsOptions? = null): ByteStream
 
-    /** The `lookupAccount` operation. */
+    /**
+     * The `lookupAccount` operation.
+     *
+     * - Tags: store
+     */
     suspend fun lookupAccount(options: LookupAccountOptions): Account
 
-    /** The `lookupAccount` operation with its status code, headers and body. */
+    /**
+     * The `lookupAccount` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun lookupAccountWithHttpInfo(options: LookupAccountOptions): ApiResult<Account>
 
-    /** The request that `lookupAccount` would send first, built and not sent. */
+    /**
+     * The request that `lookupAccount` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun lookupAccountAsRequest(options: LookupAccountOptions): BuiltRequest
 
-    /** The `lookupAccount` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `lookupAccount` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun lookupAccountWithStreamingResponse(options: LookupAccountOptions): ByteStream
 
-    /** The `optionsMemo` operation. */
+    /**
+     * The `optionsMemo` operation.
+     *
+     * - Tags: store
+     */
     suspend fun optionsMemo(
         memoId: String,
         options: OptionsMemoOptions? = null,
     ): Unit
 
-    /** The `optionsMemo` operation with its status code, headers and body. */
+    /**
+     * The `optionsMemo` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun optionsMemoWithHttpInfo(
         memoId: String,
         options: OptionsMemoOptions? = null,
     ): ApiResult<Unit>
 
-    /** The request that `optionsMemo` would send first, built and not sent. */
+    /**
+     * The request that `optionsMemo` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun optionsMemoAsRequest(
         memoId: String,
         options: OptionsMemoOptions? = null,
     ): BuiltRequest
 
-    /** The `patchMemo` operation. */
+    /**
+     * The `patchMemo` operation.
+     *
+     * - Tags: store
+     */
     suspend fun patchMemo(
         memoId: String,
         memo: Memo,
         options: PatchMemoOptions? = null,
     ): Memo
 
-    /** The `patchMemo` operation with its status code, headers and body. */
+    /**
+     * The `patchMemo` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun patchMemoWithHttpInfo(
         memoId: String,
         memo: Memo,
         options: PatchMemoOptions? = null,
     ): ApiResult<Memo>
 
-    /** The request that `patchMemo` would send first, built and not sent. */
+    /**
+     * The request that `patchMemo` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun patchMemoAsRequest(
         memoId: String,
         memo: Memo,
         options: PatchMemoOptions? = null,
     ): BuiltRequest
 
-    /** The `patchMemo` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `patchMemo` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun patchMemoWithStreamingResponse(
         memoId: String,
         memo: Memo,
         options: PatchMemoOptions? = null,
     ): ByteStream
 
-    /** The `placeOrder` operation. */
+    /**
+     * The `placeOrder` operation.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun placeOrder(
         order: Order? = null,
         options: PlaceOrderOptions? = null,
     ): Order
 
-    /** The `placeOrder` operation with its status code, headers and body. */
+    /**
+     * The `placeOrder` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun placeOrderWithHttpInfo(
         order: Order? = null,
         options: PlaceOrderOptions? = null,
     ): ApiResult<Order>
 
-    /** The request that `placeOrder` would send first, built and not sent. */
+    /**
+     * The request that `placeOrder` would send first, built and not sent.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun placeOrderAsRequest(
         order: Order? = null,
         options: PlaceOrderOptions? = null,
     ): BuiltRequest
 
-    /** The `placeOrder` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `placeOrder` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun placeOrderWithStreamingResponse(
         order: Order? = null,
         options: PlaceOrderOptions? = null,
     ): ByteStream
 
-    /** The `planShelves` operation. */
+    /**
+     * The `planShelves` operation.
+     *
+     * - Tags: store
+     */
     suspend fun planShelves(options: PlanShelvesOptions): ModelFile2
 
-    /** The `planShelves` operation with its status code, headers and body. */
+    /**
+     * The `planShelves` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun planShelvesWithHttpInfo(options: PlanShelvesOptions): ApiResult<ModelFile2>
 
-    /** The request that `planShelves` would send first, built and not sent. */
+    /**
+     * The request that `planShelves` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun planShelvesAsRequest(options: PlanShelvesOptions): BuiltRequest
 
-    /** The `planShelves` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `planShelves` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun planShelvesWithStreamingResponse(options: PlanShelvesOptions): ByteStream
 
-    /** The `reserveStock` operation. */
+    /**
+     * The `reserveStock` operation.
+     *
+     * - Tags: store
+     */
     suspend fun reserveStock(options: ReserveStockOptions? = null): ReserveStockResponse
 
-    /** The `reserveStock` operation with its status code, headers and body. */
+    /**
+     * The `reserveStock` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun reserveStockWithHttpInfo(options: ReserveStockOptions? = null): ApiResult<ReserveStockResponse>
 
-    /** The request that `reserveStock` would send first, built and not sent. */
+    /**
+     * The request that `reserveStock` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun reserveStockAsRequest(options: ReserveStockOptions? = null): BuiltRequest
 
-    /** The `reserveStock` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `reserveStock` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun reserveStockWithStreamingResponse(options: ReserveStockOptions? = null): ByteStream
 
-    /** The `searchStore` operation. */
+    /**
+     * The `searchStore` operation.
+     *
+     * - Tags: store
+     */
     suspend fun searchStore(options: SearchStoreOptions? = null): List<Order>
 
-    /** The `searchStore` operation with its status code, headers and body. */
+    /**
+     * The `searchStore` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun searchStoreWithHttpInfo(options: SearchStoreOptions? = null): ApiResult<List<Order>>
 
-    /** The request that `searchStore` would send first, built and not sent. */
+    /**
+     * The request that `searchStore` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun searchStoreAsRequest(options: SearchStoreOptions? = null): BuiltRequest
 
-    /** The `searchStore` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `searchStore` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun searchStoreWithStreamingResponse(options: SearchStoreOptions? = null): ByteStream
 
-    /** The `submitAllowance` operation. */
+    /**
+     * The `submitAllowance` operation.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun submitAllowance(
         allowance: Allowance,
         options: SubmitAllowanceOptions? = null,
     ): Unit
 
-    /** The `submitAllowance` operation with its status code, headers and body. */
+    /**
+     * The `submitAllowance` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun submitAllowanceWithHttpInfo(
         allowance: Allowance,
         options: SubmitAllowanceOptions? = null,
     ): ApiResult<Unit>
 
-    /** The request that `submitAllowance` would send first, built and not sent. */
+    /**
+     * The request that `submitAllowance` would send first, built and not sent.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun submitAllowanceAsRequest(
         allowance: Allowance,
         options: SubmitAllowanceOptions? = null,
     ): BuiltRequest
 
-    /** The `submitTicket` operation. */
+    /**
+     * The `submitTicket` operation.
+     *
+     * - Tags: store
+     */
     suspend fun submitTicket(
         submitTicket: SubmitTicket,
         options: SubmitTicketOptions? = null,
     ): SubmitTicket
 
-    /** The `submitTicket` operation with its status code, headers and body. */
+    /**
+     * The `submitTicket` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun submitTicketWithHttpInfo(
         submitTicket: SubmitTicket,
         options: SubmitTicketOptions? = null,
     ): ApiResult<SubmitTicket>
 
-    /** The request that `submitTicket` would send first, built and not sent. */
+    /**
+     * The request that `submitTicket` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun submitTicketAsRequest(
         submitTicket: SubmitTicket,
         options: SubmitTicketOptions? = null,
     ): BuiltRequest
 
-    /** The `submitTicket` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `submitTicket` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun submitTicketWithStreamingResponse(
         submitTicket: SubmitTicket,
         options: SubmitTicketOptions? = null,
     ): ByteStream
 
-    /** The `submitTicket_0` operation. */
+    /**
+     * The `submitTicket_0` operation.
+     *
+     * - Tags: store
+     */
     suspend fun submitTicket_0(options: SubmitTicket0Options? = null): Unit
 
-    /** The `submitTicket_0` operation with its status code, headers and body. */
+    /**
+     * The `submitTicket_0` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun submitTicket_0WithHttpInfo(options: SubmitTicket0Options? = null): ApiResult<Unit>
 
-    /** The request that `submitTicket_0` would send first, built and not sent. */
+    /**
+     * The request that `submitTicket_0` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun submitTicket_0AsRequest(options: SubmitTicket0Options? = null): BuiltRequest
 
-    /** The `ticketsSettings` operation. */
+    /**
+     * The `ticketsSettings` operation.
+     *
+     * - Tags: store
+     */
     suspend fun ticketsSettings(
         ticketCode: String,
         options: TicketsSettingsOptions? = null,
     ): TicketSettings
 
-    /** The `ticketsSettings` operation with its status code, headers and body. */
+    /**
+     * The `ticketsSettings` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun ticketsSettingsWithHttpInfo(
         ticketCode: String,
         options: TicketsSettingsOptions? = null,
     ): ApiResult<TicketSettings>
 
-    /** The request that `ticketsSettings` would send first, built and not sent. */
+    /**
+     * The request that `ticketsSettings` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun ticketsSettingsAsRequest(
         ticketCode: String,
         options: TicketsSettingsOptions? = null,
     ): BuiltRequest
 
-    /** The `ticketsSettings` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `ticketsSettings` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
     suspend fun ticketsSettingsWithStreamingResponse(
         ticketCode: String,
         options: TicketsSettingsOptions? = null,
     ): ByteStream
 
-    /** The `traceMemo` operation. */
+    /**
+     * The `traceMemo` operation.
+     *
+     * - Tags: store
+     */
     suspend fun traceMemo(
         memoId: String,
         options: TraceMemoOptions? = null,
     ): Unit
 
-    /** The `traceMemo` operation with its status code, headers and body. */
+    /**
+     * The `traceMemo` operation with its status code, headers and body.
+     *
+     * - Tags: store
+     */
     suspend fun traceMemoWithHttpInfo(
         memoId: String,
         options: TraceMemoOptions? = null,
     ): ApiResult<Unit>
 
-    /** The request that `traceMemo` would send first, built and not sent. */
+    /**
+     * The request that `traceMemo` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun traceMemoAsRequest(
         memoId: String,
         options: TraceMemoOptions? = null,
     ): BuiltRequest
 
-    /** The `watchNotices` operation as a stream; it has no buffered form. */
+    /**
+     * The `watchNotices` operation as a stream; it has no buffered form.
+     *
+     * - Tags: store
+     */
     suspend fun watchNoticesStream(
         options: WatchNoticesOptions? = null,
         streamOptions: StreamOptions? = null,
     ): SseStream<String>
 
-    /** The request that `watchNoticesStream` would send first, built and not sent. */
+    /**
+     * The request that `watchNoticesStream` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun watchNoticesStreamAsRequest(
         options: WatchNoticesOptions? = null,
         streamOptions: StreamOptions? = null,
     ): BuiltRequest
 
-    /** The `watchOrderEnvelopes` operation as a stream; it has no buffered form. */
+    /**
+     * The `watchOrderEnvelopes` operation as a stream; it has no buffered form.
+     *
+     * - Tags: store
+     */
     suspend fun watchOrderEnvelopesStream(
         options: WatchOrderEnvelopesOptions? = null,
         streamOptions: StreamOptions? = null,
     ): SseStream<Order>
 
-    /** The request that `watchOrderEnvelopesStream` would send first, built and not sent. */
+    /**
+     * The request that `watchOrderEnvelopesStream` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun watchOrderEnvelopesStreamAsRequest(
         options: WatchOrderEnvelopesOptions? = null,
         streamOptions: StreamOptions? = null,
     ): BuiltRequest
 
-    /** The `watchOrders` operation as a stream; it has no buffered form. */
+    /**
+     * The `watchOrders` operation as a stream; it has no buffered form.
+     *
+     * - Tags: store
+     */
     suspend fun watchOrdersStream(
         options: WatchOrdersOptions? = null,
         streamOptions: StreamOptions? = null,
     ): SseStream<Order>
 
-    /** The request that `watchOrdersStream` would send first, built and not sent. */
+    /**
+     * The request that `watchOrdersStream` would send first, built and not sent.
+     *
+     * - Tags: store
+     */
     suspend fun watchOrdersStreamAsRequest(
         options: WatchOrdersOptions? = null,
         streamOptions: StreamOptions? = null,

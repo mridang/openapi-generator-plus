@@ -29,6 +29,8 @@ public interface DocumentsApiInterface {
   /**
    * Calls searchDocuments.
    *
+   * <p>Tags: documents
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -41,6 +43,8 @@ public interface DocumentsApiInterface {
 
   /**
    * Calls searchDocuments.
+   *
+   * <p>Tags: documents
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -55,6 +59,8 @@ public interface DocumentsApiInterface {
   /**
    * Calls searchDocuments.
    *
+   * <p>Tags: documents
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code DocumentShapes}
@@ -65,6 +71,8 @@ public interface DocumentsApiInterface {
   /**
    * Calls searchDocuments, with its status code, headers and body.
    *
+   * <p>Tags: documents
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code DocumentShapes}
@@ -74,6 +82,8 @@ public interface DocumentsApiInterface {
 
   /**
    * Calls searchDocuments.
+   *
+   * <p>Tags: documents
    *
    * <p>Builds the request of the operation and returns it without sending it: the method, the URL,
    * the headers with the credential, and the body. The arguments are those of the operation, and
@@ -89,6 +99,8 @@ public interface DocumentsApiInterface {
   /**
    * Calls searchDocuments.
    *
+   * <p>Tags: documents
+   *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *
    * @return the request that the operation would send first
@@ -100,6 +112,8 @@ public interface DocumentsApiInterface {
 
   /**
    * Calls searchDocuments.
+   *
+   * <p>Tags: documents
    *
    * <p>Performs the operation and returns as soon as the response headers arrive, with the body
    * unread and undecoded, so a very large response can be read as a stream.
@@ -113,6 +127,8 @@ public interface DocumentsApiInterface {
 
   /**
    * Calls searchDocuments.
+   *
+   * <p>Tags: documents
    *
    * <p>Convenience overload that omits the optional {@code options} argument.
    *

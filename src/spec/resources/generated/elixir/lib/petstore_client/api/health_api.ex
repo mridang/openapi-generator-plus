@@ -131,6 +131,9 @@ defmodule PetstoreClient.Api.HealthApi do
 
   @behaviour PetstoreClient.Api.HealthApiBehaviour
 
+  # The metadata of every operation, readable at run time with `__info__(:attributes)`.
+  Module.register_attribute(__MODULE__, :operation_metadata, accumulate: true, persist: true)
+
   @type t :: %__MODULE__{
           api_client: term(),
           config: PetstoreClient.Configuration.t(),
@@ -172,8 +175,22 @@ defmodule PetstoreClient.Api.HealthApi do
     }
   end
 
+  @ping_health_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "pingHealth",
+    method: "GET",
+    url_template: "/health/ping",
+    tags: ["health"],
+    summary: "Reports that the service is up, with a body that names no model",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @ping_health_metadata
+
   @doc """
   Reports that the service is up, with a body that names no model
+
+  - Tags: health
 
   ## Parameters
 
@@ -221,6 +238,8 @@ defmodule PetstoreClient.Api.HealthApi do
 
   @doc """
   Bang version of `ping_health`. Raises on error.
+
+  - Tags: health
   """
   @spec ping_health!(t(), PetstoreClient.Api.Options.PingHealthOptions.t() | nil, keyword()) ::
           String.t()
@@ -234,6 +253,8 @@ defmodule PetstoreClient.Api.HealthApi do
 
   @doc """
   Reports that the service is up, with a body that names no model, with its status code, headers and body.
+
+  - Tags: health
   """
   @spec ping_health_with_http_info(
           t(),
@@ -294,7 +315,10 @@ defmodule PetstoreClient.Api.HealthApi do
       content_type: "application/json",
       return_type: "String.t()",
       auth: auth,
-      call: Keyword.put(call, :operation, {"pingHealth", "/health/ping"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"pingHealth", "/health/ping"})
+        |> Keyword.put(:metadata, @ping_health_metadata),
       errors: %{}
     })
   end
@@ -304,6 +328,8 @@ defmodule PetstoreClient.Api.HealthApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: health
   """
   @spec ping_health_as_request(
           t(),
@@ -317,6 +343,8 @@ defmodule PetstoreClient.Api.HealthApi do
 
   @doc """
   Bang version of `ping_health_as_request`. Raises on error.
+
+  - Tags: health
   """
   @spec ping_health_as_request!(
           t(),
@@ -334,6 +362,8 @@ defmodule PetstoreClient.Api.HealthApi do
   @doc """
   Performs `ping_health` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: health
   """
   @spec ping_health_with_streaming_response(
           t(),
@@ -347,6 +377,8 @@ defmodule PetstoreClient.Api.HealthApi do
 
   @doc """
   Bang version of `ping_health_with_streaming_response`. Raises on error.
+
+  - Tags: health
   """
   @spec ping_health_with_streaming_response!(
           t(),
@@ -361,8 +393,22 @@ defmodule PetstoreClient.Api.HealthApi do
     end
   end
 
+  @probe_health_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "probeHealth",
+    method: "GET",
+    url_template: "/health/probe/{probe}",
+    tags: ["health"],
+    summary: "Probes one component, whose path parameter is an inline union with no schema name",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @probe_health_metadata
+
   @doc """
   Probes one component, whose path parameter is an inline union with no schema name
+
+  - Tags: health
 
   ## Parameters
     * `probe` - ProbeHealthProbeParameter
@@ -416,6 +462,8 @@ defmodule PetstoreClient.Api.HealthApi do
 
   @doc """
   Bang version of `probe_health`. Raises on error.
+
+  - Tags: health
   """
   @spec probe_health!(
           t(),
@@ -434,6 +482,8 @@ defmodule PetstoreClient.Api.HealthApi do
 
   @doc """
   Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
+
+  - Tags: health
   """
   @spec probe_health_with_http_info(
           t(),
@@ -518,7 +568,10 @@ defmodule PetstoreClient.Api.HealthApi do
       content_type: "application/json",
       return_type: "String.t()",
       auth: auth,
-      call: Keyword.put(call, :operation, {"probeHealth", "/health/probe/{probe}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"probeHealth", "/health/probe/{probe}"})
+        |> Keyword.put(:metadata, @probe_health_metadata),
       errors: %{}
     })
   end
@@ -528,6 +581,8 @@ defmodule PetstoreClient.Api.HealthApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: health
   """
   @spec probe_health_as_request(
           t(),
@@ -545,6 +600,8 @@ defmodule PetstoreClient.Api.HealthApi do
 
   @doc """
   Bang version of `probe_health_as_request`. Raises on error.
+
+  - Tags: health
   """
   @spec probe_health_as_request!(
           t(),
@@ -563,6 +620,8 @@ defmodule PetstoreClient.Api.HealthApi do
   @doc """
   Performs `probe_health` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: health
   """
   @spec probe_health_with_streaming_response(
           t(),
@@ -580,6 +639,8 @@ defmodule PetstoreClient.Api.HealthApi do
 
   @doc """
   Bang version of `probe_health_with_streaming_response`. Raises on error.
+
+  - Tags: health
   """
   @spec probe_health_with_streaming_response!(
           t(),

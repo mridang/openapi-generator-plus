@@ -20,35 +20,57 @@ namespace PetstoreClient.Api;
 /// </summary>
 public interface IAdoptionsApi
 {
-    /// <summary>The <c>CreateAdoption</c> operation.</summary>
+    /// <summary>
+    /// The <c>CreateAdoption</c> operation.
+    /// <para>Tags: adoptions, pet</para>
+    /// <para>Security: adoptionAuth (adoptions:write)</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<Adoption> CreateAdoptionAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>CreateAdoption</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>CreateAdoption</c> operation with its status code, headers and body.
+    /// <para>Tags: adoptions, pet</para>
+    /// <para>Security: adoptionAuth (adoptions:write)</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<Adoption>> CreateAdoptionWithHttpInfoAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>CreateAdoption</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>CreateAdoption</c> operation, built and not sent.
+    /// <para>Tags: adoptions, pet</para>
+    /// <para>Security: adoptionAuth (adoptions:write)</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> CreateAdoptionAsRequestAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>CreateAdoption</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>CreateAdoption</c> operation with its response body unread and undecoded.
+    /// <para>Tags: adoptions, pet</para>
+    /// <para>Security: adoptionAuth (adoptions:write)</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> CreateAdoptionWithStreamingResponseAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>FindPetsByStatus</c> operation.</summary>
+    /// <summary>
+    /// The <c>FindPetsByStatus</c> operation.
+    /// <para>Tags: pet, adoptions</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</para>
+    /// </summary>
     [Obsolete(
         "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -57,7 +79,13 @@ public interface IAdoptionsApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>FindPetsByStatus</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>FindPetsByStatus</c> operation with its status code, headers and body.
+    /// <para>Tags: pet, adoptions</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</para>
+    /// </summary>
     [Obsolete(
         "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -66,7 +94,13 @@ public interface IAdoptionsApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>FindPetsByStatus</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>FindPetsByStatus</c> operation, built and not sent.
+    /// <para>Tags: pet, adoptions</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</para>
+    /// </summary>
     [Obsolete(
         "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -75,7 +109,13 @@ public interface IAdoptionsApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>FindPetsByStatus</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>FindPetsByStatus</c> operation with its response body unread and undecoded.
+    /// <para>Tags: pet, adoptions</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</para>
+    /// </summary>
     [Obsolete(
         "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -84,35 +124,55 @@ public interface IAdoptionsApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetAdoption</c> operation.</summary>
+    /// <summary>
+    /// The <c>GetAdoption</c> operation.
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: adoptionClientAuth (adoptions:read)</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<AdoptionResult> GetAdoptionAsync(
         Guid adoptionId,
         GetAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetAdoption</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>GetAdoption</c> operation with its status code, headers and body.
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: adoptionClientAuth (adoptions:read)</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<AdoptionResult>> GetAdoptionWithHttpInfoAsync(
         Guid adoptionId,
         GetAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>GetAdoption</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>GetAdoption</c> operation, built and not sent.
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: adoptionClientAuth (adoptions:read)</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> GetAdoptionAsRequestAsync(
         Guid adoptionId,
         GetAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>GetAdoption</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>GetAdoption</c> operation with its response body unread and undecoded.
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: adoptionClientAuth (adoptions:read)</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> GetAdoptionWithStreamingResponseAsync(
         Guid adoptionId,
         GetAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>UploadAdoptionContract</c> operation.</summary>
+    /// <summary>
+    /// The <c>UploadAdoptionContract</c> operation.
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task UploadAdoptionContractAsync(
         Guid adoptionId,
         BodySource body,
@@ -120,7 +180,11 @@ public interface IAdoptionsApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>UploadAdoptionContract</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>UploadAdoptionContract</c> operation with its status code, headers and body.
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<object?>> UploadAdoptionContractWithHttpInfoAsync(
         Guid adoptionId,
         BodySource body,
@@ -128,7 +192,11 @@ public interface IAdoptionsApi
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>UploadAdoptionContract</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>UploadAdoptionContract</c> operation, built and not sent.
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> UploadAdoptionContractAsRequestAsync(
         Guid adoptionId,
         BodySource body,

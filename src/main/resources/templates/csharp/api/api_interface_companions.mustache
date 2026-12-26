@@ -1,12 +1,18 @@
 
-    /// <summary>The request of the <c>{{operationId}}</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>{{operationId}}</c> operation, built and not sent.
+{{>api/operation_metadata_doc}}
+    /// </summary>
 {{#vendorExtensions.cs.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.cs.deprecationLines}}
     {{builtin.Task}}<BuiltRequest> {{vendorExtensions.op.asRequestName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}{{{vendorExtensions.cs.streamOptionsParam}}}CancellationToken cancellationToken = default);
 {{#vendorExtensions.decided.when.opHasStreamingResponse}}
 
-    /// <summary>The <c>{{operationId}}</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>{{operationId}}</c> operation with its response body unread and undecoded.
+{{>api/operation_metadata_doc}}
+    /// </summary>
 {{#vendorExtensions.cs.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.cs.deprecationLines}}

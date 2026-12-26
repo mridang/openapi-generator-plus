@@ -599,6 +599,10 @@ Test: `base_api_test.mustache` (hooks026 to 028).
 
 `logging_call_hook.mustache` emits `LoggingCallHook([Logger?])` on `package:logging`. A record is a map in the `object` of the `LogRecord`, built only when the level is on.
 
+### Operation metadata (D1140)
+
+`operation_metadata.mustache` and `security_requirement.mustache` emit `OperationMetadata` and `SecurityRequirement`, constant values. Each API class holds one private `static const` per operation, which `OperationCall.metadata` carries to `CallInfo.of`. The public `invokeApi` family takes no metadata. There is no annotation and no registry (#1038).
+
 ### Path of a decode failure (D452)
 Rule: every generated read of a property, tuple item, list element or map value runs inside `decodeAt(segment, read)`, which records the segment for the thrown error in an `Expando` and rethrows it as it is. An error that replaces another (`invalidValue`, the element wrapper) takes over its path. The functions that decode a whole body (`deserialize`, `deserializeList`, `deserializeArrayFromJson`, `deserializeMapFromJson`, `decodeBody`) end in `_failDecode`, which writes the path at the end of the message; `toString()` ends with it too, because it does not repeat a cause the message already quotes before the path. `Model.fromJson` therefore throws the same error types and texts as before when it is called directly. A missing required property, a discriminator failure and an undeclared key are errors of the model that should hold them, a null for a required property an error of the property (`missingField`), and a union with no matching variant an error of the union, whose own variants' errors are dropped.
 Never throw a `const` exception inside a decoder: the instance is shared, so its recorded path would be too.

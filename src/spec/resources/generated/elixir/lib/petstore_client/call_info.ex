@@ -26,6 +26,10 @@ defmodule PetstoreClient.CallInfo do
   * `clock` - The clock the client was built with (a module implementing
     `#{inspect(PetstoreClient.Clock)}`). A hook that needs the start of a call
     reads its `monotonic_ms/0` here.
+  * `tags`, `summary`, `deprecated`, `security` and `extensions` - What the
+    specification says about the operation, as
+    `#{inspect(PetstoreClient.OperationMetadata)}` holds them; a request that no
+    operation describes has none of them.
   """
   @type t :: %__MODULE__{
           operation_id: String.t(),
@@ -33,7 +37,12 @@ defmodule PetstoreClient.CallInfo do
           url_template: String.t(),
           url: String.t(),
           server_address: String.t(),
-          clock: module()
+          clock: module(),
+          tags: [String.t()],
+          summary: String.t(),
+          deprecated: boolean(),
+          security: [[PetstoreClient.SecurityRequirement.t()]],
+          extensions: %{optional(String.t()) => String.t()}
         }
 
   @enforce_keys [:operation_id, :method, :url_template, :url, :server_address]
@@ -43,6 +52,11 @@ defmodule PetstoreClient.CallInfo do
     :url_template,
     :url,
     :server_address,
-    clock: PetstoreClient.Clock.System
+    clock: PetstoreClient.Clock.System,
+    tags: [],
+    summary: "",
+    deprecated: false,
+    security: [],
+    extensions: %{}
   ]
 end

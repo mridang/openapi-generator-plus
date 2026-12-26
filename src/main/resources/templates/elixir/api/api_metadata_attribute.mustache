@@ -1,0 +1,14 @@
+{{#vendorExtensions.op.metadataDeclarations}}
+
+  @{{{vendorExtensions.ex.metadataName}}} %{{moduleName}}.OperationMetadata{
+    operation_id: "{{{operationId}}}",
+    method: "{{{method}}}",
+    url_template: "{{{urlTemplate}}}",
+    tags: [{{#tags}}{{lead}}"{{{value}}}"{{/tags}}],
+    summary: "{{{summary}}}",
+    deprecated: {{deprecated}},
+    security: [{{#security}}{{lead}}[{{#requirements}}{{lead}}%{{moduleName}}.SecurityRequirement{scheme: "{{{scheme}}}", scopes: [{{#scopes}}{{lead}}"{{{value}}}"{{/scopes}}]}{{/requirements}}]{{/security}}],
+    extensions: %{ {{#extensions}}{{lead}}"{{{name}}}" => "{{{value}}}"{{/extensions}} }
+  }
+  @operation_metadata @{{{vendorExtensions.ex.metadataName}}}
+{{/vendorExtensions.op.metadataDeclarations}}

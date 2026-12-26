@@ -1,4 +1,5 @@
 
+{{>api/operation_annotation}}
     async def {{operationId}}(
         self,
 {{#vendorExtensions.decided.callSignature}}
@@ -9,6 +10,7 @@
 {{/vendorExtensions.py.contentTypeParameter}}
     ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
         """{{{vendorExtensions.decided.opSummaryDoc}}}
+{{>api/operation_doc_metadata}}
 {{#vendorExtensions.py.notes}}
         {{{.}}}
 {{/vendorExtensions.py.notes}}
@@ -74,6 +76,7 @@
 {{/vendorExtensions.py.when.returningFlag}}
         return result.data
 
+{{>api/operation_annotation}}
     async def {{vendorExtensions.op.httpInfoName}}(
         self,
 {{#vendorExtensions.decided.callSignature}}
@@ -84,6 +87,7 @@
 {{/vendorExtensions.py.contentTypeParameter}}
     ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
         """{{{vendorExtensions.decided.opHttpInfoSummaryDoc}}}
+{{>api/operation_doc_metadata}}
 {{#vendorExtensions.py.notes}}
         {{{.}}}
 {{/vendorExtensions.py.notes}}

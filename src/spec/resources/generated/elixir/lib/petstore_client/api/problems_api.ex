@@ -362,6 +362,9 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @behaviour PetstoreClient.Api.ProblemsApiBehaviour
 
+  # The metadata of every operation, readable at run time with `__info__(:attributes)`.
+  Module.register_attribute(__MODULE__, :operation_metadata, accumulate: true, persist: true)
+
   @type t :: %__MODULE__{
           api_client: term(),
           config: PetstoreClient.Configuration.t(),
@@ -403,8 +406,22 @@ defmodule PetstoreClient.Api.ProblemsApi do
     }
   end
 
+  @get_fallback_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getFallback",
+    method: "GET",
+    url_template: "/fallbacks/{fallbackId}",
+    tags: ["problems"],
+    summary: "Read a fallback, declaring a default response",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_fallback_metadata
+
   @doc """
   Read a fallback, declaring a default response
+
+  - Tags: problems
 
   ## Parameters
     * `fallback_id` - String.t()
@@ -461,6 +478,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_fallback`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_fallback!(
           t(),
@@ -479,6 +498,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Read a fallback, declaring a default response, with its status code, headers and body.
+
+  - Tags: problems
   """
   @spec get_fallback_with_http_info(
           t(),
@@ -566,7 +587,10 @@ defmodule PetstoreClient.Api.ProblemsApi do
       content_type: "application/json",
       return_type: "Result",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getFallback", "/fallbacks/{fallbackId}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getFallback", "/fallbacks/{fallbackId}"})
+        |> Keyword.put(:metadata, @get_fallback_metadata),
       errors: %{
         "default" => {PetstoreClient.Errors.UnexpectedFailureException, "Any other failure"}
       }
@@ -578,6 +602,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: problems
   """
   @spec get_fallback_as_request(
           t(),
@@ -595,6 +621,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_fallback_as_request`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_fallback_as_request!(
           t(),
@@ -613,6 +641,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
   @doc """
   Performs `get_fallback` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: problems
   """
   @spec get_fallback_with_streaming_response(
           t(),
@@ -635,6 +665,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_fallback_with_streaming_response`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_fallback_with_streaming_response!(
           t(),
@@ -655,8 +687,22 @@ defmodule PetstoreClient.Api.ProblemsApi do
     end
   end
 
+  @get_member_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getMember",
+    method: "GET",
+    url_template: "/members/{memberId}",
+    tags: ["problems"],
+    summary: "Read a member, declaring a 404 with a different schema",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_member_metadata
+
   @doc """
   Read a member, declaring a 404 with a different schema
+
+  - Tags: problems
 
   ## Parameters
     * `member_id` - String.t()
@@ -713,6 +759,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_member`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_member!(
           t(),
@@ -731,6 +779,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+
+  - Tags: problems
   """
   @spec get_member_with_http_info(
           t(),
@@ -815,7 +865,10 @@ defmodule PetstoreClient.Api.ProblemsApi do
       content_type: "application/json",
       return_type: "Result",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getMember", "/members/{memberId}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getMember", "/members/{memberId}"})
+        |> Keyword.put(:metadata, @get_member_metadata),
       errors: %{
         "404" => {PetstoreClient.Errors.MemberNotFoundException, "The member does not exist"}
       }
@@ -827,6 +880,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: problems
   """
   @spec get_member_as_request(
           t(),
@@ -844,6 +899,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_member_as_request`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_member_as_request!(
           t(),
@@ -862,6 +919,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
   @doc """
   Performs `get_member` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: problems
   """
   @spec get_member_with_streaming_response(
           t(),
@@ -884,6 +943,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_member_with_streaming_response`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_member_with_streaming_response!(
           t(),
@@ -904,8 +965,22 @@ defmodule PetstoreClient.Api.ProblemsApi do
     end
   end
 
+  @get_project_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getProject",
+    method: "GET",
+    url_template: "/projects/{projectId}",
+    tags: ["problems"],
+    summary: "Read a project, declaring a 404 with its own schema",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_project_metadata
+
   @doc """
   Read a project, declaring a 404 with its own schema
+
+  - Tags: problems
 
   ## Parameters
     * `project_id` - String.t()
@@ -962,6 +1037,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_project`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_project!(
           t(),
@@ -980,6 +1057,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+
+  - Tags: problems
   """
   @spec get_project_with_http_info(
           t(),
@@ -1067,7 +1146,10 @@ defmodule PetstoreClient.Api.ProblemsApi do
       content_type: "application/json",
       return_type: "Result",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getProject", "/projects/{projectId}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getProject", "/projects/{projectId}"})
+        |> Keyword.put(:metadata, @get_project_metadata),
       errors: %{
         "404" => {PetstoreClient.Errors.ProjectNotFoundException, "The project does not exist"}
       }
@@ -1079,6 +1161,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: problems
   """
   @spec get_project_as_request(
           t(),
@@ -1096,6 +1180,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_project_as_request`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_project_as_request!(
           t(),
@@ -1114,6 +1200,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
   @doc """
   Performs `get_project` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: problems
   """
   @spec get_project_with_streaming_response(
           t(),
@@ -1136,6 +1224,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_project_with_streaming_response`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_project_with_streaming_response!(
           t(),
@@ -1156,8 +1246,22 @@ defmodule PetstoreClient.Api.ProblemsApi do
     end
   end
 
+  @get_range_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getRange",
+    method: "GET",
+    url_template: "/ranges/{rangeId}",
+    tags: ["problems"],
+    summary: "Read a range, declaring one schema for every 4XX status",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_range_metadata
+
   @doc """
   Read a range, declaring one schema for every 4XX status
+
+  - Tags: problems
 
   ## Parameters
     * `range_id` - String.t()
@@ -1214,6 +1318,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_range`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_range!(
           t(),
@@ -1232,6 +1338,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+
+  - Tags: problems
   """
   @spec get_range_with_http_info(
           t(),
@@ -1316,7 +1424,10 @@ defmodule PetstoreClient.Api.ProblemsApi do
       content_type: "application/json",
       return_type: "Result",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getRange", "/ranges/{rangeId}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getRange", "/ranges/{rangeId}"})
+        |> Keyword.put(:metadata, @get_range_metadata),
       errors: %{
         "4XX" => {PetstoreClient.Errors.RejectedRequestException, "The request was rejected"}
       }
@@ -1328,6 +1439,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: problems
   """
   @spec get_range_as_request(
           t(),
@@ -1345,6 +1458,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_range_as_request`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_range_as_request!(
           t(),
@@ -1363,6 +1478,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
   @doc """
   Performs `get_range` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: problems
   """
   @spec get_range_with_streaming_response(
           t(),
@@ -1380,6 +1497,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_range_with_streaming_response`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_range_with_streaming_response!(
           t(),
@@ -1400,8 +1519,22 @@ defmodule PetstoreClient.Api.ProblemsApi do
     end
   end
 
+  @get_upstream_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getUpstream",
+    method: "GET",
+    url_template: "/upstreams/{upstreamId}",
+    tags: ["problems"],
+    summary: "Read an upstream, declaring one schema for every 5XX status",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_upstream_metadata
+
   @doc """
   Read an upstream, declaring one schema for every 5XX status
+
+  - Tags: problems
 
   ## Parameters
     * `upstream_id` - String.t()
@@ -1458,6 +1591,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_upstream`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_upstream!(
           t(),
@@ -1476,6 +1611,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+
+  - Tags: problems
   """
   @spec get_upstream_with_http_info(
           t(),
@@ -1563,7 +1700,10 @@ defmodule PetstoreClient.Api.ProblemsApi do
       content_type: "application/json",
       return_type: "Result",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getUpstream", "/upstreams/{upstreamId}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getUpstream", "/upstreams/{upstreamId}"})
+        |> Keyword.put(:metadata, @get_upstream_metadata),
       errors: %{
         "5XX" => {PetstoreClient.Errors.UpstreamFailureException, "The upstream failed"}
       }
@@ -1575,6 +1715,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: problems
   """
   @spec get_upstream_as_request(
           t(),
@@ -1592,6 +1734,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_upstream_as_request`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_upstream_as_request!(
           t(),
@@ -1610,6 +1754,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
   @doc """
   Performs `get_upstream` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: problems
   """
   @spec get_upstream_with_streaming_response(
           t(),
@@ -1632,6 +1778,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `get_upstream_with_streaming_response`. Raises on error.
+
+  - Tags: problems
   """
   @spec get_upstream_with_streaming_response!(
           t(),
@@ -1652,8 +1800,22 @@ defmodule PetstoreClient.Api.ProblemsApi do
     end
   end
 
+  @take_lock_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "takeLock",
+    method: "PUT",
+    url_template: "/locks/{lockId}",
+    tags: ["problems"],
+    summary: "Take a lock, declaring one schema under two statuses",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @take_lock_metadata
+
   @doc """
   Take a lock, declaring one schema under two statuses
+
+  - Tags: problems
 
   ## Parameters
     * `lock_id` - String.t()
@@ -1712,6 +1874,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `take_lock`. Raises on error.
+
+  - Tags: problems
   """
   @spec take_lock!(
           t(),
@@ -1730,6 +1894,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+
+  - Tags: problems
   """
   @spec take_lock_with_http_info(
           t(),
@@ -1814,7 +1980,10 @@ defmodule PetstoreClient.Api.ProblemsApi do
       content_type: "application/json",
       return_type: "Result",
       auth: auth,
-      call: Keyword.put(call, :operation, {"takeLock", "/locks/{lockId}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"takeLock", "/locks/{lockId}"})
+        |> Keyword.put(:metadata, @take_lock_metadata),
       errors: %{
         "409" =>
           {PetstoreClient.Errors.StateConflictException, "The lock is in a conflicting state"},
@@ -1828,6 +1997,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: problems
   """
   @spec take_lock_as_request(
           t(),
@@ -1842,6 +2013,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `take_lock_as_request`. Raises on error.
+
+  - Tags: problems
   """
   @spec take_lock_as_request!(
           t(),
@@ -1860,6 +2033,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
   @doc """
   Performs `take_lock` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: problems
   """
   @spec take_lock_with_streaming_response(
           t(),
@@ -1877,6 +2052,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
   @doc """
   Bang version of `take_lock_with_streaming_response`. Raises on error.
+
+  - Tags: problems
   """
   @spec take_lock_with_streaming_response!(
           t(),

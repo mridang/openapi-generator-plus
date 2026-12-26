@@ -354,8 +354,7 @@ abstract class BaseApi {
                 callRawBody,
                 shouldRetry = callShouldRetry,
                 errorSchemas = errorSchemas,
-                operationId = operationId,
-                urlTemplate = urlTemplate,
+                metadata = com.example.petstore.OperationMetadata(operationId.orEmpty(), method.uppercase(), urlTemplate.orEmpty()),
             ),
             tracker,
             BufferedCall(apiClient),
@@ -383,8 +382,7 @@ abstract class BaseApi {
      * @property shouldRetry decides for this call whether a failed attempt is sent again, or null for the SDK's own rule
      * @property errorSchemas the operation's error factories by declared status
      * @property operation the operation name (Class.operationId) used in error text
-     * @property operationId the operation id exactly as written in the spec, told to the call hook
-     * @property urlTemplate the spec path template of the operation, told to the call hook
+     * @property metadata what the spec says about the operation, told to the call hook
      */
     internal data class DescribedCall(
         val method: String,
@@ -405,8 +403,7 @@ abstract class BaseApi {
         val shouldRetry: ((com.example.petstore.RetryInfo, Boolean) -> Boolean)? = null,
         val errorSchemas: Map<String, com.example.petstore.errors.ErrorFactory>? = null,
         val operation: String = "",
-        val operationId: String? = null,
-        val urlTemplate: String? = null,
+        val metadata: com.example.petstore.OperationMetadata = com.example.petstore.OperationMetadata("", method, ""),
     ) {
         /**
          * This call for the page that a next link named, or this call itself when [pageUrl] is null,
@@ -421,7 +418,7 @@ abstract class BaseApi {
             }
 
         /** Names the call and nothing else, because the other values can hold a credential. */
-        override fun toString(): String = "DescribedCall($method ${urlTemplate.orEmpty()})"
+        override fun toString(): String = "DescribedCall($method ${metadata.urlTemplate})"
     }
 
     /**
@@ -736,7 +733,7 @@ abstract class BaseApi {
         val request = prepareCall(call)
         // What the call hook changes is kept by a retry, as the per-call headers are.
         val beforeHook = request.headers.toMap()
-        tracker.start({ callInfo(call.method, call.operationId, call.urlTemplate, request.url) }, request.headers)
+        tracker.start({ callInfo(call.metadata, call.method, request.url) }, request.headers)
         try {
             encodeBody(request)
             tracker.bodyEncoded(request.plainBody ?: request.body)
@@ -1180,9 +1177,8 @@ abstract class BaseApi {
 
     /** What the hook is told about the call: the operation, the method, the URL and its host. */
     private fun callInfo(
+        metadata: com.example.petstore.OperationMetadata,
         method: String,
-        operationId: String?,
-        urlTemplate: String?,
         url: String,
     ): CallInfo {
         val stripped = url.substringBefore('#').substringBefore('?')
@@ -1196,12 +1192,17 @@ abstract class BaseApi {
                 ""
             }
         return CallInfo(
-            operationId.orEmpty(),
+            metadata.operationId,
             method.uppercase(),
-            urlTemplate.orEmpty(),
+            metadata.urlTemplate,
             stripped,
             host.removePrefix("[").removeSuffix("]").lowercase(),
             apiClient.clock,
+            metadata.tags,
+            metadata.summary,
+            metadata.deprecated,
+            metadata.security,
+            metadata.extensions,
         )
     }
 
@@ -1378,8 +1379,7 @@ abstract class BaseApi {
                     headers = headers,
                     omitHeaders = options?.omitHeaders,
                     shouldRetry = options?.shouldRetry,
-                    operationId = "request",
-                    urlTemplate = path,
+                    metadata = com.example.petstore.OperationMetadata("request", upperMethod, path),
                 ),
                 tracker,
             )
@@ -1689,8 +1689,7 @@ abstract class BaseApi {
                     callRawBody,
                     shouldRetry = callShouldRetry,
                     errorSchemas = errorSchemas,
-                    operationId = operationId,
-                    urlTemplate = urlTemplate,
+                    metadata = com.example.petstore.OperationMetadata(operationId.orEmpty(), method.uppercase(), urlTemplate.orEmpty()),
                 ),
                 idleTimeout,
             )
@@ -1764,8 +1763,7 @@ abstract class BaseApi {
                 callRawBody,
                 shouldRetry = callShouldRetry,
                 errorSchemas = errorSchemas,
-                operationId = operationId,
-                urlTemplate = urlTemplate,
+                metadata = com.example.petstore.OperationMetadata(operationId.orEmpty(), method.uppercase(), urlTemplate.orEmpty()),
             ),
             decoder,
             streamOptions,
@@ -1840,8 +1838,7 @@ abstract class BaseApi {
                 callRawBody,
                 shouldRetry = callShouldRetry,
                 errorSchemas = errorSchemas,
-                operationId = operationId,
-                urlTemplate = urlTemplate,
+                metadata = com.example.petstore.OperationMetadata(operationId.orEmpty(), method.uppercase(), urlTemplate.orEmpty()),
             ),
             decoder,
             terminator,

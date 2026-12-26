@@ -47,11 +47,23 @@ class HealthApi :
     /**
      * Reports that the service is up, with a body that names no model
      *
+     * - Tags: health
+     *
      * Response 200 example: Example
      * `pong`
      * @return String
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "pingHealth",
+        method = "GET",
+        urlTemplate = "/health/ping",
+        tags = ["health"],
+        summary = "Reports that the service is up, with a body that names no model",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun pingHealth(options: PingHealthOptions?): String =
         pingHealthWithHttpInfo(
             options,
@@ -66,13 +78,39 @@ class HealthApi :
 
     /**
      * Reports that the service is up, with a body that names no model, with its status code, headers and body.
+     *
+     * - Tags: health
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "pingHealth",
+        method = "GET",
+        urlTemplate = "/health/ping",
+        tags = ["health"],
+        summary = "Reports that the service is up, with a body that names no model",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun pingHealthWithHttpInfo(options: PingHealthOptions?): ApiResult<String> =
         invokeForResult<String>(
             pingHealthDescribed(options),
         )
 
-    /** Builds the request of [pingHealth] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [pingHealth] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: health
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "pingHealth",
+        method = "GET",
+        urlTemplate = "/health/ping",
+        tags = ["health"],
+        summary = "Reports that the service is up, with a body that names no model",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun pingHealthAsRequest(options: PingHealthOptions?): BuiltRequest = buildRequest(pingHealthDescribed(options))
 
     // Checks the arguments of pingHealth and describes its call, for every method that sends or builds it.
@@ -98,16 +136,31 @@ class HealthApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "HealthApi.pingHealth",
-            operationId = "pingHealth",
-            urlTemplate = "/health/ping",
+            metadata = PING_HEALTH_METADATA,
         )
     }
 
-    /** Same as [pingHealth] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [pingHealth] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: health
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "pingHealth",
+        method = "GET",
+        urlTemplate = "/health/ping",
+        tags = ["health"],
+        summary = "Reports that the service is up, with a body that names no model",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun pingHealthWithStreamingResponse(options: PingHealthOptions?): ByteStream = openStream(pingHealthDescribed(options))
 
     /**
      * Probes one component, whose path parameter is an inline union with no schema name
+     *
+     * - Tags: health
      *
      * Response 200 example: Example
      * `ok`
@@ -115,6 +168,16 @@ class HealthApi :
      * @return String
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "probeHealth",
+        method = "GET",
+        urlTemplate = "/health/probe/{probe}",
+        tags = ["health"],
+        summary = "Probes one component, whose path parameter is an inline union with no schema name",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun probeHealth(
         probe: ProbeHealthProbeParameter,
         options: ProbeHealthOptions?,
@@ -133,7 +196,19 @@ class HealthApi :
 
     /**
      * Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
+     *
+     * - Tags: health
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "probeHealth",
+        method = "GET",
+        urlTemplate = "/health/probe/{probe}",
+        tags = ["health"],
+        summary = "Probes one component, whose path parameter is an inline union with no schema name",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun probeHealthWithHttpInfo(
         probe: ProbeHealthProbeParameter,
         options: ProbeHealthOptions?,
@@ -142,7 +217,21 @@ class HealthApi :
             probeHealthDescribed(probe, options),
         )
 
-    /** Builds the request of [probeHealth] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [probeHealth] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: health
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "probeHealth",
+        method = "GET",
+        urlTemplate = "/health/probe/{probe}",
+        tags = ["health"],
+        summary = "Probes one component, whose path parameter is an inline union with no schema name",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun probeHealthAsRequest(
         probe: ProbeHealthProbeParameter,
         options: ProbeHealthOptions?,
@@ -182,14 +271,52 @@ class HealthApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "HealthApi.probeHealth",
-            operationId = "probeHealth",
-            urlTemplate = "/health/probe/{probe}",
+            metadata = PROBE_HEALTH_METADATA,
         )
     }
 
-    /** Same as [probeHealth] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [probeHealth] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: health
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "probeHealth",
+        method = "GET",
+        urlTemplate = "/health/probe/{probe}",
+        tags = ["health"],
+        summary = "Probes one component, whose path parameter is an inline union with no schema name",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun probeHealthWithStreamingResponse(
         probe: ProbeHealthProbeParameter,
         options: ProbeHealthOptions?,
     ): ByteStream = openStream(probeHealthDescribed(probe, options))
+
+    private companion object {
+        private val PING_HEALTH_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "pingHealth",
+                method = "GET",
+                urlTemplate = "/health/ping",
+                tags = listOf("health"),
+                summary = "Reports that the service is up, with a body that names no model",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val PROBE_HEALTH_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "probeHealth",
+                method = "GET",
+                urlTemplate = "/health/probe/{probe}",
+                tags = listOf("health"),
+                summary = "Probes one component, whose path parameter is an inline union with no schema name",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+    }
 }

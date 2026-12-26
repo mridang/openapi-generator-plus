@@ -1,0 +1,12 @@
+{{#vendorExtensions.op.metadata}}
+    @{{{invokerPackage}}}.OperationDetails(
+        operationId = "{{{operationId}}}",
+        method = "{{{method}}}",
+        urlTemplate = "{{{urlTemplate}}}",
+        tags = [{{#tags}}{{lead}}"{{{value}}}"{{/tags}}],
+        summary = "{{{summary}}}",
+        deprecated = {{deprecated}},
+        security = [{{#security}}{{lead}}{{{invokerPackage}}}.OperationDetails.Alternative([{{#requirements}}{{lead}}{{{invokerPackage}}}.OperationDetails.Requirement("{{{scheme}}}", [{{#scopes}}{{lead}}"{{{value}}}"{{/scopes}}]){{/requirements}}]){{/security}}],
+        extensions = [{{#extensions}}{{lead}}{{{invokerPackage}}}.OperationDetails.Extension("{{{name}}}", "{{{value}}}"){{/extensions}}],
+    )
+{{/vendorExtensions.op.metadata}}

@@ -44,10 +44,22 @@ class DocumentsApi :
 
     /**
      *
+     *
+     * - Tags: documents
      * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return DocumentShapes
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "searchDocuments",
+        method = "GET",
+        urlTemplate = "/search/documents",
+        tags = ["documents"],
+        summary = "",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun searchDocuments(options: SearchDocumentsOptions?): DocumentShapes =
         searchDocumentsWithHttpInfo(
             options,
@@ -62,13 +74,39 @@ class DocumentsApi :
 
     /**
      * The searchDocuments operation, with its status code, headers and body.
+     *
+     * - Tags: documents
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "searchDocuments",
+        method = "GET",
+        urlTemplate = "/search/documents",
+        tags = ["documents"],
+        summary = "",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun searchDocumentsWithHttpInfo(options: SearchDocumentsOptions?): ApiResult<DocumentShapes> =
         invokeForResult<DocumentShapes>(
             searchDocumentsDescribed(options),
         )
 
-    /** Builds the request of [searchDocuments] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [searchDocuments] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: documents
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "searchDocuments",
+        method = "GET",
+        urlTemplate = "/search/documents",
+        tags = ["documents"],
+        summary = "",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun searchDocumentsAsRequest(options: SearchDocumentsOptions?): BuiltRequest = buildRequest(searchDocumentsDescribed(options))
 
     // Checks the arguments of searchDocuments and describes its call, for every method that sends or builds it.
@@ -97,11 +135,38 @@ class DocumentsApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "DocumentsApi.searchDocuments",
-            operationId = "searchDocuments",
-            urlTemplate = "/search/documents",
+            metadata = SEARCH_DOCUMENTS_METADATA,
         )
     }
 
-    /** Same as [searchDocuments] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [searchDocuments] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: documents
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "searchDocuments",
+        method = "GET",
+        urlTemplate = "/search/documents",
+        tags = ["documents"],
+        summary = "",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun searchDocumentsWithStreamingResponse(options: SearchDocumentsOptions?): ByteStream = openStream(searchDocumentsDescribed(options))
+
+    private companion object {
+        private val SEARCH_DOCUMENTS_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "searchDocuments",
+                method = "GET",
+                urlTemplate = "/search/documents",
+                tags = listOf("documents"),
+                summary = "",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+    }
 }

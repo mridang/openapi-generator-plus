@@ -52,6 +52,7 @@ _INFO = CallInfo(
     url="https://example.test/items/7",
     server_address="example.test",
     clock=SystemClock(),
+    tags=("items",),
 )
 
 
@@ -281,7 +282,7 @@ class TestLoggingCallHook:
         ]
         assert (
             ",".join(fields)
-            == "operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id"
+            == "operation.name,operation.tags,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id"
         )
 
     @pytest.mark.bhv("logging002")

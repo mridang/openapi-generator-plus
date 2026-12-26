@@ -161,7 +161,7 @@ class CallHookTest {
             )
         LoggingCallHook
             .create(logger)
-            .start(info.copy(url = "http://localhost/items/7?key=hidden-value"), headers)
+            .start(info.copy(url = "http://localhost/items/7?key=hidden-value", tags = listOf("items")), headers)
             .finish(
                 CallOutcome(
                     404,
@@ -189,7 +189,7 @@ class CallHookTest {
 
         assertEquals(listOf(Level.DEBUG), logger.events.map { it.level })
         assertEquals(
-            "operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id",
+            "operation.name,operation.tags,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id",
             logger.records
                 .single()
                 .keys

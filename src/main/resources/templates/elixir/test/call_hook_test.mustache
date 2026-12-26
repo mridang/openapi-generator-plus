@@ -155,7 +155,7 @@ defmodule {{moduleName}}.CallHookTest do
         "traceparent" => "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
       }
 
-      call = %{info() | url: "https://api.example.com/things?key=hidden-value"}
+      call = %{info() | url: "https://api.example.com/things?key=hidden-value", tags: ["things"]}
       {^headers, state} = {{moduleName}}.LoggingCallHook.start(call, headers)
 
       {{moduleName}}.LoggingCallHook.finish(state, %{{moduleName}}.CallOutcome{

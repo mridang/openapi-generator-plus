@@ -486,3 +486,15 @@ loop downloadCalls
 loop vendorExtensions.rubyOp.serverDocs
 loop revocationBlocks
 loop revocationUrlSchemes
+template ruby/api/operation_metadata_constant.mustache
+template ruby/api/operation_metadata_doc.mustache
+template ruby/operation_metadata.mustache
+template ruby/security_requirement.mustache
+loop vendorExtensions.rubyOp.metadataDocBlocks
+loop lines
+loop vendorExtensions.op.metadataDeclarations
+loop tags
+loop security
+loop requirements
+loop scopes
+loop extensions

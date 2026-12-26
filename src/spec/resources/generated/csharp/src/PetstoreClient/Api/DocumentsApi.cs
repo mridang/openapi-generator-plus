@@ -22,6 +22,19 @@ public class DocumentsApi : BaseApi, IDocumentsApi
 {
     private static readonly string[] SearchDocumentsAccepts = ["application/json"];
 
+    private static readonly PetstoreClient.OperationMetadata SearchDocumentsMetadata = new(
+        "searchDocuments",
+        "GET",
+        "/search/documents"
+    )
+    {
+        Tags = ["documents"],
+        Summary = "",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
     /// <summary>Initializes a new instance of <see cref="DocumentsApi"/> with defaults.</summary>
     public DocumentsApi()
         : base() { }
@@ -47,11 +60,20 @@ public class DocumentsApi : BaseApi, IDocumentsApi
 
     /// <summary>
     ///
+    /// <para>Tags: documents</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[DocumentShapes]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "searchDocuments",
+        "GET",
+        "/search/documents",
+        Tags = ["documents"],
+        Summary = "",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<DocumentShapes> SearchDocumentsAsync(
         SearchDocumentsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -86,11 +108,20 @@ public class DocumentsApi : BaseApi, IDocumentsApi
 
     /// <summary>
     /// The SearchDocuments operation, with its status code, headers and body.
+    /// <para>Tags: documents</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "searchDocuments",
+        "GET",
+        "/search/documents",
+        Tags = ["documents"],
+        Summary = "",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<DocumentShapes>
     > SearchDocumentsWithHttpInfoAsync(
@@ -140,8 +171,7 @@ public class DocumentsApi : BaseApi, IDocumentsApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "DocumentsApi.SearchDocuments",
-                OperationId = "searchDocuments",
-                UrlTemplate = "/search/documents",
+                Metadata = SearchDocumentsMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -158,8 +188,17 @@ public class DocumentsApi : BaseApi, IDocumentsApi
     /// Builds the request of <c>SearchDocuments</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: documents</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "searchDocuments",
+        "GET",
+        "/search/documents",
+        Tags = ["documents"],
+        Summary = "",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> SearchDocumentsAsRequestAsync(
         SearchDocumentsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -172,9 +211,18 @@ public class DocumentsApi : BaseApi, IDocumentsApi
     /// <summary>
     /// Performs the <c>SearchDocuments</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: documents</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "searchDocuments",
+        "GET",
+        "/search/documents",
+        Tags = ["documents"],
+        Summary = "",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> SearchDocumentsWithStreamingResponseAsync(
         SearchDocumentsOptions? options = null,
         CancellationToken cancellationToken = default

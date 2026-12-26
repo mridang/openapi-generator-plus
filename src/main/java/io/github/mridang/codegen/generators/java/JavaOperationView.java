@@ -25,6 +25,10 @@ import org.openapitools.codegen.CodegenServer;
  */
 public final class JavaOperationView {
 
+    private static final java.util.regex.Pattern SNAKE_BOUNDARY =
+            java.util.regex.Pattern.compile("(?<=[a-z0-9])(?=[A-Z])");
+
+
     /** The key the view is kept under in the vendor extensions. */
     static final String KEY = "javaOp";
 
@@ -457,6 +461,22 @@ public final class JavaOperationView {
             item.put("followingExamples", when(!out.isEmpty()));
             item.put("exampleDescriptions", when(OptionalBlock.isSet(row.get("hasDescription"))));
             out.add(item);
+        }
+        return out;
+    }
+
+    /** The name of the constant that holds the metadata of the operation (D1140). */
+    public String metadataName() {
+        return SNAKE_BOUNDARY.matcher(operation.operationId).replaceAll("_").toUpperCase(java.util.Locale.ROOT)
+                + "_METADATA";
+    }
+
+    /** The metadata block of the documentation, escaped for Javadoc; the first line opens a paragraph. */
+    public List<String> metadataDocLines() {
+        final List<String> out = new ArrayList<>();
+        final Object lines = decorators().get("metadataDocLines");
+        for (final Object line : lines instanceof List ? (List<?>) lines : List.of()) {
+            out.add((out.isEmpty() ? "<p>" : "<br>") + docText.comment(Objects.toString(line)));
         }
         return out;
     }

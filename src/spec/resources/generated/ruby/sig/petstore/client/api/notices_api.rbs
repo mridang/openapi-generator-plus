@@ -11,11 +11,13 @@ module Petstore::Client
     end
     class NoticesApi < BaseApi
       def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
+      ACKNOWLEDGE_NOTICE_METADATA: ::Petstore::Client::OperationMetadata
       def acknowledge_notice: (?Options::AcknowledgeNoticeOptions? options) -> Models::NoticeAcknowledgement
       def acknowledge_notice_with_http_info: (?Options::AcknowledgeNoticeOptions? options) -> ::Petstore::Client::ApiResult[Models::NoticeAcknowledgement]
       def acknowledge_notice_with_streaming_response: (?Options::AcknowledgeNoticeOptions? options) -> ::Petstore::Client::ByteStream
       def acknowledge_notice_as_request: (?Options::AcknowledgeNoticeOptions? options) -> ::Petstore::Client::BuiltRequest
       private def acknowledge_notice_call_description: (?Options::AcknowledgeNoticeOptions? options) -> ::Petstore::Client::Api::BaseApi::CallDescription
+      ATTACH_NOTICE_IMAGE_METADATA: ::Petstore::Client::OperationMetadata
       def attach_notice_image: (::Petstore::Client::BodySource body, ?Options::AttachNoticeImageOptions? options, ?request_content_type: String?) -> void
       def attach_notice_image_with_http_info: (::Petstore::Client::BodySource body, ?Options::AttachNoticeImageOptions? options, ?request_content_type: String?) -> ::Petstore::Client::ApiResult[nil]
       def attach_notice_image_as_request: (::Petstore::Client::BodySource body, ?Options::AttachNoticeImageOptions? options, ?request_content_type: String?) -> ::Petstore::Client::BuiltRequest

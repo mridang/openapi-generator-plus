@@ -50,11 +50,23 @@ class ProblemsApi :
 
     /**
      * Read a fallback, declaring a default response
+     *
+     * - Tags: problems
      * @param fallbackId  (required)
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a `UnexpectedFailure` body
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getFallback",
+        method = "GET",
+        urlTemplate = "/fallbacks/{fallbackId}",
+        tags = ["problems"],
+        summary = "Read a fallback, declaring a default response",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getFallback(
         fallbackId: String,
         options: GetFallbackOptions?,
@@ -73,7 +85,19 @@ class ProblemsApi :
 
     /**
      * Read a fallback, declaring a default response, with its status code, headers and body.
+     *
+     * - Tags: problems
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getFallback",
+        method = "GET",
+        urlTemplate = "/fallbacks/{fallbackId}",
+        tags = ["problems"],
+        summary = "Read a fallback, declaring a default response",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getFallbackWithHttpInfo(
         fallbackId: String,
         options: GetFallbackOptions?,
@@ -82,7 +106,21 @@ class ProblemsApi :
             getFallbackDescribed(fallbackId, options),
         )
 
-    /** Builds the request of [getFallback] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getFallback] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: problems
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getFallback",
+        method = "GET",
+        urlTemplate = "/fallbacks/{fallbackId}",
+        tags = ["problems"],
+        summary = "Read a fallback, declaring a default response",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getFallbackAsRequest(
         fallbackId: String,
         options: GetFallbackOptions?,
@@ -131,12 +169,25 @@ class ProblemsApi :
                             .describedFactory("Any other failure"),
                 ),
             operation = "ProblemsApi.getFallback",
-            operationId = "getFallback",
-            urlTemplate = "/fallbacks/{fallbackId}",
+            metadata = GET_FALLBACK_METADATA,
         )
     }
 
-    /** Same as [getFallback] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getFallback] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: problems
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getFallback",
+        method = "GET",
+        urlTemplate = "/fallbacks/{fallbackId}",
+        tags = ["problems"],
+        summary = "Read a fallback, declaring a default response",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getFallbackWithStreamingResponse(
         fallbackId: String,
         options: GetFallbackOptions?,
@@ -144,11 +195,23 @@ class ProblemsApi :
 
     /**
      * Read a member, declaring a 404 with a different schema
+     *
+     * - Tags: problems
      * @param memberId  (required)
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a `MemberNotFound` body
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMember",
+        method = "GET",
+        urlTemplate = "/members/{memberId}",
+        tags = ["problems"],
+        summary = "Read a member, declaring a 404 with a different schema",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getMember(
         memberId: String,
         options: GetMemberOptions?,
@@ -167,7 +230,19 @@ class ProblemsApi :
 
     /**
      * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+     *
+     * - Tags: problems
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMember",
+        method = "GET",
+        urlTemplate = "/members/{memberId}",
+        tags = ["problems"],
+        summary = "Read a member, declaring a 404 with a different schema",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getMemberWithHttpInfo(
         memberId: String,
         options: GetMemberOptions?,
@@ -176,7 +251,21 @@ class ProblemsApi :
             getMemberDescribed(memberId, options),
         )
 
-    /** Builds the request of [getMember] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getMember] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: problems
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMember",
+        method = "GET",
+        urlTemplate = "/members/{memberId}",
+        tags = ["problems"],
+        summary = "Read a member, declaring a 404 with a different schema",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getMemberAsRequest(
         memberId: String,
         options: GetMemberOptions?,
@@ -225,12 +314,25 @@ class ProblemsApi :
                             .describedFactory("The member does not exist"),
                 ),
             operation = "ProblemsApi.getMember",
-            operationId = "getMember",
-            urlTemplate = "/members/{memberId}",
+            metadata = GET_MEMBER_METADATA,
         )
     }
 
-    /** Same as [getMember] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getMember] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: problems
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMember",
+        method = "GET",
+        urlTemplate = "/members/{memberId}",
+        tags = ["problems"],
+        summary = "Read a member, declaring a 404 with a different schema",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getMemberWithStreamingResponse(
         memberId: String,
         options: GetMemberOptions?,
@@ -238,11 +340,23 @@ class ProblemsApi :
 
     /**
      * Read a project, declaring a 404 with its own schema
+     *
+     * - Tags: problems
      * @param projectId  (required)
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a `ProjectNotFound` body
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getProject",
+        method = "GET",
+        urlTemplate = "/projects/{projectId}",
+        tags = ["problems"],
+        summary = "Read a project, declaring a 404 with its own schema",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getProject(
         projectId: String,
         options: GetProjectOptions?,
@@ -261,7 +375,19 @@ class ProblemsApi :
 
     /**
      * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+     *
+     * - Tags: problems
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getProject",
+        method = "GET",
+        urlTemplate = "/projects/{projectId}",
+        tags = ["problems"],
+        summary = "Read a project, declaring a 404 with its own schema",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getProjectWithHttpInfo(
         projectId: String,
         options: GetProjectOptions?,
@@ -270,7 +396,21 @@ class ProblemsApi :
             getProjectDescribed(projectId, options),
         )
 
-    /** Builds the request of [getProject] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getProject] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: problems
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getProject",
+        method = "GET",
+        urlTemplate = "/projects/{projectId}",
+        tags = ["problems"],
+        summary = "Read a project, declaring a 404 with its own schema",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getProjectAsRequest(
         projectId: String,
         options: GetProjectOptions?,
@@ -319,12 +459,25 @@ class ProblemsApi :
                             .describedFactory("The project does not exist"),
                 ),
             operation = "ProblemsApi.getProject",
-            operationId = "getProject",
-            urlTemplate = "/projects/{projectId}",
+            metadata = GET_PROJECT_METADATA,
         )
     }
 
-    /** Same as [getProject] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getProject] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: problems
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getProject",
+        method = "GET",
+        urlTemplate = "/projects/{projectId}",
+        tags = ["problems"],
+        summary = "Read a project, declaring a 404 with its own schema",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getProjectWithStreamingResponse(
         projectId: String,
         options: GetProjectOptions?,
@@ -332,11 +485,23 @@ class ProblemsApi :
 
     /**
      * Read a range, declaring one schema for every 4XX status
+     *
+     * - Tags: problems
      * @param rangeId  (required)
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a `RejectedRequest` body
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getRange",
+        method = "GET",
+        urlTemplate = "/ranges/{rangeId}",
+        tags = ["problems"],
+        summary = "Read a range, declaring one schema for every 4XX status",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getRange(
         rangeId: String,
         options: GetRangeOptions?,
@@ -355,7 +520,19 @@ class ProblemsApi :
 
     /**
      * Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+     *
+     * - Tags: problems
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getRange",
+        method = "GET",
+        urlTemplate = "/ranges/{rangeId}",
+        tags = ["problems"],
+        summary = "Read a range, declaring one schema for every 4XX status",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getRangeWithHttpInfo(
         rangeId: String,
         options: GetRangeOptions?,
@@ -364,7 +541,21 @@ class ProblemsApi :
             getRangeDescribed(rangeId, options),
         )
 
-    /** Builds the request of [getRange] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getRange] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: problems
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getRange",
+        method = "GET",
+        urlTemplate = "/ranges/{rangeId}",
+        tags = ["problems"],
+        summary = "Read a range, declaring one schema for every 4XX status",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getRangeAsRequest(
         rangeId: String,
         options: GetRangeOptions?,
@@ -413,12 +604,25 @@ class ProblemsApi :
                             .describedFactory("The request was rejected"),
                 ),
             operation = "ProblemsApi.getRange",
-            operationId = "getRange",
-            urlTemplate = "/ranges/{rangeId}",
+            metadata = GET_RANGE_METADATA,
         )
     }
 
-    /** Same as [getRange] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getRange] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: problems
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getRange",
+        method = "GET",
+        urlTemplate = "/ranges/{rangeId}",
+        tags = ["problems"],
+        summary = "Read a range, declaring one schema for every 4XX status",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getRangeWithStreamingResponse(
         rangeId: String,
         options: GetRangeOptions?,
@@ -426,11 +630,23 @@ class ProblemsApi :
 
     /**
      * Read an upstream, declaring one schema for every 5XX status
+     *
+     * - Tags: problems
      * @param upstreamId  (required)
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a `UpstreamFailure` body
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getUpstream",
+        method = "GET",
+        urlTemplate = "/upstreams/{upstreamId}",
+        tags = ["problems"],
+        summary = "Read an upstream, declaring one schema for every 5XX status",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getUpstream(
         upstreamId: String,
         options: GetUpstreamOptions?,
@@ -449,7 +665,19 @@ class ProblemsApi :
 
     /**
      * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+     *
+     * - Tags: problems
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getUpstream",
+        method = "GET",
+        urlTemplate = "/upstreams/{upstreamId}",
+        tags = ["problems"],
+        summary = "Read an upstream, declaring one schema for every 5XX status",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getUpstreamWithHttpInfo(
         upstreamId: String,
         options: GetUpstreamOptions?,
@@ -458,7 +686,21 @@ class ProblemsApi :
             getUpstreamDescribed(upstreamId, options),
         )
 
-    /** Builds the request of [getUpstream] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getUpstream] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: problems
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getUpstream",
+        method = "GET",
+        urlTemplate = "/upstreams/{upstreamId}",
+        tags = ["problems"],
+        summary = "Read an upstream, declaring one schema for every 5XX status",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getUpstreamAsRequest(
         upstreamId: String,
         options: GetUpstreamOptions?,
@@ -507,12 +749,25 @@ class ProblemsApi :
                             .describedFactory("The upstream failed"),
                 ),
             operation = "ProblemsApi.getUpstream",
-            operationId = "getUpstream",
-            urlTemplate = "/upstreams/{upstreamId}",
+            metadata = GET_UPSTREAM_METADATA,
         )
     }
 
-    /** Same as [getUpstream] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getUpstream] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: problems
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getUpstream",
+        method = "GET",
+        urlTemplate = "/upstreams/{upstreamId}",
+        tags = ["problems"],
+        summary = "Read an upstream, declaring one schema for every 5XX status",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getUpstreamWithStreamingResponse(
         upstreamId: String,
         options: GetUpstreamOptions?,
@@ -520,12 +775,24 @@ class ProblemsApi :
 
     /**
      * Take a lock, declaring one schema under two statuses
+     *
+     * - Tags: problems
      * @param lockId  (required)
      * @return ModelResult
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.StateConflictException on HTTP 409 with a `StateConflict` body
      * @throws com.example.petstore.errors.StateConflictException on HTTP 423 with a `StateConflict` body
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "takeLock",
+        method = "PUT",
+        urlTemplate = "/locks/{lockId}",
+        tags = ["problems"],
+        summary = "Take a lock, declaring one schema under two statuses",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun takeLock(
         lockId: String,
         options: TakeLockOptions?,
@@ -544,7 +811,19 @@ class ProblemsApi :
 
     /**
      * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+     *
+     * - Tags: problems
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "takeLock",
+        method = "PUT",
+        urlTemplate = "/locks/{lockId}",
+        tags = ["problems"],
+        summary = "Take a lock, declaring one schema under two statuses",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun takeLockWithHttpInfo(
         lockId: String,
         options: TakeLockOptions?,
@@ -553,7 +832,21 @@ class ProblemsApi :
             takeLockDescribed(lockId, options),
         )
 
-    /** Builds the request of [takeLock] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [takeLock] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: problems
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "takeLock",
+        method = "PUT",
+        urlTemplate = "/locks/{lockId}",
+        tags = ["problems"],
+        summary = "Take a lock, declaring one schema under two statuses",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun takeLockAsRequest(
         lockId: String,
         options: TakeLockOptions?,
@@ -605,14 +898,96 @@ class ProblemsApi :
                             .describedFactory("The lock is held elsewhere"),
                 ),
             operation = "ProblemsApi.takeLock",
-            operationId = "takeLock",
-            urlTemplate = "/locks/{lockId}",
+            metadata = TAKE_LOCK_METADATA,
         )
     }
 
-    /** Same as [takeLock] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [takeLock] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: problems
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "takeLock",
+        method = "PUT",
+        urlTemplate = "/locks/{lockId}",
+        tags = ["problems"],
+        summary = "Take a lock, declaring one schema under two statuses",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun takeLockWithStreamingResponse(
         lockId: String,
         options: TakeLockOptions?,
     ): ByteStream = openStream(takeLockDescribed(lockId, options))
+
+    private companion object {
+        private val GET_FALLBACK_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getFallback",
+                method = "GET",
+                urlTemplate = "/fallbacks/{fallbackId}",
+                tags = listOf("problems"),
+                summary = "Read a fallback, declaring a default response",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_MEMBER_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getMember",
+                method = "GET",
+                urlTemplate = "/members/{memberId}",
+                tags = listOf("problems"),
+                summary = "Read a member, declaring a 404 with a different schema",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_PROJECT_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getProject",
+                method = "GET",
+                urlTemplate = "/projects/{projectId}",
+                tags = listOf("problems"),
+                summary = "Read a project, declaring a 404 with its own schema",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_RANGE_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getRange",
+                method = "GET",
+                urlTemplate = "/ranges/{rangeId}",
+                tags = listOf("problems"),
+                summary = "Read a range, declaring one schema for every 4XX status",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_UPSTREAM_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getUpstream",
+                method = "GET",
+                urlTemplate = "/upstreams/{upstreamId}",
+                tags = listOf("problems"),
+                summary = "Read an upstream, declaring one schema for every 5XX status",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val TAKE_LOCK_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "takeLock",
+                method = "PUT",
+                urlTemplate = "/locks/{lockId}",
+                tags = listOf("problems"),
+                summary = "Take a lock, declaring one schema under two statuses",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+    }
 }

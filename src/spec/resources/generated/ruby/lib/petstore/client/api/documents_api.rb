@@ -19,7 +19,22 @@ module Petstore::Client
         super
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      SEARCH_DOCUMENTS_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'searchDocuments',
+        http_method: 'GET',
+        url_template: '/search/documents',
+        tags: ['documents'],
+        summary: '',
+        deprecated: false,
+        security: [],
+        extensions: {}
+      )
+      private_constant :SEARCH_DOCUMENTS_METADATA
+
       #
+      #
+      # - Tags: documents
       # @param options [SearchDocumentsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [DocumentShapes]
       # @raise [ApiException] if fails to make API call
@@ -42,6 +57,8 @@ module Petstore::Client
       end
 
       # The search_documents operation, with its status code, headers and body.
+      #
+      # - Tags: documents
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def search_documents_with_http_info(options = nil)
@@ -52,6 +69,8 @@ module Petstore::Client
       # Performs the search_documents operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: documents
       #
       # @param options [SearchDocumentsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
@@ -64,6 +83,8 @@ module Petstore::Client
       # Builds the request of search_documents and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: documents
       #
       # @param options [SearchDocumentsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -102,6 +123,7 @@ module Petstore::Client
               operation_id: 'DocumentsApi.search_documents',
               spec_operation_id: 'searchDocuments',
               url_template: '/search/documents',
+              metadata: SEARCH_DOCUMENTS_METADATA,
               request_options: options
             }
           )

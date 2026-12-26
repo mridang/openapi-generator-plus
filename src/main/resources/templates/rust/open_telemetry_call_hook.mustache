@@ -300,6 +300,11 @@ mod tests {
             url: "http://localhost/items/7".to_string(),
             server_address: "localhost".to_string(),
             clock: Arc::new(SystemClock),
+            tags: &[],
+            summary: "",
+            deprecated: false,
+            security: &[],
+            extensions: &[],
         }
     }
 
@@ -424,6 +429,7 @@ mod tests {
             path: "/items/7",
             operation_id: "echo_operation",
             url_template: "/items/{id}",
+            metadata: &crate::operation_metadata::OperationMetadata::NONE,
             query_params: vec![("token".to_string(), "secret".to_string(), false)],
             header_params: HashMap::new(),
             body: None,

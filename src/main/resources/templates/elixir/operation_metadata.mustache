@@ -1,0 +1,42 @@
+{{>api_info}}
+
+defmodule {{moduleName}}.OperationMetadata do
+  @moduledoc """
+  What the specification says about one operation.
+
+  Every operation of an API module has one value of this type, which the
+  `#{inspect({{moduleName}}.CallInfo)}` of its calls is built from. The module
+  keeps them all in its `@operation_metadata` attribute, readable at run time
+  from a module such as `api_module`:
+
+      for {:operation_metadata, values} <- api_module.__info__(:attributes),
+          metadata <- values do
+        metadata.operation_id
+      end
+  """
+
+  @typedoc """
+  * `operation_id` - The operation id exactly as the spec writes it.
+  * `method` - The upper-case HTTP method.
+  * `url_template` - The spec path of the operation without the server base path.
+  * `tags` - The tags, in the order of the document.
+  * `summary` - The summary, empty when the operation has none.
+  * `deprecated` - Whether the operation is deprecated.
+  * `security` - The alternatives, each the requirements that are needed together;
+    an empty alternative makes security optional.
+  * `extensions` - Each vendor extension with its value as JSON text.
+  """
+  @type t :: %__MODULE__{
+          operation_id: String.t(),
+          method: String.t(),
+          url_template: String.t(),
+          tags: [String.t()],
+          summary: String.t(),
+          deprecated: boolean(),
+          security: [[{{moduleName}}.SecurityRequirement.t()]],
+          extensions: %{optional(String.t()) => String.t()}
+        }
+
+  @enforce_keys [:operation_id, :method, :url_template]
+  defstruct [:operation_id, :method, :url_template, tags: [], summary: "", deprecated: false, security: [], extensions: %{}]
+end

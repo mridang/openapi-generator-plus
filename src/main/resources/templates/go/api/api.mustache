@@ -105,6 +105,7 @@ type {{operations.apiInterfaceName}} interface {
 {{#operations.operation}}
 {{#vendorExtensions.go.streamInterfaceLines}}
 	// The {{operationId}} operation as a stream; it has no buffered form.
+{{>api/operation_metadata_interface_doc}}
 {{#vendorExtensions.go.interfaceDeprecations}}
 	//
 	// {{{.}}}
@@ -113,12 +114,14 @@ type {{operations.apiInterfaceName}} interface {
 {{/vendorExtensions.go.streamInterfaceLines}}
 {{#vendorExtensions.go.when.unary}}
 	// The {{operationId}} operation.
+{{>api/operation_metadata_interface_doc}}
 {{#vendorExtensions.go.interfaceDeprecations}}
 	//
 	// {{{.}}}
 {{/vendorExtensions.go.interfaceDeprecations}}
 	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{{vendorExtensions.go.signatureReturns}}}error)
 	// The {{operationId}} operation with its status code, headers and body.
+{{>api/operation_metadata_interface_doc}}
 {{#vendorExtensions.go.interfaceDeprecations}}
 	//
 	// {{{.}}}
@@ -126,6 +129,7 @@ type {{operations.apiInterfaceName}} interface {
 	{{vendorExtensions.op.httpInfoName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.go.resultType}}}], error)
 {{/vendorExtensions.go.when.unary}}
 	// The {{operationId}} operation as a finished request that is not sent.
+{{>api/operation_metadata_interface_doc}}
 {{#vendorExtensions.go.interfaceDeprecations}}
 	//
 	// {{{.}}}
@@ -142,6 +146,7 @@ type {{operations.apiInterfaceName}} interface {
 
 var _ {{operations.apiInterfaceName}} = (*{{operations.classname}})(nil)
 {{#operations.operation}}
+{{>api/operation_metadata}}
 
 {{#vendorExtensions.go.summaries}}
 // {{vendorExtensions.goMethodName}} {{{.}}}
@@ -206,6 +211,7 @@ var _ {{operations.apiInterfaceName}} = (*{{operations.classname}})(nil)
 // The response body is returned unread as a *ByteStream: read it, then Close it
 // (Close aborts the connection, so close it when you stop early too).
 {{/vendorExtensions.go.when.binaryStreams}}
+{{>api/operation_metadata_doc}}
 //
 // {{httpMethod}} {{{path}}}
 {{#vendorExtensions.go.when.deprecations}}

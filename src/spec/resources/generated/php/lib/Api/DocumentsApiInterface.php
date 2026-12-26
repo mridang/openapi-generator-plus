@@ -30,6 +30,7 @@ interface DocumentsApiInterface
 {
     /**
      *
+     * Tags: documents
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchDocumentsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -39,6 +40,7 @@ interface DocumentsApiInterface
 
     /**
      * The searchDocuments operation, with its status code, headers and body.
+     * Tags: documents
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchDocumentsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -51,6 +53,7 @@ interface DocumentsApiInterface
     /**
      * Builds the request of searchDocuments and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: documents
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchDocumentsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -61,6 +64,7 @@ interface DocumentsApiInterface
     /**
      * Performs searchDocuments and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: documents
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchDocumentsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.

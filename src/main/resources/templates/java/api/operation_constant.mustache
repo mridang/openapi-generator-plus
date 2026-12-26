@@ -1,0 +1,13 @@
+{{#vendorExtensions.op.metadataDeclarations}}
+
+    private static final {{{invokerPackage}}}.OperationMetadata {{{vendorExtensions.javaOp.metadataName}}} =
+            new {{{invokerPackage}}}.OperationMetadata(
+                    "{{{operationId}}}",
+                    "{{{method}}}",
+                    "{{{urlTemplate}}}",
+                    List.of({{#tags}}{{lead}}"{{{value}}}"{{/tags}}),
+                    "{{{summary}}}",
+                    {{deprecated}},
+                    List.of({{#security}}{{lead}}List.of({{#requirements}}{{lead}}new {{{invokerPackage}}}.SecurityRequirement("{{{scheme}}}", List.of({{#scopes}}{{lead}}"{{{value}}}"{{/scopes}})){{/requirements}}){{/security}}),
+                    orderedEntries({{#extensions}}{{lead}}Map.entry("{{{name}}}", "{{{value}}}"){{/extensions}}));
+{{/vendorExtensions.op.metadataDeclarations}}

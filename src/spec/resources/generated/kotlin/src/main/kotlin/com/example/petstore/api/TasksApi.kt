@@ -43,9 +43,21 @@ class TasksApi :
 
     /**
      *
+     *
+     * - Tags: tasks
      * @return Task
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getCurrentTask",
+        method = "GET",
+        urlTemplate = "/tasks/current",
+        tags = ["tasks"],
+        summary = "",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getCurrentTask(options: GetCurrentTaskOptions?): Task =
         getCurrentTaskWithHttpInfo(
             options,
@@ -60,13 +72,39 @@ class TasksApi :
 
     /**
      * The getCurrentTask operation, with its status code, headers and body.
+     *
+     * - Tags: tasks
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getCurrentTask",
+        method = "GET",
+        urlTemplate = "/tasks/current",
+        tags = ["tasks"],
+        summary = "",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getCurrentTaskWithHttpInfo(options: GetCurrentTaskOptions?): ApiResult<Task> =
         invokeForResult<Task>(
             getCurrentTaskDescribed(options),
         )
 
-    /** Builds the request of [getCurrentTask] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getCurrentTask] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: tasks
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getCurrentTask",
+        method = "GET",
+        urlTemplate = "/tasks/current",
+        tags = ["tasks"],
+        summary = "",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getCurrentTaskAsRequest(options: GetCurrentTaskOptions?): BuiltRequest = buildRequest(getCurrentTaskDescribed(options))
 
     // Checks the arguments of getCurrentTask and describes its call, for every method that sends or builds it.
@@ -92,11 +130,38 @@ class TasksApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "TasksApi.getCurrentTask",
-            operationId = "getCurrentTask",
-            urlTemplate = "/tasks/current",
+            metadata = GET_CURRENT_TASK_METADATA,
         )
     }
 
-    /** Same as [getCurrentTask] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getCurrentTask] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: tasks
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getCurrentTask",
+        method = "GET",
+        urlTemplate = "/tasks/current",
+        tags = ["tasks"],
+        summary = "",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getCurrentTaskWithStreamingResponse(options: GetCurrentTaskOptions?): ByteStream = openStream(getCurrentTaskDescribed(options))
+
+    private companion object {
+        private val GET_CURRENT_TASK_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getCurrentTask",
+                method = "GET",
+                urlTemplate = "/tasks/current",
+                tags = listOf("tasks"),
+                summary = "",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+    }
 }

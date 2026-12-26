@@ -4220,6 +4220,106 @@ void main() {
       },
     );
   });
+
+  group('operation metadata', () {
+    /// What a call hook is told of findPetsByStatus, whose reply the client makes up.
+    Future<CallInfo> findPetsByStatusInfo() async {
+      final told = <CallInfo>[];
+      final config = Configuration.builder()
+          .baseUrl('http://localhost')
+          .callHook(_TellingHook(told.add))
+          .build();
+      await PetApi(
+        apiClient: _UrlRecordingApiClient(),
+        config: config,
+      ).findPetsByStatus(null);
+      return told.single;
+    }
+
+    test(
+      'the call hook is told the tags, summary, deprecation, security and extensions of the operation',
+      tags: ['opmeta001'],
+      () async {
+        final info = await findPetsByStatusInfo();
+
+        expect(info.operationId, equals('findPetsByStatus'));
+        expect(info.tags, equals(['pet', 'adoptions']));
+        expect(info.summary, equals('Finds Pets by status'));
+        expect(info.deprecated, isTrue);
+        expect(
+          info.security
+              .map(
+                (alternative) => alternative
+                    .map((requirement) => requirement.scheme)
+                    .toList(),
+              )
+              .toList(),
+          equals([
+            ['petStoreBasic'],
+            ['petStoreBearer'],
+          ]),
+        );
+        expect(
+          info.security
+              .expand((alternative) => alternative)
+              .expand((requirement) => requirement.scopes),
+          isEmpty,
+        );
+        expect(
+          info.extensions.keys.toList(),
+          equals([
+            'x-speakeasy-deprecation-message',
+            'x-speakeasy-deprecation-replacement',
+            'x-ms-deprecation',
+          ]),
+        );
+        expect(
+          info.extensions['x-ms-deprecation'],
+          equals(
+            '{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}',
+          ),
+        );
+      },
+    );
+
+    test(
+      'a call hook refuses an operation by its tag and nothing is sent',
+      tags: ['opmeta003'],
+      () async {
+        final client = _UrlRecordingApiClient();
+        final refusal = StateError('refused');
+        final config = Configuration.builder()
+            .baseUrl('http://localhost')
+            .callHook(
+              _TellingHook((info) {
+                if (info.tags.contains('adoptions')) {
+                  throw refusal;
+                }
+              }),
+            )
+            .build();
+
+        await expectLater(
+          PetApi(apiClient: client, config: config).findPetsByStatus(null),
+          throwsA(same(refusal)),
+        );
+        expect(client.urls, isEmpty);
+      },
+    );
+  });
+}
+
+/// A hook that hands what it is told of a call to a function.
+class _TellingHook implements CallHook {
+  _TellingHook(this.told);
+
+  final void Function(CallInfo info) told;
+
+  @override
+  CallObserver? start(CallInfo info, Map<String, String> headers) {
+    told(info);
+    return null;
+  }
 }
 
 /// One request a local server saw, with lower-cased header names.

@@ -954,7 +954,7 @@
 @type PetstoreClient.ByteStream.t() :: %PetstoreClient.ByteStream{closer: (-> :ok), counters: :atomics.atomics_ref(), headers: PetstoreClient.ResponseHeaders.t(), request_path: String.t() | nil, source: Enumerable.t(), status_code: integer()}
 @type PetstoreClient.CallHook.headers() :: %{optional(String.t()) => String.t()}
 @type PetstoreClient.CallHook.t() :: module() | {module(), term()}
-@type PetstoreClient.CallInfo.t() :: %PetstoreClient.CallInfo{clock: module(), method: String.t(), operation_id: String.t(), server_address: String.t(), url: String.t(), url_template: String.t()}
+@type PetstoreClient.CallInfo.t() :: %PetstoreClient.CallInfo{clock: module(), deprecated: boolean(), extensions: %{optional(String.t()) => String.t()}, method: String.t(), operation_id: String.t(), security: [[PetstoreClient.SecurityRequirement.t()]], server_address: String.t(), summary: String.t(), tags: [String.t()], url: String.t(), url_template: String.t()}
 @type PetstoreClient.CallOutcome.t() :: %PetstoreClient.CallOutcome{duration: Duration.t(), error: Exception.t() | {:exit, term()} | {:throw, term()} | nil, headers: PetstoreClient.ResponseHeaders.t() | nil, request_body_size: non_neg_integer() | nil, status_code: non_neg_integer()}
 @type PetstoreClient.CancellationToken.t() :: %PetstoreClient.CancellationToken{ref: :atomics.atomics_ref()}
 @type PetstoreClient.Client.t() :: %PetstoreClient.Client{adoptions: PetstoreClient.Api.AdoptionsApi.t(), api_client: PetstoreClient.DefaultApiClient.t(), authenticator: term() | nil, config: PetstoreClient.Configuration.t(), documents: PetstoreClient.Api.DocumentsApi.t(), health: PetstoreClient.Api.HealthApi.t(), notices: PetstoreClient.Api.NoticesApi.t(), pet: PetstoreClient.Api.PetApi.t(), problems: PetstoreClient.Api.ProblemsApi.t(), schemes: %{optional(String.t()) => term()}, store: PetstoreClient.Api.StoreApi.t(), tasks: PetstoreClient.Api.TasksApi.t()}
@@ -1282,6 +1282,7 @@
 @type PetstoreClient.Models.WorkspaceChannels.t() :: term()
 @type PetstoreClient.Models.Wrapper.t() :: %PetstoreClient.Models.Wrapper{inner: PetstoreClient.Models.WrapperInner.t() | nil}
 @type PetstoreClient.Models.WrapperInner.t() :: %PetstoreClient.Models.WrapperInner{extra: String.t() | nil, modes: [:low | :high] | nil}
+@type PetstoreClient.OperationMetadata.t() :: %PetstoreClient.OperationMetadata{deprecated: boolean(), extensions: %{optional(String.t()) => String.t()}, method: String.t(), operation_id: String.t(), security: [[PetstoreClient.SecurityRequirement.t()]], summary: String.t(), tags: [String.t()], url_template: String.t()}
 @type PetstoreClient.Page.t() :: %PetstoreClient.Page{items: [term()], next_cursor: String.t() | integer() | nil, result: PetstoreClient.ApiResult.t()}
 @type PetstoreClient.Paginator.t() :: %PetstoreClient.Paginator{base_url: String.t() | nil, fetch: (term() -> {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}), has_more: (term() -> boolean() | nil) | nil, items: (term() -> [term()] | nil), kind: :cursor | :offset | :page | :link, next: (term() -> String.t() | integer() | nil) | nil, path: String.t(), start: String.t() | integer() | nil}
 @type PetstoreClient.PatchValue.absent() :: PetstoreClient.PatchValue
@@ -1289,6 +1290,7 @@
 @type PetstoreClient.ResponseHeaders.t() :: %PetstoreClient.ResponseHeaders{lines: %{optional(String.t()) => [String.t()]}}
 @type PetstoreClient.RetryInfo.t() :: %PetstoreClient.RetryInfo{attempt: pos_integer(), delay: Duration.t(), error: Exception.t() | nil, status_code: non_neg_integer()}
 @type PetstoreClient.SecretString.t() :: %PetstoreClient.SecretString{value: binary()}
+@type PetstoreClient.SecurityRequirement.t() :: %PetstoreClient.SecurityRequirement{scheme: String.t(), scopes: [String.t()]}
 @type PetstoreClient.ServerConfiguration.t() :: %PetstoreClient.ServerConfiguration{description: String.t() | nil, name: String.t() | nil, url_template: String.t(), variables: %{optional(String.t()) => PetstoreClient.ServerVariable.t()}}
 @type PetstoreClient.ServerSentEvent.t() :: %PetstoreClient.ServerSentEvent{data: term(), event: String.t(), id: String.t() | nil, raw: String.t(), retry: non_neg_integer() | nil}
 @type PetstoreClient.ServerVariable.t() :: %PetstoreClient.ServerVariable{default_value: String.t(), description: String.t() | nil, enum_values: [String.t()]}
@@ -4578,6 +4580,7 @@ defmodule PetstoreClient.Models.WorkspaceChannels
 defmodule PetstoreClient.Models.Wrapper
 defmodule PetstoreClient.Models.WrapperInner
 defmodule PetstoreClient.ObjectSerializer
+defmodule PetstoreClient.OperationMetadata
 defmodule PetstoreClient.Page
 defmodule PetstoreClient.Paginator
 defmodule PetstoreClient.PatchValue
@@ -4585,6 +4588,7 @@ defmodule PetstoreClient.RequestOptions
 defmodule PetstoreClient.ResponseHeaders
 defmodule PetstoreClient.RetryInfo
 defmodule PetstoreClient.SecretString
+defmodule PetstoreClient.SecurityRequirement
 defmodule PetstoreClient.ServerConfiguration
 defmodule PetstoreClient.ServerSentEvent
 defmodule PetstoreClient.ServerVariable
@@ -4641,7 +4645,7 @@ defstruct PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator [:api_client, :cl
 defstruct PetstoreClient.BodySource [:content_type, :filename, :kind, :length, :replayable, :source]
 defstruct PetstoreClient.BuiltRequest [:body, :headers, :method, :url]
 defstruct PetstoreClient.ByteStream [:closer, :counters, :headers, :request_path, :source, :status_code]
-defstruct PetstoreClient.CallInfo [:clock, :method, :operation_id, :server_address, :url, :url_template]
+defstruct PetstoreClient.CallInfo [:clock, :deprecated, :extensions, :method, :operation_id, :security, :server_address, :summary, :tags, :url, :url_template]
 defstruct PetstoreClient.CallOutcome [:duration, :error, :headers, :request_body_size, :status_code]
 defstruct PetstoreClient.CancellationToken [:ref]
 defstruct PetstoreClient.Client [:adoptions, :api_client, :authenticator, :config, :documents, :health, :notices, :pet, :problems, :schemes, :store, :tasks]
@@ -4699,12 +4703,14 @@ defstruct PetstoreClient.Models.PetProfileUpdate [:access_code, :aliases, :birth
 defstruct PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields [:label, :note]
 defstruct PetstoreClient.Models.PetWithOwner [:category, :homepage_url, :id, :link_template, :location, :microchip_id, :name, :nickname, :owner_email, :owner_name, :photo_urls, :status, :tags, :thumbnail_ref, :weight_kg]
 defstruct PetstoreClient.Models.Quota [:history, :rate, :roles]
+defstruct PetstoreClient.OperationMetadata [:deprecated, :extensions, :method, :operation_id, :security, :summary, :tags, :url_template]
 defstruct PetstoreClient.Page [:items, :next_cursor, :result]
 defstruct PetstoreClient.Paginator [:base_url, :fetch, :has_more, :items, :kind, :next, :path, :start]
 defstruct PetstoreClient.RequestOptions [:cancellation_token, :credential_origins, :max_retries, :omit_headers, :should_retry, :timeout]
 defstruct PetstoreClient.ResponseHeaders [:lines]
 defstruct PetstoreClient.RetryInfo [:attempt, :delay, :error, :status_code]
 defstruct PetstoreClient.SecretString [:value]
+defstruct PetstoreClient.SecurityRequirement [:scheme, :scopes]
 defstruct PetstoreClient.ServerConfiguration [:description, :name, :url_template, :variables]
 defstruct PetstoreClient.ServerSentEvent [:data, :event, :id, :raw, :retry]
 defstruct PetstoreClient.ServerVariable [:default_value, :description, :enum_values]

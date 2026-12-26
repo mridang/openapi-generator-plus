@@ -427,6 +427,52 @@ final class RetryLoggingHook implements CallHook
 }
 ```
 
+### Operation metadata
+
+Every operation carries what the specification says about it: the operation id, the HTTP method, the path template, the tags, the summary, the deprecated flag, the security requirements (the schemes and scopes of each alternative) and the vendor extensions (`x-...`), each value as JSON text.
+
+- **Call hook.** The call information that a hook is told holds these values: `operationId`, `method`, `urlTemplate`, `tags`, `summary`, `deprecated`, `security` and `extensions`.
+- **Documentation.** The documentation comment of every operation method shows its tags, deprecation, security and extensions.
+- **Annotation.** Every operation method carries `#[OperationDetails]` with the same values, readable with reflection.
+
+To refuse the calls of operations with a tag such as `unsafe`, add a hook that throws when the call starts. Nothing is sent, and the caller receives the error.
+
+```php file
+use PetstoreClient\CallHook;
+use PetstoreClient\CallInfo;
+use PetstoreClient\CallObserver;
+use PetstoreClient\Client;
+
+final class RefuseUnsafe implements CallHook
+{
+    public function start(CallInfo $info, array &$headers): ?CallObserver
+    {
+        if (in_array('unsafe', $info->tags, true)) {
+            throw new \RuntimeException($info->operationId . ' is tagged unsafe');
+        }
+
+        return null;
+    }
+}
+
+$client = Client::withToken('https://api.example.com', 'your-token', callHook: new RefuseUnsafe());
+```
+
+To read the annotation:
+
+```php statements
+use PetstoreClient\Client;
+use PetstoreClient\OperationDetails;
+
+$client = Client::withToken('https://api.example.com', 'your-token');
+foreach ((new \ReflectionObject($client->documents))->getMethods() as $method) {
+    foreach ($method->getAttributes(OperationDetails::class) as $attribute) {
+        $operation = $attribute->newInstance()->operation;
+        echo $operation->operationId, ' ', implode(',', $operation->tags), PHP_EOL;
+    }
+}
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.

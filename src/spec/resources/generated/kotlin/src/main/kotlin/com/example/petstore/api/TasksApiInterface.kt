@@ -24,15 +24,31 @@ import com.example.petstore.models.Task
  * default values of the parameters live here, so an override does not restate them.
  */
 interface TasksApiInterface {
-    /** The `getCurrentTask` operation. */
+    /**
+     * The `getCurrentTask` operation.
+     *
+     * - Tags: tasks
+     */
     suspend fun getCurrentTask(options: GetCurrentTaskOptions? = null): Task
 
-    /** The `getCurrentTask` operation with its status code, headers and body. */
+    /**
+     * The `getCurrentTask` operation with its status code, headers and body.
+     *
+     * - Tags: tasks
+     */
     suspend fun getCurrentTaskWithHttpInfo(options: GetCurrentTaskOptions? = null): ApiResult<Task>
 
-    /** The request that `getCurrentTask` would send first, built and not sent. */
+    /**
+     * The request that `getCurrentTask` would send first, built and not sent.
+     *
+     * - Tags: tasks
+     */
     suspend fun getCurrentTaskAsRequest(options: GetCurrentTaskOptions? = null): BuiltRequest
 
-    /** The `getCurrentTask` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getCurrentTask` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: tasks
+     */
     suspend fun getCurrentTaskWithStreamingResponse(options: GetCurrentTaskOptions? = null): ByteStream
 }

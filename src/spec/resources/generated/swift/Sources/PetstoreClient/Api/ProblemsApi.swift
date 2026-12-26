@@ -22,6 +22,17 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
       schemeAuthenticators: schemeAuthenticators)
   }
 
+  /* What the specification says about getFallback. */
+  private static let getFallbackMetadata = OperationMetadata(
+    operationId: "getFallback",
+    method: "GET",
+    urlTemplate: "/fallbacks/{fallbackId}",
+    tags: ["problems"],
+    summary: "Read a fallback, declaring a default response",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Read a fallback, declaring a default response
   ///
   /// - Parameters:
@@ -30,6 +41,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UnexpectedFailureException`` on HTTP default with a ``UnexpectedFailure`` body
+  ///
+  /// - Tags: problems
   public func getFallback(fallbackId: String, options: GetFallbackOptions? = nil) async throws
     -> ModelResult
   {
@@ -49,6 +62,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UnexpectedFailureException`` on HTTP default with a ``UnexpectedFailure`` body
+  ///
+  /// - Tags: problems
   public func getFallbackWithHTTPInfo(fallbackId: String, options: GetFallbackOptions? = nil)
     async throws -> ApiResult<ModelResult>
   {
@@ -80,7 +95,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getFallbackMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -90,8 +105,9 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         returnType: "ModelResult",
         auth: BaseApi.noAuthSentinel,
         operation: "ProblemsApi.getFallback",
-        operationId: "getFallback",
-        urlTemplate: "/fallbacks/{fallbackId}",
+        operationId: Self.getFallbackMetadata.operationId,
+        urlTemplate: Self.getFallbackMetadata.urlTemplate,
+        metadata: Self.getFallbackMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -109,6 +125,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   /// Builds the request of getFallback and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: problems
   public func getFallbackAsRequest(fallbackId: String, options: GetFallbackOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -121,11 +139,24 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UnexpectedFailureException`` on HTTP default with a ``UnexpectedFailure`` body
+  ///
+  /// - Tags: problems
   public func getFallbackWithStreamingResponse(
     fallbackId: String, options: GetFallbackOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(getFallbackParams(fallbackId: fallbackId, options: options))
   }
+
+  /* What the specification says about getMember. */
+  private static let getMemberMetadata = OperationMetadata(
+    operationId: "getMember",
+    method: "GET",
+    urlTemplate: "/members/{memberId}",
+    tags: ["problems"],
+    summary: "Read a member, declaring a 404 with a different schema",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Read a member, declaring a 404 with a different schema
   ///
@@ -135,6 +166,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``MemberNotFoundException`` on HTTP 404 with a ``MemberNotFound`` body
+  ///
+  /// - Tags: problems
   public func getMember(memberId: String, options: GetMemberOptions? = nil) async throws
     -> ModelResult
   {
@@ -154,6 +187,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``MemberNotFoundException`` on HTTP 404 with a ``MemberNotFound`` body
+  ///
+  /// - Tags: problems
   public func getMemberWithHTTPInfo(memberId: String, options: GetMemberOptions? = nil) async throws
     -> ApiResult<ModelResult>
   {
@@ -184,7 +219,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getMemberMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -194,8 +229,9 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         returnType: "ModelResult",
         auth: BaseApi.noAuthSentinel,
         operation: "ProblemsApi.getMember",
-        operationId: "getMember",
-        urlTemplate: "/members/{memberId}",
+        operationId: Self.getMemberMetadata.operationId,
+        urlTemplate: Self.getMemberMetadata.urlTemplate,
+        metadata: Self.getMemberMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -213,6 +249,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   /// Builds the request of getMember and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: problems
   public func getMemberAsRequest(memberId: String, options: GetMemberOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -225,11 +263,24 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``MemberNotFoundException`` on HTTP 404 with a ``MemberNotFound`` body
+  ///
+  /// - Tags: problems
   public func getMemberWithStreamingResponse(memberId: String, options: GetMemberOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(getMemberParams(memberId: memberId, options: options))
   }
+
+  /* What the specification says about getProject. */
+  private static let getProjectMetadata = OperationMetadata(
+    operationId: "getProject",
+    method: "GET",
+    urlTemplate: "/projects/{projectId}",
+    tags: ["problems"],
+    summary: "Read a project, declaring a 404 with its own schema",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Read a project, declaring a 404 with its own schema
   ///
@@ -239,6 +290,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``ProjectNotFoundException`` on HTTP 404 with a ``ProjectNotFound`` body
+  ///
+  /// - Tags: problems
   public func getProject(projectId: String, options: GetProjectOptions? = nil) async throws
     -> ModelResult
   {
@@ -258,6 +311,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``ProjectNotFoundException`` on HTTP 404 with a ``ProjectNotFound`` body
+  ///
+  /// - Tags: problems
   public func getProjectWithHTTPInfo(projectId: String, options: GetProjectOptions? = nil)
     async throws -> ApiResult<ModelResult>
   {
@@ -289,7 +344,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getProjectMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -299,8 +354,9 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         returnType: "ModelResult",
         auth: BaseApi.noAuthSentinel,
         operation: "ProblemsApi.getProject",
-        operationId: "getProject",
-        urlTemplate: "/projects/{projectId}",
+        operationId: Self.getProjectMetadata.operationId,
+        urlTemplate: Self.getProjectMetadata.urlTemplate,
+        metadata: Self.getProjectMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -318,6 +374,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   /// Builds the request of getProject and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: problems
   public func getProjectAsRequest(projectId: String, options: GetProjectOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -330,11 +388,24 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``ProjectNotFoundException`` on HTTP 404 with a ``ProjectNotFound`` body
+  ///
+  /// - Tags: problems
   public func getProjectWithStreamingResponse(projectId: String, options: GetProjectOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(getProjectParams(projectId: projectId, options: options))
   }
+
+  /* What the specification says about getRange. */
+  private static let getRangeMetadata = OperationMetadata(
+    operationId: "getRange",
+    method: "GET",
+    urlTemplate: "/ranges/{rangeId}",
+    tags: ["problems"],
+    summary: "Read a range, declaring one schema for every 4XX status",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Read a range, declaring one schema for every 4XX status
   ///
@@ -344,6 +415,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``RejectedRequestException`` on HTTP 4XX with a ``RejectedRequest`` body
+  ///
+  /// - Tags: problems
   public func getRange(rangeId: String, options: GetRangeOptions? = nil) async throws -> ModelResult
   {
     let result = try await getRangeWithHTTPInfo(rangeId: rangeId, options: options)
@@ -362,6 +435,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``RejectedRequestException`` on HTTP 4XX with a ``RejectedRequest`` body
+  ///
+  /// - Tags: problems
   public func getRangeWithHTTPInfo(rangeId: String, options: GetRangeOptions? = nil) async throws
     -> ApiResult<ModelResult>
   {
@@ -391,7 +466,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getRangeMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -401,8 +476,9 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         returnType: "ModelResult",
         auth: BaseApi.noAuthSentinel,
         operation: "ProblemsApi.getRange",
-        operationId: "getRange",
-        urlTemplate: "/ranges/{rangeId}",
+        operationId: Self.getRangeMetadata.operationId,
+        urlTemplate: Self.getRangeMetadata.urlTemplate,
+        metadata: Self.getRangeMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -420,6 +496,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   /// Builds the request of getRange and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: problems
   public func getRangeAsRequest(rangeId: String, options: GetRangeOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -432,11 +510,24 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``RejectedRequestException`` on HTTP 4XX with a ``RejectedRequest`` body
+  ///
+  /// - Tags: problems
   public func getRangeWithStreamingResponse(rangeId: String, options: GetRangeOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(getRangeParams(rangeId: rangeId, options: options))
   }
+
+  /* What the specification says about getUpstream. */
+  private static let getUpstreamMetadata = OperationMetadata(
+    operationId: "getUpstream",
+    method: "GET",
+    urlTemplate: "/upstreams/{upstreamId}",
+    tags: ["problems"],
+    summary: "Read an upstream, declaring one schema for every 5XX status",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Read an upstream, declaring one schema for every 5XX status
   ///
@@ -446,6 +537,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UpstreamFailureException`` on HTTP 5XX with a ``UpstreamFailure`` body
+  ///
+  /// - Tags: problems
   public func getUpstream(upstreamId: String, options: GetUpstreamOptions? = nil) async throws
     -> ModelResult
   {
@@ -465,6 +558,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UpstreamFailureException`` on HTTP 5XX with a ``UpstreamFailure`` body
+  ///
+  /// - Tags: problems
   public func getUpstreamWithHTTPInfo(upstreamId: String, options: GetUpstreamOptions? = nil)
     async throws -> ApiResult<ModelResult>
   {
@@ -496,7 +591,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getUpstreamMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -506,8 +601,9 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         returnType: "ModelResult",
         auth: BaseApi.noAuthSentinel,
         operation: "ProblemsApi.getUpstream",
-        operationId: "getUpstream",
-        urlTemplate: "/upstreams/{upstreamId}",
+        operationId: Self.getUpstreamMetadata.operationId,
+        urlTemplate: Self.getUpstreamMetadata.urlTemplate,
+        metadata: Self.getUpstreamMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -525,6 +621,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   /// Builds the request of getUpstream and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: problems
   public func getUpstreamAsRequest(upstreamId: String, options: GetUpstreamOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -537,11 +635,24 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``UpstreamFailureException`` on HTTP 5XX with a ``UpstreamFailure`` body
+  ///
+  /// - Tags: problems
   public func getUpstreamWithStreamingResponse(
     upstreamId: String, options: GetUpstreamOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(getUpstreamParams(upstreamId: upstreamId, options: options))
   }
+
+  /* What the specification says about takeLock. */
+  private static let takeLockMetadata = OperationMetadata(
+    operationId: "takeLock",
+    method: "PUT",
+    urlTemplate: "/locks/{lockId}",
+    tags: ["problems"],
+    summary: "Take a lock, declaring one schema under two statuses",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Take a lock, declaring one schema under two statuses
   ///
@@ -552,6 +663,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``StateConflictException`` on HTTP 409 with a ``StateConflict`` body
   ///   - ``StateConflictException`` on HTTP 423 with a ``StateConflict`` body
+  ///
+  /// - Tags: problems
   public func takeLock(lockId: String, options: TakeLockOptions? = nil) async throws -> ModelResult
   {
     let result = try await takeLockWithHTTPInfo(lockId: lockId, options: options)
@@ -571,6 +684,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``StateConflictException`` on HTTP 409 with a ``StateConflict`` body
   ///   - ``StateConflictException`` on HTTP 423 with a ``StateConflict`` body
+  ///
+  /// - Tags: problems
   public func takeLockWithHTTPInfo(lockId: String, options: TakeLockOptions? = nil) async throws
     -> ApiResult<ModelResult>
   {
@@ -599,7 +714,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "PUT",
+        method: Self.takeLockMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -609,8 +724,9 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         returnType: "ModelResult",
         auth: BaseApi.noAuthSentinel,
         operation: "ProblemsApi.takeLock",
-        operationId: "takeLock",
-        urlTemplate: "/locks/{lockId}",
+        operationId: Self.takeLockMetadata.operationId,
+        urlTemplate: Self.takeLockMetadata.urlTemplate,
+        metadata: Self.takeLockMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -629,6 +745,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   /// Builds the request of takeLock and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: problems
   public func takeLockAsRequest(lockId: String, options: TakeLockOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -642,6 +760,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``StateConflictException`` on HTTP 409 with a ``StateConflict`` body
   ///   - ``StateConflictException`` on HTTP 423 with a ``StateConflict`` body
+  ///
+  /// - Tags: problems
   public func takeLockWithStreamingResponse(lockId: String, options: TakeLockOptions? = nil)
     async throws -> ByteStream
   {

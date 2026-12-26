@@ -765,6 +765,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             filePlan.add("cancellation_token.mustache", libDir, "cancellation_token.ex");
             filePlan.add("request_options.mustache", libDir, "request_options.ex");
             filePlan.add("clock.mustache", libDir, "clock.ex");
+            filePlan.add("security_requirement.mustache", libDir, "security_requirement.ex");
+            filePlan.add("operation_metadata.mustache", libDir, "operation_metadata.ex");
             filePlan.add("call_info.mustache", libDir, "call_info.ex");
             filePlan.add("call_outcome.mustache", libDir, "call_outcome.ex");
             filePlan.add("retry_info.mustache", libDir, "retry_info.ex");

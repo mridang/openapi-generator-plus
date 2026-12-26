@@ -27,6 +27,7 @@ const info: CallInfo = {
   url: "https://api.example.com/items",
   serverAddress: "api.example.com",
   clock: new FakeClock(),
+  tags: ["items"],
 };
 const outcome: CallOutcome = {
   statusCode: 200,
@@ -205,7 +206,7 @@ describe("createLoggingCallHook", () => {
     ).toEqual([
       [
         "debug",
-        "operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id",
+        "operation.name,operation.tags,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id",
       ],
     ]);
   });

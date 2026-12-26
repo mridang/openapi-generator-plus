@@ -20,52 +20,76 @@ namespace PetstoreClient.Api;
 /// </summary>
 public interface IHealthApi
 {
-    /// <summary>The <c>PingHealth</c> operation.</summary>
+    /// <summary>
+    /// The <c>PingHealth</c> operation.
+    /// <para>Tags: health</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<string> PingHealthAsync(
         PingHealthOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>PingHealth</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>PingHealth</c> operation with its status code, headers and body.
+    /// <para>Tags: health</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<string>> PingHealthWithHttpInfoAsync(
         PingHealthOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>PingHealth</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>PingHealth</c> operation, built and not sent.
+    /// <para>Tags: health</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> PingHealthAsRequestAsync(
         PingHealthOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>PingHealth</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>PingHealth</c> operation with its response body unread and undecoded.
+    /// <para>Tags: health</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> PingHealthWithStreamingResponseAsync(
         PingHealthOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ProbeHealth</c> operation.</summary>
+    /// <summary>
+    /// The <c>ProbeHealth</c> operation.
+    /// <para>Tags: health</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<string> ProbeHealthAsync(
         ProbeHealthProbeParameter probe,
         ProbeHealthOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ProbeHealth</c> operation with its status code, headers and body.</summary>
+    /// <summary>
+    /// The <c>ProbeHealth</c> operation with its status code, headers and body.
+    /// <para>Tags: health</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ApiResult<string>> ProbeHealthWithHttpInfoAsync(
         ProbeHealthProbeParameter probe,
         ProbeHealthOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The request of the <c>ProbeHealth</c> operation, built and not sent.</summary>
+    /// <summary>
+    /// The request of the <c>ProbeHealth</c> operation, built and not sent.
+    /// <para>Tags: health</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<BuiltRequest> ProbeHealthAsRequestAsync(
         ProbeHealthProbeParameter probe,
         ProbeHealthOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>The <c>ProbeHealth</c> operation with its response body unread and undecoded.</summary>
+    /// <summary>
+    /// The <c>ProbeHealth</c> operation with its response body unread and undecoded.
+    /// <para>Tags: health</para>
+    /// </summary>
     global::System.Threading.Tasks.Task<ByteStream> ProbeHealthWithStreamingResponseAsync(
         ProbeHealthProbeParameter probe,
         ProbeHealthOptions? options = null,

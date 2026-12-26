@@ -17,6 +17,7 @@ import type { Authenticator } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
 import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
+import { operationDetails, operationMetadata } from "../operation-metadata.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import { ValueSerializer } from "../value-serializer.js";
 import type { DeepInput } from "../deep-input.js";
@@ -25,6 +26,61 @@ import { Adoption, AdoptionResult, Pet } from "../models/index.js";
 import type { FindPetsByStatusOptions } from "./options/find-pets-by-status-options.js";
 import type { GetAdoptionOptions } from "./options/get-adoption-options.js";
 
+const createAdoptionOperation = operationMetadata({
+  operationId: "createAdoption",
+  method: "POST",
+  urlTemplate: "/adoptions",
+  tags: ["adoptions", "pet"],
+  summary: "Create an adoption request",
+  deprecated: false,
+  security: [[{ scheme: "adoptionAuth", scopes: ["adoptions:write"] }]],
+  extensions: {},
+});
+
+const findPetsByStatusOperation = operationMetadata({
+  operationId: "findPetsByStatus",
+  method: "GET",
+  urlTemplate: "/pet/findByStatus",
+  tags: ["pet", "adoptions"],
+  summary: "Finds Pets by status",
+  deprecated: true,
+  security: [
+    [{ scheme: "petStoreBasic", scopes: [] }],
+    [{ scheme: "petStoreBearer", scopes: [] }],
+  ],
+  extensions: {
+    "x-speakeasy-deprecation-message":
+      '"Listing by status moved to the paged catalog"',
+    "x-speakeasy-deprecation-replacement": '"listPetCatalog"',
+    "x-ms-deprecation":
+      '{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}',
+  },
+});
+
+const getAdoptionOperation = operationMetadata({
+  operationId: "getAdoption",
+  method: "GET",
+  urlTemplate: "/adoptions/{adoptionId}",
+  tags: ["adoptions"],
+  summary: "Fetch the decision on an adoption",
+  deprecated: false,
+  security: [[{ scheme: "adoptionClientAuth", scopes: ["adoptions:read"] }]],
+  extensions: {},
+});
+
+const uploadAdoptionContractOperation = operationMetadata({
+  operationId: "uploadAdoptionContract",
+  method: "PUT",
+  urlTemplate: "/adoptions/{adoptionId}/contract",
+  tags: ["adoptions"],
+  summary: "Upload the signed adoption contract",
+  deprecated: false,
+  security: [
+    [{ scheme: "petStoreBasic", scopes: [] }],
+    [{ scheme: "petStoreBearer", scopes: [] }],
+  ],
+  extensions: {},
+});
 /**
  * The contract of {@link AdoptionsApi}: every operation of the Adoptions API group and its
  * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
@@ -33,6 +89,8 @@ import type { GetAdoptionOptions } from "./options/get-adoption-options.js";
 export interface AdoptionsApiInterface {
   /**
    * The `createAdoption` operation.
+   * Tags: adoptions, pet
+   * Security: adoptionAuth (adoptions:write)
    */
   createAdoption(
     adoption: DeepInput<Adoption>,
@@ -40,6 +98,8 @@ export interface AdoptionsApiInterface {
   ): Promise<Adoption>;
   /**
    * The `createAdoption` operation with its status code, headers and body.
+   * Tags: adoptions, pet
+   * Security: adoptionAuth (adoptions:write)
    */
   createAdoptionWithHttpInfo(
     adoption: DeepInput<Adoption>,
@@ -47,6 +107,8 @@ export interface AdoptionsApiInterface {
   ): Promise<ApiResult<Adoption>>;
   /**
    * The `createAdoption` operation as a finished request that is not sent.
+   * Tags: adoptions, pet
+   * Security: adoptionAuth (adoptions:write)
    */
   createAdoptionAsRequest(
     adoption: DeepInput<Adoption>,
@@ -54,6 +116,8 @@ export interface AdoptionsApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `createAdoption` operation with its response body as an unread stream.
+   * Tags: adoptions, pet
+   * Security: adoptionAuth (adoptions:write)
    */
   createAdoptionWithStreamingResponse(
     adoption: DeepInput<Adoption>,
@@ -61,6 +125,10 @@ export interface AdoptionsApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `findPetsByStatus` operation.
+   * Tags: pet, adoptions
+   * Deprecated: yes
+   * Security: petStoreBasic or petStoreBearer
+   * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
    * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    */
   findPetsByStatus(
@@ -69,6 +137,10 @@ export interface AdoptionsApiInterface {
   ): Promise<Array<Pet>>;
   /**
    * The `findPetsByStatus` operation with its status code, headers and body.
+   * Tags: pet, adoptions
+   * Deprecated: yes
+   * Security: petStoreBasic or petStoreBearer
+   * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
    * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    */
   findPetsByStatusWithHttpInfo(
@@ -77,6 +149,10 @@ export interface AdoptionsApiInterface {
   ): Promise<ApiResult<Array<Pet>>>;
   /**
    * The `findPetsByStatus` operation as a finished request that is not sent.
+   * Tags: pet, adoptions
+   * Deprecated: yes
+   * Security: petStoreBasic or petStoreBearer
+   * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
    * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    */
   findPetsByStatusAsRequest(
@@ -85,6 +161,10 @@ export interface AdoptionsApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `findPetsByStatus` operation with its response body as an unread stream.
+   * Tags: pet, adoptions
+   * Deprecated: yes
+   * Security: petStoreBasic or petStoreBearer
+   * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
    * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    */
   findPetsByStatusWithStreamingResponse(
@@ -93,6 +173,8 @@ export interface AdoptionsApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `getAdoption` operation.
+   * Tags: adoptions
+   * Security: adoptionClientAuth (adoptions:read)
    */
   getAdoption(
     adoptionId: UUID,
@@ -101,6 +183,8 @@ export interface AdoptionsApiInterface {
   ): Promise<AdoptionResult>;
   /**
    * The `getAdoption` operation with its status code, headers and body.
+   * Tags: adoptions
+   * Security: adoptionClientAuth (adoptions:read)
    */
   getAdoptionWithHttpInfo(
     adoptionId: UUID,
@@ -109,6 +193,8 @@ export interface AdoptionsApiInterface {
   ): Promise<ApiResult<AdoptionResult>>;
   /**
    * The `getAdoption` operation as a finished request that is not sent.
+   * Tags: adoptions
+   * Security: adoptionClientAuth (adoptions:read)
    */
   getAdoptionAsRequest(
     adoptionId: UUID,
@@ -117,6 +203,8 @@ export interface AdoptionsApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getAdoption` operation with its response body as an unread stream.
+   * Tags: adoptions
+   * Security: adoptionClientAuth (adoptions:read)
    */
   getAdoptionWithStreamingResponse(
     adoptionId: UUID,
@@ -125,6 +213,8 @@ export interface AdoptionsApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `uploadAdoptionContract` operation.
+   * Tags: adoptions
+   * Security: petStoreBasic or petStoreBearer
    */
   uploadAdoptionContract(
     adoptionId: UUID,
@@ -133,6 +223,8 @@ export interface AdoptionsApiInterface {
   ): Promise<void>;
   /**
    * The `uploadAdoptionContract` operation with its status code, headers and body.
+   * Tags: adoptions
+   * Security: petStoreBasic or petStoreBearer
    */
   uploadAdoptionContractWithHttpInfo(
     adoptionId: UUID,
@@ -141,6 +233,8 @@ export interface AdoptionsApiInterface {
   ): Promise<ApiResult<void>>;
   /**
    * The `uploadAdoptionContract` operation as a finished request that is not sent.
+   * Tags: adoptions
+   * Security: petStoreBasic or petStoreBearer
    */
   uploadAdoptionContractAsRequest(
     adoptionId: UUID,
@@ -165,12 +259,15 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Create an adoption request
+   * Tags: adoptions, pet
+   * Security: adoptionAuth (adoptions:write)
    * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    * @param adoption  (required)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return Adoption
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(createAdoptionOperation)
   async createAdoption(
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
@@ -196,9 +293,12 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Create an adoption request, with its status code, headers and body.
+   * Tags: adoptions, pet
+   * Security: adoptionAuth (adoptions:write)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(createAdoptionOperation)
   async createAdoptionWithHttpInfo(
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
@@ -214,9 +314,12 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Builds the request of `createAdoption` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: adoptions, pet
+   * Security: adoptionAuth (adoptions:write)
    *
    * @returns the finished request
    */
+  @operationDetails(createAdoptionOperation)
   async createAdoptionAsRequest(
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
@@ -254,8 +357,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       operationName: "createAdoption",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "createAdoption",
-      urlTemplate: "/adoptions",
+      metadata: createAdoptionOperation,
       bodyType: "Adoption",
     });
   }
@@ -263,10 +365,13 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   /**
    * Performs `createAdoption` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: adoptions, pet
+   * Security: adoptionAuth (adoptions:write)
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(createAdoptionOperation)
   async createAdoptionWithStreamingResponse(
     adoption: DeepInput<Adoption>,
     requestOptions?: RequestOptions,
@@ -279,6 +384,10 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Finds Pets by status
+   * Tags: pet, adoptions
+   * Deprecated: yes
+   * Security: petStoreBasic or petStoreBearer
+   * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
    * @param options The query, header, form and cookie parameters.
    * @param options.status Status values that need to be considered for filter (optional) (deprecated)
    * @param options.filter Filter criteria as key-value pairs (optional)
@@ -292,6 +401,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    * @see {@link https://example.com/docs/filtering} Find out more about filtering
    */
+  @operationDetails(findPetsByStatusOperation)
   async findPetsByStatus(
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
@@ -317,12 +427,17 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Finds Pets by status, with its status code, headers and body.
+   * Tags: pet, adoptions
+   * Deprecated: yes
+   * Security: petStoreBasic or petStoreBearer
+   * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    * @see {@link https://example.com/docs/filtering} Find out more about filtering
    */
+  @operationDetails(findPetsByStatusOperation)
   async findPetsByStatusWithHttpInfo(
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
@@ -338,10 +453,15 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Builds the request of `findPetsByStatus` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: pet, adoptions
+   * Deprecated: yes
+   * Security: petStoreBasic or petStoreBearer
+   * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
    *
    * @returns the finished request
    * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    */
+  @operationDetails(findPetsByStatusOperation)
   async findPetsByStatusAsRequest(
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
@@ -434,20 +554,24 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       errorSchemas: {
         "400": ApiException.describedFactory("Invalid status value"),
       },
-      operationId: "findPetsByStatus",
-      urlTemplate: "/pet/findByStatus",
+      metadata: findPetsByStatusOperation,
     });
   }
 
   /**
    * Performs `findPetsByStatus` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: pet, adoptions
+   * Deprecated: yes
+   * Security: petStoreBasic or petStoreBearer
+   * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    * @throws BadRequestException on HTTP 400
    * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
    */
+  @operationDetails(findPetsByStatusOperation)
   async findPetsByStatusWithStreamingResponse(
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
@@ -460,6 +584,8 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Fetch the decision on an adoption
+   * Tags: adoptions
+   * Security: adoptionClientAuth (adoptions:read)
    * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
    * @param adoptionId  (required)
    * @param options The query, header, form and cookie parameters.
@@ -470,6 +596,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
+  @operationDetails(getAdoptionOperation)
   async getAdoption(
     adoptionId: UUID,
     options?: GetAdoptionOptions,
@@ -497,10 +624,13 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Fetch the decision on an adoption, with its status code, headers and body.
+   * Tags: adoptions
+   * Security: adoptionClientAuth (adoptions:read)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
+  @operationDetails(getAdoptionOperation)
   async getAdoptionWithHttpInfo(
     adoptionId: UUID,
     options?: GetAdoptionOptions,
@@ -517,9 +647,12 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Builds the request of `getAdoption` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: adoptions
+   * Security: adoptionClientAuth (adoptions:read)
    *
    * @returns the finished request
    */
+  @operationDetails(getAdoptionOperation)
   async getAdoptionAsRequest(
     adoptionId: UUID,
     options?: GetAdoptionOptions,
@@ -602,19 +735,21 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       errorSchemas: {
         "404": ApiException.describedFactory("Adoption not found"),
       },
-      operationId: "getAdoption",
-      urlTemplate: "/adoptions/{adoptionId}",
+      metadata: getAdoptionOperation,
     });
   }
 
   /**
    * Performs `getAdoption` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: adoptions
+   * Security: adoptionClientAuth (adoptions:read)
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
+  @operationDetails(getAdoptionOperation)
   async getAdoptionWithStreamingResponse(
     adoptionId: UUID,
     options?: GetAdoptionOptions,
@@ -628,12 +763,15 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Upload the signed adoption contract
+   * Tags: adoptions
+   * Security: petStoreBasic or petStoreBearer
    * @param adoptionId  (required)
    * @param body  (required)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
+  @operationDetails(uploadAdoptionContractOperation)
   async uploadAdoptionContract(
     adoptionId: UUID,
     body: BodySource,
@@ -648,10 +786,13 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Upload the signed adoption contract, with its status code, headers and body.
+   * Tags: adoptions
+   * Security: petStoreBasic or petStoreBearer
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws NotFoundException on HTTP 404
    */
+  @operationDetails(uploadAdoptionContractOperation)
   async uploadAdoptionContractWithHttpInfo(
     adoptionId: UUID,
     body: BodySource,
@@ -668,9 +809,12 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
    * Builds the request of `uploadAdoptionContract` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: adoptions
+   * Security: petStoreBasic or petStoreBearer
    *
    * @returns the finished request
    */
+  @operationDetails(uploadAdoptionContractOperation)
   async uploadAdoptionContractAsRequest(
     adoptionId: UUID,
     body: BodySource,
@@ -728,8 +872,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       errorSchemas: {
         "404": ApiException.describedFactory("Adoption not found"),
       },
-      operationId: "uploadAdoptionContract",
-      urlTemplate: "/adoptions/{adoptionId}/contract",
+      metadata: uploadAdoptionContractOperation,
     });
   }
 }
