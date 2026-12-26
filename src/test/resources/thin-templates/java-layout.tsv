@@ -11,3 +11,4 @@ swift/BetterSwiftCodegen.java	\n    /// 	continues a description inside a commen
 elixir/ElixirModelDescriptor.java	  	the indentation of a doc line inside a module attribute
 DockerFormatter.java	*	the messages of the formatter runner, no text of a template
 OptionalBlock.java	*	the check that refuses a form with a line break or an indentation
+RoundTripSamples.java	line\nbreak\ttab	a sample value of the round-trip test, whose point is the characters JSON escapes

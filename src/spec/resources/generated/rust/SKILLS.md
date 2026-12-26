@@ -595,7 +595,7 @@ fn copy_of(model: &AccessRefusal) -> AccessRefusal {
 
 ## Binary / File Uploads
 
-A raw binary request body is a `BodySource` (see Streaming). Multipart file parameters are typed as `BodySource` (`Vec<BodySource>` for a multi-file field), the same type as a raw binary body, and are streamed (see Streaming). A binary response body is returned as a `ByteStream`, which is a `futures_core::Stream` of `Bytes` (see Streaming).
+A raw binary request body is a `BodySource` (see Streaming). Multipart file parameters are typed as `BodySource` (`Vec<BodySource>` for a multi-file field), the same type as a raw binary body, and are streamed (see Streaming). A binary response body is returned as a `ByteStream`, which is a `futures_util::Stream` of `Bytes` (see Streaming).
 
 ## Comment Style
 

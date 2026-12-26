@@ -283,7 +283,7 @@ public final class JavaFilesView {
 
     /** The pieces of the document the round-trip test decodes. */
     public List<Map<String, Object>> roundTripChunks() {
-        return ended("roundTripSchemaChunks");
+        return ended("roundTripSampleChunks");
     }
 
     /** The models the round-trip test covers. */

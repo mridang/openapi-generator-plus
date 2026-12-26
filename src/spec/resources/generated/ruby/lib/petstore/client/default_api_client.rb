@@ -14,7 +14,6 @@ require 'faraday/net_http_persistent'
 require 'json'
 require 'securerandom'
 require 'openssl'
-require 'base64'
 require 'stringio'
 require 'time'
 require 'timeout'
@@ -27,11 +26,6 @@ rescue LoadError
 end
 begin
   require 'zstd-ruby'
-rescue LoadError
-  nil
-end
-begin
-  require 'mime/types'
 rescue LoadError
   nil
 end
@@ -692,7 +686,7 @@ module Petstore::Client
       response_body = if text_content_type?(content_type)
                         decode_text_body(decoded_body.to_s, content_type)
                       else
-                        Base64.strict_encode64(decoded_body.to_s)
+                        [decoded_body.to_s].pack('m0')
                       end
 
       # Gap BE+BF: header names are matched without case (ResponseHeaders

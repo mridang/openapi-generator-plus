@@ -2,7 +2,6 @@
 
 {{>api_info}}
 
-require 'base64'
 
 module {{moduleName}}
   module Auth
@@ -71,7 +70,7 @@ module {{moduleName}}
         credentials = [@username, @password.{{secretAccessor}}].map do |part|
           part.encoding == Encoding::BINARY ? part : part.encode(Encoding::UTF_8)
         end
-        { 'Authorization' => "Basic #{Base64.strict_encode64(credentials.join(':'))}" }
+        { 'Authorization' => "Basic #{[credentials.join(':')].pack('m0')}" }
       end
     end
   end

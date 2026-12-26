@@ -22,7 +22,6 @@ DEV_DEPENDENCIES = ".openapi-generator/DEV-DEPENDENCIES"
 
 _REQUIRED_TEST_DISTRIBUTIONS = {
     "docker": "docker",
-    "faker": "Faker",
     "opentelemetry.sdk.trace": "opentelemetry-sdk",
     "pytest_asyncio": "pytest-asyncio",
     "pytest_cov": "pytest-cov",

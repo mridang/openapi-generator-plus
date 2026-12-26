@@ -32,9 +32,9 @@ class JournalEntry implements \Ds\Hashable, \Stringable
     {
         return [
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName(\PetstoreClient\Models\TextEntry::class)),
+            fn(mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName(\PetstoreClient\Models\TextEntry::class)),
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            fn (mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName(\PetstoreClient\Models\LinesEntry::class)),
+            fn(mixed $d): mixed => \PetstoreClient\ObjectSerializer::deserialize(is_string($d) ? json_encode($d, JSON_THROW_ON_ERROR) : $d, \PetstoreClient\ObjectSerializer::qualifySchemaName(\PetstoreClient\Models\LinesEntry::class)),
         ];
     }
 

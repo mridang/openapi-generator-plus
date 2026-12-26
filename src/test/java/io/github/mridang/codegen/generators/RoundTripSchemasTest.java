@@ -10,9 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.mridang.codegen.generators.go.BetterGoCodegen;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.parser.OpenAPIV3Parser;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -163,13 +161,8 @@ class RoundTripSchemasTest {
         return (List<Map<String, Object>>) Objects.requireNonNull(described.get(key));
     }
 
-    private static JsonNode document(Map<String, Object> described) throws Exception {
-        final String encoded = list(described, "roundTripSchemaChunks")
-                .stream()
-                .map(chunk -> String.valueOf(chunk.get("chunk")))
-                .collect(Collectors.joining());
-        return new ObjectMapper().readTree(
-                new String(Base64.getDecoder().decode(encoded), StandardCharsets.UTF_8));
+    private static JsonNode descriptors() {
+        return new ObjectMapper().valueToTree(RoundTripSchemas.descriptors(document(), models()));
     }
 
     private static JsonNode property(JsonNode object, String name) {
@@ -184,7 +177,7 @@ class RoundTripSchemasTest {
     @Test
     @DisplayName("a discriminated parent is a union of its mapped models, each fixing the discriminator even where it is optional")
     void aDiscriminatedParentIsAUnionOfItsMappedModels() throws Exception {
-        final JsonNode document = document(describe());
+        final JsonNode document = descriptors();
         final JsonNode first = document.get("ModelFirst");
         assertAll(
                 () -> assertEquals("union", document.get("ModelBase").get("t").asText()),
@@ -198,14 +191,14 @@ class RoundTripSchemasTest {
     }
 
     @Test
-    @DisplayName("bounds, multiples, nullability and formats are carried; numbers count quarters")
+    @DisplayName("bounds, multiples, nullability and formats are carried; the bounds of a number are quarters")
     void boundsMultiplesNullabilityAndFormatsAreCarried() throws Exception {
-        final JsonNode first = document(describe()).get("ModelFirst");
+        final JsonNode first = descriptors().get("ModelFirst");
         assertAll(
                 () -> assertEquals(1, property(first, "size").get("schema").get("min").asInt()),
                 () -> assertEquals(10, property(first, "size").get("schema").get("max").asInt()),
-                () -> assertEquals(1, property(first, "ratio").get("schema").get("min").asInt()),
-                () -> assertEquals(3, property(first, "ratio").get("schema").get("max").asInt()),
+                () -> assertEquals(0.25, property(first, "ratio").get("schema").get("min").asDouble()),
+                () -> assertEquals(0.75, property(first, "ratio").get("schema").get("max").asDouble()),
                 () -> assertEquals(5, property(first, "step").get("schema").get("mult").asInt()),
                 () -> assertTrue(property(first, "note").get("schema").get("nullable").asBoolean()),
                 () -> assertEquals("date-time", property(first, "when").get("schema").get("fmt").asText()),
@@ -216,7 +209,7 @@ class RoundTripSchemasTest {
     /* A free-form object must get an object: a scalar in its place is refused by every typed SDK. */
     @Test
     void aFreeFormObjectIsAMapOfAnyValue() throws Exception {
-        final JsonNode meta = property(document(describe()).get("ModelFirst"), "meta").get("schema");
+        final JsonNode meta = property(descriptors().get("ModelFirst"), "meta").get("schema");
 
         assertEquals("map", meta.get("t").asText());
         assertEquals("any", meta.get("values").get("t").asText());
@@ -225,11 +218,12 @@ class RoundTripSchemasTest {
     @Test
     @DisplayName("a pattern a lowercase word cannot meet lists the candidates that match it")
     void aPatternAWordCannotMeetListsMatchingCandidates() throws Exception {
-        final JsonNode first = document(describe()).get("ModelFirst");
+        final JsonNode first = descriptors().get("ModelFirst");
         assertAll(
                 () -> assertEquals("[\"1/abc\"]",
                         property(first, "slug").get("schema").get("choices").toString()),
                 () -> assertFalse(property(first, "name").get("schema").has("choices")),
+                () -> assertTrue(property(first, "name").get("schema").get("words").asBoolean()),
                 () -> assertEquals(5, property(first, "name").get("schema").get("maxLen").asInt()));
     }
 
@@ -237,7 +231,7 @@ class RoundTripSchemasTest {
     @DisplayName("enums list their values, a oneOf is a union and a multipart body is left out")
     void enumsUnionsAndMultipartBodies() throws Exception {
         final Map<String, Object> described = describe();
-        final JsonNode document = document(described);
+        final JsonNode document = descriptors();
         final List<String> names = list(described, "roundTripModels")
                 .stream()
                 .map(entry -> String.valueOf(entry.get("classname")))
@@ -256,7 +250,7 @@ class RoundTripSchemasTest {
     void aRequiredListOfFilesIsAMultipartBody() throws Exception {
         final Map<String, Object> described = describe();
         assertAll(
-                () -> assertFalse(document(described).has("ModelGallery")),
+                () -> assertFalse(descriptors().has("ModelGallery")),
                 () -> assertFalse(list(described, "roundTripModels").stream()
                         .anyMatch(entry -> "ModelGallery".equals(entry.get("classname")))));
     }
@@ -264,7 +258,7 @@ class RoundTripSchemasTest {
     @Test
     @DisplayName("the base64 document is split into chunks of at most 76 characters")
     void theDocumentIsSplitIntoShortChunks() {
-        final List<Map<String, Object>> chunks = list(describe(), "roundTripSchemaChunks");
+        final List<Map<String, Object>> chunks = list(describe(), "roundTripSampleChunks");
         assertAll(
                 () -> assertTrue(chunks.size() > 1),
                 () -> assertTrue(chunks.stream()
@@ -276,7 +270,7 @@ class RoundTripSchemasTest {
     @Test
     @DisplayName("an allOf of one union is a reference to that union, not an object with no properties")
     void anAllOfOfOneUnionIsThatUnion() throws Exception {
-        final JsonNode wrapped = document(describe()).get("ModelWrapped");
+        final JsonNode wrapped = descriptors().get("ModelWrapped");
 
         assertEquals("ref", wrapped.get("t").asText());
         assertEquals("ModelEither", wrapped.get("name").asText());
@@ -285,7 +279,7 @@ class RoundTripSchemasTest {
     @Test
     @DisplayName("an allOf of a reference to an enum and a narrowing member holds only the values that stay")
     void anAllOfThatNarrowsAnEnumKeepsTheValuesThatStay() throws Exception {
-        final JsonNode narrowed = document(describe()).get("ModelNarrowed");
+        final JsonNode narrowed = descriptors().get("ModelNarrowed");
 
         assertEquals("[\"red\"]", property(narrowed, "kept").get("schema").get("values").toString());
         assertEquals("[\"green\"]", property(narrowed, "dropped").get("schema").get("values").toString());
@@ -294,7 +288,7 @@ class RoundTripSchemasTest {
     @Test
     @DisplayName("an allOf that restates a referenced list is drawn as a list")
     void anAllOfThatRestatesAListIsAList() throws Exception {
-        final JsonNode restated = document(describe()).get("ModelRestated");
+        final JsonNode restated = descriptors().get("ModelRestated");
 
         assertEquals("array", property(restated, "labels").get("schema").get("t").asText());
     }

@@ -270,9 +270,9 @@ impl serde::ser::SerializeStructVariant for FiniteFloatCheck {
 }
 
 /// Percent-encodes the JSON text of a `content:` cookie parameter. Only
-/// A-Z a-z 0-9 - _ ~ stay literal: `urlencoding` keeps the dot, so it is encoded too.
+/// A-Z a-z 0-9 - _ ~ stay literal: `percent_encode` keeps the dot, so it is encoded too.
 pub fn encode_content_cookie(json: &str) -> String {
-    urlencoding::encode(json).replace('.', "%2E")
+    crate::value_serializer::percent_encode(json).replace('.', "%2E")
 }
 
 /// Serializes an object to a JSON string.
@@ -1842,7 +1842,7 @@ mod tests {
     fn a_content_cookie_value_is_encoded_to_the_shared_percent_encoded_bytes() {
         let value = serde_json::json!({"k": "a b~*\u{e9}"});
         let json = object_serializer::serialize(&value).expect("serializes");
-        let cookie = urlencoding::encode(&json).into_owned();
+        let cookie = crate::value_serializer::percent_encode(&json);
         assert_eq!(cookie, "%7B%22k%22%3A%22a%20b~%2A%C3%A9%22%7D");
         assert!(cookie.chars().all(|c| {
             let o = c as u32;
@@ -2193,7 +2193,7 @@ mod tests {
         let json = object_serializer::serialize(&value).expect("serializes");
         assert_eq!(
             "%7B%22q%22%3A%22x%2Fy%3Fz%3D1%26w%22%7D",
-            urlencoding::encode(&json).into_owned()
+            crate::value_serializer::percent_encode(&json)
         );
     }
 

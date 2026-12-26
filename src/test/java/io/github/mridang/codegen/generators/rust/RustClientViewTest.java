@@ -392,6 +392,15 @@ class RustClientViewTest {
     }
 
     @Test
+    void theContainerLibraryIsListedForTheWholeTestTreeOnly() {
+        assertEquals(List.of(), view.testcontainersDevDependencyLines());
+        data.put("generateTests", true);
+        assertEquals(
+                List.of("testcontainers 0.24  # tests/testcontainers_helper.rs"),
+                view.testcontainersDevDependencyLines());
+    }
+
+    @Test
     void theRustlsDevDependencyIsListedForTheUnitTests() {
         data.put("hasUnitTests", true);
         assertEquals(List.of("rustls 0.23  # tests/raw_server.rs"), view.rustlsDevDependencyLines());

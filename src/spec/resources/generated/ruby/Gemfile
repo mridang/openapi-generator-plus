@@ -8,11 +8,8 @@ ruby '>= 4.0'
 # Ruby 4.0 base image, so bundler reuses the copy the image ships.
 gem 'bigdecimal', '>= 3.1', '< 5'
 
-# base64 and json are default gems that Ruby is unbundling from the standard
-# library (base64 is no longer a default gem on Ruby 3.4+). The generated
-# runtime requires both, so declare them as runtime dependencies rather than
-# relying on them being preinstalled. Set is core since Ruby 3.2.
-gem 'base64', '~> 0.3'
+# json is a default gem that Ruby may unbundle from the standard library, so it
+# is declared rather than relied on being preinstalled. Set is core since Ruby 3.2.
 gem 'dry-struct', '~> 1.6'
 gem 'dry-types', '~> 1.7'
 gem 'faraday', '~> 2.0'
@@ -25,7 +22,6 @@ group :development, :test do
   gem 'better_coverage', '~> 1.1'
   gem 'bundler-audit', '~> 0.9', require: false
   gem 'docker-api', '~> 2.4'
-  gem 'faker', '~> 3.5'
   gem 'minitest', '~> 5.0'
   gem 'opentelemetry-metrics-sdk', '~> 0.12'
   gem 'opentelemetry-sdk', '~> 1.5'

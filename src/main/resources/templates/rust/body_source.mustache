@@ -6,7 +6,7 @@ use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
 use bytes::Bytes;
-use futures_core::Stream;
+use futures_util::Stream;
 
 /// The chunks of a request body in order, ending after the last one. A read
 /// that fails is the last item and fails the request.

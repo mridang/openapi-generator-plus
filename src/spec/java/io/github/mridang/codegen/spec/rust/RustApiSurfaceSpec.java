@@ -53,6 +53,6 @@ public class RustApiSurfaceSpec extends AbstractApiSurfaceSpec implements RustSp
                 Pattern.compile(
                         "^(?!impl[<\\s]).*\\b(reqwest|serde|serde_json|serde_repr|opentelemetry"
                                 + "|tokio|bytes|futures_core|futures_util|flate2|brotli|zstd|regex"
-                                + "|base64|sha2|encoding_rs|urlencoding|chrono|uuid|rust_decimal)::"));
+                                + "|base64|sha2|encoding_rs|chrono|uuid|rust_decimal)::"));
     }
 }

@@ -1314,7 +1314,7 @@ describe 'DefaultApiClientUnit' do
     end
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
     response = client.send_request('GET', 'http://localhost/bin', {}, nil)
-    _(response.body).must_equal Base64.strict_encode64(bytes)
+    _(response.body).must_equal [bytes].pack('m0')
     stubs.verify_stubbed_calls
   end
 

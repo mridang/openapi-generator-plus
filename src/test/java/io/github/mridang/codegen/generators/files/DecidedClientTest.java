@@ -55,7 +55,7 @@ class DecidedClientTest {
       assertEquals(name, method.invoke(client), name);
       members++;
     }
-    assertEquals(42, members);
+    assertEquals(43, members);
   }
 
   @Test

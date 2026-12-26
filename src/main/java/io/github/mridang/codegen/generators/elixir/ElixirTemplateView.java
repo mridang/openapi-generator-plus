@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
  */
 public final class ElixirTemplateView {
 
+    private static final List<String> NO_LINES = List.of();
     private final Map<String, Object> properties;
     private final UnaryOperator<String> comment;
 
@@ -57,11 +58,14 @@ public final class ElixirTemplateView {
         return OptionalBlock.of(isSet("hasUnitTests") ? "\"apps/*/test/\"," : null);
     }
 
-    /** The line of the dependency list for the round trip test, which only the whole test tree has. */
+    /**
+     * The test dependency a template of an older version listed.
+     *
+     * @deprecated empty, because the round-trip test needs no library (D1132)
+     */
+    @Deprecated
     public List<String> roundTripDependencyLines() {
-        return OptionalBlock.of(isSet("generateTests")
-                ? "stream_data ~> 1.1  # test/object_serializer_test.exs (the D220 round trip)"
-                : null);
+        return NO_LINES;
     }
 
     /** The clause that passes over an absent three-state field, none when the package has no such field (D460). */

@@ -254,7 +254,7 @@ template swift/test/BaseApiTests.mustache
 template swift/test/PaginatorTests.mustache
 template swift/test/ObjectSerializerTests.mustache
 loop decided.clientRoundTripModels
-loop decided.clientRoundTripSchemaChunks
+loop decided.clientRoundTripSampleChunks
 template swift/test/ServerConfigurationTests.mustache
 loop swiftClient.protocolParts
 loop swiftClient.serverConfigs

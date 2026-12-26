@@ -2,7 +2,6 @@
 
 {{>api_info}}
 
-require 'base64'
 require 'cgi/escape'
 
 module {{moduleName}}
@@ -33,7 +32,7 @@ module {{moduleName}}
           # keeps '~' unreserved; map it back so every SDK emits byte-identical
           # credentials (space stays '+' for the form).
           joined = [client_id, client_secret].map { |part| CGI.escape(part).gsub('%7E', '~') }.join(':')
-          [{}, { 'Authorization' => "Basic #{Base64.strict_encode64(joined)}" }]
+          [{}, { 'Authorization' => "Basic #{[joined].pack('m0')}" }]
         end
       end
     end

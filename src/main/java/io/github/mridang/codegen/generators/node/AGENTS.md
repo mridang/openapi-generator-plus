@@ -111,7 +111,7 @@ Test: `test/api/pet-api.test.mustache`.
 
 ### Dependencies: pure JS only (S10, 2026-11-16)
 Rule: a small pure library or a version bump is acceptable when it standardises behaviour; never a dependency that needs a native binary.
-Why: native binaries break the fetch-only runtimes and the container builds. `undici` is optional and pure JS.
+Why: native binaries break the fetch-only runtimes and the container builds. `undici` is pure JS and a normal dependency, because the Node transport imports it when it loads (D1131).
 Where: `package.mustache`.
 Test: `NodeClientSpec` (`npm test`).
 

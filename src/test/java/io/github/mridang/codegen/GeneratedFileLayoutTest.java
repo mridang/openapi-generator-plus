@@ -292,6 +292,8 @@ class GeneratedFileLayoutTest {
           "the optional OpenTelemetry adapter, shipped only where the language has a stable API package");
     }
     allow(ALLOWED_EXTRA, "go", "otelhook", "the optional OpenTelemetry adapter, its own Go package");
+    allow(ALLOWED_EXTRA, "go", "codecs", "the opt-in br and zstd decoders, their own Go package (D1133)");
+    allow(ALLOWED_EXTRA, "go", "codec", "the internal registry that package fills when it is imported");
     allow(
         ALLOWED_EXTRA,
         "python",

@@ -343,8 +343,8 @@ These features are the same in all twelve languages:
 | Ruby | gzip, deflate; br and zstd with an optional gem | Recipe | Yes |
 | Node.js | gzip, deflate, br; zstd where the runtime has it | Adapter | Yes on Node.js, but not where only `fetch` exists |
 | Dart | gzip, deflate | Recipe | Yes, but not in a browser |
-| Go | gzip, deflate, br, zstd | Adapter | Yes |
-| Rust | gzip, deflate, br, zstd | Adapter, with the feature `opentelemetry` | Yes, but not in a browser |
+| Go | gzip, deflate; br and zstd with the package `pkg/codecs` | Adapter | Yes |
+| Rust | gzip, deflate, br, zstd, each a feature that is on | Adapter, with the feature `opentelemetry` | Yes, but not in a browser |
 | Swift | gzip, deflate | Recipe | Yes on Apple systems, but not on Linux |
 | Elixir | gzip, deflate; br with an optional library, zstd on OTP 28 | Recipe | Yes |
 

@@ -84,11 +84,17 @@ import Testing
     var clock: any SDKClock = SystemClock()
     private let lock = NSLock()
     private var _callCount = 0
+    private var _answeredCount = 0
     private let responseBody: String
     private let delayNanos: UInt64
 
     var callCount: Int {
       lock.withLock { _callCount }
+    }
+
+    /// How many requests were answered.
+    var answeredCount: Int {
+      lock.withLock { _answeredCount }
     }
 
     init(responseBody: String, delayNanos: UInt64 = 50_000_000) {
@@ -111,6 +117,7 @@ import Testing
       if delayNanos > 0 {
         try? await _Concurrency.Task.sleep(nanoseconds: delayNanos)
       }
+      lock.withLock { _answeredCount += 1 }
       return ApiHttpResponse(statusCode: 200, body: responseBody, headers: [:])
     }
   }
@@ -1389,7 +1396,6 @@ import Testing
     manager.setApiClient(client)
     let params = ["grant_type": "client_credentials"]
 
-    let started = Date()
     let waiter = _Concurrency.Task {
       try await manager.getAccessToken(tokenURL: "https://auth.example.com/token", params: params)
     }
@@ -1397,7 +1403,7 @@ import Testing
     waiter.cancel()
     let outcome = await waiter.result
     #expect(throws: CancellationError.self) { try outcome.get() }
-    #expect(Date().timeIntervalSince(started) < 2.0)
+    #expect(client.answeredCount == 0, "the caller did not wait for the token endpoint")
 
     let token = try await manager.getAccessToken(
       tokenURL: "https://auth.example.com/token", params: params)

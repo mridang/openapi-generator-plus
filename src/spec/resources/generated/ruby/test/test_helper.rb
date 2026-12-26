@@ -20,7 +20,6 @@ REQUIRED_TEST_GEMS = {
   'better_junit' => 'better_coverage',
   'testcontainers' => 'testcontainers',
   'docker' => 'docker-api',
-  'faker' => 'faker',
   'opentelemetry/sdk' => 'opentelemetry-sdk',
   'opentelemetry-metrics-sdk' => 'opentelemetry-metrics-sdk'
 }.freeze

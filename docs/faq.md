@@ -40,7 +40,7 @@ Decision D145: a duration is the language's own duration type, `time.Duration` i
 
 ## How do I decode zstd or brotli where the SDK has no codec for it?
 
-Register a content decoder on the transport options: an encoding name and a function from the encoded body bytes to the decoded bytes. The SDK then advertises that name in `Accept-Encoding` on a buffered call and decodes a body sent with it through your function. No codec library is bundled, so you choose the one you trust. See [D205](decisions.md#d205-response-compression-is-pluggable).
+Register a content decoder on the transport options: an encoding name and a function from the encoded body bytes to the decoded bytes. The SDK then advertises that name in `Accept-Encoding` on a buffered call and decodes a body sent with it through your function. Go has a package for `br` and `zstd` that you import once (`pkg/codecs`), and Rust has a feature for each codec. For any other encoding you choose the library you trust. See [D205](decisions.md#d205-response-compression-is-pluggable).
 
 ## Can I map a schema to my own type with `typeMappings` or `importMappings`?
 
@@ -48,7 +48,7 @@ No. Decision D221: the OpenAPI Generator options `typeMappings` and `importMappi
 
 ## How are the models tested?
 
-Every model in the specification is round-tripped by the generated test suite (D220): it is filled with random values its schema allows, drawn from a seeded faker library of the language, encoded to JSON, decoded, and compared with the model's own equality. The seed is fixed, so a failure is reproducible. The faker library of each language is named in the Testing section of its language page.
+Every model in the specification is round-tripped by the generated test suite (D220): it is filled with sample values its schema allows, decoded, encoded to JSON, decoded again, and compared with the model's own equality. The sample values are one fixed list in the generator, so the twelve SDKs test the same documents and none of them needs a faker library (D1132).
 
 ## Why is a property written as `null` when I set it to null?
 

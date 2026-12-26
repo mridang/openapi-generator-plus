@@ -13,7 +13,7 @@ use std::collections::VecDeque;
 use std::pin::Pin;
 use std::task::{Context, Poll};
 
-use futures_core::Stream;
+use futures_util::Stream;
 
 use crate::api_http_response::ResponseHeaders;
 use crate::byte_stream::ByteStream;

@@ -41,7 +41,9 @@ class SwiftProjectViewTest {
         assertEquals(" examples", view.examplesOperand());
     }
 
+    /* The manifest no longer prints it, but a user's own template may. */
     @Test
+    @SuppressWarnings("deprecation")
     void theTestsSeparatorIsACommaOnlyWhenThePackageHasTests() {
         assertEquals("", view.testsSeparator());
         properties.put("generateTests", true);

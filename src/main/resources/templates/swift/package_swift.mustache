@@ -27,6 +27,12 @@ let strictSettings: [SwiftSetting] =
         )
     ]
 
+/* The documentation plugin serves `make docs` alone, which sets SWIFT_SDK_DOCS. */
+let documentation: [Package.Dependency] =
+    ProcessInfo.processInfo.environment["SWIFT_SDK_DOCS"] == nil
+    ? []
+    : [.package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.3.0")]
+
 let package = Package(
     name: "{{packageName}}",
     platforms: [
@@ -44,8 +50,8 @@ let package = Package(
     dependencies: [
         /* The logger of LoggingCallHook. SwiftPM has no optional dependency for a tools version
            6.0 manifest; swift-log is an API only and nothing is logged until that hook is set. */
-        .package(url: "https://github.com/apple/swift-log", from: "1.6.0"),
-        .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.3.0"){{{swiftProject.testsSeparator}}}{{#swiftProject.when.tests}}
+        .package(url: "https://github.com/apple/swift-log", from: "1.6.0")
+    ] + documentation{{#swiftProject.when.tests}} + [
         /* Test-only: the integration tests run the containers through testcontainers-swift. */
         .package(url: "https://github.com/mridang/testcontainers-swift", from: "1.0.5"),
         /* Test-only: the trace-context tests configure a real OpenTelemetry
@@ -57,8 +63,8 @@ let package = Package(
            testcontainers-swift (through async-http-client), so naming them
            adds no new code to the build. */
         .package(url: "https://github.com/apple/swift-nio", from: "2.65.0"),
-        .package(url: "https://github.com/apple/swift-nio-ssl", from: "2.27.0"){{/swiftProject.when.tests}}
-    ],
+        .package(url: "https://github.com/apple/swift-nio-ssl", from: "2.27.0")
+    ]{{/swiftProject.when.tests}},
     targets: [
         .target(
             name: "{{packageName}}",

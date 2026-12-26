@@ -58,7 +58,7 @@ import org.openapitools.codegen.model.OperationsMap;
  * for transport and Symfony Serializer for model
  * deserialization. All identifiers follow camelCase naming
  * for variables and methods, and PascalCase for classes.
- * Output is formatted with PHP-CS-Fixer and PHPCBF inside a
+ * Output is formatted with Rector and PHPCBF inside a
  * Docker container to ensure consistent style across all
  * generated source files.
  */
@@ -337,8 +337,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             "ln -s /opt/vendor vendor",
             "export COMPOSER_VENDOR_DIR=/opt/vendor",
             "COMPOSER_PROCESS_TIMEOUT=600 composer install --no-interaction --prefer-dist",
-            // The three tools are CPU-bound, and on a large spec they take longer than
-            // generation itself. The JIT applies to each of them and to the worker
+            // Both tools are CPU-bound, and on a large spec they take longer than
+            // generation itself. The JIT applies to both and to the worker
             // processes they start, which inherit the variable.
             "mkdir -p /tmp/php-ini",
             "printf '%s\\n' opcache.enable_cli=1 opcache.jit=tracing opcache.jit_buffer_size=128M"
@@ -346,16 +346,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             "export PHP_INI_SCAN_DIR=:/tmp/php-ini",
             // Rector first, as a client's own `make format` does after
             // generating: it rewrites to the configured PHP level and
-            // quality sets, and php-cs-fixer then settles the layout. It runs in
+            // quality sets, and phpcbf then settles the layout. It runs in
             // parallel from rector.php. Without --no-diffs a worker sends the diff of
             // every file back in one message, and a large spec overflows that buffer.
             "vendor/bin/rector process --no-progress-bar --no-diffs",
-            // php-cs-fixer takes its parallel mode from the config only, and the shipped
-            // config is the client's, so it is switched on by a config that wraps it.
-            "printf '%s\\n' \"<?php return (require '/app/.php-cs-fixer.dist.php')"
-                + "->setParallelConfig(new PhpCsFixer\\\\Runner\\\\Parallel\\\\ParallelConfig($(nproc), 4, 1800));\""
-                + " > /tmp/php-cs-fixer.php",
-            "vendor/bin/php-cs-fixer fix --quiet --config=/tmp/php-cs-fixer.php",
             // phpcbf's own --parallel needs ext-pcntl, which the image does not have, so
             // the files phpcs would visit are dealt out, largest first, to shards that run
             // side by side.
@@ -506,7 +500,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             filePlan.add("phpstan_neon.mustache", "", "phpstan.neon");
             filePlan.add("rector.mustache", "", "rector.php");
             filePlan.add("phpcs_xml.mustache", "", "phpcs.xml");
-            filePlan.add("php_cs_fixer.mustache", "", ".php-cs-fixer.dist.php");
             filePlan.add("phpdoc_dist_xml.mustache", "", "phpdoc.dist.xml");
             filePlan.add("makefile.mustache", "", "Makefile");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");

@@ -52,14 +52,6 @@ class ElixirTemplateViewTest {
     }
 
     @Test
-    void theRoundTripDependencyIsListedOnlyWithTheWholeTestTree() {
-        assertEquals(
-                List.of("stream_data ~> 1.1  # test/object_serializer_test.exs (the D220 round trip)"),
-                of(Map.of("generateTests", true)).roundTripDependencyLines());
-        assertEquals(List.of(), of(Map.of("hasUnitTests", true)).roundTripDependencyLines());
-    }
-
-    @Test
     void anAbsentThreeStateFieldIsPassedOverAndNotSent() {
         final ElixirTemplateView threeState = of(Map.of("threeStateOptional", true, "moduleName", "Acme"));
         assertEquals(
@@ -75,5 +67,11 @@ class ElixirTemplateViewTest {
         assertEquals(List.of(), of(Map.of("hasUnitTests", false)).testsDirectories());
         assertEquals(List.of("\"apps/*/test/\","), of(Map.of("hasUnitTests", true)).appsTestsDirectories());
         assertEquals(List.of(), of(Map.of()).appsTestsDirectories());
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void theRoundTripNeedsNoDependency() {
+        assertEquals(List.of(), of(Map.of("generateTests", true)).roundTripDependencyLines());
     }
 }

@@ -7,7 +7,9 @@ build:
 	dotnet build
 
 test:
-	dotnet test --verbosity normal
+	dotnet test --verbosity normal -- --results-directory .out/reports \
+		--report-trx --report-trx-filename results.trx \
+		--coverage --coverage-output-format cobertura --coverage-output coverage.xml
 
 lint:
 	dotnet csharpier check .

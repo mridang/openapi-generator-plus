@@ -481,8 +481,9 @@ class MetadataTest {
         val manifest = java.io.File("build.gradle.kts").readText()
         declared.readLines().map { it.trim() }.filter { it.isNotEmpty() }.forEach { entry ->
             val coordinate = entry.substringBefore(' ')
+            // A dependency whose version comes from a BOM is declared without one.
             assertTrue(
-                manifest.contains("$coordinate:"),
+                manifest.contains("$coordinate:") || manifest.contains("$coordinate\""),
                 "build.gradle.kts does not declare $coordinate, which " +
                     ".openapi-generator/DEV-DEPENDENCIES lists as required by the generated " +
                     "tests. Add it to the jvmTest source set; the generator cannot edit a " +

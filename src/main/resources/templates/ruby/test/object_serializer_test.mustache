@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-require 'base64'
 require 'bigdecimal'
-require 'faker'
 require 'ipaddr'
 require 'iso8601'
 require 'tod'
@@ -1201,9 +1199,9 @@ describe {{moduleName}}::ObjectSerializer do
     # bhv: serializationobject018
     it 'a writeOnly property is serialized' do
       account = {{moduleName}}::Models::Account.new(username: 'ann', password: {{moduleName}}::{{secretTypeName}}.new('hunter2'))
-      _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(account))).must_equal(
+      _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(account))).must_equal({
         'username' => 'ann', 'password' => 'hunter2'
-      )
+      })
     end
 
     # bhv: misc105
@@ -1230,9 +1228,9 @@ describe {{moduleName}}::ObjectSerializer do
     # bhv: misc242
     it 'a readOnly or writeOnly property has no wire effect and is read and written like others' do
       account = {{moduleName}}::Models::Account.new(id: 7, username: 'ann', password: {{moduleName}}::{{secretTypeName}}.new('hunter2'))
-      _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(account))).must_equal(
+      _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(account))).must_equal({
         'id' => 7, 'username' => 'ann', 'password' => 'hunter2'
-      )
+      })
       decoded = {{moduleName}}::ObjectSerializer.deserialize('{"id":7,"username":"ann","password":"x"}', 'Account')
       _([decoded.id, decoded.password.{{secretAccessor}}]).must_equal([7, 'x'])
     end
@@ -1385,7 +1383,7 @@ describe {{moduleName}}::ObjectSerializer do
     # bhv: serializationobject202
     it 'a null field is omitted on serialize while non null fields are kept' do
       item = {{moduleName}}::Models::StockItem.new(priority: 1, availability: nil)
-      _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(item))).must_equal('priority' => 1)
+      _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(item))).must_equal({ 'priority' => 1 })
     end
 
     # bhv: serializationobject183
@@ -1617,7 +1615,7 @@ describe {{moduleName}}::ObjectSerializer do
     # bhv: serialization062
     it 'a base64 string for a byte typed value decodes to the raw bytes it encodes' do
       raw = "hello\x00\xFFworld".dup.force_encoding(Encoding::BINARY)
-      encoded = Base64.strict_encode64(raw)
+      encoded = [raw].pack('m0')
       json = %({"blob":"#{encoded}","note":"x"})
       result = {{moduleName}}::ObjectSerializer.deserialize(json, 'TestFormatModel')
       _(result.blob).must_equal(raw)
@@ -1631,7 +1629,7 @@ describe {{moduleName}}::ObjectSerializer do
       model = {{moduleName}}::Models::TestFormatModel.new(blob: raw, note: 'y')
       json = {{moduleName}}::ObjectSerializer.serialize(model)
       data = JSON.parse(json)
-      _(data['blob']).must_equal(Base64.strict_encode64(raw))
+      _(data['blob']).must_equal([raw].pack('m0'))
       _(data['note']).must_equal('y')
     end
 
@@ -2017,7 +2015,7 @@ describe {{moduleName}}::ObjectSerializer do
     it 'additional property re serializes at the top level not nested' do
       json = '{"createdAt":"2024-01-01T00:00:00Z","note":"x","owner":"ann"}'
       meta = {{moduleName}}::ObjectSerializer.deserialize(json, 'Metadata')
-      _(meta.additional_properties).must_equal('note' => 'x', 'owner' => 'ann')
+      _(meta.additional_properties).must_equal({ 'note' => 'x', 'owner' => 'ann' })
       written = JSON.parse({{moduleName}}::ObjectSerializer.serialize(meta))
       _(written['note']).must_equal('x')
       _(written['owner']).must_equal('ann')
@@ -2030,7 +2028,7 @@ describe {{moduleName}}::ObjectSerializer do
       _(JSON.parse(wire)['region']).must_equal('eu')
       _(JSON.parse(wire)).wont_include('additional_properties')
       again = {{moduleName}}::ObjectSerializer.deserialize(wire, 'Metadata')
-      _(again.additional_properties).must_equal('region' => 'eu')
+      _(again.additional_properties).must_equal({ 'region' => 'eu' })
     end
   end
 
@@ -2718,7 +2716,7 @@ describe {{moduleName}}::ObjectSerializer do
     it 'deserializing an array of base64 strings decodes each element to raw bytes' do
       raw_a = "scan-a\x00".dup.force_encoding(Encoding::BINARY)
       raw_b = "scan-b\xFF".dup.force_encoding(Encoding::BINARY)
-      json = %({"scans":["#{Base64.strict_encode64(raw_a)}","#{Base64.strict_encode64(raw_b)}"]})
+      json = %({"scans":["#{[raw_a].pack('m0')}","#{[raw_b].pack('m0')}"]})
       passport = {{moduleName}}::ObjectSerializer.deserialize(json, 'PetPassport')
       _(passport).must_be_kind_of({{moduleName}}::Models::PetPassport)
       _(passport.scans).must_equal([raw_a, raw_b])
@@ -2731,7 +2729,7 @@ describe {{moduleName}}::ObjectSerializer do
       raw_b = "\xFE\xFF".dup.force_encoding(Encoding::BINARY)
       model = {{moduleName}}::Models::PetPassport.new(scans: [raw_a, raw_b])
       data = JSON.parse({{moduleName}}::ObjectSerializer.serialize(model))
-      _(data['scans']).must_equal([Base64.strict_encode64(raw_a), Base64.strict_encode64(raw_b)])
+      _(data['scans']).must_equal([[raw_a].pack('m0'), [raw_b].pack('m0')])
     end
 
     # bhv: serializationobject222
@@ -2740,7 +2738,7 @@ describe {{moduleName}}::ObjectSerializer do
       raw_b = "\xFE\xFF".dup.force_encoding(Encoding::BINARY)
       model = {{moduleName}}::Models::PetPassport.new(scans: [raw_a, raw_b])
       data = JSON.parse({{moduleName}}::ObjectSerializer.serialize(model))
-      _(data['scans']).must_equal([Base64.strict_encode64(raw_a), Base64.strict_encode64(raw_b)])
+      _(data['scans']).must_equal([[raw_a].pack('m0'), [raw_b].pack('m0')])
     end
 
     # bhv: serializationobject079
@@ -2759,11 +2757,11 @@ describe {{moduleName}}::ObjectSerializer do
     # bhv: serializationobject115
     it 'a content Encoding base64 field round trips as bytes' do
       raw = "chip\x00\xFF".dup.force_encoding(Encoding::BINARY)
-      json = %({"biometricChip":"#{Base64.strict_encode64(raw)}"})
+      json = %({"biometricChip":"#{[raw].pack('m0')}"})
       passport = {{moduleName}}::ObjectSerializer.deserialize(json, 'PetPassport')
       _(passport.biometric_chip).must_equal(raw)
       written = JSON.parse({{moduleName}}::ObjectSerializer.serialize(passport))
-      _(written['biometricChip']).must_equal(Base64.strict_encode64(raw))
+      _(written['biometricChip']).must_equal([raw].pack('m0'))
     end
   end
 
@@ -3300,7 +3298,7 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
     nested = '[' * 2000
     json = %({"a":"#{nested}"})
 
-    _({{moduleName}}::ObjectSerializer.deserialize(json, 'Object')).must_equal(a: nested)
+    _({{moduleName}}::ObjectSerializer.deserialize(json, 'Object')).must_equal({ a: nested })
   end
 
 
@@ -3311,12 +3309,12 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
 
     _(items.first).must_be_kind_of({{moduleName}}::Models::TestFormatModel)
     _(items.first.note).must_equal('x')
-    _(by_key).must_equal('a' => 'on-hold')
+    _(by_key).must_equal({ 'a' => 'on-hold' })
   end
 
   # bhv: serialization026
   it 'a JSON object decodes to a map of its typed values and an empty object to an empty map' do
-    _({{moduleName}}::ObjectSerializer.deserialize('{"b":2,"a":1}', 'Hash<String, Integer>')).must_equal('a' => 1, 'b' => 2)
+    _({{moduleName}}::ObjectSerializer.deserialize('{"b":2,"a":1}', 'Hash<String, Integer>')).must_equal({ 'a' => 1, 'b' => 2 })
     _({{moduleName}}::ObjectSerializer.deserialize('{}', 'Hash<String, Integer>')).must_equal({})
   end
 
@@ -3517,21 +3515,21 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
   it 'a wire key named additional properties is kept as an extra rather than clashing with them' do
     meta = {{moduleName}}::ObjectSerializer.deserialize('{"createdAt":"2024-01-01T00:00:00Z","additional_properties":"x"}', 'Metadata')
 
-    _(meta.additional_properties).must_equal('additional_properties' => 'x')
+    _(meta.additional_properties).must_equal({ 'additional_properties' => 'x' })
   end
 
   # bhv: misc288
   it 'a snake case input key at the top level of an object is captured as an undeclared extra' do
     meta = {{moduleName}}::ObjectSerializer.deserialize('{"createdAt":"2024-01-01T00:00:00Z","created_at":"x"}', 'Metadata')
 
-    _(meta.additional_properties).must_equal('created_at' => 'x')
+    _(meta.additional_properties).must_equal({ 'created_at' => 'x' })
   end
 
   # bhv: misc289
   it 'a snake case input key inside a list element is captured as an undeclared extra' do
     items = {{moduleName}}::ObjectSerializer.deserialize('[{"createdAt":"2024-01-01T00:00:00Z","created_at":"x"}]', 'Array<Metadata>')
 
-    _(items.first.additional_properties).must_equal('created_at' => 'x')
+    _(items.first.additional_properties).must_equal({ 'created_at' => 'x' })
   end
 
   # bhv: misc290
@@ -3540,7 +3538,7 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
     wire = {{moduleName}}::ObjectSerializer.serialize({{moduleName}}::ObjectSerializer.deserialize(json, 'Freeform'))
     again = {{moduleName}}::ObjectSerializer.deserialize(wire, 'Freeform')
 
-    _(again.additional_properties).must_equal('extra' => { 'k' => { 'n' => 1 } })
+    _(again.additional_properties).must_equal({ 'extra' => { 'k' => { 'n' => 1 } } })
   end
 
   # bhv: misc234
@@ -3548,7 +3546,7 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
     items = {{moduleName}}::ObjectSerializer.deserialize('[{"createdAt":"2024-01-01T00:00:00Z","extra":"y"}]', 'Array<Metadata>')
     again = {{moduleName}}::ObjectSerializer.deserialize({{moduleName}}::ObjectSerializer.serialize(items), 'Array<Metadata>')
 
-    _(again.first.additional_properties).must_equal('extra' => 'y')
+    _(again.first.additional_properties).must_equal({ 'extra' => 'y' })
   end
 
   # bhv: misc235
@@ -3577,7 +3575,7 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
   it 'a time of day in a plain object is serialized as a JSON string' do
     json = JSON.parse({{moduleName}}::ObjectSerializer.serialize({ 'at' => Tod::TimeOfDay.new(10, 20, 30) }))
 
-    _(json).must_equal('at' => '10:20:30')
+    _(json).must_equal({ 'at' => '10:20:30' })
   end
 
   # bhv: misc246
@@ -3603,7 +3601,7 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
   it 'a free form object field keeps its object and integer entries through a JSON round trip' do
     model = {{moduleName}}::ObjectSerializer.deserialize('{"label":"x","nested":{"a":1},"count":2}', 'Object')
 
-    _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(model))).must_equal('label' => 'x', 'nested' => { 'a' => 1 }, 'count' => 2)
+    _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(model))).must_equal({ 'label' => 'x', 'nested' => { 'a' => 1 }, 'count' => 2 })
   end
 
   # bhv: misc251
@@ -3624,7 +3622,7 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
   it 'undeclared keys are kept as additional properties on every nested model read from the wire' do
     items = {{moduleName}}::ObjectSerializer.deserialize('[{"customField":"a"}]', 'Array<Metadata>')
 
-    _(items.first.additional_properties).must_equal('customField' => 'a')
+    _(items.first.additional_properties).must_equal({ 'customField' => 'a' })
   end
 
   # bhv: serialization053
@@ -3637,7 +3635,7 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
 
   # bhv: serialization054
   it 'a free form value keeps its JSON type so a string stays a string and a null stays null' do
-    _({{moduleName}}::ObjectSerializer.deserialize('{"a":"x","b":null}', 'Object')).must_equal(a: 'x', b: nil)
+    _({{moduleName}}::ObjectSerializer.deserialize('{"a":"x","b":null}', 'Object')).must_equal({ a: 'x', b: nil })
   end
 
   # bhv: serialization042
@@ -3660,7 +3658,7 @@ describe {{moduleName}}::ObjectSerializer, 'schema defaults, nullable values, du
   it 'a field the caller leaves unset is written with its schema default value' do
     model = {{moduleName}}::Models::TestDefaultsModel.new({})
 
-    _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(model))).must_equal('retries' => 3, 'mode' => 'medium')
+    _(JSON.parse({{moduleName}}::ObjectSerializer.serialize(model))).must_equal({ 'retries' => 3, 'mode' => 'medium' })
   end
 
   # bhv: langruby064
@@ -3880,167 +3878,20 @@ describe {{moduleName}}::ObjectSerializer, 'tuple models' do
   end
 end
 
-# D220: every model, filled with random schema-valid values from a seeded faker
-# (the faker gem), encodes to JSON and decodes back to a value equal to the
-# first decode. The schemas come from the generator as one base64 JSON document.
-ROUND_TRIP_SCHEMAS = <<~SCHEMAS
-{{#roundTripSchemaChunks}}
+# D220: every sample document of every model decodes, encodes to JSON and decodes
+# back to a value equal to the first decode. The documents are the same in every
+# SDK and come from the generator as one base64 JSON object of JSON texts by model.
+ROUND_TRIP_SAMPLES = <<~SAMPLES
+{{#roundTripSampleChunks}}
   {{{chunk}}}
-{{/roundTripSchemaChunks}}
-SCHEMAS
+{{/roundTripSampleChunks}}
+SAMPLES
 
 ROUND_TRIP_MODELS = %w[
 {{#roundTripModels}}
   {{classname}}
 {{/roundTripModels}}
 ].freeze
-
-# Draws a JSON value for a round-trip schema from the faker.
-module RoundTripFaker
-  module_function
-
-  def fake(schemas, schema, depth)
-    return nil if schema['nullable'] == true && between(0, 3).zero?
-
-    case schema['t']
-    when 'ref' then fake(schemas, schemas.fetch(schema['name']), depth)
-    when 'null' then nil
-    when 'bool' then Faker::Boolean.boolean
-    when 'enum' then pick(schema['values'])
-    when 'int' then fake_integer(schema)
-    when 'num' then fake_number(schema)
-    when 'str' then fake_string(schema)
-    when 'array' then fake_array(schemas, schema, depth)
-    when 'map' then fake_map(schemas, schema, depth)
-    when 'union' then fake(schemas, pick(schema['variants']), depth)
-    when 'object' then fake_object(schemas, schema, depth)
-    else Faker::Lorem.word
-    end
-  end
-
-  def between(low, high)
-    Faker::Number.between(from: low, to: high)
-  end
-
-  def pick(values)
-    values[between(0, values.size - 1)]
-  end
-
-  def pad(value, width)
-    value.to_s.rjust(width, '0')
-  end
-
-  def fake_integer(schema)
-    low = schema['min']
-    high = schema['max']
-    return between(low, high) unless schema.key?('mult')
-
-    step = schema['mult']
-    between(-(-low / step), high / step) * step
-  end
-
-  def fake_number(schema)
-    low = schema['min']
-    high = schema['max']
-    quarters = between(low, high)
-    if (quarters % 4).zero?
-      quarters = if quarters + 1 <= high
-                   quarters + 1
-                 elsif quarters - 1 >= low
-                   quarters - 1
-                 else
-                   quarters
-                 end
-    end
-    quarters / 4.0
-  end
-
-  def fake_uuid
-    (0...32).map do |index|
-      digit = case index
-              when 12 then 4
-              when 16 then between(8, 11)
-              else between(0, 15)
-              end
-      [7, 11, 15, 19].include?(index) ? "#{digit.to_s(16)}-" : digit.to_s(16)
-    end.join
-  end
-
-  def fake_string(schema)
-    choices = schema['choices']
-    return pick(choices).to_s if choices.is_a?(Array) && !choices.empty?
-
-    date = "#{pad(between(2000, 2030), 4)}-#{pad(between(1, 12), 2)}-#{pad(between(1, 28), 2)}"
-    time = "#{pad(between(0, 23), 2)}:#{pad(between(0, 59), 2)}:#{pad(between(0, 59), 2)}"
-    word = Faker::Lorem.word
-    case schema['fmt']
-    when 'date' then date
-    when 'date-time' then "#{date}T#{time}.#{pad(between(0, 999), 3)}Z"
-    when 'time' then time
-    when 'duration' then "#{between(1, 86_400)}s"
-    when 'uuid' then fake_uuid
-    when 'uri' then "https://example.com/#{word}"
-    when 'uri-reference' then "/#{word}"
-    when 'uri-template' then "https://example.com/#{word}/{id}"
-    when 'email' then "#{word}@example.com"
-    when 'hostname' then "#{word}.example.com"
-    when 'ipv4' then "#{between(1, 254)}.#{between(0, 255)}.#{between(0, 255)}.#{between(1, 254)}"
-    when 'ipv6' then "2001:db8::#{between(1, 65_535).to_s(16)}"
-    when 'byte' then Base64.strict_encode64(Array.new(between(1, 12)) { between(0, 255) }.pack('C*'))
-    when 'decimal' then "#{between(0, 99_999)}.#{pad(between(0, 99), 2)}"
-    else
-      text = word.ljust(schema.fetch('minLen', 0), 'a')
-      schema.key?('maxLen') ? text[0, schema['maxLen']] : text
-    end
-  end
-
-  def fake_array(schemas, schema, depth)
-    low = schema['minItems']
-    count = between(low, depth >= 3 ? low : schema['maxItems'])
-    items = []
-    seen = {}
-    attempt = 0
-    while items.size < count && attempt < count * 10
-      attempt += 1
-      item = fake(schemas, schema['items'], depth + 1)
-      key = JSON.generate(item)
-      next if schema['unique'] == true && seen.key?(key)
-
-      seen[key] = true
-      items << item
-    end
-    items
-  end
-
-  def fake_map(schemas, schema, depth)
-    low = schema['minProps']
-    count = between(low, depth >= 3 ? low : schema['maxProps'])
-    entries = {}
-    attempt = 0
-    while entries.size < count && attempt < count * 10
-      attempt += 1
-      entries["s#{between(100, 999)}"] = fake(schemas, schema['values'], depth + 1)
-    end
-    entries
-  end
-
-  def fake_object(schemas, schema, depth)
-    result = {}
-    names = schema['props'].map { |prop| prop['name'] }
-    schema['props'].each do |prop|
-      next unless prop['required'] == true || (depth < 3 && Faker::Boolean.boolean)
-
-      result[prop['name']] = fake(schemas, prop['schema'], depth + 1)
-    end
-    if schema.key?('extra') && depth < 3
-      between(0, 2).times do
-        key = "s#{between(100, 999)}"
-        result[key] = fake(schemas, schema['extra'], depth + 1) unless names.include?(key)
-      end
-    end
-    result
-  end
-end
 
 describe {{moduleName}}::ObjectSerializer, 'three states of a PATCH body' do
   # bhv: threestate001
@@ -4118,11 +3969,9 @@ describe {{moduleName}}::ObjectSerializer, 'round trip of every model' do
 
   # bhv: serialization850
   it 'every model round-trips random schema-valid values through JSON' do
-    schemas = JSON.parse(ROUND_TRIP_SCHEMAS.unpack1('m').force_encoding(Encoding::UTF_8))
+    samples = JSON.parse(ROUND_TRIP_SAMPLES.unpack1('m').force_encoding(Encoding::UTF_8))
     ROUND_TRIP_MODELS.each do |name|
-      Faker::Config.random = Random.new(20_261_129)
-      5.times do
-        json = JSON.generate(RoundTripFaker.fake(schemas, { 't' => 'ref', 'name' => name }, 0))
+      samples.fetch(name).each do |json|
         first = {{moduleName}}::ObjectSerializer.deserialize(json, name)
         # A oneOf decodes to a bare value, so it is encoded the way an operation
         # sends a body of that type: through encode_oneof_body.

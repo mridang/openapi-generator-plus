@@ -5,7 +5,7 @@ D = Steep::Diagnostic
 target :lib do
   check 'lib'
   signature 'sig'
-  library 'base64', 'bigdecimal', 'date', 'digest', 'ipaddr', 'json', 'securerandom', 'time', 'cgi', 'uri', 'zlib', 'stringio', 'strscan', 'openssl', 'timeout'
+  library 'bigdecimal', 'date', 'digest', 'ipaddr', 'json', 'securerandom', 'time', 'cgi', 'uri', 'zlib', 'stringio', 'strscan', 'openssl', 'timeout'
   # RBS marks DateTime deprecated, but a caller may still pass one, so the serializers and their tests name it.
   configure_code_diagnostics(D::Ruby.default) do |hash|
     hash[D::Ruby::DeprecatedReference] = nil
@@ -17,7 +17,7 @@ end
 target :examples do
   check 'examples'
   signature 'sig'
-  library 'base64', 'bigdecimal', 'date', 'digest', 'ipaddr', 'json', 'securerandom', 'time', 'cgi', 'uri', 'zlib', 'stringio', 'strscan', 'openssl', 'timeout'
+  library 'bigdecimal', 'date', 'digest', 'ipaddr', 'json', 'securerandom', 'time', 'cgi', 'uri', 'zlib', 'stringio', 'strscan', 'openssl', 'timeout'
 end
 
 # The tests are type-checked against the SDK's signatures, so a test that
@@ -28,7 +28,7 @@ end
 target :test do
   check 'test'
   signature 'sig'
-  library 'base64', 'bigdecimal', 'date', 'digest', 'ipaddr', 'json', 'securerandom', 'time', 'cgi', 'uri', 'zlib', 'stringio', 'strscan', 'openssl', 'timeout',
+  library 'bigdecimal', 'date', 'digest', 'ipaddr', 'json', 'securerandom', 'time', 'cgi', 'uri', 'zlib', 'stringio', 'strscan', 'openssl', 'timeout',
           'minitest', 'tempfile', 'logger'
   configure_code_diagnostics(D::Ruby.default) do |hash|
     hash[D::Ruby::NoMethod] = nil

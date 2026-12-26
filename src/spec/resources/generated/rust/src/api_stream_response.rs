@@ -13,7 +13,7 @@ use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
 use std::pin::Pin;
 
 use bytes::Bytes;
-use futures_core::Stream;
+use futures_util::Stream;
 
 /// The body of a streamed response: chunks in order, ending after the last one.
 /// A failure after the headers (a reset, a body shorter than its declared

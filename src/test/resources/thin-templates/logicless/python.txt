@@ -251,7 +251,7 @@ loop pySdk.recursionLimits
 loop pySdk.roundTripNames
 loop pySdk.schemes
 loop pyStreamOnly
-loop roundTripSchemaChunks
+loop roundTripSampleChunks
 template python/__init__.mustache
 template python/client.mustache
 template python/test/test_client.mustache

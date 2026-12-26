@@ -82,7 +82,7 @@ collection requiredParams
 collection optionalParams
 collection errorSchemas
 collection roundTripModels
-collection roundTripSchemaChunks
+collection roundTripSampleChunks
 collection credentialSchemes
 collection oauth2MetadataUrlSchemes
 collection schemeAuthTests
@@ -526,7 +526,7 @@ collection ex.petGroups
 collection ex.repositoryUrlLiterals
 collection ex.repositoryUrls
 collection ex.roundTripModels
-collection ex.roundTripSchemaChunks
+collection ex.roundTripSampleChunks
 collection ex.schemeEntries
 collection ex.scopedOperations
 collection ex.securitySchemeDescriptions
@@ -700,7 +700,7 @@ collection statusList
 collection statusParents
 collection validatedProperties
 collection bearerFailures
-collection decided.clientRoundTripSchemaChunks
+collection decided.clientRoundTripSampleChunks
 collection first
 collection go.metadataUrls
 collection go.parameters
@@ -2468,7 +2468,6 @@ collection vendorExtensions.dartOp.returnTypeLines
 
 # Texts, values and blocks the elixir views decide.
 collection elixirHeaders.scalarHelperLines
-collection elixirView.roundTripDependencyLines
 collection ex.authorLines
 collection ex.closeWithoutExampleLines
 collection ex.digestLines
@@ -2705,6 +2704,7 @@ collection rustClient.deviceAuthorizationDocLines
 collection rustClient.digestAuthDocLines
 collection rustClient.oauthModuleLines
 collection rustClient.rustlsDevDependencyLines
+collection rustClient.testcontainersDevDependencyLines
 collection rustOptions.bodySourceImportLines
 collection rustOptions.modelImportLines
 collection rustVersionValues
