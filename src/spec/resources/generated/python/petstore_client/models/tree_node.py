@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import ConfigDict, Field, StrictStr
 
@@ -36,6 +36,28 @@ class TreeNode(ApiModel):
 
     def __hash__(self) -> int:
         return hash_model(self)
+
+
+import typing
+
+_TreeNodeDictRequired = typing.TypedDict(
+    "_TreeNodeDictRequired",
+    {
+        "value": "StrictStr",
+    },
+)
+
+_TreeNodeDictOptional = typing.TypedDict(
+    "_TreeNodeDictOptional",
+    {
+        "child": "Optional[Union[TreeNode, TreeNodeDict]]",
+    },
+    total=False,
+)
+
+
+class TreeNodeDict(_TreeNodeDictRequired, _TreeNodeDictOptional):
+    """The dict form of :class:`TreeNode`."""
 
 
 TreeNode.model_rebuild(raise_errors=False)

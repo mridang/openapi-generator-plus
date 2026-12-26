@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import List
+from typing import List, Union
 
 from pydantic import ConfigDict, Field
 
@@ -37,6 +37,19 @@ class AddPetPhotosRequest(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.photo_metadata import PhotoMetadataDict
+
+AddPetPhotosRequestDict = typing.TypedDict(
+    "AddPetPhotosRequestDict",
+    {
+        "files": "List[bytes]",
+        "metadata": "Union[PhotoMetadata, PhotoMetadataDict]",
+    },
+)
 
 from petstore_client.models.photo_metadata import PhotoMetadata
 

@@ -164,6 +164,14 @@ class PetFood(ApiModel):
             super().__init__(**kwargs)
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.dry_food import DryFoodDict
+    from petstore_client.models.wet_food import WetFoodDict
+
+PetFoodDict: typing.TypeAlias = Union["DryFoodDict", "WetFoodDict"]
+
 from petstore_client.models.dry_food import DryFood
 from petstore_client.models.wet_food import WetFood
 

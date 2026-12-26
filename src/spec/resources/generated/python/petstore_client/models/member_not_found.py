@@ -38,4 +38,15 @@ class MemberNotFound(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+MemberNotFoundDict = typing.TypedDict(
+    "MemberNotFoundDict",
+    {
+        "code": "Optional[Int32]",
+        "detail": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 MemberNotFound.model_rebuild(raise_errors=False)

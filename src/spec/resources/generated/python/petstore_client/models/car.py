@@ -38,6 +38,17 @@ class Car(Vehicle):
         return hash_model(self)
 
 
+import typing
+
+CarDict = typing.TypedDict(
+    "CarDict",
+    {
+        "vehicleType": "StrictStr",
+        "plate": "StrictStr",
+        "doorCount": "Int32",
+    },
+)
+
 from petstore_client.models.vehicle import Vehicle
 
 Car.model_rebuild(raise_errors=False)

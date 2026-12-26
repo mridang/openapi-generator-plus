@@ -38,4 +38,26 @@ class Packet(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_PacketDictRequired = typing.TypedDict(
+    "_PacketDictRequired",
+    {
+        "kind": "StrictStr",
+    },
+)
+
+_PacketDictOptional = typing.TypedDict(
+    "_PacketDictOptional",
+    {
+        "weightKg": "Optional[LaxFloat]",
+    },
+    total=False,
+)
+
+
+class PacketDict(_PacketDictRequired, _PacketDictOptional):
+    """The dict form of :class:`Packet`."""
+
+
 Packet.model_rebuild(raise_errors=False)

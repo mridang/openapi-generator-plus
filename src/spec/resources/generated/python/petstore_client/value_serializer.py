@@ -817,7 +817,7 @@ class ValueSerializer:
     def serialize_deep_object(
         cls,
         param_name: str,
-        value: Union[Dict[str, Any], List[Any], BaseModel, None],
+        value: Union[Mapping[str, object], List[Any], BaseModel, None],
     ) -> Dict[str, str]:
         """Serialize a deepObject-style query parameter.
 

@@ -529,6 +529,26 @@ When an operation declares several 2xx responses with different schemas, it retu
 
 Models are frozen pydantic models: assigning a field raises `pydantic.ValidationError`, and they are hashable (a model that holds a list, map or set is hashed by value), so they work as dict keys and set members. Make a changed copy with `model.copy_with(name="new")`, which takes attribute or wire names and raises `TypeError` naming any attribute the model does not declare; the copy is not validated, and neither is a constructor, so validate a value that comes from outside with `Model.model_validate(...)`.
 
+**Plain dicts.** Every method that takes a model also takes a plain dict of its `TypedDict` form, which is named after the model with `Dict` appended (`TypedDict` when a model already has that name) and lives in the same module. A list or map of models takes dicts too, a union takes the dict of any of its variants, and a discriminated base takes the dict of any of its subtypes. The keys are the names on the wire. pydantic converts the dict into the model before anything is sent, so it behaves as the model does: a dict it cannot validate raises `SerializationException`, and a key the model does not declare is treated as the model treats it. A type checker reports such a key, so a typing mistake is found before the code runs. Additional properties go under the `additional_properties` key. Responses are always models.
+
+```python file
+from petstore_client.models import Account, AccountDict
+
+def both_forms() -> None:
+    model = Account(username="example")
+    plain: AccountDict = { "username": "example" }
+    print(model, plain)
+```
+
+With `suername` written for `username`, `mypy` refuses the dict before it runs:
+
+```text
+plain: AccountDict = { "suername": "example" }
+
+error: Missing key "username" for TypedDict "AccountDict"  [typeddict-item]
+error: Extra key "suername" for TypedDict "AccountDict"  [typeddict-unknown-key]
+```
+
 ### Closing the client
 
 `client.close()` closes the client, and closing it twice does nothing more. A `with` block closes it for you. The client is marked closed at once, so a call that starts afterwards fails with `RuntimeError`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a `urllib3.PoolManager` you supplied.

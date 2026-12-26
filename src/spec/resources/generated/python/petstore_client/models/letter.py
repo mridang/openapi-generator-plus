@@ -39,6 +39,29 @@ class Letter(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_LetterDictRequired = typing.TypedDict(
+    "_LetterDictRequired",
+    {
+        "kind": "StrictStr",
+    },
+)
+
+_LetterDictOptional = typing.TypedDict(
+    "_LetterDictOptional",
+    {
+        "pages": "Optional[Int32]",
+        "route": "Optional[LetterRoute]",
+    },
+    total=False,
+)
+
+
+class LetterDict(_LetterDictRequired, _LetterDictOptional):
+    """The dict form of :class:`Letter`."""
+
+
 from petstore_client.models.letter_route import LetterRoute
 
 Letter.model_rebuild(raise_errors=False)

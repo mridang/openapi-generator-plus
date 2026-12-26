@@ -42,4 +42,28 @@ class NoticeAcknowledgement(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_NoticeAcknowledgementDictRequired = typing.TypedDict(
+    "_NoticeAcknowledgementDictRequired",
+    {
+        "ok": "StrictBool",
+    },
+)
+
+_NoticeAcknowledgementDictOptional = typing.TypedDict(
+    "_NoticeAcknowledgementDictOptional",
+    {
+        "hosts": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class NoticeAcknowledgementDict(
+    _NoticeAcknowledgementDictRequired, _NoticeAcknowledgementDictOptional
+):
+    """The dict form of :class:`NoticeAcknowledgement`."""
+
+
 NoticeAcknowledgement.model_rebuild(raise_errors=False)

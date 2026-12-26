@@ -156,4 +156,15 @@ class Moments(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+MomentsDict = typing.TypedDict(
+    "MomentsDict",
+    {
+        "label": "Optional[StrictStr]",
+        "additional_properties": "typing.Mapping[str, OffsetDateTime]",
+    },
+    total=False,
+)
+
 Moments.model_rebuild(raise_errors=False)

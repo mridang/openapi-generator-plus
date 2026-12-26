@@ -2,4 +2,7 @@
 # import models into model package
 {{#models}}
 from {{modelPackage}}.{{model.classFilename}} import {{model.classname}} as {{model.classname}}
+{{#model.vendorExtensions.py.dictNames}}
+from {{modelPackage}}.{{model.classFilename}} import {{.}} as {{.}}
+{{/model.vendorExtensions.py.dictNames}}
 {{/models}}

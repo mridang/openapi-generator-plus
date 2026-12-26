@@ -135,6 +135,14 @@ class LabelFilter(ApiModel):
         )
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.label_match import LabelMatchDict
+    from petstore_client.models.label_not import LabelNotDict
+
+LabelFilterDict: typing.TypeAlias = Union["LabelMatchDict", "LabelNotDict"]
+
 from petstore_client.models.label_match import LabelMatch
 from petstore_client.models.label_not import LabelNot
 

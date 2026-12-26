@@ -135,6 +135,14 @@ class SlotChoice(ApiModel):
         )
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.number_choice import NumberChoiceDict
+    from petstore_client.models.text_choice import TextChoiceDict
+
+SlotChoiceDict: typing.TypeAlias = Union["TextChoiceDict", "NumberChoiceDict"]
+
 from petstore_client.models.number_choice import NumberChoice
 from petstore_client.models.text_choice import TextChoice
 

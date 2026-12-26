@@ -57,4 +57,39 @@ class SetPetPreferencesRequest(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_SetPetPreferencesRequestDictRequired = typing.TypedDict(
+    "_SetPetPreferencesRequestDictRequired",
+    {
+        "nickname": "StrictStr",
+    },
+)
+
+_SetPetPreferencesRequestDictOptional = typing.TypedDict(
+    "_SetPetPreferencesRequestDictOptional",
+    {
+        "tags": "Optional[List[StrictStr]]",
+        "note": "Optional[StrictStr]",
+        "renewalDate": "Optional[CalendarDate]",
+        "reminder": "Optional[OffsetDateTime]",
+        "intervalDays": "Optional[Int32]",
+        "ratio": "Optional[LaxFloat]",
+        "urgent": "Optional[StrictBool]",
+        "snooze": "Optional[ProtobufDuration]",
+        "route": "Optional[StrictStr]",
+        "aliases": "Optional[List[StrictStr]]",
+        "limits": "Optional[Dict[str, Int32]]",
+        "labels": "Optional[List[StrictStr]]",
+    },
+    total=False,
+)
+
+
+class SetPetPreferencesRequestDict(
+    _SetPetPreferencesRequestDictRequired, _SetPetPreferencesRequestDictOptional
+):
+    """The dict form of :class:`SetPetPreferencesRequest`."""
+
+
 SetPetPreferencesRequest.model_rebuild(raise_errors=False)

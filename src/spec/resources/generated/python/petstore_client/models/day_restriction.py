@@ -37,4 +37,14 @@ class DayRestriction(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+DayRestrictionDict = typing.TypedDict(
+    "DayRestrictionDict",
+    {
+        "start_day_of_week": "Optional[Int64]",
+    },
+    total=False,
+)
+
 DayRestriction.model_rebuild(raise_errors=False)

@@ -38,4 +38,15 @@ class Range(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+RangeDict = typing.TypedDict(
+    "RangeDict",
+    {
+        "min": "Optional[StrictStr]",
+        "max": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Range.model_rebuild(raise_errors=False)

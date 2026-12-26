@@ -44,7 +44,19 @@ from datetime import date
 from petstore_client._types import Int64
 from petstore_client.body_source import BodySource
 from petstore_client.byte_stream import ByteStream
+from petstore_client.models.adoption import AdoptionDict
+from petstore_client.models.pet import PetDict
+from petstore_client.models.pet_label import PetLabelDict
+from petstore_client.models.pet_profile_update import PetProfileUpdateDict
+from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields import (
+    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsDict,
+)
+from petstore_client.models.pet_treatment import PetTreatmentDict
+from petstore_client.models.post_note_request import PostNoteRequestDict
+from petstore_client.models.set_pet_avatar_request import SetPetAvatarRequestDict
+from petstore_client.object_serializer import as_model
 from petstore_client.paginator import Paginator
+from typing import Union
 
 from ..api_client import ApiClient
 from ..api_result import ApiResult
@@ -261,7 +273,7 @@ class PetApiProtocol(Protocol):
 
     async def add_pet(
         self,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[AddPetOptions] = None,
     ) -> Pet:
         """The ``add_pet`` operation."""
@@ -269,7 +281,7 @@ class PetApiProtocol(Protocol):
 
     async def add_pet_with_http_info(
         self,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[AddPetOptions] = None,
     ) -> "ApiResult[Pet]":
         """The ``add_pet`` operation with its status code, headers and body."""
@@ -277,7 +289,7 @@ class PetApiProtocol(Protocol):
 
     async def add_pet_as_request(
         self,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[AddPetOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``add_pet`` operation, not sent."""
@@ -285,7 +297,7 @@ class PetApiProtocol(Protocol):
 
     async def add_pet_with_streaming_response(
         self,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[AddPetOptions] = None,
     ) -> ByteStream:
         """The ``add_pet`` operation with its unread response body."""
@@ -294,7 +306,7 @@ class PetApiProtocol(Protocol):
     async def add_pet_label(
         self,
         pet_id: Int64,
-        pet_label: PetLabel,
+        pet_label: Union[PetLabel, PetLabelDict],
         options: Optional[AddPetLabelOptions] = None,
     ) -> None:
         """The ``add_pet_label`` operation."""
@@ -303,7 +315,7 @@ class PetApiProtocol(Protocol):
     async def add_pet_label_with_http_info(
         self,
         pet_id: Int64,
-        pet_label: PetLabel,
+        pet_label: Union[PetLabel, PetLabelDict],
         options: Optional[AddPetLabelOptions] = None,
     ) -> "ApiResult[None]":
         """The ``add_pet_label`` operation with its status code, headers and body."""
@@ -312,7 +324,7 @@ class PetApiProtocol(Protocol):
     async def add_pet_label_as_request(
         self,
         pet_id: Int64,
-        pet_label: PetLabel,
+        pet_label: Union[PetLabel, PetLabelDict],
         options: Optional[AddPetLabelOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``add_pet_label`` operation, not sent."""
@@ -377,7 +389,7 @@ class PetApiProtocol(Protocol):
     async def add_pet_treatment(
         self,
         pet_id: Int64,
-        pet_treatment: PetTreatment,
+        pet_treatment: Union[PetTreatment, PetTreatmentDict],
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> PetTreatment:
         """The ``add_pet_treatment`` operation."""
@@ -386,7 +398,7 @@ class PetApiProtocol(Protocol):
     async def add_pet_treatment_with_http_info(
         self,
         pet_id: Int64,
-        pet_treatment: PetTreatment,
+        pet_treatment: Union[PetTreatment, PetTreatmentDict],
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> "ApiResult[PetTreatment]":
         """The ``add_pet_treatment`` operation with its status code, headers and body."""
@@ -395,7 +407,7 @@ class PetApiProtocol(Protocol):
     async def add_pet_treatment_as_request(
         self,
         pet_id: Int64,
-        pet_treatment: PetTreatment,
+        pet_treatment: Union[PetTreatment, PetTreatmentDict],
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``add_pet_treatment`` operation, not sent."""
@@ -404,7 +416,7 @@ class PetApiProtocol(Protocol):
     async def add_pet_treatment_with_streaming_response(
         self,
         pet_id: Int64,
-        pet_treatment: PetTreatment,
+        pet_treatment: Union[PetTreatment, PetTreatmentDict],
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> ByteStream:
         """The ``add_pet_treatment`` operation with its unread response body."""
@@ -500,7 +512,7 @@ class PetApiProtocol(Protocol):
 
     async def create_adoption(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> Adoption:
         """The ``create_adoption`` operation."""
@@ -508,7 +520,7 @@ class PetApiProtocol(Protocol):
 
     async def create_adoption_with_http_info(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> "ApiResult[Adoption]":
         """The ``create_adoption`` operation with its status code, headers and body."""
@@ -516,7 +528,7 @@ class PetApiProtocol(Protocol):
 
     async def create_adoption_as_request(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``create_adoption`` operation, not sent."""
@@ -524,7 +536,7 @@ class PetApiProtocol(Protocol):
 
     async def create_adoption_with_streaming_response(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> ByteStream:
         """The ``create_adoption`` operation with its unread response body."""
@@ -1424,7 +1436,7 @@ class PetApiProtocol(Protocol):
 
     async def post_note(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteOptions] = None,
     ) -> None:
         """The ``post_note`` operation."""
@@ -1432,7 +1444,7 @@ class PetApiProtocol(Protocol):
 
     async def post_note_with_http_info(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteOptions] = None,
     ) -> "ApiResult[None]":
         """The ``post_note`` operation with its status code, headers and body."""
@@ -1440,7 +1452,7 @@ class PetApiProtocol(Protocol):
 
     async def post_note_as_request(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``post_note`` operation, not sent."""
@@ -1448,7 +1460,7 @@ class PetApiProtocol(Protocol):
 
     async def post_note_xml(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteXmlOptions] = None,
     ) -> None:
         """The ``post_note_xml`` operation."""
@@ -1456,7 +1468,7 @@ class PetApiProtocol(Protocol):
 
     async def post_note_xml_with_http_info(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteXmlOptions] = None,
     ) -> "ApiResult[None]":
         """The ``post_note_xml`` operation with its status code, headers and body."""
@@ -1464,7 +1476,7 @@ class PetApiProtocol(Protocol):
 
     async def post_note_xml_as_request(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteXmlOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``post_note_xml`` operation, not sent."""
@@ -1505,7 +1517,10 @@ class PetApiProtocol(Protocol):
     async def record_pet_catalog_entry(
         self,
         pet_id: Int64,
-        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: Union[
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsDict,
+        ],
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> None:
         """The ``record_pet_catalog_entry`` operation."""
@@ -1514,7 +1529,10 @@ class PetApiProtocol(Protocol):
     async def record_pet_catalog_entry_with_http_info(
         self,
         pet_id: Int64,
-        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: Union[
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsDict,
+        ],
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> "ApiResult[None]":
         """The ``record_pet_catalog_entry`` operation with its status code, headers and body."""
@@ -1523,7 +1541,10 @@ class PetApiProtocol(Protocol):
     async def record_pet_catalog_entry_as_request(
         self,
         pet_id: Int64,
-        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: Union[
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsDict,
+        ],
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``record_pet_catalog_entry`` operation, not sent."""
@@ -1557,7 +1578,7 @@ class PetApiProtocol(Protocol):
         self,
         pet_id: Int64,
         options: SchedulePetReminderOptions,
-        pet_label: Optional[PetLabel] = None,
+        pet_label: Optional[Union[PetLabel, PetLabelDict]] = None,
     ) -> None:
         """The ``schedule_pet_reminder`` operation."""
         ...
@@ -1566,7 +1587,7 @@ class PetApiProtocol(Protocol):
         self,
         pet_id: Int64,
         options: SchedulePetReminderOptions,
-        pet_label: Optional[PetLabel] = None,
+        pet_label: Optional[Union[PetLabel, PetLabelDict]] = None,
     ) -> "ApiResult[None]":
         """The ``schedule_pet_reminder`` operation with its status code, headers and body."""
         ...
@@ -1575,7 +1596,7 @@ class PetApiProtocol(Protocol):
         self,
         pet_id: Int64,
         options: SchedulePetReminderOptions,
-        pet_label: Optional[PetLabel] = None,
+        pet_label: Optional[Union[PetLabel, PetLabelDict]] = None,
     ) -> BuiltRequest:
         """The finished request of the ``schedule_pet_reminder`` operation, not sent."""
         ...
@@ -1618,7 +1639,7 @@ class PetApiProtocol(Protocol):
     async def set_pet_avatar(
         self,
         pet_id: Int64,
-        set_pet_avatar_request: SetPetAvatarRequest,
+        set_pet_avatar_request: Union[SetPetAvatarRequest, SetPetAvatarRequestDict],
         options: Optional[SetPetAvatarOptions] = None,
     ) -> None:
         """The ``set_pet_avatar`` operation."""
@@ -1627,7 +1648,7 @@ class PetApiProtocol(Protocol):
     async def set_pet_avatar_with_http_info(
         self,
         pet_id: Int64,
-        set_pet_avatar_request: SetPetAvatarRequest,
+        set_pet_avatar_request: Union[SetPetAvatarRequest, SetPetAvatarRequestDict],
         options: Optional[SetPetAvatarOptions] = None,
     ) -> "ApiResult[None]":
         """The ``set_pet_avatar`` operation with its status code, headers and body."""
@@ -1636,7 +1657,7 @@ class PetApiProtocol(Protocol):
     async def set_pet_avatar_as_request(
         self,
         pet_id: Int64,
-        set_pet_avatar_request: SetPetAvatarRequest,
+        set_pet_avatar_request: Union[SetPetAvatarRequest, SetPetAvatarRequestDict],
         options: Optional[SetPetAvatarOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``set_pet_avatar`` operation, not sent."""
@@ -1758,7 +1779,7 @@ class PetApiProtocol(Protocol):
     async def update_pet(
         self,
         pet_id: Int64,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[UpdatePetOptions] = None,
     ) -> Pet:
         """The ``update_pet`` operation."""
@@ -1767,7 +1788,7 @@ class PetApiProtocol(Protocol):
     async def update_pet_with_http_info(
         self,
         pet_id: Int64,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[UpdatePetOptions] = None,
     ) -> "ApiResult[Pet]":
         """The ``update_pet`` operation with its status code, headers and body."""
@@ -1776,7 +1797,7 @@ class PetApiProtocol(Protocol):
     async def update_pet_as_request(
         self,
         pet_id: Int64,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[UpdatePetOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``update_pet`` operation, not sent."""
@@ -1785,7 +1806,7 @@ class PetApiProtocol(Protocol):
     async def update_pet_with_streaming_response(
         self,
         pet_id: Int64,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[UpdatePetOptions] = None,
     ) -> ByteStream:
         """The ``update_pet`` operation with its unread response body."""
@@ -1794,7 +1815,7 @@ class PetApiProtocol(Protocol):
     async def update_pet_profile(
         self,
         pet_id: Int64,
-        pet_profile_update: PetProfileUpdate,
+        pet_profile_update: Union[PetProfileUpdate, PetProfileUpdateDict],
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> None:
         """The ``update_pet_profile`` operation."""
@@ -1803,7 +1824,7 @@ class PetApiProtocol(Protocol):
     async def update_pet_profile_with_http_info(
         self,
         pet_id: Int64,
-        pet_profile_update: PetProfileUpdate,
+        pet_profile_update: Union[PetProfileUpdate, PetProfileUpdateDict],
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> "ApiResult[None]":
         """The ``update_pet_profile`` operation with its status code, headers and body."""
@@ -1812,7 +1833,7 @@ class PetApiProtocol(Protocol):
     async def update_pet_profile_as_request(
         self,
         pet_id: Int64,
-        pet_profile_update: PetProfileUpdate,
+        pet_profile_update: Union[PetProfileUpdate, PetProfileUpdateDict],
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``update_pet_profile`` operation, not sent."""
@@ -1968,7 +1989,7 @@ class PetApi(BaseApi):
 
     async def add_pet(
         self,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[AddPetOptions] = None,
     ) -> Pet:
         """Add a new pet to the store
@@ -1998,7 +2019,7 @@ class PetApi(BaseApi):
 
     async def add_pet_with_http_info(
         self,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[AddPetOptions] = None,
     ) -> "ApiResult[Pet]":
         """Add a new pet to the store, with its status code, headers and body.
@@ -2016,7 +2037,7 @@ class PetApi(BaseApi):
 
     def _add_pet_call(
         self,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[AddPetOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``add_pet`` and describe its call."""
@@ -2025,6 +2046,7 @@ class PetApi(BaseApi):
                 "Missing the required parameter 'pet' when calling PetApi.add_pet"
             )
 
+        pet = as_model(Pet, pet)
         path = "/pet"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
@@ -2047,7 +2069,7 @@ class PetApi(BaseApi):
 
     async def add_pet_as_request(
         self,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[AddPetOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``add_pet`` and return it without sending it.
@@ -2066,7 +2088,7 @@ class PetApi(BaseApi):
 
     async def add_pet_with_streaming_response(
         self,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[AddPetOptions] = None,
     ) -> ByteStream:
         """Perform the ``add_pet`` operation and return once the response headers arrive.
@@ -2086,7 +2108,7 @@ class PetApi(BaseApi):
     async def add_pet_label(
         self,
         pet_id: Int64,
-        pet_label: PetLabel,
+        pet_label: Union[PetLabel, PetLabelDict],
         options: Optional[AddPetLabelOptions] = None,
     ) -> None:
         """Add a label to a pet
@@ -2108,7 +2130,7 @@ class PetApi(BaseApi):
     async def add_pet_label_with_http_info(
         self,
         pet_id: Int64,
-        pet_label: PetLabel,
+        pet_label: Union[PetLabel, PetLabelDict],
         options: Optional[AddPetLabelOptions] = None,
     ) -> "ApiResult[None]":
         """Add a label to a pet, with its status code, headers and body.
@@ -2130,7 +2152,7 @@ class PetApi(BaseApi):
     def _add_pet_label_call(
         self,
         pet_id: Int64,
-        pet_label: PetLabel,
+        pet_label: Union[PetLabel, PetLabelDict],
         options: Optional[AddPetLabelOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``add_pet_label`` and describe its call."""
@@ -2144,6 +2166,7 @@ class PetApi(BaseApi):
                 "Missing the required parameter 'pet_label' when calling PetApi.add_pet_label"
             )
 
+        pet_label = as_model(PetLabel, pet_label)
         path = "/pet/{petId}/label"
         path = path.replace(
             "{" + "petId" + "}",
@@ -2175,7 +2198,7 @@ class PetApi(BaseApi):
     async def add_pet_label_as_request(
         self,
         pet_id: Int64,
-        pet_label: PetLabel,
+        pet_label: Union[PetLabel, PetLabelDict],
         options: Optional[AddPetLabelOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``add_pet_label`` and return it without sending it.
@@ -2442,7 +2465,7 @@ class PetApi(BaseApi):
     async def add_pet_treatment(
         self,
         pet_id: Int64,
-        pet_treatment: PetTreatment,
+        pet_treatment: Union[PetTreatment, PetTreatmentDict],
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> PetTreatment:
         """Record a treatment for a pet
@@ -2474,7 +2497,7 @@ class PetApi(BaseApi):
     async def add_pet_treatment_with_http_info(
         self,
         pet_id: Int64,
-        pet_treatment: PetTreatment,
+        pet_treatment: Union[PetTreatment, PetTreatmentDict],
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> "ApiResult[PetTreatment]":
         """Record a treatment for a pet, with its status code, headers and body.
@@ -2494,7 +2517,7 @@ class PetApi(BaseApi):
     def _add_pet_treatment_call(
         self,
         pet_id: Int64,
-        pet_treatment: PetTreatment,
+        pet_treatment: Union[PetTreatment, PetTreatmentDict],
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``add_pet_treatment`` and describe its call."""
@@ -2508,6 +2531,7 @@ class PetApi(BaseApi):
                 "Missing the required parameter 'pet_treatment' when calling PetApi.add_pet_treatment"
             )
 
+        pet_treatment = as_model(PetTreatment, pet_treatment)
         path = "/pet/{petId}/treatment"
         path = path.replace(
             "{" + "petId" + "}",
@@ -2539,7 +2563,7 @@ class PetApi(BaseApi):
     async def add_pet_treatment_as_request(
         self,
         pet_id: Int64,
-        pet_treatment: PetTreatment,
+        pet_treatment: Union[PetTreatment, PetTreatmentDict],
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``add_pet_treatment`` and return it without sending it.
@@ -2560,7 +2584,7 @@ class PetApi(BaseApi):
     async def add_pet_treatment_with_streaming_response(
         self,
         pet_id: Int64,
-        pet_treatment: PetTreatment,
+        pet_treatment: Union[PetTreatment, PetTreatmentDict],
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> ByteStream:
         """Perform the ``add_pet_treatment`` operation and return once the response headers arrive.
@@ -2967,7 +2991,7 @@ class PetApi(BaseApi):
 
     async def create_adoption(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> Adoption:
         """Create an adoption request
@@ -2997,7 +3021,7 @@ class PetApi(BaseApi):
 
     async def create_adoption_with_http_info(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> "ApiResult[Adoption]":
         """Create an adoption request, with its status code, headers and body.
@@ -3015,7 +3039,7 @@ class PetApi(BaseApi):
 
     def _create_adoption_call(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``create_adoption`` and describe its call."""
@@ -3024,6 +3048,7 @@ class PetApi(BaseApi):
                 "Missing the required parameter 'adoption' when calling PetApi.create_adoption"
             )
 
+        adoption = as_model(Adoption, adoption)
         path = "/adoptions"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
@@ -3051,7 +3076,7 @@ class PetApi(BaseApi):
 
     async def create_adoption_as_request(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``create_adoption`` and return it without sending it.
@@ -3070,7 +3095,7 @@ class PetApi(BaseApi):
 
     async def create_adoption_with_streaming_response(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> ByteStream:
         """Perform the ``create_adoption`` operation and return once the response headers arrive.
@@ -7328,7 +7353,7 @@ class PetApi(BaseApi):
 
     async def post_note(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteOptions] = None,
     ) -> None:
         """Post a note in either JSON or XML
@@ -7345,7 +7370,7 @@ class PetApi(BaseApi):
 
     async def post_note_with_http_info(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteOptions] = None,
     ) -> "ApiResult[None]":
         """Post a note in either JSON or XML, with its status code, headers and body.
@@ -7362,7 +7387,7 @@ class PetApi(BaseApi):
 
     def _post_note_call(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``post_note`` and describe its call."""
@@ -7371,6 +7396,7 @@ class PetApi(BaseApi):
                 "Missing the required parameter 'post_note_request' when calling PetApi.post_note"
             )
 
+        post_note_request = as_model(PostNoteRequest, post_note_request)
         path = "/notes"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
@@ -7393,7 +7419,7 @@ class PetApi(BaseApi):
 
     async def post_note_as_request(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``post_note`` and return it without sending it.
@@ -7412,7 +7438,7 @@ class PetApi(BaseApi):
 
     async def post_note_xml(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteXmlOptions] = None,
     ) -> None:
         """Post a note in either JSON or XML
@@ -7429,7 +7455,7 @@ class PetApi(BaseApi):
 
     async def post_note_xml_with_http_info(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteXmlOptions] = None,
     ) -> "ApiResult[None]":
         """Post a note in either JSON or XML, with its status code, headers and body.
@@ -7446,7 +7472,7 @@ class PetApi(BaseApi):
 
     def _post_note_xml_call(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteXmlOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``post_note_xml`` and describe its call."""
@@ -7455,6 +7481,7 @@ class PetApi(BaseApi):
                 "Missing the required parameter 'post_note_request' when calling PetApi.post_note_xml"
             )
 
+        post_note_request = as_model(PostNoteRequest, post_note_request)
         path = "/notes"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
@@ -7477,7 +7504,7 @@ class PetApi(BaseApi):
 
     async def post_note_xml_as_request(
         self,
-        post_note_request: PostNoteRequest,
+        post_note_request: Union[PostNoteRequest, PostNoteRequestDict],
         options: Optional[PostNoteXmlOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``post_note_xml`` and return it without sending it.
@@ -7631,7 +7658,10 @@ class PetApi(BaseApi):
     async def record_pet_catalog_entry(
         self,
         pet_id: Int64,
-        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: Union[
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsDict,
+        ],
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> None:
         """Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
@@ -7651,7 +7681,10 @@ class PetApi(BaseApi):
     async def record_pet_catalog_entry_with_http_info(
         self,
         pet_id: Int64,
-        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: Union[
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsDict,
+        ],
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> "ApiResult[None]":
         """Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
@@ -7671,7 +7704,10 @@ class PetApi(BaseApi):
     def _record_pet_catalog_entry_call(
         self,
         pet_id: Int64,
-        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: Union[
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsDict,
+        ],
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``record_pet_catalog_entry`` and describe its call."""
@@ -7688,6 +7724,10 @@ class PetApi(BaseApi):
                 "Missing the required parameter 'pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields' when calling PetApi.record_pet_catalog_entry"
             )
 
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields = as_model(
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+            pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+        )
         path = "/pet/{petId}/catalog-entries"
         path = path.replace(
             "{" + "petId" + "}",
@@ -7719,7 +7759,10 @@ class PetApi(BaseApi):
     async def record_pet_catalog_entry_as_request(
         self,
         pet_id: Int64,
-        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: Union[
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsDict,
+        ],
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``record_pet_catalog_entry`` and return it without sending it.
@@ -7879,7 +7922,7 @@ class PetApi(BaseApi):
         self,
         pet_id: Int64,
         options: SchedulePetReminderOptions,
-        pet_label: Optional[PetLabel] = None,
+        pet_label: Optional[Union[PetLabel, PetLabelDict]] = None,
     ) -> None:
         """Schedule a reminder for a pet
         :param pet_id:  (required)
@@ -7900,7 +7943,7 @@ class PetApi(BaseApi):
         self,
         pet_id: Int64,
         options: SchedulePetReminderOptions,
-        pet_label: Optional[PetLabel] = None,
+        pet_label: Optional[Union[PetLabel, PetLabelDict]] = None,
     ) -> "ApiResult[None]":
         """Schedule a reminder for a pet, with its status code, headers and body.
         :param pet_id:  (required)
@@ -7921,7 +7964,7 @@ class PetApi(BaseApi):
         self,
         pet_id: Int64,
         options: SchedulePetReminderOptions,
-        pet_label: Optional[PetLabel] = None,
+        pet_label: Optional[Union[PetLabel, PetLabelDict]] = None,
     ) -> _ApiCall:
         """Check the arguments of ``schedule_pet_reminder`` and describe its call."""
         if pet_id is None:
@@ -7934,6 +7977,7 @@ class PetApi(BaseApi):
                 "Missing the required parameter 'channel' when calling PetApi.schedule_pet_reminder"
             )
 
+        pet_label = as_model(PetLabel, pet_label)
         path = "/pet/{petId}/reminder"
         path = path.replace(
             "{" + "petId" + "}",
@@ -8002,7 +8046,7 @@ class PetApi(BaseApi):
         self,
         pet_id: Int64,
         options: SchedulePetReminderOptions,
-        pet_label: Optional[PetLabel] = None,
+        pet_label: Optional[Union[PetLabel, PetLabelDict]] = None,
     ) -> BuiltRequest:
         """Build the request of ``schedule_pet_reminder`` and return it without sending it.
 
@@ -8247,7 +8291,7 @@ class PetApi(BaseApi):
     async def set_pet_avatar(
         self,
         pet_id: Int64,
-        set_pet_avatar_request: SetPetAvatarRequest,
+        set_pet_avatar_request: Union[SetPetAvatarRequest, SetPetAvatarRequestDict],
         options: Optional[SetPetAvatarOptions] = None,
     ) -> None:
         """Set the pet's profile photo
@@ -8269,7 +8313,7 @@ class PetApi(BaseApi):
     async def set_pet_avatar_with_http_info(
         self,
         pet_id: Int64,
-        set_pet_avatar_request: SetPetAvatarRequest,
+        set_pet_avatar_request: Union[SetPetAvatarRequest, SetPetAvatarRequestDict],
         options: Optional[SetPetAvatarOptions] = None,
     ) -> "ApiResult[None]":
         """Set the pet's profile photo, with its status code, headers and body.
@@ -8291,7 +8335,7 @@ class PetApi(BaseApi):
     def _set_pet_avatar_call(
         self,
         pet_id: Int64,
-        set_pet_avatar_request: SetPetAvatarRequest,
+        set_pet_avatar_request: Union[SetPetAvatarRequest, SetPetAvatarRequestDict],
         options: Optional[SetPetAvatarOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``set_pet_avatar`` and describe its call."""
@@ -8305,6 +8349,7 @@ class PetApi(BaseApi):
                 "Missing the required parameter 'set_pet_avatar_request' when calling PetApi.set_pet_avatar"
             )
 
+        set_pet_avatar_request = as_model(SetPetAvatarRequest, set_pet_avatar_request)
         path = "/pet/{petId}/avatar"
         path = path.replace(
             "{" + "petId" + "}",
@@ -8336,7 +8381,7 @@ class PetApi(BaseApi):
     async def set_pet_avatar_as_request(
         self,
         pet_id: Int64,
-        set_pet_avatar_request: SetPetAvatarRequest,
+        set_pet_avatar_request: Union[SetPetAvatarRequest, SetPetAvatarRequestDict],
         options: Optional[SetPetAvatarOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``set_pet_avatar`` and return it without sending it.
@@ -8866,7 +8911,7 @@ class PetApi(BaseApi):
     async def update_pet(
         self,
         pet_id: Int64,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[UpdatePetOptions] = None,
     ) -> Pet:
         """Update an existing pet
@@ -8900,7 +8945,7 @@ class PetApi(BaseApi):
     async def update_pet_with_http_info(
         self,
         pet_id: Int64,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[UpdatePetOptions] = None,
     ) -> "ApiResult[Pet]":
         """Update an existing pet, with its status code, headers and body.
@@ -8922,7 +8967,7 @@ class PetApi(BaseApi):
     def _update_pet_call(
         self,
         pet_id: Int64,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[UpdatePetOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``update_pet`` and describe its call."""
@@ -8936,6 +8981,7 @@ class PetApi(BaseApi):
                 "Missing the required parameter 'pet' when calling PetApi.update_pet"
             )
 
+        pet = as_model(Pet, pet)
         path = "/pet/{petId}"
         path = path.replace(
             "{" + "petId" + "}",
@@ -8967,7 +9013,7 @@ class PetApi(BaseApi):
     async def update_pet_as_request(
         self,
         pet_id: Int64,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[UpdatePetOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``update_pet`` and return it without sending it.
@@ -8988,7 +9034,7 @@ class PetApi(BaseApi):
     async def update_pet_with_streaming_response(
         self,
         pet_id: Int64,
-        pet: Pet,
+        pet: Union[Pet, PetDict],
         options: Optional[UpdatePetOptions] = None,
     ) -> ByteStream:
         """Perform the ``update_pet`` operation and return once the response headers arrive.
@@ -9009,7 +9055,7 @@ class PetApi(BaseApi):
     async def update_pet_profile(
         self,
         pet_id: Int64,
-        pet_profile_update: PetProfileUpdate,
+        pet_profile_update: Union[PetProfileUpdate, PetProfileUpdateDict],
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> None:
         """Update a part of a pet's profile
@@ -9030,7 +9076,7 @@ class PetApi(BaseApi):
     async def update_pet_profile_with_http_info(
         self,
         pet_id: Int64,
-        pet_profile_update: PetProfileUpdate,
+        pet_profile_update: Union[PetProfileUpdate, PetProfileUpdateDict],
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> "ApiResult[None]":
         """Update a part of a pet's profile, with its status code, headers and body.
@@ -9051,7 +9097,7 @@ class PetApi(BaseApi):
     def _update_pet_profile_call(
         self,
         pet_id: Int64,
-        pet_profile_update: PetProfileUpdate,
+        pet_profile_update: Union[PetProfileUpdate, PetProfileUpdateDict],
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``update_pet_profile`` and describe its call."""
@@ -9065,6 +9111,7 @@ class PetApi(BaseApi):
                 "Missing the required parameter 'pet_profile_update' when calling PetApi.update_pet_profile"
             )
 
+        pet_profile_update = as_model(PetProfileUpdate, pet_profile_update)
         path = "/pet/{petId}/profile"
         path = path.replace(
             "{" + "petId" + "}",
@@ -9096,7 +9143,7 @@ class PetApi(BaseApi):
     async def update_pet_profile_as_request(
         self,
         pet_id: Int64,
-        pet_profile_update: PetProfileUpdate,
+        pet_profile_update: Union[PetProfileUpdate, PetProfileUpdateDict],
         options: Optional[UpdatePetProfileOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``update_pet_profile`` and return it without sending it.

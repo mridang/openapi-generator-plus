@@ -37,4 +37,14 @@ class Result(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ResultDict = typing.TypedDict(
+    "ResultDict",
+    {
+        "ok": "Optional[StrictBool]",
+    },
+    total=False,
+)
+
 Result.model_rebuild(raise_errors=False)

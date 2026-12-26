@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import List, Optional, Set
+from typing import List, Optional, Set, Union
 
 from pydantic import ConfigDict, Field, StrictStr
 
@@ -99,6 +99,45 @@ class PetWithOwner(ApiModel):
 
     def __hash__(self) -> int:
         return hash_model(self)
+
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.category import CategoryDict
+    from petstore_client.models.tag import TagDict
+
+_PetWithOwnerDictRequired = typing.TypedDict(
+    "_PetWithOwnerDictRequired",
+    {
+        "name": "StrictStr",
+        "photoUrls": "Union[Set[StrictStr], List[StrictStr]]",
+        "ownerName": "StrictStr",
+    },
+)
+
+_PetWithOwnerDictOptional = typing.TypedDict(
+    "_PetWithOwnerDictOptional",
+    {
+        "id": "Optional[Int64]",
+        "microchipId": "Optional[Int64]",
+        "category": "Optional[Union[Category, CategoryDict]]",
+        "tags": "Optional[typing.Sequence[Union[Tag, TagDict]]]",
+        "status": "Optional[PetWithOwnerStatusEnum]",
+        "location": "Optional[GeoPoint]",
+        "homepageUrl": "Optional[UrlStr]",
+        "thumbnailRef": "Optional[StrictStr]",
+        "linkTemplate": "Optional[StrictStr]",
+        "ownerEmail": "Optional[StrictStr]",
+        "weightKg": "Optional[JsonNumber]",
+        "nickname": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class PetWithOwnerDict(_PetWithOwnerDictRequired, _PetWithOwnerDictOptional):
+    """The dict form of :class:`PetWithOwner`."""
 
 
 from petstore_client.models.category import Category

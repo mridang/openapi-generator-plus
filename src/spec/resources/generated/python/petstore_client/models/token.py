@@ -37,4 +37,14 @@ class Token(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+TokenDict = typing.TypedDict(
+    "TokenDict",
+    {
+        "token": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Token.model_rebuild(raise_errors=False)

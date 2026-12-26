@@ -37,4 +37,14 @@ class NotImplemented(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+NotImplementedDict = typing.TypedDict(
+    "NotImplementedDict",
+    {
+        "reason": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 NotImplemented.model_rebuild(raise_errors=False)

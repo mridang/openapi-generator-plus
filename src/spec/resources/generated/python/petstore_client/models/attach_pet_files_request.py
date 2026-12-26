@@ -38,4 +38,28 @@ class AttachPetFilesRequest(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_AttachPetFilesRequestDictRequired = typing.TypedDict(
+    "_AttachPetFilesRequestDictRequired",
+    {
+        "file": "bytes",
+    },
+)
+
+_AttachPetFilesRequestDictOptional = typing.TypedDict(
+    "_AttachPetFilesRequestDictOptional",
+    {
+        "caption": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class AttachPetFilesRequestDict(
+    _AttachPetFilesRequestDictRequired, _AttachPetFilesRequestDictOptional
+):
+    """The dict form of :class:`AttachPetFilesRequest`."""
+
+
 AttachPetFilesRequest.model_rebuild(raise_errors=False)

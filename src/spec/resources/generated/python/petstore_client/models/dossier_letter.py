@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import ConfigDict, Field
 
@@ -36,6 +36,31 @@ class DossierLetter(ApiModel):
 
     def __hash__(self) -> int:
         return hash_model(self)
+
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.dossier_signer import DossierSignerDict
+
+_DossierLetterDictRequired = typing.TypedDict(
+    "_DossierLetterDictRequired",
+    {
+        "sheets": "Int64",
+    },
+)
+
+_DossierLetterDictOptional = typing.TypedDict(
+    "_DossierLetterDictOptional",
+    {
+        "signer": "Optional[Union[DossierSigner, DossierSignerDict]]",
+    },
+    total=False,
+)
+
+
+class DossierLetterDict(_DossierLetterDictRequired, _DossierLetterDictOptional):
+    """The dict form of :class:`DossierLetter`."""
 
 
 from petstore_client.models.dossier_signer import DossierSigner

@@ -71,6 +71,29 @@ class PetKennelUpdate(PetHousingUpdate):
         )
 
 
+import typing
+
+_PetKennelUpdateDictRequired = typing.TypedDict(
+    "_PetKennelUpdateDictRequired",
+    {
+        "kind": "StrictStr",
+    },
+)
+
+_PetKennelUpdateDictOptional = typing.TypedDict(
+    "_PetKennelUpdateDictOptional",
+    {
+        "address": "Optional[StrictStr]",
+        "doors": "Optional[Int32]",
+    },
+    total=False,
+)
+
+
+class PetKennelUpdateDict(_PetKennelUpdateDictRequired, _PetKennelUpdateDictOptional):
+    """The dict form of :class:`PetKennelUpdate`."""
+
+
 from petstore_client.models.pet_housing_update import PetHousingUpdate
 
 PetKennelUpdate.model_rebuild(raise_errors=False)

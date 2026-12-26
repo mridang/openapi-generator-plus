@@ -54,4 +54,30 @@ class NullableContainers(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_NullableContainersDictRequired = typing.TypedDict(
+    "_NullableContainersDictRequired",
+    {
+        "labels": "Optional[Dict[str, StrictStr]]",
+        "counters": "Dict[str, Int64]",
+    },
+)
+
+_NullableContainersDictOptional = typing.TypedDict(
+    "_NullableContainersDictOptional",
+    {
+        "tags": "Optional[List[StrictStr]]",
+        "aliases": "Optional[Dict[str, StrictStr]]",
+    },
+    total=False,
+)
+
+
+class NullableContainersDict(
+    _NullableContainersDictRequired, _NullableContainersDictOptional
+):
+    """The dict form of :class:`NullableContainers`."""
+
+
 NullableContainers.model_rebuild(raise_errors=False)

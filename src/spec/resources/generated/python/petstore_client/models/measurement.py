@@ -37,4 +37,14 @@ class Measurement(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+MeasurementDict = typing.TypedDict(
+    "MeasurementDict",
+    {
+        "value": "Optional[JsonNumber]",
+    },
+    total=False,
+)
+
 Measurement.model_rebuild(raise_errors=False)

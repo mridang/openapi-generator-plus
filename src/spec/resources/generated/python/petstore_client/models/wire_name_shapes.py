@@ -55,4 +55,17 @@ class WireNameShapes(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+WireNameShapesDict = typing.TypedDict(
+    "WireNameShapesDict",
+    {
+        "$parent": "Optional[StrictStr]",
+        "@type": "Optional[StrictStr]",
+        "a.b": "Optional[StrictStr]",
+        "code": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 WireNameShapes.model_rebuild(raise_errors=False)

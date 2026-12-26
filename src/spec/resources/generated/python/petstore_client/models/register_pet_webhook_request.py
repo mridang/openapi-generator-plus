@@ -35,4 +35,13 @@ class RegisterPetWebhookRequest(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+RegisterPetWebhookRequestDict = typing.TypedDict(
+    "RegisterPetWebhookRequestDict",
+    {
+        "Url": "UrlStr",
+    },
+)
+
 RegisterPetWebhookRequest.model_rebuild(raise_errors=False)

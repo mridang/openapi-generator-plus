@@ -87,6 +87,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     /** The typed response-header classes written so far (D168), exported by the options barrel. */
     private final Set<String> responseHeadersClasses = new TreeSet<>();
 
+    private final PythonDictTypes dictTypes = new PythonDictTypes();
+
     /**
      * Initializes the Python codegen with type mappings,
      * language primitives, and reserved words. Clears
@@ -240,11 +242,14 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             if (marked != null) {
                 for (final CodegenOperation op : marked) {
                     printStreamReturn(op, decidedOperation(op).stream());
+                    acceptDictForms(op, scalarImports);
                     attachTemplateViews(op);
                 }
                 /* The types the signatures print, after every pass that rewrites them. */
                 final List<String> signatureTypes = new ArrayList<>();
-                marked.forEach(op -> signatureTypes.addAll(signatureTypes(op)));
+                marked.forEach(op -> signatureTypes.addAll(signatureTypes(op).stream()
+                        .map(type -> declaredType(op, type))
+                        .toList()));
                 planImportsOf(signatureTypes).libraryLines().stream()
                         .filter(line -> !API_HEADER_IMPORTS.contains(line))
                         .forEach(scalarImports::add);
@@ -286,6 +291,77 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
         }
         return processed;
+    }
+
+    /**
+     * Lets an argument of the operation that takes a model also take its dict form (D1124): the
+     * signature types are widened, and the call converts the value before it reads it. The type the
+     * argument had is kept under {@code modelType}.
+     */
+    @SuppressWarnings("unchecked")
+    private void acceptDictForms(final CodegenOperation op, final Set<String> imports) {
+        final Object decorators = op.vendorExtensions.get("op");
+        if (!(decorators instanceof Map)) {
+            return;
+        }
+        final Set<String> used = new TreeSet<>();
+        final Map<String, String> conversions = new LinkedHashMap<>();
+        for (final Object list : ((Map<String, Object>) decorators).values()) {
+            if (!(list instanceof List)) {
+                continue;
+            }
+            for (final Object element : (List<?>) list) {
+                if (!(element instanceof Map) || !"body".equals(((Map<?, ?>) element).get("kind"))
+                        || ((Map<?, ?>) element).containsKey("modelType")) {
+                    continue;
+                }
+                final Map<String, Object> argument = (Map<String, Object>) element;
+                final Object type = argument.get("dataType");
+                if (type == null) {
+                    continue;
+                }
+                final String widened = dictTypes.widen(type.toString(), false, used);
+                if (!widened.equals(type.toString())) {
+                    argument.put("modelType", type);
+                    argument.put("dataType", widened);
+                    final String name = String.valueOf(argument.get("paramName"));
+                    conversions.put(name, name + " = as_model(" + type + ", " + name + ")");
+                }
+            }
+        }
+        if (!conversions.isEmpty()) {
+            op.vendorExtensions.put("dictConversions", new ArrayList<>(conversions.values()));
+            imports.addAll(dictImports(used));
+            imports.add("from " + packageName + ".object_serializer import as_model");
+        }
+    }
+
+    /** The type an argument had before its dict form was added to it. */
+    @SuppressWarnings("unchecked")
+    private static String declaredType(final CodegenOperation op, final String printed) {
+        final Object decorators = op.vendorExtensions.get("op");
+        if (decorators instanceof Map
+                && ((Map<String, Object>) decorators).get("signatureArgs") instanceof List<?> arguments) {
+            for (final Object element : arguments) {
+                if (element instanceof Map<?, ?> argument && Objects.equals(printed, argument.get("dataType"))
+                        && argument.get("modelType") != null) {
+                    return String.valueOf(argument.get("modelType"));
+                }
+            }
+        }
+        return printed;
+    }
+
+    /** The import lines a file needs for the widened types that name the dicts of these models. */
+    private List<String> dictImports(final Set<String> used) {
+        final List<String> lines = new ArrayList<>();
+        lines.add("import typing");
+        lines.add("from typing import Union");
+        for (final String model : used) {
+            lines.add("from " + modelPackage + "." + modelFileOfClass(model) + " import "
+                    + Objects.requireNonNull(dictTypes.nameOf(model)));
+        }
+        return lines;
     }
 
     /** Gives the operation and each of its parameters the view the logicless api templates read. */
@@ -465,7 +541,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             if (Boolean.TRUE.equals(arg.get("nullable"))) {
                 continue;
             }
-            final String dataType = (String) arg.get("dataType");
+            final String dataType = (String) arg.getOrDefault("modelType", arg.get("dataType"));
             final String name = (String) arg.get("paramName");
             parameters.add(name + ": " + dataType);
             arguments.add(name);
@@ -943,6 +1019,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         final List<String> dateDefault = modelDescriptor().imports(ModelDescriptor.ImportRole.DATE_DEFAULT);
+        dictTypes.decide(result.values().stream()
+                .flatMap(modelsMap -> modelsMap.getModels().stream())
+                .map(modelMap -> modelMap.getModel().vendorExtensions.get("decided"))
+                .filter(DecidedModel.class::isInstance)
+                .map(DecidedModel.class::cast)
+                .toList());
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -968,6 +1050,14 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 model.vendorExtensions.put("typeImports", new ArrayList<>(header));
                 model.imports.clear();
                 model.imports.addAll(plan.modelLines());
+                final Map<String, Object> dicts = dictTypes.declarations(
+                        (DecidedModel) model.vendorExtensions.get("decided"),
+                        text -> modelDescriptor().stringLiteral(text),
+                        name -> modelPackage + "." + modelFileOfClass(name));
+                if (dicts != null) {
+                    model.vendorExtensions.put("dicts", dicts);
+                    model.vendorExtensions.put("dictName", dictTypes.nameOf(model.classname));
+                }
             }
         }
         return result;
@@ -998,7 +1088,59 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 data,
                 text -> modelDescriptor().stringLiteral(text)));
         data.put("pyGuide", new PythonGuideView(data, text -> docText().singleLine(text)));
+        data.put("dictExample", dictExample(data));
         return data;
+    }
+
+    /**
+     * The model the README shows in both of its forms, as no item or one: the first with a dict
+     * whose required properties are all plain strings, integers or booleans, so the two literals
+     * type-check in any document.
+     */
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> dictExample(final Map<String, Object> data) {
+        final Object models = data.get("models");
+        if (!(models instanceof List)) {
+            return List.of();
+        }
+        for (final Object item : (List<?>) models) {
+            final CodegenModel model = (CodegenModel) ((Map<?, ?>) item).get("model");
+            if (model == null || !model.vendorExtensions.containsKey("dictName") || model.requiredVars.isEmpty()
+                    || !model.requiredVars.stream().allMatch(BetterPythonCodegen::isLiteralProperty)) {
+                continue;
+            }
+            final List<String> arguments = new ArrayList<>();
+            final List<String> entries = new ArrayList<>();
+            final List<String> misspelled = new ArrayList<>();
+            for (final CodegenProperty property : model.requiredVars) {
+                final String value = PythonGuideView.exampleValue(property, false);
+                final String key = property.baseName;
+                arguments.add(key + "=" + value);
+                entries.add("\"" + key + "\": " + value);
+                misspelled.add(misspelled.isEmpty()
+                        ? "\"" + key.charAt(1) + key.charAt(0) + key.substring(2) + "\": " + value
+                        : "\"" + key + "\": " + value);
+            }
+            final String first = model.requiredVars.getFirst().baseName;
+            return List.of(Map.of(
+                    "classname", model.classname,
+                    "dictName", model.vendorExtensions.get("dictName"),
+                    "arguments", String.join(", ", arguments),
+                    "entries", String.join(", ", entries),
+                    "misspelled", String.join(", ", misspelled),
+                    "key", first,
+                    "typo", "" + first.charAt(1) + first.charAt(0) + first.substring(2)));
+        }
+        return List.of();
+    }
+
+    /** Whether a literal of the property reads the same in a constructor call and in a dict. */
+    private static boolean isLiteralProperty(final CodegenProperty property) {
+        final String key = property.baseName;
+        return !property.isEnum && !property.isEnumRef
+                && (property.isString || property.isInteger || property.isLong || property.isBoolean)
+                && key.length() > 1 && key.charAt(0) != key.charAt(1) && key.matches("[A-Za-z][A-Za-z0-9_]*")
+                && !KEYWORDS.contains(key);
     }
 
     @Override
@@ -1294,6 +1436,23 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final List<String> imports = new ArrayList<>(plan.lines());
         imports.add("from dataclasses import dataclass");
         imports.add("from typing import Any, Callable, Mapping, Optional, Sequence");
+        final Set<String> used = new TreeSet<>();
+        final List<String> conversions = new ArrayList<>();
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final Map<String, Object> row = options.rows().get(i);
+            final String type = optionsParams.get(i).dataType;
+            final String widened = dictTypes.widen(type, false, used);
+            if (!widened.equals(type)) {
+                row.put("dataType", widened);
+                conversions.add("object.__setattr__(self, '" + row.get("paramName") + "', as_model(" + type + ", self."
+                        + row.get("paramName") + "))");
+            }
+        }
+        if (!conversions.isEmpty()) {
+            imports.addAll(dictImports(used));
+            imports.add("from " + packageName + ".object_serializer import as_model");
+            context.put("pyDictConversions", conversions);
+        }
         context.put("imports", mergeImports(imports));
         for (int i = 0; i < optionsParams.size(); i++) {
             completeOptionsRow(options.rows().get(i));

@@ -37,4 +37,14 @@ class Thread(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ThreadDict = typing.TypedDict(
+    "ThreadDict",
+    {
+        "topic": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Thread.model_rebuild(raise_errors=False)

@@ -58,8 +58,9 @@ from {{packageName}}.errors.not_found_exception import NotFoundException
 from {{packageName}}.errors.serialization_exception import SerializationException
 from {{modelPackage}}.api_response import ApiResponse
 from {{modelPackage}}.tag import Tag
+from {{modelPackage}}.category import Category
 from {{modelPackage}}.medication import Medication
-from {{modelPackage}}.pet import Pet, PetStatusEnum
+from {{modelPackage}}.pet import Pet, PetDict, PetStatusEnum
 from {{modelPackage}}.swatch import Swatch
 from {{modelPackage}}.pet_criteria import PetCriteria
 from {{modelPackage}}.pet_treatment import PetTreatment
@@ -515,6 +516,37 @@ class TestPetApi:
         )
         assert '2ndPage=3' in captured['path']
         assert 'n2nd' not in captured['path']
+
+    @pytest.mark.bhv("langpython261")
+    async def test_add_pet_given_the_dict_form_sends_the_body_of_the_model_and_returns_a_model(self) -> None:
+        sent = _RecordingApiClient()
+        sent.reply = '{"id":1,"name":"rex","photoUrls":[]}'
+        api = PetApi(api_client=sent, config=Configuration(base_url='http://localhost'))
+        await api.add_pet(Pet(name='rex', photoUrls={'a'}, category=Category(id=1)))
+        from_model = sent.body
+
+        added = await api.add_pet({'name': 'rex', 'photoUrls': ['a'], 'category': {'id': 1}})
+
+        assert sent.body == from_model
+        assert isinstance(added, Pet)
+
+    @pytest.mark.bhv("langpython262")
+    async def test_a_dict_that_does_not_fit_the_model_is_refused_before_anything_is_sent(self) -> None:
+        client = _RecordingApiClient()
+        api = PetApi(api_client=client, config=Configuration(base_url='http://localhost'))
+        misspelled = cast(PetDict, {'nmae': 'secret-value', 'photoUrls': []})
+
+        with pytest.raises(SerializationException, match='name: Field required') as refused:
+            await api.add_pet(misspelled)
+
+        assert 'secret-value' not in str(refused.value)
+        assert client.calls == 0
+
+    @pytest.mark.bhv("langpython263")
+    async def test_an_options_object_takes_the_dict_form_of_a_model_parameter(self) -> None:
+        options = GetPetTagOptions(criteria={'breed': 'lab', 'min_age': 3})
+
+        assert options.criteria == PetCriteria(breed='lab', min_age=3)
 
     @pytest.mark.bhv("misc083")
     async def test_a_raw_query_given_per_call_is_appended_after_the_encoded_parameters_exactly_as_written(

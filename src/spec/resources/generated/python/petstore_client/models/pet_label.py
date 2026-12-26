@@ -36,4 +36,13 @@ class PetLabel(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+PetLabelDict = typing.TypedDict(
+    "PetLabelDict",
+    {
+        "label": "StrictStr",
+    },
+)
+
 PetLabel.model_rebuild(raise_errors=False)

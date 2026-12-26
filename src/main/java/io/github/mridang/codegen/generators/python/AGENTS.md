@@ -524,6 +524,10 @@ A decode helper that pydantic calls must raise `ValueError`: pydantic does not g
 Where: `object_serializer.mustache`, `_duration.mustache`, `models/model_objects.mustache`, `models/model_exclusive_unions.mustache`.
 Test: `test_object_serializer.mustache` (`TestDecodeFailurePath`, errors206 to 208).
 
+## Dict form of the models (D1124)
+
+Rule: every object model has a `TypedDict` of its wire names beside it, a union has the union of its variants' dicts, and a signature that names such a model also accepts the dict. Where: `PythonDictTypes` decides the names and types, `models/model_dicts.mustache` prints them, `BetterPythonCodegen.acceptDictForms` and `completeOptions` widen the signatures, and `as_model` in `object_serializer.mustache` converts a value that holds a mapping. Never coerce a dict by hand. Test: `test/api/test_pet_api.mustache` (langpython261 to 263), `test_object_serializer.mustache` (`TestDictFormOfModels`).
+
 ## Build-breaking rules
 
 - No generated file may carry `# ruff: noqa` or any blanket suppression; the only per-file ignores are `E402` for `models/*.py` and `errors/__init__.py`, named with a reason in `pyproject_toml.mustache`.

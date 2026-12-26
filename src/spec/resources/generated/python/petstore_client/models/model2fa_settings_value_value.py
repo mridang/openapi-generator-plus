@@ -167,6 +167,14 @@ class Model2faSettingsValueValue(ApiModel):
         return merged
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.note import NoteDict
+    from petstore_client.models.tagged import TaggedDict
+
+Model2faSettingsValueValueDict: typing.TypeAlias = Union["NoteDict", "TaggedDict"]
+
 from petstore_client.models.note import Note
 from petstore_client.models.tagged import Tagged
 

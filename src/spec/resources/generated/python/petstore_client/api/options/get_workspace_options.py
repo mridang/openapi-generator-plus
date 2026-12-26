@@ -12,9 +12,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from petstore_client.models.get_workspace_window_parameter import (
     GetWorkspaceWindowParameter,
+    GetWorkspaceWindowParameterDict,
 )
+from petstore_client.object_serializer import as_model
 from pydantic import StrictStr
-from typing import Any, Callable, List, Mapping, Optional, Sequence
+from typing import Any, Callable, List, Mapping, Optional, Sequence, Union
 from petstore_client.call_hook import RetryInfo
 from petstore_client.transport_options import (
     _validated_call_headers,
@@ -68,7 +70,7 @@ class GetWorkspaceOptions:
     call. It is a plain function called on the event loop, so it must not block.
     """
 
-    window: GetWorkspaceWindowParameter
+    window: Union[GetWorkspaceWindowParameter, GetWorkspaceWindowParameterDict]
     expand: Optional[List[StrictStr]] = None
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None
@@ -95,4 +97,7 @@ class GetWorkspaceOptions:
         )
         object.__setattr__(
             self, "omit_headers", _validated_omit_headers(self.omit_headers)
+        )
+        object.__setattr__(
+            self, "window", as_model(GetWorkspaceWindowParameter, self.window)
         )

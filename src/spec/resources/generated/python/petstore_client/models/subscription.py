@@ -55,6 +55,31 @@ class Subscription(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_SubscriptionDictRequired = typing.TypedDict(
+    "_SubscriptionDictRequired",
+    {
+        "rank": "Rank",
+    },
+)
+
+_SubscriptionDictOptional = typing.TypedDict(
+    "_SubscriptionDictOptional",
+    {
+        "tier": "Optional[Tier]",
+        "stage": "Optional[Stage]",
+        "bucket": "Optional[Bucket]",
+        "interval": "Optional[SubscriptionIntervalEnum]",
+    },
+    total=False,
+)
+
+
+class SubscriptionDict(_SubscriptionDictRequired, _SubscriptionDictOptional):
+    """The dict form of :class:`Subscription`."""
+
+
 from petstore_client.models.bucket import Bucket
 from petstore_client.models.rank import Rank
 from petstore_client.models.stage import Stage

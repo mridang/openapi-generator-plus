@@ -37,4 +37,14 @@ class ConflictErrorModel(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ConflictErrorModelDict = typing.TypedDict(
+    "ConflictErrorModelDict",
+    {
+        "reason": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 ConflictErrorModel.model_rebuild(raise_errors=False)

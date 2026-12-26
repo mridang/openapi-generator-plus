@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Dict, Optional
+from typing import TYPE_CHECKING, Any, ClassVar, Dict, Optional, Union
 
 from pydantic import ConfigDict, Field, StrictStr, ValidationInfo, model_validator
 
@@ -103,5 +103,33 @@ class Shape(ApiModel):
             context=info.context,
         )
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.circle import CircleDict
+    from petstore_client.models.square import SquareDict
+
+_ShapeDictRequired = typing.TypedDict(
+    "_ShapeDictRequired",
+    {
+        "shapeType": "StrictStr",
+    },
+)
+
+_ShapeDictOptional = typing.TypedDict(
+    "_ShapeDictOptional",
+    {
+        "label": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class _ShapeDictFields(_ShapeDictRequired, _ShapeDictOptional):
+    """The dict form of :class:`Shape`."""
+
+
+ShapeDict: typing.TypeAlias = Union["_ShapeDictFields", "CircleDict", "SquareDict"]
 
 Shape.model_rebuild(raise_errors=False)

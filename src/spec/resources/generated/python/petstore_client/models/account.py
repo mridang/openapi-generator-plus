@@ -53,4 +53,27 @@ class Account(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_AccountDictRequired = typing.TypedDict(
+    "_AccountDictRequired",
+    {
+        "username": "StrictStr",
+    },
+)
+
+_AccountDictOptional = typing.TypedDict(
+    "_AccountDictOptional",
+    {
+        "id": "Optional[Int64]",
+        "password": "Optional[SecretString]",
+    },
+    total=False,
+)
+
+
+class AccountDict(_AccountDictRequired, _AccountDictOptional):
+    """The dict form of :class:`Account`."""
+
+
 Account.model_rebuild(raise_errors=False)

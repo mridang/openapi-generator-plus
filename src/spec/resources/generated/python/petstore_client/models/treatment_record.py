@@ -167,6 +167,14 @@ class TreatmentRecord(ApiModel):
         return merged
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.medication import MedicationDict
+    from petstore_client.models.surgery import SurgeryDict
+
+TreatmentRecordDict: typing.TypeAlias = Union["SurgeryDict", "MedicationDict"]
+
 from petstore_client.models.medication import Medication
 from petstore_client.models.surgery import Surgery
 

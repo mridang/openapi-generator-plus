@@ -40,6 +40,29 @@ class Truck(Vehicle):
         return hash_model(self)
 
 
+import typing
+
+_TruckDictRequired = typing.TypedDict(
+    "_TruckDictRequired",
+    {
+        "vehicleType": "StrictStr",
+        "plate": "StrictStr",
+    },
+)
+
+_TruckDictOptional = typing.TypedDict(
+    "_TruckDictOptional",
+    {
+        "payloadKg": "Optional[Int32]",
+    },
+    total=False,
+)
+
+
+class TruckDict(_TruckDictRequired, _TruckDictOptional):
+    """The dict form of :class:`Truck`."""
+
+
 from petstore_client.models.vehicle import Vehicle
 
 Truck.model_rebuild(raise_errors=False)

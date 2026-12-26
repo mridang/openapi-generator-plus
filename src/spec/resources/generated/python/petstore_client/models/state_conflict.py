@@ -38,4 +38,15 @@ class StateConflict(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+StateConflictDict = typing.TypedDict(
+    "StateConflictDict",
+    {
+        "code": "Optional[Int32]",
+        "message": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 StateConflict.model_rebuild(raise_errors=False)

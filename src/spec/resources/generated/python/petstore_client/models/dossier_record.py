@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Union
 
 from pydantic import ConfigDict, Field, StrictStr
 
@@ -47,6 +47,33 @@ class DossierRecord(ApiModel):
 
     def __hash__(self) -> int:
         return hash_model(self)
+
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.dossier_step import DossierStepDict
+
+_DossierRecordDictRequired = typing.TypedDict(
+    "_DossierRecordDictRequired",
+    {
+        "window": "JsonNumber",
+    },
+)
+
+_DossierRecordDictOptional = typing.TypedDict(
+    "_DossierRecordDictOptional",
+    {
+        "value": "Optional[JsonNumber]",
+        "annotations": "Optional[Dict[str, StrictStr]]",
+        "steps": "Optional[typing.Sequence[Union[DossierStep, DossierStepDict]]]",
+    },
+    total=False,
+)
+
+
+class DossierRecordDict(_DossierRecordDictRequired, _DossierRecordDictOptional):
+    """The dict form of :class:`DossierRecord`."""
 
 
 from petstore_client.models.dossier_step import DossierStep

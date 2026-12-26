@@ -49,4 +49,13 @@ class ConstChildA(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ConstChildADict = typing.TypedDict(
+    "ConstChildADict",
+    {
+        "object": "ConstChildAObjectEnum",
+    },
+)
+
 ConstChildA.model_rebuild(raise_errors=False)

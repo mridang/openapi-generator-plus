@@ -38,4 +38,14 @@ class StampBase(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+StampBaseDict = typing.TypedDict(
+    "StampBaseDict",
+    {
+        "id": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 StampBase.model_rebuild(raise_errors=False)

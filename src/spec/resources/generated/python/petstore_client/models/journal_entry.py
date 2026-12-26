@@ -167,6 +167,14 @@ class JournalEntry(ApiModel):
         return merged
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.lines_entry import LinesEntryDict
+    from petstore_client.models.text_entry import TextEntryDict
+
+JournalEntryDict: typing.TypeAlias = Union["TextEntryDict", "LinesEntryDict"]
+
 from petstore_client.models.lines_entry import LinesEntry
 from petstore_client.models.text_entry import TextEntry
 

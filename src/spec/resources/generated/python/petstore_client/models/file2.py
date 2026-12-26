@@ -37,4 +37,14 @@ class File2(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+File2Dict = typing.TypedDict(
+    "File2Dict",
+    {
+        "checksum": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 File2.model_rebuild(raise_errors=False)

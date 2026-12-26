@@ -51,4 +51,13 @@ class RequiredNullable(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+RequiredNullableDict = typing.TypedDict(
+    "RequiredNullableDict",
+    {
+        "note": "Optional[StrictStr]",
+    },
+)
+
 RequiredNullable.model_rebuild(raise_errors=False)

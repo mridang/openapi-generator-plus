@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Union
 
 from pydantic import (
     ConfigDict,
@@ -154,6 +154,36 @@ class PetProfileUpdate(ApiModel):
             )
         )
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.pet_keeper_update import PetKeeperUpdateDict
+    from petstore_client.models.pet_kennel_update import PetKennelUpdateDict
+
+PetProfileUpdateDict = typing.TypedDict(
+    "PetProfileUpdateDict",
+    {
+        "nickname": "Optional[StrictStr]",
+        "weight": "Optional[LaxFloat]",
+        "birthday": "Optional[CalendarDate]",
+        "checkedAt": "Optional[OffsetDateTime]",
+        "temperament": "Optional[PetProfileUpdateTemperamentEnum]",
+        "aliases": "Optional[List[StrictStr]]",
+        "accessCode": "Optional[SecretString]",
+        "trackerId": "Optional[CanonicalUuid]",
+        "insuredFor": "Optional[DecimalStr]",
+        "walkTime": "Optional[ProtobufDuration]",
+        "pawPrint": "Optional[Base64Bytes]",
+        "motto": "Optional[StrictStr]",
+        "keeper": "Optional[Union[PetKeeperUpdate, PetKeeperUpdateDict]]",
+        "listed": "Optional[StrictBool]",
+        "treat": "Optional[PetTreatUpdate]",
+        "notes": "Optional[object]",
+        "kennel": "Optional[Union[PetKennelUpdate, PetKennelUpdateDict]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.pet_keeper_update import PetKeeperUpdate
 from petstore_client.models.pet_kennel_update import PetKennelUpdate

@@ -38,4 +38,14 @@ class Reservation(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ReservationDict = typing.TypedDict(
+    "ReservationDict",
+    {
+        "reservationId": "Int64",
+        "quantity": "Int32",
+    },
+)
+
 Reservation.model_rebuild(raise_errors=False)

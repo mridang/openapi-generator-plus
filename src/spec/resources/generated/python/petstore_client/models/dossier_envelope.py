@@ -169,6 +169,14 @@ class DossierEnvelope(ApiModel):
         return merged
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.dossier_letter import DossierLetterDict
+    from petstore_client.models.dossier_parcel import DossierParcelDict
+
+DossierEnvelopeDict: typing.TypeAlias = Union["DossierLetterDict", "DossierParcelDict"]
+
 from petstore_client.models.dossier_letter import DossierLetter
 from petstore_client.models.dossier_parcel import DossierParcel
 

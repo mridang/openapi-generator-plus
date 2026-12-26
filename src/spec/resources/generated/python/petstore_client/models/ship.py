@@ -40,6 +40,29 @@ class Ship(Vessel):
         return hash_model(self)
 
 
+import typing
+
+_ShipDictRequired = typing.TypedDict(
+    "_ShipDictRequired",
+    {
+        "registration": "StrictStr",
+        "tonnage": "Int32",
+    },
+)
+
+_ShipDictOptional = typing.TypedDict(
+    "_ShipDictOptional",
+    {
+        "vesselType": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class ShipDict(_ShipDictRequired, _ShipDictOptional):
+    """The dict form of :class:`Ship`."""
+
+
 from petstore_client.models.vessel import Vessel
 
 Ship.model_rebuild(raise_errors=False)

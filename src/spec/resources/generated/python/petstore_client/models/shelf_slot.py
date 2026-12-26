@@ -37,4 +37,14 @@ class ShelfSlot(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ShelfSlotDict = typing.TypedDict(
+    "ShelfSlotDict",
+    {
+        "aisle": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 ShelfSlot.model_rebuild(raise_errors=False)

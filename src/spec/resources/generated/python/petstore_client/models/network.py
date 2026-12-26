@@ -37,4 +37,14 @@ class Network(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+NetworkDict = typing.TypedDict(
+    "NetworkDict",
+    {
+        "name": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Network.model_rebuild(raise_errors=False)

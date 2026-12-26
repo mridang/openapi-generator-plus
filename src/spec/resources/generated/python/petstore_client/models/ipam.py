@@ -37,4 +37,14 @@ class IPAM(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+IPAMDict = typing.TypedDict(
+    "IPAMDict",
+    {
+        "driver": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 IPAM.model_rebuild(raise_errors=False)

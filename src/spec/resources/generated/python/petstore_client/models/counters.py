@@ -156,4 +156,15 @@ class Counters(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+CountersDict = typing.TypedDict(
+    "CountersDict",
+    {
+        "label": "Optional[StrictStr]",
+        "additional_properties": "typing.Mapping[str, Int32]",
+    },
+    total=False,
+)
+
 Counters.model_rebuild(raise_errors=False)

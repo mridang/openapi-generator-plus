@@ -66,4 +66,24 @@ class NativeValues(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+NativeValuesDict = typing.TypedDict(
+    "NativeValuesDict",
+    {
+        "address4": "Optional[Ipv4Address]",
+        "address6": "Optional[Ipv6Address]",
+        "addresses": "Optional[List[Ipv6Address]]",
+        "homepage": "Optional[UrlStr]",
+        "amount": "Optional[JsonNumber]",
+        "amounts": "Optional[List[JsonNumber]]",
+        "ledger": "Optional[DecimalStr]",
+        "wait": "Optional[ProtobufDuration]",
+        "since": "Optional[CalendarDate]",
+        "host": "Optional[StrictStr]",
+        "contact": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 NativeValues.model_rebuild(raise_errors=False)

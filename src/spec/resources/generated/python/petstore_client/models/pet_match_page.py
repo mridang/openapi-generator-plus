@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Optional, Union
 
 from pydantic import ConfigDict, Field, StrictStr
 
@@ -38,6 +38,21 @@ class PetMatchPage(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.pet import PetDict
+
+PetMatchPageDict = typing.TypedDict(
+    "PetMatchPageDict",
+    {
+        "pets": "Optional[typing.Sequence[Union[Pet, PetDict]]]",
+        "owners": "Optional[List[StrictStr]]",
+        "next_cursor": "Optional[StrictStr]",
+    },
+    total=False,
+)
 
 from petstore_client.models.pet import Pet
 

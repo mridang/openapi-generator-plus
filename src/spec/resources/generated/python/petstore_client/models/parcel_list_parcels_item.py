@@ -38,4 +38,15 @@ class ParcelListParcelsItem(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ParcelListParcelsItemDict = typing.TypedDict(
+    "ParcelListParcelsItemDict",
+    {
+        "id": "Optional[StrictStr]",
+        "weight": "Optional[Int64]",
+    },
+    total=False,
+)
+
 ParcelListParcelsItem.model_rebuild(raise_errors=False)

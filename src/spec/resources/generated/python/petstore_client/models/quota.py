@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Union
 
 from pydantic import ConfigDict, Field
 
@@ -38,6 +38,18 @@ class Quota(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+QuotaDict = typing.TypedDict(
+    "QuotaDict",
+    {
+        "rate": "Optional[JsonNumber]",
+        "history": "Optional[typing.Sequence[Union[Quota, QuotaDict]]]",
+        "roles": "Optional[Dict[str, QuotaRolesValue]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.quota_roles_value import QuotaRolesValue
 

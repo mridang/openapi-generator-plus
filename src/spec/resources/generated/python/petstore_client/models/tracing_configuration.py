@@ -142,6 +142,13 @@ class TracingConfiguration(ApiModel):
         )
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.tracing_configuration2 import TracingConfiguration2Dict
+
+TracingConfigurationDict: typing.TypeAlias = Union["TracingConfiguration2Dict"]
+
 from petstore_client.models.tracing_configuration2 import TracingConfiguration2
 
 TracingConfiguration.model_rebuild(raise_errors=False)

@@ -37,4 +37,14 @@ class AllowanceBadge(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+AllowanceBadgeDict = typing.TypedDict(
+    "AllowanceBadgeDict",
+    {
+        "code": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 AllowanceBadge.model_rebuild(raise_errors=False)

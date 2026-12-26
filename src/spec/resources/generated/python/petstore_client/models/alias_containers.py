@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Optional, Set
+from typing import Any, Callable, Dict, List, Optional, Set, Union
 
 from pydantic import ConfigDict, Field, SerializationInfo, StrictStr, model_serializer
 
@@ -68,6 +68,39 @@ class AliasContainers(ApiModel):
 
     def __hash__(self) -> int:
         return hash_model(self)
+
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.note import NoteDict
+
+_AliasContainersDictRequired = typing.TypedDict(
+    "_AliasContainersDictRequired",
+    {
+        "bagsOrNone": "Optional[List[Dict[str, object]]]",
+    },
+)
+
+_AliasContainersDictOptional = typing.TypedDict(
+    "_AliasContainersDictOptional",
+    {
+        "ids": "Optional[List[StrictStr]]",
+        "uniqueIds": "Optional[Union[Set[StrictStr], List[StrictStr]]]",
+        "idsByName": "Optional[Dict[str, StrictStr]]",
+        "sessions": "Optional[List[CanonicalUuid]]",
+        "bags": "Optional[List[Dict[str, object]]]",
+        "bagsByName": "Optional[Dict[str, Dict[str, object]]]",
+        "describedBag": "Optional[object]",
+        "describedBags": "Optional[List[Dict[str, object]]]",
+        "wrappedNotes": "Optional[typing.Sequence[Union[Note, NoteDict]]]",
+    },
+    total=False,
+)
+
+
+class AliasContainersDict(_AliasContainersDictRequired, _AliasContainersDictOptional):
+    """The dict form of :class:`AliasContainers`."""
 
 
 from petstore_client.models.note import Note

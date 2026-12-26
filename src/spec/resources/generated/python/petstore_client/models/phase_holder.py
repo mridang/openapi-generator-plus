@@ -37,6 +37,16 @@ class PhaseHolder(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+PhaseHolderDict = typing.TypedDict(
+    "PhaseHolderDict",
+    {
+        "phase": "Optional[Phase2]",
+    },
+    total=False,
+)
+
 from petstore_client.models.phase2 import Phase2
 
 PhaseHolder.model_rebuild(raise_errors=False)

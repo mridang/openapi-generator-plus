@@ -390,3 +390,16 @@ loop summaries
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+template python/models/model_dicts.mustache
+loop vendorExtensions.py.dicts
+loop model.vendorExtensions.py.dictNames
+loop vendorExtensions.py.dictConversions
+loop pyDictConversions
+loop typeCheckingBlocks
+loop imports
+loop typedDicts
+loop entries
+loop partialLines
+loop combined
+loop aliases
+loop dictExample

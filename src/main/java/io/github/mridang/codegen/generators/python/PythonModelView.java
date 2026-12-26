@@ -270,6 +270,17 @@ public final class PythonModelView {
         return names.append(')').toString();
     }
 
+    /** What the dict form of the model prints (D1124), as no item or one. */
+    public List<Object> dicts() {
+        final Object dicts = model.vendorExtensions.get("dicts");
+        return dicts == null ? List.of() : List.of(dicts);
+    }
+
+    /** The name under which the dict form of the model is exported, as no item or one. */
+    public List<String> dictNames() {
+        return OptionalBlock.of((String) model.vendorExtensions.get("dictName"));
+    }
+
     public boolean closed() {
         return when(DecidedModel::closed);
     }

@@ -39,4 +39,27 @@ class Medication(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_MedicationDictRequired = typing.TypedDict(
+    "_MedicationDictRequired",
+    {
+        "drugName": "StrictStr",
+    },
+)
+
+_MedicationDictOptional = typing.TypedDict(
+    "_MedicationDictOptional",
+    {
+        "dosage": "Optional[StrictStr]",
+        "notes": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class MedicationDict(_MedicationDictRequired, _MedicationDictOptional):
+    """The dict form of :class:`Medication`."""
+
+
 Medication.model_rebuild(raise_errors=False)

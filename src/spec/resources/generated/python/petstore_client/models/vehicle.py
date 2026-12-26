@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Dict
+from typing import TYPE_CHECKING, Any, ClassVar, Dict, Union
 
 from pydantic import ConfigDict, Field, StrictStr, ValidationInfo, model_validator
 
@@ -103,5 +103,21 @@ class Vehicle(ApiModel):
             context=info.context,
         )
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.car import CarDict
+    from petstore_client.models.truck import TruckDict
+
+_VehicleDictFields = typing.TypedDict(
+    "_VehicleDictFields",
+    {
+        "vehicleType": "StrictStr",
+        "plate": "StrictStr",
+    },
+)
+
+VehicleDict: typing.TypeAlias = Union["_VehicleDictFields", "CarDict", "TruckDict"]
 
 Vehicle.model_rebuild(raise_errors=False)

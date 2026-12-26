@@ -61,4 +61,27 @@ class EnumFlags(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_EnumFlagsDictRequired = typing.TypedDict(
+    "_EnumFlagsDictRequired",
+    {
+        "flag": "EnumFlagsFlagEnum",
+    },
+)
+
+_EnumFlagsDictOptional = typing.TypedDict(
+    "_EnumFlagsDictOptional",
+    {
+        "ratio": "Optional[EnumFlagsRatioEnum]",
+        "name": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class EnumFlagsDict(_EnumFlagsDictRequired, _EnumFlagsDictOptional):
+    """The dict form of :class:`EnumFlags`."""
+
+
 EnumFlags.model_rebuild(raise_errors=False)

@@ -69,4 +69,20 @@ class Order(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+OrderDict = typing.TypedDict(
+    "OrderDict",
+    {
+        "id": "Optional[Int64]",
+        "petId": "Optional[Int64]",
+        "quantity": "Optional[Int32]",
+        "trackingId": "Optional[CanonicalUuid]",
+        "shipDate": "Optional[OffsetDateTime]",
+        "status": "Optional[OrderStatusEnum]",
+        "complete": "Optional[StrictBool]",
+    },
+    total=False,
+)
+
 Order.model_rebuild(raise_errors=False)

@@ -156,4 +156,15 @@ class Sparse(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+SparseDict = typing.TypedDict(
+    "SparseDict",
+    {
+        "label": "Optional[StrictStr]",
+        "additional_properties": "typing.Mapping[str, Optional[StrictStr]]",
+    },
+    total=False,
+)
+
 Sparse.model_rebuild(raise_errors=False)

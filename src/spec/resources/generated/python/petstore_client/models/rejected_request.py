@@ -38,4 +38,15 @@ class RejectedRequest(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+RejectedRequestDict = typing.TypedDict(
+    "RejectedRequestDict",
+    {
+        "code": "Optional[Int32]",
+        "message": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 RejectedRequest.model_rebuild(raise_errors=False)

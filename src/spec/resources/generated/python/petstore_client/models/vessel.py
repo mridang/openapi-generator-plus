@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, Dict, Optional
+from typing import TYPE_CHECKING, Any, ClassVar, Dict, Optional, Union
 
 from pydantic import ConfigDict, Field, StrictStr, ValidationInfo, model_validator
 
@@ -103,5 +103,33 @@ class Vessel(ApiModel):
             context=info.context,
         )
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.boat import BoatDict
+    from petstore_client.models.ship import ShipDict
+
+_VesselDictRequired = typing.TypedDict(
+    "_VesselDictRequired",
+    {
+        "registration": "StrictStr",
+    },
+)
+
+_VesselDictOptional = typing.TypedDict(
+    "_VesselDictOptional",
+    {
+        "vesselType": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class _VesselDictFields(_VesselDictRequired, _VesselDictOptional):
+    """The dict form of :class:`Vessel`."""
+
+
+VesselDict: typing.TypeAlias = Union["_VesselDictFields", "BoatDict", "ShipDict"]
 
 Vessel.model_rebuild(raise_errors=False)

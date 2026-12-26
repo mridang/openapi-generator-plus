@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import ConfigDict, Field
 
@@ -36,6 +36,21 @@ class DossierHighlight(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.dossier_highlight_subject import (
+        DossierHighlightSubjectDict,
+    )
+
+DossierHighlightDict = typing.TypedDict(
+    "DossierHighlightDict",
+    {
+        "subject": "Optional[Union[DossierHighlightSubject, DossierHighlightSubjectDict]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.dossier_highlight_subject import DossierHighlightSubject
 

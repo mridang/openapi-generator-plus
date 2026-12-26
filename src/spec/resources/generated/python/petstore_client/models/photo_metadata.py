@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import ConfigDict, Field, StrictBool, StrictStr
 
@@ -39,6 +39,22 @@ class PhotoMetadata(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.photo_metadata_location import PhotoMetadataLocationDict
+
+PhotoMetadataDict = typing.TypedDict(
+    "PhotoMetadataDict",
+    {
+        "caption": "Optional[StrictStr]",
+        "isPrimary": "Optional[StrictBool]",
+        "takenAt": "Optional[OffsetDateTime]",
+        "location": "Optional[Union[PhotoMetadataLocation, PhotoMetadataLocationDict]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.photo_metadata_location import PhotoMetadataLocation
 

@@ -37,4 +37,15 @@ class RejectedAdoption(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+RejectedAdoptionDict = typing.TypedDict(
+    "RejectedAdoptionDict",
+    {
+        "outcome": "StrictStr",
+        "adoptionId": "CanonicalUuid",
+        "reason": "StrictStr",
+    },
+)
+
 RejectedAdoption.model_rebuild(raise_errors=False)

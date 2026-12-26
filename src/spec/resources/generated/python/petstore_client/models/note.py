@@ -37,4 +37,14 @@ class Note(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+NoteDict = typing.TypedDict(
+    "NoteDict",
+    {
+        "text": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Note.model_rebuild(raise_errors=False)

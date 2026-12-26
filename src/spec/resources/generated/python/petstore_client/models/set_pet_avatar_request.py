@@ -37,4 +37,14 @@ class SetPetAvatarRequest(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+SetPetAvatarRequestDict = typing.TypedDict(
+    "SetPetAvatarRequestDict",
+    {
+        "data": "Base64Bytes",
+        "mimeType": "StrictStr",
+    },
+)
+
 SetPetAvatarRequest.model_rebuild(raise_errors=False)

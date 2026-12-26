@@ -37,4 +37,14 @@ class ClientErrorModel(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ClientErrorModelDict = typing.TypedDict(
+    "ClientErrorModelDict",
+    {
+        "reason": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 ClientErrorModel.model_rebuild(raise_errors=False)

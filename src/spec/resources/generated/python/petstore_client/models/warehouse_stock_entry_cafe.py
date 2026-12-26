@@ -37,4 +37,14 @@ class WarehouseStockEntryCafe(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+WarehouseStockEntryCafeDict = typing.TypedDict(
+    "WarehouseStockEntryCafeDict",
+    {
+        "label": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 WarehouseStockEntryCafe.model_rebuild(raise_errors=False)

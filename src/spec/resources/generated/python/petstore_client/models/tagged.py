@@ -49,4 +49,14 @@ class Tagged(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+TaggedDict = typing.TypedDict(
+    "TaggedDict",
+    {
+        "modes": "Optional[List[TaggedModesEnum]]",
+    },
+    total=False,
+)
+
 Tagged.model_rebuild(raise_errors=False)

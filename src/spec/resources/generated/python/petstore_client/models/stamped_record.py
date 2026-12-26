@@ -52,4 +52,26 @@ class StampedRecord(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_StampedRecordDictRequired = typing.TypedDict(
+    "_StampedRecordDictRequired",
+    {
+        "object": "StampedRecordObjectEnum",
+    },
+)
+
+_StampedRecordDictOptional = typing.TypedDict(
+    "_StampedRecordDictOptional",
+    {
+        "id": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class StampedRecordDict(_StampedRecordDictRequired, _StampedRecordDictOptional):
+    """The dict form of :class:`StampedRecord`."""
+
+
 StampedRecord.model_rebuild(raise_errors=False)

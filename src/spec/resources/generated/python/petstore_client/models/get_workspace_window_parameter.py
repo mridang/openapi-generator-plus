@@ -35,4 +35,13 @@ class GetWorkspaceWindowParameter(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+GetWorkspaceWindowParameterDict = typing.TypedDict(
+    "GetWorkspaceWindowParameterDict",
+    {
+        "from": "StrictStr",
+    },
+)
+
 GetWorkspaceWindowParameter.model_rebuild(raise_errors=False)

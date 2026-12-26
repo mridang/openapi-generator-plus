@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import List, Optional
+from typing import List, Optional, Union
 
 from pydantic import ConfigDict, Field, StrictStr
 
@@ -62,6 +62,28 @@ class DossierStep(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.dossier_step_gate import DossierStepGateDict
+    from petstore_client.models.dossier_tag import DossierTagDict
+
+DossierStepDict = typing.TypedDict(
+    "DossierStepDict",
+    {
+        "outputs": "Optional[List[StrictStr]]",
+        "gate": "Optional[Union[DossierStepGate, DossierStepGateDict]]",
+        "effect": "Optional[DossierStepEffectEnum]",
+        "kind": "Optional[DossierStepKind]",
+        "verdict": "Optional[DossierVerdict]",
+        "phase": "Optional[DossierStepKind]",
+        "labels": "Optional[List[StrictStr]]",
+        "mode": "Optional[DossierMode]",
+        "tag": "Optional[Union[DossierTag, DossierTagDict]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.dossier_mode import DossierMode
 from petstore_client.models.dossier_step_gate import DossierStepGate

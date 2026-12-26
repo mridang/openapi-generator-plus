@@ -165,6 +165,14 @@ class CatalogEntry(ApiModel):
             super().__init__(**kwargs)
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.episode_entry import EpisodeEntryDict
+    from petstore_client.models.track_entry import TrackEntryDict
+
+CatalogEntryDict: typing.TypeAlias = Union["TrackEntryDict", "EpisodeEntryDict"]
+
 from petstore_client.models.episode_entry import EpisodeEntry
 from petstore_client.models.track_entry import TrackEntry
 

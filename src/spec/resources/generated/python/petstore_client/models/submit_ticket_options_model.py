@@ -37,4 +37,14 @@ class SubmitTicketOptionsModel(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+SubmitTicketOptionsModelDict = typing.TypedDict(
+    "SubmitTicketOptionsModelDict",
+    {
+        "urgent": "Optional[StrictBool]",
+    },
+    total=False,
+)
+
 SubmitTicketOptionsModel.model_rebuild(raise_errors=False)

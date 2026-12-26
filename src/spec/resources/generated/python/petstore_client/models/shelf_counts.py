@@ -38,4 +38,15 @@ class ShelfCounts(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ShelfCountsDict = typing.TypedDict(
+    "ShelfCountsDict",
+    {
+        "counts": "Optional[List[Int64]]",
+        "byBin": "Optional[Dict[str, Int64]]",
+    },
+    total=False,
+)
+
 ShelfCounts.model_rebuild(raise_errors=False)

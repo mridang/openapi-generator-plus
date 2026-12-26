@@ -55,4 +55,14 @@ class EpisodeEntry(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+EpisodeEntryDict = typing.TypedDict(
+    "EpisodeEntryDict",
+    {
+        "legacyCode": "StrictStr",
+        "type": "EpisodeEntryTypeEnum",
+    },
+)
+
 EpisodeEntry.model_rebuild(raise_errors=False)

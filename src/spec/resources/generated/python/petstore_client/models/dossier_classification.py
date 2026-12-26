@@ -51,4 +51,14 @@ class DossierClassification(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+DossierClassificationDict = typing.TypedDict(
+    "DossierClassificationDict",
+    {
+        "$template": "Optional[DossierClassificationTemplateEnum]",
+    },
+    total=False,
+)
+
 DossierClassification.model_rebuild(raise_errors=False)

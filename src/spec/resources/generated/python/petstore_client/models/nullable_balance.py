@@ -51,4 +51,13 @@ class NullableBalance(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+NullableBalanceDict = typing.TypedDict(
+    "NullableBalanceDict",
+    {
+        "balance": "Optional[DecimalStr]",
+    },
+)
+
 NullableBalance.model_rebuild(raise_errors=False)

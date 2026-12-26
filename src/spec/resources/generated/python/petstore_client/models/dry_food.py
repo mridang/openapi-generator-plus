@@ -39,4 +39,27 @@ class DryFood(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_DryFoodDictRequired = typing.TypedDict(
+    "_DryFoodDictRequired",
+    {
+        "foodType": "StrictStr",
+        "weightKg": "LaxFloat",
+    },
+)
+
+_DryFoodDictOptional = typing.TypedDict(
+    "_DryFoodDictOptional",
+    {
+        "pricePerKg": "Optional[JsonNumber]",
+    },
+    total=False,
+)
+
+
+class DryFoodDict(_DryFoodDictRequired, _DryFoodDictOptional):
+    """The dict form of :class:`DryFood`."""
+
+
 DryFood.model_rebuild(raise_errors=False)

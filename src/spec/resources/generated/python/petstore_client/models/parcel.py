@@ -171,6 +171,14 @@ class Parcel(ApiModel):
             super().__init__(**kwargs)
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.letter import LetterDict
+    from petstore_client.models.packet import PacketDict
+
+ParcelDict: typing.TypeAlias = Union["LetterDict", "PacketDict"]
+
 from petstore_client.models.letter import Letter
 from petstore_client.models.packet import Packet
 

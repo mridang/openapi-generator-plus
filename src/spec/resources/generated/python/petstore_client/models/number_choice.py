@@ -37,4 +37,14 @@ class NumberChoice(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+NumberChoiceDict = typing.TypedDict(
+    "NumberChoiceDict",
+    {
+        "number": "Optional[Int64]",
+    },
+    total=False,
+)
+
 NumberChoice.model_rebuild(raise_errors=False)

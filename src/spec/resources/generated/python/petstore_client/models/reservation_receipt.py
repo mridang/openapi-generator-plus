@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import ConfigDict, Field, StrictStr
 
@@ -39,6 +39,34 @@ class ReservationReceipt(ApiModel):
 
     def __hash__(self) -> int:
         return hash_model(self)
+
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.treatment_choice import TreatmentChoiceDict
+
+_ReservationReceiptDictRequired = typing.TypedDict(
+    "_ReservationReceiptDictRequired",
+    {
+        "receiptCode": "StrictStr",
+        "expiresAt": "OffsetDateTime",
+    },
+)
+
+_ReservationReceiptDictOptional = typing.TypedDict(
+    "_ReservationReceiptDictOptional",
+    {
+        "treatment": "Optional[Union[TreatmentChoice, TreatmentChoiceDict]]",
+    },
+    total=False,
+)
+
+
+class ReservationReceiptDict(
+    _ReservationReceiptDictRequired, _ReservationReceiptDictOptional
+):
+    """The dict form of :class:`ReservationReceipt`."""
 
 
 from petstore_client.models.treatment_choice import TreatmentChoice

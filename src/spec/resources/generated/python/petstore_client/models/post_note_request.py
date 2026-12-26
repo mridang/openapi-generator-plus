@@ -35,4 +35,13 @@ class PostNoteRequest(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+PostNoteRequestDict = typing.TypedDict(
+    "PostNoteRequestDict",
+    {
+        "text": "StrictStr",
+    },
+)
+
 PostNoteRequest.model_rebuild(raise_errors=False)

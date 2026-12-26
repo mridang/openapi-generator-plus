@@ -37,4 +37,14 @@ class DossierTag(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+DossierTagDict = typing.TypedDict(
+    "DossierTagDict",
+    {
+        "text": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 DossierTag.model_rebuild(raise_errors=False)

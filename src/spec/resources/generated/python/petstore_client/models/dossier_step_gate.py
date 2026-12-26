@@ -37,4 +37,14 @@ class DossierStepGate(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+DossierStepGateDict = typing.TypedDict(
+    "DossierStepGateDict",
+    {
+        "condition": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 DossierStepGate.model_rebuild(raise_errors=False)

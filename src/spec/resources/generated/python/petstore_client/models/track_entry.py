@@ -66,4 +66,27 @@ class TrackEntry(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_TrackEntryDictRequired = typing.TypedDict(
+    "_TrackEntryDictRequired",
+    {
+        "legacyCode": "StrictStr",
+        "type": "TrackEntryTypeEnum",
+    },
+)
+
+_TrackEntryDictOptional = typing.TypedDict(
+    "_TrackEntryDictOptional",
+    {
+        "medium": "Optional[TrackEntryMediumEnum]",
+    },
+    total=False,
+)
+
+
+class TrackEntryDict(_TrackEntryDictRequired, _TrackEntryDictOptional):
+    """The dict form of :class:`TrackEntry`."""
+
+
 TrackEntry.model_rebuild(raise_errors=False)

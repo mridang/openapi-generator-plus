@@ -140,6 +140,13 @@ class AliasOfUnion(ApiModel):
         )
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.note import NoteDict
+
+AliasOfUnionDict: typing.TypeAlias = Union["NoteDict"]
+
 from petstore_client.models.note import Note
 
 AliasOfUnion.model_rebuild(raise_errors=False)

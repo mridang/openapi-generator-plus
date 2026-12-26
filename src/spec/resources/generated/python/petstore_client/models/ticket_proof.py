@@ -165,6 +165,13 @@ class TicketProof(ApiModel):
             super().__init__(**kwargs)
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.ticket_key_proof import TicketKeyProofDict
+
+TicketProofDict: typing.TypeAlias = Union["TicketKeyProofDict"]
+
 from petstore_client.models.ticket_key_proof import TicketKeyProof
 
 TicketProof.model_rebuild(raise_errors=False)

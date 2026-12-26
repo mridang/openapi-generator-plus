@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import ConfigDict, Field
 
@@ -39,6 +39,28 @@ class TicketSettings(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.get_staging_pet_info_server_model import (
+        GetStagingPetInfoServerModelDict,
+    )
+    from petstore_client.models.submit_ticket_options_model import (
+        SubmitTicketOptionsModelDict,
+    )
+    from petstore_client.models.ticket_proof import TicketProofDict
+
+TicketSettingsDict = typing.TypedDict(
+    "TicketSettingsDict",
+    {
+        "options": "Optional[Union[SubmitTicketOptionsModel, SubmitTicketOptionsModelDict]]",
+        "server": "Optional[Union[GetStagingPetInfoServerModel, GetStagingPetInfoServerModelDict]]",
+        "pace": "Optional[TicketSettingsPace]",
+        "proof": "Optional[Union[TicketProof, TicketProofDict]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.get_staging_pet_info_server_model import (
     GetStagingPetInfoServerModel,

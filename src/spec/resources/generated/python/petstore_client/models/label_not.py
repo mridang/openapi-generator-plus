@@ -9,6 +9,8 @@
 
 from __future__ import annotations
 
+from typing import Union
+
 from pydantic import ConfigDict, Field
 
 from petstore_client._types import ApiModel, hash_model
@@ -34,6 +36,18 @@ class LabelNot(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.label_filter import LabelFilterDict
+
+LabelNotDict = typing.TypedDict(
+    "LabelNotDict",
+    {
+        "not": "Union[LabelFilter, LabelFilterDict]",
+    },
+)
 
 from petstore_client.models.label_filter import LabelFilter
 

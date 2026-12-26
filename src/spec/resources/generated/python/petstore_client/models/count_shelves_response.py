@@ -139,6 +139,13 @@ class CountShelvesResponse(ApiModel):
         )
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.shelf_counts import ShelfCountsDict
+
+CountShelvesResponseDict: typing.TypeAlias = Union["ShelfCountsDict"]
+
 from petstore_client.models.shelf_counts import ShelfCounts
 from petstore_client.models.shelf_slot import ShelfSlot
 

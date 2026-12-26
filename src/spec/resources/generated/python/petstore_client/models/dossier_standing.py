@@ -35,4 +35,13 @@ class DossierStanding(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+DossierStandingDict = typing.TypedDict(
+    "DossierStandingDict",
+    {
+        "credit": "StrictStr",
+    },
+)
+
 DossierStanding.model_rebuild(raise_errors=False)

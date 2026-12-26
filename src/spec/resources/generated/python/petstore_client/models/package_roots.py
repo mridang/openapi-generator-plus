@@ -65,4 +65,28 @@ class PackageRoots(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_PackageRootsDictRequired = typing.TypedDict(
+    "_PackageRootsDictRequired",
+    {
+        "java": "StrictStr",
+        "system": "StrictStr",
+    },
+)
+
+_PackageRootsDictOptional = typing.TypedDict(
+    "_PackageRootsDictOptional",
+    {
+        "kind": "Optional[PackageRootsKindEnum]",
+        "ui:control": "Optional[PackageRootsUiControlEnum]",
+    },
+    total=False,
+)
+
+
+class PackageRootsDict(_PackageRootsDictRequired, _PackageRootsDictOptional):
+    """The dict form of :class:`PackageRoots`."""
+
+
 PackageRoots.model_rebuild(raise_errors=False)

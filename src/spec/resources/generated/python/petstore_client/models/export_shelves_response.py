@@ -141,6 +141,13 @@ class ExportShelvesResponse(ApiModel):
         )
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.reservation_receipt import ReservationReceiptDict
+
+ExportShelvesResponseDict: typing.TypeAlias = Union["ReservationReceiptDict"]
+
 from petstore_client.models.reservation_receipt import ReservationReceipt
 
 ExportShelvesResponse.model_rebuild(raise_errors=False)

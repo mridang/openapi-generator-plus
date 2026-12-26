@@ -39,4 +39,16 @@ class ApiResponse(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ApiResponseDict = typing.TypedDict(
+    "ApiResponseDict",
+    {
+        "code": "Optional[Int32]",
+        "type": "Optional[StrictStr]",
+        "message": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 ApiResponse.model_rebuild(raise_errors=False)

@@ -38,4 +38,15 @@ class PetCriteria(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+PetCriteriaDict = typing.TypedDict(
+    "PetCriteriaDict",
+    {
+        "breed": "Optional[StrictStr]",
+        "min_age": "Optional[Int32]",
+    },
+    total=False,
+)
+
 PetCriteria.model_rebuild(raise_errors=False)

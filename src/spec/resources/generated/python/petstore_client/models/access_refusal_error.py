@@ -38,4 +38,14 @@ class AccessRefusalError(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+AccessRefusalErrorDict = typing.TypedDict(
+    "AccessRefusalErrorDict",
+    {
+        "code": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 AccessRefusalError.model_rebuild(raise_errors=False)
