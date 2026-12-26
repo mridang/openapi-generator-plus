@@ -363,3 +363,4 @@ swift | unions972 | A Swift union is built only from one of its declared variant
 go | retries975 | The shouldRetry function returns only a bool, so it has no error to report; a panic is never turned into a result by the SDK
 rust | retries975 | The should_retry closure returns only a bool, so it has no error to report; a panic is never turned into a result by the SDK
 swift | retries975 | The shouldRetry closure is not throwing, so the compiler refuses one that reports an error
+php | challenge007 | PHP runs one call at a time in one process and the challenge callback has no lock, so no call can wait for a run in progress; a call that was under way while another one ran the callback takes the outcome of that run, which the test of challenge002 checks

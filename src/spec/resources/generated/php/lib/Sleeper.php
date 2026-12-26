@@ -19,7 +19,8 @@ namespace PetstoreClient;
 use PetstoreClient\Errors\CancelledException;
 
 /**
- * The wait between two attempts (retry backoff, SSE reconnect delay, device-flow polling).
+ * The wait between two attempts (retry backoff, SSE reconnect delay, device-flow polling) and of a
+ * challenge callback.
  *
  * The SDK waits through this seam so that a caller or a test can replace the real wait.
  */

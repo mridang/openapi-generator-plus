@@ -41,6 +41,18 @@ final class CompositeAuthenticator implements Authenticator
     }
 
     /**
+     * The authenticators that are applied together.
+     *
+     * @internal
+     *
+     * @return list<Authenticator>
+     */
+    public function parts(): array
+    {
+        return $this->authenticators;
+    }
+
+    /**
      * The authenticators whose cached access token can be dropped after a 401.
      *
      * @internal

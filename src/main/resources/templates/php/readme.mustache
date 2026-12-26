@@ -95,6 +95,36 @@ When an OAuth2 or OpenID Connect call is answered with 401, the cached access to
 
 An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `setTokenListener` hands you after every grant and refresh, and give it to `restoreToken` before the first call. `setTokenParams` adds parameters such as `audience` to every token request. `revokeToken` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
 
+### Step-up authentication
+
+{{{challenges.stepUpText}}}
+
+```php file
+use {{invokerPackage}}\Auth\AuthenticationChallenge;
+use {{invokerPackage}}\Auth\Authenticator;
+use {{invokerPackage}}\Auth\BearerAuthenticator;
+use {{invokerPackage}}\{{clientClassName}};
+
+{{>recipes/step_up}}
+```
+
+{{{challenges.limitsText}}}
+
+### Client-initiated backchannel authentication (CIBA)
+
+{{{challenges.cibaText}}}
+
+```php file
+use {{invokerPackage}}\Auth\AuthenticationChallenge;
+use {{invokerPackage}}\Auth\Authenticator;
+use {{invokerPackage}}\Auth\AuthServerClient;
+use {{invokerPackage}}\Auth\BearerAuthenticator;
+use {{invokerPackage}}\CallInfo;
+use {{invokerPackage}}\Errors\OAuth2ServerException;
+
+{{>recipes/backchannel_sign_in}}
+```
+
 ### Request id
 
 The SDK sends no request id by default. `TransportOptions::builder()->injectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
