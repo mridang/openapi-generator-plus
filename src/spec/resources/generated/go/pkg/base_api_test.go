@@ -2253,6 +2253,75 @@ func TestBaseApiUnit_TheClientForTheAuthorizationServerPostsOneFormOverTheTransp
 	}
 }
 
+// bhv: challenge020
+func TestBaseApiUnit_AHeaderThatTheCallHookChangedStaysWhenTheCallIsSentWithNewCredentials(t *testing.T) {
+	t.Parallel()
+	for hooked, edit := range map[string]func(headers map[string]string){
+		"Bearer hooked": func(headers map[string]string) { headers["Authorization"] = "Bearer hooked" },
+		"":              func(headers map[string]string) { delete(headers, "Authorization") },
+	} {
+		server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+			return accepting(received, "new", 401, stepUpChallenge)
+		})
+		authenticator, runs := answeringBearer(t, "new")
+		api := challengedAPI(t, server, authenticator)
+		api.config = NewConfigurationBuilder().BaseURL(server.URL).CallHook(&attemptHook{log: &attemptLog{}, edit: edit}).Build()
+		params := itemParams()
+		params.call = &callState{}
+		_, err := api.invokeApiForResult(params)
+		_ = expectUnauthorized(t, err)
+		if runs.Load() != 1 {
+			t.Errorf("%q: expected one run, got %d", hooked, runs.Load())
+		}
+		server.expectSent(t, hooked, hooked)
+	}
+}
+
+// bhv: challenge021
+func TestBaseApiUnit_NewCredentialsThatCannotBeReadLeaveTheErrorOfTheAPI(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		switch received.path {
+		case "/token":
+			return challengeReply{status: 400, body: `{"error":"invalid_client"}`}
+		case "/own-token":
+			return challengeReply{status: 200, body: `{"access_token":"own"}`}
+		}
+		return accepting(received, "new", 401, stepUpChallenge)
+	})
+	unreadable := func(context.Context, auth.AuthenticationChallenge, CallInfo, *auth.AuthServerClient) (auth.Authenticator, error) {
+		return oauth.NewOAuth2ClientCredentialsAuthenticator(server.URL, "id", "secret", server.URL+"/token", nil), nil
+	}
+	tokenRequests := func() (count int) {
+		server.mu.Lock()
+		defer server.mu.Unlock()
+		for _, received := range server.requests {
+			if received.path == "/token" {
+				count++
+			}
+		}
+		return count
+	}
+	authenticator := bearer(t, "old")
+	authenticator.SetChallengeCallback(unreadable)
+	_ = expectUnauthorized(t, getItem(challengedAPI(t, server, authenticator)))
+	server.expectSent(t, "Bearer old")
+	if got := tokenRequests(); got != 1 {
+		t.Errorf("expected one token request, got %d", got)
+	}
+
+	/* The token of an OAuth 2 authenticator is then renewed, as without a callback. */
+	renewable := oauth.NewOAuth2ClientCredentialsAuthenticator(server.URL, "id", "secret", server.URL+"/own-token", nil)
+	renewable.SetChallengeCallback(unreadable)
+	api := challengedAPI(t, server, renewable)
+	renewable.SetApiClient(&authApiClientAdapter{inner: api.apiClient})
+	_ = expectUnauthorized(t, getItem(api))
+	server.expectSent(t, "Bearer old", "Bearer own", "Bearer own")
+	if got := tokenRequests(); got != 2 {
+		t.Errorf("expected one more token request, got %d", got)
+	}
+}
+
 // bhv: challenge019
 func TestBaseApiUnit_TheStringFormOfAChallengeNamesItsSchemeAndErrorAndNothingElse(t *testing.T) {
 	t.Parallel()

@@ -141,29 +141,33 @@ func (a *allOfAuthenticator) CookieParams() map[string]string {
 func (a *allOfAuthenticator) AuthHeadersOrErrorContext(ctx context.Context) (map[string]string, error) {
 	merged := map[string]string{}
 	for _, m := range a.members {
-		var h map[string]string
-		if p, ok := m.(auth.ContextAuthenticator); ok {
-			got, err := p.AuthHeadersOrErrorContext(ctx)
-			if err != nil {
-				return nil, err
-			}
-			h = got
-		} else if p, ok := m.(interface {
-			AuthHeadersOrError() (map[string]string, error)
-		}); ok {
-			got, err := p.AuthHeadersOrError()
-			if err != nil {
-				return nil, err
-			}
-			h = got
-		} else {
-			h = m.AuthHeaders()
+		h, err := authHeadersOf(ctx, m)
+		if err != nil {
+			return nil, err
 		}
 		for k, v := range h {
 			merged[k] = v
 		}
 	}
 	return merged, nil
+}
+
+// authHeadersOf reads the headers of an authenticator. It prefers the methods that
+// return an error, so a token-fetch failure surfaces as the real OAuth error instead
+// of being swallowed into an empty header map (which would send the request
+// unauthenticated and produce a confusing 401). An authenticator that makes HTTP
+// requests of its own (a token request, a discovery request) gets the call context,
+// so cancelling the call cancels them too.
+func authHeadersOf(ctx context.Context, authenticator Authenticator) (map[string]string, error) {
+	switch source := authenticator.(type) {
+	case auth.ContextAuthenticator:
+		return source.AuthHeadersOrErrorContext(ctx)
+	case interface {
+		AuthHeadersOrError() (map[string]string, error)
+	}:
+		return source.AuthHeadersOrError()
+	}
+	return authenticator.AuthHeaders(), nil
 }
 
 // cookieNames lists the cookies in the order the requirement names their schemes.
@@ -609,6 +613,10 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	if provider, ok := b.apiClient.(requestControlProvider); ok {
 		attemptHeader, compress = provider.attemptHeader(omitted), provider.compressesRequests(omitted)
 	}
+	/* Whether the credentials of the call come from the challenge callback now, and
+	 * their headers when they have been read but not sent yet. */
+	answered := false
+	var callbackHeaders map[string]string
 	/* The number of the attempt under way, for the retry notification and the
 	 * attempt header. It starts again at 1 in the replay after a 401. */
 	attempt := 1
@@ -666,30 +674,13 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		/* Merge auth headers */
 		credentialCookies := ""
 		if effectiveAuth != nil {
-			/* Prefer AuthHeadersOrError when the authenticator exposes it, so a
-			 * token-fetch failure surfaces as the real OAuth error instead of being
-			 * swallowed into an empty header map (which would send the request
-			 * unauthenticated and produce a confusing 401). */
-			var authHeaders map[string]string
-			if p, ok := effectiveAuth.(auth.ContextAuthenticator); ok {
-				/* The authenticator makes HTTP requests of its own (a token
-				 * request, a discovery request): hand it the call context, so
-				 * cancelling the call cancels them too. */
-				h, aerr := p.AuthHeadersOrErrorContext(ctx)
-				if aerr != nil {
-					return "", nil, aerr
+			authHeaders := callbackHeaders
+			callbackHeaders = nil
+			if authHeaders == nil {
+				var authErr error
+				if authHeaders, authErr = authHeadersOf(ctx, effectiveAuth); authErr != nil {
+					return "", nil, authErr
 				}
-				authHeaders = h
-			} else if p, ok := effectiveAuth.(interface {
-				AuthHeadersOrError() (map[string]string, error)
-			}); ok {
-				h, aerr := p.AuthHeadersOrError()
-				if aerr != nil {
-					return "", nil, aerr
-				}
-				authHeaders = h
-			} else {
-				authHeaders = effectiveAuth.AuthHeaders()
 			}
 			sentAuth = authHeaders
 			mergeHeaders(headers, authHeaders)
@@ -779,13 +770,17 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		 * Authorization header). The attempts after the first (a retry, the replay
 		 * after a 401) rebuild the headers, so the edits of the hook are put on them
 		 * again, except the
-		 * headers the fresh authentication of that attempt set. */
+		 * headers the fresh authentication of that attempt set. Credentials of the
+		 * challenge callback replace only the headers that the hook left alone. */
 		if hook != nil && params.call != nil {
 			if !params.call.started {
 				if startErr := params.call.begin(ctx, hook, callInfo(), headers, clk); startErr != nil {
 					return "", nil, startErr
 				}
 			} else {
+				if answered {
+					clear(freshAuth)
+				}
 				params.call.reapply(headers, freshAuth)
 			}
 		}
@@ -907,10 +902,20 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		}
 		return true
 	}
+	/* Failing to authenticate a second time leaves the failure that made it
+	 * necessary as the answer, unless the caller cancelled the call, which is always
+	 * reported as the cancellation, or the error is not one of the SDK: that is the
+	 * caller's own, of a token listener or a token provider, and is returned
+	 * unchanged. */
+	leavesFailure := func(authErr error) bool {
+		var sdkError errors_pkg.OpenAPIException
+		return errors.As(authErr, &sdkError) && !errors.Is(streamCtx.Err(), context.Canceled) && !errors.Is(authErr, context.Canceled)
+	}
 	/* Gives the challenge of a refused call to the callback of its authenticator, and
 	 * reports whether to send the call once more, with the credentials it gave. The
 	 * callback gets the context of the caller, and its time is left out of the budget
-	 * of the call: a person may have to answer. */
+	 * of the call: a person may have to answer. Credentials that cannot be read leave
+	 * the call to the Digest answer or the renewal, as without a callback. */
 	answeredByCallback := func(response *ApiHttpResponse) (bool, error) {
 		if challenged == nil || replayed || ownAuthorization {
 			return false, nil
@@ -927,7 +932,16 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		if !given {
 			return false, nil
 		}
-		effectiveAuth = currentCredentials(challenged.configured)
+		renewed := currentCredentials(challenged.configured)
+		headers, err := authHeadersOf(ctx, renewed)
+		if err != nil {
+			if leavesFailure(err) {
+				return false, nil
+			}
+			return false, err
+		}
+		effectiveAuth, callbackHeaders = renewed, headers
+		answered = true
 		replayed = true
 		attempt = 1
 		return true, nil
@@ -936,13 +950,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	for {
 		attemptURL, headers, buildErr := buildAttempt()
 		if buildErr != nil {
-			/* Failing to authenticate a second time leaves the failure that
-			 * made it necessary as the answer, unless the caller cancelled the
-			 * call, which is always reported as the cancellation, or the error is
-			 * not one of the SDK: that is the caller's own, of a token listener or
-			 * a token provider, and is returned unchanged. */
-			var sdkError errors_pkg.OpenAPIException
-			if lastFailure != nil && errors.As(buildErr, &sdkError) && !errors.Is(streamCtx.Err(), context.Canceled) && !errors.Is(buildErr, context.Canceled) {
+			if lastFailure != nil && leavesFailure(buildErr) {
 				return nil, nil, lastFailure
 			}
 			return nil, nil, buildErr
@@ -1028,11 +1036,11 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		/* The challenge callback comes before the Digest answer and the renewal of a
 		 * token, so a challenge is answered once. */
 		if response.StatusCode == 401 {
-			answered, callbackErr := answeredByCallback(response)
+			sendAgain, callbackErr := answeredByCallback(response)
 			if callbackErr != nil {
 				return nil, nil, callbackErr
 			}
-			if answered {
+			if sendAgain {
 				lastFailure = failure
 				continue
 			}
@@ -1076,11 +1084,11 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		/* A 403 is final for the SDK; a WithShouldRetry function of the caller that
 		 * sends it again goes first. */
 		if response.StatusCode == 403 {
-			answered, callbackErr := answeredByCallback(response)
+			sendAgain, callbackErr := answeredByCallback(response)
 			if callbackErr != nil {
 				return nil, nil, callbackErr
 			}
-			if answered {
+			if sendAgain {
 				lastFailure = failure
 				continue
 			}

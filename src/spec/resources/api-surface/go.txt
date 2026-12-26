@@ -173,6 +173,12 @@ field petstore/pkg.BuiltRequest.Body any
 field petstore/pkg.BuiltRequest.Headers map[string]string
 field petstore/pkg.BuiltRequest.Method string
 field petstore/pkg.BuiltRequest.URL string
+field petstore/pkg.CallInfo.Clock petstore/pkg/internal/clock.Clock
+field petstore/pkg.CallInfo.Method string
+field petstore/pkg.CallInfo.OperationID string
+field petstore/pkg.CallInfo.ServerAddress string
+field petstore/pkg.CallInfo.URL string
+field petstore/pkg.CallInfo.URLTemplate string
 field petstore/pkg.CallOutcome.Duration time.Duration
 field petstore/pkg.CallOutcome.Error error
 field petstore/pkg.CallOutcome.Headers petstore/pkg.ResponseHeaders
@@ -1510,6 +1516,15 @@ method (*petstore/pkg.AdoptionsApi).UploadAdoptionContract(context.Context, gith
 method (*petstore/pkg.AdoptionsApi).UploadAdoptionContractAsRequest(context.Context, github.com/google/uuid.UUID, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.BuiltRequest, error)
 method (*petstore/pkg.AdoptionsApi).UploadAdoptionContractWithHTTPInfo(context.Context, github.com/google/uuid.UUID, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.ApiStreamResponse).ReadBounded(int64) *petstore/pkg.ApiHttpResponse
+method (*petstore/pkg.BodySource).ContentType() string
+method (*petstore/pkg.BodySource).Filename() string
+method (*petstore/pkg.BodySource).Length() (int64, bool)
+method (*petstore/pkg.BodySource).Open() (io.ReadCloser, int64, error)
+method (*petstore/pkg.BodySource).Replayable() bool
+method (*petstore/pkg.BodySource).String() string
+method (*petstore/pkg.BodySource).WithContentType(string) *petstore/pkg/internal/bodysource.BodySource
+method (*petstore/pkg.BodySource).WithFilename(string) *petstore/pkg/internal/bodysource.BodySource
+method (*petstore/pkg.BodySource).WithLength(int64) *petstore/pkg/internal/bodysource.BodySource
 method (*petstore/pkg.ByteStream).Close() error
 method (*petstore/pkg.ByteStream).GoString() string
 method (*petstore/pkg.ByteStream).Headers() petstore/pkg.ResponseHeaders
@@ -4712,6 +4727,9 @@ method petstore/pkg.ClientInterface.PetApi() petstore/pkg.PetApiInterface
 method petstore/pkg.ClientInterface.ProblemsApi() petstore/pkg.ProblemsApiInterface
 method petstore/pkg.ClientInterface.StoreApi() petstore/pkg.StoreApiInterface
 method petstore/pkg.ClientInterface.TasksApi() petstore/pkg.TasksApiInterface
+method petstore/pkg.Clock.Now() time.Time
+method petstore/pkg.Clock.Since(time.Time) time.Duration
+method petstore/pkg.Clock.Sleep(context.Context, time.Duration) error
 method petstore/pkg.DocumentsApiInterface.SearchDocuments(context.Context, *petstore/pkg/options.SearchDocumentsOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.DocumentShapes, error)
 method petstore/pkg.DocumentsApiInterface.SearchDocumentsAsRequest(context.Context, *petstore/pkg/options.SearchDocumentsOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.BuiltRequest, error)
 method petstore/pkg.DocumentsApiInterface.SearchDocumentsWithHTTPInfo(context.Context, *petstore/pkg/options.SearchDocumentsOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.DocumentShapes], error)
