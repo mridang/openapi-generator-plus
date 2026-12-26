@@ -1,5 +1,5 @@
 {
-  "name": "@mridang/kaminoid-wasm",
+  "name": "@mridang/kaminoid",
   "version": "0.0.0",
   "description": "Generates client SDKs in twelve languages from an OpenAPI document, in the browser, as WebAssembly",
   "license": "SEE LICENSE IN NOTICE.md",
@@ -33,7 +33,6 @@
     "node": ">=22"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   }
 }
