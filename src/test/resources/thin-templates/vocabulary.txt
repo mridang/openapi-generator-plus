@@ -687,6 +687,7 @@ collection go.metadataUrls
 collection go.parameters
 collection go.resolvedParameters
 collection go.superArguments
+collection goClient.clientCredentials
 collection goClient.digest
 collection goClient.errorSchemaTests
 collection goClient.firstApiGroups

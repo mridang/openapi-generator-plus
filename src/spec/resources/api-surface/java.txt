@@ -4358,7 +4358,7 @@ com.example.petstore.auth.BearerAuthenticator: public java.util.Map<java.lang.St
 com.example.petstore.auth.ChallengeAuthenticator: public abstract boolean acceptChallenge(java.lang.String)
 com.example.petstore.auth.ChallengeAuthenticator: public abstract java.lang.String authorization(java.lang.String, java.lang.String)
 com.example.petstore.auth.ChallengeCallback: public abstract com.example.petstore.auth.Authenticator onChallenge(com.example.petstore.auth.AuthenticationChallenge, com.example.petstore.CallInfo, com.example.petstore.auth.oauth.AuthServerClient) throws java.lang.InterruptedException
-com.example.petstore.auth.ChallengeResponder: public boolean answer(com.example.petstore.auth.AuthenticationChallenge, com.example.petstore.CallInfo, com.example.petstore.auth.oauth.AuthServerClient, com.example.petstore.auth.Authenticator, long)
+com.example.petstore.auth.ChallengeResponder: public boolean answer(com.example.petstore.auth.AuthenticationChallenge, com.example.petstore.CallInfo, com.example.petstore.auth.oauth.AuthServerClient, long)
 com.example.petstore.auth.ChallengeResponder: public boolean isActive()
 com.example.petstore.auth.ChallengeResponder: public com.example.petstore.auth.Authenticator given()
 com.example.petstore.auth.ChallengeResponder: public com.example.petstore.auth.ChallengeResponder()

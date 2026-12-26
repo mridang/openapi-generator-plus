@@ -76,6 +76,11 @@ public final class GoClientView {
         return OptionalBlock.when(isSet(decided.clientHasDigestAuth()));
     }
 
+    /** One item when the API declares the client credentials flow, whose authenticator the callback tests renew. */
+    public List<Boolean> clientCredentials() {
+        return OptionalBlock.when(isSet(decided.clientHasOAuth2ClientCredentials()));
+    }
+
     /** The imports and checks of the constraint validator, when the spec declares a model with a constraint. */
     public List<Boolean> constrainedLines() {
         return OptionalBlock.when(isSet(decided.clientHasConstraintModels()));

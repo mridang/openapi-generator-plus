@@ -5,7 +5,9 @@ import (
 	"bytes"
 	"compress/gzip"
 	"{{packageName}}/pkg/auth"
+{{#goClient.clientCredentials}}
 	"{{packageName}}/pkg/auth/oauth"
+{{/goClient.clientCredentials}}
 	"{{packageName}}/pkg/models"
 	"context"
 	"io"
@@ -2080,6 +2082,7 @@ func TestBaseApiUnit_A403ChallengeIsAnsweredAndARefusalWithoutAChallengeIsNot(t 
 	}
 }
 
+{{#goClient.clientCredentials}}
 // bhv: challenge009
 func TestBaseApiUnit_TheCallbackIsAskedBeforeATokenIsRenewedAndTheTokenIsRenewedWhenItGivesNothing(t *testing.T) {
 	t.Parallel()
@@ -2110,6 +2113,7 @@ func TestBaseApiUnit_TheCallbackIsAskedBeforeATokenIsRenewedAndTheTokenIsRenewed
 	}
 	server.expectSent(t, "Bearer t1", "Bearer t2")
 }
+{{/goClient.clientCredentials}}
 
 // bhv: challenge010
 func TestBaseApiUnit_AStreamedCallIsAnsweredLikeABufferedOne(t *testing.T) {
@@ -2312,6 +2316,7 @@ func TestBaseApiUnit_AHeaderThatTheCallHookChangedStaysWhenTheCallIsSentWithNewC
 	}
 }
 
+{{#goClient.clientCredentials}}
 // bhv: challenge021
 func TestBaseApiUnit_NewCredentialsThatCannotBeReadLeaveTheErrorOfTheAPI(t *testing.T) {
 	t.Parallel()
@@ -2356,6 +2361,7 @@ func TestBaseApiUnit_NewCredentialsThatCannotBeReadLeaveTheErrorOfTheAPI(t *test
 		t.Errorf("expected one more token request, got %d", got)
 	}
 }
+{{/goClient.clientCredentials}}
 
 {{#goClient.digest}}
 // bhv: challenge022
@@ -2403,6 +2409,7 @@ func TestBaseApiUnit_NewCredentialsReplaceTheAnswerThatADigestAuthenticatorSentU
 }
 {{/goClient.digest}}
 
+{{#goClient.clientCredentials}}
 // bhv: challenge023
 func TestBaseApiUnit_ACallbackThatReturnsTheAuthenticatorItselfSendsItsOwnCredentialsWithTheScopesOfTheCall(t *testing.T) {
 	t.Parallel()
@@ -2437,6 +2444,7 @@ func TestBaseApiUnit_ACallbackThatReturnsTheAuthenticatorItselfSendsItsOwnCreden
 		t.Errorf("expected one token request beside the three calls, got %d requests", got)
 	}
 }
+{{/goClient.clientCredentials}}
 
 // bhv: challenge024
 func TestBaseApiUnit_NewCredentialsReplaceADefaultHeaderOfTheSameNameAndRemoveTheHeaderOfTheOldOnes(t *testing.T) {

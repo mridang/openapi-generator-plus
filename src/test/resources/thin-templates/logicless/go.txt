@@ -356,6 +356,7 @@ loop go.metadataUrls
 loop go.parameters
 loop go.resolvedParameters
 loop go.superArguments
+loop goClient.clientCredentials
 loop goClient.digest
 loop goClient.errorSchemaTests
 loop goClient.firstApiGroups

@@ -120,6 +120,8 @@ class GoClientViewTest {
   void theSchemeGatedTestsFollowTheSchemes() {
     assertThat(view(Map.of("hasDigestAuth", true)).digest()).hasSize(1);
     assertThat(view(Map.of()).digest()).isEmpty();
+    assertThat(view(Map.of("hasOAuth2ClientCredentials", true)).clientCredentials()).hasSize(1);
+    assertThat(view(Map.of()).clientCredentials()).isEmpty();
     assertThat(view(Map.of("hasApiKeyHeaderNames", true)).when().getOrDefault("clientHasApiKeyHeaderNames", List.of())).hasSize(1);
     assertThat(view(Map.of()).when().getOrDefault("clientHasApiKeyHeaderNames", List.of())).isEmpty();
     assertThat(view(Map.of("hasOAuth2DeviceAuthorization", true)).deviceAuthorizationLines()).containsExactly(true);
