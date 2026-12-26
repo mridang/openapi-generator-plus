@@ -1,0 +1,71 @@
+/** @return \Closure(AuthenticationChallenge, CallInfo, AuthServerClient): ?Authenticator */
+function backchannelSignIn(
+    string $host,
+    string $backchannelUrl,
+    string $tokenUrl,
+    string $clientId,
+    string $clientSecret,
+    string $loginHint
+): \Closure {
+    return static function (
+        AuthenticationChallenge $challenge,
+        CallInfo $call,
+        AuthServerClient $authServer
+    ) use (
+        $host,
+        $backchannelUrl,
+        $tokenUrl,
+        $clientId,
+        $clientSecret,
+        $loginHint
+    ): ?Authenticator {
+        // Any other challenge keeps its error.
+        if ($challenge->error !== 'insufficient_user_authentication') {
+            return null;
+        }
+
+        // Ask the authorization server to contact the user.
+        $request = [
+            'client_id' => $clientId,
+            'client_secret' => $clientSecret,
+            'login_hint' => $loginHint,
+            'scope' => 'openid',
+            'binding_message' => 'Approve ' . $call->operationId,
+        ];
+        if ($challenge->acrValues !== null) {
+            $request['acr_values'] = $challenge->acrValues;
+        }
+        /** @var array{auth_req_id: string, interval?: int} $started */
+        $started = $authServer->postForm($backchannelUrl, $request);
+
+        // Poll the token endpoint until the user has answered.
+        $poll = [
+            'grant_type' => 'urn:openid:params:grant-type:ciba',
+            'auth_req_id' => $started['auth_req_id'],
+            'client_id' => $clientId,
+            'client_secret' => $clientSecret,
+        ];
+        $interval = $started['interval'] ?? 5;
+        while (true) {
+            $call->sleeper->sleep($interval);
+            try {
+                /** @var array{access_token: string} $token */
+                $token = $authServer->postForm($tokenUrl, $poll);
+
+                return new BearerAuthenticator($host, $token['access_token']);
+            } catch (OAuth2ServerException $refusal) {
+                $code = $refusal->errorCode;
+                if ($code === 'slow_down') {
+                    // The server asks for five more seconds between two polls.
+                    $interval += 5;
+                } elseif ($code === 'expired_token') {
+                    // The user did not answer in time, so the caller gets the error of the API.
+                    return null;
+                } elseif ($code !== 'authorization_pending') {
+                    // Any other refusal, such as access_denied, reaches the caller.
+                    throw $refusal;
+                }
+            }
+        }
+    };
+}

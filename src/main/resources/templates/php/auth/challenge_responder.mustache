@@ -1,0 +1,155 @@
+{{>api_info}}
+namespace {{invokerPackage}}\Auth;
+
+use {{invokerPackage}}\CallInfo;
+use {{invokerPackage}}\Errors\CancelledException;
+
+/**
+ * The challenge callback of an authenticator and the credentials it gave.
+ *
+ * A PHP process runs one call at a time, so there is no lock. A call can still be under way while
+ * another one runs the callback, in a call hook or in another fiber. It then takes the outcome of that
+ * run, which is what the number of finished runs is for.
+ *
+ * @internal Use {@see BaseAuthenticator::setChallengeCallback()}.
+ */
+final class ChallengeResponder
+{
+    /** @var (\Closure(AuthenticationChallenge, CallInfo, AuthServerClient): ?Authenticator)|null */
+    private ?\Closure $callback = null;
+
+    private ?Authenticator $given = null;
+
+    private int $runs = 0;
+
+    /**
+     * @var array<string, array{run: int, given: bool, failure: \Throwable|null}> how the last run for
+     *     each challenge ended, and its number
+     */
+    private array $answers = [];
+
+    /** @param (\Closure(AuthenticationChallenge, CallInfo, AuthServerClient): ?Authenticator)|null $callback */
+    public function setCallback(?\Closure $callback): void
+    {
+        $this->callback = $callback;
+        $this->given = null;
+        $this->answers = [];
+    }
+
+    /** Whether a callback is set, so that challenges are answered. */
+    public function isActive(): bool
+    {
+        return $this->callback instanceof \Closure;
+    }
+
+    /** The credentials the callback gave last, or null when the authenticator sends its own. */
+    public function given(): ?Authenticator
+    {
+        return $this->given;
+    }
+
+    /**
+     * The number of finished runs. A call notes it before it is sent, which tells a call that was
+     * under way during a run from one that was sent after it.
+     */
+    public function runs(): int
+    {
+        return $this->runs;
+    }
+
+    /** Drops the credentials the API refused, unless newer ones have replaced them. */
+    public function forget(Authenticator $refused): void
+    {
+        if ($this->given === $refused) {
+            $this->given = null;
+        }
+    }
+
+    /**
+     * The challenge of a response that the callback answers.
+     *
+     * @param string $header the `WWW-Authenticate` header
+     *
+     * @return AuthenticationChallenge|null the first challenge that names an error, else the first one, or
+     *                                      null for none
+     */
+    public static function toAnswer(string $header): ?AuthenticationChallenge
+    {
+        $challenges = AuthenticationChallenge::parse($header);
+        foreach ($challenges as $challenge) {
+            if ($challenge->error !== null) {
+                return $challenge;
+            }
+        }
+
+        return $challenges[0] ?? null;
+    }
+
+    /**
+     * Runs the callback for a challenge, or takes the answer of the run that ended while the refused
+     * call was under way.
+     *
+     * @param AuthenticationChallenge $challenge    the challenge of the refused call
+     * @param CallInfo                $call         the refused call
+     * @param AuthServerClient        $authServer   the client handed to the callback
+     * @param Authenticator           $owner        the authenticator the callback is set on
+     * @param int                     $runsWhenSent what {@see runs()} was before the call was sent
+     *
+     * @return bool whether there are new credentials to send the call with
+     *
+     * @throws \Throwable the error of the callback, unchanged
+     */
+    public function answer(
+        AuthenticationChallenge $challenge,
+        CallInfo $call,
+        AuthServerClient $authServer,
+        Authenticator $owner,
+        int $runsWhenSent
+    ): bool {
+        /* A challenge is the same one when the server asks for the same thing. The description and any
+         * other parameter may differ from one response to the next. */
+        $asked = serialize([
+            strtolower($challenge->scheme),
+            $challenge->realm,
+            $challenge->error,
+            $challenge->scope,
+            $challenge->acrValues,
+            $challenge->maxAge,
+        ]);
+        $earlier = $this->answers[$asked] ?? null;
+        if ($earlier !== null && $earlier['run'] > $runsWhenSent) {
+            if ($earlier['failure'] instanceof \Throwable) {
+                throw $earlier['failure'];
+            }
+
+            return $earlier['given'];
+        }
+        if (!$this->callback instanceof \Closure) {
+            return false;
+        }
+        try {
+            $answer = ($this->callback)($challenge, $call, $authServer);
+        } catch (CancelledException $cancelled) {
+            /* The caller of this one call gave up, which answers nothing for the others. */
+            throw $cancelled;
+        } catch (\Throwable $failure) {
+            $this->remember($asked, false, $failure);
+            throw $failure;
+        }
+        if ($answer instanceof Authenticator) {
+            $this->given = $answer === $owner ? null : $answer;
+        }
+        $this->remember($asked, $answer instanceof Authenticator, null);
+
+        return $answer instanceof Authenticator;
+    }
+
+    private function remember(string $asked, bool $given, ?\Throwable $failure): void
+    {
+        /* A server that names a new scope on every call must not make this grow. */
+        if (count($this->answers) >= {{{challenges.rememberedAnswers}}}) {
+            $this->answers = [];
+        }
+        $this->answers[$asked] = ['run' => ++$this->runs, 'given' => $given, 'failure' => $failure];
+    }
+}

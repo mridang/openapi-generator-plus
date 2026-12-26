@@ -19,7 +19,8 @@ namespace PetstoreClient;
 use Psr\Clock\ClockInterface;
 
 /**
- * What an operation call is about to do, handed to {@see CallHook::start()}.
+ * What an operation call is about to do, handed to {@see CallHook::start()}
+ * and to a challenge callback.
  *
  * @category Class
  * @package  PetstoreClient
@@ -35,6 +36,8 @@ final readonly class CallInfo
      *                                            without the brackets of an IPv6 literal
      * @param ClockInterface       $clock         the clock the client was built with, or the system clock
      *                                            when it was given none
+     * @param Sleeper              $sleeper       the wait of the client, or a real wait when it was given
+     *                                            none; a PSR-20 clock cannot wait
      */
     public function __construct(
         public string $operationId,
@@ -43,6 +46,7 @@ final readonly class CallInfo
         public string $url,
         public string $serverAddress,
         public ClockInterface $clock,
+        public Sleeper $sleeper = new SystemSleeper(),
     ) {
     }
 }

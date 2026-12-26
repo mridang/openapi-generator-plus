@@ -98,6 +98,7 @@ class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator implements 
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $scoped = new self($this->host, $this->clientId, $this->clientSecret, $this->tokenUrl, $scopes, $this->clientAuthMethod);
         $scoped->tokenManager = $this->tokenManager->forScopes($scopes);
+        $this->shareChallengesWith($scoped);
 
         return $scoped;
     }
