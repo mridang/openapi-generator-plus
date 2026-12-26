@@ -170,6 +170,52 @@ func authHeadersOf(ctx context.Context, authenticator Authenticator) (map[string
 	return authenticator.AuthHeaders(), nil
 }
 
+// authQueryOf reads the query parameters of an authenticator, or the error that
+// prevented them.
+func authQueryOf(ctx context.Context, authenticator Authenticator) (map[string]string, error) {
+	if source, ok := authenticator.(interface {
+		QueryParamsOrErrorContext(context.Context) (map[string]string, error)
+	}); ok {
+		return source.QueryParamsOrErrorContext(ctx)
+	}
+	return authenticator.QueryParams(), nil
+}
+
+// authCookiesOf reads the cookies of an authenticator as the text of a Cookie
+// header. RFC 6265 — don't URL-encode cookie name/value; most cookie parsers don't
+// URL-decode, so `=` (base64 padding) would arrive as literal `%3D` and break
+// JWT/session cookies. Validate and pass through raw instead. Invalid input is a
+// caller mistake and is returned as ErrInvalidCookie.
+func authCookiesOf(ctx context.Context, authenticator Authenticator) (string, error) {
+	var cookies map[string]string
+	if source, ok := authenticator.(interface {
+		CookieParamsOrErrorContext(context.Context) (map[string]string, error)
+	}); ok {
+		read, err := source.CookieParamsOrErrorContext(ctx)
+		if err != nil {
+			return "", err
+		}
+		cookies = read
+	} else {
+		cookies = authenticator.CookieParams()
+	}
+	if len(cookies) == 0 {
+		return "", nil
+	}
+	var parts []string
+	for _, name := range cookieOrder(authenticator, cookies) {
+		value := cookies[name]
+		if !isValidCookieName(name) {
+			return "", fmt.Errorf("%w: cookie name '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, name)
+		}
+		if !isValidCookieValue(value) {
+			return "", fmt.Errorf("%w: cookie value for '%s' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", ErrInvalidCookie, name)
+		}
+		parts = append(parts, name+"="+value)
+	}
+	return strings.Join(parts, "; "), nil
+}
+
 // cookieNames lists the cookies in the order the requirement names their schemes.
 func (a *allOfAuthenticator) cookieNames() []string {
 	var names []string
@@ -617,6 +663,13 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	 * their headers when they have been read but not sent yet. */
 	answered := false
 	var callbackHeaders map[string]string
+	/* The query parameters and the cookies of the credentials that went out last. The
+	 * replay after the challenge callback sends them again, because a challenge is
+	 * answered in a header; a later call takes those of the new credentials. */
+	var sentQuery map[string]string
+	sentCookies := ""
+	/* The headers of the credentials that the new ones of the callback replaced. */
+	var refusedAuth map[string]string
 	/* The number of the attempt under way, for the retry notification and the
 	 * attempt header. It starts again at 1 in the replay after a 401. */
 	attempt := 1
@@ -630,19 +683,13 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			for k, v := range params.queryParams {
 				queryParams[k] = v
 			}
-			var authQuery map[string]string
-			if p, ok := effectiveAuth.(interface {
-				QueryParamsOrErrorContext(context.Context) (map[string]string, error)
-			}); ok {
-				q, qerr := p.QueryParamsOrErrorContext(ctx)
-				if qerr != nil {
-					return "", nil, qerr
+			if !answered {
+				var queryErr error
+				if sentQuery, queryErr = authQueryOf(ctx, effectiveAuth); queryErr != nil {
+					return "", nil, queryErr
 				}
-				authQuery = q
-			} else {
-				authQuery = effectiveAuth.QueryParams()
 			}
-			for k, v := range authQuery {
+			for k, v := range sentQuery {
 				queryParams[k] = v
 			}
 		}
@@ -696,37 +743,23 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 					freshAuth["authorization"] = struct{}{}
 				}
 			}
-			/* Handle cookie params. RFC 6265 — don't URL-encode cookie name/value;
-			 * most cookie parsers don't URL-decode, so `=` (base64 padding) would
-			 * arrive as literal `%3D` and break JWT/session cookies. Validate and
-			 * pass through raw instead. Invalid input is a caller mistake and is
-			 * returned as ErrInvalidCookie. */
-			var cookies map[string]string
-			if p, ok := effectiveAuth.(interface {
-				CookieParamsOrErrorContext(context.Context) (map[string]string, error)
-			}); ok {
-				c, cerr := p.CookieParamsOrErrorContext(ctx)
-				if cerr != nil {
-					return "", nil, cerr
+			if answered {
+				/* A header that the call itself set stays, unless the refused
+				 * credentials had replaced it. */
+				for name, value := range params.headerParams {
+					if !hasHeader(refusedAuth, name) {
+						mergeHeaders(headers, map[string]string{name: value})
+					}
 				}
-				cookies = c
 			} else {
-				cookies = effectiveAuth.CookieParams()
-			}
-			if len(cookies) > 0 {
-				var cookieParts []string
-				for _, k := range cookieOrder(effectiveAuth, cookies) {
-					v := cookies[k]
-					if !isValidCookieName(k) {
-						return "", nil, fmt.Errorf("%w: cookie name '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, k)
-					}
-					if !isValidCookieValue(v) {
-						return "", nil, fmt.Errorf("%w: cookie value for '%s' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", ErrInvalidCookie, k)
-					}
-					cookieParts = append(cookieParts, fmt.Sprintf("%s=%s", k, v))
+				var cookieErr error
+				if sentCookies, cookieErr = authCookiesOf(ctx, effectiveAuth); cookieErr != nil {
+					return "", nil, cookieErr
 				}
+			}
+			credentialCookies = sentCookies
+			if credentialCookies != "" {
 				freshAuth["cookie"] = struct{}{}
-				credentialCookies = strings.Join(cookieParts, "; ")
 			}
 		}
 
@@ -940,7 +973,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			}
 			return false, err
 		}
-		effectiveAuth, callbackHeaders = renewed, headers
+		effectiveAuth, callbackHeaders, refusedAuth = renewed, headers, sentAuth
 		answered = true
 		replayed = true
 		attempt = 1
@@ -1102,7 +1135,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 type challengeResponder interface {
 	Snapshot() (given Authenticator, runs uint64)
 	Forget(runsWhenSent uint64)
-	Answer(ctx context.Context, challenge auth.AuthenticationChallenge, call CallInfo, authServer *auth.AuthServerClient, owner Authenticator, runsWhenSent uint64) (bool, error)
+	Answer(ctx context.Context, challenge auth.AuthenticationChallenge, call CallInfo, authServer *auth.AuthServerClient, runsWhenSent uint64) (bool, error)
 }
 
 // responderOf returns the state of the challenge callback of an authenticator, and
@@ -1115,7 +1148,6 @@ func responderOf(authenticator Authenticator) (challengeResponder, bool) {
 // challengedCall is the authenticator of a call whose challenge callback is set.
 type challengedCall struct {
 	configured Authenticator // what the call resolved to, all the schemes of its requirement
-	owner      Authenticator // the member of it the callback is set on
 	responder  challengeResponder
 	runs       uint64 // the number of finished runs before the credentials were read
 }
@@ -1126,7 +1158,7 @@ func challengedCallOf(configured Authenticator) *challengedCall {
 	for _, member := range membersOf(configured) {
 		if responder, ok := responderOf(member); ok {
 			_, runs := responder.Snapshot()
-			return &challengedCall{configured: configured, owner: member, responder: responder, runs: runs}
+			return &challengedCall{configured: configured, responder: responder, runs: runs}
 		}
 	}
 	return nil
@@ -1168,7 +1200,7 @@ func currentCredentials(configured Authenticator) Authenticator {
 // refuses them and nothing replaces them.
 func (c *challengedCall) answer(ctx context.Context, response *ApiHttpResponse, replayable bool, call CallInfo, authServer *auth.AuthServerClient) (bool, error) {
 	if challenge, ok := challengeToAnswer(response.Headers); ok && replayable {
-		given, err := c.responder.Answer(ctx, challenge, call, authServer, c.owner, c.runs)
+		given, err := c.responder.Answer(ctx, challenge, call, authServer, c.runs)
 		if given || err != nil {
 			return given, err
 		}

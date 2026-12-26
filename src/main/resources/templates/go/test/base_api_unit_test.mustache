@@ -1633,6 +1633,7 @@ const (
 type challengedRequest struct {
 	method  string
 	path    string
+	query   string
 	body    string
 	headers http.Header
 }
@@ -1657,7 +1658,7 @@ func newChallengingServer(t *testing.T, answer func(received challengedRequest) 
 	server := &challengingServer{}
 	server.mountedServer = mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
-		received := challengedRequest{method: r.Method, path: r.URL.Path, body: string(body), headers: r.Header.Clone()}
+		received := challengedRequest{method: r.Method, path: r.URL.Path, query: r.URL.RawQuery, body: string(body), headers: r.Header.Clone()}
 		server.mu.Lock()
 		server.requests = append(server.requests, received)
 		server.mu.Unlock()
@@ -1928,6 +1929,8 @@ func TestBaseApiUnit_ConcurrentCallsThatMeetOneChallengeRunTheCallbackOnceAndSha
 		t.Errorf("expected one run and %d requests, got %d and %d", 2*calls, runs.Load(), server.count())
 	}
 	t.Run("a cancelled run is no outcome", expectNoOutcomeOfACancelledRun)
+	t.Run("a cancellation inside the callback is an outcome", expectOutcomeOfACancellationInsideTheCallback)
+	t.Run("a callback that uses its own client gets the error of the API", expectNoAnswerForTheCallbackItself)
 }
 
 // expectNoOutcomeOfACancelledRun checks that a run its own caller cancelled answers
@@ -1987,6 +1990,69 @@ func expectNoOutcomeOfACancelledRun(t *testing.T) {
 	if runs.Load() != 2 {
 		t.Errorf("expected two runs, got %d", runs.Load())
 	}
+}
+
+// expectOutcomeOfACancellationInsideTheCallback checks that an error which says that
+// something else was cancelled is shared like any other error, as long as the
+// context of the call is alive.
+func expectOutcomeOfACancellationInsideTheCallback(t *testing.T) {
+	t.Helper()
+	const calls = 4
+	var refused sync.WaitGroup
+	refused.Add(calls)
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		refused.Done()
+		return accepting(received, "new", 401, stepUpChallenge)
+	})
+	authenticator := bearer(t, "old")
+	var runs atomic.Int32
+	failure := fmt.Errorf("the sign-in window was closed: %w", context.Canceled)
+	authenticator.SetChallengeCallback(func(context.Context, auth.AuthenticationChallenge, CallInfo, *auth.AuthServerClient) (auth.Authenticator, error) {
+		refused.Wait()
+		runs.Add(1)
+		return nil, failure
+	})
+	api := challengedAPI(t, server, authenticator)
+	failures := make(chan error, calls)
+	for range calls {
+		go func() { failures <- getItem(api) }()
+	}
+	for range calls {
+		if err := <-failures; err != failure {
+			t.Errorf("expected the error of the callback, got %v", err)
+		}
+	}
+	if runs.Load() != 1 {
+		t.Errorf("expected one run, got %d", runs.Load())
+	}
+}
+
+// expectNoAnswerForTheCallbackItself checks that a call which the callback makes
+// with its own context neither waits for the callback nor runs it again.
+func expectNoAnswerForTheCallbackItself(t *testing.T) {
+	t.Helper()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		return accepting(received, "new", 401, stepUpChallenge)
+	})
+	authenticator := bearer(t, "old")
+	api := challengedAPI(t, server, authenticator)
+	runs := 0
+	var inner error
+	authenticator.SetChallengeCallback(func(ctx context.Context, _ auth.AuthenticationChallenge, _ CallInfo, _ *auth.AuthServerClient) (auth.Authenticator, error) {
+		runs++
+		params := itemParams()
+		params.ctx = ctx
+		_, inner = api.invokeApiForResult(params)
+		return bearer(t, "new"), nil
+	})
+	if err := getItem(api); err != nil {
+		t.Errorf("unexpected error: %v", err)
+	}
+	_ = expectUnauthorized(t, inner)
+	if runs != 1 {
+		t.Errorf("expected one run, got %d", runs)
+	}
+	server.expectSent(t, "Bearer old", "Bearer old", "Bearer new")
 }
 
 // bhv: challenge008
@@ -2336,6 +2402,141 @@ func TestBaseApiUnit_NewCredentialsReplaceTheAnswerThatADigestAuthenticatorSentU
 	}
 }
 {{/goClient.digest}}
+
+// bhv: challenge023
+func TestBaseApiUnit_ACallbackThatReturnsTheAuthenticatorItselfSendsItsOwnCredentialsWithTheScopesOfTheCall(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		if received.path == "/token" {
+			return challengeReply{status: 200, body: `{"access_token":"issued"}`}
+		}
+		return accepting(received, "restored", 401, stepUpChallenge)
+	})
+	authenticator := oauth.NewOAuth2ClientCredentialsAuthenticator(server.URL, "id", "secret", server.URL+"/token", []string{"items:read"})
+	scopes := []string{"items:write"}
+	runs := 0
+	authenticator.SetChallengeCallback(func(context.Context, auth.AuthenticationChallenge, CallInfo, *auth.AuthServerClient) (auth.Authenticator, error) {
+		runs++
+		authenticator.RestoreToken(oauth.OAuth2Token{AccessToken: New{{secretTypeName}}("restored"), Scopes: scopes})
+		return authenticator, nil
+	})
+	api := challengedAPI(t, server, authenticator)
+	authenticator.SetApiClient(&authApiClientAdapter{inner: api.apiClient})
+	for range 2 {
+		params := itemParams()
+		params.scopes = map[string][]string{"any": scopes}
+		if _, err := api.invokeApiForResult(params); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	}
+	if runs != 1 {
+		t.Errorf("expected one run, got %d", runs)
+	}
+	server.expectSent(t, "Bearer issued", "Bearer restored", "Bearer restored")
+	if got := server.count(); got != 4 {
+		t.Errorf("expected one token request beside the three calls, got %d requests", got)
+	}
+}
+
+// bhv: challenge024
+func TestBaseApiUnit_NewCredentialsReplaceADefaultHeaderOfTheSameNameAndRemoveTheHeaderOfTheOldOnes(t *testing.T) {
+	t.Parallel()
+	/* A parameter of the call itself stays. */
+	for _, own := range []map[string]string{nil, {"x-api-key": "mine"} } {
+		server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+			if received.headers.Get("Authorization") == "" {
+				return challengeReply{status: 200, body: "{}"}
+			}
+			return challengeReply{status: 401, body: "{}", challenges: []string{stepUpChallenge}}
+		})
+		authenticator := bearer(t, "old")
+		authenticator.SetChallengeCallback(func(context.Context, auth.AuthenticationChallenge, CallInfo, *auth.AuthServerClient) (auth.Authenticator, error) {
+			return &baseApiKey{key: "secret"}, nil
+		})
+		api := challengedAPI(t, server, authenticator)
+		api.config = NewConfigurationBuilder().BaseURL(server.URL).DefaultHeader("X-Api-Key", "public").Build()
+		params := itemParams()
+		params.headerParams = own
+		if _, err := api.invokeApiForResult(params); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		server.expectSent(t, "Bearer old", "")
+		var keys []string
+		for _, received := range server.requests {
+			keys = append(keys, received.headers.Values("X-Api-Key")...)
+		}
+		want := []string{"public", "secret"}
+		if own != nil {
+			want = []string{"mine", "mine"}
+		}
+		if !slices.Equal(keys, want) {
+			t.Errorf("expected the keys %q, got %q", want, keys)
+		}
+	}
+}
+
+// placedKey sends one key in the query and in a cookie.
+type placedKey struct {
+	auth.BaseAuthenticator
+	key string
+}
+
+func (a *placedKey) Host() string                    { return "" }
+func (a *placedKey) AuthHeaders() map[string]string  { return nil }
+func (a *placedKey) QueryParams() map[string]string  { return map[string]string{"key": a.key} }
+func (a *placedKey) CookieParams() map[string]string { return map[string]string{"sid": a.key} }
+
+// bhv: challenge025
+func TestBaseApiUnit_TheReplayTakesTheHeadersOfNewCredentialsOnlyAndALaterCallTheirQueryAsWell(t *testing.T) {
+	t.Parallel()
+	var requests atomic.Int32
+	server := newChallengingServer(t, func(challengedRequest) challengeReply {
+		if requests.Add(1) == 1 {
+			return challengeReply{status: 401, body: "{}", challenges: []string{stepUpChallenge}}
+		}
+		return challengeReply{status: 200, body: "{}"}
+	})
+	authenticator := &placedKey{key: "old"}
+	authenticator.SetChallengeCallback(func(context.Context, auth.AuthenticationChallenge, CallInfo, *auth.AuthServerClient) (auth.Authenticator, error) {
+		return &placedKey{key: "new"}, nil
+	})
+	api := challengedAPI(t, server, authenticator)
+	for range 2 {
+		if err := getItem(api); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	}
+	var sent []string
+	for _, received := range server.requests {
+		sent = append(sent, received.query+" "+received.headers.Get("Cookie"))
+	}
+	if want := []string{"key=old sid=old", "key=old sid=old", "key=new sid=new"}; !slices.Equal(sent, want) {
+		t.Errorf("expected %q, got %q", want, sent)
+	}
+}
+
+// bhv: challenge026
+func TestBaseApiUnit_ACallbackThatIsReplacedWhileItRunsGivesNothing(t *testing.T) {
+	t.Parallel()
+	failure := errors.New("the user said no")
+	for _, thrown := range []error{nil, failure} {
+		server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+			return accepting(received, "new", 401, stepUpChallenge)
+		})
+		authenticator := bearer(t, "old")
+		authenticator.SetChallengeCallback(func(context.Context, auth.AuthenticationChallenge, CallInfo, *auth.AuthServerClient) (auth.Authenticator, error) {
+			authenticator.SetChallengeCallback(nil)
+			return bearer(t, "new"), thrown
+		})
+		err := getItem(challengedAPI(t, server, authenticator))
+		if thrown == nil {
+			_ = expectUnauthorized(t, err)
+		} else if err != thrown {
+			t.Errorf("expected the error of the callback, got %v", err)
+		}
+		server.expectSent(t, "Bearer old")
+	}
+}
 
 // bhv: challenge019
 func TestBaseApiUnit_TheStringFormOfAChallengeNamesItsSchemeAndErrorAndNothingElse(t *testing.T) {
