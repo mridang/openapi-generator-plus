@@ -41,6 +41,11 @@ export interface CallOutcome {
   readonly error: unknown;
   /** The time from the start of the call to its end, on the client's clock. */
   readonly duration: Temporal.Duration;
+  /**
+   * The size of the encoded request body in bytes before any compression, or null when the call has
+   * no body or streams it (a source or a multipart body).
+   */
+  readonly requestBodySize?: number | null;
 }
 
 /**

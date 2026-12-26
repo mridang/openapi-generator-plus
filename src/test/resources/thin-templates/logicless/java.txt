@@ -480,6 +480,7 @@ template java/api/api_stream_request_interface.mustache
 template java/api/api_streaming_response.mustache
 template java/api/api_streaming_response_interface.mustache
 template java/code_samples.mustache
+template java/logging_call_hook.mustache
 template java/reference.mustache
 template java/reference_call.mustache
 loop calls

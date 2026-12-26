@@ -46,6 +46,12 @@
     def call: (String) -> String
   end
 
+  # What the logging call hook writes to; a standard Logger is one.
+  interface _CallLogger
+    def debug: () { () -> untyped } -> untyped
+    def warn: () { () -> untyped } -> untyped
+  end
+
   interface _CallHook
     def start: (CallInfo, Hash[String, String]) -> _CallObserver?
   end
@@ -66,8 +72,10 @@
     attr_reader headers: ResponseHeaders?
     attr_reader error: Exception?
     attr_reader duration: ISO8601::Duration
-    def self.new: (status_code: Integer, headers: ResponseHeaders?, error: Exception?, duration: ISO8601::Duration) -> CallOutcome
-                | (Integer, ResponseHeaders?, Exception?, ISO8601::Duration) -> CallOutcome
+    attr_reader request_body_size: Integer?
+    def self.new: (status_code: Integer, headers: ResponseHeaders?, error: Exception?, duration: ISO8601::Duration, ?request_body_size: Integer?) -> CallOutcome
+                | (Integer, ResponseHeaders?, Exception?, ISO8601::Duration, ?Integer?) -> CallOutcome
+    def initialize: (status_code: Integer, headers: ResponseHeaders?, error: Exception?, duration: ISO8601::Duration, ?request_body_size: Integer?) -> void
   end
 
   class RetryInfo < Data
@@ -90,6 +98,29 @@
       def start: (CallInfo, Hash[String, String]) -> ChainObserver
     end
     def self.chain: (*untyped) -> Chain
+  end
+
+  class LoggingCallHook
+    class Observer
+      def initialize: (_CallLogger, CallInfo, String?) -> void
+      def retry: (RetryInfo) -> void
+      def finish: (CallOutcome) -> void
+
+      private
+
+      def record: (String, Hash[String, untyped]) -> Hash[String, untyped]
+      def status_of: (CallOutcome | RetryInfo) -> Integer?
+      def media_type_of: (String?) -> String?
+      def retry_reason: (RetryInfo) -> String
+      def error_type: (CallOutcome) -> String?
+    end
+
+    def initialize: (_CallLogger) -> void
+    def start: (CallInfo, Hash[String, String]) -> Observer
+
+    private
+
+    def trace_id_of: (Hash[String, String]) -> String?
   end
 
   class Configuration
@@ -1456,7 +1487,7 @@
       def apply_header_delta: (Hash[String, String], Hash[Symbol, untyped], Array[String]) -> void
       def call_info_of: (Symbol, String, String, String?) -> CallInfo
       def server_address_of: (String) -> String
-      def error_outcome: (untyped, untyped) -> CallOutcome
+      def error_outcome: (untyped, untyped, Integer?) -> CallOutcome
       def call_duration: (untyped) -> ISO8601::Duration
       def finish_call: (_CallObserver, CallOutcome) -> void
       def dispatch_request: (Symbol, String, Hash[String, String], untyped, ^(?bool) -> Hash[String, String], ?Hash[Symbol, untyped]) -> ApiHttpResponse

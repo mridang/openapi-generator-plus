@@ -76,6 +76,9 @@ pub(crate) mod header_selector;
 /* SDK-owned public wrapper for free-form ("any") JSON values. Keeps the inner
  * `serde_json::Value` private so serde_json never leaks into the public API. */
 pub mod json_value;
+/* The call hook that logs each call through the optional `log` crate. */
+#[cfg(feature = "log")]
+pub mod logging_call_hook;
 pub mod models;
 /* The call hook that records a span, a request count and a duration histogram
  * per call, on the optional OpenTelemetry API dependency. */
@@ -130,6 +133,8 @@ pub use tokio_util::sync::CancellationToken;
  * configuration errors, is declared in `errors` and re-exported here. */
 pub use errors::*;
 pub use json_value::JsonValue;
+#[cfg(feature = "log")]
+pub use logging_call_hook::LoggingCallHook;
 #[cfg(feature = "opentelemetry")]
 pub use open_telemetry_call_hook::OpenTelemetryCallHook;
 pub use server_configuration::{ServerConfiguration, ServerVariable};

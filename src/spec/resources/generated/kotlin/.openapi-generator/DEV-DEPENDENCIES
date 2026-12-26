@@ -5,4 +5,5 @@ org.brotli:dec 0.1.2  # DefaultApiClientTest (brotli decompression; optional cod
 io.opentelemetry:opentelemetry-sdk 1.62.0  # TraceContextUtilTest, BaseApiTest, OpenTelemetryCallHookTest
 io.opentelemetry:opentelemetry-sdk-testing 1.62.0  # TraceContextUtilTest, OpenTelemetryCallHookTest
 org.jetbrains.kotlin:kotlin-test-junit5 2.2.0  # every generated test
+org.slf4j:slf4j-api 2.0.17  # CallHookTest (LoggingCallHook; compileOnly in main)
 org.testcontainers:testcontainers 1.21.4  # ChasmContainer, SquidContainer

@@ -4721,6 +4721,21 @@ func TestBaseApi_FinishIsCalledWhenTheRequestBodyCannotBeEncodedAndNothingIsSent
 	}
 }
 
+// bhv: hooks029
+func TestBaseApi_FinishGetsTheSizeOfTheEncodedRequestBodyInBytes(t *testing.T) {
+	t.Parallel()
+	hook := &hookRecorder{}
+	api, _ := hookedStubApi("https://api.example.com", hook)
+
+	if _, err := api.AddPet(context.Background(), *models.NewPet("\u00e9", []string{}), nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if got, want := hook.outcomes[0].RequestBodySize, int64(len(`{"name":"é","photoUrls":[]}`)); got != want {
+		t.Errorf("expected %d bytes, got %d", want, got)
+	}
+}
+
 // bhv: hooks018
 func TestBaseApi_AnErrorThrownByStartReachesTheCallerUnchangedWithNothingSent(t *testing.T) {
 	t.Parallel()

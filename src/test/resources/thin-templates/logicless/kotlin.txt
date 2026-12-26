@@ -432,6 +432,7 @@ loop vendorExtensions.decided.when.opHasStreamingResponse
 template kotlin/api/content_type_selection.mustache
 template kotlin/models/written_equality.mustache
 template kotlin/code_samples.mustache
+template kotlin/logging_call_hook.mustache
 template kotlin/reference.mustache
 template kotlin/reference_call.mustache
 loop vendorExtensions.kotlinOrdered

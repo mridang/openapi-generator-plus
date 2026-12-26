@@ -1,0 +1,128 @@
+{{>api_info}}
+
+defmodule {{moduleName}}.LoggingCallHook do
+  @moduledoc """
+  A call hook that logs every call through the standard `Logger`.
+
+  A client without it logs nothing. Set it with the `:call_hook` option:
+
+      {{moduleName}}.Configuration.new(call_hook: {{moduleName}}.LoggingCallHook)
+
+  A call writes one debug report when it ends and one warning report before the
+  wait of each retry. A report is a keyword list of fields, with its text under
+  `:message`. No report holds a request header value, a query string, a body, the URL that
+  was sent or a credential. A failure is not logged as an error, because the caller
+  receives it.
+
+  In a chain, put it after the OpenTelemetry hook, so that its reports carry the
+  trace id of the span of the call.
+  """
+
+  @behaviour {{moduleName}}.CallHook
+
+  alias {{moduleName}}.ResponseHeaders
+
+  require Logger
+
+  @doc "Keeps what the reports say about the call. The headers stay as they are."
+  @impl true
+  def start(info, headers) do
+    # The state cannot change between callbacks, so it holds a counter of the retries.
+    {headers, %{info: info, trace_id: trace_id(headers), retries: :counters.new(1, [])}}
+  end
+
+  @doc "Writes the report of one retry."
+  @impl true
+  def retry(state, info) do
+    :counters.add(state.retries, 1, 1)
+
+    Logger.warning(fn ->
+      report(state, "{{callLog.retryMessage}}",
+        "{{callLog.retryReason}}": retry_reason(info),
+        "{{callLog.retryAttempt}}": info.attempt,
+        "{{callLog.retryDelay}}": seconds(info.delay),
+        "{{callLog.status}}": status(info)
+      )
+    end)
+  end
+
+  @doc "Writes the one report of the call."
+  @impl true
+  def finish(state, outcome) do
+    Logger.debug(fn ->
+      report(state, "{{callLog.finishedMessage}}",
+        "{{callLog.status}}": status(outcome),
+        "{{callLog.duration}}": seconds(outcome.duration),
+        "{{callLog.attempts}}": :counters.get(state.retries, 1) + 1,
+        "{{callLog.requestSize}}": outcome.request_body_size,
+        "{{callLog.responseSize}}": size(header(outcome, "content-length")),
+        "{{callLog.contentType}}": media_type(header(outcome, "content-type")),
+        "{{callLog.errorType}}": error_type(outcome),
+        "{{callLog.requestId}}": header(outcome, "x-request-id")
+      )
+    end)
+  end
+
+  defp report(%{info: info, trace_id: trace_id}, message, fields) do
+    described = [
+      message: message,
+      "{{callLog.operation}}": info.operation_id,
+      "{{callLog.method}}": info.method,
+      "{{callLog.host}}": info.server_address,
+      "{{callLog.template}}": info.url_template
+    ]
+
+    Enum.reject(described ++ fields ++ [{{callLog.traceId}}: trace_id], fn {_name, value} -> is_nil(value) end)
+  end
+
+  # The trace id of the `traceparent` header, or nil when the call sends none.
+  defp trace_id(headers) do
+    Enum.find_value(headers, fn {name, value} ->
+      with "traceparent" <- String.downcase(to_string(name)),
+           [_version, <<id::binary-size(32)>> | _rest] <- String.split(to_string(value), "-") do
+        id
+      else
+        _other -> nil
+      end
+    end)
+  end
+
+  defp header(%{headers: nil}, _name), do: nil
+  defp header(%{headers: headers}, name), do: ResponseHeaders.get(headers, name)
+
+  defp status(%{status_code: 0}), do: nil
+  defp status(%{status_code: status_code}), do: status_code
+
+  defp seconds(%Duration{second: second, microsecond: {microsecond, _precision}} = duration),
+    do: duration.day * 86_400 + duration.hour * 3600 + duration.minute * 60 + second + microsecond / 1_000_000
+
+  defp size(nil), do: nil
+
+  defp size(content_length) do
+    case Integer.parse(content_length) do
+      {size, ""} -> size
+      _other -> nil
+    end
+  end
+
+  defp media_type(nil), do: nil
+
+  defp media_type(content_type),
+    do: content_type |> String.split(";", parts: 2) |> hd() |> String.trim() |> String.downcase()
+
+  defp retry_reason(%{status_code: 429}), do: "{{callLog.reasonRateLimit}}"
+  defp retry_reason(%{status_code: status}) when status > 0, do: "{{callLog.reasonStatus}}"
+  defp retry_reason(%{error: %{{moduleName}}.Errors.NetworkTimeoutException{}}), do: "{{callLog.reasonTimeout}}"
+  defp retry_reason(_info), do: "{{callLog.reasonNetwork}}"
+
+  # What went wrong in the words of the span of the OpenTelemetry hook, or nil on success.
+  defp error_type(%{status_code: status}) when status >= 400, do: Integer.to_string(status)
+  defp error_type(%{error: nil}), do: nil
+  defp error_type(%{error: %{{moduleName}}.Errors.NetworkTimeoutException{}}), do: "timeout"
+  defp error_type(%{error: %{{moduleName}}.Errors.NetworkException{}}), do: "network_error"
+  defp error_type(%{error: %{{moduleName}}.Errors.StreamException{}}), do: "network_error"
+  defp error_type(%{error: %{{moduleName}}.Errors.SerializationException{}}), do: "serialization_error"
+  defp error_type(%{error: %{{moduleName}}.Errors.CancelledException{}}), do: "cancelled"
+  defp error_type(%{error: {:exit, _reason}}), do: "cancelled"
+  defp error_type(_outcome), do: "_OTHER"
+end

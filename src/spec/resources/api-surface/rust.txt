@@ -582,6 +582,7 @@ field petstore::CallInfo::url_template: String
 field petstore::CallOutcome::duration: chrono::TimeDelta
 field petstore::CallOutcome::error: Option<&'a dyn Error + 'static>
 field petstore::CallOutcome::headers: Option<&'a petstore::ResponseHeaders>
+field petstore::CallOutcome::request_body_size: Option<u64>
 field petstore::CallOutcome::status_code: u16
 field petstore::Client::adoptions: petstore::api::AdoptionsApi
 field petstore::Client::documents: petstore::api::DocumentsApi
@@ -2351,6 +2352,8 @@ fn petstore::JsonValue::is_object(&self) -> bool
 fn petstore::JsonValue::new(serde_json::Value) -> Self
 fn petstore::JsonValue::null() -> Self
 fn petstore::JsonValue::to_json_string(&self) -> Result<String, serde_json::Error>
+fn petstore::LoggingCallHook::new() -> Self
+fn petstore::LoggingCallHook::with_logger(Arc<dyn log::Log>) -> Self
 fn petstore::OpenTelemetryCallHook::new() -> Self
 fn petstore::OpenTelemetryCallHook::with_propagator<P>(self, P) -> Self where P: opentelemetry::TextMapPropagator + Send + Sync + 'static
 fn petstore::OpenTelemetryCallHook::with_providers<T, M>(&T, &M) -> Self where T: opentelemetry::TracerProvider, <T as opentelemetry::TracerProvider>::Tracer: Send + Sync + 'static, <<T as opentelemetry::TracerProvider>::Tracer as opentelemetry::Tracer>::Span: Send + Sync + 'static, M: opentelemetry::MeterProvider
@@ -5054,6 +5057,7 @@ impl Clone for petstore::CallInfo
 impl Clone for petstore::Configuration
 impl Clone for petstore::Credentials
 impl Clone for petstore::JsonValue
+impl Clone for petstore::LoggingCallHook
 impl Clone for petstore::RequestOptions
 impl Clone for petstore::ResponseHeaders
 impl Clone for petstore::SecretString
@@ -5564,6 +5568,7 @@ impl Debug for petstore::CallCancelled
 impl Debug for petstore::CallInfo
 impl Debug for petstore::Configuration
 impl Debug for petstore::JsonValue
+impl Debug for petstore::LoggingCallHook
 impl Debug for petstore::RequestOptions
 impl Debug for petstore::ResponseHeaders
 impl Debug for petstore::SecretString
@@ -6085,6 +6090,7 @@ impl Default for petstore::Configuration
 impl Default for petstore::ConfigurationBuilder
 impl Default for petstore::Credentials
 impl Default for petstore::JsonValue
+impl Default for petstore::LoggingCallHook
 impl Default for petstore::OpenTelemetryCallHook
 impl Default for petstore::RequestOptions
 impl Default for petstore::ResponseHeaders
@@ -7832,6 +7838,7 @@ impl petstore::Authenticator for petstore::auth::oauth::PkceAuthAuthorizationCod
 impl petstore::Authenticator for petstore::auth::oauth::PkceAuthImplicitAuthenticator
 impl petstore::Authenticator for petstore::auth::oauth::SsoAuthAuthenticator
 impl petstore::Authenticator for petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator
+impl petstore::CallHook for petstore::LoggingCallHook
 impl petstore::CallHook for petstore::OpenTelemetryCallHook
 impl petstore::ClientTrait for petstore::Client
 impl petstore::Clock for petstore::SystemClock
@@ -8599,6 +8606,7 @@ mod petstore::internal_server_error_exception
 mod petstore::json_lines_stream
 mod petstore::json_value
 mod petstore::locked_exception
+mod petstore::logging_call_hook
 mod petstore::member_not_found_exception
 mod petstore::method_not_allowed_exception
 mod petstore::models
@@ -8662,6 +8670,7 @@ struct petstore::Credentials
 struct petstore::DefaultApiClient
 struct petstore::JsonLinesStream<T>
 struct petstore::JsonValue(_)
+struct petstore::LoggingCallHook
 struct petstore::OpenTelemetryCallHook
 struct petstore::Page<T, C, B>
 struct petstore::Paginator<T, C, B>

@@ -377,6 +377,7 @@ template csharp/models/model_own_deserialization.mustache
 template csharp/models/model_object_has_noted_required_open_properties.mustache
 template csharp/models/model_guards_any.mustache
 template csharp/code_samples.mustache
+template csharp/logging_call_hook.mustache
 template csharp/reference.mustache
 template csharp/reference_call.mustache
 loop vendorExtensions.cs.orderedTable

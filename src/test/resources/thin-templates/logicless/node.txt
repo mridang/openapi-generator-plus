@@ -548,6 +548,7 @@ template node/secret_string.mustache
 template node/test/paginator.test.mustache
 template node/test/secret-string.test.mustache
 template node/code_samples.mustache
+template node/logging_call_hook.mustache
 template node/reference.mustache
 template node/reference_call.mustache
 loop vendorExtensions.nodeView.openKeyScopes

@@ -148,6 +148,7 @@ import io.github.mridang.codegen.generators.files.BlankLines;
 import io.github.mridang.codegen.generators.files.PendingFiles;
 import io.github.mridang.codegen.generators.files.SharedData;
 import io.github.mridang.codegen.generators.files.DecodePathSyntax;
+import io.github.mridang.codegen.generators.files.CallLogFields;
 import io.github.mridang.codegen.generators.files.IdempotencyRules;
 import io.github.mridang.codegen.generators.files.TransportDefaults;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
@@ -922,6 +923,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put(TransportDefaults.KEY, new TransportDefaults());
         additionalProperties.put(IdempotencyRules.KEY, new IdempotencyRules());
         additionalProperties.put(RequestControls.KEY, new RequestControls());
+        additionalProperties.put(CallLogFields.KEY, new CallLogFields());
         additionalProperties.put(DecodePathSyntax.KEY, new DecodePathSyntax());
         additionalProperties.put("hasUnitTests", emitUnitTests());
         additionalProperties.put("emitUnitTests", emitUnitTests());

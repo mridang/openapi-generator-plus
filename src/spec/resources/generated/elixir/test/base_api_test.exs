@@ -6708,6 +6708,15 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert outcome.status_code == 0
   end
 
+  @tag bhv: "hooks029"
+  test "finish gets the size of the encoded request body in bytes" do
+    state = hooked(scripted_state("https://api.example.com", answering(200)), recording())
+
+    put_thing(state, %{"a" => "\u00e9"}, "application/json")
+
+    assert [%{request_body_size: 10}] = finishes()
+  end
+
   @tag bhv: "hooks018"
   test "an error thrown by start reaches the caller unchanged with nothing sent" do
     client = answering(200)

@@ -243,6 +243,10 @@ Why: one seam for editing, observing and tracing, with no OpenTelemetry in the c
 Where: `base_api.mustache`, `api/api.mustache`, `configuration.mustache`, `client.mustache`, `call_*.mustache`, `open_telemetry_call_hook.mustache`.
 Test: `BaseApiTest$CallHooks`, `ClientTest`, `ConfigurationTest`, `CallHookTest`, `OpenTelemetryCallHookTest` (golden-only, it reuses `BaseApiTest` helpers).
 
+### The logging call hook (D1123)
+
+`logging_call_hook.mustache` emits `LoggingCallHook` on SLF4J 2, an optional dependency in the pom, with `create()` and `create(Logger)`. It uses the fluent API, so a provider that knows no pairs gets them in the message.
+
 ### The idempotency key, the retry notification and the decode path (D450, D451, D452)
 Rule (D450): `TransportOptions.Builder.idempotencyHeader(String)` (`null` by default, an HTTP token or `IllegalArgumentException`). `BaseApi.invokeCall` makes the key, right before `CallHook.start`, in the one header map every send of the call shares, so the retries, the 401 replay and the redirect hops repeat it. It asks the transport for the name through `ApiClient.idempotencyHeader()` (a `default` method returning `null`); `DefaultApiClient` returns `null` when its own default headers already carry the name, because those are merged below the hook. The usual name contains the word `key`, which the credential heuristic strips on a cross-origin redirect, so `DefaultApiClient.isIdempotencyHeader` exempts the named header unless the static list or the spec knows it as a credential.
 Rule (D451): `CallObserver.retry(RetryInfo)` is a `default` method, so `CallObserver` stays a functional interface. The notification travels from `DefaultApiClient.nextAttempt` (after the budget check, before the wait) through a `Consumer<RetryInfo>` that new `default` overloads of `ApiClient.sendRequest` and `sendStreaming` take; `BaseApi` passes one only when a hook returned an observer. The attempt number counts the attempts of one send, so it starts again at 1 after a 401 replay. The one stale-connection replay of `sendWithRetry` is inside its attempt and is not notified. The error is the `NetworkException` the caller would have got.
@@ -562,7 +566,7 @@ Where: `BetterJavaCodegen`. Test: the generated Options javadoc in the golden (`
 D169 and D170: the operation javadoc (method, `WithHttpInfo` and stream variants, through `api/operation_doc_examples.mustache` after the response summaries, since javadoc block tags must come last) renders each request-body and success-response example as `<p>{heading} example: {summary}`, its description and `{@code value}`, then each option-listed vendor extension as `<p>Extension {name}: {value}`, and each typed response-header accessor in `api/response_headers.mustache` adds `<p>Example: {@code value}`.
 
 ### README notes
-Rule: the README Caveats say that optional and nullable are one `null` (except required plus nullable), that an unknown enum or discriminator value fails, that repeated response headers are joined with `, `, which compression is negotiated, that the SDK has no logging hook, that a binary response is a stream (see the Streaming section), that `Configuration` and `TransportOptions` stay separate, and what the version means; a Usage section covers per-call options, error context, immutable models and unions.
+Rule: the README Caveats say that optional and nullable are one `null` (except required plus nullable), that an unknown enum or discriminator value fails, that repeated response headers are joined with `, `, which compression is negotiated, that the SDK logs nothing without the logging hook (D1123), that a binary response is a stream (see the Streaming section), that `Configuration` and `TransportOptions` stay separate, and what the version means; a Usage section covers per-call options, error context, immutable models and unions.
 Where: `readme.mustache`, `skills.mustache`.
 
 ### Recorded, not implemented in wave 2

@@ -613,6 +613,10 @@ Rule: `CallObserver.retry?(info: RetryInfo)` is an optional method, so an observ
 Where: `call_hook`, `api_client`, `abstract_api_client`, `base_api`.
 Test: `test/base-api.test.mustache` (hooks026 to hooks028).
 
+### The logging call hook (D1123)
+
+`logging_call_hook.mustache` emits `createLoggingCallHook(logger?)` and the `CallLogger` interface that `console` satisfies. It is in the main entry point, because it imports no package.
+
 ### Default query, retry decision and retry switch (D1100 to D1103)
 Rule (D1100): `BaseApi.withDefaultQuery` appends the defaults after the query of the call and before `appendRawQuery`, so before the Digest answer is computed; `presentQuery` drops the null values for it and for `request`. Rule (D1101): `shouldRetry` is a member of `RequestOptions` and travels to the transport as an optional member of `SendRequestOptions`; `AbstractApiClient.withRetries` asks it after the budget check and before `onRetry`, and a held response is released when it throws. Rule (D1102): `NodeOperationBlocks` prints `{ ...requestOptions, maxRetries: 0 }`. Rule (D1103): Node has no `match` method on a union.
 Test: `test/api/pet-api`, `test/client`, `test/configuration` (options970 to options973), `test/default-api-client-unit`, `test/api/store-api` (retries971 to retries977).

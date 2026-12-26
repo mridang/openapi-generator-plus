@@ -94,12 +94,15 @@ data class CallInfo(
  * @property duration the time from the clock reading taken right after [CallHook.start] returns to
  *   the reading taken before [CallObserver.finish] runs, on the client's clock; the time the hook
  *   itself takes to start is not part of it
+ * @property requestBodySize the size of the encoded request body in bytes before any compression, or
+ *   `null` when the call has no body or streams it (a source or a multipart body)
  */
-data class CallOutcome(
+data class CallOutcome @JvmOverloads constructor(
     val statusCode: Int,
     val headers: ResponseHeaders?,
     val error: Throwable?,
     val duration: java.time.Duration,
+    val requestBodySize: Long? = null,
 )
 
 /**
@@ -175,11 +178,24 @@ internal class CallTracker(private val hook: CallHook?, private val clock: Clock
     /* Read right after the hook's start returns, so the hook's own time is not part of the duration. */
     private lateinit var startedAt: TimeMark
 
+    private var requestBodySize: Long? = null
+
     /** Starts the hook; an error it throws propagates and leaves nothing to finish. */
     fun start(info: () -> CallInfo, headers: MutableMap<String, String>) {
         val active = hook ?: return
         observer = active.start(info(), headers)
         startedAt = clock.markNow()
+    }
+
+    /** Keeps the size of the encoded [body] when something observes the call; a streamed body has none. */
+    fun bodyEncoded(body: Any?) {
+        if (observer == null) return
+        requestBodySize =
+            when (body) {
+                is String -> body.toByteArray(Charsets.UTF_8).size.toLong()
+                is ByteArray -> body.size.toLong()
+                else -> null
+            }
     }
 
     /** What the transport calls before the wait of each retry, or null when nothing observes the call. */
@@ -221,7 +237,7 @@ internal class CallTracker(private val hook: CallHook?, private val clock: Clock
         observer = null
         val duration = java.time.Duration.ofNanos(startedAt.elapsedNow().inWholeNanoseconds)
         try {
-            active.finish(CallOutcome(statusCode, headers, error, duration))
+            active.finish(CallOutcome(statusCode, headers, error, duration, requestBodySize))
         } catch (_: Exception) {
             // An error thrown by finish never replaces the result or the error of the call.
         }

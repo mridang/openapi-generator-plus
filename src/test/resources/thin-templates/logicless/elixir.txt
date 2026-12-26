@@ -310,6 +310,7 @@ template elixir/test/response_headers_test.mustache
 template elixir/api/api_server_url_template.mustache
 template elixir/models/model_open_properties.mustache
 template elixir/code_samples.mustache
+template elixir/logging_call_hook.mustache
 template elixir/reference.mustache
 template elixir/reference_call.mustache
 loop vendorExtensions.ex.orderedBodies

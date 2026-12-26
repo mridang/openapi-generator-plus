@@ -425,6 +425,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "open_telemetry_call_hook.mustache",
                         "src",
                         "open_telemetry_call_hook.rs");
+                filePlan.add("logging_call_hook.mustache", "src", "logging_call_hook.rs");
                 filePlan.add("api_response.mustache", "src", "api_http_response.rs");
                 filePlan.add("api_result.mustache", "src", "api_result.rs");
                 filePlan.add("built_request.mustache", "src", "built_request.rs");

@@ -3317,6 +3317,15 @@ describe {{moduleName}}::Api::BaseApi do
     _(hook.outcomes.first.status_code).must_equal 0
   end
 
+  # bhv: hooks029
+  it 'finish gets the size of the encoded request body in bytes' do
+    hook = RecordingCallHook.new
+
+    hooked_call(hooked_api(hook), method: :post, body: { 'a' => "\u00e9" })
+
+    _(hook.outcomes.first.request_body_size).must_equal 10
+  end
+
   # bhv: hooks018
   it 'an error thrown by start reaches the caller unchanged with nothing sent' do
     client = CapturingApiClient.new

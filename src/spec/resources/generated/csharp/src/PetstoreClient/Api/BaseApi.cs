@@ -1455,6 +1455,7 @@ public abstract class BaseApi
         int callStatus = 0;
         ResponseHeaders? callHeaders = null;
         Exception? callError = null;
+        long? requestBodySize = null;
         ApiStreamResponse? openStream = null;
         try
         {
@@ -1600,6 +1601,16 @@ public abstract class BaseApi
                     string json = Serializer.Serialize(body);
                     requestBody = mergedFields is null ? json : MergeBodyFields(json, mergedFields);
                 }
+            }
+
+            if (observer is not null)
+            {
+                requestBodySize = requestBody switch
+                {
+                    string text => System.Text.Encoding.UTF8.GetByteCount(text),
+                    byte[] bytes => bytes.LongLength,
+                    _ => null,
+                };
             }
 
             /* D963: only a body the SDK serialized is text here; a source, bytes and the parts of a
@@ -1987,7 +1998,8 @@ public abstract class BaseApi
                 callStatus,
                 callHeaders,
                 callError,
-                ApiClient.TimeProvider.GetElapsedTime(callDurationStart)
+                ApiClient.TimeProvider.GetElapsedTime(callDurationStart),
+                requestBodySize
             );
         }
     }
@@ -2001,7 +2013,8 @@ public abstract class BaseApi
         int status,
         ResponseHeaders? headers,
         Exception? error,
-        TimeSpan duration
+        TimeSpan duration,
+        long? requestBodySize
     )
     {
         if (observer is null)
@@ -2010,7 +2023,12 @@ public abstract class BaseApi
         }
         try
         {
-            observer.Finish(new CallOutcome(status, headers, error, duration));
+            observer.Finish(
+                new CallOutcome(status, headers, error, duration)
+                {
+                    RequestBodySize = requestBodySize,
+                }
+            );
         }
         catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
         {

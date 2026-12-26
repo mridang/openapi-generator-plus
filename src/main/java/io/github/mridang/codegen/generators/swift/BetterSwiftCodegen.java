@@ -458,6 +458,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             filePlan.add("value_serializer.mustache", srcDir, "ValueSerializer.swift");
             filePlan.add("trace_context_util.mustache", srcDir, "TraceContextUtil.swift");
             filePlan.add("call_hook.mustache", srcDir, "CallHook.swift");
+            filePlan.add("logging_call_hook.mustache", srcDir, "LoggingCallHook.swift");
             filePlan.add("call_info.mustache", srcDir, "CallInfo.swift");
             filePlan.add("call_outcome.mustache", srcDir, "CallOutcome.swift");
             filePlan.add("retry_info.mustache", srcDir, "RetryInfo.swift");
