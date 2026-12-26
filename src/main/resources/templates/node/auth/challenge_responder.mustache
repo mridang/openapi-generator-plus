@@ -12,15 +12,49 @@ interface Answer {
   readonly failure: { readonly error: unknown } | null;
 }
 
+/** A run of the callback, which ends with whether it gave credentials. */
+interface Run {
+  readonly ended: Promise<boolean>;
+}
+
+/** The part of `AsyncLocalStorage` a run uses. */
+interface RunScope {
+  run<T>(runs: readonly object[], work: () => T): T;
+  getStore(): readonly object[] | undefined;
+}
+
+/*
+ * The runs whose callback the current code belongs to, which tells a call that a callback makes with
+ * the client it answers for. node:async_hooks is reached at run time and not imported, so that a
+ * browser bundle of the SDK resolves without Node built-ins; a browser has none, and this is null
+ * there.
+ */
+function loadRunScope(): RunScope | null {
+  const proc = (globalThis as { process?: { getBuiltinModule?: (id: string) => unknown } }).process;
+  const load = typeof require === 'function' ? require : proc?.getBuiltinModule;
+  if (typeof load !== 'function') {
+    return null;
+  }
+  try {
+    return new (load('node:async_hooks') as { AsyncLocalStorage: new () => RunScope }).AsyncLocalStorage();
+  } catch {
+    return null;
+  }
+}
+
+const runScope = loadRunScope();
+
 /**
  * The challenge callback of an authenticator and the credentials it gave. Internal to the SDK.
  */
 export class ChallengeResponder {
   private readonly answers = new Map<string, Answer>();
   private callback: ChallengeCallback | null = null;
-  private running: Promise<boolean> | null = null;
+  private running: Run | null = null;
   private current: Authenticator | null = null;
   private finished = 0;
+  /* How often the callback was set, which tells a run of an earlier one. */
+  private settings = 0;
 
   /**
    * Set the callback and go back to the credentials of the authenticator itself.
@@ -29,6 +63,7 @@ export class ChallengeResponder {
    */
   setCallback(callback: ChallengeCallback | null): void {
     this.callback = callback;
+    this.settings++;
     this.current = null;
     this.answers.clear();
   }
@@ -80,7 +115,7 @@ export class ChallengeResponder {
    * @param challenge the challenge of the refused call
    * @param call the refused call
    * @param authServer the client handed to the callback
-   * @param owner the authenticator the callback is set on
+   * @param isOwn whether an authenticator is the one the callback is set on, or a view of it
    * @param runsWhenSent what {@link runs} was before the call was sent
    * @param signal the cancellation of the refused call, which then starts no run of its own
    * @returns whether there are new credentials to send the call with
@@ -89,7 +124,7 @@ export class ChallengeResponder {
     challenge: AuthenticationChallenge,
     call: CallInfo,
     authServer: AuthServerClient,
-    owner: Authenticator,
+    isOwn: (answer: Authenticator) => boolean,
     runsWhenSent: number,
     signal: AbortSignal | undefined
   ): Promise<boolean> {
@@ -111,20 +146,34 @@ export class ChallengeResponder {
         }
         return earlier.given;
       }
-      if (this.running === null) {
-        break;
+      const { callback, running } = this;
+      if (callback === null) {
+        return false;
       }
-      await this.running.catch(() => undefined);
+      if (running === null) {
+        return this.start(asked, isOwn, async () => callback(challenge, call, authServer));
+      }
+      if (runScope?.getStore()?.includes(running)) {
+        /* The callback used the client it answers for, and its own call cannot wait for it. */
+        return false;
+      }
+      await running.ended.catch(() => undefined);
       signal?.throwIfAborted();
     }
-    const callback = this.callback;
-    if (callback === null) {
-      return false;
-    }
-    const run = this.run(callback, asked, owner, async () => callback(challenge, call, authServer));
+  }
+
+  /** Make a run the one that goes on, until it ends. */
+  private async start(
+    asked: string,
+    isOwn: (answer: Authenticator) => boolean,
+    ask: () => Promise<Authenticator | null | undefined>
+  ): Promise<boolean> {
+    const run: { ended: Promise<boolean> } = { ended: Promise.resolve(false) };
+    const work = (): Promise<boolean> => this.run(asked, isOwn, ask);
     this.running = run;
     try {
-      return await run;
+      run.ended = runScope === null ? work() : runScope.run([...(runScope.getStore() ?? []), run], work);
+      return await run.ended;
     } finally {
       this.running = null;
     }
@@ -132,27 +181,28 @@ export class ChallengeResponder {
 
   /** Run the callback once and keep its credentials and how it ended. */
   private async run(
-    callback: ChallengeCallback,
     asked: string,
-    owner: Authenticator,
+    isOwn: (answer: Authenticator) => boolean,
     ask: () => Promise<Authenticator | null | undefined>
   ): Promise<boolean> {
+    const setting = this.settings;
     let answer: Authenticator | null;
     try {
       answer = (await ask()) ?? null;
     } catch (error) {
       /* A cancelled run answers nothing for the other calls. */
-      if (this.callback === callback && !ChallengeResponder.isCancellation(error)) {
+      if (this.settings === setting && !ChallengeResponder.isCancellation(error)) {
         this.remember(asked, false, { error });
       }
       throw error;
     }
-    if (this.callback !== callback) {
-      /* Another callback was set meanwhile, which goes back to the authenticator's own credentials. */
+    if (this.settings !== setting) {
+      /* A callback that was replaced meanwhile gives nothing. */
       return false;
     }
     if (answer !== null) {
-      this.current = answer === owner ? null : answer;
+      /* The authenticator itself, or a view of it, means that its own credentials are good again. */
+      this.current = isOwn(answer) ? null : answer;
     }
     this.remember(asked, answer !== null, null);
     return answer !== null;

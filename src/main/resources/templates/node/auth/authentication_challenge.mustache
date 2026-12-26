@@ -13,8 +13,10 @@ import type { AuthServerClient } from './oauth/auth-server-client{{importFileExt
  * the first one), the refused call with the clock of the client, and a client that posts forms to
  * the authorization server over the transport of the SDK. It returns the credentials to send the
  * call with once more and to keep for later calls, or `null` to leave the caller the error of the
- * API. It may return a promise, which the call waits for. An error it throws ends the call and
- * reaches the caller. It must not use the client it answers for.
+ * API. To say that the credentials of the authenticator itself are good again, it returns that
+ * authenticator. It may return a promise, which the call waits for. An error it throws ends the call
+ * and reaches the caller. It must not use the client it answers for: on Node, Deno and Bun a refused
+ * call that it makes there gets the error of the API, and in a browser that call waits for itself.
  */
 export type ChallengeCallback = (
   challenge: AuthenticationChallenge,

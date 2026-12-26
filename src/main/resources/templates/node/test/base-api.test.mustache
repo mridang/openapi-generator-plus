@@ -53,6 +53,7 @@ import { ApiKeyLocation } from '../src/auth/api-key-location{{importFileExtensio
 import { Allowance, Category, Counters, Medication } from '../src/models/index{{importFileExtension}}';
 import { ObjectSerializer } from '../src/object-serializer{{importFileExtension}}';
 import { {{rootErrorClassName}}, NetworkException, NetworkTimeoutException, OAuth2ServerException, OAuth2TokenException, SerializationException } from '../src/errors/index{{importFileExtension}}';
+import { {{secretTypeName}} } from '../src/secret-string{{importFileExtension}}';
 import { chain } from '../src/call-hook{{importFileExtension}}';
 import type { CallHook, CallInfo, CallObserver, CallOutcome, RetryInfo } from '../src/call-hook{{importFileExtension}}';
 import { TransportOptions, type TransportOptionsBuilder } from '../src/transport-options{{importFileExtension}}';
@@ -4219,6 +4220,8 @@ describe('BaseApi request controls', () => {
 interface ReceivedRequest {
   readonly method: string;
   readonly path: string;
+  /** The query without its question mark, empty when there is none. */
+  readonly query: string;
   readonly authorization: string | undefined;
   readonly body: string;
   readonly headers: http.IncomingHttpHeaders;
@@ -4240,14 +4243,16 @@ class ChallengingServer {
     private readonly answers: (received: ReceivedRequest) => Reply
   ) {}
 
-  /** Answers a request whose target is `path` once the path of this server is left out. */
-  handle(path: string, request: http.IncomingMessage, response: http.ServerResponse): void {
+  /** Answers a request whose target is `target` once the path of this server is left out. */
+  handle(target: string, request: http.IncomingMessage, response: http.ServerResponse): void {
+    const [path = '', query = ''] = target.split('?');
     const chunks: Buffer[] = [];
     request.on('data', (chunk: Buffer) => chunks.push(chunk));
     request.on('end', () => {
       const received: ReceivedRequest = {
         method: request.method!,
         path,
+        query,
         authorization: request.headers.authorization,
         body: Buffer.concat(chunks).toString(),
         headers: request.headers
@@ -4427,6 +4432,23 @@ describe('BaseApi challenge callback', () => {
     expect((refused as ApiException).responseHeaders?.getAll('www-authenticate')).toEqual([STEP_UP]);
     expect(runs).toBe(1);
     expect(server.requests).toHaveLength(1);
+  });
+
+  // bhv: challenge003
+  test('a callback that uses the client it answers for gets the error of the API', async () => {
+    const server = serving((received) => accepting(received, 'new', 401, STEP_UP));
+    const authenticator = new BearerAuthenticator(server.url, 'old');
+    const api = apiOf(server, authenticator);
+    const inner: unknown[] = [];
+    authenticator.setChallengeCallback(async () => {
+      runs++;
+      inner.push(await failureOf(get(api)));
+      return new BearerAuthenticator(server.url, 'new');
+    });
+    expect((await get(api)).statusCode).toBe(200);
+    expect(inner.map((error) => (error as Error).constructor)).toEqual([UnauthorizedException]);
+    expect(runs).toBe(1);
+    expect(server.sent('/items/7')).toEqual(['Bearer old', 'Bearer old', 'Bearer new']);
   });
 
   // bhv: challenge004
@@ -4852,7 +4874,108 @@ describe('BaseApi challenge callback', () => {
     ]);
   });
 
+  // bhv: challenge022
+  test('a given Digest authenticator answers the challenge it remembers on the replay', async () => {
+    let refusing = false;
+    const server = serving((received) => {
+      if (received.authorization?.startsWith('Digest')) {
+        return { status: 200, body: '{}' };
+      }
+      const challenge = refusing ? STEP_UP : 'Digest realm="items", nonce="n", qop="auth"';
+      return { status: 401, body: '{}', challenges: [challenge] };
+    });
+    const digest = new DigestAuthenticator(server.url, 'ada', 'secret');
+    await get(apiOf(server, digest));
+    refusing = true;
+    const authenticator = answering(server.url, null);
+    authenticator.setChallengeCallback(() => digest);
+    expect((await get(apiOf(server, authenticator))).statusCode).toBe(200);
+    expect(server.sent('/items/7').slice(2)).toEqual(['Bearer old', expect.stringContaining('nc=00000002')]);
+  });
+
 {{/decided.clientDigestAuthBlocks}}
+  // bhv: challenge023
+  test('a callback that returns the authenticator itself sends its own credentials with the scopes of the call', async () => {
+    const scopes = ['items:write'];
+    for (const answerWith of [undefined, scopes, ['items:admin']]) {
+      runs = 0;
+      const server = serving((received) =>
+        received.path === '/token'
+          ? { status: 200, body: '{"access_token":"issued"}' }
+          : accepting(received, 'restored', 401, STEP_UP)
+      );
+      const authenticator = new OAuth2ClientCredentialsAuthenticator(
+        server.url, 'id', 'secret', `${server.url}/token`, ['items:read']);
+      authenticator.setChallengeCallback(() => {
+        runs++;
+        authenticator.restoreToken({ accessToken: new {{secretTypeName}}('restored'), scopes });
+        return answerWith === undefined ? authenticator : authenticator.withScopes(answerWith);
+      });
+      const api = apiOf(server, authenticator);
+      for (let call = 0; call < 2; call++) {
+        await get(api, undefined, authenticator.withScopes(scopes));
+      }
+      expect(runs).toBe(1);
+      expect(server.sent('/items/7')).toEqual(['Bearer issued', 'Bearer restored', 'Bearer restored']);
+      expect(server.forms('/token')).toHaveLength(1);
+    }
+  });
+
+  // bhv: challenge024
+  test('new credentials replace a default header of the same name and remove the header of the old ones', async () => {
+    const server = serving((received) =>
+      received.headers['x-api-key'] === 'secret'
+        ? { status: 200, body: '{}' }
+        : { status: 401, body: '{}', challenges: [STEP_UP] }
+    );
+    const authenticator = new BearerAuthenticator(server.url, 'old');
+    authenticator.setChallengeCallback(
+      () => new ApiKeyAuthenticator(server.url, 'X-Api-Key', 'secret', ApiKeyLocation.HEADER)
+    );
+    const config = new Configuration({ baseUrl: server.url, defaultHeaders: { 'x-api-key': 'public' } });
+    expect((await get(new TestableApi(transport(), config, authenticator))).statusCode).toBe(200);
+    expect(server.requests.map(({ headers }) => headers['x-api-key'])).toEqual(['public', 'secret']);
+    expect(server.sent('/items/7')).toEqual(['Bearer old', undefined]);
+  });
+
+  // bhv: challenge025
+  test('the replay takes the headers of new credentials only and a later call their query as well', async () => {
+    for (const location of [ApiKeyLocation.QUERY, ApiKeyLocation.COOKIE]) {
+      const server: ChallengingServer = serving(() =>
+        server.requests.length === 1
+          ? { status: 401, body: '{}', challenges: [STEP_UP] }
+          : { status: 200, body: '{}' }
+      );
+      const authenticator = new ApiKeyAuthenticator(server.url, 'key', 'old', location);
+      authenticator.setChallengeCallback(() => new ApiKeyAuthenticator(server.url, 'key', 'new', location));
+      const api = apiOf(server, authenticator);
+      await get(api);
+      await get(api);
+      expect(server.requests.map(({ query, headers }) => query || headers.cookie)).toEqual(['key=old', 'key=old', 'key=new']);
+    }
+  });
+
+  // bhv: challenge026
+  test('a callback that is replaced while it runs gives nothing', async () => {
+    const server = serving((received) => accepting(received, 'new', 401, STEP_UP));
+    const authenticator = new BearerAuthenticator(server.url, 'old');
+    const failure = new Error('the user said no');
+    const raises = (): never => {
+      authenticator.setChallengeCallback(null);
+      throw failure;
+    };
+    authenticator.setChallengeCallback(() => {
+      authenticator.setChallengeCallback(raises);
+      return new BearerAuthenticator(server.url, 'new');
+    });
+    const api = apiOf(server, authenticator);
+    expect(((await failureOf(get(api))) as Error).constructor).toBe(UnauthorizedException);
+    expect(server.sent('/items/7')).toEqual(['Bearer old']);
+
+    expect(await failureOf(get(api))).toBe(failure);
+    expect(server.sent('/items/7')).toEqual(['Bearer old', 'Bearer old']);
+  });
+
   // bhv: challenge019
   test('the string form of a challenge names its scheme and error and nothing else', () => {
     const challenge = AuthenticationChallenge.parse(STEP_UP)[0]!;
