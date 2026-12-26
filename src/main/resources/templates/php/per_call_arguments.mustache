@@ -10,8 +10,7 @@
                 '{{{status}}}' => \{{{invokerPackage}}}\Errors\{{{schemaClassName}}}::fromErrorResponse(...),
 {{/vendorExtensions.decided.callErrorSchemaResponses}}
             {{/vendorExtensions.phpView.errorMaps}}],
-            'operationId' => '{{{vendorExtensions.decided.opIdLiteral}}}',
-            'urlTemplate' => '{{{vendorExtensions.decided.opUrlTemplate}}}',
+            'metadata' => OperationMetadata::fromArray(self::{{{vendorExtensions.phpView.metadataName}}}),
             'cancellationToken' => $options{{{vendorExtensions.phpView.optionsArrow}}}cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options{{{vendorExtensions.phpView.optionsArrow}}}requestUrl,

@@ -20,6 +20,8 @@ use {{invokerPackage}}\SseStream;
 use {{invokerPackage}}\StreamOptions;
 {{/phpFile.streamOptionsImports}}
 use {{invokerPackage}}\Configuration;
+use {{invokerPackage}}\OperationDetails;
+use {{invokerPackage}}\OperationMetadata;
 use {{invokerPackage}}\DefaultApiClient;
 use {{invokerPackage}}\ValueSerializer;
 {{#phpFile.anonymousAuthImports}}
@@ -51,6 +53,7 @@ use {{modelPackage}}\{{.}};
 class {{classname}} extends BaseApi implements {{apiInterfaceName}}
 {
 {{#operation}}
+{{>api/operation_constant}}
     /**
 {{>api/operation_doc_summary}}
 {{>api/operation_doc_examples}}
@@ -65,6 +68,7 @@ class {{classname}} extends BaseApi implements {{apiInterfaceName}}
 {{>api/operation_doc_deprecated}}
 {{>api/operation_doc_see}}
      */
+{{>api/operation_annotation}}
 {{#vendorExtensions.phpView.streamMethods}}
 {{>api/operation_stream_method}}
 {{/vendorExtensions.phpView.streamMethods}}

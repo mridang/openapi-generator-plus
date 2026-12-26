@@ -62,15 +62,19 @@ final readonly class LoggingCallHook implements CallHook
             'url.template' => $info->urlTemplate,
         ];
 
-        return new class ($this->logger, $described, $this->traceIdOf($headers)) implements RetryObserver {
+        $tags = $info->tags === [] ? [] : ['operation.tags' => implode(',', $info->tags)];
+
+        return new class ($this->logger, $described, $tags, $this->traceIdOf($headers)) implements RetryObserver {
             private int $attempts = 1;
 
             /**
              * @param array<string, string> $described the fields that say which call it is
+             * @param array<string, string> $tags      the field of the tags, empty when the operation has none
              */
             public function __construct(
                 private readonly LoggerInterface $logger,
                 private readonly array $described,
+                private readonly array $tags,
                 private readonly ?string $traceId,
             ) {
             }
@@ -91,7 +95,9 @@ final readonly class LoggingCallHook implements CallHook
             {
                 $length = $outcome->headers?->getFirstHeader('content-length');
                 $contentType = $outcome->headers?->getFirstHeader('content-type');
-                $this->logger->debug('HTTP call finished', $this->described + $this->present([
+                $fields = ['operation.name' => $this->described['operation.name']]
+                    + $this->tags + $this->described;
+                $this->logger->debug('HTTP call finished', $fields + $this->present([
                     'http.response.status_code' => $outcome->statusCode > 0 ? $outcome->statusCode : null,
                     'http.client.request.duration' => $this->seconds($outcome->duration),
                     'http.request.attempts' => $this->attempts,

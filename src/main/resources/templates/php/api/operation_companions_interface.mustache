@@ -2,6 +2,7 @@
     /**
      * Builds the request of {{operationId}} and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+{{>api/operation_doc_metadata}}
      *
 {{>api/operation_interface_info_doc}}
 {{#vendorExtensions.phpView.streamOptionsTags}}
@@ -17,6 +18,7 @@
     /**
      * Performs {{operationId}} and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+{{>api/operation_doc_metadata}}
      *
 {{>api/operation_interface_info_doc}}
      * @return ByteStream

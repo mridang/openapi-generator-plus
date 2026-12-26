@@ -22,6 +22,8 @@ use PetstoreClient\ApiResult;
 use PetstoreClient\BuiltRequest;
 use PetstoreClient\ByteStream;
 use PetstoreClient\Configuration;
+use PetstoreClient\OperationDetails;
+use PetstoreClient\OperationMetadata;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\ValueSerializer;
 use PetstoreClient\Auth\NoAuth;
@@ -32,8 +34,21 @@ use PetstoreClient\Api\Options\GetCurrentTaskOptions;
  */
 class TasksApi extends BaseApi implements TasksApiInterface
 {
+    /** What the specification says about getCurrentTask. */
+    private const array GET_CURRENT_TASK_OPERATION = [
+        'operationId' => 'getCurrentTask',
+        'method' => 'GET',
+        'urlTemplate' => '/tasks/current',
+        'tags' => ['tasks'],
+        'summary' => '',
+        'deprecated' => false,
+        'security' => [],
+        'extensions' => [],
+    ];
+
     /**
      *
+     * Tags: tasks
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -41,6 +56,7 @@ class TasksApi extends BaseApi implements TasksApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_CURRENT_TASK_OPERATION)]
     public function getCurrentTask(?GetCurrentTaskOptions $options = null): \PetstoreClient\Models\Task
     {
         $apiResult = $this->getCurrentTaskWithHttpInfo($options);
@@ -64,6 +80,7 @@ class TasksApi extends BaseApi implements TasksApiInterface
 
     /**
      * The getCurrentTask operation, with its status code, headers and body.
+     * Tags: tasks
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -73,6 +90,7 @@ class TasksApi extends BaseApi implements TasksApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_CURRENT_TASK_OPERATION)]
     public function getCurrentTaskWithHttpInfo(?GetCurrentTaskOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\Task> $result */
@@ -125,8 +143,7 @@ class TasksApi extends BaseApi implements TasksApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [],
             'errorSchemas' => [],
-            'operationId' => 'getCurrentTask',
-            'urlTemplate' => '/tasks/current',
+            'metadata' => OperationMetadata::fromArray(self::GET_CURRENT_TASK_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -138,12 +155,14 @@ class TasksApi extends BaseApi implements TasksApiInterface
      * Builds the request of getCurrentTask and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: tasks
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_CURRENT_TASK_OPERATION)]
     public function getCurrentTaskAsRequest(?GetCurrentTaskOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetCurrentTask($options));
@@ -152,6 +171,7 @@ class TasksApi extends BaseApi implements TasksApiInterface
     /**
      * Performs getCurrentTask and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: tasks
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -159,6 +179,7 @@ class TasksApi extends BaseApi implements TasksApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_CURRENT_TASK_OPERATION)]
     public function getCurrentTaskWithStreamingResponse(?GetCurrentTaskOptions $options = null): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfGetCurrentTask($options)))->data;

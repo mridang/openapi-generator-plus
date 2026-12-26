@@ -27,6 +27,10 @@ import org.openapitools.codegen.CodegenProperty;
  */
 public final class PhpOperationView {
 
+    /** Where the upper-case name of a constant takes an underscore in a camel-case operation id. */
+    private static final java.util.regex.Pattern SNAKE_BOUNDARY =
+            java.util.regex.Pattern.compile("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])");
+
     static final String KEY = "phpView";
 
     private final CodegenOperation op;
@@ -90,6 +94,13 @@ public final class PhpOperationView {
         out.put("httpInfoSummary",
                 DocText.Unescape.DOUBLE_QUOTED.apply(OperationProse.withHttpInfo(op.summary, op.operationId)));
         out.put("notes", op.notes == null || op.notes.isEmpty() ? List.of() : List.of(text.comment(op.notes)));
+        out.put("metadataName",
+                SNAKE_BOUNDARY.matcher(op.operationId).replaceAll("_").toUpperCase(Locale.ROOT) + "_OPERATION");
+        final List<String> metadata = new ArrayList<>();
+        for (final Object line : list("metadataDocLines")) {
+            metadata.add(text.comment(String.valueOf(line)));
+        }
+        out.put("metadataDocLines", metadata);
         out.put("scopeNotes", OptionalBlock.of(
                 flag("hasScopeSummary") ? Objects.toString(decorators.get("scopesNote"), "") : null));
         final List<String> summaries = new ArrayList<>();

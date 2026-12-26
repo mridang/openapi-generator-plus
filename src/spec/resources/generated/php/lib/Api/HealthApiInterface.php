@@ -32,6 +32,7 @@ interface HealthApiInterface
 {
     /**
      * Reports that the service is up, with a body that names no model
+     * Tags: health
      *
      * Response 200 example: Example
      * pong
@@ -44,6 +45,7 @@ interface HealthApiInterface
 
     /**
      * Reports that the service is up, with a body that names no model, with its status code, headers and body.
+     * Tags: health
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PingHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -56,6 +58,7 @@ interface HealthApiInterface
     /**
      * Builds the request of pingHealth and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: health
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PingHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -66,6 +69,7 @@ interface HealthApiInterface
     /**
      * Performs pingHealth and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: health
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PingHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -76,6 +80,7 @@ interface HealthApiInterface
 
     /**
      * Probes one component, whose path parameter is an inline union with no schema name
+     * Tags: health
      *
      * Response 200 example: Example
      * ok
@@ -89,6 +94,7 @@ interface HealthApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
+     * Tags: health
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ProbeHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -102,6 +108,7 @@ interface HealthApiInterface
     /**
      * Builds the request of probeHealth and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: health
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ProbeHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -113,6 +120,7 @@ interface HealthApiInterface
     /**
      * Performs probeHealth and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: health
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ProbeHealthOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
