@@ -9,6 +9,7 @@
 
 import type { ApiClient } from "../../api-client.js";
 import { systemClock, type Clock } from "../../clock.js";
+import { BaseAuthenticator } from "../base-authenticator.js";
 import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
 import { OAuth2ServerException } from "../../errors/oauth2-server-exception.js";
 import { OAuth2TokenException } from "../../errors/oauth2-token-exception.js";
@@ -58,7 +59,10 @@ export interface DeviceAuthorization {
  * 3. Call {@link pollForToken} to wait for the approval
  * 4. Use the authenticator normally -- tokens are managed automatically
  */
-export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenticator {
+export class OAuth2DeviceAuthorizationAuthenticator
+  extends BaseAuthenticator
+  implements HttpAwareAuthenticator
+{
   private readonly host: string;
   private readonly clientId: string;
   private readonly deviceAuthorizationUrl: string;
@@ -87,6 +91,7 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
     scopes: string[],
     refreshUrl?: string | null,
   ) {
+    super();
     this.host = host;
     this.clientId = clientId;
     this.deviceAuthorizationUrl = deviceAuthorizationUrl;
