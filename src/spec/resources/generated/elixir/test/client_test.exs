@@ -1,7 +1,15 @@
 defmodule PetstoreClient.ClientTest do
-  use ExUnit.Case, async: true
+  # Not async: some tests set the credential variable of the whole VM.
+  use ExUnit.Case, async: false
 
   alias PetstoreClient.ServerConfiguration
+
+  setup do
+    saved =
+      Map.new(["SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"], fn name -> {name, System.get_env(name)} end)
+
+    on_exit(fn -> System.put_env(saved) end)
+  end
 
   @tag bhv: "lifecycle012"
   test "a client can be built with an authenticator alone" do
@@ -72,7 +80,7 @@ defmodule PetstoreClient.ClientTest do
         PetstoreClient.DefaultApiClient.send_request(
           client.api_client,
           :get,
-          "http://127.0.0.1:1/never",
+          "http://api.invalid/never",
           %{},
           nil
         )
@@ -285,7 +293,6 @@ defmodule PetstoreClient.ClientTest do
   test "an explicit host and token win over the environment" do
     name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
     System.put_env(name, "env-token")
-    on_exit(fn -> System.delete_env(name) end)
 
     authenticator =
       PetstoreClient.Auth.BearerAuthenticator.new("https://arg.example.com", "arg-token")
@@ -304,7 +311,6 @@ defmodule PetstoreClient.ClientTest do
   test "a token passed to the client is preferred to the one in the environment" do
     name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
     System.put_env(name, "env-token")
-    on_exit(fn -> System.delete_env(name) end)
 
     authenticator = PetstoreClient.Auth.BearerAuthenticator.new("/api/v3", "passed-token")
     client = PetstoreClient.Client.new(authenticator)
@@ -505,7 +511,7 @@ defmodule PetstoreClient.ClientTest do
         PetstoreClient.DefaultApiClient.send_request(
           client.api_client,
           :get,
-          "http://127.0.0.1:1/never",
+          "http://api.invalid/never",
           %{},
           nil
         )
@@ -679,7 +685,6 @@ defmodule PetstoreClient.ClientTest do
   test "a credential not passed to the constructor is read from the matching environment variable" do
     name = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
     System.put_env(name, "from-env")
-    on_exit(fn -> System.delete_env(name) end)
 
     client =
       PetstoreClient.Client.new(

@@ -1,9 +1,20 @@
 defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
-  use ExUnit.Case, async: true
+  # Not async: the tests set the credential variables of the whole VM.
+  use ExUnit.Case, async: false
 
   alias PetstoreClient.Auth.ApiKeyAuthenticator
   alias PetstoreClient.Auth.BasicAuthenticator
   alias PetstoreClient.Auth.BearerAuthenticator
+
+  setup do
+    saved =
+      Map.new(
+        ["SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME", "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD"],
+        fn name -> {name, System.get_env(name)} end
+      )
+
+    on_exit(fn -> System.put_env(saved) end)
+  end
 
   describe "BasicAuthenticator" do
     @tag bhv: "authsecret001"
@@ -50,11 +61,6 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
       System.put_env(user, "alice")
       System.put_env(pass, "from-env")
 
-      on_exit(fn ->
-        System.delete_env(user)
-        System.delete_env(pass)
-      end)
-
       auth = BasicAuthenticator.new("https://api.example.com", nil, nil)
 
       assert BasicAuthenticator.auth_headers(auth)["Authorization"] ==
@@ -78,11 +84,6 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
       System.put_env(user, "alice")
       System.put_env(pass, "from-env")
 
-      on_exit(fn ->
-        System.delete_env(user)
-        System.delete_env(pass)
-      end)
-
       auth = BasicAuthenticator.new("https://api.example.com", "", "")
 
       assert BasicAuthenticator.auth_headers(auth)["Authorization"] ==
@@ -96,11 +97,6 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
       System.put_env(user, "env-user")
       System.put_env(pass, "env-pass")
 
-      on_exit(fn ->
-        System.delete_env(user)
-        System.delete_env(pass)
-      end)
-
       auth = BasicAuthenticator.new("https://api.example.com", "alice", "explicit-pass")
 
       assert BasicAuthenticator.auth_headers(auth)["Authorization"] ==
@@ -111,11 +107,6 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
     test "missing or empty credentials fail at construction" do
       user = "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME"
       pass = "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD"
-
-      on_exit(fn ->
-        System.delete_env(user)
-        System.delete_env(pass)
-      end)
 
       System.put_env(user, "")
       System.delete_env(pass)
@@ -274,11 +265,6 @@ defmodule PetstoreClient.Auth.BasicAuthenticatorTest do
       pass = "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD"
       System.put_env(user, "env-user")
       System.put_env(pass, "env-pass")
-
-      on_exit(fn ->
-        System.delete_env(user)
-        System.delete_env(pass)
-      end)
 
       only_password = BasicAuthenticator.new("https://api.example.com", nil, "explicit-pass")
 

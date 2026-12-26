@@ -152,7 +152,7 @@ class TestAmbientProxyEnvironmentIsIgnored:
     ) -> None:
         environment.unset("NO_PROXY")
         environment.unset("no_proxy")
-        environment.set(variable, "http://127.0.0.1:1")
+        environment.set(variable, "http://proxy.invalid")
         client = DefaultApiClient(TransportOptions.builder().build())
 
         response = client.send_request("GET", chasm_http_url + "/test/echo", {}, None)
