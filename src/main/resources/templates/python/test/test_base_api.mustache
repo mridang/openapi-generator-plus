@@ -49,6 +49,8 @@ from {{packageName}}.auth import (
 from {{packageName}}.auth.authenticator import Authenticator
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 from {{packageName}}.auth.oauth.oauth2_client_credentials_authenticator import OAuth2ClientCredentialsAuthenticator
+from {{packageName}}.secret_string import {{secretTypeName}}
+from {{packageName}}.auth.oauth.oauth2_token import OAuth2Token
 {{#decided.clientWhen.hasDigestAuth}}
 import re
 from {{packageName}}.auth.digest_authenticator import DigestAuthenticator
@@ -3763,10 +3765,15 @@ def _challenge_transport(
     return DefaultApiClient(options, clock=clock)
 
 
-def _challenge_api(server: _ChallengingServer, authenticator: Authenticator, **options: Any) -> StubApi:
+def _challenge_api(
+    server: _ChallengingServer,
+    authenticator: Authenticator,
+    default_headers: Optional[dict[str, str]] = None,
+    **options: Any,
+) -> StubApi:
     return StubApi(
         api_client=_challenge_transport(**options),
-        config=Configuration(base_url=server.url),
+        config=Configuration(base_url=server.url, default_headers=default_headers or {}),
         authenticator=authenticator,
     )
 
@@ -4249,6 +4256,127 @@ class TestChallengeCallback:
         assert sent == ['', 'Digest', 'Digest', 'Bearer new']
 
 {{/decided.clientWhen.hasDigestAuth}}
+    @_both_transports
+    @pytest.mark.bhv("challenge023")
+    async def test_a_callback_that_returns_the_authenticator_itself_sends_its_own_credentials_with_the_scopes_of_the_call(
+        self, challenging: Any, on_loop: bool
+    ) -> None:
+        for returns_a_view in (False, True):
+            server = challenging(
+                lambda received: _ChallengingAnswer(200, '{"access_token":"issued"}')
+                if received.path == '/token'
+                else _accepting(received, 'restored', 401, _STEP_UP)
+            )
+            authenticator = OAuth2ClientCredentialsAuthenticator(
+                server.url, 'id', 'secret', server.url + '/token', ['items:read'])
+            scopes = ('items:write',)
+            runs: list[int] = []
+
+            def on_challenge(challenge: Any, call: Any, auth_server: Any) -> Authenticator:
+                runs.append(1)
+                authenticator.restore_token(OAuth2Token(access_token={{secretTypeName}}('restored'), scopes=scopes))
+                return authenticator.with_scopes(['items:read', 'items:admin']) if returns_a_view else authenticator
+
+            authenticator.set_challenge_callback(on_challenge)
+            api = _challenge_api(server, authenticator, on_loop=on_loop)
+            for _ in range(2):
+                assert await _get_item(api, auth=authenticator.with_scopes(scopes)) == 200
+            assert len(runs) == 1
+            assert server.sent('/items/7') == ['Bearer issued', 'Bearer restored', 'Bearer restored']
+            assert len(server.forms('/token')) == 1
+
+    @_both_transports
+    @pytest.mark.bhv("challenge024")
+    async def test_new_credentials_replace_a_default_header_of_the_same_name_and_remove_the_header_of_the_old_ones(
+        self, challenging: Any, on_loop: bool
+    ) -> None:
+        server = challenging(
+            lambda received: _ChallengingAnswer(200, '{}')
+            if received.headers.get('x-api-key') == 'secret'
+            else _ChallengingAnswer(401, '{}', _STEP_UP)
+        )
+        authenticator = BearerAuthenticator(server.url, 'old')
+        authenticator.set_challenge_callback(
+            lambda challenge, call, auth_server: ApiKeyAuthenticator(
+                server.url, 'X-Api-Key', 'secret', ApiKeyLocation.HEADER))
+        api = _challenge_api(server, authenticator, default_headers={'x-api-key': 'public'}, on_loop=on_loop)
+        assert await _get_item(api) == 200
+        assert [received.headers['x-api-key'] for received in server.requests] == ['public', 'secret']
+        assert server.sent('/items/7') == ['Bearer old', '']
+
+    @_both_transports
+    @pytest.mark.parametrize('location', [ApiKeyLocation.QUERY, ApiKeyLocation.COOKIE])
+    @pytest.mark.bhv("challenge025")
+    async def test_the_replay_takes_the_headers_of_new_credentials_only_and_a_later_call_their_query_as_well(
+        self, challenging: Any, on_loop: bool, location: ApiKeyLocation
+    ) -> None:
+        answers = [_ChallengingAnswer(200, '{}')] * 2 + [_ChallengingAnswer(401, '{}', _STEP_UP)]
+        server = challenging(lambda received: answers.pop())
+        authenticator = ApiKeyAuthenticator(server.url, 'key', 'old', location)
+        new = ApiKeyAuthenticator(server.url, 'key', 'new', location)
+        authenticator.set_challenge_callback(lambda challenge, call, auth_server: new)
+        api = _challenge_api(server, authenticator, on_loop=on_loop)
+        await _get_item(api)
+        await _get_item(api)
+        sent = [
+            received.path.partition('?')[2] or received.headers['cookie'] for received in server.requests
+        ]
+        assert sent == ['key=old', 'key=old', 'key=new']
+
+    @_both_transports
+    @pytest.mark.bhv("challenge026")
+    async def test_a_callback_that_is_replaced_while_it_runs_gives_nothing(
+        self, challenging: Any, on_loop: bool
+    ) -> None:
+        server = challenging(lambda received: _accepting(received, 'new', 401, _STEP_UP))
+        authenticator = BearerAuthenticator(server.url, 'old')
+        failure = LookupError('the user said no')
+
+        def gives(challenge: Any, call: Any, auth_server: Any) -> Authenticator:
+            authenticator.set_challenge_callback(raises)
+            return BearerAuthenticator(server.url, 'new')
+
+        def raises(challenge: Any, call: Any, auth_server: Any) -> Authenticator:
+            authenticator.set_challenge_callback(None)
+            raise failure
+
+        authenticator.set_challenge_callback(gives)
+        api = _challenge_api(server, authenticator, on_loop=on_loop)
+        with pytest.raises(UnauthorizedException):
+            await _get_item(api)
+        assert server.sent('/items/7') == ['Bearer old']
+
+        with pytest.raises(LookupError) as raised:
+            await _get_item(api)
+        assert raised.value is failure
+        assert server.sent('/items/7') == ['Bearer old', 'Bearer old']
+
+    @_both_transports
+    @pytest.mark.parametrize('on_loop_of_the_call', [False, True])
+    @pytest.mark.bhv("challenge003")
+    async def test_a_callback_that_uses_the_client_it_answers_for_gets_the_error_of_the_api(
+        self, challenging: Any, on_loop: bool, on_loop_of_the_call: bool
+    ) -> None:
+        server = challenging(lambda received: _accepting(received, 'new', 401, _STEP_UP))
+        authenticator = BearerAuthenticator(server.url, 'old')
+        api = _challenge_api(server, authenticator, on_loop=on_loop)
+        loop = asyncio.get_running_loop()
+        runs: list[int] = []
+
+        def on_challenge(challenge: Any, call: Any, auth_server: Any) -> Authenticator:
+            runs.append(1)
+            with pytest.raises(UnauthorizedException):
+                if on_loop_of_the_call:
+                    asyncio.run_coroutine_threadsafe(_get_item(api), loop).result(30)
+                else:
+                    asyncio.run(asyncio.wait_for(_get_item(api), 30))
+            return BearerAuthenticator(server.url, 'new')
+
+        authenticator.set_challenge_callback(on_challenge)
+        assert await _get_item(api) == 200
+        assert len(runs) == 1
+        assert server.sent('/items/7') == ['Bearer old', 'Bearer old', 'Bearer new']
+
     @pytest.mark.bhv("challenge019")
     def test_the_string_form_of_a_challenge_names_its_scheme_and_error_and_nothing_else(self) -> None:
         challenge = AuthenticationChallenge.parse(_STEP_UP)[0]

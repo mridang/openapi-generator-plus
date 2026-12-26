@@ -29,5 +29,7 @@ error of the API.
 
 It is a plain function that runs on a thread of its own, so it may block, for example in
 ``call.clock.sleep``. An error it raises ends the call and reaches the caller. It must not
-use the client it answers for.
+use the client it answers for: a refused call that it makes there gets the error of the API.
+To say that the credentials of the authenticator itself are good again, return that
+authenticator.
 """
