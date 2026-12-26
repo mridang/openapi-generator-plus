@@ -2023,7 +2023,12 @@ public abstract class BaseApi
         }
         try
         {
-            observer.Finish(new CallOutcome(status, headers, error, duration, requestBodySize));
+            observer.Finish(
+                new CallOutcome(status, headers, error, duration)
+                {
+                    RequestBodySize = requestBodySize,
+                }
+            );
         }
         catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
         {

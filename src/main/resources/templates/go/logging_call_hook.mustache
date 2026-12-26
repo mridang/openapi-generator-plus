@@ -21,7 +21,7 @@ const levelTrace = slog.Level(-8)
 //
 // A call writes one record at debug level when it ends and one at warn level
 // before the wait of each retry, with its data in the attributes. At level -8,
-// below debug, it also writes the names of the headers. No record holds a header
+// below debug, it also writes the names of the headers. No record holds a request header
 // value, a query string, a body, the URL that was sent or a credential. A failure
 // is not logged as an error, because the caller receives it.
 //

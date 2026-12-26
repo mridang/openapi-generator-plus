@@ -20,7 +20,7 @@ namespace PetstoreClient;
 ///
 /// <para>A call writes one record at debug level when it ends, with its data in the key and
 /// value pairs of the state, and one at warning level before the wait of each retry. At trace
-/// level it also writes the names of the headers. No record holds a header value, a query
+/// level it also writes the names of the headers. No record holds a request header value, a query
 /// string, a body, the URL that was sent or a credential. A failure is not logged as an
 /// error, because the caller receives it.</para>
 ///
@@ -97,7 +97,7 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
 
     private sealed class Observer(
         ILogger logger,
-        CallInfo info,
+        CallInfo call,
         string? traceId,
         string requestHeaderNames
     ) : ICallObserver
@@ -156,7 +156,7 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
             {
                 Record names = new("HTTP call headers")
                 {
-                    new("operation.name", info.OperationId),
+                    new("operation.name", call.OperationId),
                     new("http.request.header_names", requestHeaderNames),
                     new("http.response.header_names", NamesOf(headers?.Names ?? [])),
                 };
@@ -170,10 +170,10 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
         private Record Described(string message) =>
             new(message)
             {
-                new("operation.name", info.OperationId),
-                new("http.request.method", info.Method),
-                new("server.address", info.ServerAddress),
-                new("url.template", info.UrlTemplate),
+                new("operation.name", call.OperationId),
+                new("http.request.method", call.Method),
+                new("server.address", call.ServerAddress),
+                new("url.template", call.UrlTemplate),
             };
 
         private static long? SizeOf(string? contentLength) =>

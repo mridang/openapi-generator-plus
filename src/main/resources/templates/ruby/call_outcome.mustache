@@ -14,7 +14,7 @@ module {{moduleName}}
   # runs, as an +ISO8601::Duration+. The hook's own time is not in it; the
   # request building, authentication, retries, backoff and reading of the body
   # are. +request_body_size+ is the size of the encoded request body in bytes
-  # before any compression, or +nil+ when the call has no body or streams it.
+  # before any compression, or +nil+ when the call has no body or streams it (a source or a multipart body).
   #
   # @!attribute [r] status_code
   #   @return [Integer]

@@ -23,7 +23,7 @@ import kotlin.coroutines.cancellation.CancellationException
  *
  * A call writes one record at debug level when it ends, with its data in key and value pairs, and
  * one at warn level before the wait of each retry. At trace level it also writes the names of the
- * headers. No record holds a header value, a query string, a body, the URL that was sent or a
+ * headers. No record holds a request header value, a query string, a body, the URL that was sent or a
  * credential. A failure is not logged as an error, because the caller receives it.
  *
  * In a [CallHook.chain], put it after [OpenTelemetryCallHook], so that its records carry the trace

@@ -5568,6 +5568,7 @@ impl Debug for petstore::CallCancelled
 impl Debug for petstore::CallInfo
 impl Debug for petstore::Configuration
 impl Debug for petstore::JsonValue
+impl Debug for petstore::LoggingCallHook
 impl Debug for petstore::RequestOptions
 impl Debug for petstore::ResponseHeaders
 impl Debug for petstore::SecretString

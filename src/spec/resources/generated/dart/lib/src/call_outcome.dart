@@ -37,6 +37,6 @@ class CallOutcome {
   final Duration duration;
 
   /// The size of the encoded request body in bytes before any compression, or
-  /// null when the call has no body or streams it.
+  /// null when the call has no body or streams it (a source or a multipart body).
   final int? requestBodySize;
 }

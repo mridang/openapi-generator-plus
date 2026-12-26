@@ -211,9 +211,11 @@ public class CallHookTest
                 404,
                 ResponseHeaders.From(response),
                 new InvalidOperationException("hidden-value"),
-                TimeSpan.FromMilliseconds(250),
-                9
+                TimeSpan.FromMilliseconds(250)
             )
+            {
+                RequestBodySize = 9,
+            }
         );
         return logger;
     }

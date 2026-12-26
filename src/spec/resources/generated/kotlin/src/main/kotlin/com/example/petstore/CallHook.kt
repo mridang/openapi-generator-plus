@@ -105,7 +105,7 @@ data class CallInfo(
  *   the reading taken before [CallObserver.finish] runs, on the client's clock; the time the hook
  *   itself takes to start is not part of it
  * @property requestBodySize the size of the encoded request body in bytes before any compression, or
- *   `null` when the call has no body or streams it
+ *   `null` when the call has no body or streams it (a source or a multipart body)
  */
 data class CallOutcome
     @JvmOverloads

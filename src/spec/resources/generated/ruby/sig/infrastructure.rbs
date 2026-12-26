@@ -49,6 +49,12 @@ module Petstore::Client
     def call: (String) -> String
   end
 
+  # What the logging call hook writes to; a standard Logger is one.
+  interface _CallLogger
+    def debug: () { () -> untyped } -> untyped
+    def warn: () { () -> untyped } -> untyped
+  end
+
   interface _CallHook
     def start: (CallInfo, Hash[String, String]) -> _CallObserver?
   end
@@ -99,7 +105,7 @@ module Petstore::Client
 
   class LoggingCallHook
     class Observer
-      def initialize: (untyped, CallInfo, String?) -> void
+      def initialize: (_CallLogger, CallInfo, String?) -> void
       def retry: (RetryInfo) -> void
       def finish: (CallOutcome) -> void
 
@@ -112,7 +118,7 @@ module Petstore::Client
       def error_type: (CallOutcome) -> String?
     end
 
-    def initialize: (untyped) -> void
+    def initialize: (_CallLogger) -> void
     def start: (CallInfo, Hash[String, String]) -> Observer
 
     private
