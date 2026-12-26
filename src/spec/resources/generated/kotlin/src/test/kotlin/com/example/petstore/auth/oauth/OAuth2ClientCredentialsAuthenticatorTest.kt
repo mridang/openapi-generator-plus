@@ -439,6 +439,23 @@ class OAuth2ClientCredentialsAuthenticatorTest {
     }
 
     @Test
+    @Tag("authscheme701")
+    @DisplayName("the authenticator of a scheme that declares x-revocation-url revokes there without an argument")
+    fun schemeWithADeclaredRevocationUrlRevokesThereWithoutAnArgument() {
+        run {
+            val client = FakeApiClient()
+            client.enqueue("")
+            val auth =
+                com.example.petstore.auth.oauth
+                    .MachineAuthClientCredentialsAuthenticator("https://api.example.com", "value", "value")
+            auth.setApiClient(client)
+            auth.restoreToken(OAuth2Token(com.example.petstore.SecretString("acc")))
+            runBlocking { auth.revokeToken() }
+            assertEquals("https://auth.example.com/oauth/revoke", client.lastUrl)
+        }
+    }
+
+    @Test
     @Tag("authscheme002")
     @DisplayName("explicit arguments need no environment")
     fun explicitArgumentsNeedNoEnvironment() {

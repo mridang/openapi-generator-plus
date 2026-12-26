@@ -166,17 +166,30 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator implements HttpAware
     }
 
     /**
-     * Revokes the held tokens at the revocation URL (RFC 7009) and forgets them, for
+     * Sets the URL {@see revokeToken()} uses when it is given none. The authenticator
+     * of a security scheme that declares x-revocation-url starts with that URL.
+     *
+     * @param string $revocationUrl the revocation endpoint URL; empty removes it
+     */
+    public function setRevocationUrl(string $revocationUrl): void
+    {
+        $this->tokenManager->setRevocationUrl($revocationUrl);
+    }
+
+    /**
+     * Revokes the held tokens (RFC 7009) and forgets them, for
      * a sign-out. It sends
      * the refresh token, which ends its access tokens too, or the access token when
      * there is no refresh token. When the server refuses, the token is kept.
      *
-     * @param string                 $revocationUrl     the revocation endpoint URL
+     * @param string|null            $revocationUrl     the revocation endpoint URL; null or empty uses
+     *                                                  the one of {@see setRevocationUrl()}
      * @param CancellationToken|null $cancellationToken stops the request when it is cancelled
      *
+     * @throws \InvalidArgumentException if there is no revocation URL, before anything is sent
      * @throws OAuth2ServerException if the server refuses the revocation
      */
-    public function revokeToken(string $revocationUrl, ?CancellationToken $cancellationToken = null): void
+    public function revokeToken(?string $revocationUrl = null, ?CancellationToken $cancellationToken = null): void
     {
         [$params, $extraHeaders] = $this->clientAuthMethod->credentials($this->clientId, $this->clientSecret);
         $this->tokenManager->revokeToken($revocationUrl, $params, $extraHeaders, $cancellationToken);
@@ -199,7 +212,7 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator implements HttpAware
      *
      * @param string $refusedToken the access token the request was refused with
      */
-    public function invalidateRefusedToken(string $refusedToken): void
+    public function invalidateRefusedToken(#[\SensitiveParameter] string $refusedToken): void
     {
         $this->tokenManager->invalidateRefusedToken($refusedToken);
     }

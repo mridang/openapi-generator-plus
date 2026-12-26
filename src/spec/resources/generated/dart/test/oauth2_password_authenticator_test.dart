@@ -695,7 +695,9 @@ void main() {
         await auth.authHeadersAsync();
         expect(saved, equals(['tok1']));
         expect(client.lastBody, endsWith('&audience=a'));
-        await auth.revokeToken('https://auth.example.com/revoke');
+        await auth.revokeToken(
+          revocationUrl: 'https://auth.example.com/revoke',
+        );
 
         expect(client.lastUrl, equals('https://auth.example.com/revoke'));
         expect(

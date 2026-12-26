@@ -2329,6 +2329,70 @@ func TestOAuth2TokenManager_RevokingPostsTheRefreshTokenOrTheAccessTokenAndForge
 }
 
 // A scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes.
+// bhv: authoauthtwotokenmgr958
+func TestOAuth2TokenManager_ARevocationWithNoURLUsesTheOneSetOnTheAuthenticatorAndAnArgumentWinsOverIt(t *testing.T) {
+	t.Parallel()
+	client := &recordingTokenClient{responses: []fakeResponse{
+		{body: "", statusCode: 200},
+		{body: "", statusCode: 200},
+	}}
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	manager.SetRevocationURL("https://auth.example.com/declared")
+	token := oauth.OAuth2Token{AccessToken: secret.NewSecretString("acc"), RefreshToken: secret.NewSecretString("ref")}
+
+	for _, argument := range []string{"", "https://auth.example.com/revoke"} {
+		manager.RestoreToken(token)
+		if err := manager.RevokeToken(context.Background(), argument, nil, nil); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	}
+
+	if client.requests[0].url != "https://auth.example.com/declared" || client.requests[1].url != "https://auth.example.com/revoke" {
+		t.Errorf("unexpected URLs: %s, %s", client.requests[0].url, client.requests[1].url)
+	}
+}
+
+// bhv: authoauthtwotokenmgr959
+func TestOAuth2TokenManager_ARevocationWithNoURLAtAllIsRefusedBeforeAnythingIsSentAndTheTokenIsKept(t *testing.T) {
+	t.Parallel()
+	client := &recordingTokenClient{}
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	manager.RestoreToken(oauth.OAuth2Token{AccessToken: secret.NewSecretString("acc"), RefreshToken: secret.NewSecretString("ref")})
+
+	err := manager.RevokeToken(context.Background(), "", nil, nil)
+
+	if !errors.Is(err, oauth.ErrNoRevocationURL) || err.Error() != "No revocation URL is configured; pass one when revoking the token" {
+		t.Errorf("expected ErrNoRevocationURL, got %v", err)
+	}
+	if client.requestCount() != 0 || manager.RefreshToken() != "ref" {
+		t.Errorf("expected nothing sent and the token kept, got %d requests", client.requestCount())
+	}
+}
+
+// bhv: authscheme701
+func TestSchemeAuthenticator_MachineAuthClientCredentialsAuthenticatorTheAuthenticatorOfASchemeThatDeclaresXRevocationURLRevokesThereWithoutAnArgument(t *testing.T) {
+	t.Parallel()
+	client := &recordingTokenClient{responses: []fakeResponse{
+		{body: "", statusCode: 200},
+	}}
+	authenticator, err := oauth.NewMachineAuthClientCredentialsAuthenticator("https://api.example.com", "id", "id")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	authenticator.SetApiClient(client)
+	authenticator.RestoreToken(oauth.OAuth2Token{AccessToken: secret.NewSecretString("token")})
+
+	if err := authenticator.RevokeToken(""); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if client.requests[0].url != "https://auth.example.com/oauth/revoke" {
+		t.Errorf("revoked at %s", client.requests[0].url)
+	}
+}
+
 // bhv: authoauthtwotokenmgr955
 func TestOAuth2TokenManager_AScopeSetSharesTheTokenParametersAndTheListenerAndIsRestoredAndRevoked(t *testing.T) {
 	t.Parallel()
@@ -2496,6 +2560,11 @@ func TestOAuth2TokenManager_TheDeviceAuthorizationRequestPostsTheClientIdAndSpac
 	}
 	if second.Interval != 5 || second.ExpiresIn != 600 || second.VerificationURIComplete != nil {
 		t.Errorf("expected interval 5, expires_in 600 and no complete URI, got %+v", *second)
+	}
+	for _, printed := range []string{fmt.Sprintf("%v", second), fmt.Sprintf("%+v", *second), fmt.Sprintf("%#v", *second)} {
+		if strings.Contains(printed, "dev-2") {
+			t.Errorf("the device code was printed: %s", printed)
+		}
 	}
 	request := client.requests[0]
 	if request.method != "POST" || request.url != "https://auth.example.com/device" {

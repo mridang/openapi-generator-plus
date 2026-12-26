@@ -53,5 +53,8 @@ defmodule PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator do
       "https://auth.example.com/oauth/token",
       ["pets:read", "pets:write"]
     )
+    |> PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_revocation_url(
+      "https://auth.example.com/oauth/revoke"
+    )
   end
 end

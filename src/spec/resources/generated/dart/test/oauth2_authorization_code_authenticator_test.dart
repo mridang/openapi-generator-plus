@@ -1079,7 +1079,9 @@ void main() {
           equals({'Authorization': 'Bearer tok2'}),
         );
         expect(saved, equals(['ref2']));
-        await auth.revokeToken('https://auth.example.com/revoke');
+        await auth.revokeToken(
+          revocationUrl: 'https://auth.example.com/revoke',
+        );
 
         expect(
           client.lastBody,

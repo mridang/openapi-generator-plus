@@ -1906,6 +1906,50 @@ class OAuth2TokenManagerTest {
         }
 
     @Test
+    @Tag("authoauthtwotokenmgr958")
+    @DisplayName("a revocation with no URL uses the one set on the authenticator, and an argument wins over it")
+    fun revocationWithNoUrlUsesTheOneSetAndAnArgumentWinsOverIt() =
+        runBlocking<Unit> {
+            val client = FakeApiClient()
+            repeat(3) { client.enqueue("") }
+            val manager = OAuth2TokenManager()
+            manager.apiClient = client
+            manager.setRevocationUrl("https://auth.example.com/set")
+
+            manager.restoreToken(OAuth2Token(SecretString("acc")))
+            manager.revokeToken()
+            manager.restoreToken(OAuth2Token(SecretString("acc")))
+            manager.revokeToken("")
+            manager.restoreToken(OAuth2Token(SecretString("acc")))
+            manager.revokeToken("https://auth.example.com/argument")
+
+            assertEquals(
+                listOf("https://auth.example.com/set", "https://auth.example.com/set", "https://auth.example.com/argument"),
+                client.urls,
+            )
+        }
+
+    @Test
+    @Tag("authoauthtwotokenmgr959")
+    @DisplayName("a revocation with no URL at all is refused before anything is sent and the token is kept")
+    fun revocationWithNoUrlAtAllIsRefusedBeforeAnythingIsSentAndTheTokenIsKept() =
+        runBlocking<Unit> {
+            val client = FakeApiClient()
+            val manager = OAuth2TokenManager()
+            manager.apiClient = client
+            manager.restoreToken(OAuth2Token(SecretString("acc"), SecretString("ref")))
+
+            val refused =
+                assertThrowsExactly(IllegalArgumentException::class.java) {
+                    runBlocking { manager.revokeToken() }
+                }
+
+            assertEquals("No revocation URL is configured; pass one when revoking the token", refused.message)
+            assertEquals("ref", manager.getRefreshToken())
+            assertEquals(emptyList<String>(), client.urls)
+        }
+
+    @Test
     @Tag("authoauthtwotokenmgr955")
     @DisplayName("a scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes")
     fun aScopeSetSharesTheTokenParametersAndTheListenerAndIsRestoredAndRevoked() =
@@ -2090,6 +2134,7 @@ class OAuth2TokenManagerTest {
                 ),
                 second,
             )
+            kotlin.test.assertFalse(second.toString().contains("dc2"))
         }
 
     @Test

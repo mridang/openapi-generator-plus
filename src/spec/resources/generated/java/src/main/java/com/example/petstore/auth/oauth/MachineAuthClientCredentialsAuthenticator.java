@@ -71,6 +71,7 @@ public final class MachineAuthClientCredentialsAuthenticator
             environment),
         "https://auth.example.com/oauth/token",
         List.of("pets:read", "pets:write"));
+    setRevocationUrl("https://auth.example.com/oauth/revoke");
   }
 
   /* A credential comes from the caller first, then from its environment variable (empty counts as

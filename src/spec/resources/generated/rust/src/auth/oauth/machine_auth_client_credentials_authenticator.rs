@@ -51,13 +51,15 @@ impl MachineAuthClientCredentialsAuthenticator {
             "SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET",
         )?;
         let client_secret = client_secret.as_str();
-        Ok(Self(OAuth2ClientCredentialsAuthenticator::new(
+        let authenticator = OAuth2ClientCredentialsAuthenticator::new(
             host,
             client_id,
             client_secret,
             "https://auth.example.com/oauth/token",
             vec!["pets:read".to_string(), "pets:write".to_string()],
-        )))
+        );
+        authenticator.set_revocation_url("https://auth.example.com/oauth/revoke");
+        Ok(Self(authenticator))
     }
 }
 

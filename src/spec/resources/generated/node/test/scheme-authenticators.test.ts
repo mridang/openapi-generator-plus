@@ -43,6 +43,7 @@ import {
 import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 import { FakeClock } from "./fake-clock.js";
+import { SecretString } from "../src/secret-string.js";
 
 const testClock = new FakeClock();
 
@@ -157,6 +158,36 @@ describe("SchemeAuthenticators", () => {
     expect(MachineAuthClientCredentialsAuthenticator.METADATA_URL).toBe(
       "https://auth.example.com/.well-known/oauth-authorization-server",
     );
+  });
+
+  // bhv: authscheme701
+  it("the authenticator of a scheme that declares x-revocation-url revokes there without an argument", async () => {
+    const urls: string[] = [];
+    const client = {
+      clock: testClock,
+      sendRequest: async (
+        _method: string,
+        url: string,
+      ): Promise<ApiHttpResponse> => {
+        urls.push(url);
+        return {
+          statusCode: 200,
+          body: "",
+          headers: new ResponseHeaders({}),
+        } as ApiHttpResponse;
+      },
+    } as unknown as ApiClient;
+    {
+      const auth = new MachineAuthClientCredentialsAuthenticator(
+        "https://api.example.com",
+        "id",
+        "id",
+      );
+      auth.setApiClient(client);
+      auth.restoreToken({ accessToken: new SecretString("token") });
+      await auth.revokeToken();
+      expect(urls.pop()).toBe("https://auth.example.com/oauth/revoke");
+    }
   });
 
   // bhv: misc073

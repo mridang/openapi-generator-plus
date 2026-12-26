@@ -29,7 +29,12 @@ public sealed record DeviceAuthorization(
     string? VerificationUriComplete,
     long ExpiresIn,
     long Interval
-);
+)
+{
+    /// <summary>Leaves the device code out, because it is a secret.</summary>
+    public override string ToString() =>
+        $"DeviceAuthorization {{ DeviceCode = ***, UserCode = {UserCode}, VerificationUri = {VerificationUri}, VerificationUriComplete = {VerificationUriComplete}, ExpiresIn = {ExpiresIn}, Interval = {Interval} }}";
+}
 
 /// <summary>
 /// Authenticator for the OAuth2 Device Authorization flow (RFC 8628).
@@ -254,16 +259,27 @@ public class OAuth2DeviceAuthorizationAuthenticator
     }
 
     /// <summary>
-    /// Revokes the held tokens at <paramref name="revocationUrl"/> (RFC 7009) and forgets
+    /// Sets the revocation URL (RFC 7009) used when <see cref="RevokeTokenAsync"/> is given none.
+    /// It starts as the <c>x-revocation-url</c> of the security scheme.
+    /// </summary>
+    /// <param name="revocationUrl">The revocation endpoint URL, or null to remove it.</param>
+    public void SetRevocationUrl(Uri? revocationUrl)
+    {
+        _tokenManager.SetRevocationUrl(revocationUrl);
+    }
+
+    /// <summary>
+    /// Revokes the held tokens at the revocation URL (RFC 7009) and forgets
     /// them, for a sign-out: the user must approve again before the next request. It sends
     /// the refresh token, which ends its access tokens too, or the access token when there
     /// is no refresh token. When the server refuses, the token is kept.
     /// </summary>
-    /// <param name="revocationUrl">The revocation endpoint URL of the authorization server.</param>
+    /// <param name="revocationUrl">The revocation endpoint URL, or null or empty for the one set with <see cref="SetRevocationUrl"/>.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <exception cref="PetstoreClient.Errors.OAuth2ServerException">The server refused.</exception>
+    /// <exception cref="ArgumentException">No revocation URL is given or set; nothing is sent.</exception>
     public global::System.Threading.Tasks.Task RevokeTokenAsync(
-        Uri revocationUrl,
+        Uri? revocationUrl = null,
         CancellationToken cancellationToken = default
     )
     {

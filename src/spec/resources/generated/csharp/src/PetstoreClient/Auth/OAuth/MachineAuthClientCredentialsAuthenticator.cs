@@ -44,5 +44,8 @@ public sealed class MachineAuthClientCredentialsAuthenticator : OAuth2ClientCred
             ),
             new Uri("https://auth.example.com/oauth/token"),
             ["pets:read", "pets:write"]
-        ) { }
+        )
+    {
+        SetRevocationUrl(new Uri("https://auth.example.com/oauth/revoke"));
+    }
 }

@@ -93,6 +93,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     private let lock = NSLock()
     private var _params: [String: String] = [:]
     private var _listener: TokenListener?
+    private var _revocationURL = ""
 
     /// The fields added to every token request.
     var params: [String: String] {
@@ -104,6 +105,12 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     var listener: TokenListener? {
       get { lock.withLock { _listener } }
       set { lock.withLock { _listener = newValue } }
+    }
+
+    /// Where a revocation with no URL of its own goes, empty when unset.
+    var revocationURL: String {
+      get { lock.withLock { _revocationURL } }
+      set { lock.withLock { _revocationURL = newValue } }
     }
   }
 
@@ -177,6 +184,13 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     settings.listener = listener
   }
 
+  /// Sets the revocation URL (RFC 7009) that
+  /// ``revokeToken(revocationURL:params:extraHeaders:)`` uses when it is given
+  /// none. An empty string removes it.
+  public func setRevocationURL(_ revocationURL: String) {
+    settings.revocationURL = revocationURL
+  }
+
   /// Replaces the session with a token saved earlier. A token with scopes
   /// becomes the token of that scope set. The listener is not told. The answer of
   /// a token request in flight serves the call that asked for it and never
@@ -193,8 +207,8 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     }
   }
 
-  /// Revokes the tokens of this manager and of its scope sets at `revocationURL`
-  /// (RFC 7009) and forgets them.
+  /// Revokes the tokens of this manager and of its scope sets (RFC 7009) and
+  /// forgets them.
   ///
   /// For each it sends the refresh token, which ends the access tokens of the
   /// same grant with it, or the access token when no refresh token is held; a
@@ -202,13 +216,23 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   /// thrown and that token is kept, so the call can be repeated.
   ///
   /// - Parameters:
-  ///   - revocationURL: The revocation endpoint of the authorization server.
+  ///   - revocationURL: The revocation endpoint of the authorization server; nil
+  ///     or empty uses the one of ``setRevocationURL(_:)``. With neither,
+  ///     ``ConfigurationException/invalidArgument(_:)`` is thrown and nothing
+  ///     is sent.
   ///   - params: Form fields of the client authentication.
   ///   - extraHeaders: Headers of the client authentication.
   public func revokeToken(
-    revocationURL: String, params: [String: String] = [:], extraHeaders: [String: String] = [:]
+    revocationURL: String? = nil, params: [String: String] = [:],
+    extraHeaders: [String: String] = [:]
   ) async throws {
     try requireRunning()
+    let given = revocationURL ?? ""
+    let url = given.isEmpty ? settings.revocationURL : given
+    if url.isEmpty {
+      throw ConfigurationException.invalidArgument(
+        "No revocation URL is configured; pass one when revoking the token")
+    }
     try await exclusively {
       let (token, hint, started) = lock.withLock {
         _refreshToken.isEmpty
@@ -218,7 +242,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         var form = params
         form["token"] = token
         form["token_type_hint"] = hint
-        _ = try await postForm(url: revocationURL, params: form, extraHeaders: extraHeaders)
+        _ = try await postForm(url: url, params: form, extraHeaders: extraHeaders)
       }
       lock.withLock {
         guard generation == started else { return }
@@ -235,7 +259,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         manager.setApiClient(client)
       }
       try await manager.revokeToken(
-        revocationURL: revocationURL, params: params, extraHeaders: extraHeaders)
+        revocationURL: url, params: params, extraHeaders: extraHeaders)
     }
   }
 

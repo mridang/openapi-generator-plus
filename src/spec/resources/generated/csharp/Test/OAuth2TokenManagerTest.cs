@@ -2755,6 +2755,58 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact(
+        DisplayName = "a revocation with no URL uses the one set on the authenticator, and an argument wins over it"
+    )]
+    [Trait("bhv", "authoauthtwotokenmgr958")]
+    public async global::System.Threading.Tasks.Task ARevocationWithNoUrlUsesTheOneSetAndAnArgumentWinsOverIt()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue("");
+        client.Enqueue("");
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        Uri set = new("https://auth.example.com/set");
+        Uri argument = new("https://auth.example.com/argument");
+        manager.SetRevocationUrl(set);
+
+        manager.RestoreToken(new OAuth2Token { AccessToken = "acc" });
+        await manager.RevokeTokenAsync(
+            null,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+        manager.RestoreToken(new OAuth2Token { AccessToken = "acc" });
+        await manager.RevokeTokenAsync(
+            argument,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal(new[] { set, argument }, client.Urls);
+    }
+
+    [Fact(
+        DisplayName = "a revocation with no URL at all is refused before anything is sent and the token is kept"
+    )]
+    [Trait("bhv", "authoauthtwotokenmgr959")]
+    public async global::System.Threading.Tasks.Task ARevocationWithNoUrlAtAllIsRefusedBeforeAnythingIsSentAndTheTokenIsKept()
+    {
+        var client = new FakeApiClient();
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        manager.RestoreToken(new OAuth2Token { AccessToken = "acc", RefreshToken = "ref" });
+
+        var refused = await Assert.ThrowsAsync<ArgumentException>(() =>
+            manager.RevokeTokenAsync(null, cancellationToken: TestContext.Current.CancellationToken)
+        );
+
+        Assert.Equal(
+            "No revocation URL is configured; pass one when revoking the token",
+            refused.Message
+        );
+        Assert.Equal("ref", manager.RefreshToken);
+        Assert.Equal(0, client.CallCount);
+    }
+
+    [Fact(
         DisplayName = "a scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes"
     )]
     [Trait("bhv", "authoauthtwotokenmgr955")]
@@ -2904,6 +2956,7 @@ public class OAuth2TokenManagerTest
             ),
             second
         );
+        Assert.DoesNotContain("dc2", second.ToString(), StringComparison.Ordinal);
     }
 
     [Fact(

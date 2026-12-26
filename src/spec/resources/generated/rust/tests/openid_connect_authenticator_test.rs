@@ -1992,7 +1992,7 @@ async fn a_token_restored_before_the_first_discovery_needs_no_code_exchange_and_
         headers.get("Authorization").map(String::as_str)
     );
 
-    auth.revoke_token("https://auth.example.com/revoke")
+    auth.revoke_token(Some("https://auth.example.com/revoke"))
         .await
         .expect("the revocation succeeds");
     assert_eq!(

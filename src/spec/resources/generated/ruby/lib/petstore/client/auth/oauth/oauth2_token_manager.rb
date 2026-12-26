@@ -68,6 +68,7 @@ module Petstore::Client
           @scopes = [] # : Array[String]
           @token_params = {} # : Hash[String, String]
           @token_listener = nil
+          @revocation_url = nil
           @api_client = nil
           @clock = ::Petstore::Client::SystemClock.new
           @access_token = nil
@@ -110,6 +111,17 @@ module Petstore::Client
           end
         end
 
+        # Set the URL {#revoke_token} uses when its caller names none; empty removes it.
+        #
+        # @param url [String] the revocation endpoint URL
+        # @return [void]
+        def revocation_url=(url)
+          @mutex.synchronize do
+            @revocation_url = url
+            @scoped.each_value { |manager| manager.revocation_url = url }
+          end
+        end
+
         # Replace the session with a token saved earlier. A token with scopes
         # becomes the token of that scope set. The listener is not told. It waits for
         # a token request in flight, so that its answer cannot replace the token.
@@ -122,23 +134,28 @@ module Petstore::Client
           replace_session(token)
         end
 
-        # Revoke the tokens of this manager and of its scope sets at
-        # +revocation_url+ (RFC 7009) and forget them. For each it sends the refresh
+        # Revoke the tokens of this manager and of its scope sets (RFC 7009) and
+        # forget them. For each it sends the refresh
         # token, which ends the access tokens of the same grant with it, or the
         # access token when no refresh token is held; a manager that holds neither
         # sends nothing. When a request fails that token is kept, so the call can be
         # repeated.
         #
-        # @param revocation_url [String] the revocation endpoint URL
+        # @param revocation_url [String, nil] the revocation endpoint URL; nil or empty
+        #   uses the one of {#revocation_url=}
         # @param params [Hash{String => String}] the form fields of the client authentication
         # @param extra_headers [Hash{String => String}] the headers of the client authentication
         # @return [void]
+        # @raise [ArgumentError] if there is no revocation URL, before anything is sent
         # @raise [::Petstore::Client::Errors::OAuth2ServerException] if the endpoint answers with a non-2xx status
         def revoke_token(revocation_url, params, extra_headers = {})
+          url = revocation_url.to_s.empty? ? @revocation_url.to_s : revocation_url.to_s
           @mutex.synchronize do
             raise_if_stopped
+            raise ArgumentError, 'No revocation URL is configured; pass one when revoking the token' if url.empty?
+
             form = revocation_form
-            post_token_form(revocation_url, form.merge(params), extra_headers) unless form.empty?
+            post_token_form(url, form.merge(params), extra_headers) unless form.empty?
             @access_token = nil
             @refresh_token = nil
             @token_expiry = nil
@@ -146,7 +163,7 @@ module Petstore::Client
             @revoked = true
           end
           @mutex.synchronize { @scoped.values }.each do |manager|
-            manager.revoke_token(revocation_url, params, extra_headers)
+            manager.revoke_token(url, params, extra_headers)
           end
         end
 
@@ -357,6 +374,7 @@ module Petstore::Client
           manager.__send__(:use_scopes, scopes)
           manager.token_params = @token_params
           manager.token_listener = @token_listener
+          manager.revocation_url = @revocation_url
           manager
         end
 

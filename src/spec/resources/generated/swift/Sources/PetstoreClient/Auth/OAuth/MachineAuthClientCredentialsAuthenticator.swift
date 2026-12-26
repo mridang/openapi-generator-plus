@@ -46,5 +46,6 @@ public final class MachineAuthClientCredentialsAuthenticator: OAuth2ClientCreden
     super.init(
       host: host, clientID: clientId, clientSecret: clientSecret,
       tokenURL: "https://auth.example.com/oauth/token", scopes: ["pets:read", "pets:write"])
+    setRevocationURL("https://auth.example.com/oauth/revoke")
   }
 }

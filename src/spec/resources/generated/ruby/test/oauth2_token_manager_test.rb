@@ -1279,6 +1279,43 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     _(waiting.value.message).must_equal 'The access token has expired and no refresh token is held'
     _(client.entered).must_be_empty
   end
+
+  # bhv: authoauthtwotokenmgr958
+  it 'a revocation with no URL uses the one set on the authenticator, and an argument wins over it' do
+    client = FakeTokenClient.new([{ status: 200, body: '' }])
+    manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    manager.revocation_url = 'https://auth.example.com/revoke'
+    urls = []
+
+    manager.restore_token(Petstore::Client::Auth::OAuth::OAuth2Token.new(access_token: Petstore::Client::SecretString.new('one')))
+    manager.revoke_token(nil, {})
+    urls << client.last_url
+    manager.restore_token(Petstore::Client::Auth::OAuth::OAuth2Token.new(access_token: Petstore::Client::SecretString.new('two')))
+    manager.revoke_token('https://auth.example.com/other', {})
+    urls << client.last_url
+
+    _(urls).must_equal ['https://auth.example.com/revoke', 'https://auth.example.com/other']
+  end
+
+  # bhv: authoauthtwotokenmgr959
+  it 'a revocation with no URL at all is refused before anything is sent and the token is kept' do
+    client = FakeTokenClient.new([{ status: 200, body: '' }])
+    manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    manager.restore_token(
+      Petstore::Client::Auth::OAuth::OAuth2Token.new(
+        access_token: Petstore::Client::SecretString.new('acc'), refresh_token: Petstore::Client::SecretString.new('ref')
+      )
+    )
+
+    [nil, ''].each do |url|
+      err = assert_raises(ArgumentError) { manager.revoke_token(url, {}) }
+      _(err.message).must_equal 'No revocation URL is configured; pass one when revoking the token'
+    end
+    _(client.call_count).must_equal 0
+    _(manager.refresh_token).must_equal 'ref'
+  end
 end
 
 # A fake clock whose second wait is cut short by the cancellation of +token+.
@@ -1348,6 +1385,8 @@ describe Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator d
     _(second.verification_uri_complete).must_be_nil
     _(second.expires_in).must_equal 300
     _(second.interval).must_equal 5
+    _(first.inspect).wont_include 'dev_code'
+    _(first.pretty_inspect).wont_include 'dev_code'
   end
 
   # bhv: langruby116

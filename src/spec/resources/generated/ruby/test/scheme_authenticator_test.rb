@@ -472,6 +472,24 @@ describe 'scheme authenticators' do
     _(scheme_class('MachineAuthClientCredentialsAuthenticator')::METADATA_URL).must_equal 'https://auth.example.com/.well-known/oauth-authorization-server'
   end
 
+  # bhv: authscheme701
+  it 'the authenticator of a scheme that declares x-revocation-url revokes there without an argument' do
+    [
+      ['MachineAuthClientCredentialsAuthenticator', 'https://auth.example.com/oauth/revoke'],
+    ].each do |name, url|
+      klass = scheme_class(name)
+      positional = klass.instance_method(:initialize).parameters.count { |type, _| %i[req opt].include?(type) }
+      auth = klass.new('https://api.example.com', *Array.new(positional - 1, 'value'))
+      client = SchemeRecordingClient.new
+      auth.api_client = client
+      auth.restore_token(Petstore::Client::Auth::OAuth::OAuth2Token.new(access_token: Petstore::Client::SecretString.new('held')))
+
+      auth.revoke_token
+
+      _(client.url).must_equal url
+    end
+  end
+
   # bhv: authoauthtwoimplicit006
   it 'generated scheme wrapper uses its spec url and scopes' do
     wrappers_of(Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator).each do |klass|

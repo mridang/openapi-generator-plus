@@ -1158,7 +1158,7 @@ async fn a_restored_token_needs_no_code_exchange_and_a_revoked_one_needs_a_new_e
     );
     assert_eq!(vec![Some("ref2".to_string())], *saved.lock().unwrap());
 
-    auth.revoke_token("https://auth.example.com/revoke")
+    auth.revoke_token(Some("https://auth.example.com/revoke"))
         .await
         .expect("the revocation succeeds");
     assert_eq!(

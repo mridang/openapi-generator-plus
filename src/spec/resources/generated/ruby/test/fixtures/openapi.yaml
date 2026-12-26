@@ -3712,6 +3712,8 @@ components:
       type: oauth2
       # OpenAPI 3.2 fields swagger-models has no field for (D190, #91): read from the raw document.
       oauth2MetadataUrl: https://auth.example.com/.well-known/oauth-authorization-server
+      # RFC 7009: OpenAPI has no field for the revocation URL of a scheme (D954).
+      x-revocation-url: https://auth.example.com/oauth/revoke
       flows:
         clientCredentials:
           tokenUrl: https://auth.example.com/oauth/token

@@ -67,7 +67,13 @@ open class OAuth2DeviceAuthorizationAuthenticator(
         val verificationUriComplete: String?,
         val expiresIn: Long,
         val interval: Long,
-    )
+    ) {
+        /** Leaves the device code out, because it is a secret. */
+        override fun toString(): String =
+            "DeviceAuthorization(deviceCode=***, userCode=$userCode, " +
+                "verificationUri=$verificationUri, verificationUriComplete=$verificationUriComplete, " +
+                "expiresIn=$expiresIn, interval=$interval)"
+    }
 
     internal val tokenManager: OAuth2TokenManager = OAuth2TokenManager()
 
@@ -119,15 +125,27 @@ open class OAuth2DeviceAuthorizationAuthenticator(
     }
 
     /**
+     * Sets the revocation URL (RFC 7009) used when [revokeToken] is given none. It starts as the
+     * `x-revocation-url` of the security scheme.
+     *
+     * @param revocationUrl the revocation endpoint URL, or null to remove it
+     */
+    fun setRevocationUrl(revocationUrl: String?) {
+        tokenManager.setRevocationUrl(revocationUrl)
+    }
+
+    /**
      * Revokes the held tokens at [revocationUrl] (RFC 7009) and forgets them, for a
      * sign-out: the user must approve again before the next request. It sends the refresh token,
      * which ends its access tokens too, or the access token when there is no refresh token.
      *
-     * @param revocationUrl the revocation endpoint URL of the authorization server
+     * @param revocationUrl the revocation endpoint URL, or null or empty for the one set with
+     *   [setRevocationUrl]
      * @throws com.example.petstore.errors.OAuth2ServerException when the server refuses; the token
      *   is then kept
+     * @throws IllegalArgumentException when no revocation URL is given or set; nothing is sent
      */
-    suspend fun revokeToken(revocationUrl: String) {
+    suspend fun revokeToken(revocationUrl: String? = null) {
         tokenManager.revokeToken(revocationUrl, mapOf("client_id" to clientId))
     }
 

@@ -149,7 +149,7 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
     const userCode = required("user_code");
     const verificationUri = required("verification_uri");
     const complete = json.verification_uri_complete;
-    return {
+    const authorization = {
       deviceCode,
       userCode,
       verificationUri,
@@ -160,6 +160,14 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
         OAuth2TokenManager.parseSeconds(json.interval) ??
         DEFAULT_INTERVAL_SECONDS,
     };
+    // The device code is a secret, so console.log and util.inspect leave it out.
+    return Object.defineProperty(
+      authorization,
+      Symbol.for("nodejs.util.inspect.custom"),
+      {
+        value: () => ({ ...authorization, deviceCode: "***" }),
+      },
+    );
   }
 
   /**
@@ -304,17 +312,29 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
   }
 
   /**
+   * Set the revocation endpoint that {@link revokeToken} uses when the call
+   * names none.
+   *
+   * @param url the revocation endpoint URL; an empty string removes it
+   */
+  setRevocationUrl(url: string): void {
+    this.tokenManager.setRevocationUrl(url);
+  }
+
+  /**
    * Revoke the held tokens (RFC 7009) and forget them, for a sign-out: the
    * user must approve again before the next request.
    * It sends the refresh token, which ends its access tokens too, or the access
    * token when there is no refresh token.
    *
-   * @param revocationUrl the revocation endpoint URL
+   * @param revocationUrl the revocation endpoint URL; when absent or empty, the
+   *   one set with {@link setRevocationUrl}
    * @param options its `signal` cancels the request
    * @throws OAuth2ServerException if the server refuses; the token is then kept
+   * @throws TypeError if there is no revocation URL; nothing is sent
    */
   async revokeToken(
-    revocationUrl: string,
+    revocationUrl?: string,
     options?: { readonly signal?: AbortSignal },
   ): Promise<void> {
     await this.tokenManager.revokeToken(

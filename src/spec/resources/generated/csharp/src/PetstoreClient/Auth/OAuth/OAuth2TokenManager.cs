@@ -67,6 +67,9 @@ public sealed class OAuth2TokenManager
      * meanwhile. Guarded by _stateLock. */
     private long _generation;
 
+    /* The revocation URL used when a revocation names none. */
+    private volatile Uri? _revocationUrl;
+
     /* Whether RevokeTokenAsync ended the session and no other has replaced it.
      * Guarded by _stateLock. */
     private bool _revoked;
@@ -200,6 +203,7 @@ public sealed class OAuth2TokenManager
                     _scopes = unique,
                     _tokenParams = _tokenParams,
                     _listener = _listener,
+                    _revocationUrl = _revocationUrl,
                 };
                 _scoped[key] = manager;
             }
@@ -255,6 +259,22 @@ public sealed class OAuth2TokenManager
     }
 
     /// <summary>
+    /// Sets the revocation URL (RFC 7009) used when a revocation names none.
+    /// </summary>
+    /// <param name="revocationUrl">The revocation endpoint URL, or null to remove it.</param>
+    public void SetRevocationUrl(Uri? revocationUrl)
+    {
+        lock (_stateLock)
+        {
+            _revocationUrl = revocationUrl;
+            foreach (OAuth2TokenManager manager in _scoped.Values)
+            {
+                manager.SetRevocationUrl(revocationUrl);
+            }
+        }
+    }
+
+    /// <summary>
     /// Replaces the session with a token saved earlier. A token with scopes becomes the
     /// token of that scope set. The listener is not told. The answer of a token request that
     /// is in flight serves the calls that wait for it and does not replace the restored token.
@@ -294,18 +314,28 @@ public sealed class OAuth2TokenManager
     /// access token when no refresh token is held; a manager that holds neither sends
     /// nothing. When a request fails that token is kept, so the call can be repeated.
     /// </summary>
-    /// <param name="revocationUrl">The revocation endpoint URL.</param>
+    /// <param name="revocationUrl">The revocation endpoint URL, or null or empty for the one set with <see cref="SetRevocationUrl"/>.</param>
     /// <param name="parameters">The form fields of the client authentication.</param>
     /// <param name="extraHeaders">The headers of the client authentication.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <exception cref="OAuth2ServerException">The server refused.</exception>
+    /// <exception cref="ArgumentException">No revocation URL is given or set; nothing is sent.</exception>
     public global::System.Threading.Tasks.Task RevokeTokenAsync(
-        Uri revocationUrl,
+        Uri? revocationUrl,
         Dictionary<string, string>? parameters = null,
         Dictionary<string, string>? extraHeaders = null,
         CancellationToken cancellationToken = default
     )
     {
+        Uri? url = revocationUrl is { OriginalString.Length: > 0 } ? revocationUrl : _revocationUrl;
+        if (url is not { OriginalString.Length: > 0 })
+        {
+            return global::System.Threading.Tasks.Task.FromException(
+                new ArgumentException(
+                    "No revocation URL is configured; pass one when revoking the token"
+                )
+            );
+        }
         if (_stopped)
         {
             return StoppedTask();
@@ -316,7 +346,7 @@ public sealed class OAuth2TokenManager
         {
             task = RevokeAfterAsync(
                 _inflightRefresh,
-                revocationUrl,
+                url,
                 parameters,
                 extraHeaders,
                 cancellationToken

@@ -41,5 +41,6 @@ final class MachineAuthClientCredentialsAuthenticator extends OAuth2ClientCreden
             'https://auth.example.com/oauth/token',
             ['pets:read', 'pets:write']
         );
+        $this->setRevocationUrl('https://auth.example.com/oauth/revoke');
     }
 }

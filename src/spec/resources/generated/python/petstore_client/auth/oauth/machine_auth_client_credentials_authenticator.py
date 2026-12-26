@@ -56,3 +56,4 @@ class MachineAuthClientCredentialsAuthenticator(OAuth2ClientCredentialsAuthentic
             "https://auth.example.com/oauth/token",
             ["pets:read", "pets:write"],
         )
+        self.set_revocation_url("https://auth.example.com/oauth/revoke")

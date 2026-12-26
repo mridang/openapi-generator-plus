@@ -90,6 +90,8 @@ export class OAuth2TokenManager {
   private tokenParams: Readonly<Record<string, string>> = {};
   /* Told of every token this manager obtains; null when nobody listens. */
   private tokenListener: TokenListener | null = null;
+  /* Where revokeToken sends the tokens when the call names no URL. */
+  private revocationUrl: string | null = null;
   /* The scope set this manager caches the token of, empty for the configured scopes. */
   private scopes: readonly string[] = [];
   /* One manager per scope set an operation asks for, sharing this one's client,
@@ -113,6 +115,7 @@ export class OAuth2TokenManager {
       manager.scopes = Object.freeze(unique);
       manager.tokenParams = this.tokenParams;
       manager.tokenListener = this.tokenListener;
+      manager.revocationUrl = this.revocationUrl;
       this.scoped.set(key, manager);
     }
     if (this.apiClient !== null) {
@@ -176,6 +179,17 @@ export class OAuth2TokenManager {
   }
 
   /**
+   * Set the revocation endpoint that {@link revokeToken} uses when the call
+   * names none.
+   *
+   * @param url the revocation endpoint URL; an empty string removes it
+   */
+  setRevocationUrl(url: string): void {
+    this.revocationUrl = url === "" ? null : url;
+    this.scoped.forEach((manager) => manager.setRevocationUrl(url));
+  }
+
+  /**
    * Replace the session with a token saved earlier. A token with scopes
    * becomes the token of that scope set. The listener is not told. A token
    * request in flight serves the calls that wait for it and does not replace
@@ -203,19 +217,27 @@ export class OAuth2TokenManager {
    * is held; a manager that holds neither sends nothing. Serialised with the
    * token requests.
    *
-   * @param revocationUrl the revocation endpoint URL
+   * @param revocationUrl the revocation endpoint URL; when absent or empty, the
+   *   one set with {@link setRevocationUrl}
    * @param params the form fields of the client authentication
    * @param extraHeaders the headers of the client authentication
    * @param signal cancels the request
    * @throws OAuth2ServerException if the server refuses; that token is kept, so the call can be repeated
    * @throws OAuth2TokenException if the manager has been stopped
+   * @throws TypeError if there is no revocation URL; nothing is sent
    */
   async revokeToken(
-    revocationUrl: string,
+    revocationUrl?: string,
     params: Record<string, string> = {},
     extraHeaders: Record<string, string> = {},
     signal?: AbortSignal,
   ): Promise<void> {
+    const url = revocationUrl || this.revocationUrl;
+    if (!url) {
+      throw new TypeError(
+        "No revocation URL is configured; pass one when revoking the token",
+      );
+    }
     for (
       let running = this.inflight();
       running !== null;
@@ -223,12 +245,7 @@ export class OAuth2TokenManager {
     ) {
       await OAuth2TokenManager.settled(running);
     }
-    const revocation = this.revokeSession(
-      revocationUrl,
-      params,
-      extraHeaders,
-      signal,
-    );
+    const revocation = this.revokeSession(url, params, extraHeaders, signal);
     this.inflightRevocation = revocation;
     try {
       await revocation;

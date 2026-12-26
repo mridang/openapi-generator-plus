@@ -39,5 +39,7 @@ class MachineAuthClientCredentialsAuthenticator
          ),
          'https://auth.example.com/oauth/token',
          ['pets:read', 'pets:write'],
-       );
+       ) {
+    setRevocationUrl('https://auth.example.com/oauth/revoke');
+  }
 }
