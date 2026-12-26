@@ -160,7 +160,7 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
         OAuth2TokenManager.parseSeconds(json.interval) ??
         DEFAULT_INTERVAL_SECONDS,
     };
-    // The device code is a secret, so console.log and util.inspect leave it out.
+    /* The device code is a secret, so console.log and util.inspect leave it out. */
     return Object.defineProperty(
       authorization,
       Symbol.for("nodejs.util.inspect.custom"),

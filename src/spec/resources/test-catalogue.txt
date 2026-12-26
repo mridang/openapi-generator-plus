@@ -287,6 +287,8 @@ authoauthtwotokenmgr954 | Revoking posts the refresh token, or the access token 
 authoauthtwotokenmgr955 | A scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes
 authoauthtwotokenmgr956 | A token restored while a token request is in flight is the session that is kept, and the answer of that request does not replace it
 authoauthtwotokenmgr957 | A call that waited for a revocation does not refresh with the revoked refresh token
+authoauthtwotokenmgr958 | A revocation with no URL uses the one set on the authenticator, and an argument wins over it
+authoauthtwotokenmgr959 | A revocation with no URL at all is refused before anything is sent and the token is kept
 authoidc001 | A max-age beyond one year is clamped to one year
 authoidc002 | Builds authorization url from discovery
 authoidc003 | Caches the discovery document for the Cache-Control max-age
@@ -348,6 +350,7 @@ authscheme014 | An empty environment variable for the password scheme credential
 authscheme015 | An empty environment variable for the authorization code scheme credential is treated as unset and fails naming the variable | multi
 authscheme016 | An empty environment variable for the implicit scheme credential is treated as unset and fails naming the variable
 authscheme700 | A scheme that declares oauth2MetadataUrl exposes that URL as a constant on its generated per-scheme authenticator
+authscheme701 | The authenticator of a scheme that declares x-revocation-url revokes there without an argument
 authscopes001 | An operation that declares OAuth scopes is sent with a token requested and cached for that scope set, whatever the order of the scopes, and an operation that declares none uses the configured scopes
 authsecret001 | A credential given as a secret is sent as its plain value and never printed | multi
 cancellationtoken001 | A listener added to a cancellation token that is already cancelled runs outside the lock of the token

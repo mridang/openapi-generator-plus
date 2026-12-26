@@ -858,7 +858,7 @@ class SchemeAuthenticatorTest {
           });
       auth.restoreToken(
           new com.example.petstore.auth.oauth.OAuth2Token(
-              new com.example.petstore.SecretString("acc")));
+              new com.example.petstore.SecretString("acc"), null, null, java.util.List.of()));
       auth.revokeToken();
       assertEquals(java.util.List.of("https://auth.example.com/oauth/revoke"), sent);
     }

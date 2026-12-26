@@ -48,7 +48,9 @@ var ErrApiClientNotInjected = errors.New("API client has not been injected; " +
 // ErrNoRevocationURL is returned by RevokeToken when the call names no
 // revocation URL and none was set with SetRevocationURL. Match it with
 // errors.Is.
-var ErrNoRevocationURL = errors.New("No revocation URL is configured; pass one when revoking the token") //nolint:staticcheck // ST1005: the text is the same in all twelve SDKs (D954)
+//
+//lint:ignore ST1005 the text is the same in all twelve SDKs (D954)
+var ErrNoRevocationURL = errors.New("No revocation URL is configured; pass one when revoking the token")
 
 // OAuth2TokenManager manages the OAuth2 token lifecycle, including fetching,
 // caching, and refreshing tokens.

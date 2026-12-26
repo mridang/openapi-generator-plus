@@ -25,7 +25,10 @@ module {{moduleName}}
       #   @return [Integer] seconds to wait between two polls (5 when the server sent none)
       DeviceAuthorization = Data.define(
         :device_code, :user_code, :verification_uri, :verification_uri_complete, :expires_in, :interval
-      ) do
+      )
+
+      # The members are declared above; the printed forms are added here, where the type checker knows them.
+      class DeviceAuthorization
         # The device code is a secret, so the printed form leaves it out.
         # @return [String]
         def inspect

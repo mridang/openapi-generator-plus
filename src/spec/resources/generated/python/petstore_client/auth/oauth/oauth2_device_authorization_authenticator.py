@@ -221,13 +221,13 @@ class OAuth2DeviceAuthorizationAuthenticator(HttpAwareAuthenticator):
                 "Device authorization response is not a JSON object"
             )
         fields: Dict[str, str] = {}
-        for field in ("device_code", "user_code", "verification_uri"):
-            value = data.get(field)
+        for name in ("device_code", "user_code", "verification_uri"):
+            value = data.get(name)
             if not isinstance(value, str) or not value:
                 raise OAuth2TokenException(
-                    f"Device authorization response missing or empty {field} field"
+                    f"Device authorization response missing or empty {name} field"
                 )
-            fields[field] = value
+            fields[name] = value
         complete = data.get("verification_uri_complete")
         interval = data.get("interval")
         return DeviceAuthorization(

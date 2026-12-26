@@ -708,7 +708,7 @@ class SchemeAuthenticatorTest {
                         200, "", {{invokerPackage}}.ApiHttpResponse.ResponseHeaders.empty());
             });
             auth.restoreToken(new {{invokerPackage}}.auth.oauth.OAuth2Token(
-                    new {{invokerPackage}}.{{secretTypeName}}("acc")));
+                    new {{invokerPackage}}.{{secretTypeName}}("acc"), null, null, java.util.List.of()));
             auth.revokeToken();
             assertEquals(java.util.List.of("{{{revocationUrlLiteral}}}"), sent);
         }

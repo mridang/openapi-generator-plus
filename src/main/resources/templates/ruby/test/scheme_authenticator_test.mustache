@@ -455,11 +455,11 @@ describe 'scheme authenticators' do
 {{/schemeEnvironmentEntries}}
   # bhv: authscheme701
   it 'the authenticator of a scheme that declares x-revocation-url revokes there without an argument' do
-    [
+    declared = []
 {{#revocationUrlSchemes}}
-      ['{{className}}', {{{revocationUrlLiteral}}}],
+    declared << ['{{className}}', {{{revocationUrlLiteral}}}]
 {{/revocationUrlSchemes}}
-    ].each do |name, url|
+    declared.each do |name, url|
       klass = scheme_class(name)
       positional = klass.instance_method(:initialize).parameters.count { |type, _| %i[req opt].include?(type) }
       auth = klass.new('https://api.example.com', *Array.new(positional - 1, 'value'))

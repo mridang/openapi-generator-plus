@@ -474,9 +474,9 @@ describe 'scheme authenticators' do
 
   # bhv: authscheme701
   it 'the authenticator of a scheme that declares x-revocation-url revokes there without an argument' do
-    [
-      ['MachineAuthClientCredentialsAuthenticator', 'https://auth.example.com/oauth/revoke'],
-    ].each do |name, url|
+    declared = []
+    declared << ['MachineAuthClientCredentialsAuthenticator', 'https://auth.example.com/oauth/revoke']
+    declared.each do |name, url|
       klass = scheme_class(name)
       positional = klass.instance_method(:initialize).parameters.count { |type, _| %i[req opt].include?(type) }
       auth = klass.new('https://api.example.com', *Array.new(positional - 1, 'value'))
