@@ -51,6 +51,7 @@ from petstore_client.models.allowance_badge import AllowanceBadge
 from petstore_client.models.allowance_tier import AllowanceTier
 from petstore_client.models.pet import Pet
 from petstore_client.call_hook import (
+    CallHook,
     CallInfo,
     CallObserver,
     CallOutcome,
@@ -6705,6 +6706,54 @@ class TestChallengeCallback:
                 await client.request("GET", "/items/7")
         assert denied.value.code == "access_denied"
         assert server.sent("/items/7") == ["Bearer old", "Bearer old"]
+
+    @pytest.mark.bhv("challenge020")
+    async def test_a_header_that_the_call_hook_changed_stays_when_the_call_is_sent_with_new_credentials(
+        self, challenging: Any
+    ) -> None:
+        class Hooked(CallHook):
+            def start(
+                self, info: CallInfo, headers: dict[str, str]
+            ) -> Optional[CallObserver]:
+                headers["Authorization"] = "Bearer hooked"
+                return None
+
+        server = challenging(
+            lambda received: _accepting(received, "new", 401, _STEP_UP)
+        )
+        authenticator, runs = self._answering(server.url, "new")
+        api = StubApi(
+            api_client=_challenge_transport(),
+            config=Configuration(base_url=server.url, call_hook=Hooked()),
+            authenticator=authenticator,
+        )
+        with pytest.raises(UnauthorizedException):
+            await _get_item(api)
+        assert len(runs) == 1
+        assert server.sent("/items/7") == ["Bearer hooked", "Bearer hooked"]
+
+    @pytest.mark.bhv("challenge021")
+    async def test_new_credentials_that_cannot_be_read_leave_the_error_of_the_api(
+        self, challenging: Any
+    ) -> None:
+        server = challenging(
+            lambda received: (
+                _ChallengingAnswer(400, '{"error":"invalid_client"}')
+                if received.path == "/token"
+                else _accepting(received, "new", 401, _STEP_UP)
+            )
+        )
+        unreadable = OAuth2ClientCredentialsAuthenticator(
+            server.url, "id", "secret", server.url + "/token", []
+        )
+        authenticator = BearerAuthenticator(server.url, "old")
+        authenticator.set_challenge_callback(
+            lambda challenge, call, auth_server: unreadable
+        )
+        with pytest.raises(UnauthorizedException):
+            await _get_item(_challenge_api(server, authenticator))
+        assert server.sent("/items/7") == ["Bearer old"]
+        assert len(server.forms("/token")) == 1
 
     @pytest.mark.bhv("challenge019")
     def test_the_string_form_of_a_challenge_names_its_scheme_and_error_and_nothing_else(
