@@ -2377,6 +2377,7 @@ PetstoreClient\Auth\OAuth\ClientAuthMethod::public static function tryFrom(strin
 PetstoreClient\Auth\OAuth\DeviceAuthDeviceAuthorizationAuthenticator::protected const ENV_VARS = [ 'clientId' => 'SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID']
 PetstoreClient\Auth\OAuth\DeviceAuthDeviceAuthorizationAuthenticator::public function __construct(string $host, ?string $clientId = NULL)
 PetstoreClient\Auth\OAuth\DeviceAuthorization::public function __construct(promoted string $deviceCode, promoted string $userCode, promoted string $verificationUri, promoted ?string $verificationUriComplete, promoted int $expiresIn, promoted int $interval) [doc $deviceCode: string; $userCode: string; $verificationUri: string; $verificationUriComplete: string|null; $expiresIn: int; $interval: int]
+PetstoreClient\Auth\OAuth\DeviceAuthorization::public function __debugInfo(): array [doc return array<string,mixed>]
 PetstoreClient\Auth\OAuth\DeviceAuthorization::public readonly ?string $verificationUriComplete
 PetstoreClient\Auth\OAuth\DeviceAuthorization::public readonly int $expiresIn
 PetstoreClient\Auth\OAuth\DeviceAuthorization::public readonly int $interval
@@ -2398,8 +2399,9 @@ PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function 
 PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function invalidateAccessToken(): void
 PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function invalidateRefusedToken(string $refusedToken): void [doc $refusedToken: string]
 PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function restoreToken(PetstoreClient\Auth\OAuth\OAuth2Token $token): void [doc $token: PetstoreClient\Auth\OAuth\OAuth2Token]
-PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function revokeToken(string $revocationUrl, ?PetstoreClient\CancellationToken $cancellationToken = NULL): void [doc $revocationUrl: string; $cancellationToken: PetstoreClient\CancellationToken|null; throws PetstoreClient\Errors\OAuth2ServerException]
+PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function revokeToken(?string $revocationUrl = NULL, ?PetstoreClient\CancellationToken $cancellationToken = NULL): void [doc $revocationUrl: string|null; $cancellationToken: PetstoreClient\CancellationToken|null; throws InvalidArgumentException; throws PetstoreClient\Errors\OAuth2ServerException]
 PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
+PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function setRevocationUrl(string $revocationUrl): void [doc $revocationUrl: string]
 PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function setTokenListener(?Closure $listener): void [doc $listener: callable|null]
 PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function setTokenParams(array $params): void [doc $params: array<string,string>]
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function __construct(string $host, string $clientId, string $clientSecret, string $tokenUrl, array $scopes, PetstoreClient\Auth\OAuth\ClientAuthMethod $clientAuthMethod = PetstoreClient\Auth\OAuth\ClientAuthMethod::Body) [doc $host: string; $clientId: string; $clientSecret: string; $tokenUrl: string; $scopes: string[]; $clientAuthMethod: PetstoreClient\Auth\OAuth\ClientAuthMethod]
@@ -2409,8 +2411,9 @@ PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function 
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function invalidateAccessToken(): void
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function invalidateRefusedToken(string $refusedToken): void [doc $refusedToken: string]
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function restoreToken(PetstoreClient\Auth\OAuth\OAuth2Token $token): void [doc $token: PetstoreClient\Auth\OAuth\OAuth2Token]
-PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function revokeToken(string $revocationUrl, ?PetstoreClient\CancellationToken $cancellationToken = NULL): void [doc $revocationUrl: string; $cancellationToken: PetstoreClient\CancellationToken|null; throws PetstoreClient\Errors\OAuth2ServerException]
+PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function revokeToken(?string $revocationUrl = NULL, ?PetstoreClient\CancellationToken $cancellationToken = NULL): void [doc $revocationUrl: string|null; $cancellationToken: PetstoreClient\CancellationToken|null; throws InvalidArgumentException; throws PetstoreClient\Errors\OAuth2ServerException]
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
+PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function setRevocationUrl(string $revocationUrl): void [doc $revocationUrl: string]
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function setTokenListener(?Closure $listener): void [doc $listener: callable|null]
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function setTokenParams(array $params): void [doc $params: array<string,string>]
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function withScopes(array $scopes): PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator [doc $scopes: array<array-key,string>]
@@ -2423,8 +2426,9 @@ PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public functio
 PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function pollForToken(PetstoreClient\Auth\OAuth\DeviceAuthorization $authorization, ?PetstoreClient\CancellationToken $cancellationToken = NULL): void [doc $authorization: PetstoreClient\Auth\OAuth\DeviceAuthorization; $cancellationToken: PetstoreClient\CancellationToken|null; throws PetstoreClient\Errors\CancelledException; throws PetstoreClient\Errors\OAuth2ServerException; throws PetstoreClient\Errors\OAuth2TokenException]
 PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function requestDeviceAuthorization(): PetstoreClient\Auth\OAuth\DeviceAuthorization [doc return PetstoreClient\Auth\OAuth\DeviceAuthorization; throws PetstoreClient\Errors\OAuth2ServerException; throws PetstoreClient\Errors\OAuth2TokenException]
 PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function restoreToken(PetstoreClient\Auth\OAuth\OAuth2Token $token): void [doc $token: PetstoreClient\Auth\OAuth\OAuth2Token]
-PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function revokeToken(string $revocationUrl, ?PetstoreClient\CancellationToken $cancellationToken = NULL): void [doc $revocationUrl: string; $cancellationToken: PetstoreClient\CancellationToken|null; throws PetstoreClient\Errors\OAuth2ServerException]
+PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function revokeToken(?string $revocationUrl = NULL, ?PetstoreClient\CancellationToken $cancellationToken = NULL): void [doc $revocationUrl: string|null; $cancellationToken: PetstoreClient\CancellationToken|null; throws InvalidArgumentException; throws PetstoreClient\Errors\OAuth2ServerException]
 PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
+PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function setRevocationUrl(string $revocationUrl): void [doc $revocationUrl: string]
 PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function setTokenListener(?Closure $listener): void [doc $listener: callable|null]
 PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function setTokenParams(array $params): void [doc $params: array<string,string>]
 PetstoreClient\Auth\OAuth\OAuth2ImplicitAuthenticator::public function __construct(string $host, string $clientId, string $authorizationUrl, array $scopes) [doc $host: string; $clientId: string; $authorizationUrl: string; $scopes: string[]]
@@ -2441,8 +2445,9 @@ PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function getHost()
 PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function invalidateAccessToken(): void
 PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function invalidateRefusedToken(string $refusedToken): void [doc $refusedToken: string]
 PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function restoreToken(PetstoreClient\Auth\OAuth\OAuth2Token $token): void [doc $token: PetstoreClient\Auth\OAuth\OAuth2Token]
-PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function revokeToken(string $revocationUrl, ?PetstoreClient\CancellationToken $cancellationToken = NULL): void [doc $revocationUrl: string; $cancellationToken: PetstoreClient\CancellationToken|null; throws PetstoreClient\Errors\OAuth2ServerException]
+PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function revokeToken(?string $revocationUrl = NULL, ?PetstoreClient\CancellationToken $cancellationToken = NULL): void [doc $revocationUrl: string|null; $cancellationToken: PetstoreClient\CancellationToken|null; throws InvalidArgumentException; throws PetstoreClient\Errors\OAuth2ServerException]
 PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
+PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function setRevocationUrl(string $revocationUrl): void [doc $revocationUrl: string]
 PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function setTokenListener(?Closure $listener): void [doc $listener: callable|null]
 PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function setTokenParams(array $params): void [doc $params: array<string,string>]
 PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function withScopes(array $scopes): PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator [doc $scopes: array<array-key,string>]
@@ -2460,9 +2465,10 @@ PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function invalidateAccessTo
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function invalidateRefusedToken(string $refusedToken): void [doc $refusedToken: string]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function isExchanged(): bool
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function restoreToken(PetstoreClient\Auth\OAuth\OAuth2Token $token): void [doc $token: PetstoreClient\Auth\OAuth\OAuth2Token]
-PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function revokeToken(string $revocationUrl, array $params = [), array $extraHeaders = [), ?PetstoreClient\CancellationToken $cancellationToken = NULL): void [doc $revocationUrl: string; $params: array<string,string>; $extraHeaders: array<string,string>; $cancellationToken: PetstoreClient\CancellationToken|null; throws LogicException; throws PetstoreClient\Errors\OpenAPIException]
+PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function revokeToken(?string $revocationUrl = NULL, array $params = [), array $extraHeaders = [), ?PetstoreClient\CancellationToken $cancellationToken = NULL): void [doc $revocationUrl: string|null; $params: array<string,string>; $extraHeaders: array<string,string>; $cancellationToken: PetstoreClient\CancellationToken|null; throws InvalidArgumentException; throws LogicException; throws PetstoreClient\Errors\OpenAPIException]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function setAccessToken(string $token): void [doc $token: string]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
+PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function setRevocationUrl(string $revocationUrl): void [doc $revocationUrl: string]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function setTokenListener(?Closure $listener): void [doc $listener: callable|null]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function setTokenParams(array $params): void [doc $params: array<string,string>]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function stop(): void
@@ -2475,8 +2481,9 @@ PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function getHost():
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function invalidateAccessToken(): void
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function invalidateRefusedToken(string $refusedToken): void [doc $refusedToken: string]
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function restoreToken(PetstoreClient\Auth\OAuth\OAuth2Token $token): void [doc $token: PetstoreClient\Auth\OAuth\OAuth2Token]
-PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function revokeToken(string $revocationUrl, ?PetstoreClient\CancellationToken $cancellationToken = NULL): void [doc $revocationUrl: string; $cancellationToken: PetstoreClient\CancellationToken|null; throws PetstoreClient\Errors\OAuth2ServerException]
+PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function revokeToken(?string $revocationUrl = NULL, ?PetstoreClient\CancellationToken $cancellationToken = NULL): void [doc $revocationUrl: string|null; $cancellationToken: PetstoreClient\CancellationToken|null; throws InvalidArgumentException; throws PetstoreClient\Errors\OAuth2ServerException]
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
+PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function setRevocationUrl(string $revocationUrl): void [doc $revocationUrl: string]
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function setTokenListener(?Closure $listener): void [doc $listener: callable|null]
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function setTokenParams(array $params): void [doc $params: array<string,string>]
 PetstoreClient\Auth\OAuth\PartnerAuthClientCredentialsAuthenticator::protected const ENV_VARS = [ 'clientId' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID', 'clientSecret' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET']
