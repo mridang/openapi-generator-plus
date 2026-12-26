@@ -26,7 +26,9 @@ public record Boat : Vessel
     [global::System.Text.Json.Serialization.JsonConstructor]
     public Boat()
     {
+
         this.VesselType = "boat";
+
     }
 
     /// <summary>
@@ -42,26 +44,22 @@ public record Boat : Vessel
         this.Registration = registration;
 
         this.VesselType = "boat";
+
     }
 
     [JsonPropertyName("oarCount")]
     public int? OarCount { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(Boat? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.VesselType, other.VesselType)
-                    && EqualityComparer<string>.Default.Equals(
-                        this.Registration,
-                        other.Registration
-                    )
-                    && EqualityComparer<int?>.Default.Equals(this.OarCount, other.OarCount)
-            );
+                    && EqualityComparer<string>.Default.Equals(this.Registration, other.Registration)
+                    && EqualityComparer<int?>.Default.Equals(this.OarCount, other.OarCount));
     }
 
     public override int GetHashCode()
@@ -78,12 +76,9 @@ public record Boat : Vessel
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("VesselType=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.VesselType));
-        sb.Append(", Registration=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Registration));
-        sb.Append(", OarCount=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.OarCount));
+        sb.Append("VesselType=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.VesselType));
+        sb.Append(", Registration=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Registration));
+        sb.Append(", OarCount=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.OarCount));
         sb.Append('}');
         return sb.ToString();
     }

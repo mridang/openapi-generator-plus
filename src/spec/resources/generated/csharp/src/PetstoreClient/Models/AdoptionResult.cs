@@ -21,11 +21,7 @@ public abstract record AdoptionResult
 {
     internal sealed class AdoptionResultConverter : JsonConverter<AdoptionResult>
     {
-        public override AdoptionResult? Read(
-            ref Utf8JsonReader reader,
-            Type typeToConvert,
-            JsonSerializerOptions options
-        )
+        public override AdoptionResult? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
@@ -34,46 +30,28 @@ public abstract record AdoptionResult
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
                     throw new JsonException(
-                        "Missing discriminator property 'outcome' in AdoptionResult"
-                    );
+                        "Missing discriminator property 'outcome' in AdoptionResult");
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
                     throw new JsonException(
-                        $"Discriminator property 'outcome' of AdoptionResult must be a string, got {disc.ValueKind}"
-                    );
+                        $"Discriminator property 'outcome' of AdoptionResult must be a string, got {disc.ValueKind}");
                 }
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "approved" => global::PetstoreClient.DecodePath.Read<ApprovedAdoption>(
-                        raw,
-                        options
-                    ),
-                    "rejected" => global::PetstoreClient.DecodePath.Read<RejectedAdoption>(
-                        raw,
-                        options
-                    ),
+                    "approved" => global::PetstoreClient.DecodePath.Read<ApprovedAdoption>(raw, options),
+                    "rejected" => global::PetstoreClient.DecodePath.Read<RejectedAdoption>(raw, options),
                     _ => throw new JsonException(
-                        $"Unknown discriminator value '{discValue}' for AdoptionResult"
-                    ),
+                        $"Unknown discriminator value '{discValue}' for AdoptionResult")
                 };
             }
             throw new JsonException("Missing discriminator property 'outcome' in AdoptionResult");
         }
 
-        public override void Write(
-            Utf8JsonWriter writer,
-            AdoptionResult value,
-            JsonSerializerOptions options
-        )
+        public override void Write(Utf8JsonWriter writer, AdoptionResult value, JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value,
-                value.GetType(),
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value, value.GetType(), options);
         }
     }
 
@@ -89,8 +67,7 @@ public abstract record AdoptionResult
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<ApprovedAdoption, TResult> onApprovedAdoption,
-        Func<RejectedAdoption, TResult> onRejectedAdoption
-    )
+        Func<RejectedAdoption, TResult> onRejectedAdoption)
     {
         ArgumentNullException.ThrowIfNull(onApprovedAdoption);
         ArgumentNullException.ThrowIfNull(onRejectedAdoption);

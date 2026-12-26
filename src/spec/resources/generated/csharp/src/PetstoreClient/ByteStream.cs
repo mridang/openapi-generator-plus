@@ -121,9 +121,7 @@ public sealed class ByteStream : Stream
     /// <param name="cancellationToken">Token that cancels the read.</param>
     /// <returns>The remaining bytes, in order.</returns>
     /// <exception cref="ObjectDisposedException">The stream was disposed before.</exception>
-    public async global::System.Threading.Tasks.Task<byte[]> ReadAllAsync(
-        CancellationToken cancellationToken = default
-    )
+    public async global::System.Threading.Tasks.Task<byte[]> ReadAllAsync(CancellationToken cancellationToken = default)
     {
         try
         {
@@ -144,8 +142,7 @@ public sealed class ByteStream : Stream
     public override void SetLength(long value) => throw new NotSupportedException();
 
     /// <inheritdoc/>
-    public override void Write(byte[] buffer, int offset, int count) =>
-        throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 
     /// <summary>Disposes the stream and aborts the connection; later calls do nothing.</summary>
     /// <param name="disposing">Whether the call comes from <see cref="Stream.Dispose()"/>.</param>

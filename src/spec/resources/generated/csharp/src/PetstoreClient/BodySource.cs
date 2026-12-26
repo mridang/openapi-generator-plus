@@ -119,10 +119,7 @@ public sealed class BodySource
         ArgumentNullException.ThrowIfNull(factory);
         if (length < 0)
         {
-            throw new ArgumentOutOfRangeException(
-                nameof(length),
-                "The length of a body cannot be negative"
-            );
+            throw new ArgumentOutOfRangeException(nameof(length), "The length of a body cannot be negative");
         }
 
         return new BodySource(SourceKind.Factory, null, null, factory, null, length);
@@ -153,10 +150,7 @@ public sealed class BodySource
         ArgumentNullException.ThrowIfNull(stream);
         if (length < 0)
         {
-            throw new ArgumentOutOfRangeException(
-                nameof(length),
-                "The length of a body cannot be negative"
-            );
+            throw new ArgumentOutOfRangeException(nameof(length), "The length of a body cannot be negative");
         }
 
         return new BodySource(SourceKind.Once, null, null, null, stream, length);
@@ -230,10 +224,7 @@ public sealed class BodySource
     /// </summary>
     internal static BodySource OfParts(Func<Stream> open, long? length, bool replayable)
     {
-        return new BodySource(SourceKind.Factory, null, null, open, null, length)
-        {
-            _singleUse = !replayable,
-        };
+        return new BodySource(SourceKind.Factory, null, null, open, null, length) { _singleUse = !replayable };
     }
 
     /// <summary>The bytes of an in-memory body, or null; shared with the transport, not copied.</summary>
@@ -267,14 +258,11 @@ public sealed class BodySource
                     useAsync: true
                 );
             case SourceKind.Factory:
-                return _factory!()
-                    ?? throw new IOException("The stream factory of a request body returned null");
+                return _factory!() ?? throw new IOException("The stream factory of a request body returned null");
             default:
                 if (Interlocked.Exchange(ref _taken.Value, 1) != 0)
                 {
-                    throw new InvalidOperationException(
-                        "A single use request body can be sent only once"
-                    );
+                    throw new InvalidOperationException("A single use request body can be sent only once");
                 }
                 return new CallerOwnedStream(_stream!);
         }
@@ -319,32 +307,15 @@ public sealed class BodySource
             get => throw new NotSupportedException();
             set => throw new NotSupportedException();
         }
-
         public override void Flush() { }
-
-        public override int Read(byte[] buffer, int offset, int count) =>
-            inner.Read(buffer, offset, count);
-
+        public override int Read(byte[] buffer, int offset, int count) => inner.Read(buffer, offset, count);
         public override int Read(Span<byte> buffer) => inner.Read(buffer);
-
-        public override global::System.Threading.Tasks.Task<int> ReadAsync(
-            byte[] buffer,
-            int offset,
-            int count,
-            CancellationToken cancellationToken
-        ) => inner.ReadAsync(buffer, offset, count, cancellationToken);
-
-        public override ValueTask<int> ReadAsync(
-            Memory<byte> buffer,
-            CancellationToken cancellationToken = default
-        ) => inner.ReadAsync(buffer, cancellationToken);
-
-        public override long Seek(long offset, SeekOrigin origin) =>
-            throw new NotSupportedException();
-
+        public override global::System.Threading.Tasks.Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+            => inner.ReadAsync(buffer, offset, count, cancellationToken);
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            => inner.ReadAsync(buffer, cancellationToken);
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
         public override void SetLength(long value) => throw new NotSupportedException();
-
-        public override void Write(byte[] buffer, int offset, int count) =>
-            throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 }

@@ -32,11 +32,7 @@ internal static class LinkHeader
         }
         foreach (Link link in Parse(header))
         {
-            if (
-                link.Relations.Any(relation =>
-                    string.Equals(relation, "next", StringComparison.OrdinalIgnoreCase)
-                )
-            )
+            if (link.Relations.Any(relation => string.Equals(relation, "next", StringComparison.OrdinalIgnoreCase)))
             {
                 return link.Target;
             }
@@ -131,19 +127,13 @@ internal static class LinkHeader
                         }
                     }
                 }
-                if (
-                    string.Equals(name, "rel", StringComparison.OrdinalIgnoreCase)
-                    && relations.Count == 0
-                )
+                if (string.Equals(name, "rel", StringComparison.OrdinalIgnoreCase) && relations.Count == 0)
                 {
                     foreach (
-                        string relation in value
-                            .ToString()
-                            .Split(
-                                (char[]?)null,
-                                StringSplitOptions.RemoveEmptyEntries
-                                    | StringSplitOptions.TrimEntries
-                            )
+                        string relation in value.ToString().Split(
+                            (char[]?)null,
+                            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+                        )
                     )
                     {
                         relations.Add(relation);

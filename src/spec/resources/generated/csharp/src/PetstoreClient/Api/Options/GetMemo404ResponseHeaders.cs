@@ -29,29 +29,17 @@ public sealed class GetMemo404ResponseHeaders
         ArgumentNullException.ThrowIfNull(headers);
         return new GetMemo404ResponseHeaders
         {
-            XRequestId = ResponseHeaders.FirstOf(headers.GetValues("X-Request-Id"))
-                is string header0
+            XRequestId = ResponseHeaders.FirstOf(headers.GetValues("X-Request-Id")) is string header0
                 ? header0
                 : null,
             RetryAfter = ResponseHeaders.FirstOf(headers.GetValues("Retry-After")) is string header1
-                ? int.TryParse(
-                    header1,
-                    System.Globalization.NumberStyles.AllowLeadingSign,
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    out int header1Value
-                )
-                    ? header1Value
-                    : throw Invalid("Retry-After", "long", header1)
+                ? int.TryParse(header1, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out int header1Value) ? header1Value : throw Invalid("Retry-After", "long", header1)
                 : null,
         };
     }
 
     /// <summary>The error raised for a header value that does not parse as its declared type.</summary>
-    private static PetstoreClient.Errors.SerializationException Invalid(
-        string name,
-        string kind,
-        string value
-    )
+    private static PetstoreClient.Errors.SerializationException Invalid(string name, string kind, string value)
     {
         return new PetstoreClient.Errors.SerializationException(
             "Response header '" + name + "' is not a valid " + kind + ": '" + value + "'"

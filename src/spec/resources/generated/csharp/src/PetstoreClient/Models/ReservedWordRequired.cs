@@ -27,7 +27,10 @@ public record ReservedWordRequired : global::System.Text.Json.Serialization.IJso
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public ReservedWordRequired() { }
+    public ReservedWordRequired()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -41,6 +44,7 @@ public record ReservedWordRequired : global::System.Text.Json.Serialization.IJso
     {
         this.Type = type;
         this.Event = _event;
+
     }
 
     [JsonRequired]
@@ -62,7 +66,7 @@ public record ReservedWordRequired : global::System.Text.Json.Serialization.IJso
     }
 
     private readonly string _event = null!;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -73,17 +77,11 @@ public record ReservedWordRequired : global::System.Text.Json.Serialization.IJso
     {
         if (_type is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "type",
-                "Required property 'type' on ReservedWordRequired was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("type", "Required property 'type' on ReservedWordRequired was null");
         }
         if (_event is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "event",
-                "Required property 'event' on ReservedWordRequired was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("event", "Required property 'event' on ReservedWordRequired was null");
         }
     }
 
@@ -93,11 +91,9 @@ public record ReservedWordRequired : global::System.Text.Json.Serialization.IJso
     public virtual bool Equals(ReservedWordRequired? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Type, other.Type)
-                    && EqualityComparer<string>.Default.Equals(this.Event, other.Event)
-            );
+                    && EqualityComparer<string>.Default.Equals(this.Event, other.Event));
     }
 
     public override int GetHashCode()

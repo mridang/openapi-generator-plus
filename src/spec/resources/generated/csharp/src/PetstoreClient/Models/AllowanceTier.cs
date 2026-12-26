@@ -14,6 +14,7 @@ namespace PetstoreClient.Models;
 
 public record AllowanceTier
 {
+    
     [JsonPropertyName("level")]
     public int? Level { get; init; }
 
@@ -34,30 +35,19 @@ public record AllowanceTier
 
     [JsonPropertyName("extras")]
     public Dictionary<string, string>? Extras { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(AllowanceTier? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<int?>.Default.Equals(this.Level, other.Level)
                     && EqualityComparer<string?>.Default.Equals(this.Name, other.Name)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Meta,
-                        other.Meta
-                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Meta, other.Meta)
                     && EqualityComparer<long?>.Default.Equals(this.Serial, other.Serial)
                     && EqualityComparer<string?>.Default.Equals(this.Note, other.Note)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Tags,
-                        other.Tags
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Extras,
-                        other.Extras
-                    )
-            );
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Tags, other.Tags)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Extras, other.Extras));
     }
 
     public override int GetHashCode()
@@ -81,12 +71,10 @@ public record AllowanceTier
         sb.Append("Level=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Level));
         sb.Append(", Name=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Name));
         sb.Append(", Meta=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Meta));
-        sb.Append(", Serial=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Serial));
+        sb.Append(", Serial=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Serial));
         sb.Append(", Note=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Note));
         sb.Append(", Tags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tags));
-        sb.Append(", Extras=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Extras));
+        sb.Append(", Extras=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Extras));
         sb.Append('}');
         return sb.ToString();
     }

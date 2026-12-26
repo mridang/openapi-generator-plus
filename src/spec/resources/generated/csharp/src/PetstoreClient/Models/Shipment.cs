@@ -24,7 +24,10 @@ public record Shipment : global::System.Text.Json.Serialization.IJsonOnDeseriali
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public Shipment() { }
+    public Shipment()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record Shipment : global::System.Text.Json.Serialization.IJsonOnDeseriali
     public Shipment(string kind)
     {
         this.Kind = kind;
+
     }
 
     [JsonRequired]
@@ -54,7 +58,7 @@ public record Shipment : global::System.Text.Json.Serialization.IJsonOnDeseriali
 
     [JsonPropertyName("postcode")]
     public string? Postcode { get; init; }
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -65,10 +69,7 @@ public record Shipment : global::System.Text.Json.Serialization.IJsonOnDeseriali
     {
         if (_kind is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "kind",
-                "Required property 'kind' on Shipment was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("kind", "Required property 'kind' on Shipment was null");
         }
     }
 
@@ -78,12 +79,10 @@ public record Shipment : global::System.Text.Json.Serialization.IJsonOnDeseriali
     public virtual bool Equals(Shipment? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Kind, other.Kind)
                     && EqualityComparer<string?>.Default.Equals(this.CustomsCode, other.CustomsCode)
-                    && EqualityComparer<string?>.Default.Equals(this.Postcode, other.Postcode)
-            );
+                    && EqualityComparer<string?>.Default.Equals(this.Postcode, other.Postcode));
     }
 
     public override int GetHashCode()
@@ -101,10 +100,8 @@ public record Shipment : global::System.Text.Json.Serialization.IJsonOnDeseriali
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Kind=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Kind));
-        sb.Append(", CustomsCode=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.CustomsCode));
-        sb.Append(", Postcode=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Postcode));
+        sb.Append(", CustomsCode=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.CustomsCode));
+        sb.Append(", Postcode=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Postcode));
         sb.Append('}');
         return sb.ToString();
     }

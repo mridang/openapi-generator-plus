@@ -30,38 +30,24 @@ public enum QuotaRolesValue
 /// </summary>
 internal sealed class QuotaRolesValueConverter : JsonConverter<QuotaRolesValue>
 {
-    public override QuotaRolesValue Read(
-        ref Utf8JsonReader reader,
-        Type typeToConvert,
-        JsonSerializerOptions options
-    )
+    public override QuotaRolesValue Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
         {
             "admin" => QuotaRolesValue.Admin,
             "guest" => QuotaRolesValue.Guest,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum QuotaRolesValue"),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum QuotaRolesValue")
         };
     }
 
-    public override void Write(
-        Utf8JsonWriter writer,
-        QuotaRolesValue value,
-        JsonSerializerOptions options
-    )
+    public override void Write(Utf8JsonWriter writer, QuotaRolesValue value, JsonSerializerOptions options)
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(
-            writer,
-            value switch
-            {
-                QuotaRolesValue.Admin => "admin",
-                QuotaRolesValue.Guest => "guest",
-                _ => throw new JsonException(
-                    $"Unexpected value '{value}' for enum QuotaRolesValue"
-                ),
-            },
-            options
-        );
+        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+        {
+            QuotaRolesValue.Admin => "admin",
+            QuotaRolesValue.Guest => "guest",
+            _ => throw new JsonException($"Unexpected value '{value}' for enum QuotaRolesValue")
+        }, options);
     }
 }

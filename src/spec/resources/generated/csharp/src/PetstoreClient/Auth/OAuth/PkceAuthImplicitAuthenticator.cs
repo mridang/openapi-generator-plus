@@ -25,10 +25,5 @@ public sealed class PkceAuthImplicitAuthenticator : OAuth2ImplicitAuthenticator
     /// <param name="host">API base URL.</param>
     /// <param name="clientId">The clientId, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID</c>.</param>
     public PkceAuthImplicitAuthenticator(string host, string? clientId = null)
-        : base(
-            host,
-            ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID"),
-            new Uri("https://auth.example.com/authorize"),
-            ["pets:read"]
-        ) { }
+        : base(host, ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID"), new Uri("https://auth.example.com/authorize"), ["pets:read"]) { }
 }

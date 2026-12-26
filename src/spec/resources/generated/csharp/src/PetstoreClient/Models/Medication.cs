@@ -24,7 +24,10 @@ public record Medication : global::System.Text.Json.Serialization.IJsonOnDeseria
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public Medication() { }
+    public Medication()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record Medication : global::System.Text.Json.Serialization.IJsonOnDeseria
     public Medication(string drugName)
     {
         this.DrugName = drugName;
+
     }
 
     [JsonRequired]
@@ -54,7 +58,7 @@ public record Medication : global::System.Text.Json.Serialization.IJsonOnDeseria
 
     [JsonPropertyName("notes")]
     public string? Notes { get; init; }
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -65,10 +69,7 @@ public record Medication : global::System.Text.Json.Serialization.IJsonOnDeseria
     {
         if (_drugName is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "drugName",
-                "Required property 'drugName' on Medication was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("drugName", "Required property 'drugName' on Medication was null");
         }
     }
 
@@ -78,12 +79,10 @@ public record Medication : global::System.Text.Json.Serialization.IJsonOnDeseria
     public virtual bool Equals(Medication? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.DrugName, other.DrugName)
                     && EqualityComparer<string?>.Default.Equals(this.Dosage, other.Dosage)
-                    && EqualityComparer<string?>.Default.Equals(this.Notes, other.Notes)
-            );
+                    && EqualityComparer<string?>.Default.Equals(this.Notes, other.Notes));
     }
 
     public override int GetHashCode()
@@ -100,10 +99,8 @@ public record Medication : global::System.Text.Json.Serialization.IJsonOnDeseria
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("DrugName=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.DrugName));
-        sb.Append(", Dosage=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Dosage));
+        sb.Append("DrugName=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.DrugName));
+        sb.Append(", Dosage=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Dosage));
         sb.Append(", Notes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Notes));
         sb.Append('}');
         return sb.ToString();

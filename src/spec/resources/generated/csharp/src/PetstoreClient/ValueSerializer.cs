@@ -57,18 +57,9 @@ internal static class ValueSerializer
                 return collectionFormat switch
                 {
                     "multi" => list.Cast<object>().Select(ObjectSerializer.Stringify).ToList(),
-                    "ssv" => string.Join(
-                        " ",
-                        list.Cast<object>().Select(ObjectSerializer.Stringify)
-                    ),
-                    "tsv" => string.Join(
-                        "\t",
-                        list.Cast<object>().Select(ObjectSerializer.Stringify)
-                    ),
-                    "pipes" => string.Join(
-                        "|",
-                        list.Cast<object>().Select(ObjectSerializer.Stringify)
-                    ),
+                    "ssv" => string.Join(" ", list.Cast<object>().Select(ObjectSerializer.Stringify)),
+                    "tsv" => string.Join("\t", list.Cast<object>().Select(ObjectSerializer.Stringify)),
+                    "pipes" => string.Join("|", list.Cast<object>().Select(ObjectSerializer.Stringify)),
                     _ => string.Join(",", list.Cast<object>().Select(ObjectSerializer.Stringify)),
                 };
             }
@@ -154,29 +145,25 @@ internal static class ValueSerializer
         object Value,
         string? ContentType,
         IReadOnlyList<KeyValuePair<string, string>> Headers,
-        NestedEncoding? Nested = null
-    );
+        NestedEncoding? Nested = null);
 
     /// <summary>The encoding of a nested multipart body (OpenAPI 3.2, one level, #69): by property name or position.</summary>
     public sealed record NestedEncoding(
         IReadOnlyDictionary<string, PartEncoding> Named,
         IReadOnlyList<PartEncoding> Prefix,
-        PartEncoding? Item
-    );
+        PartEncoding? Item);
 
     /// <summary>The encoding of one position of an ordered multipart body (OpenAPI 3.2, D287).</summary>
     public sealed record PartEncoding(
         string? ContentType,
         IReadOnlyList<KeyValuePair<string, string>> Headers,
-        NestedEncoding? Nested = null
-    );
+        NestedEncoding? Nested = null);
 
     /// <summary>Builds the nested encoding of a multipart part (#69).</summary>
     public static NestedEncoding NestedEncodingOf(
         IReadOnlyDictionary<string, PartEncoding> named,
         IReadOnlyList<PartEncoding> prefix,
-        PartEncoding? item
-    )
+        PartEncoding? item)
     {
         return new NestedEncoding(named, prefix, item);
     }
@@ -188,16 +175,12 @@ internal static class ValueSerializer
     public static PartEncoding PartEncodingOf(
         string? contentType,
         IEnumerable<(string Name, string Value)> headers,
-        NestedEncoding? nested = null
-    )
+        NestedEncoding? nested = null)
     {
         return new PartEncoding(
             contentType,
-            headers
-                .Select(header => new KeyValuePair<string, string>(header.Name, header.Value))
-                .ToList(),
-            nested
-        );
+            headers.Select(header => new KeyValuePair<string, string>(header.Name, header.Value)).ToList(),
+            nested);
     }
 
     /// <summary>
@@ -207,8 +190,7 @@ internal static class ValueSerializer
     public static OrderedParts OrderedPartsOf<T>(
         IEnumerable<T> items,
         IReadOnlyList<PartEncoding> prefix,
-        PartEncoding? item
-    )
+        PartEncoding? item)
     {
         List<object?> parts = [];
         int index = 0;
@@ -216,16 +198,9 @@ internal static class ValueSerializer
         {
             PartEncoding? encoding = index < prefix.Count ? prefix[index] : item;
             index++;
-            parts.Add(
-                value is null || encoding is null
-                    ? (object?)value
-                    : new EncodedPart(
-                        value,
-                        encoding.ContentType,
-                        encoding.Headers,
-                        encoding.Nested
-                    )
-            );
+            parts.Add(value is null || encoding is null
+                ? (object?)value
+                : new EncodedPart(value, encoding.ContentType, encoding.Headers, encoding.Nested));
         }
         return new OrderedParts(parts);
     }
@@ -240,11 +215,7 @@ internal static class ValueSerializer
     /// <param name="allowed">The listed types, lower case.</param>
     /// <returns>The chosen type, or <c>null</c> when none was chosen.</returns>
     /// <exception cref="SerializationException">The chosen type is not listed.</exception>
-    public static string? PartContentType(
-        string field,
-        string? chosen,
-        IReadOnlyList<string> allowed
-    )
+    public static string? PartContentType(string field, string? chosen, IReadOnlyList<string> allowed)
     {
         if (string.IsNullOrEmpty(chosen))
         {
@@ -253,26 +224,15 @@ internal static class ValueSerializer
         string bare = chosen.Split(';')[0].Trim();
         foreach (string entry in allowed)
         {
-            if (
-                string.Equals(entry, bare, StringComparison.OrdinalIgnoreCase)
+            if (string.Equals(entry, bare, StringComparison.OrdinalIgnoreCase)
                 || entry == "*/*"
-                || (
-                    entry.EndsWith("/*", StringComparison.Ordinal)
-                    && bare.StartsWith(entry[..^1], StringComparison.OrdinalIgnoreCase)
-                )
-            )
+                || (entry.EndsWith("/*", StringComparison.Ordinal) && bare.StartsWith(entry[..^1], StringComparison.OrdinalIgnoreCase)))
             {
                 return chosen;
             }
         }
         throw new SerializationException(
-            "Part '"
-                + field
-                + "' content type '"
-                + chosen
-                + "' is not one of: "
-                + string.Join(", ", allowed)
-        );
+            "Part '" + field + "' content type '" + chosen + "' is not one of: " + string.Join(", ", allowed));
     }
 
     /// <summary>A part header whose value the caller supplies (D298); a null value leaves the header out.</summary>
@@ -295,8 +255,7 @@ internal static class ValueSerializer
     public static IReadOnlyList<KeyValuePair<string, string>> PartHeaders(
         string field,
         IReadOnlyList<KeyValuePair<string, string>> fixedHeaders,
-        params KeyValuePair<string, string?>[] supplied
-    )
+        params KeyValuePair<string, string?>[] supplied)
     {
         List<KeyValuePair<string, string>> all = [.. fixedHeaders];
         foreach (KeyValuePair<string, string?> header in supplied)
@@ -311,12 +270,7 @@ internal static class ValueSerializer
                 if ((c < ' ' && c != '\t') || c == '\u007f')
                 {
                     throw new SerializationException(
-                        "Part header '"
-                            + header.Key
-                            + "' of part '"
-                            + field
-                            + "' contains a line break or control character"
-                    );
+                        "Part header '" + header.Key + "' of part '" + field + "' contains a line break or control character");
                 }
             }
             all.Add(new KeyValuePair<string, string>(header.Key, value));
@@ -397,8 +351,7 @@ internal static class ValueSerializer
             .Replace("%2B", "+", StringComparison.Ordinal)
             .Replace("%2C", ",", StringComparison.Ordinal)
             .Replace("%3B", ";", StringComparison.Ordinal)
-            .Replace("%3D", "=", StringComparison.Ordinal);
-        ;
+            .Replace("%3D", "=", StringComparison.Ordinal);;
     }
 
     /// <summary>
@@ -469,22 +422,15 @@ internal static class ValueSerializer
     {
         foreach (char c in value)
         {
-            bool ok =
-                c
-                is (char)0x21
-                    or >= (char)0x23
-                    and <= (char)0x2B
-                    or >= (char)0x2D
-                    and <= (char)0x3A
-                    or >= (char)0x3C
-                    and <= (char)0x5B
-                    or >= (char)0x5D
-                    and <= (char)0x7E;
+            bool ok = c is (char)0x21
+                or >= (char)0x23 and <= (char)0x2B
+                or >= (char)0x2D and <= (char)0x3A
+                or >= (char)0x3C and <= (char)0x5B
+                or >= (char)0x5D and <= (char)0x7E;
             if (!ok)
             {
                 throw new ArgumentException(
-                    $"Cookie value for '{name}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
-                );
+                    $"Cookie value for '{name}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it");
             }
         }
     }
@@ -511,17 +457,14 @@ internal static class ValueSerializer
         int i = 0;
         while (i < encoded.Length)
         {
-            if (
-                encoded[i] == '%'
+            if (encoded[i] == '%'
                 && i + 2 < encoded.Length
                 && int.TryParse(
                     encoded.AsSpan(i + 1, 2),
                     System.Globalization.NumberStyles.AllowHexSpecifier,
                     System.Globalization.CultureInfo.InvariantCulture,
-                    out int octet
-                )
-                && "/:@!$&'()*+,;=".Contains((char)octet, StringComparison.Ordinal)
-            )
+                    out int octet)
+                && "/:@!$&'()*+,;=".Contains((char)octet, StringComparison.Ordinal))
             {
                 builder.Append((char)octet);
                 i += 3;
@@ -566,20 +509,10 @@ internal static class ValueSerializer
         if (location == "path" && value is string strValue && strValue.Length == 0)
         {
             throw new ArgumentException(
-                $"Path parameter '{paramName}' must not be empty",
-                nameof(value)
-            );
+                $"Path parameter '{paramName}' must not be empty", nameof(value));
         }
 
-        object? written = WriteStyled(
-            paramName,
-            value,
-            location,
-            schemaType,
-            collectionFormat,
-            style,
-            explode
-        );
+        object? written = WriteStyled(paramName, value, location, schemaType, collectionFormat, style, explode);
 
         /* A path segment of exactly '.' or '..' is a dot segment: URL parsers
          * resolve it (RFC 3986 section 5.2.4) and silently route the request
@@ -590,9 +523,7 @@ internal static class ValueSerializer
         if (location == "path" && written is ("." or ".."))
         {
             throw new ArgumentException(
-                $"Path parameter '{paramName}' must not be '.' or '..'",
-                nameof(value)
-            );
+                $"Path parameter '{paramName}' must not be '.' or '..'", nameof(value));
         }
 
         return written;
@@ -627,15 +558,9 @@ internal static class ValueSerializer
         }
 
         /* URL-encoding is applied for path parameters only. */
-        string enc(string s)
-        {
-            return location == "path" ? EncodePathSegment(s) : s;
-        }
+        string enc(string s) { return location == "path" ? EncodePathSegment(s) : s; }
 
-        if (
-            items == null
-            && (DictionaryFields(paramName, value) ?? ModelFields(paramName, value)) is { } fields
-        )
+        if (items == null && (DictionaryFields(paramName, value) ?? ModelFields(paramName, value)) is { } fields)
         {
             return SerializeObjectStyled(paramName, fields, style, explode, enc);
         }
@@ -663,21 +588,27 @@ internal static class ValueSerializer
             case "form":
                 if (items != null)
                 {
-                    return explode ? items : string.Join(",", items);
+                    return explode
+                        ? items
+                        : string.Join(",", items);
                 }
                 return ObjectSerializer.Stringify(value);
 
             case "spaceDelimited":
                 if (items != null)
                 {
-                    return explode ? items : string.Join(" ", items.Select(enc));
+                    return explode
+                        ? items
+                        : string.Join(" ", items.Select(enc));
                 }
                 return enc(ObjectSerializer.Stringify(value));
 
             case "pipeDelimited":
                 if (items != null)
                 {
-                    return explode ? items : string.Join("|", items.Select(enc));
+                    return explode
+                        ? items
+                        : string.Join("|", items.Select(enc));
                 }
                 return enc(ObjectSerializer.Stringify(value));
 
@@ -706,10 +637,7 @@ internal static class ValueSerializer
     /* A dictionary is an object-valued parameter like a model: its keys are
      * the wire names, in key order because a dictionary declares none, and a
      * null entry is left out. A nested value has no styled form and is refused. */
-    private static List<KeyValuePair<string, string>>? DictionaryFields(
-        string paramName,
-        object value
-    )
+    private static List<KeyValuePair<string, string>>? DictionaryFields(string paramName, object value)
     {
         if (value is not IDictionary dictionary)
         {
@@ -722,14 +650,8 @@ internal static class ValueSerializer
             {
                 continue;
             }
-            string key =
-                System.Convert.ToString(
-                    entry.Key,
-                    System.Globalization.CultureInfo.InvariantCulture
-                ) ?? "";
-            fields.Add(
-                new KeyValuePair<string, string>(key, FlatText(paramName, key, entry.Value))
-            );
+            string key = System.Convert.ToString(entry.Key, System.Globalization.CultureInfo.InvariantCulture) ?? "";
+            fields.Add(new KeyValuePair<string, string>(key, FlatText(paramName, key, entry.Value)));
         }
         fields.Sort(static (a, b) => string.CompareOrdinal(a.Key, b.Key));
         return fields;
@@ -738,9 +660,7 @@ internal static class ValueSerializer
     /* The text of one property or item of an object-valued parameter. */
     private static string FlatText(string paramName, string key, object value)
     {
-        return
-            value is IEnumerable and not string and not byte[]
-            || ModelFields(paramName, value) is not null
+        return value is IEnumerable and not string and not byte[] || ModelFields(paramName, value) is not null
             ? throw NestedValue(paramName, key)
             : ObjectSerializer.Stringify(value);
     }
@@ -749,8 +669,7 @@ internal static class ValueSerializer
     private static SerializationException NestedValue(string paramName, string key)
     {
         return new SerializationException(
-            $"Parameter '{paramName}' has a nested value under '{key}', which cannot be written in this style"
-        );
+            $"Parameter '{paramName}' has a nested value under '{key}', which cannot be written in this style");
     }
 
     /* A generated model (never an enum) is an object-valued parameter. Its
@@ -764,9 +683,8 @@ internal static class ValueSerializer
             return null;
         }
         List<KeyValuePair<string, string>> fields = [];
-        using System.Text.Json.JsonDocument document = System.Text.Json.JsonDocument.Parse(
-            FieldSerializer.Serialize(value)
-        );
+        using System.Text.Json.JsonDocument document =
+            System.Text.Json.JsonDocument.Parse(FieldSerializer.Serialize(value));
         if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
         {
             return null;
@@ -777,11 +695,7 @@ internal static class ValueSerializer
             {
                 continue;
             }
-            if (
-                property.Value.ValueKind
-                is System.Text.Json.JsonValueKind.Object
-                    or System.Text.Json.JsonValueKind.Array
-            )
+            if (property.Value.ValueKind is System.Text.Json.JsonValueKind.Object or System.Text.Json.JsonValueKind.Array)
             {
                 throw NestedValue(paramName, property.Name);
             }
@@ -790,9 +704,7 @@ internal static class ValueSerializer
                     property.Name,
                     property.Value.ValueKind == System.Text.Json.JsonValueKind.String
                         ? property.Value.GetString()!
-                        : property.Value.GetRawText()
-                )
-            );
+                        : property.Value.GetRawText()));
         }
         return fields;
     }
@@ -805,8 +717,7 @@ internal static class ValueSerializer
         List<KeyValuePair<string, string>> fields,
         string style,
         bool explode,
-        Func<string, string> enc
-    )
+        Func<string, string> enc)
     {
         IEnumerable<string> pairs = fields.Select(f => enc(f.Key) + "=" + enc(f.Value));
         IEnumerable<string> flat = fields.SelectMany(f => new[] { enc(f.Key), enc(f.Value) });
@@ -889,9 +800,8 @@ internal static class ValueSerializer
     )
     {
         Dictionary<string, object> result = [];
-        using System.Text.Json.JsonDocument document = System.Text.Json.JsonDocument.Parse(
-            FieldSerializer.Serialize(value)
-        );
+        using System.Text.Json.JsonDocument document =
+            System.Text.Json.JsonDocument.Parse(FieldSerializer.Serialize(value));
         if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
         {
             return result;
@@ -900,10 +810,7 @@ internal static class ValueSerializer
         {
             System.Text.Json.JsonElement item = property.Value;
             bool list = item.ValueKind == System.Text.Json.JsonValueKind.Array;
-            if (
-                item.ValueKind == System.Text.Json.JsonValueKind.Null
-                || (list && item.GetArrayLength() == 0)
-            )
+            if (item.ValueKind == System.Text.Json.JsonValueKind.Null || (list && item.GetArrayLength() == 0))
             {
                 continue;
             }
@@ -916,39 +823,26 @@ internal static class ValueSerializer
             else if (list)
             {
                 List<string> texts =
-                [
-                    .. item.EnumerateArray()
-                        .Select(part => QueryStringText(paramName, property.Name, part)),
-                ];
+                    [.. item.EnumerateArray().Select(part => QueryStringText(paramName, property.Name, part))];
                 written = form == null ? texts : string.Join(form, texts);
             }
             else
             {
                 written = QueryStringText(paramName, property.Name, item);
             }
-            result[property.Name] = reserved.Contains(property.Name)
-                ? new AllowReservedValue(written)
-                : written;
+            result[property.Name] = reserved.Contains(property.Name) ? new AllowReservedValue(written) : written;
         }
         return result;
     }
 
-    private static string QueryStringText(
-        string paramName,
-        string name,
-        System.Text.Json.JsonElement part
-    )
+    private static string QueryStringText(string paramName, string name, System.Text.Json.JsonElement part)
     {
         return part.ValueKind switch
         {
             System.Text.Json.JsonValueKind.Object or System.Text.Json.JsonValueKind.Array =>
                 throw new SerializationException(
-                    "Parameter '"
-                        + paramName
-                        + "' has a nested value under '"
-                        + name
-                        + "', which cannot be written in this style"
-                ),
+                    "Parameter '" + paramName + "' has a nested value under '" + name
+                    + "', which cannot be written in this style"),
             System.Text.Json.JsonValueKind.String => part.GetString()!,
             _ => part.GetRawText(),
         };

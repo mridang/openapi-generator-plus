@@ -14,21 +14,20 @@ namespace PetstoreClient.Models;
 
 public record MemberNotFound
 {
+    
     [JsonPropertyName("code")]
     public int? Code { get; init; }
 
     [JsonPropertyName("detail")]
     public string? Detail { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(MemberNotFound? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<int?>.Default.Equals(this.Code, other.Code)
-                    && EqualityComparer<string?>.Default.Equals(this.Detail, other.Detail)
-            );
+                    && EqualityComparer<string?>.Default.Equals(this.Detail, other.Detail));
     }
 
     public override int GetHashCode()
@@ -45,8 +44,7 @@ public record MemberNotFound
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Code=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Code));
-        sb.Append(", Detail=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Detail));
+        sb.Append(", Detail=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Detail));
         sb.Append('}');
         return sb.ToString();
     }

@@ -24,7 +24,10 @@ public record DryFood : PetFood
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public DryFood() { }
+    public DryFood()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record DryFood : PetFood
     public DryFood(double weightKg)
     {
         this.WeightKg = weightKg;
+
     }
 
     [JsonPropertyName("foodType")]
@@ -48,19 +52,17 @@ public record DryFood : PetFood
 
     [JsonPropertyName("pricePerKg")]
     public decimal? PricePerKg { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(DryFood? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.FoodType, other.FoodType)
                     && EqualityComparer<double>.Default.Equals(this.WeightKg, other.WeightKg)
-                    && EqualityComparer<decimal?>.Default.Equals(this.PricePerKg, other.PricePerKg)
-            );
+                    && EqualityComparer<decimal?>.Default.Equals(this.PricePerKg, other.PricePerKg));
     }
 
     public override int GetHashCode()
@@ -77,12 +79,9 @@ public record DryFood : PetFood
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("FoodType=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.FoodType));
-        sb.Append(", WeightKg=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.WeightKg));
-        sb.Append(", PricePerKg=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.PricePerKg));
+        sb.Append("FoodType=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.FoodType));
+        sb.Append(", WeightKg=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.WeightKg));
+        sb.Append(", PricePerKg=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.PricePerKg));
         sb.Append('}');
         return sb.ToString();
     }

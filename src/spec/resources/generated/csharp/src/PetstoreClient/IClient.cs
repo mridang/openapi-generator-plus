@@ -43,4 +43,5 @@ public interface IClient : IDisposable
 
     /// <summary>API operations for the TasksApi group.</summary>
     ITasksApi Tasks { get; }
+
 }

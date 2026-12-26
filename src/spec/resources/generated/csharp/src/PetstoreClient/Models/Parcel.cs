@@ -18,21 +18,14 @@ public abstract record Parcel
 {
     internal sealed class ParcelConverter : JsonConverter<Parcel>
     {
-        public override Parcel? Read(
-            ref Utf8JsonReader reader,
-            Type typeToConvert,
-            JsonSerializerOptions options
-        )
+        public override Parcel? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             /* defaultMapping (D187): a missing or unlisted value is the default variant. */
-            string? found =
-                doc.RootElement.ValueKind == JsonValueKind.Object
+            string? found = doc.RootElement.ValueKind == JsonValueKind.Object
                 && doc.RootElement.TryGetProperty("kind", out JsonElement probe)
-                && probe.ValueKind == JsonValueKind.String
-                    ? probe.GetString()
-                    : null;
+                && probe.ValueKind == JsonValueKind.String ? probe.GetString() : null;
             bool listed = found switch
             {
                 "letter" => true,
@@ -47,13 +40,13 @@ public abstract record Parcel
             {
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
-                    throw new JsonException("Missing discriminator property 'kind' in Parcel");
+                    throw new JsonException(
+                        "Missing discriminator property 'kind' in Parcel");
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
                     throw new JsonException(
-                        $"Discriminator property 'kind' of Parcel must be a string, got {disc.ValueKind}"
-                    );
+                        $"Discriminator property 'kind' of Parcel must be a string, got {disc.ValueKind}");
                 }
                 string? discValue = disc.GetString();
                 return discValue switch
@@ -61,25 +54,15 @@ public abstract record Parcel
                     "letter" => global::PetstoreClient.DecodePath.Read<Letter>(raw, options),
                     "packet" => global::PetstoreClient.DecodePath.Read<Packet>(raw, options),
                     _ => throw new JsonException(
-                        $"Unknown discriminator value '{discValue}' for Parcel"
-                    ),
+                        $"Unknown discriminator value '{discValue}' for Parcel")
                 };
             }
             throw new JsonException("Missing discriminator property 'kind' in Parcel");
         }
 
-        public override void Write(
-            Utf8JsonWriter writer,
-            Parcel value,
-            JsonSerializerOptions options
-        )
+        public override void Write(Utf8JsonWriter writer, Parcel value, JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value,
-                value.GetType(),
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value, value.GetType(), options);
         }
     }
 
@@ -93,7 +76,9 @@ public abstract record Parcel
     /// <param name="onPacket">Called with the held <c>Packet</c>.</param>
     /// <returns>What the called function returned.</returns>
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
-    public TResult Match<TResult>(Func<Letter, TResult> onLetter, Func<Packet, TResult> onPacket)
+    public TResult Match<TResult>(
+        Func<Letter, TResult> onLetter,
+        Func<Packet, TResult> onPacket)
     {
         ArgumentNullException.ThrowIfNull(onLetter);
         ArgumentNullException.ThrowIfNull(onPacket);

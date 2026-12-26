@@ -14,6 +14,7 @@ namespace PetstoreClient.Models;
 
 public record PetAfterPage
 {
+    
     [JsonPropertyName("data")]
     public List<Pet>? Data { get; init; }
 
@@ -28,17 +29,15 @@ public record PetAfterPage
     /// </summary>
     [JsonPropertyName("last_id")]
     public string? LastId { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PetAfterPage? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Data, other.Data)
                     && EqualityComparer<bool?>.Default.Equals(this.HasMore, other.HasMore)
-                    && EqualityComparer<string?>.Default.Equals(this.LastId, other.LastId)
-            );
+                    && EqualityComparer<string?>.Default.Equals(this.LastId, other.LastId));
     }
 
     public override int GetHashCode()
@@ -56,10 +55,8 @@ public record PetAfterPage
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Data=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Data));
-        sb.Append(", HasMore=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.HasMore));
-        sb.Append(", LastId=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.LastId));
+        sb.Append(", HasMore=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.HasMore));
+        sb.Append(", LastId=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.LastId));
         sb.Append('}');
         return sb.ToString();
     }

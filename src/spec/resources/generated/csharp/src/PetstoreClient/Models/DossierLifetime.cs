@@ -14,6 +14,7 @@ namespace PetstoreClient.Models;
 
 public record DossierLifetime
 {
+    
     [JsonConverter(typeof(ChannelsEnumConverter))]
     public enum ChannelsEnum
     {
@@ -31,11 +32,7 @@ public record DossierLifetime
     /// </summary>
     internal sealed class ChannelsEnumConverter : JsonConverter<ChannelsEnum>
     {
-        public override ChannelsEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override ChannelsEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
@@ -43,31 +40,19 @@ public record DossierLifetime
                 "portal" => ChannelsEnum.Portal,
                 "event" => ChannelsEnum.Event,
                 "courier" => ChannelsEnum.Courier,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum ChannelsEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ChannelsEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            ChannelsEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, ChannelsEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    ChannelsEnum.Portal => "portal",
-                    ChannelsEnum.Event => "event",
-                    ChannelsEnum.Courier => "courier",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum ChannelsEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                ChannelsEnum.Portal => "portal",
+                ChannelsEnum.Event => "event",
+                ChannelsEnum.Courier => "courier",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ChannelsEnum")
+            }, options);
         }
     }
 
@@ -75,25 +60,15 @@ public record DossierLifetime
     public DossierSeconds? Seconds { get; init; }
 
     [JsonPropertyName("channels")]
-    public List<ChannelsEnum>? Channels { get; init; } =
-    [
-        global::PetstoreClient.Models.DossierLifetime.ChannelsEnum.Portal,
-        global::PetstoreClient.Models.DossierLifetime.ChannelsEnum.Event,
-        global::PetstoreClient.Models.DossierLifetime.ChannelsEnum.Courier,
-    ];
-
+    public List<ChannelsEnum>? Channels { get; init; } = [global::PetstoreClient.Models.DossierLifetime.ChannelsEnum.Portal, global::PetstoreClient.Models.DossierLifetime.ChannelsEnum.Event, global::PetstoreClient.Models.DossierLifetime.ChannelsEnum.Courier];
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(DossierLifetime? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<DossierSeconds?>.Default.Equals(this.Seconds, other.Seconds)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Channels,
-                        other.Channels
-                    )
-            );
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Channels, other.Channels));
     }
 
     public override int GetHashCode()
@@ -109,10 +84,8 @@ public record DossierLifetime
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Seconds=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Seconds));
-        sb.Append(", Channels=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Channels));
+        sb.Append("Seconds=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Seconds));
+        sb.Append(", Channels=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Channels));
         sb.Append('}');
         return sb.ToString();
     }

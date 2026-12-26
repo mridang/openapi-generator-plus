@@ -27,9 +27,5 @@ public sealed class ArchiveDigestAuthenticator : DigestAuthenticator
     /// <param name="username">The username, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME</c>.</param>
     /// <param name="password">The password, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD</c>.</param>
     public ArchiveDigestAuthenticator(string host, string? username = null, string? password = null)
-        : base(
-            host,
-            ResolveCredential(username, "SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME"),
-            ResolveCredential(password, "SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD")
-        ) { }
+        : base(host, ResolveCredential(username, "SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME"), ResolveCredential(password, "SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD")) { }
 }

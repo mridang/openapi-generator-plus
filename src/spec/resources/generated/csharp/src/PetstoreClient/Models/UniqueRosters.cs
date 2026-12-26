@@ -14,20 +14,16 @@ namespace PetstoreClient.Models;
 
 public record UniqueRosters
 {
+    
     [JsonPropertyName("rosters")]
     public HashSet<CrewRoster>? Rosters { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(UniqueRosters? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    this.Rosters,
-                    other.Rosters
-                )
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Rosters, other.Rosters));
     }
 
     public override int GetHashCode()
@@ -42,8 +38,7 @@ public record UniqueRosters
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Rosters=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Rosters));
+        sb.Append("Rosters=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Rosters));
         sb.Append('}');
         return sb.ToString();
     }

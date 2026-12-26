@@ -24,7 +24,10 @@ public record StampedRecord
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public StampedRecord() { }
+    public StampedRecord()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record StampedRecord
     public StampedRecord(ObjectEnum _object)
     {
         this.Object = _object;
+
     }
 
     [JsonConverter(typeof(ObjectEnumConverter))]
@@ -52,39 +56,23 @@ public record StampedRecord
     /// </summary>
     internal sealed class ObjectEnumConverter : JsonConverter<ObjectEnum>
     {
-        public override ObjectEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override ObjectEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "stamp" => ObjectEnum.Stamp,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum ObjectEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ObjectEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            ObjectEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, ObjectEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    ObjectEnum.Stamp => "stamp",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum ObjectEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                ObjectEnum.Stamp => "stamp",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ObjectEnum")
+            }, options);
         }
     }
 
@@ -94,18 +82,16 @@ public record StampedRecord
 
     [JsonPropertyName("object")]
     public ObjectEnum Object { get; init; } = ObjectEnum.Stamp;
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(StampedRecord? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.Id, other.Id)
-                    && EqualityComparer<ObjectEnum>.Default.Equals(this.Object, other.Object)
-            );
+                    && EqualityComparer<ObjectEnum>.Default.Equals(this.Object, other.Object));
     }
 
     public override int GetHashCode()
@@ -122,8 +108,7 @@ public record StampedRecord
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Id=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Id));
-        sb.Append(", Object=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Object));
+        sb.Append(", Object=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Object));
         sb.Append('}');
         return sb.ToString();
     }

@@ -24,7 +24,10 @@ public record DossierParcel
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public DossierParcel() { }
+    public DossierParcel()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record DossierParcel
     public DossierParcel(long grams)
     {
         this.Grams = grams;
+
     }
 
     [JsonRequired]
@@ -45,18 +49,16 @@ public record DossierParcel
 
     [JsonPropertyName("signer")]
     public DossierSigner? Signer { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(DossierParcel? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<long>.Default.Equals(this.Grams, other.Grams)
-                    && EqualityComparer<DossierSigner?>.Default.Equals(this.Signer, other.Signer)
-            );
+                    && EqualityComparer<DossierSigner?>.Default.Equals(this.Signer, other.Signer));
     }
 
     public override int GetHashCode()
@@ -73,8 +75,7 @@ public record DossierParcel
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Grams=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Grams));
-        sb.Append(", Signer=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Signer));
+        sb.Append(", Signer=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Signer));
         sb.Append('}');
         return sb.ToString();
     }

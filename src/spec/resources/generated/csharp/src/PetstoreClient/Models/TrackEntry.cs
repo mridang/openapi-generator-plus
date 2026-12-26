@@ -24,7 +24,10 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public TrackEntry() { }
+    public TrackEntry()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
     public TrackEntry(string legacyCode)
     {
         this.LegacyCode = legacyCode;
+
     }
 
     [JsonConverter(typeof(TypeEnumConverter))]
@@ -52,39 +56,23 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
     /// </summary>
     internal sealed class TypeEnumConverter : JsonConverter<TypeEnum>
     {
-        public override TypeEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override TypeEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "track" => TypeEnum.Track,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum TypeEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum TypeEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            TypeEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, TypeEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    TypeEnum.Track => "track",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum TypeEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                TypeEnum.Track => "track",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum TypeEnum")
+            }, options);
         }
     }
 
@@ -101,39 +89,23 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
     /// </summary>
     internal sealed class MediumEnumConverter : JsonConverter<MediumEnum>
     {
-        public override MediumEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override MediumEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "audio" => MediumEnum.Audio,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum MediumEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum MediumEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            MediumEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, MediumEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    MediumEnum.Audio => "audio",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum MediumEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                MediumEnum.Audio => "audio",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum MediumEnum")
+            }, options);
         }
     }
 
@@ -154,7 +126,7 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
 
     [JsonPropertyName("medium")]
     public MediumEnum? Medium { get; init; } = MediumEnum.Audio;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -165,10 +137,7 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
     {
         if (_legacyCode is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "legacyCode",
-                "Required property 'legacyCode' on TrackEntry was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("legacyCode", "Required property 'legacyCode' on TrackEntry was null");
         }
     }
 
@@ -178,12 +147,10 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
     public virtual bool Equals(TrackEntry? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.LegacyCode, other.LegacyCode)
                     && EqualityComparer<TypeEnum>.Default.Equals(this.Type, other.Type)
-                    && EqualityComparer<MediumEnum?>.Default.Equals(this.Medium, other.Medium)
-            );
+                    && EqualityComparer<MediumEnum?>.Default.Equals(this.Medium, other.Medium));
     }
 
     public override int GetHashCode()
@@ -200,11 +167,9 @@ public record TrackEntry : CatalogEntry, global::System.Text.Json.Serialization.
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("LegacyCode=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.LegacyCode));
+        sb.Append("LegacyCode=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.LegacyCode));
         sb.Append(", Type=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Type));
-        sb.Append(", Medium=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Medium));
+        sb.Append(", Medium=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Medium));
         sb.Append('}');
         return sb.ToString();
     }

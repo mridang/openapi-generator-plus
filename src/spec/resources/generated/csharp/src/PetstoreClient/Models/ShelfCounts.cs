@@ -14,27 +14,20 @@ namespace PetstoreClient.Models;
 
 public record ShelfCounts
 {
+    
     [JsonPropertyName("counts")]
     public List<long>? Counts { get; init; }
 
     [JsonPropertyName("byBin")]
     public Dictionary<string, long>? ByBin { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(ShelfCounts? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    this.Counts,
-                    other.Counts
-                )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.ByBin,
-                        other.ByBin
-                    )
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Counts, other.Counts)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.ByBin, other.ByBin));
     }
 
     public override int GetHashCode()

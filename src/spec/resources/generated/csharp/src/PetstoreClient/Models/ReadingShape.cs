@@ -20,13 +20,8 @@ public record ReadingShape
     public virtual bool Equals(ReadingShape? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    MatchedInstances,
-                    other.MatchedInstances
-                )
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(MatchedInstances, other.MatchedInstances));
     }
 
     public override int GetHashCode()
@@ -44,7 +39,9 @@ public record ReadingShape
     private bool HoldsOnlyVariants =>
         MatchedInstances.Count > 0
         && MatchedInstances.All(instance =>
-            false || instance is List<string> || instance is Dictionary<string, string>
+            false
+            || instance is List<string>
+            || instance is Dictionary<string, string>
         );
 
     /// <summary>
@@ -100,10 +97,7 @@ public record ReadingShape
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public List<string>? AsListString()
     {
-        return MatchedInstances
-            .OfType<List<string>>()
-            .Select(instance => (List<string>?)instance)
-            .FirstOrDefault();
+        return MatchedInstances.OfType<List<string>>().Select(instance => (List<string>?)instance).FirstOrDefault();
     }
 
     /// <summary>Wraps a <c><![CDATA[Dictionary<string, string>]]></c> value as this union.</summary>
@@ -125,10 +119,7 @@ public record ReadingShape
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Dictionary<string, string>? AsDictionaryStringString()
     {
-        return MatchedInstances
-            .OfType<Dictionary<string, string>>()
-            .Select(instance => (Dictionary<string, string>?)instance)
-            .FirstOrDefault();
+        return MatchedInstances.OfType<Dictionary<string, string>>().Select(instance => (Dictionary<string, string>?)instance).FirstOrDefault();
     }
 
     /// <summary>
@@ -143,8 +134,7 @@ public record ReadingShape
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<List<string>, TResult> onListString,
-        Func<Dictionary<string, string>, TResult> onDictionaryStringString
-    )
+        Func<Dictionary<string, string>, TResult> onDictionaryStringString)
     {
         ArgumentNullException.ThrowIfNull(onListString);
         ArgumentNullException.ThrowIfNull(onDictionaryStringString);
@@ -161,34 +151,15 @@ public record ReadingShape
 
     internal sealed class ReadingShapeConverter : JsonConverter<ReadingShape>
     {
-        public override ReadingShape? Read(
-            ref Utf8JsonReader reader,
-            Type typeToConvert,
-            JsonSerializerOptions options
-        )
+        public override ReadingShape? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             List<object> matched = new List<object>();
             /* Declaration order: the bare anyOf set is alphabetical. */
-            try
-            {
-                AddDistinct(
-                    matched,
-                    global::PetstoreClient.ObjectSerializer.ReadJson<List<string>>(raw, options)!
-                );
-            }
+            try { AddDistinct(matched, global::PetstoreClient.ObjectSerializer.ReadJson<List<string>>(raw, options)!); }
             catch (JsonException) { }
-            try
-            {
-                AddDistinct(
-                    matched,
-                    global::PetstoreClient.ObjectSerializer.ReadJson<Dictionary<string, string>>(
-                        raw,
-                        options
-                    )!
-                );
-            }
+            try { AddDistinct(matched, global::PetstoreClient.ObjectSerializer.ReadJson<Dictionary<string, string>>(raw, options)!); }
             catch (JsonException) { }
             if (matched.Count > 0)
             {
@@ -200,34 +171,24 @@ public record ReadingShape
              * (C# here, plus Java/Kotlin/PHP/Ruby/Node/Elixir) so data-
              * shape bugs surface loudly. */
             throw new JsonException(
-                $"JSON did not match any schema in the ReadingShape union: {raw}"
-            );
+                $"JSON did not match any schema in the ReadingShape union: {raw}");
         }
 
         /// <summary>Keeps a match once when two variants decode to equal values, so a decoded value equals one built by a factory.</summary>
         private static void AddDistinct(List<object> matched, object candidate)
         {
-            if (
-                !matched.Any(existing =>
-                    global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)
-                )
-            )
+            if (!matched.Any(existing => global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)))
             {
                 matched.Add(candidate);
             }
         }
 
-        public override void Write(
-            Utf8JsonWriter writer,
-            ReadingShape value,
-            JsonSerializerOptions options
-        )
+        public override void Write(Utf8JsonWriter writer, ReadingShape value, JsonSerializerOptions options)
         {
             if (!value.HoldsOnlyVariants)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the ReadingShape union"
-                );
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the ReadingShape union");
             }
             /* anyOf is inclusive, so emit the union of every retained variant's
              * fields. Serialize each matched variant to its own JSON object and
@@ -237,31 +198,20 @@ public record ReadingShape
              * losslessly. Each key is emitted exactly once (no duplicate). */
             if (value.MatchedInstances.Count == 1)
             {
-                global::PetstoreClient.ObjectSerializer.WriteJson(
-                    writer,
-                    value.MatchedInstances[0],
-                    options
-                );
+                global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
                 return;
             }
             List<string> order = new List<string>();
-            Dictionary<string, string> merged = new Dictionary<string, string>(
-                StringComparer.Ordinal
-            );
+            Dictionary<string, string> merged = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (object instance in value.MatchedInstances)
             {
                 using JsonDocument part = JsonDocument.Parse(
-                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options)
-                );
+                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options));
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
                     /* A value that is not an object cannot be merged with another variant: it is
                      * the whole value, so the first retained variant is written. */
-                    global::PetstoreClient.ObjectSerializer.WriteJson(
-                        writer,
-                        value.MatchedInstances[0],
-                        options
-                    );
+                    global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
                     return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())

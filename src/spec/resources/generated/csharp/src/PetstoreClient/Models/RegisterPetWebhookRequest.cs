@@ -24,7 +24,10 @@ public record RegisterPetWebhookRequest : global::System.Text.Json.Serialization
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public RegisterPetWebhookRequest() { }
+    public RegisterPetWebhookRequest()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record RegisterPetWebhookRequest : global::System.Text.Json.Serialization
     public RegisterPetWebhookRequest(Uri url)
     {
         this.Url = url;
+
     }
 
     [JsonRequired]
@@ -48,7 +52,7 @@ public record RegisterPetWebhookRequest : global::System.Text.Json.Serialization
     }
 
     private readonly Uri _url = null!;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -59,10 +63,7 @@ public record RegisterPetWebhookRequest : global::System.Text.Json.Serialization
     {
         if (_url is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "Url",
-                "Required property 'Url' on RegisterPetWebhookRequest was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("Url", "Required property 'Url' on RegisterPetWebhookRequest was null");
         }
     }
 
@@ -72,10 +73,8 @@ public record RegisterPetWebhookRequest : global::System.Text.Json.Serialization
     public virtual bool Equals(RegisterPetWebhookRequest? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<Uri>.Default.Equals(this.Url, other.Url)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<Uri>.Default.Equals(this.Url, other.Url));
     }
 
     public override int GetHashCode()

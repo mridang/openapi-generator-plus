@@ -14,6 +14,7 @@ namespace PetstoreClient.Models;
 
 public record PetCatalogPage
 {
+    
     [JsonPropertyName("items")]
     public List<Pet>? Items { get; init; }
 
@@ -22,16 +23,14 @@ public record PetCatalogPage
     /// </summary>
     [JsonPropertyName("next_cursor")]
     public string? NextCursor { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PetCatalogPage? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Items, other.Items)
-                    && EqualityComparer<string?>.Default.Equals(this.NextCursor, other.NextCursor)
-            );
+                    && EqualityComparer<string?>.Default.Equals(this.NextCursor, other.NextCursor));
     }
 
     public override int GetHashCode()
@@ -48,8 +47,7 @@ public record PetCatalogPage
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Items=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Items));
-        sb.Append(", NextCursor=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.NextCursor));
+        sb.Append(", NextCursor=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.NextCursor));
         sb.Append('}');
         return sb.ToString();
     }

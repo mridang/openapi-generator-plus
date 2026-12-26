@@ -18,9 +18,7 @@ namespace Test;
 [Collection("ProcessState")]
 public class TraceContextUtilTest
 {
-    [Fact(
-        DisplayName = "a trace propagator the caller registers injects trace context and keeps existing headers"
-    )]
+    [Fact(DisplayName = "a trace propagator the caller registers injects trace context and keeps existing headers")]
     [Trait("bhv", "misc002")]
     public void ATracePropagatorTheCallerRegistersInjectsTraceContextAndKeepsExistingHeaders()
     {
@@ -41,8 +39,7 @@ public class TraceContextUtilTest
         {
             // A propagator that writes nothing: with an active activity, no
             // traceparent appears, which proves the caller's propagator was used.
-            DistributedContextPropagator.Current =
-                DistributedContextPropagator.CreateNoOutputPropagator();
+            DistributedContextPropagator.Current = DistributedContextPropagator.CreateNoOutputPropagator();
 
             var headers = new Dictionary<string, string> { ["Authorization"] = "Bearer t" };
             TraceContextUtil.InjectTraceContext(headers);
@@ -214,7 +211,10 @@ public class TraceContextUtilTest
     {
         Activity.Current = null;
 
-        var headers = new Dictionary<string, string> { ["Authorization"] = "Bearer token123" };
+        var headers = new Dictionary<string, string>
+        {
+            ["Authorization"] = "Bearer token123"
+        };
         TraceContextUtil.InjectTraceContext(headers);
 
         Assert.Equal("Bearer token123", headers["Authorization"]);
@@ -226,7 +226,10 @@ public class TraceContextUtilTest
     {
         Activity.Current = null;
 
-        var headers = new Dictionary<string, string> { ["Content-Type"] = "application/json" };
+        var headers = new Dictionary<string, string>
+        {
+            ["Content-Type"] = "application/json"
+        };
         TraceContextUtil.InjectTraceContext(headers);
 
         Assert.Equal("application/json", headers["Content-Type"]);
@@ -238,7 +241,10 @@ public class TraceContextUtilTest
     {
         Activity.Current = null;
 
-        var headers = new Dictionary<string, string> { ["X-Request-ID"] = "req-12345" };
+        var headers = new Dictionary<string, string>
+        {
+            ["X-Request-ID"] = "req-12345"
+        };
         TraceContextUtil.InjectTraceContext(headers);
 
         Assert.Equal("req-12345", headers["X-Request-ID"]);
@@ -254,7 +260,7 @@ public class TraceContextUtilTest
         {
             ["Authorization"] = "Bearer token",
             ["Content-Type"] = "application/json",
-            ["X-Request-ID"] = "abc-123",
+            ["X-Request-ID"] = "abc-123"
         };
         TraceContextUtil.InjectTraceContext(headers);
 

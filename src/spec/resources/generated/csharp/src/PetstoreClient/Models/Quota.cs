@@ -14,6 +14,7 @@ namespace PetstoreClient.Models;
 
 public record Quota
 {
+    
     [JsonPropertyName("rate")]
     public decimal? Rate { get; init; }
 
@@ -22,23 +23,15 @@ public record Quota
 
     [JsonPropertyName("roles")]
     public Dictionary<string, QuotaRolesValue>? Roles { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Quota? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<decimal?>.Default.Equals(this.Rate, other.Rate)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.History,
-                        other.History
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Roles,
-                        other.Roles
-                    )
-            );
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.History, other.History)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Roles, other.Roles));
     }
 
     public override int GetHashCode()
@@ -56,8 +49,7 @@ public record Quota
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Rate=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Rate));
-        sb.Append(", History=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.History));
+        sb.Append(", History=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.History));
         sb.Append(", Roles=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Roles));
         sb.Append('}');
         return sb.ToString();

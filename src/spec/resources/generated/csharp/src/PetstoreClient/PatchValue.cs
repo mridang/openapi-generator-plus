@@ -70,8 +70,7 @@ public readonly struct PatchValue<T> : IEquatable<PatchValue<T>>
     public override bool Equals(object? obj) => obj is PatchValue<T> other && Equals(other);
 
     /// <summary>The hash of the value, which agrees with <see cref="Equals(PatchValue{T})"/>.</summary>
-    public override int GetHashCode() =>
-        HashCode.Combine(_present, ObjectSerializer.StructuralHashCode(Value));
+    public override int GetHashCode() => HashCode.Combine(_present, ObjectSerializer.StructuralHashCode(Value));
 
     /// <summary>The value as text, <c>null</c> or <c>absent</c>.</summary>
     public override string ToString() => _present ? ObjectSerializer.Describe(Value) : "absent";
@@ -88,11 +87,8 @@ internal sealed class PatchValueConverter<T> : JsonConverter<PatchValue<T>>
         JsonSerializerOptions options
     ) => new(DecodePath.Read<T>(ref reader, options));
 
-    public override void Write(
-        Utf8JsonWriter writer,
-        PatchValue<T> value,
-        JsonSerializerOptions options
-    ) => ObjectSerializer.WriteJson(writer, value.Value, options);
+    public override void Write(Utf8JsonWriter writer, PatchValue<T> value, JsonSerializerOptions options) =>
+        ObjectSerializer.WriteJson(writer, value.Value, options);
 }
 
 /// <summary>Reads and writes the value of a property with a converter of its own.</summary>
@@ -112,11 +108,8 @@ internal sealed class PatchValueConverter<T, THeld> : JsonConverter<PatchValue<T
         JsonSerializerOptions options
     ) => new(DecodePath.Read<T>(ref reader, Options(options)));
 
-    public override void Write(
-        Utf8JsonWriter writer,
-        PatchValue<T> value,
-        JsonSerializerOptions options
-    ) => ObjectSerializer.WriteJson(writer, value.Value, Options(options));
+    public override void Write(Utf8JsonWriter writer, PatchValue<T> value, JsonSerializerOptions options) =>
+        ObjectSerializer.WriteJson(writer, value.Value, Options(options));
 
     /// <summary>The options with the converter of the value first.</summary>
     private JsonSerializerOptions Options(JsonSerializerOptions options)

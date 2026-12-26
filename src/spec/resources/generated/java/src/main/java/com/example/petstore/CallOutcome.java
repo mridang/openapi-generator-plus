@@ -22,7 +22,7 @@ import javax.annotation.Nullable;
  * @param error the very error the caller receives, or {@code null} on success
  * @param duration the time from the start of the call to its end, on the client's clock
  * @param requestBodySize the size of the encoded request body in bytes before any compression, or
- *     {@code null} when the call has no body or streams it
+ *     {@code null} when the call has no body or streams it (a source or a multipart body)
  */
 public record CallOutcome(
     int statusCode,

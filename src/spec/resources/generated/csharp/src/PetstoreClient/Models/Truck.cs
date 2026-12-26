@@ -26,7 +26,9 @@ public record Truck : Vehicle
     [global::System.Text.Json.Serialization.JsonConstructor]
     public Truck()
     {
+
         this.VehicleType = "truck";
+
     }
 
     /// <summary>
@@ -42,23 +44,22 @@ public record Truck : Vehicle
         this.Plate = plate;
 
         this.VehicleType = "truck";
+
     }
 
     [JsonPropertyName("payloadKg")]
     public int? PayloadKg { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(Truck? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.VehicleType, other.VehicleType)
                     && EqualityComparer<string>.Default.Equals(this.Plate, other.Plate)
-                    && EqualityComparer<int?>.Default.Equals(this.PayloadKg, other.PayloadKg)
-            );
+                    && EqualityComparer<int?>.Default.Equals(this.PayloadKg, other.PayloadKg));
     }
 
     public override int GetHashCode()
@@ -75,11 +76,9 @@ public record Truck : Vehicle
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("VehicleType=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.VehicleType));
+        sb.Append("VehicleType=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.VehicleType));
         sb.Append(", Plate=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Plate));
-        sb.Append(", PayloadKg=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.PayloadKg));
+        sb.Append(", PayloadKg=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.PayloadKg));
         sb.Append('}');
         return sb.ToString();
     }

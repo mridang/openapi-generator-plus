@@ -20,13 +20,8 @@ public record Model2faSettingsValueValue
     public virtual bool Equals(Model2faSettingsValueValue? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    MatchedInstances,
-                    other.MatchedInstances
-                )
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(MatchedInstances, other.MatchedInstances));
     }
 
     public override int GetHashCode()
@@ -43,7 +38,11 @@ public record Model2faSettingsValueValue
     /// <summary>Whether the union holds at least one value and every value it holds is one of its variants.</summary>
     private bool HoldsOnlyVariants =>
         MatchedInstances.Count > 0
-        && MatchedInstances.All(instance => false || instance is Note || instance is Tagged);
+        && MatchedInstances.All(instance =>
+            false
+            || instance is Note
+            || instance is Tagged
+        );
 
     /// <summary>
     /// Every union variant that successfully validated against the payload.
@@ -120,10 +119,7 @@ public record Model2faSettingsValueValue
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Tagged? AsTagged()
     {
-        return MatchedInstances
-            .OfType<Tagged>()
-            .Select(instance => (Tagged?)instance)
-            .FirstOrDefault();
+        return MatchedInstances.OfType<Tagged>().Select(instance => (Tagged?)instance).FirstOrDefault();
     }
 
     /// <summary>
@@ -136,7 +132,9 @@ public record Model2faSettingsValueValue
     /// <param name="onTagged">Called with the held <c>Tagged</c>.</param>
     /// <returns>What the called function returned.</returns>
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
-    public TResult Match<TResult>(Func<Note, TResult> onNote, Func<Tagged, TResult> onTagged)
+    public TResult Match<TResult>(
+        Func<Note, TResult> onNote,
+        Func<Tagged, TResult> onTagged)
     {
         ArgumentNullException.ThrowIfNull(onNote);
         ArgumentNullException.ThrowIfNull(onTagged);
@@ -148,39 +146,20 @@ public record Model2faSettingsValueValue
         {
             return onTagged(heldTagged);
         }
-        throw new InvalidOperationException(
-            "The Model2faSettingsValueValue union holds no declared variant"
-        );
+        throw new InvalidOperationException("The Model2faSettingsValueValue union holds no declared variant");
     }
 
-    internal sealed class Model2faSettingsValueValueConverter
-        : JsonConverter<Model2faSettingsValueValue>
+    internal sealed class Model2faSettingsValueValueConverter : JsonConverter<Model2faSettingsValueValue>
     {
-        public override Model2faSettingsValueValue? Read(
-            ref Utf8JsonReader reader,
-            Type typeToConvert,
-            JsonSerializerOptions options
-        )
+        public override Model2faSettingsValueValue? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             List<object> matched = new List<object>();
             /* Declaration order: the bare anyOf set is alphabetical. */
-            try
-            {
-                AddDistinct(
-                    matched,
-                    global::PetstoreClient.ObjectSerializer.ReadJson<Note>(raw, options)!
-                );
-            }
+            try { AddDistinct(matched, global::PetstoreClient.ObjectSerializer.ReadJson<Note>(raw, options)!); }
             catch (JsonException) { }
-            try
-            {
-                AddDistinct(
-                    matched,
-                    global::PetstoreClient.ObjectSerializer.ReadJson<Tagged>(raw, options)!
-                );
-            }
+            try { AddDistinct(matched, global::PetstoreClient.ObjectSerializer.ReadJson<Tagged>(raw, options)!); }
             catch (JsonException) { }
             if (matched.Count > 0)
             {
@@ -192,34 +171,24 @@ public record Model2faSettingsValueValue
              * (C# here, plus Java/Kotlin/PHP/Ruby/Node/Elixir) so data-
              * shape bugs surface loudly. */
             throw new JsonException(
-                $"JSON did not match any schema in the Model2faSettingsValueValue union: {raw}"
-            );
+                $"JSON did not match any schema in the Model2faSettingsValueValue union: {raw}");
         }
 
         /// <summary>Keeps a match once when two variants decode to equal values, so a decoded value equals one built by a factory.</summary>
         private static void AddDistinct(List<object> matched, object candidate)
         {
-            if (
-                !matched.Any(existing =>
-                    global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)
-                )
-            )
+            if (!matched.Any(existing => global::PetstoreClient.ObjectSerializer.StructuralEquals(existing, candidate)))
             {
                 matched.Add(candidate);
             }
         }
 
-        public override void Write(
-            Utf8JsonWriter writer,
-            Model2faSettingsValueValue value,
-            JsonSerializerOptions options
-        )
+        public override void Write(Utf8JsonWriter writer, Model2faSettingsValueValue value, JsonSerializerOptions options)
         {
             if (!value.HoldsOnlyVariants)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the Model2faSettingsValueValue union"
-                );
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the Model2faSettingsValueValue union");
             }
             /* anyOf is inclusive, so emit the union of every retained variant's
              * fields. Serialize each matched variant to its own JSON object and
@@ -229,31 +198,20 @@ public record Model2faSettingsValueValue
              * losslessly. Each key is emitted exactly once (no duplicate). */
             if (value.MatchedInstances.Count == 1)
             {
-                global::PetstoreClient.ObjectSerializer.WriteJson(
-                    writer,
-                    value.MatchedInstances[0],
-                    options
-                );
+                global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
                 return;
             }
             List<string> order = new List<string>();
-            Dictionary<string, string> merged = new Dictionary<string, string>(
-                StringComparer.Ordinal
-            );
+            Dictionary<string, string> merged = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (object instance in value.MatchedInstances)
             {
                 using JsonDocument part = JsonDocument.Parse(
-                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options)
-                );
+                    global::PetstoreClient.ObjectSerializer.ToJson(instance, options));
                 if (part.RootElement.ValueKind != JsonValueKind.Object)
                 {
                     /* A value that is not an object cannot be merged with another variant: it is
                      * the whole value, so the first retained variant is written. */
-                    global::PetstoreClient.ObjectSerializer.WriteJson(
-                        writer,
-                        value.MatchedInstances[0],
-                        options
-                    );
+                    global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.MatchedInstances[0], options);
                     return;
                 }
                 foreach (JsonProperty property in part.RootElement.EnumerateObject())

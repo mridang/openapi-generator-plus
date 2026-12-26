@@ -5492,7 +5492,7 @@ public class BaseApiTest {
       Configuration config = new Configuration("http://localhost", Map.of(), hook);
 
       new TestableApi(new FixedApiClient(200, "{}", JSON), config)
-          .hooked("POST", "/items/7", "/items/{id}", new HashMap<>(), Map.of("a", "\u00e9"), null);
+          .hooked("POST", "/items/7", "/items/{id}", new HashMap<>(), Map.of("a", "é"), null);
 
       assertEquals(10L, hook.outcomes.get(0).requestBodySize());
     }

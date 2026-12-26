@@ -25,10 +25,5 @@ public sealed class ApiKeySchemeAuthenticator : ApiKeyAuthenticator
     /// <param name="host">API base URL.</param>
     /// <param name="apiKey">The apiKey, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY</c>.</param>
     public ApiKeySchemeAuthenticator(string host, string? apiKey = null)
-        : base(
-            host,
-            "X-Legacy'n&Key",
-            ResolveCredential(apiKey, "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY"),
-            ApiKeyLocation.Header
-        ) { }
+        : base(host, "X-Legacy'n&Key", ResolveCredential(apiKey, "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY"), ApiKeyLocation.Header) { }
 }

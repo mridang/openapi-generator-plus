@@ -60,7 +60,7 @@ type CallOutcome struct {
 	// and reading the body; the time the hook's own Start takes is excluded.
 	Duration time.Duration
 	// RequestBodySize is the size of the encoded request body in bytes before any
-	// compression, or 0 when the call has no body or streams it.
+	// compression, or 0 when the call has no body or streams it (a source or a multipart body).
 	RequestBodySize int64
 }
 

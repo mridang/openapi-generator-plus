@@ -28,7 +28,10 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public Pet() { }
+    public Pet()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -42,6 +45,7 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
     {
         this.Name = name;
         this.PhotoUrls = photoUrls;
+
     }
 
     [JsonConverter(typeof(StatusEnumConverter))]
@@ -61,11 +65,7 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
     /// </summary>
     internal sealed class StatusEnumConverter : JsonConverter<StatusEnum>
     {
-        public override StatusEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override StatusEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
@@ -73,31 +73,19 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
                 "available" => StatusEnum.Available,
                 "pending" => StatusEnum.Pending,
                 "sold" => StatusEnum.Sold,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum StatusEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum StatusEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            StatusEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, StatusEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    StatusEnum.Available => "available",
-                    StatusEnum.Pending => "pending",
-                    StatusEnum.Sold => "sold",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum StatusEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                StatusEnum.Available => "available",
+                StatusEnum.Pending => "pending",
+                StatusEnum.Sold => "sold",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum StatusEnum")
+            }, options);
         }
     }
 
@@ -191,7 +179,7 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
     /// <example>rex</example>
     [JsonPropertyName("nickname")]
     public string? Nickname { get; init; }
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -202,17 +190,11 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
     {
         if (_name is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "name",
-                "Required property 'name' on Pet was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("name", "Required property 'name' on Pet was null");
         }
         if (_photoUrls is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "photoUrls",
-                "Required property 'photoUrls' on Pet was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("photoUrls", "Required property 'photoUrls' on Pet was null");
         }
     }
 
@@ -222,38 +204,21 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
     public virtual bool Equals(Pet? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<long?>.Default.Equals(this.Id, other.Id)
                     && EqualityComparer<long?>.Default.Equals(this.MicrochipId, other.MicrochipId)
                     && EqualityComparer<string>.Default.Equals(this.Name, other.Name)
                     && EqualityComparer<Category?>.Default.Equals(this.Category, other.Category)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.PhotoUrls,
-                        other.PhotoUrls
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Tags,
-                        other.Tags
-                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.PhotoUrls, other.PhotoUrls)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Tags, other.Tags)
                     && EqualityComparer<StatusEnum?>.Default.Equals(this.Status, other.Status)
-                    && EqualityComparer<(double, double, string)?>.Default.Equals(
-                        this.Location,
-                        other.Location
-                    )
+                    && EqualityComparer<(double, double, string)?>.Default.Equals(this.Location, other.Location)
                     && EqualityComparer<Uri?>.Default.Equals(this.HomepageUrl, other.HomepageUrl)
-                    && EqualityComparer<string?>.Default.Equals(
-                        this.ThumbnailRef,
-                        other.ThumbnailRef
-                    )
-                    && EqualityComparer<string?>.Default.Equals(
-                        this.LinkTemplate,
-                        other.LinkTemplate
-                    )
+                    && EqualityComparer<string?>.Default.Equals(this.ThumbnailRef, other.ThumbnailRef)
+                    && EqualityComparer<string?>.Default.Equals(this.LinkTemplate, other.LinkTemplate)
                     && EqualityComparer<string?>.Default.Equals(this.OwnerEmail, other.OwnerEmail)
                     && EqualityComparer<decimal?>.Default.Equals(this.WeightKg, other.WeightKg)
-                    && EqualityComparer<string?>.Default.Equals(this.Nickname, other.Nickname)
-            );
+                    && EqualityComparer<string?>.Default.Equals(this.Nickname, other.Nickname));
     }
 
     public override int GetHashCode()
@@ -282,30 +247,19 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Id=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Id));
-        sb.Append(", MicrochipId=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.MicrochipId));
+        sb.Append(", MicrochipId=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.MicrochipId));
         sb.Append(", Name=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Name));
-        sb.Append(", Category=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Category));
-        sb.Append(", PhotoUrls=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.PhotoUrls));
+        sb.Append(", Category=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Category));
+        sb.Append(", PhotoUrls=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.PhotoUrls));
         sb.Append(", Tags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tags));
-        sb.Append(", Status=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Status));
-        sb.Append(", Location=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Location));
-        sb.Append(", HomepageUrl=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.HomepageUrl));
-        sb.Append(", ThumbnailRef=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ThumbnailRef));
-        sb.Append(", LinkTemplate=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.LinkTemplate));
-        sb.Append(", OwnerEmail=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.OwnerEmail));
-        sb.Append(", WeightKg=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.WeightKg));
-        sb.Append(", Nickname=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Nickname));
+        sb.Append(", Status=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Status));
+        sb.Append(", Location=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Location));
+        sb.Append(", HomepageUrl=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.HomepageUrl));
+        sb.Append(", ThumbnailRef=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.ThumbnailRef));
+        sb.Append(", LinkTemplate=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.LinkTemplate));
+        sb.Append(", OwnerEmail=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.OwnerEmail));
+        sb.Append(", WeightKg=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.WeightKg));
+        sb.Append(", Nickname=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Nickname));
         sb.Append('}');
         return sb.ToString();
     }

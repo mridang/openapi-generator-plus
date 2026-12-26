@@ -25,10 +25,5 @@ public sealed class BrowserAuthImplicitAuthenticator : OAuth2ImplicitAuthenticat
     /// <param name="host">API base URL.</param>
     /// <param name="clientId">The clientId, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID</c>.</param>
     public BrowserAuthImplicitAuthenticator(string host, string? clientId = null)
-        : base(
-            host,
-            ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID"),
-            new Uri("https://auth.example.com/authorize"),
-            ["read"]
-        ) { }
+        : base(host, ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID"), new Uri("https://auth.example.com/authorize"), ["read"]) { }
 }

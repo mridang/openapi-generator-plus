@@ -42,7 +42,6 @@ public class OAuth2AuthorizationCodeAuthenticator
     private readonly Uri _redirectUri;
     private readonly string[] _scopes;
     private readonly OAuth2TokenManager _tokenManager;
-
     /* The PKCE code verifier of the last authorization URL built, kept until
      * the code is exchanged (RFC 7636). */
     private volatile string? _pkceVerifier;
@@ -68,17 +67,7 @@ public class OAuth2AuthorizationCodeAuthenticator
         string[] scopes,
         Uri? refreshUrl = null
     )
-        : this(
-            host,
-            clientId,
-            clientSecret,
-            authorizationUrl,
-            tokenUrl,
-            redirectUri,
-            scopes,
-            refreshUrl,
-            new OAuth2TokenManager()
-        ) { }
+        : this(host, clientId, clientSecret, authorizationUrl, tokenUrl, redirectUri, scopes, refreshUrl, new OAuth2TokenManager()) { }
 
     /// <summary>
     /// Create an authenticator around an existing session, so the tokens and the
@@ -168,7 +157,11 @@ public class OAuth2AuthorizationCodeAuthenticator
 
     private static string Base64UrlEncode(byte[] bytes)
     {
-        return Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        return Convert
+            .ToBase64String(bytes)
+            .TrimEnd('=')
+            .Replace('+', '-')
+            .Replace('/', '_');
     }
 
     /// <summary>
@@ -195,10 +188,7 @@ public class OAuth2AuthorizationCodeAuthenticator
     /// </summary>
     /// <param name="code">The authorization code from the callback.</param>
     /// <param name="idTokenCheck">A check of the id_token, or null for none.</param>
-    internal async global::System.Threading.Tasks.Task ExchangeCodeAsync(
-        string code,
-        Action<string?>? idTokenCheck
-    )
+    internal async global::System.Threading.Tasks.Task ExchangeCodeAsync(string code, Action<string?>? idTokenCheck)
     {
         /* Reject an empty/whitespace authorization code before issuing the
          * token POST: an empty code is a programmer/precondition error that
@@ -207,7 +197,9 @@ public class OAuth2AuthorizationCodeAuthenticator
          * before the exchange). */
         if (string.IsNullOrWhiteSpace(code))
         {
-            throw new ArgumentException("Authorization code must not be empty", nameof(code));
+            throw new ArgumentException(
+                "Authorization code must not be empty",
+                nameof(code));
         }
 
         Dictionary<string, string> parameters = new()
@@ -226,9 +218,7 @@ public class OAuth2AuthorizationCodeAuthenticator
         /* Always POST the authorization_code grant: the exchange bypasses
          * the token cache and the refresh path, replaces the session on
          * success and keeps the previous session when the code is rejected. */
-        _ = await _tokenManager
-            .ExchangeAsync(_tokenUrl, parameters, idTokenCheck: idTokenCheck)
-            .ConfigureAwait(false);
+        _ = await _tokenManager.ExchangeAsync(_tokenUrl, parameters, idTokenCheck: idTokenCheck).ConfigureAwait(false);
         _pkceVerifier = null;
     }
 
@@ -250,9 +240,7 @@ public class OAuth2AuthorizationCodeAuthenticator
     /// it. It must not call the authenticator.
     /// </summary>
     /// <param name="listener">The function, or null to remove it.</param>
-    public void SetTokenListener(
-        Func<OAuth2Token, CancellationToken, global::System.Threading.Tasks.Task>? listener
-    )
+    public void SetTokenListener(Func<OAuth2Token, CancellationToken, global::System.Threading.Tasks.Task>? listener)
     {
         _tokenManager.SetTokenListener(listener);
     }
@@ -276,16 +264,9 @@ public class OAuth2AuthorizationCodeAuthenticator
     /// <param name="revocationUrl">The revocation endpoint URL of the authorization server.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <exception cref="PetstoreClient.Errors.OAuth2ServerException">The server refused.</exception>
-    public global::System.Threading.Tasks.Task RevokeTokenAsync(
-        Uri revocationUrl,
-        CancellationToken cancellationToken = default
-    )
+    public global::System.Threading.Tasks.Task RevokeTokenAsync(Uri revocationUrl, CancellationToken cancellationToken = default)
     {
-        Dictionary<string, string> parameters = new()
-        {
-            ["client_id"] = _clientId,
-            ["client_secret"] = _clientSecret.Expose(),
-        };
+        Dictionary<string, string> parameters = new() { ["client_id"] = _clientId, ["client_secret"] = _clientSecret.Expose() };
         return _tokenManager.RevokeTokenAsync(revocationUrl, parameters, null, cancellationToken);
     }
 
@@ -332,9 +313,7 @@ public class OAuth2AuthorizationCodeAuthenticator
     }
 
     /// <inheritdoc/>
-    public override async global::System.Threading.Tasks.Task<
-        Dictionary<string, string>
-    > GetAuthHeadersAsync(CancellationToken cancellationToken)
+    public override async global::System.Threading.Tasks.Task<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         if (!_tokenManager.IsExchanged)
         {

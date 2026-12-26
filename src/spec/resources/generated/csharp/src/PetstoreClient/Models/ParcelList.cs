@@ -14,24 +14,20 @@ namespace PetstoreClient.Models;
 
 public record ParcelList
 {
+    
     [JsonPropertyName("page_size")]
     public long? PageSize { get; init; }
 
     [JsonPropertyName("parcels")]
     public List<ParcelListParcelsItem>? Parcels { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(ParcelList? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<long?>.Default.Equals(this.PageSize, other.PageSize)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Parcels,
-                        other.Parcels
-                    )
-            );
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Parcels, other.Parcels));
     }
 
     public override int GetHashCode()
@@ -47,10 +43,8 @@ public record ParcelList
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("PageSize=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.PageSize));
-        sb.Append(", Parcels=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Parcels));
+        sb.Append("PageSize=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.PageSize));
+        sb.Append(", Parcels=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Parcels));
         sb.Append('}');
         return sb.ToString();
     }

@@ -14,18 +14,17 @@ namespace PetstoreClient.Models;
 
 public record AccessRefusalError
 {
+    
     /// <example>denied</example>
     [JsonPropertyName("code")]
     public string? Code { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(AccessRefusalError? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<string?>.Default.Equals(this.Code, other.Code)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<string?>.Default.Equals(this.Code, other.Code));
     }
 
     public override int GetHashCode()

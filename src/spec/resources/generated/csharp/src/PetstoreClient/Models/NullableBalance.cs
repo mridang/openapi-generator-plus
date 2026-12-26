@@ -24,7 +24,10 @@ public record NullableBalance
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public NullableBalance() { }
+    public NullableBalance()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record NullableBalance
     public NullableBalance(decimal? balance)
     {
         this.Balance = balance;
+
     }
 
     [JsonConverter(typeof(DecimalStringConverter))]
@@ -44,17 +48,15 @@ public record NullableBalance
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     [JsonPropertyName("balance")]
     public required decimal? Balance { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(NullableBalance? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<decimal?>.Default.Equals(this.Balance, other.Balance)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<decimal?>.Default.Equals(this.Balance, other.Balance));
     }
 
     public override int GetHashCode()
@@ -69,8 +71,7 @@ public record NullableBalance
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Balance=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Balance));
+        sb.Append("Balance=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Balance));
         sb.Append('}');
         return sb.ToString();
     }

@@ -45,10 +45,10 @@ export interface CallLogger {
  * without a logger.
  *
  * A call writes one debug record when it ends and one warning before the wait of each retry, each a
- * message and an object of fields. No record holds a header value, a query string, a body, the URL
+ * message and an object of fields. No record holds a request header value, a query string, a body, the URL
  * that was sent or a credential. A failure is not logged as an error, because the caller receives it.
  *
- * In a {@link chain}, put it after the OpenTelemetry hook, so that its records carry the trace id of
+ * In a `chain`, put it after the OpenTelemetry hook, so that its records carry the trace id of
  * the span of the call.
  *
  * @param logger the logger that takes the records, for example `console`; none by default

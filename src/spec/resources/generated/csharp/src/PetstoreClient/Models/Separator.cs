@@ -16,6 +16,7 @@ namespace PetstoreClient.Models;
 /// <summary>
 /// String enum whose values sanitise to an empty or colliding identifier
 /// </summary>
+
 [JsonConverter(typeof(SeparatorConverter))]
 public enum Separator
 {
@@ -37,11 +38,7 @@ public enum Separator
 /// </summary>
 internal sealed class SeparatorConverter : JsonConverter<Separator>
 {
-    public override Separator Read(
-        ref Utf8JsonReader reader,
-        Type typeToConvert,
-        JsonSerializerOptions options
-    )
+    public override Separator Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
@@ -50,27 +47,19 @@ internal sealed class SeparatorConverter : JsonConverter<Separator>
             "@@" => Separator.VALUE00400040,
             "a-b" => Separator.AB,
             "a_b" => Separator.AB2,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Separator"),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Separator")
         };
     }
 
-    public override void Write(
-        Utf8JsonWriter writer,
-        Separator value,
-        JsonSerializerOptions options
-    )
+    public override void Write(Utf8JsonWriter writer, Separator value, JsonSerializerOptions options)
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(
-            writer,
-            value switch
-            {
-                Separator.SPACE1 => " ",
-                Separator.VALUE00400040 => "@@",
-                Separator.AB => "a-b",
-                Separator.AB2 => "a_b",
-                _ => throw new JsonException($"Unexpected value '{value}' for enum Separator"),
-            },
-            options
-        );
+        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+        {
+            Separator.SPACE1 => " ",
+            Separator.VALUE00400040 => "@@",
+            Separator.AB => "a-b",
+            Separator.AB2 => "a_b",
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Separator")
+        }, options);
     }
 }

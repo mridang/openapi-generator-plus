@@ -24,7 +24,10 @@ public record PostNoteRequest : global::System.Text.Json.Serialization.IJsonOnDe
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public PostNoteRequest() { }
+    public PostNoteRequest()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record PostNoteRequest : global::System.Text.Json.Serialization.IJsonOnDe
     public PostNoteRequest(string text)
     {
         this.Text = text;
+
     }
 
     [JsonRequired]
@@ -48,7 +52,7 @@ public record PostNoteRequest : global::System.Text.Json.Serialization.IJsonOnDe
     }
 
     private readonly string _text = null!;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -59,10 +63,7 @@ public record PostNoteRequest : global::System.Text.Json.Serialization.IJsonOnDe
     {
         if (_text is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "text",
-                "Required property 'text' on PostNoteRequest was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("text", "Required property 'text' on PostNoteRequest was null");
         }
     }
 
@@ -72,10 +73,8 @@ public record PostNoteRequest : global::System.Text.Json.Serialization.IJsonOnDe
     public virtual bool Equals(PostNoteRequest? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<string>.Default.Equals(this.Text, other.Text)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<string>.Default.Equals(this.Text, other.Text));
     }
 
     public override int GetHashCode()

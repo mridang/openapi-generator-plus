@@ -27,7 +27,10 @@ public record Adoption
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public Adoption() { }
+    public Adoption()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,19 +40,14 @@ public record Adoption
     /// serializer, so they are safe to trim.
     /// </summary>
     [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public Adoption(
-        Guid id,
-        long petId,
-        DateTimeOffset adoptedAt,
-        bool homeVisit,
-        StatusEnum status
-    )
+    public Adoption(Guid id, long petId, DateTimeOffset adoptedAt, bool homeVisit, StatusEnum status)
     {
         this.Id = id;
         this.PetId = petId;
         this.AdoptedAt = adoptedAt;
         this.HomeVisit = homeVisit;
         this.Status = status;
+
     }
 
     [JsonConverter(typeof(StatusEnumConverter))]
@@ -69,11 +67,7 @@ public record Adoption
     /// </summary>
     internal sealed class StatusEnumConverter : JsonConverter<StatusEnum>
     {
-        public override StatusEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override StatusEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
@@ -81,31 +75,19 @@ public record Adoption
                 "pending" => StatusEnum.Pending,
                 "approved" => StatusEnum.Approved,
                 "rejected" => StatusEnum.Rejected,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum StatusEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum StatusEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            StatusEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, StatusEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    StatusEnum.Pending => "pending",
-                    StatusEnum.Approved => "approved",
-                    StatusEnum.Rejected => "rejected",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum StatusEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                StatusEnum.Pending => "pending",
+                StatusEnum.Approved => "approved",
+                StatusEnum.Rejected => "rejected",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum StatusEnum")
+            }, options);
         }
     }
 
@@ -124,41 +106,25 @@ public record Adoption
     /// </summary>
     internal sealed class ClassEnumConverter : JsonConverter<ClassEnum>
     {
-        public override ClassEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override ClassEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "economy" => ClassEnum.Economy,
                 "business" => ClassEnum.Business,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum ClassEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ClassEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            ClassEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, ClassEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    ClassEnum.Economy => "economy",
-                    ClassEnum.Business => "business",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum ClassEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                ClassEnum.Economy => "economy",
+                ClassEnum.Business => "business",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ClassEnum")
+            }, options);
         }
     }
 
@@ -196,29 +162,24 @@ public record Adoption
 
     [JsonPropertyName("class")]
     public ClassEnum? Class { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(Adoption? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<Guid>.Default.Equals(this.Id, other.Id)
                     && EqualityComparer<long>.Default.Equals(this.PetId, other.PetId)
-                    && EqualityComparer<DateTimeOffset>.Default.Equals(
-                        this.AdoptedAt,
-                        other.AdoptedAt
-                    )
+                    && EqualityComparer<DateTimeOffset>.Default.Equals(this.AdoptedAt, other.AdoptedAt)
                     && EqualityComparer<bool>.Default.Equals(this.HomeVisit, other.HomeVisit)
                     && EqualityComparer<StatusEnum>.Default.Equals(this.Status, other.Status)
                     && EqualityComparer<decimal?>.Default.Equals(this.FeeUsd, other.FeeUsd)
                     && EqualityComparer<Coverage?>.Default.Equals(this.Coverage, other.Coverage)
                     && EqualityComparer<string?>.Default.Equals(this.Object, other.Object)
                     && EqualityComparer<string?>.Default.Equals(this.Type, other.Type)
-                    && EqualityComparer<ClassEnum?>.Default.Equals(this.Class, other.Class)
-            );
+                    && EqualityComparer<ClassEnum?>.Default.Equals(this.Class, other.Class));
     }
 
     public override int GetHashCode()
@@ -244,18 +205,12 @@ public record Adoption
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Id=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Id));
         sb.Append(", PetId=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.PetId));
-        sb.Append(", AdoptedAt=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.AdoptedAt));
-        sb.Append(", HomeVisit=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.HomeVisit));
-        sb.Append(", Status=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Status));
-        sb.Append(", FeeUsd=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.FeeUsd));
-        sb.Append(", Coverage=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Coverage));
-        sb.Append(", Object=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Object));
+        sb.Append(", AdoptedAt=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.AdoptedAt));
+        sb.Append(", HomeVisit=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.HomeVisit));
+        sb.Append(", Status=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Status));
+        sb.Append(", FeeUsd=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.FeeUsd));
+        sb.Append(", Coverage=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Coverage));
+        sb.Append(", Object=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Object));
         sb.Append(", Type=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Type));
         sb.Append(", Class=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Class));
         sb.Append('}');

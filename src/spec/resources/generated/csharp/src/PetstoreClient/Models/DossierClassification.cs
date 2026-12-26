@@ -14,6 +14,7 @@ namespace PetstoreClient.Models;
 
 public record DossierClassification
 {
+    
     [JsonConverter(typeof(TemplateEnumConverter))]
     public enum TemplateEnum
     {
@@ -29,55 +30,37 @@ public record DossierClassification
     /// </summary>
     internal sealed class TemplateEnumConverter : JsonConverter<TemplateEnum>
     {
-        public override TemplateEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override TemplateEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "confidential" => TemplateEnum.Confidential,
                 "open" => TemplateEnum.Open,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum TemplateEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum TemplateEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            TemplateEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, TemplateEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    TemplateEnum.Confidential => "confidential",
-                    TemplateEnum.Open => "open",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum TemplateEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                TemplateEnum.Confidential => "confidential",
+                TemplateEnum.Open => "open",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum TemplateEnum")
+            }, options);
         }
     }
 
     [JsonPropertyName("$template")]
     public TemplateEnum? Template { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(DossierClassification? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<TemplateEnum?>.Default.Equals(this.Template, other.Template)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<TemplateEnum?>.Default.Equals(this.Template, other.Template));
     }
 
     public override int GetHashCode()
@@ -92,8 +75,7 @@ public record DossierClassification
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Template=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Template));
+        sb.Append("Template=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Template));
         sb.Append('}');
         return sb.ToString();
     }

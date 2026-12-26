@@ -14,21 +14,20 @@ namespace PetstoreClient.Models;
 
 public record PetNotePage
 {
+    
     [JsonPropertyName("rows")]
     public List<string>? Rows { get; init; }
 
     [JsonPropertyName("following")]
     public string? Following { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PetNotePage? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Rows, other.Rows)
-                    && EqualityComparer<string?>.Default.Equals(this.Following, other.Following)
-            );
+                    && EqualityComparer<string?>.Default.Equals(this.Following, other.Following));
     }
 
     public override int GetHashCode()
@@ -45,8 +44,7 @@ public record PetNotePage
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Rows=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Rows));
-        sb.Append(", Following=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Following));
+        sb.Append(", Following=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Following));
         sb.Append('}');
         return sb.ToString();
     }

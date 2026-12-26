@@ -26,8 +26,7 @@ public class EventStreamTest
         return new ByteStream(
             200,
             ResponseHeaders.From(new Dictionary<string, string> { ["content-type"] = contentType }),
-            new MemoryStream(Encoding.UTF8.GetBytes(text))
-        );
+            new MemoryStream(Encoding.UTF8.GetBytes(text)));
     }
 
     private static ByteStream NoContent()
@@ -35,21 +34,11 @@ public class EventStreamTest
         return new ByteStream(204, ResponseHeaders.Empty, new MemoryStream());
     }
 
-    private static async global::System.Threading.Tasks.Task<List<EventStream.RawEvent>> ParseAsync(
-        string text
-    )
+    private static async global::System.Threading.Tasks.Task<List<EventStream.RawEvent>> ParseAsync(string text)
     {
-        EventStream.SseParser parser = new(
-            new MemoryStream(Encoding.UTF8.GetBytes(text)),
-            1024,
-            null
-        );
+        EventStream.SseParser parser = new(new MemoryStream(Encoding.UTF8.GetBytes(text)), 1024, null);
         List<EventStream.RawEvent> events = [];
-        for (
-            EventStream.RawEvent? next = await parser.NextAsync(default);
-            next is not null;
-            next = await parser.NextAsync(default)
-        )
+        for (EventStream.RawEvent? next = await parser.NextAsync(default); next is not null; next = await parser.NextAsync(default))
         {
             events.Add(next);
         }
@@ -58,13 +47,7 @@ public class EventStreamTest
 
     private static async global::System.Threading.Tasks.Task<List<string>> LinesAsync(string text)
     {
-        using JsonLinesStream<string> stream = new(
-            Bytes(text),
-            line => line,
-            1024,
-            "GET",
-            "/items"
-        );
+        using JsonLinesStream<string> stream = new(Bytes(text), line => line, 1024, "GET", "/items");
         List<string> items = [];
         await foreach (string item in stream)
         {
@@ -75,14 +58,7 @@ public class EventStreamTest
 
     private static async global::System.Threading.Tasks.Task<List<string>> RecordsAsync(string text)
     {
-        using JsonLinesStream<string> stream = new(
-            Bytes(text),
-            value => value,
-            1024,
-            "GET",
-            "/items",
-            true
-        );
+        using JsonLinesStream<string> stream = new(Bytes(text), value => value, 1024, "GET", "/items", true);
         List<string> items = [];
         await foreach (string item in stream)
         {
@@ -91,18 +67,9 @@ public class EventStreamTest
         return items;
     }
 
-    private static async global::System.Threading.Tasks.Task<List<string>> PartsAsync(
-        string text,
-        string contentType
-    )
+    private static async global::System.Threading.Tasks.Task<List<string>> PartsAsync(string text, string contentType)
     {
-        using JsonLinesStream<string> stream = new(
-            Bytes(text, contentType),
-            part => part,
-            1024,
-            "GET",
-            "/items"
-        );
+        using JsonLinesStream<string> stream = new(Bytes(text, contentType), part => part, 1024, "GET", "/items");
         List<string> items = [];
         await foreach (string item in stream)
         {
@@ -116,10 +83,7 @@ public class EventStreamTest
     {
         public List<string> LastIds { get; } = [];
 
-        public global::System.Threading.Tasks.Task<ByteStream> OpenAsync(
-            string lastEventId,
-            CancellationToken cancellationToken
-        )
+        public global::System.Threading.Tasks.Task<ByteStream> OpenAsync(string lastEventId, CancellationToken cancellationToken)
         {
             LastIds.Add(lastEventId);
             object next = connections[Math.Min(LastIds.Count, connections.Length) - 1];
@@ -127,9 +91,7 @@ public class EventStreamTest
             {
                 return global::System.Threading.Tasks.Task.FromException<ByteStream>(failure);
             }
-            return global::System.Threading.Tasks.Task.FromResult(
-                next is ByteStream stream ? stream : Bytes((string)next)
-            );
+            return global::System.Threading.Tasks.Task.FromResult(next is ByteStream stream ? stream : Bytes((string)next));
         }
     }
 
@@ -139,30 +101,14 @@ public class EventStreamTest
     }
 
     private static global::System.Threading.Tasks.Task<SseStream<string>> SseAsync(
-        Script script,
-        StreamOptions options,
-        bool hasBody = false,
-        bool singleUseBody = false
-    )
+        Script script, StreamOptions options, bool hasBody = false, bool singleUseBody = false)
     {
         return SseStream<string>.OpenAsync(
-            script.OpenAsync,
-            null,
-            null,
-            options,
-            hasBody,
-            singleUseBody,
-            hasBody ? "POST" : "GET",
-            "/events",
-            TimeProvider.System,
-            true,
-            default
-        );
+            script.OpenAsync, null, null, options, hasBody, singleUseBody, hasBody ? "POST" : "GET", "/events",
+            TimeProvider.System, true, default);
     }
 
-    private static async global::System.Threading.Tasks.Task<List<string?>> DataOfAsync(
-        SseStream<string> stream
-    )
+    private static async global::System.Threading.Tasks.Task<List<string?>> DataOfAsync(SseStream<string> stream)
     {
         List<string?> data = [];
         await foreach (ServerSentEvent<string> item in stream)
@@ -172,67 +118,47 @@ public class EventStreamTest
         return data;
     }
 
-    [Fact(
-        DisplayName = "a JSON Lines stream yields one decoded item per line and skips blank lines"
-    )]
+    [Fact(DisplayName = "a JSON Lines stream yields one decoded item per line and skips blank lines")]
     [Trait("bhv", "streaming002")]
     public async global::System.Threading.Tasks.Task AJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines()
     {
         Assert.Equal(["a", "b", "c"], await LinesAsync("a\n\n  \nb\nc\n"));
     }
 
-    [Fact(
-        DisplayName = "a JSON Lines stream accepts CRLF line ends and a last line without a newline"
-    )]
+    [Fact(DisplayName = "a JSON Lines stream accepts CRLF line ends and a last line without a newline")]
     [Trait("bhv", "streaming003")]
     public async global::System.Threading.Tasks.Task AJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline()
     {
         Assert.Equal(["a", "b", "c"], await LinesAsync("a\r\nb\r\nc"));
     }
 
-    [Fact(
-        DisplayName = "a JSON Lines line that does not decode raises a serialization error naming its line"
-    )]
+    [Fact(DisplayName = "a JSON Lines line that does not decode raises a serialization error naming its line")]
     [Trait("bhv", "streaming004")]
     public async global::System.Threading.Tasks.Task AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine()
     {
         using JsonLinesStream<int> stream = new(
             Bytes("1\n2\nnope\n4\n"),
-            line =>
-                int.TryParse(
-                    line,
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    out int number
-                )
-                    ? number
-                    : throw new SerializationException("not a number"),
+            line => int.TryParse(line, System.Globalization.CultureInfo.InvariantCulture, out int number)
+                ? number
+                : throw new SerializationException("not a number"),
             1024,
             "GET",
-            "/items"
-        );
+            "/items");
         Assert.True(await stream.MoveNextAsync(default));
         Assert.Equal(1, stream.Current);
         Assert.True(await stream.MoveNextAsync(default));
         Assert.Equal(2, stream.Current);
 
-        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(
-            async () =>
-            {
-                _ = await stream.MoveNextAsync(default);
-            }
-        );
+        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(async () =>
+        {
+            _ = await stream.MoveNextAsync(default);
+        });
 
-        Assert.Contains(
-            "Line 3 of the JSON Lines response does not decode: ",
-            failure.Message,
-            StringComparison.Ordinal
-        );
+        Assert.Contains("Line 3 of the JSON Lines response does not decode: ", failure.Message, StringComparison.Ordinal);
         Assert.False(await stream.MoveNextAsync(default), "the stream ended at the bad line");
     }
 
-    [Fact(
-        DisplayName = "a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record"
-    )]
+    [Fact(DisplayName = "a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record")]
     [Trait("bhv", "streaming801")]
     public async global::System.Threading.Tasks.Task ANullItemOfAJSONLinesOrJSONSequenceStreamRaisesTheSerializationErrorNamingItsLineOrRecord()
     {
@@ -241,22 +167,16 @@ public class EventStreamTest
             line => line == "null" ? null : line,
             1024,
             "GET",
-            "/items"
-        );
+            "/items");
         Assert.True(await lines.MoveNextAsync(default));
         Assert.Equal("{\"a\":1}", lines.Current);
 
-        SerializationException lineFailure = await Assert.ThrowsAsync<SerializationException>(
-            async () =>
-            {
-                _ = await lines.MoveNextAsync(default);
-            }
-        );
+        SerializationException lineFailure = await Assert.ThrowsAsync<SerializationException>(async () =>
+        {
+            _ = await lines.MoveNextAsync(default);
+        });
 
-        Assert.Equal(
-            "Line 2 of the JSON Lines response does not decode: the item is null",
-            lineFailure.Message
-        );
+        Assert.Equal("Line 2 of the JSON Lines response does not decode: the item is null", lineFailure.Message);
         Assert.False(await lines.MoveNextAsync(default), "the stream ended at the null item");
 
         using JsonLinesStream<string> records = new(
@@ -265,42 +185,30 @@ public class EventStreamTest
             1024,
             "GET",
             "/items",
-            true
-        );
+            true);
         Assert.True(await records.MoveNextAsync(default));
         Assert.Equal("{\"a\":1}", records.Current);
 
-        SerializationException recordFailure = await Assert.ThrowsAsync<SerializationException>(
-            async () =>
-            {
-                _ = await records.MoveNextAsync(default);
-            }
-        );
+        SerializationException recordFailure = await Assert.ThrowsAsync<SerializationException>(async () =>
+        {
+            _ = await records.MoveNextAsync(default);
+        });
 
-        Assert.Equal(
-            "Record 2 of the JSON sequence response does not decode: the item is null",
-            recordFailure.Message
-        );
+        Assert.Equal("Record 2 of the JSON sequence response does not decode: the item is null", recordFailure.Message);
     }
 
     [Fact(DisplayName = "a JSON sequence stream yields one decoded item per record")]
     [Trait("bhv", "streaming034")]
     public async global::System.Threading.Tasks.Task AJSONSequenceStreamYieldsOneDecodedItemPerRecord()
     {
-        Assert.Equal(
-            ["{\"a\":1}", "{\"b\":2}"],
-            await RecordsAsync("\u001e{\"a\":1}\n\u001e{\"b\":2}\n")
-        );
+        Assert.Equal(["{\"a\":1}", "{\"b\":2}"], await RecordsAsync("\u001e{\"a\":1}\n\u001e{\"b\":2}\n"));
     }
 
     [Fact(DisplayName = "a JSON sequence record may span several lines")]
     [Trait("bhv", "streaming035")]
     public async global::System.Threading.Tasks.Task AJSONSequenceRecordMaySpanSeveralLines()
     {
-        Assert.Equal(
-            ["{\"a\":\n1}", "[2,\n3]"],
-            await RecordsAsync("\u001e{\"a\":\n1}\n\u001e[2,\n3]\n")
-        );
+        Assert.Equal(["{\"a\":\n1}", "[2,\n3]"], await RecordsAsync("\u001e{\"a\":\n1}\n\u001e[2,\n3]\n"));
     }
 
     [Fact(DisplayName = "an empty JSON sequence record is skipped")]
@@ -310,62 +218,43 @@ public class EventStreamTest
         Assert.Equal(["{\"a\":1}"], await RecordsAsync("\u001e\n\u001e{\"a\":1}\n\u001e  \n"));
     }
 
-    [Fact(
-        DisplayName = "a JSON sequence record that does not decode names its record number and ends the stream"
-    )]
+    [Fact(DisplayName = "a JSON sequence record that does not decode names its record number and ends the stream")]
     [Trait("bhv", "streaming037")]
     public async global::System.Threading.Tasks.Task AJSONSequenceRecordThatDoesNotDecodeNamesItsRecordNumberAndEndsTheStream()
     {
         using JsonLinesStream<int> stream = new(
             Bytes("\u001e1\n\u001e2\n\u001enope\n\u001e4\n"),
-            value =>
-                int.TryParse(
-                    value,
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    out int number
-                )
-                    ? number
-                    : throw new SerializationException("not a number"),
+            value => int.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out int number)
+                ? number
+                : throw new SerializationException("not a number"),
             1024,
             "GET",
             "/items",
-            true
-        );
+            true);
         Assert.True(await stream.MoveNextAsync(default));
         Assert.Equal(1, stream.Current);
         Assert.True(await stream.MoveNextAsync(default));
         Assert.Equal(2, stream.Current);
 
-        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(
-            async () =>
-            {
-                _ = await stream.MoveNextAsync(default);
-            }
-        );
+        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(async () =>
+        {
+            _ = await stream.MoveNextAsync(default);
+        });
 
-        Assert.Contains(
-            "Record 3 of the JSON sequence response does not decode: ",
-            failure.Message,
-            StringComparison.Ordinal
-        );
+        Assert.Contains("Record 3 of the JSON sequence response does not decode: ", failure.Message, StringComparison.Ordinal);
         Assert.False(await stream.MoveNextAsync(default), "the stream ended at the bad record");
     }
 
-    [Fact(
-        DisplayName = "a JSON sequence body with no record separator is a serialization error naming record 1"
-    )]
+    [Fact(DisplayName = "a JSON sequence body with no record separator is a serialization error naming record 1")]
     [Trait("bhv", "streaming038")]
     public async global::System.Threading.Tasks.Task AJSONSequenceBodyWithNoRecordSeparatorIsASerializationErrorNamingRecordOne()
     {
-        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(() =>
-            RecordsAsync("{\"a\":1}\n")
-        );
+        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(
+            () => RecordsAsync("{\"a\":1}\n"));
         Assert.Contains("Record 1", failure.Message, StringComparison.Ordinal);
     }
 
-    [Fact(
-        DisplayName = "a multipart/mixed stream yields one decoded item per part and ignores the preamble and the epilogue"
-    )]
+    [Fact(DisplayName = "a multipart/mixed stream yields one decoded item per part and ignores the preamble and the epilogue")]
     [Trait("bhv", "streaming039")]
     public async global::System.Threading.Tasks.Task AMultipartStreamYieldsOneDecodedItemPerPartAndIgnoresThePreambleAndTheEpilogue()
     {
@@ -373,9 +262,7 @@ public class EventStreamTest
             ["a", "b"],
             await PartsAsync(
                 "preamble\r\n--XYZ\r\nContent-Type: application/json\r\n\r\na\r\n--XYZ\r\n\r\nb\r\n--XYZ--\r\nepilogue\r\n",
-                "multipart/mixed; boundary=XYZ"
-            )
-        );
+                "multipart/mixed; boundary=XYZ"));
     }
 
     [Fact(DisplayName = "a multipart part may span several lines")]
@@ -384,27 +271,17 @@ public class EventStreamTest
     {
         Assert.Equal(
             ["{\"a\":\n1}"],
-            await PartsAsync("--XYZ\n\n{\"a\":\n1}\n--XYZ--\n", "multipart/mixed; boundary=\"XYZ\"")
-        );
+            await PartsAsync("--XYZ\n\n{\"a\":\n1}\n--XYZ--\n", "multipart/mixed; boundary=\"XYZ\""));
     }
 
-    [Fact(
-        DisplayName = "the first boundary parameter is used and a lone quote stays in the boundary"
-    )]
+    [Fact(DisplayName = "the first boundary parameter is used and a lone quote stays in the boundary")]
     [Trait("bhv", "langcsharp078")]
     public async global::System.Threading.Tasks.Task TheFirstBoundaryParameterIsUsedAndALoneQuoteStaysInTheBoundary()
     {
         Assert.Equal(
             ["a"],
-            await PartsAsync(
-                "--A\n\na\n--A--\n--B\n\nb\n--B--\n",
-                "multipart/mixed; boundary=A; boundary=B"
-            )
-        );
-        Assert.Equal(
-            ["a"],
-            await PartsAsync("--\"A\n\na\n--\"A--\n", "multipart/mixed; boundary=\"A")
-        );
+            await PartsAsync("--A\n\na\n--A--\n--B\n\nb\n--B--\n", "multipart/mixed; boundary=A; boundary=B"));
+        Assert.Equal(["a"], await PartsAsync("--\"A\n\na\n--\"A--\n", "multipart/mixed; boundary=\"A"));
     }
 
     [Fact(DisplayName = "an SSE stream exposes the id of the last event it read")]
@@ -412,9 +289,7 @@ public class EventStreamTest
     public async global::System.Threading.Tasks.Task AnSSEStreamExposesTheIdOfTheLastEventItRead()
     {
         await using SseStream<string> stream = await SseAsync(
-            new Script("id: 7\ndata: one\n\n"),
-            Fast()
-        );
+            new Script("id: 7\ndata: one\n\n"), Fast());
         Assert.Equal(string.Empty, stream.LastEventId);
 
         _ = await stream.AdvanceAsync(default);
@@ -426,70 +301,48 @@ public class EventStreamTest
     [Trait("bhv", "streaming041")]
     public async global::System.Threading.Tasks.Task AnEmptyMultipartPartIsSkipped()
     {
-        Assert.Equal(
-            ["a"],
-            await PartsAsync("--XYZ\n\n\n--XYZ\n\na\n--XYZ--\n", "multipart/mixed; boundary=XYZ")
-        );
+        Assert.Equal(["a"], await PartsAsync("--XYZ\n\n\n--XYZ\n\na\n--XYZ--\n", "multipart/mixed; boundary=XYZ"));
     }
 
-    [Fact(
-        DisplayName = "a multipart part that does not decode names its part number and ends the stream"
-    )]
+    [Fact(DisplayName = "a multipart part that does not decode names its part number and ends the stream")]
     [Trait("bhv", "streaming042")]
     public async global::System.Threading.Tasks.Task AMultipartPartThatDoesNotDecodeNamesItsPartNumberAndEndsTheStream()
     {
         using JsonLinesStream<int> stream = new(
-            Bytes(
-                "--XYZ\n\n1\n--XYZ\n\n2\n--XYZ\n\nnope\n--XYZ\n\n4\n--XYZ--\n",
-                "multipart/mixed; boundary=XYZ"
-            ),
-            value =>
-                int.TryParse(
-                    value,
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    out int number
-                )
-                    ? number
-                    : throw new SerializationException("not a number"),
+            Bytes("--XYZ\n\n1\n--XYZ\n\n2\n--XYZ\n\nnope\n--XYZ\n\n4\n--XYZ--\n", "multipart/mixed; boundary=XYZ"),
+            value => int.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out int number)
+                ? number
+                : throw new SerializationException("not a number"),
             1024,
             "GET",
-            "/items"
-        );
+            "/items");
         Assert.True(await stream.MoveNextAsync(default));
         Assert.Equal(1, stream.Current);
         Assert.True(await stream.MoveNextAsync(default));
         Assert.Equal(2, stream.Current);
 
-        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(
-            async () =>
-            {
-                _ = await stream.MoveNextAsync(default);
-            }
-        );
+        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(async () =>
+        {
+            _ = await stream.MoveNextAsync(default);
+        });
 
         Assert.Contains("Part 3", failure.Message, StringComparison.Ordinal);
         Assert.False(await stream.MoveNextAsync(default), "the stream ended at the bad part");
     }
 
-    [Fact(
-        DisplayName = "a multipart body whose last part has no closing delimiter is still decoded"
-    )]
+    [Fact(DisplayName = "a multipart body whose last part has no closing delimiter is still decoded")]
     [Trait("bhv", "streaming043")]
     public async global::System.Threading.Tasks.Task AMultipartBodyWhoseLastPartHasNoClosingDelimiterIsStillDecoded()
     {
-        Assert.Equal(
-            ["a", "b"],
-            await PartsAsync("--XYZ\n\na\n--XYZ\n\nb", "multipart/mixed; boundary=XYZ")
-        );
+        Assert.Equal(["a", "b"], await PartsAsync("--XYZ\n\na\n--XYZ\n\nb", "multipart/mixed; boundary=XYZ"));
     }
 
     [Fact(DisplayName = "a multipart/mixed response with no boundary is a serialization error")]
     [Trait("bhv", "streaming044")]
     public async global::System.Threading.Tasks.Task AMultipartMixedResponseWithNoBoundaryIsASerializationError()
     {
-        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(() =>
-            PartsAsync("--XYZ\n\na\n--XYZ--\n", "multipart/mixed")
-        );
+        SerializationException failure = await Assert.ThrowsAsync<SerializationException>(
+            () => PartsAsync("--XYZ\n\na\n--XYZ--\n", "multipart/mixed"));
         Assert.Contains("no boundary", failure.Message, StringComparison.Ordinal);
     }
 
@@ -498,75 +351,44 @@ public class EventStreamTest
     public async global::System.Threading.Tasks.Task AJSONStreamIsReadInTheFramingOfItsResponseContentType()
     {
         using JsonLinesStream<string> stream = new(
-            Bytes("1\n2\n", "application/jsonl"),
-            line => line,
-            1024,
-            "GET",
-            "/items",
-            true
-        );
+            Bytes("1\n2\n", "application/jsonl"), line => line, 1024, "GET", "/items", true);
         List<string> lines = [];
         await foreach (string line in stream)
         {
             lines.Add(line);
         }
         Assert.Equal(["1", "2"], lines);
-        Assert.Equal(
-            ["1", "2"],
-            await PartsAsync("\u001e1\n\u001e2\n", "application/json-seq; charset=utf-8")
-        );
+        Assert.Equal(["1", "2"], await PartsAsync("\u001e1\n\u001e2\n", "application/json-seq; charset=utf-8"));
     }
 
-    [Fact(
-        DisplayName = "a line or event longer than the limit raises a serialization error and ends the stream"
-    )]
+    [Fact(DisplayName = "a line or event longer than the limit raises a serialization error and ends the stream")]
     [Trait("bhv", "streaming005")]
     public async global::System.Threading.Tasks.Task ALineOrEventLongerThanTheLimitRaisesASerializationErrorAndEndsTheStream()
     {
         using JsonLinesStream<string> lines = new(
-            Bytes("ok\n" + new string('x', 50) + "\nlater\n"),
-            line => line,
-            10,
-            "GET",
-            "/items"
-        );
+            Bytes("ok\n" + new string('x', 50) + "\nlater\n"), line => line, 10, "GET", "/items");
         Assert.True(await lines.MoveNextAsync(default));
         Assert.Equal("ok", lines.Current);
-        SerializationException tooLong = await Assert.ThrowsAsync<SerializationException>(
-            async () =>
-            {
-                _ = await lines.MoveNextAsync(default);
-            }
-        );
-        Assert.Contains(
-            "Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes",
-            tooLong.Message,
-            StringComparison.Ordinal
-        );
+        SerializationException tooLong = await Assert.ThrowsAsync<SerializationException>(async () =>
+        {
+            _ = await lines.MoveNextAsync(default);
+        });
+        Assert.Contains("Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes", tooLong.Message, StringComparison.Ordinal);
         Assert.False(await lines.MoveNextAsync(default));
 
         await using SseStream<string> events = await SseAsync(
-            new Script("data: " + new string('y', 50) + "\n\n"),
-            new StreamOptions { MaxEventBytes = 10 }
-        );
+            new Script("data: " + new string('y', 50) + "\n\n"), new StreamOptions { MaxEventBytes = 10 });
         tooLong = await Assert.ThrowsAsync<SerializationException>(() => DataOfAsync(events));
-        Assert.Contains(
-            "An event of the stream is too long: A line is longer than 10 bytes",
-            tooLong.Message,
-            StringComparison.Ordinal
-        );
+        Assert.Contains("An event of the stream is too long: A line is longer than 10 bytes", tooLong.Message, StringComparison.Ordinal);
         Assert.Empty(await DataOfAsync(events));
     }
 
-    [Fact(
-        DisplayName = "an SSE stream yields the id event data and retry of each event with message as default"
-    )]
+    [Fact(DisplayName = "an SSE stream yields the id event data and retry of each event with message as default")]
     [Trait("bhv", "sse001")]
     public async global::System.Threading.Tasks.Task AnSSEStreamYieldsTheIdEventDataAndRetryOfEachEventWithMessageAsDefault()
     {
         List<EventStream.RawEvent> events = await ParseAsync(
-            "id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n"
-        );
+            "id: 7\nevent: tick\nretry: 250\ndata: one\n\ndata: two\n\n");
         Assert.Equal(2, events.Count);
         Assert.Equal(new EventStream.RawEvent("7", "tick", "one", 250L), events[0]);
         Assert.Equal("message", events[1].Event);
@@ -574,9 +396,7 @@ public class EventStreamTest
         Assert.Equal("7", events[1].Id);
 
         await using SseStream<string> stream = await SseAsync(
-            new Script("id: 7\nevent: tick\nretry: 250\ndata: one\n\n"),
-            Fast()
-        );
+            new Script("id: 7\nevent: tick\nretry: 250\ndata: one\n\n"), Fast());
         ServerSentEvent<string> first = (await stream.AdvanceAsync(default))!;
         Assert.Equal("7", first.Id);
         Assert.Equal("tick", first.Event);
@@ -585,31 +405,23 @@ public class EventStreamTest
         Assert.Equal("one", first.Raw);
     }
 
-    [Fact(
-        DisplayName = "an SSE stream joins consecutive data lines with a newline and skips comment lines"
-    )]
+    [Fact(DisplayName = "an SSE stream joins consecutive data lines with a newline and skips comment lines")]
     [Trait("bhv", "sse002")]
     public async global::System.Threading.Tasks.Task AnSSEStreamJoinsConsecutiveDataLinesWithANewlineAndSkipsCommentLines()
     {
-        List<EventStream.RawEvent> events = await ParseAsync(
-            ": a comment\ndata: one\n: another\ndata: two\n\n"
-        );
+        List<EventStream.RawEvent> events = await ParseAsync(": a comment\ndata: one\n: another\ndata: two\n\n");
 
         Assert.Single(events);
         Assert.Equal("one\ntwo", events[0].Data);
     }
 
-    [Fact(
-        DisplayName = "an SSE stream drops a leading byte order mark and accepts CRLF and CRLF line ends"
-    )]
+    [Fact(DisplayName = "an SSE stream drops a leading byte order mark and accepts CRLF and CRLF line ends")]
     [Trait("bhv", "sse003")]
     public async global::System.Threading.Tasks.Task AnSSEStreamDropsALeadingByteOrderMarkAndAcceptsCRLFAndCRLFLineEnds()
     {
         foreach (string end in new[] { "\n", "\r", "\r\n" })
         {
-            List<EventStream.RawEvent> events = await ParseAsync(
-                "﻿data: a" + end + "data:  b" + end + end
-            );
+            List<EventStream.RawEvent> events = await ParseAsync("﻿data: a" + end + "data:  b" + end + end);
 
             Assert.Single(events);
             Assert.Equal("a\n b", events[0].Data);
@@ -617,39 +429,26 @@ public class EventStreamTest
         Assert.Equal("x", (await ParseAsync("data:x\n\n"))[0].Data);
     }
 
-    [Fact(
-        DisplayName = "an SSE event with an empty data buffer is not delivered but its id is kept"
-    )]
+    [Fact(DisplayName = "an SSE event with an empty data buffer is not delivered but its id is kept")]
     [Trait("bhv", "sse004")]
     public async global::System.Threading.Tasks.Task AnSSEEventWithAnEmptyDataBufferIsNotDeliveredButItsIdIsKept()
     {
-        EventStream.SseParser parser = new(
-            new MemoryStream(Encoding.UTF8.GetBytes("id: 9\n\n")),
-            1024,
-            null
-        );
+        EventStream.SseParser parser = new(new MemoryStream(Encoding.UTF8.GetBytes("id: 9\n\n")), 1024, null);
 
         Assert.Null(await parser.NextAsync(default));
         Assert.Equal("9", parser.LastEventId);
     }
 
-    [Fact(
-        DisplayName = "an SSE data payload that does not decode raises a serialization error and ends the stream"
-    )]
+    [Fact(DisplayName = "an SSE data payload that does not decode raises a serialization error and ends the stream")]
     [Trait("bhv", "sse005")]
     public async global::System.Threading.Tasks.Task AnSSEDataPayloadThatDoesNotDecodeRaisesASerializationErrorAndEndsTheStream()
     {
         Script script = new("data: 1\n\ndata: oops\n\ndata: 3\n\n");
         await using SseStream<int> stream = await SseStream<int>.OpenAsync(
             script.OpenAsync,
-            data =>
-                int.TryParse(
-                    data,
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    out int number
-                )
-                    ? number
-                    : throw new SerializationException("not a number"),
+            data => int.TryParse(data, System.Globalization.CultureInfo.InvariantCulture, out int number)
+                ? number
+                : throw new SerializationException("not a number"),
             null,
             Fast(),
             false,
@@ -658,8 +457,7 @@ public class EventStreamTest
             "/events",
             TimeProvider.System,
             true,
-            default
-        );
+            default);
 
         Assert.Equal(1, (await stream.AdvanceAsync(default))!.Data);
         _ = await Assert.ThrowsAsync<SerializationException>(async () =>
@@ -672,9 +470,7 @@ public class EventStreamTest
         Assert.Null(await stream.AdvanceAsync(default));
     }
 
-    [Fact(
-        DisplayName = "an SSE reconnect waits the server retry value else a delay that doubles up to a cap"
-    )]
+    [Fact(DisplayName = "an SSE reconnect waits the server retry value else a delay that doubles up to a cap")]
     [Trait("bhv", "sse008")]
     public void AnSSEReconnectWaitsTheServerRetryValueElseADelayThatDoublesUpToACap()
     {
@@ -682,17 +478,12 @@ public class EventStreamTest
         Assert.Equal(1000L, SseStream<string>.ReconnectWaitMilliseconds(1, 1000, null, null, 0.0));
         Assert.Equal(2000L, SseStream<string>.ReconnectWaitMilliseconds(2, 1000, null, null, 0.0));
         Assert.Equal(4000L, SseStream<string>.ReconnectWaitMilliseconds(3, 1000, null, null, 0.0));
-        Assert.Equal(
-            30_000L,
-            SseStream<string>.ReconnectWaitMilliseconds(10, 1000, null, null, 0.0)
-        );
+        Assert.Equal(30_000L, SseStream<string>.ReconnectWaitMilliseconds(10, 1000, null, null, 0.0));
         Assert.Equal(750L, SseStream<string>.ReconnectWaitMilliseconds(1, 1000, null, null, 1.0));
         Assert.Equal(5000L, SseStream<string>.ReconnectWaitMilliseconds(1, 1000, null, 5000L, 0.0));
     }
 
-    [Fact(
-        DisplayName = "an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure"
-    )]
+    [Fact(DisplayName = "an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure")]
     [Trait("bhv", "sse009")]
     public async global::System.Threading.Tasks.Task AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure()
     {
@@ -710,9 +501,7 @@ public class EventStreamTest
     {
         Script script = new("data: a\n\n", "data: b\n\n", "data: c\n\n", "");
         await using SseStream<string> stream = await SseAsync(
-            script,
-            new StreamOptions { ReconnectDelay = 1, MaxReconnects = 1 }
-        );
+            script, new StreamOptions { ReconnectDelay = 1, MaxReconnects = 1 });
         List<string?> seen = [];
 
         _ = await Assert.ThrowsAnyAsync<NetworkException>(async () =>
@@ -726,9 +515,7 @@ public class EventStreamTest
         Assert.Equal(["a", "b", "c"], seen);
     }
 
-    [Fact(
-        DisplayName = "an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream"
-    )]
+    [Fact(DisplayName = "an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream")]
     [Trait("bhv", "sse011")]
     public async global::System.Threading.Tasks.Task AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse()
     {
@@ -739,28 +526,17 @@ public class EventStreamTest
         }
         Assert.Single(none.LastIds);
 
-        Script refused = new(
-            "data: a\n\n",
-            new ApiException(404, "missing", ResponseHeaders.Empty, "{}")
-        );
+        Script refused = new("data: a\n\n", new ApiException(404, "missing", ResponseHeaders.Empty, "{}"));
         await using (SseStream<string> stream = await SseAsync(refused, Fast()))
         {
-            ApiException failure = await Assert.ThrowsAsync<ApiException>(() =>
-                DataOfAsync(stream)
-            );
+            ApiException failure = await Assert.ThrowsAsync<ApiException>(() => DataOfAsync(stream));
             Assert.Equal(404, failure.StatusCode);
         }
 
         Script wrongType = new(
             "data: a\n\n",
             new ByteStream(
-                200,
-                ResponseHeaders.From(
-                    new Dictionary<string, string> { ["content-type"] = "text/html" }
-                ),
-                new MemoryStream()
-            )
-        );
+                200, ResponseHeaders.From(new Dictionary<string, string> { ["content-type"] = "text/html" }), new MemoryStream()));
         await using (SseStream<string> stream = await SseAsync(wrongType, Fast()))
         {
             _ = await Assert.ThrowsAsync<SerializationException>(() => DataOfAsync(stream));
@@ -775,14 +551,9 @@ public class EventStreamTest
         foreach (int value in new[] { -2, -5 })
         {
             Script script = new("data: a\n\n");
-            ArgumentException refusal = await Assert.ThrowsAsync<ArgumentException>(() =>
-                SseAsync(script, new StreamOptions { MaxReconnects = value })
-            );
-            Assert.StartsWith(
-                $"Invalid maxReconnects: must be -1 or more (got {value})",
-                refusal.Message,
-                StringComparison.Ordinal
-            );
+            ArgumentException refusal = await Assert.ThrowsAsync<ArgumentException>(
+                () => SseAsync(script, new StreamOptions { MaxReconnects = value }));
+            Assert.StartsWith($"Invalid maxReconnects: must be -1 or more (got {value})", refusal.Message, StringComparison.Ordinal);
             Assert.Empty(script.LastIds);
         }
     }
@@ -794,14 +565,9 @@ public class EventStreamTest
         foreach (int value in new[] { -1 })
         {
             Script script = new("data: a\n\n");
-            ArgumentException refusal = await Assert.ThrowsAsync<ArgumentException>(() =>
-                SseAsync(script, new StreamOptions { ReconnectDelay = value })
-            );
-            Assert.StartsWith(
-                $"Invalid reconnectDelay: must not be negative (got {value})",
-                refusal.Message,
-                StringComparison.Ordinal
-            );
+            ArgumentException refusal = await Assert.ThrowsAsync<ArgumentException>(
+                () => SseAsync(script, new StreamOptions { ReconnectDelay = value }));
+            Assert.StartsWith($"Invalid reconnectDelay: must not be negative (got {value})", refusal.Message, StringComparison.Ordinal);
             Assert.Empty(script.LastIds);
         }
     }
@@ -813,51 +579,29 @@ public class EventStreamTest
         foreach (int value in new[] { 0, -1 })
         {
             Script script = new("data: a\n\n");
-            ArgumentException refusal = await Assert.ThrowsAsync<ArgumentException>(() =>
-                SseAsync(script, new StreamOptions { MaxEventBytes = value })
-            );
-            Assert.StartsWith(
-                $"Invalid maxEventBytes: must be positive (got {value})",
-                refusal.Message,
-                StringComparison.Ordinal
-            );
+            ArgumentException refusal = await Assert.ThrowsAsync<ArgumentException>(
+                () => SseAsync(script, new StreamOptions { MaxEventBytes = value }));
+            Assert.StartsWith($"Invalid maxEventBytes: must be positive (got {value})", refusal.Message, StringComparison.Ordinal);
             Assert.Empty(script.LastIds);
         }
     }
 
-    [Theory(
-        DisplayName = "an event stream reconnect reads the retry after header by the same grammar"
-    )]
+    [Theory(DisplayName = "an event stream reconnect reads the retry after header by the same grammar")]
     [Trait("bhv", "sse033")]
     [InlineData("1.5", 1501)]
     [InlineData("Sunday, 06-Nov-94 08:49:47 GMT", 1)]
     [InlineData("1e1", 3)]
-    public async global::System.Threading.Tasks.Task AnEventStreamReconnectReadsTheRetryAfterHeaderByTheSameGrammar(
-        string value,
-        int millis
-    )
+    public async global::System.Threading.Tasks.Task AnEventStreamReconnectReadsTheRetryAfterHeaderByTheSameGrammar(string value, int millis)
     {
         var busy = new ApiException(
             503,
             "busy",
             ResponseHeaders.From(new Dictionary<string, string> { ["retry-after"] = value }),
-            "{}"
-        );
+            "{}");
         Script script = new("data: a\n\n", busy, NoContent());
         var time = new FakeTimeProvider();
         await using SseStream<string> stream = await SseStream<string>.OpenAsync(
-            script.OpenAsync,
-            null,
-            null,
-            Fast(),
-            false,
-            false,
-            "GET",
-            "/events",
-            time,
-            false,
-            default
-        );
+            script.OpenAsync, null, null, Fast(), false, false, "GET", "/events", time, false, default);
         DateTimeOffset start = time.GetUtcNow();
 
         await time.DriveAsync(DataOfAsync(stream));
@@ -865,17 +609,12 @@ public class EventStreamTest
         Assert.Equal(millis, (time.GetUtcNow() - start).TotalMilliseconds);
     }
 
-    [Fact(
-        DisplayName = "an SSE retry field that is not digits and an id containing NUL are ignored"
-    )]
+    [Fact(DisplayName = "an SSE retry field that is not digits and an id containing NUL are ignored")]
     [Trait("bhv", "sse014")]
     public async global::System.Threading.Tasks.Task AnSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored()
     {
         EventStream.SseParser parser = new(
-            new MemoryStream(Encoding.UTF8.GetBytes("retry: 12x\nid: a\0b\ndata: x\n\n")),
-            1024,
-            null
-        );
+            new MemoryStream(Encoding.UTF8.GetBytes("retry: 12x\nid: a\0b\ndata: x\n\n")), 1024, null);
 
         EventStream.RawEvent? raw = await parser.NextAsync(default);
 
@@ -885,9 +624,7 @@ public class EventStreamTest
         Assert.Null(parser.Retry);
     }
 
-    [Fact(
-        DisplayName = "an SSE request with a body is reconnected only when reconnect is on never a single use body"
-    )]
+    [Fact(DisplayName = "an SSE request with a body is reconnected only when reconnect is on never a single use body")]
     [Trait("bhv", "sse016")]
     public async global::System.Threading.Tasks.Task AnSSERequestWithABodyIsReconnectedOnlyWhenReconnectIsOnNeverASingleUseBody()
     {
@@ -899,35 +636,22 @@ public class EventStreamTest
         Assert.Single(off.LastIds);
 
         Script on = new("data: a\n\n", "data: b\n\n", NoContent());
-        await using (
-            SseStream<string> stream = await SseAsync(
-                on,
-                new StreamOptions { ReconnectDelay = 1, MaxReconnects = 2 },
-                hasBody: true
-            )
-        )
+        await using (SseStream<string> stream = await SseAsync(
+            on, new StreamOptions { ReconnectDelay = 1, MaxReconnects = 2 }, hasBody: true))
         {
             Assert.Equal(["a", "b"], await DataOfAsync(stream));
         }
 
         Script once = new("data: a\n\n", "data: b\n\n", NoContent());
-        await using (
-            SseStream<string> stream = await SseAsync(
-                once,
-                new StreamOptions { ReconnectDelay = 1, MaxReconnects = 5 },
-                hasBody: true,
-                singleUseBody: true
-            )
-        )
+        await using (SseStream<string> stream = await SseAsync(
+            once, new StreamOptions { ReconnectDelay = 1, MaxReconnects = 5 }, hasBody: true, singleUseBody: true))
         {
             Assert.Equal(["a"], await DataOfAsync(stream));
         }
         Assert.Single(once.LastIds);
     }
 
-    [Fact(
-        DisplayName = "an SSE event with an id and no data is not dispatched but updates the last event id"
-    )]
+    [Fact(DisplayName = "an SSE event with an id and no data is not dispatched but updates the last event id")]
     [Trait("bhv", "sse017")]
     public async global::System.Threading.Tasks.Task AnSSEEventWithAnIdAndNoDataIsNotDispatchedButUpdatesTheLastEventId()
     {
@@ -956,32 +680,17 @@ public class EventStreamTest
     {
         Script script = new("data: a\n\ndata: [DONE]\n\ndata: b\n\n");
         await using SseStream<string> stream = await SseStream<string>.OpenAsync(
-            script.OpenAsync,
-            null,
-            "[DONE]",
-            Fast(),
-            false,
-            false,
-            "GET",
-            "/events",
-            TimeProvider.System,
-            true,
-            default
-        );
+            script.OpenAsync, null, "[DONE]", Fast(), false, false, "GET", "/events", TimeProvider.System, true, default);
 
         Assert.Equal(["a"], await DataOfAsync(stream));
     }
 
-    [Fact(
-        DisplayName = "an SSE error event raises the API error with the status and data and is not reconnected"
-    )]
+    [Fact(DisplayName = "an SSE error event raises the API error with the status and data and is not reconnected")]
     [Trait("bhv", "sse022")]
     public async global::System.Threading.Tasks.Task AnSSEErrorEventRaisesTheAPIErrorWithTheStatusAndDataAndIsNotReconnected()
     {
         Script script = new(
-            "event: update\ndata: fine\n\nevent: error\ndata: {\"why\":\"bad\"}\n\n",
-            "data: again\n\n"
-        );
+            "event: update\ndata: fine\n\nevent: error\ndata: {\"why\":\"bad\"}\n\n", "data: again\n\n");
         await using SseStream<string> stream = await SseAsync(script, Fast());
 
         Assert.Equal("update", (await stream.AdvanceAsync(default))!.Event);

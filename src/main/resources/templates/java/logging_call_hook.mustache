@@ -22,7 +22,7 @@ import org.slf4j.spi.LoggingEventBuilder;
  *
  * <p>A call writes one record at debug level when it ends, with its data in key and value pairs, and
  * one at warn level before the wait of each retry. At trace level it also writes the names of the
- * headers. No record holds a header value, a query string, a body, the URL that was sent or a
+ * headers. No record holds a request header value, a query string, a body, the URL that was sent or a
  * credential. A failure is not logged as an error, because the caller receives it.
  *
  * <p>In a {@link CallHook#chain chain}, put it after {@link OpenTelemetryCallHook}, so that its

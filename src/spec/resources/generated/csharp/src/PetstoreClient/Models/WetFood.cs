@@ -24,7 +24,10 @@ public record WetFood : PetFood
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public WetFood() { }
+    public WetFood()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record WetFood : PetFood
     public WetFood(int volumeMl)
     {
         this.VolumeMl = volumeMl;
+
     }
 
     [JsonPropertyName("foodType")]
@@ -45,18 +49,16 @@ public record WetFood : PetFood
     [JsonRequired]
     [JsonPropertyName("volumeMl")]
     public required int VolumeMl { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(WetFood? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.FoodType, other.FoodType)
-                    && EqualityComparer<int>.Default.Equals(this.VolumeMl, other.VolumeMl)
-            );
+                    && EqualityComparer<int>.Default.Equals(this.VolumeMl, other.VolumeMl));
     }
 
     public override int GetHashCode()
@@ -72,10 +74,8 @@ public record WetFood : PetFood
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("FoodType=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.FoodType));
-        sb.Append(", VolumeMl=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.VolumeMl));
+        sb.Append("FoodType=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.FoodType));
+        sb.Append(", VolumeMl=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.VolumeMl));
         sb.Append('}');
         return sb.ToString();
     }

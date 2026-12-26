@@ -25,7 +25,10 @@ public record Account : global::System.Text.Json.Serialization.IJsonOnDeserializ
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public Account() { }
+    public Account()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -38,6 +41,7 @@ public record Account : global::System.Text.Json.Serialization.IJsonOnDeserializ
     public Account(string username)
     {
         this.Username = username;
+
     }
 
     /// <remarks>Read-only: set by the server, and still sent and received like any other property.</remarks>
@@ -57,7 +61,7 @@ public record Account : global::System.Text.Json.Serialization.IJsonOnDeserializ
     /// <remarks>Write-only: never returned by the server, and still sent and received like any other property.</remarks>
     [JsonPropertyName("password")]
     public SecretString? Password { get; init; }
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -68,10 +72,7 @@ public record Account : global::System.Text.Json.Serialization.IJsonOnDeserializ
     {
         if (_username is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "username",
-                "Required property 'username' on Account was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("username", "Required property 'username' on Account was null");
         }
     }
 
@@ -81,12 +82,10 @@ public record Account : global::System.Text.Json.Serialization.IJsonOnDeserializ
     public virtual bool Equals(Account? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<long?>.Default.Equals(this.Id, other.Id)
                     && EqualityComparer<string>.Default.Equals(this.Username, other.Username)
-                    && EqualityComparer<SecretString?>.Default.Equals(this.Password, other.Password)
-            );
+                    && EqualityComparer<SecretString?>.Default.Equals(this.Password, other.Password));
     }
 
     public override int GetHashCode()
@@ -104,8 +103,7 @@ public record Account : global::System.Text.Json.Serialization.IJsonOnDeserializ
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Id=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Id));
-        sb.Append(", Username=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Username));
+        sb.Append(", Username=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Username));
         sb.Append(", Password=").Append(this.Password is null ? "null" : "***");
         sb.Append('}');
         return sb.ToString();

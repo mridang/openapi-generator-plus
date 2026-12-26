@@ -14,21 +14,20 @@ namespace PetstoreClient.Models;
 
 public record Range
 {
+    
     [JsonPropertyName("min")]
     public string? Min { get; init; }
 
     [JsonPropertyName("max")]
     public string? Max { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Range? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.Min, other.Min)
-                    && EqualityComparer<string?>.Default.Equals(this.Max, other.Max)
-            );
+                    && EqualityComparer<string?>.Default.Equals(this.Max, other.Max));
     }
 
     public override int GetHashCode()

@@ -16,6 +16,7 @@ namespace PetstoreClient.Models;
 /// <summary>
 /// Insurance cover, including values that are keywords in some languages
 /// </summary>
+
 [JsonConverter(typeof(CoverageConverter))]
 public enum Coverage
 {
@@ -37,11 +38,7 @@ public enum Coverage
 /// </summary>
 internal sealed class CoverageConverter : JsonConverter<Coverage>
 {
-    public override Coverage Read(
-        ref Utf8JsonReader reader,
-        Type typeToConvert,
-        JsonSerializerOptions options
-    )
+    public override Coverage Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
@@ -50,23 +47,19 @@ internal sealed class CoverageConverter : JsonConverter<Coverage>
             "try" => Coverage.Try,
             "class" => Coverage.Class,
             "gold﻿" => Coverage.Gold,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Coverage"),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Coverage")
         };
     }
 
     public override void Write(Utf8JsonWriter writer, Coverage value, JsonSerializerOptions options)
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(
-            writer,
-            value switch
-            {
-                Coverage.Basic => "basic",
-                Coverage.Try => "try",
-                Coverage.Class => "class",
-                Coverage.Gold => "gold﻿",
-                _ => throw new JsonException($"Unexpected value '{value}' for enum Coverage"),
-            },
-            options
-        );
+        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+        {
+            Coverage.Basic => "basic",
+            Coverage.Try => "try",
+            Coverage.Class => "class",
+            Coverage.Gold => "gold﻿",
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Coverage")
+        }, options);
     }
 }

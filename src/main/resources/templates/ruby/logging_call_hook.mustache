@@ -9,7 +9,7 @@ module {{moduleName}}
   # A call writes one debug record when it ends and one warning before the wait
   # of each retry. A record is a Hash of field names to values, with its text
   # under +message+: the default formatter prints it as it is, and a formatter
-  # of your own can write it as JSON. No record holds a header value, a query
+  # of your own can write it as JSON. No record holds a request header value, a query
   # string, a body, the URL that was sent or a credential. A failure is not
   # logged as an error, because the caller receives it.
   #

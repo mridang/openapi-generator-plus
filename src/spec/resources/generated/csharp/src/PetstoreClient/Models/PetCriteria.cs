@@ -14,21 +14,20 @@ namespace PetstoreClient.Models;
 
 public record PetCriteria
 {
+    
     [JsonPropertyName("breed")]
     public string? Breed { get; init; }
 
     [JsonPropertyName("min_age")]
     public int? MinAge { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PetCriteria? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.Breed, other.Breed)
-                    && EqualityComparer<int?>.Default.Equals(this.MinAge, other.MinAge)
-            );
+                    && EqualityComparer<int?>.Default.Equals(this.MinAge, other.MinAge));
     }
 
     public override int GetHashCode()
@@ -45,8 +44,7 @@ public record PetCriteria
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Breed=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Breed));
-        sb.Append(", MinAge=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.MinAge));
+        sb.Append(", MinAge=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.MinAge));
         sb.Append('}');
         return sb.ToString();
     }

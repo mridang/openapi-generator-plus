@@ -14,17 +14,16 @@ namespace PetstoreClient.Models;
 
 public record DefaultedUnionHolder
 {
+    
     [JsonPropertyName("mode")]
     public IdOrCode? Mode { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(DefaultedUnionHolder? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<IdOrCode?>.Default.Equals(this.Mode, other.Mode)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<IdOrCode?>.Default.Equals(this.Mode, other.Mode));
     }
 
     public override int GetHashCode()

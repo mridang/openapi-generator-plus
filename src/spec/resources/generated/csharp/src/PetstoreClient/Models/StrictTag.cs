@@ -15,21 +15,20 @@ namespace PetstoreClient.Models;
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public record StrictTag
 {
+    
     [JsonPropertyName("id")]
     public long? Id { get; init; }
 
     [JsonPropertyName("name")]
     public string? Name { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(StrictTag? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<long?>.Default.Equals(this.Id, other.Id)
-                    && EqualityComparer<string?>.Default.Equals(this.Name, other.Name)
-            );
+                    && EqualityComparer<string?>.Default.Equals(this.Name, other.Name));
     }
 
     public override int GetHashCode()

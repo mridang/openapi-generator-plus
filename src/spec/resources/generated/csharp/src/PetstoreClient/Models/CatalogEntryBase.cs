@@ -24,7 +24,10 @@ public record CatalogEntryBase : global::System.Text.Json.Serialization.IJsonOnD
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public CatalogEntryBase() { }
+    public CatalogEntryBase()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record CatalogEntryBase : global::System.Text.Json.Serialization.IJsonOnD
     public CatalogEntryBase(string legacyCode)
     {
         this.LegacyCode = legacyCode;
+
     }
 
     /// <example>lc-1</example>
@@ -50,7 +54,7 @@ public record CatalogEntryBase : global::System.Text.Json.Serialization.IJsonOnD
     }
 
     private readonly string _legacyCode = null!;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -61,10 +65,7 @@ public record CatalogEntryBase : global::System.Text.Json.Serialization.IJsonOnD
     {
         if (_legacyCode is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "legacyCode",
-                "Required property 'legacyCode' on CatalogEntryBase was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("legacyCode", "Required property 'legacyCode' on CatalogEntryBase was null");
         }
     }
 
@@ -74,10 +75,8 @@ public record CatalogEntryBase : global::System.Text.Json.Serialization.IJsonOnD
     public virtual bool Equals(CatalogEntryBase? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<string>.Default.Equals(this.LegacyCode, other.LegacyCode)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<string>.Default.Equals(this.LegacyCode, other.LegacyCode));
     }
 
     public override int GetHashCode()
@@ -92,8 +91,7 @@ public record CatalogEntryBase : global::System.Text.Json.Serialization.IJsonOnD
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("LegacyCode=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.LegacyCode));
+        sb.Append("LegacyCode=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.LegacyCode));
         sb.Append('}');
         return sb.ToString();
     }

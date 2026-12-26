@@ -17,17 +17,16 @@ namespace PetstoreClient.Models;
 /// </summary>
 public record DossierStepGate
 {
+    
     [JsonPropertyName("condition")]
     public string? Condition { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(DossierStepGate? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<string?>.Default.Equals(this.Condition, other.Condition)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<string?>.Default.Equals(this.Condition, other.Condition));
     }
 
     public override int GetHashCode()
@@ -42,8 +41,7 @@ public record DossierStepGate
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Condition=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Condition));
+        sb.Append("Condition=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Condition));
         sb.Append('}');
         return sb.ToString();
     }

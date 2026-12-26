@@ -30,36 +30,24 @@ public enum TicketMood
 /// </summary>
 internal sealed class TicketMoodConverter : JsonConverter<TicketMood>
 {
-    public override TicketMood Read(
-        ref Utf8JsonReader reader,
-        Type typeToConvert,
-        JsonSerializerOptions options
-    )
+    public override TicketMood Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
         {
             "calm" => TicketMood.Calm,
             "urgent" => TicketMood.Urgent,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum TicketMood"),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum TicketMood")
         };
     }
 
-    public override void Write(
-        Utf8JsonWriter writer,
-        TicketMood value,
-        JsonSerializerOptions options
-    )
+    public override void Write(Utf8JsonWriter writer, TicketMood value, JsonSerializerOptions options)
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(
-            writer,
-            value switch
-            {
-                TicketMood.Calm => "calm",
-                TicketMood.Urgent => "urgent",
-                _ => throw new JsonException($"Unexpected value '{value}' for enum TicketMood"),
-            },
-            options
-        );
+        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+        {
+            TicketMood.Calm => "calm",
+            TicketMood.Urgent => "urgent",
+            _ => throw new JsonException($"Unexpected value '{value}' for enum TicketMood")
+        }, options);
     }
 }

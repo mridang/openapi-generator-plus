@@ -43,8 +43,7 @@ public sealed record BuiltRequest(
     {
         _ = builder.Append(
             CultureInfo.InvariantCulture,
-            $"{nameof(Method)} = {Method}, {nameof(Url)} = {DefaultApiClient.RedactUrl(Url)}"
-        );
+            $"{nameof(Method)} = {Method}, {nameof(Url)} = {DefaultApiClient.RedactUrl(Url)}");
         return true;
     }
 }

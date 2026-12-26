@@ -11,6 +11,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::error::Error;
+use std::fmt;
 use std::sync::Arc;
 
 use chrono::TimeDelta;
@@ -30,7 +31,7 @@ const TARGET: &str = env!("CARGO_PKG_NAME");
 /// A call writes one record at debug level when it ends and one at warn level
 /// before the wait of each retry. The data of a record is in its key and value
 /// pairs, and in its text for a logger that prints no pairs. At trace level it also
-/// writes the names of the headers. No record holds a header value, a query
+/// writes the names of the headers. No record holds a request header value, a query
 /// string, a body, the URL that was sent or a credential. A failure is not logged
 /// as an error, because the caller receives it.
 ///
@@ -62,6 +63,15 @@ impl LoggingCallHook {
         Self {
             logger: Some(logger),
         }
+    }
+}
+
+impl fmt::Debug for LoggingCallHook {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let logger = self.logger.as_ref().map(|_| "<logger>");
+        f.debug_struct("LoggingCallHook")
+            .field("logger", &logger)
+            .finish()
     }
 }
 
@@ -283,14 +293,14 @@ fn error_type_of(outcome: &CallOutcome<'_>) -> Option<String> {
     if outcome.status_code >= 400 {
         return Some(outcome.status_code.to_string());
     }
-    outcome.error?;
-    let token = if is::<NetworkTimeoutException>(outcome.error) {
+    let error = Some(outcome.error?);
+    let token = if is::<NetworkTimeoutException>(error) {
         "timeout"
-    } else if is::<NetworkException>(outcome.error) {
+    } else if is::<NetworkException>(error) {
         "network_error"
-    } else if is::<SerializationException>(outcome.error) {
+    } else if is::<SerializationException>(error) {
         "serialization_error"
-    } else if is::<CallCancelled>(outcome.error) {
+    } else if is::<CallCancelled>(error) {
         "cancelled"
     } else {
         "_OTHER"

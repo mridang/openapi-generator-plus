@@ -150,8 +150,7 @@ internal static class EventStream
                         _lastEventId.Length == 0 ? null : _lastEventId,
                         name.Length == 0 ? "message" : name,
                         data.ToString(0, data.Length - 1),
-                        Retry
-                    );
+                        Retry);
                 }
                 if (line[0] == ':')
                 {
@@ -174,9 +173,7 @@ internal static class EventStream
                     case "data":
                         if (data.Length + value.Length + 1 > maxEventBytes)
                         {
-                            throw new TooLongException(
-                                $"An event is longer than {maxEventBytes} bytes"
-                            );
+                            throw new TooLongException($"An event is longer than {maxEventBytes} bytes");
                         }
                         _ = data.Append(value).Append('\n');
                         hasData = true;
@@ -193,10 +190,7 @@ internal static class EventStream
                     case "retry":
                         if (value.Length is > 0 and < 18 && value.All(char.IsAsciiDigit))
                         {
-                            Retry = long.Parse(
-                                value,
-                                System.Globalization.CultureInfo.InvariantCulture
-                            );
+                            Retry = long.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
                         }
                         break;
                     default:

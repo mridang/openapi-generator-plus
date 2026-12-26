@@ -22,61 +22,32 @@ public abstract record PetHousingUpdate : global::System.Text.Json.Serialization
     /// </summary>
     internal sealed class PetHousingUpdateConverter : JsonConverter<PetHousingUpdate>
     {
-        public override PetHousingUpdate? Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override PetHousingUpdate? Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
-            using global::System.Text.Json.JsonDocument doc =
-                global::System.Text.Json.JsonDocument.ParseValue(ref reader);
+            using global::System.Text.Json.JsonDocument doc = global::System.Text.Json.JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
-            if (
-                doc.RootElement.TryGetProperty(
-                    "kind",
-                    out global::System.Text.Json.JsonElement disc
-                )
-                && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null
-            )
+            if (doc.RootElement.TryGetProperty("kind", out global::System.Text.Json.JsonElement disc)
+                && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null)
             {
-                if (
-                    disc.ValueKind != global::System.Text.Json.JsonValueKind.String
-                    && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null
-                )
+                if (disc.ValueKind != global::System.Text.Json.JsonValueKind.String && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null)
                 {
                     throw new global::System.Text.Json.JsonException(
-                        $"Discriminator property 'kind' of PetHousingUpdate must be a string, got {disc.ValueKind}"
-                    );
+                        $"Discriminator property 'kind' of PetHousingUpdate must be a string, got {disc.ValueKind}");
                 }
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "kennel" => global::PetstoreClient.DecodePath.Read<PetKennelUpdate>(
-                        raw,
-                        options
-                    ),
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown discriminator value '{discValue}' for PetHousingUpdate"
-                    ),
+                    "kennel" => global::PetstoreClient.DecodePath.Read<PetKennelUpdate>(raw, options),
+                        _ => throw new global::System.Text.Json.JsonException(
+                        $"Unknown discriminator value '{discValue}' for PetHousingUpdate")
                 };
             }
-            throw new global::System.Text.Json.JsonException(
-                "Missing discriminator property 'kind' in PetHousingUpdate"
-            );
+            throw new global::System.Text.Json.JsonException("Missing discriminator property 'kind' in PetHousingUpdate");
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            PetHousingUpdate value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, PetHousingUpdate value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value,
-                value.GetType(),
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value, value.GetType(), options);
         }
     }
 
@@ -90,7 +61,10 @@ public abstract record PetHousingUpdate : global::System.Text.Json.Serialization
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    protected PetHousingUpdate() { }
+    protected PetHousingUpdate()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -103,6 +77,7 @@ public abstract record PetHousingUpdate : global::System.Text.Json.Serialization
     protected PetHousingUpdate(string kind)
     {
         this.Kind = kind;
+
     }
 
     [JsonRequired]
@@ -118,7 +93,7 @@ public abstract record PetHousingUpdate : global::System.Text.Json.Serialization
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [JsonPropertyName("address")]
     public PatchValue<string?> Address { get; init; }
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -129,10 +104,7 @@ public abstract record PetHousingUpdate : global::System.Text.Json.Serialization
     {
         if (_kind is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "kind",
-                "Required property 'kind' on PetHousingUpdate was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("kind", "Required property 'kind' on PetHousingUpdate was null");
         }
     }
 
@@ -142,14 +114,9 @@ public abstract record PetHousingUpdate : global::System.Text.Json.Serialization
     public virtual bool Equals(PetHousingUpdate? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Kind, other.Kind)
-                    && EqualityComparer<PatchValue<string?>>.Default.Equals(
-                        this.Address,
-                        other.Address
-                    )
-            );
+                    && EqualityComparer<PatchValue<string?>>.Default.Equals(this.Address, other.Address));
     }
 
     public override int GetHashCode()
@@ -166,8 +133,7 @@ public abstract record PetHousingUpdate : global::System.Text.Json.Serialization
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Kind=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Kind));
-        sb.Append(", Address=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Address));
+        sb.Append(", Address=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Address));
         sb.Append('}');
         return sb.ToString();
     }

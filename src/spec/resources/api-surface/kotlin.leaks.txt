@@ -108,3 +108,5 @@ public final class com/example/petstore/models/PetHousingUpdate$Serializer : kot
 public final class com/example/petstore/models/Shape$Serializer : kotlinx/serialization/KSerializer | the union's custom KSerializer is public so @Serializable(with=) can name it; it could be internal
 public final class com/example/petstore/models/Vehicle$Serializer : kotlinx/serialization/KSerializer | the union's custom KSerializer is public so @Serializable(with=) can name it; it could be internal
 public final class com/example/petstore/models/Vessel$Serializer : kotlinx/serialization/KSerializer | the union's custom KSerializer is public so @Serializable(with=) can name it; it could be internal
+com/example/petstore/LoggingCallHook$Companion: public final fun create (Lorg/slf4j/Logger;)Lcom/example/petstore/LoggingCallHook; | the logging hook writes to the SLF4J logger that the caller hands it (D1123)
+com/example/petstore/LoggingCallHook: public static final fun create (Lorg/slf4j/Logger;)Lcom/example/petstore/LoggingCallHook; | the logging hook writes to the SLF4J logger that the caller hands it (D1123)

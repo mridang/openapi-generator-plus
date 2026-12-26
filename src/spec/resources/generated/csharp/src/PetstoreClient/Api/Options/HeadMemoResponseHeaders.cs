@@ -10,8 +10,8 @@ public sealed class HeadMemoResponseHeaders
     private HeadMemoResponseHeaders() { }
 
     /// <summary>The revision of the memo
-    /// # A line that starts with a hash mark, which a comment reads as a marker.
-    /// A line that closes */ early, and one that holds """ triple quotes.</summary>
+/// # A line that starts with a hash mark, which a comment reads as a marker.
+/// A line that closes */ early, and one that holds """ triple quotes.</summary>
     public int? XRevision { get; private init; }
 
     /// <summary>
@@ -29,24 +29,13 @@ public sealed class HeadMemoResponseHeaders
         return new HeadMemoResponseHeaders
         {
             XRevision = ResponseHeaders.FirstOf(headers.GetValues("X-Revision")) is string header0
-                ? int.TryParse(
-                    header0,
-                    System.Globalization.NumberStyles.AllowLeadingSign,
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    out int header0Value
-                )
-                    ? header0Value
-                    : throw Invalid("X-Revision", "integer", header0)
+                ? int.TryParse(header0, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out int header0Value) ? header0Value : throw Invalid("X-Revision", "integer", header0)
                 : null,
         };
     }
 
     /// <summary>The error raised for a header value that does not parse as its declared type.</summary>
-    private static PetstoreClient.Errors.SerializationException Invalid(
-        string name,
-        string kind,
-        string value
-    )
+    private static PetstoreClient.Errors.SerializationException Invalid(string name, string kind, string value)
     {
         return new PetstoreClient.Errors.SerializationException(
             "Response header '" + name + "' is not a valid " + kind + ": '" + value + "'"

@@ -21,7 +21,7 @@ public struct CallOutcome: Sendable {
     public let duration: Duration
 
     /// The size of the encoded request body in bytes before any compression, or nil when the call
-    /// has no body or streams it.
+    /// has no body or streams it (a source or a multipart body).
     public let requestBodySize: Int?
 
     /// Creates the outcome of one call.

@@ -14,6 +14,7 @@ namespace PetstoreClient.Models;
 
 public record ConstChildB : ConstUnion
 {
+    
     [JsonConverter(typeof(ObjectEnumConverter))]
     public enum ObjectEnum
     {
@@ -27,53 +28,35 @@ public record ConstChildB : ConstUnion
     /// </summary>
     internal sealed class ObjectEnumConverter : JsonConverter<ObjectEnum>
     {
-        public override ObjectEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override ObjectEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "other_item" => ObjectEnum.OtherItem,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum ObjectEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ObjectEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            ObjectEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, ObjectEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    ObjectEnum.OtherItem => "other_item",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum ObjectEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                ObjectEnum.OtherItem => "other_item",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ObjectEnum")
+            }, options);
         }
     }
 
     [JsonPropertyName("object")]
     public ObjectEnum Object { get; init; } = ObjectEnum.OtherItem;
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(ConstChildB? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<ObjectEnum>.Default.Equals(this.Object, other.Object)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<ObjectEnum>.Default.Equals(this.Object, other.Object));
     }
 
     public override int GetHashCode()

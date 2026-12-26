@@ -50,15 +50,13 @@ public class BasicAuthenticator : BaseAuthenticator
             {
                 throw new ArgumentException(
                     "Basic auth username must not contain CR, LF, or NUL characters",
-                    nameof(username)
-                );
+                    nameof(username));
             }
             if (c == ':')
             {
                 throw new ArgumentException(
                     "Basic auth username must not contain ':' (RFC 7617 §2)",
-                    nameof(username)
-                );
+                    nameof(username));
             }
         }
         foreach (char c in password)
@@ -67,8 +65,7 @@ public class BasicAuthenticator : BaseAuthenticator
             {
                 throw new ArgumentException(
                     "Basic auth password must not contain CR, LF, or NUL characters",
-                    nameof(password)
-                );
+                    nameof(password));
             }
         }
         _host = host;
@@ -83,11 +80,9 @@ public class BasicAuthenticator : BaseAuthenticator
     /// <param name="username">The user-id.</param>
     /// <param name="password">The password.</param>
     public BasicAuthenticator(string host, string username, SecretString password)
-        : this(
-            host,
-            username,
-            (password ?? throw new ArgumentNullException(nameof(password))).Expose()
-        ) { }
+        : this(host, username, (password ?? throw new ArgumentNullException(nameof(password))).Expose())
+    {
+    }
 
     /// <inheritdoc/>
     public override string GetHost()

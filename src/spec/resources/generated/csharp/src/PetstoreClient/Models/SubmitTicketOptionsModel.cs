@@ -14,17 +14,16 @@ namespace PetstoreClient.Models;
 
 public record SubmitTicketOptionsModel
 {
+    
     [JsonPropertyName("urgent")]
     public bool? Urgent { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(SubmitTicketOptionsModel? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<bool?>.Default.Equals(this.Urgent, other.Urgent)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<bool?>.Default.Equals(this.Urgent, other.Urgent));
     }
 
     public override int GetHashCode()

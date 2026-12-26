@@ -97,9 +97,7 @@ internal sealed class FakeTimeProvider : TimeProvider
     /// to that wait's due instant. Use it only where the waits are not the subject of the test.
     /// Fails after a bounded number of polls if the operation neither finishes nor arms a wait.
     /// </summary>
-    public async global::System.Threading.Tasks.Task DriveAsync(
-        global::System.Threading.Tasks.Task operation
-    )
+    public async global::System.Threading.Tasks.Task DriveAsync(global::System.Threading.Tasks.Task operation)
     {
         for (int poll = 0; poll < MaxPolls; poll++)
         {
@@ -147,12 +145,7 @@ internal sealed class FakeTimeProvider : TimeProvider
 
     public override long TimestampFrequency => 1_000_000_000L;
 
-    public override ITimer CreateTimer(
-        TimerCallback callback,
-        object? state,
-        TimeSpan dueTime,
-        TimeSpan period
-    )
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
     {
         Entry timer = new(this, callback, state);
         Arm(timer, dueTime, period);
@@ -165,14 +158,7 @@ internal sealed class FakeTimeProvider : TimeProvider
         Entry? best = null;
         foreach (Entry timer in _held)
         {
-            if (
-                timer.Due <= target
-                && (
-                    best is null
-                    || timer.Due < best.Due
-                    || (timer.Due == best.Due && timer.Ticket < best.Ticket)
-                )
-            )
+            if (timer.Due <= target && (best is null || timer.Due < best.Due || (timer.Due == best.Due && timer.Ticket < best.Ticket)))
             {
                 best = timer;
             }

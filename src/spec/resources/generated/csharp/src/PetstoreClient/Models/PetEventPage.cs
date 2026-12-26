@@ -14,23 +14,20 @@ namespace PetstoreClient.Models;
 
 public record PetEventPage
 {
+    
     [JsonPropertyName("events")]
     public List<string>? Events { get; init; }
 
     [JsonPropertyName("upto")]
     public string? Upto { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PetEventPage? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    this.Events,
-                    other.Events
-                ) && EqualityComparer<string?>.Default.Equals(this.Upto, other.Upto)
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Events, other.Events)
+                    && EqualityComparer<string?>.Default.Equals(this.Upto, other.Upto));
     }
 
     public override int GetHashCode()

@@ -24,7 +24,10 @@ public record AccessRefusal : global::System.Text.Json.Serialization.IJsonOnDese
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public AccessRefusal() { }
+    public AccessRefusal()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record AccessRefusal : global::System.Text.Json.Serialization.IJsonOnDese
     public AccessRefusal(AccessRefusalError error)
     {
         this.Error = error;
+
     }
 
     [JsonRequired]
@@ -48,7 +52,7 @@ public record AccessRefusal : global::System.Text.Json.Serialization.IJsonOnDese
     }
 
     private readonly AccessRefusalError _error = null!;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -59,10 +63,7 @@ public record AccessRefusal : global::System.Text.Json.Serialization.IJsonOnDese
     {
         if (_error is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "error",
-                "Required property 'error' on AccessRefusal was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("error", "Required property 'error' on AccessRefusal was null");
         }
     }
 
@@ -72,10 +73,8 @@ public record AccessRefusal : global::System.Text.Json.Serialization.IJsonOnDese
     public virtual bool Equals(AccessRefusal? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<AccessRefusalError>.Default.Equals(this.Error, other.Error)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<AccessRefusalError>.Default.Equals(this.Error, other.Error));
     }
 
     public override int GetHashCode()

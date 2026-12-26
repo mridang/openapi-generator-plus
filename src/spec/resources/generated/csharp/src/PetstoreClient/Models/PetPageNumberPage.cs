@@ -14,6 +14,7 @@ namespace PetstoreClient.Models;
 
 public record PetPageNumberPage
 {
+    
     [JsonPropertyName("items")]
     public List<Pet>? Items { get; init; }
 
@@ -22,16 +23,14 @@ public record PetPageNumberPage
     /// </summary>
     [JsonPropertyName("has_more")]
     public bool? HasMore { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PetPageNumberPage? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Items, other.Items)
-                    && EqualityComparer<bool?>.Default.Equals(this.HasMore, other.HasMore)
-            );
+                    && EqualityComparer<bool?>.Default.Equals(this.HasMore, other.HasMore));
     }
 
     public override int GetHashCode()
@@ -48,8 +47,7 @@ public record PetPageNumberPage
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Items=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Items));
-        sb.Append(", HasMore=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.HasMore));
+        sb.Append(", HasMore=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.HasMore));
         sb.Append('}');
         return sb.ToString();
     }

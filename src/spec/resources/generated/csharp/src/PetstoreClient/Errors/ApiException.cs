@@ -20,7 +20,6 @@ public class ApiException : OpenAPIException
 {
     public int StatusCode { get; }
     public string? ResponseBody { get; private set; }
-
     /// <summary>
     /// The response headers, with every repeated line kept, or null when the failure did not come
     /// from a response. Read every value of a header with <see cref="ResponseHeaders.GetValues"/>.
@@ -112,10 +111,7 @@ public class ApiException : OpenAPIException
     /// The request id the server sent in the <c>x-request-id</c> response header, or
     /// null when the header is absent.
     /// </summary>
-    public string? RequestId =>
-        ResponseHeaders is { } headers
-            ? ResponseHeaders.FirstOf(headers.GetValues("x-request-id"))
-            : null;
+    public string? RequestId => ResponseHeaders is { } headers ? ResponseHeaders.FirstOf(headers.GetValues("x-request-id")) : null;
 
     /// <summary>
     /// Maps an HTTP response that was not a success to the exception for its
@@ -175,12 +171,7 @@ public class ApiException : OpenAPIException
         if (errorSchemas is not null)
         {
             ErrorFactory? factory = null;
-            if (
-                !errorSchemas.TryGetValue(
-                    statusCode.ToString(CultureInfo.InvariantCulture),
-                    out factory
-                )
-            )
+            if (!errorSchemas.TryGetValue(statusCode.ToString(CultureInfo.InvariantCulture), out factory))
             {
                 if (statusCode is >= 400 and < 500)
                 {
@@ -302,25 +293,13 @@ public class ApiException : OpenAPIException
                 413 => new PayloadTooLargeException(message, headers, responseBody, errorBody),
                 415 => new UnsupportedMediaTypeException(message, headers, responseBody, errorBody),
                 423 => new LockedException(message, headers, responseBody, errorBody),
-                >= 400 and < 500 => new ClientException(
-                    statusCode,
-                    message,
-                    headers,
-                    responseBody,
-                    errorBody
-                ),
+                >= 400 and < 500 => new ClientException(statusCode, message, headers, responseBody, errorBody),
                 500 => new InternalServerErrorException(message, headers, responseBody, errorBody),
                 501 => new NotImplementedStatusException(message, headers, responseBody, errorBody),
                 502 => new BadGatewayException(message, headers, responseBody, errorBody),
                 503 => new ServiceUnavailableException(message, headers, responseBody, errorBody),
                 504 => new GatewayTimeoutException(message, headers, responseBody, errorBody),
-                >= 500 and < 600 => new ServerException(
-                    statusCode,
-                    message,
-                    headers,
-                    responseBody,
-                    errorBody
-                ),
+                >= 500 and < 600 => new ServerException(statusCode, message, headers, responseBody, errorBody),
                 _ => new ApiException(statusCode, message, headers, responseBody, errorBody),
             };
         }
@@ -420,9 +399,12 @@ public class ApiException : OpenAPIException
     /// </summary>
     public override string ToString()
     {
-        StringBuilder rendered = new(
-            string.IsNullOrEmpty(Message) ? "Error message: the server returns an error" : Message
-        );
+        StringBuilder rendered =
+            new(
+                string.IsNullOrEmpty(Message)
+                    ? "Error message: the server returns an error"
+                    : Message
+            );
         if (StatusCode != 0)
         {
             rendered
@@ -473,9 +455,7 @@ public class ApiException : OpenAPIException
             || name.Equals("proxy-authorization", StringComparison.OrdinalIgnoreCase)
             || name.Equals("set-cookie", StringComparison.OrdinalIgnoreCase)
             || name.Equals("www-authenticate", StringComparison.OrdinalIgnoreCase)
-            || name.Contains("key", StringComparison.OrdinalIgnoreCase)
-            || name.Contains("secret", StringComparison.OrdinalIgnoreCase)
-            || name.Contains("token", StringComparison.OrdinalIgnoreCase);
+            || name.Contains("key", StringComparison.OrdinalIgnoreCase) || name.Contains("secret", StringComparison.OrdinalIgnoreCase) || name.Contains("token", StringComparison.OrdinalIgnoreCase);
     }
 
     /* A body is capped and its control characters are escaped, so a gateway
@@ -515,9 +495,8 @@ public class ApiException : OpenAPIException
             escaped
                 .Append("... (")
                 .Append(
-                    (Encoding.UTF8.GetByteCount(body) - Encoding.UTF8.GetByteCount(head)).ToString(
-                        CultureInfo.InvariantCulture
-                    )
+                    (Encoding.UTF8.GetByteCount(body) - Encoding.UTF8.GetByteCount(head))
+                        .ToString(CultureInfo.InvariantCulture)
                 )
                 .Append(" more bytes)");
         }

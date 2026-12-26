@@ -145,7 +145,7 @@ class LoggingCallHook:
     A call writes one ``DEBUG`` record when it ends and one ``WARNING`` record
     before the wait of each retry. The data of a record is in its attributes,
     named as in ``extra``, and in the text of the message. At level 5, below
-    ``DEBUG``, it also writes the names of the headers. No record holds a header
+    ``DEBUG``, it also writes the names of the headers. No record holds a request header
     value, a query string, a body, the URL that was sent or a credential. A
     failure is not logged as an error, because the caller receives it.
 

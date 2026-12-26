@@ -19,14 +19,8 @@ namespace PetstoreClient;
 /// declare an enum of the same name.
 /// </summary>
 [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
-[JsonSerializable(
-    typeof((double, double, string)),
-    TypeInfoPropertyName = "TupleDoubleDoubleStringJson"
-)]
-[JsonSerializable(
-    typeof((double, double, string)?),
-    TypeInfoPropertyName = "NullableTupleDoubleDoubleStringJson"
-)]
+[JsonSerializable(typeof((double, double, string)), TypeInfoPropertyName = "TupleDoubleDoubleStringJson")]
+[JsonSerializable(typeof((double, double, string)?), TypeInfoPropertyName = "NullableTupleDoubleDoubleStringJson")]
 [JsonSerializable(typeof((string, int)), TypeInfoPropertyName = "TupleStringIntJson")]
 [JsonSerializable(typeof((string, int)?), TypeInfoPropertyName = "NullableTupleStringIntJson")]
 [JsonSerializable(typeof(bool))]
@@ -40,1647 +34,429 @@ namespace PetstoreClient;
 [JsonSerializable(typeof(double?), TypeInfoPropertyName = "NullableDoubleJson")]
 [JsonSerializable(typeof(float))]
 [JsonSerializable(typeof(float?), TypeInfoPropertyName = "NullableFloatJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AccessRefusal),
-    TypeInfoPropertyName = "AccessRefusalJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AccessRefusalError),
-    TypeInfoPropertyName = "AccessRefusalErrorJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Account),
-    TypeInfoPropertyName = "AccountJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AcknowledgeNoticeRequest),
-    TypeInfoPropertyName = "AcknowledgeNoticeRequestJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AddPetPhotosRequest),
-    TypeInfoPropertyName = "AddPetPhotosRequestJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Adoption),
-    TypeInfoPropertyName = "AdoptionJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Adoption.ClassEnum),
-    TypeInfoPropertyName = "AdoptionClassEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Adoption.ClassEnum?),
-    TypeInfoPropertyName = "NullableAdoptionClassEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Adoption.StatusEnum),
-    TypeInfoPropertyName = "AdoptionStatusEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Adoption.StatusEnum?),
-    TypeInfoPropertyName = "NullableAdoptionStatusEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AdoptionOutcome),
-    TypeInfoPropertyName = "AdoptionOutcomeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AdoptionResult),
-    TypeInfoPropertyName = "AdoptionResultJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AliasContainers),
-    TypeInfoPropertyName = "AliasContainersJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AliasOfUnion),
-    TypeInfoPropertyName = "AliasOfUnionJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Allowance),
-    TypeInfoPropertyName = "AllowanceJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Allowance.ConfirmedEnum),
-    TypeInfoPropertyName = "AllowanceConfirmedEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Allowance.ConfirmedEnum?),
-    TypeInfoPropertyName = "NullableAllowanceConfirmedEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Allowance.GradeEnum),
-    TypeInfoPropertyName = "AllowanceGradeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Allowance.GradeEnum?),
-    TypeInfoPropertyName = "NullableAllowanceGradeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Allowance.OffsetEnum),
-    TypeInfoPropertyName = "AllowanceOffsetEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Allowance.OffsetEnum?),
-    TypeInfoPropertyName = "NullableAllowanceOffsetEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Allowance.WeightEnum),
-    TypeInfoPropertyName = "AllowanceWeightEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Allowance.WeightEnum?),
-    TypeInfoPropertyName = "NullableAllowanceWeightEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AllowanceBadge),
-    TypeInfoPropertyName = "AllowanceBadgeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AllowanceTier),
-    TypeInfoPropertyName = "AllowanceTierJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ApiResponse),
-    TypeInfoPropertyName = "ApiResponseJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AppendPetNoteRequest),
-    TypeInfoPropertyName = "AppendPetNoteRequestJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ApprovedAdoption),
-    TypeInfoPropertyName = "ApprovedAdoptionJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AttachPetFilesRequest),
-    TypeInfoPropertyName = "AttachPetFilesRequestJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AttachPetImageRequest),
-    TypeInfoPropertyName = "AttachPetImageRequestJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AccessRefusal), TypeInfoPropertyName = "AccessRefusalJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AccessRefusalError), TypeInfoPropertyName = "AccessRefusalErrorJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Account), TypeInfoPropertyName = "AccountJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AcknowledgeNoticeRequest), TypeInfoPropertyName = "AcknowledgeNoticeRequestJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AddPetPhotosRequest), TypeInfoPropertyName = "AddPetPhotosRequestJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Adoption), TypeInfoPropertyName = "AdoptionJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Adoption.ClassEnum), TypeInfoPropertyName = "AdoptionClassEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Adoption.ClassEnum?), TypeInfoPropertyName = "NullableAdoptionClassEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Adoption.StatusEnum), TypeInfoPropertyName = "AdoptionStatusEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Adoption.StatusEnum?), TypeInfoPropertyName = "NullableAdoptionStatusEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AdoptionOutcome), TypeInfoPropertyName = "AdoptionOutcomeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AdoptionResult), TypeInfoPropertyName = "AdoptionResultJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AliasContainers), TypeInfoPropertyName = "AliasContainersJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AliasOfUnion), TypeInfoPropertyName = "AliasOfUnionJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Allowance), TypeInfoPropertyName = "AllowanceJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Allowance.ConfirmedEnum), TypeInfoPropertyName = "AllowanceConfirmedEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Allowance.ConfirmedEnum?), TypeInfoPropertyName = "NullableAllowanceConfirmedEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Allowance.GradeEnum), TypeInfoPropertyName = "AllowanceGradeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Allowance.GradeEnum?), TypeInfoPropertyName = "NullableAllowanceGradeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Allowance.OffsetEnum), TypeInfoPropertyName = "AllowanceOffsetEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Allowance.OffsetEnum?), TypeInfoPropertyName = "NullableAllowanceOffsetEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Allowance.WeightEnum), TypeInfoPropertyName = "AllowanceWeightEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Allowance.WeightEnum?), TypeInfoPropertyName = "NullableAllowanceWeightEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AllowanceBadge), TypeInfoPropertyName = "AllowanceBadgeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AllowanceTier), TypeInfoPropertyName = "AllowanceTierJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ApiResponse), TypeInfoPropertyName = "ApiResponseJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AppendPetNoteRequest), TypeInfoPropertyName = "AppendPetNoteRequestJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ApprovedAdoption), TypeInfoPropertyName = "ApprovedAdoptionJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AttachPetFilesRequest), TypeInfoPropertyName = "AttachPetFilesRequestJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AttachPetImageRequest), TypeInfoPropertyName = "AttachPetImageRequestJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Audit), TypeInfoPropertyName = "AuditJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.AuditShelvesResponse),
-    TypeInfoPropertyName = "AuditShelvesResponseJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Availability),
-    TypeInfoPropertyName = "AvailabilityJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Availability?),
-    TypeInfoPropertyName = "NullableAvailabilityJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.BinaryVault),
-    TypeInfoPropertyName = "BinaryVaultJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.AuditShelvesResponse), TypeInfoPropertyName = "AuditShelvesResponseJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Availability), TypeInfoPropertyName = "AvailabilityJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Availability?), TypeInfoPropertyName = "NullableAvailabilityJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.BinaryVault), TypeInfoPropertyName = "BinaryVaultJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Blobs), TypeInfoPropertyName = "BlobsJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Boat), TypeInfoPropertyName = "BoatJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Bucket),
-    TypeInfoPropertyName = "BucketJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Bucket?),
-    TypeInfoPropertyName = "NullableBucketJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Bucket), TypeInfoPropertyName = "BucketJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Bucket?), TypeInfoPropertyName = "NullableBucketJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Car), TypeInfoPropertyName = "CarJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.CatalogEntry),
-    TypeInfoPropertyName = "CatalogEntryJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.CatalogEntryBase),
-    TypeInfoPropertyName = "CatalogEntryBaseJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Category),
-    TypeInfoPropertyName = "CategoryJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Circle),
-    TypeInfoPropertyName = "CircleJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ClientErrorModel),
-    TypeInfoPropertyName = "ClientErrorModelJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.CatalogEntry), TypeInfoPropertyName = "CatalogEntryJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.CatalogEntryBase), TypeInfoPropertyName = "CatalogEntryBaseJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Category), TypeInfoPropertyName = "CategoryJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Circle), TypeInfoPropertyName = "CircleJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ClientErrorModel), TypeInfoPropertyName = "ClientErrorModelJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Color), TypeInfoPropertyName = "ColorJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Color?),
-    TypeInfoPropertyName = "NullableColorJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ConflictErrorModel),
-    TypeInfoPropertyName = "ConflictErrorModelJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ConstChildA),
-    TypeInfoPropertyName = "ConstChildAJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ConstChildA.ObjectEnum),
-    TypeInfoPropertyName = "ConstChildAObjectEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ConstChildA.ObjectEnum?),
-    TypeInfoPropertyName = "NullableConstChildAObjectEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ConstChildB),
-    TypeInfoPropertyName = "ConstChildBJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ConstChildB.ObjectEnum),
-    TypeInfoPropertyName = "ConstChildBObjectEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ConstChildB.ObjectEnum?),
-    TypeInfoPropertyName = "NullableConstChildBObjectEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ConstUnion),
-    TypeInfoPropertyName = "ConstUnionJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.CountShelvesResponse),
-    TypeInfoPropertyName = "CountShelvesResponseJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Counters),
-    TypeInfoPropertyName = "CountersJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Coverage),
-    TypeInfoPropertyName = "CoverageJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Coverage?),
-    TypeInfoPropertyName = "NullableCoverageJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.CrewRoster),
-    TypeInfoPropertyName = "CrewRosterJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DayRestriction),
-    TypeInfoPropertyName = "DayRestrictionJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DecimalContainers),
-    TypeInfoPropertyName = "DecimalContainersJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DefaultedUnionHolder),
-    TypeInfoPropertyName = "DefaultedUnionHolderJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Defaults),
-    TypeInfoPropertyName = "DefaultsJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Defaults.ModeEnum),
-    TypeInfoPropertyName = "DefaultsModeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Defaults.ModeEnum?),
-    TypeInfoPropertyName = "NullableDefaultsModeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Defaults.ModesEnum),
-    TypeInfoPropertyName = "DefaultsModesEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Defaults.ModesEnum?),
-    TypeInfoPropertyName = "NullableDefaultsModesEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DefaultsMeasure),
-    TypeInfoPropertyName = "DefaultsMeasureJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Department),
-    TypeInfoPropertyName = "DepartmentJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DocumentShapes),
-    TypeInfoPropertyName = "DocumentShapesJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DocumentShapes.DirectionEnum),
-    TypeInfoPropertyName = "DocumentShapesDirectionEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DocumentShapes.DirectionEnum?),
-    TypeInfoPropertyName = "NullableDocumentShapesDirectionEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DocumentShapes.ModeEnum),
-    TypeInfoPropertyName = "DocumentShapesModeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DocumentShapes.ModeEnum?),
-    TypeInfoPropertyName = "NullableDocumentShapesModeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DocumentShapes.SignersEnum),
-    TypeInfoPropertyName = "DocumentShapesSignersEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DocumentShapes.SignersEnum?),
-    TypeInfoPropertyName = "NullableDocumentShapesSignersEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierClassification),
-    TypeInfoPropertyName = "DossierClassificationJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierClassification.TemplateEnum),
-    TypeInfoPropertyName = "DossierClassificationTemplateEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierClassification.TemplateEnum?),
-    TypeInfoPropertyName = "NullableDossierClassificationTemplateEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierEither),
-    TypeInfoPropertyName = "DossierEitherJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierEnvelope),
-    TypeInfoPropertyName = "DossierEnvelopeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierFormType),
-    TypeInfoPropertyName = "DossierFormTypeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierFormType?),
-    TypeInfoPropertyName = "NullableDossierFormTypeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierHighlight),
-    TypeInfoPropertyName = "DossierHighlightJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierHighlightSubject),
-    TypeInfoPropertyName = "DossierHighlightSubjectJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierLetter),
-    TypeInfoPropertyName = "DossierLetterJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierLifetime),
-    TypeInfoPropertyName = "DossierLifetimeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierLifetime.ChannelsEnum),
-    TypeInfoPropertyName = "DossierLifetimeChannelsEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierLifetime.ChannelsEnum?),
-    TypeInfoPropertyName = "NullableDossierLifetimeChannelsEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierMode),
-    TypeInfoPropertyName = "DossierModeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierMode?),
-    TypeInfoPropertyName = "NullableDossierModeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierOrigin),
-    TypeInfoPropertyName = "DossierOriginJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierOrigin.SystemEnum),
-    TypeInfoPropertyName = "DossierOriginSystemEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierOrigin.SystemEnum?),
-    TypeInfoPropertyName = "NullableDossierOriginSystemEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierParcel),
-    TypeInfoPropertyName = "DossierParcelJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierRecord),
-    TypeInfoPropertyName = "DossierRecordJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierRemainder),
-    TypeInfoPropertyName = "DossierRemainderJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierSeconds),
-    TypeInfoPropertyName = "DossierSecondsJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierSigner),
-    TypeInfoPropertyName = "DossierSignerJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierStanding),
-    TypeInfoPropertyName = "DossierStandingJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierStep),
-    TypeInfoPropertyName = "DossierStepJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierStep.EffectEnum),
-    TypeInfoPropertyName = "DossierStepEffectEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierStep.EffectEnum?),
-    TypeInfoPropertyName = "NullableDossierStepEffectEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierStepGate),
-    TypeInfoPropertyName = "DossierStepGateJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierStepKind),
-    TypeInfoPropertyName = "DossierStepKindJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierStepKind?),
-    TypeInfoPropertyName = "NullableDossierStepKindJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierTag),
-    TypeInfoPropertyName = "DossierTagJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DossierVerdict),
-    TypeInfoPropertyName = "DossierVerdictJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.DryFood),
-    TypeInfoPropertyName = "DryFoodJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.EdgeCases),
-    TypeInfoPropertyName = "EdgeCasesJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.EdgeCases.PhaseEnum),
-    TypeInfoPropertyName = "EdgeCasesPhaseEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.EdgeCases.PhaseEnum?),
-    TypeInfoPropertyName = "NullableEdgeCasesPhaseEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Employee),
-    TypeInfoPropertyName = "EmployeeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.EnumFlags),
-    TypeInfoPropertyName = "EnumFlagsJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.EnumFlags.FlagEnum),
-    TypeInfoPropertyName = "EnumFlagsFlagEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.EnumFlags.FlagEnum?),
-    TypeInfoPropertyName = "NullableEnumFlagsFlagEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.EnumFlags.RatioEnum),
-    TypeInfoPropertyName = "EnumFlagsRatioEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.EnumFlags.RatioEnum?),
-    TypeInfoPropertyName = "NullableEnumFlagsRatioEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Environment),
-    TypeInfoPropertyName = "EnvironmentJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.EpisodeEntry),
-    TypeInfoPropertyName = "EpisodeEntryJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.EpisodeEntry.TypeEnum),
-    TypeInfoPropertyName = "EpisodeEntryTypeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.EpisodeEntry.TypeEnum?),
-    TypeInfoPropertyName = "NullableEpisodeEntryTypeEnumJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Color?), TypeInfoPropertyName = "NullableColorJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ConflictErrorModel), TypeInfoPropertyName = "ConflictErrorModelJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ConstChildA), TypeInfoPropertyName = "ConstChildAJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ConstChildA.ObjectEnum), TypeInfoPropertyName = "ConstChildAObjectEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ConstChildA.ObjectEnum?), TypeInfoPropertyName = "NullableConstChildAObjectEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ConstChildB), TypeInfoPropertyName = "ConstChildBJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ConstChildB.ObjectEnum), TypeInfoPropertyName = "ConstChildBObjectEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ConstChildB.ObjectEnum?), TypeInfoPropertyName = "NullableConstChildBObjectEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ConstUnion), TypeInfoPropertyName = "ConstUnionJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.CountShelvesResponse), TypeInfoPropertyName = "CountShelvesResponseJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Counters), TypeInfoPropertyName = "CountersJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Coverage), TypeInfoPropertyName = "CoverageJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Coverage?), TypeInfoPropertyName = "NullableCoverageJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.CrewRoster), TypeInfoPropertyName = "CrewRosterJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DayRestriction), TypeInfoPropertyName = "DayRestrictionJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DecimalContainers), TypeInfoPropertyName = "DecimalContainersJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DefaultedUnionHolder), TypeInfoPropertyName = "DefaultedUnionHolderJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Defaults), TypeInfoPropertyName = "DefaultsJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Defaults.ModeEnum), TypeInfoPropertyName = "DefaultsModeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Defaults.ModeEnum?), TypeInfoPropertyName = "NullableDefaultsModeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Defaults.ModesEnum), TypeInfoPropertyName = "DefaultsModesEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Defaults.ModesEnum?), TypeInfoPropertyName = "NullableDefaultsModesEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DefaultsMeasure), TypeInfoPropertyName = "DefaultsMeasureJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Department), TypeInfoPropertyName = "DepartmentJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DocumentShapes), TypeInfoPropertyName = "DocumentShapesJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DocumentShapes.DirectionEnum), TypeInfoPropertyName = "DocumentShapesDirectionEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DocumentShapes.DirectionEnum?), TypeInfoPropertyName = "NullableDocumentShapesDirectionEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DocumentShapes.ModeEnum), TypeInfoPropertyName = "DocumentShapesModeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DocumentShapes.ModeEnum?), TypeInfoPropertyName = "NullableDocumentShapesModeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DocumentShapes.SignersEnum), TypeInfoPropertyName = "DocumentShapesSignersEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DocumentShapes.SignersEnum?), TypeInfoPropertyName = "NullableDocumentShapesSignersEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierClassification), TypeInfoPropertyName = "DossierClassificationJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierClassification.TemplateEnum), TypeInfoPropertyName = "DossierClassificationTemplateEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierClassification.TemplateEnum?), TypeInfoPropertyName = "NullableDossierClassificationTemplateEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierEither), TypeInfoPropertyName = "DossierEitherJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierEnvelope), TypeInfoPropertyName = "DossierEnvelopeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierFormType), TypeInfoPropertyName = "DossierFormTypeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierFormType?), TypeInfoPropertyName = "NullableDossierFormTypeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierHighlight), TypeInfoPropertyName = "DossierHighlightJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierHighlightSubject), TypeInfoPropertyName = "DossierHighlightSubjectJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierLetter), TypeInfoPropertyName = "DossierLetterJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierLifetime), TypeInfoPropertyName = "DossierLifetimeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierLifetime.ChannelsEnum), TypeInfoPropertyName = "DossierLifetimeChannelsEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierLifetime.ChannelsEnum?), TypeInfoPropertyName = "NullableDossierLifetimeChannelsEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierMode), TypeInfoPropertyName = "DossierModeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierMode?), TypeInfoPropertyName = "NullableDossierModeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierOrigin), TypeInfoPropertyName = "DossierOriginJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierOrigin.SystemEnum), TypeInfoPropertyName = "DossierOriginSystemEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierOrigin.SystemEnum?), TypeInfoPropertyName = "NullableDossierOriginSystemEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierParcel), TypeInfoPropertyName = "DossierParcelJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierRecord), TypeInfoPropertyName = "DossierRecordJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierRemainder), TypeInfoPropertyName = "DossierRemainderJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierSeconds), TypeInfoPropertyName = "DossierSecondsJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierSigner), TypeInfoPropertyName = "DossierSignerJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierStanding), TypeInfoPropertyName = "DossierStandingJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierStep), TypeInfoPropertyName = "DossierStepJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierStep.EffectEnum), TypeInfoPropertyName = "DossierStepEffectEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierStep.EffectEnum?), TypeInfoPropertyName = "NullableDossierStepEffectEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierStepGate), TypeInfoPropertyName = "DossierStepGateJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierStepKind), TypeInfoPropertyName = "DossierStepKindJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierStepKind?), TypeInfoPropertyName = "NullableDossierStepKindJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierTag), TypeInfoPropertyName = "DossierTagJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DossierVerdict), TypeInfoPropertyName = "DossierVerdictJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.DryFood), TypeInfoPropertyName = "DryFoodJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.EdgeCases), TypeInfoPropertyName = "EdgeCasesJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.EdgeCases.PhaseEnum), TypeInfoPropertyName = "EdgeCasesPhaseEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.EdgeCases.PhaseEnum?), TypeInfoPropertyName = "NullableEdgeCasesPhaseEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Employee), TypeInfoPropertyName = "EmployeeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.EnumFlags), TypeInfoPropertyName = "EnumFlagsJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.EnumFlags.FlagEnum), TypeInfoPropertyName = "EnumFlagsFlagEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.EnumFlags.FlagEnum?), TypeInfoPropertyName = "NullableEnumFlagsFlagEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.EnumFlags.RatioEnum), TypeInfoPropertyName = "EnumFlagsRatioEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.EnumFlags.RatioEnum?), TypeInfoPropertyName = "NullableEnumFlagsRatioEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Environment), TypeInfoPropertyName = "EnvironmentJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.EpisodeEntry), TypeInfoPropertyName = "EpisodeEntryJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.EpisodeEntry.TypeEnum), TypeInfoPropertyName = "EpisodeEntryTypeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.EpisodeEntry.TypeEnum?), TypeInfoPropertyName = "NullableEpisodeEntryTypeEnumJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Error), TypeInfoPropertyName = "ErrorJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ExportShelvesResponse),
-    TypeInfoPropertyName = "ExportShelvesResponseJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ExportShelvesResponse), TypeInfoPropertyName = "ExportShelvesResponseJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.File), TypeInfoPropertyName = "FileJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.File2), TypeInfoPropertyName = "File2Json")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.FormatDefaults),
-    TypeInfoPropertyName = "FormatDefaultsJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Freeform),
-    TypeInfoPropertyName = "FreeformJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.FulfilmentState),
-    TypeInfoPropertyName = "FulfilmentStateJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.GetStagingPetInfoServerModel),
-    TypeInfoPropertyName = "GetStagingPetInfoServerModelJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.GetWorkspaceWindowParameter),
-    TypeInfoPropertyName = "GetWorkspaceWindowParameterJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.FormatDefaults), TypeInfoPropertyName = "FormatDefaultsJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Freeform), TypeInfoPropertyName = "FreeformJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.FulfilmentState), TypeInfoPropertyName = "FulfilmentStateJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.GetStagingPetInfoServerModel), TypeInfoPropertyName = "GetStagingPetInfoServerModelJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.GetWorkspaceWindowParameter), TypeInfoPropertyName = "GetWorkspaceWindowParameterJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.IPAM), TypeInfoPropertyName = "IPAMJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.IdOrCode),
-    TypeInfoPropertyName = "IdOrCodeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.JournalEntry),
-    TypeInfoPropertyName = "JournalEntryJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.IdOrCode), TypeInfoPropertyName = "IdOrCodeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.JournalEntry), TypeInfoPropertyName = "JournalEntryJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Label), TypeInfoPropertyName = "LabelJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.LabelFilter),
-    TypeInfoPropertyName = "LabelFilterJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.LabelMatch),
-    TypeInfoPropertyName = "LabelMatchJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.LabelNot),
-    TypeInfoPropertyName = "LabelNotJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.LabelOrNote),
-    TypeInfoPropertyName = "LabelOrNoteJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Ledger),
-    TypeInfoPropertyName = "LedgerJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Letter),
-    TypeInfoPropertyName = "LetterJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.LinesEntry),
-    TypeInfoPropertyName = "LinesEntryJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.LinesEntry.TypeEnum),
-    TypeInfoPropertyName = "LinesEntryTypeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.LinesEntry.TypeEnum?),
-    TypeInfoPropertyName = "NullableLinesEntryTypeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.LooseListing),
-    TypeInfoPropertyName = "LooseListingJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Measurement),
-    TypeInfoPropertyName = "MeasurementJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Medication),
-    TypeInfoPropertyName = "MedicationJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.MemberNotFound),
-    TypeInfoPropertyName = "MemberNotFoundJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.LabelFilter), TypeInfoPropertyName = "LabelFilterJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.LabelMatch), TypeInfoPropertyName = "LabelMatchJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.LabelNot), TypeInfoPropertyName = "LabelNotJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.LabelOrNote), TypeInfoPropertyName = "LabelOrNoteJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Ledger), TypeInfoPropertyName = "LedgerJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Letter), TypeInfoPropertyName = "LetterJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.LinesEntry), TypeInfoPropertyName = "LinesEntryJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.LinesEntry.TypeEnum), TypeInfoPropertyName = "LinesEntryTypeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.LinesEntry.TypeEnum?), TypeInfoPropertyName = "NullableLinesEntryTypeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.LooseListing), TypeInfoPropertyName = "LooseListingJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Measurement), TypeInfoPropertyName = "MeasurementJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Medication), TypeInfoPropertyName = "MedicationJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.MemberNotFound), TypeInfoPropertyName = "MemberNotFoundJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Memo), TypeInfoPropertyName = "MemoJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Metadata),
-    TypeInfoPropertyName = "MetadataJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Model2faSettingsValueValue),
-    TypeInfoPropertyName = "Model2faSettingsValueValueJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ModelDefault),
-    TypeInfoPropertyName = "ModelDefaultJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Moments),
-    TypeInfoPropertyName = "MomentsJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.NativeValues),
-    TypeInfoPropertyName = "NativeValuesJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.NestedMapHolder),
-    TypeInfoPropertyName = "NestedMapHolderJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Network),
-    TypeInfoPropertyName = "NetworkJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.NotImplemented),
-    TypeInfoPropertyName = "NotImplementedJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Metadata), TypeInfoPropertyName = "MetadataJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Model2faSettingsValueValue), TypeInfoPropertyName = "Model2faSettingsValueValueJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ModelDefault), TypeInfoPropertyName = "ModelDefaultJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Moments), TypeInfoPropertyName = "MomentsJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.NativeValues), TypeInfoPropertyName = "NativeValuesJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.NestedMapHolder), TypeInfoPropertyName = "NestedMapHolderJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Network), TypeInfoPropertyName = "NetworkJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.NotImplemented), TypeInfoPropertyName = "NotImplementedJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Note), TypeInfoPropertyName = "NoteJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.NoticeAcknowledgement),
-    TypeInfoPropertyName = "NoticeAcknowledgementJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.NullableBalance),
-    TypeInfoPropertyName = "NullableBalanceJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.NullableContainers),
-    TypeInfoPropertyName = "NullableContainersJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.NumberChoice),
-    TypeInfoPropertyName = "NumberChoiceJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.NoticeAcknowledgement), TypeInfoPropertyName = "NoticeAcknowledgementJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.NullableBalance), TypeInfoPropertyName = "NullableBalanceJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.NullableContainers), TypeInfoPropertyName = "NullableContainersJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.NumberChoice), TypeInfoPropertyName = "NumberChoiceJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Order), TypeInfoPropertyName = "OrderJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Order.StatusEnum),
-    TypeInfoPropertyName = "OrderStatusEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Order.StatusEnum?),
-    TypeInfoPropertyName = "NullableOrderStatusEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PackageRoots),
-    TypeInfoPropertyName = "PackageRootsJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PackageRoots.KindEnum),
-    TypeInfoPropertyName = "PackageRootsKindEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PackageRoots.KindEnum?),
-    TypeInfoPropertyName = "NullablePackageRootsKindEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PackageRoots.UiControlEnum),
-    TypeInfoPropertyName = "PackageRootsUiControlEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PackageRoots.UiControlEnum?),
-    TypeInfoPropertyName = "NullablePackageRootsUiControlEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Packet),
-    TypeInfoPropertyName = "PacketJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Parcel),
-    TypeInfoPropertyName = "ParcelJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ParcelList),
-    TypeInfoPropertyName = "ParcelListJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ParcelListParcelsItem),
-    TypeInfoPropertyName = "ParcelListParcelsItemJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ParcelSeal),
-    TypeInfoPropertyName = "ParcelSealJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ParcelSealKeyed),
-    TypeInfoPropertyName = "ParcelSealKeyedJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Order.StatusEnum), TypeInfoPropertyName = "OrderStatusEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Order.StatusEnum?), TypeInfoPropertyName = "NullableOrderStatusEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PackageRoots), TypeInfoPropertyName = "PackageRootsJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PackageRoots.KindEnum), TypeInfoPropertyName = "PackageRootsKindEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PackageRoots.KindEnum?), TypeInfoPropertyName = "NullablePackageRootsKindEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PackageRoots.UiControlEnum), TypeInfoPropertyName = "PackageRootsUiControlEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PackageRoots.UiControlEnum?), TypeInfoPropertyName = "NullablePackageRootsUiControlEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Packet), TypeInfoPropertyName = "PacketJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Parcel), TypeInfoPropertyName = "ParcelJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ParcelList), TypeInfoPropertyName = "ParcelListJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ParcelListParcelsItem), TypeInfoPropertyName = "ParcelListParcelsItemJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ParcelSeal), TypeInfoPropertyName = "ParcelSealJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ParcelSealKeyed), TypeInfoPropertyName = "ParcelSealKeyedJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Pet), TypeInfoPropertyName = "PetJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Pet.StatusEnum),
-    TypeInfoPropertyName = "PetStatusEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Pet.StatusEnum?),
-    TypeInfoPropertyName = "NullablePetStatusEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetAfterPage),
-    TypeInfoPropertyName = "PetAfterPageJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetArchivePage),
-    TypeInfoPropertyName = "PetArchivePageJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetCatalogPage),
-    TypeInfoPropertyName = "PetCatalogPageJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetCriteria),
-    TypeInfoPropertyName = "PetCriteriaJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetEventPage),
-    TypeInfoPropertyName = "PetEventPageJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetFood),
-    TypeInfoPropertyName = "PetFoodJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetFoodType),
-    TypeInfoPropertyName = "PetFoodTypeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetHousingUpdate),
-    TypeInfoPropertyName = "PetHousingUpdateJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetKeeperUpdate),
-    TypeInfoPropertyName = "PetKeeperUpdateJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetKennelUpdate),
-    TypeInfoPropertyName = "PetKennelUpdateJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetLabel),
-    TypeInfoPropertyName = "PetLabelJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetMatchPage),
-    TypeInfoPropertyName = "PetMatchPageJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetNextUrlPage),
-    TypeInfoPropertyName = "PetNextUrlPageJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetNotePage),
-    TypeInfoPropertyName = "PetNotePageJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetOffsetPage),
-    TypeInfoPropertyName = "PetOffsetPageJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetPageNumberPage),
-    TypeInfoPropertyName = "PetPageNumberPageJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetPassport),
-    TypeInfoPropertyName = "PetPassportJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetProfileUpdate),
-    TypeInfoPropertyName = "PetProfileUpdateJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetProfileUpdate.TemperamentEnum),
-    TypeInfoPropertyName = "PetProfileUpdateTemperamentEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetProfileUpdate.TemperamentEnum?),
-    TypeInfoPropertyName = "NullablePetProfileUpdateTemperamentEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries),
-    TypeInfoPropertyName = "PetStoreCatalogEntryBatchOfRevisionHistoryEntriesJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields),
-    TypeInfoPropertyName = "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetTreatUpdate),
-    TypeInfoPropertyName = "PetTreatUpdateJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetTreatment),
-    TypeInfoPropertyName = "PetTreatmentJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetWithOwner),
-    TypeInfoPropertyName = "PetWithOwnerJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetWithOwner.StatusEnum),
-    TypeInfoPropertyName = "PetWithOwnerStatusEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PetWithOwner.StatusEnum?),
-    TypeInfoPropertyName = "NullablePetWithOwnerStatusEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Phase2),
-    TypeInfoPropertyName = "Phase2Json"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Phase2?),
-    TypeInfoPropertyName = "NullablePhase2Json"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PhaseHolder),
-    TypeInfoPropertyName = "PhaseHolderJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Pet.StatusEnum), TypeInfoPropertyName = "PetStatusEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Pet.StatusEnum?), TypeInfoPropertyName = "NullablePetStatusEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetAfterPage), TypeInfoPropertyName = "PetAfterPageJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetArchivePage), TypeInfoPropertyName = "PetArchivePageJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetCatalogPage), TypeInfoPropertyName = "PetCatalogPageJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetCriteria), TypeInfoPropertyName = "PetCriteriaJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetEventPage), TypeInfoPropertyName = "PetEventPageJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetFood), TypeInfoPropertyName = "PetFoodJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetFoodType), TypeInfoPropertyName = "PetFoodTypeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetHousingUpdate), TypeInfoPropertyName = "PetHousingUpdateJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetKeeperUpdate), TypeInfoPropertyName = "PetKeeperUpdateJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetKennelUpdate), TypeInfoPropertyName = "PetKennelUpdateJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetLabel), TypeInfoPropertyName = "PetLabelJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetMatchPage), TypeInfoPropertyName = "PetMatchPageJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetNextUrlPage), TypeInfoPropertyName = "PetNextUrlPageJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetNotePage), TypeInfoPropertyName = "PetNotePageJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetOffsetPage), TypeInfoPropertyName = "PetOffsetPageJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetPageNumberPage), TypeInfoPropertyName = "PetPageNumberPageJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetPassport), TypeInfoPropertyName = "PetPassportJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetProfileUpdate), TypeInfoPropertyName = "PetProfileUpdateJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetProfileUpdate.TemperamentEnum), TypeInfoPropertyName = "PetProfileUpdateTemperamentEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetProfileUpdate.TemperamentEnum?), TypeInfoPropertyName = "NullablePetProfileUpdateTemperamentEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries), TypeInfoPropertyName = "PetStoreCatalogEntryBatchOfRevisionHistoryEntriesJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields), TypeInfoPropertyName = "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetTreatUpdate), TypeInfoPropertyName = "PetTreatUpdateJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetTreatment), TypeInfoPropertyName = "PetTreatmentJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetWithOwner), TypeInfoPropertyName = "PetWithOwnerJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetWithOwner.StatusEnum), TypeInfoPropertyName = "PetWithOwnerStatusEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PetWithOwner.StatusEnum?), TypeInfoPropertyName = "NullablePetWithOwnerStatusEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Phase2), TypeInfoPropertyName = "Phase2Json")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Phase2?), TypeInfoPropertyName = "NullablePhase2Json")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PhaseHolder), TypeInfoPropertyName = "PhaseHolderJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Photo), TypeInfoPropertyName = "PhotoJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PhotoMetadata),
-    TypeInfoPropertyName = "PhotoMetadataJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PhotoMetadataLocation),
-    TypeInfoPropertyName = "PhotoMetadataLocationJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PlanShelvesRequest),
-    TypeInfoPropertyName = "PlanShelvesRequestJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Platform),
-    TypeInfoPropertyName = "PlatformJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PortExposure),
-    TypeInfoPropertyName = "PortExposureJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PostNoteRequest),
-    TypeInfoPropertyName = "PostNoteRequestJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.PriceBounds),
-    TypeInfoPropertyName = "PriceBoundsJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Priority),
-    TypeInfoPropertyName = "PriorityJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ProbeHealthProbeParameter),
-    TypeInfoPropertyName = "ProbeHealthProbeParameterJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ProjectNotFound),
-    TypeInfoPropertyName = "ProjectNotFoundJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PhotoMetadata), TypeInfoPropertyName = "PhotoMetadataJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PhotoMetadataLocation), TypeInfoPropertyName = "PhotoMetadataLocationJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PlanShelvesRequest), TypeInfoPropertyName = "PlanShelvesRequestJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Platform), TypeInfoPropertyName = "PlatformJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PortExposure), TypeInfoPropertyName = "PortExposureJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PostNoteRequest), TypeInfoPropertyName = "PostNoteRequestJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.PriceBounds), TypeInfoPropertyName = "PriceBoundsJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Priority), TypeInfoPropertyName = "PriorityJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ProbeHealthProbeParameter), TypeInfoPropertyName = "ProbeHealthProbeParameterJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ProjectNotFound), TypeInfoPropertyName = "ProjectNotFoundJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Quota), TypeInfoPropertyName = "QuotaJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.QuotaRolesValue),
-    TypeInfoPropertyName = "QuotaRolesValueJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.QuotaRolesValue), TypeInfoPropertyName = "QuotaRolesValueJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Range), TypeInfoPropertyName = "RangeJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Rank), TypeInfoPropertyName = "RankJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Reading),
-    TypeInfoPropertyName = "ReadingJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ReadingInlineLevel),
-    TypeInfoPropertyName = "ReadingInlineLevelJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ReadingLevel),
-    TypeInfoPropertyName = "ReadingLevelJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ReadingShape),
-    TypeInfoPropertyName = "ReadingShapeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Reference),
-    TypeInfoPropertyName = "ReferenceJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.RegisterPetWebhookRequest),
-    TypeInfoPropertyName = "RegisterPetWebhookRequestJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.RejectedAdoption),
-    TypeInfoPropertyName = "RejectedAdoptionJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.RejectedRequest),
-    TypeInfoPropertyName = "RejectedRequestJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.RequiredNullable),
-    TypeInfoPropertyName = "RequiredNullableJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Reservation),
-    TypeInfoPropertyName = "ReservationJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ReservationReceipt),
-    TypeInfoPropertyName = "ReservationReceiptJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ReserveStockResponse),
-    TypeInfoPropertyName = "ReserveStockResponseJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ReservedWordFields),
-    TypeInfoPropertyName = "ReservedWordFieldsJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ReservedWordRequired),
-    TypeInfoPropertyName = "ReservedWordRequiredJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ResponseTooLarge),
-    TypeInfoPropertyName = "ResponseTooLargeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Result),
-    TypeInfoPropertyName = "ResultJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.RetentionLength),
-    TypeInfoPropertyName = "RetentionLengthJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Roster),
-    TypeInfoPropertyName = "RosterJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Runtime),
-    TypeInfoPropertyName = "RuntimeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Sensors),
-    TypeInfoPropertyName = "SensorsJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Separator),
-    TypeInfoPropertyName = "SeparatorJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Separator?),
-    TypeInfoPropertyName = "NullableSeparatorJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.SetPetAvatarRequest),
-    TypeInfoPropertyName = "SetPetAvatarRequestJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.SetPetAvatarThumbnailRequest),
-    TypeInfoPropertyName = "SetPetAvatarThumbnailRequestJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.SetPetPreferencesRequest),
-    TypeInfoPropertyName = "SetPetPreferencesRequestJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Reading), TypeInfoPropertyName = "ReadingJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ReadingInlineLevel), TypeInfoPropertyName = "ReadingInlineLevelJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ReadingLevel), TypeInfoPropertyName = "ReadingLevelJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ReadingShape), TypeInfoPropertyName = "ReadingShapeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Reference), TypeInfoPropertyName = "ReferenceJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.RegisterPetWebhookRequest), TypeInfoPropertyName = "RegisterPetWebhookRequestJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.RejectedAdoption), TypeInfoPropertyName = "RejectedAdoptionJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.RejectedRequest), TypeInfoPropertyName = "RejectedRequestJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.RequiredNullable), TypeInfoPropertyName = "RequiredNullableJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Reservation), TypeInfoPropertyName = "ReservationJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ReservationReceipt), TypeInfoPropertyName = "ReservationReceiptJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ReserveStockResponse), TypeInfoPropertyName = "ReserveStockResponseJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ReservedWordFields), TypeInfoPropertyName = "ReservedWordFieldsJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ReservedWordRequired), TypeInfoPropertyName = "ReservedWordRequiredJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ResponseTooLarge), TypeInfoPropertyName = "ResponseTooLargeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Result), TypeInfoPropertyName = "ResultJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.RetentionLength), TypeInfoPropertyName = "RetentionLengthJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Roster), TypeInfoPropertyName = "RosterJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Runtime), TypeInfoPropertyName = "RuntimeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Sensors), TypeInfoPropertyName = "SensorsJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Separator), TypeInfoPropertyName = "SeparatorJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Separator?), TypeInfoPropertyName = "NullableSeparatorJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.SetPetAvatarRequest), TypeInfoPropertyName = "SetPetAvatarRequestJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.SetPetAvatarThumbnailRequest), TypeInfoPropertyName = "SetPetAvatarThumbnailRequestJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.SetPetPreferencesRequest), TypeInfoPropertyName = "SetPetPreferencesRequestJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Shape), TypeInfoPropertyName = "ShapeJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ShelfCounts),
-    TypeInfoPropertyName = "ShelfCountsJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ShelfLabel),
-    TypeInfoPropertyName = "ShelfLabelJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.ShelfSlot),
-    TypeInfoPropertyName = "ShelfSlotJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ShelfCounts), TypeInfoPropertyName = "ShelfCountsJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ShelfLabel), TypeInfoPropertyName = "ShelfLabelJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.ShelfSlot), TypeInfoPropertyName = "ShelfSlotJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Ship), TypeInfoPropertyName = "ShipJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Shipment),
-    TypeInfoPropertyName = "ShipmentJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Shipment), TypeInfoPropertyName = "ShipmentJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Slot), TypeInfoPropertyName = "SlotJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.SlotChoice),
-    TypeInfoPropertyName = "SlotChoiceJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.SlotChoice2),
-    TypeInfoPropertyName = "SlotChoice2Json"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Sparse),
-    TypeInfoPropertyName = "SparseJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Square),
-    TypeInfoPropertyName = "SquareJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.SlotChoice), TypeInfoPropertyName = "SlotChoiceJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.SlotChoice2), TypeInfoPropertyName = "SlotChoice2Json")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Sparse), TypeInfoPropertyName = "SparseJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Square), TypeInfoPropertyName = "SquareJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Stage), TypeInfoPropertyName = "StageJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Stage?),
-    TypeInfoPropertyName = "NullableStageJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.StampBase),
-    TypeInfoPropertyName = "StampBaseJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.StampedRecord),
-    TypeInfoPropertyName = "StampedRecordJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.StampedRecord.ObjectEnum),
-    TypeInfoPropertyName = "StampedRecordObjectEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.StampedRecord.ObjectEnum?),
-    TypeInfoPropertyName = "NullableStampedRecordObjectEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.StateConflict),
-    TypeInfoPropertyName = "StateConflictJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.StockItem),
-    TypeInfoPropertyName = "StockItemJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.StrictTag),
-    TypeInfoPropertyName = "StrictTagJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.SubmitTicket),
-    TypeInfoPropertyName = "SubmitTicketJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum),
-    TypeInfoPropertyName = "SubmitTicketReplyChannelsEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum?),
-    TypeInfoPropertyName = "NullableSubmitTicketReplyChannelsEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.SubmitTicketOptionsModel),
-    TypeInfoPropertyName = "SubmitTicketOptionsModelJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Subscription),
-    TypeInfoPropertyName = "SubscriptionJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Subscription.IntervalEnum),
-    TypeInfoPropertyName = "SubscriptionIntervalEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Subscription.IntervalEnum?),
-    TypeInfoPropertyName = "NullableSubscriptionIntervalEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Surgery),
-    TypeInfoPropertyName = "SurgeryJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Swatch),
-    TypeInfoPropertyName = "SwatchJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Swatch?),
-    TypeInfoPropertyName = "NullableSwatchJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Stage?), TypeInfoPropertyName = "NullableStageJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.StampBase), TypeInfoPropertyName = "StampBaseJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.StampedRecord), TypeInfoPropertyName = "StampedRecordJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.StampedRecord.ObjectEnum), TypeInfoPropertyName = "StampedRecordObjectEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.StampedRecord.ObjectEnum?), TypeInfoPropertyName = "NullableStampedRecordObjectEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.StateConflict), TypeInfoPropertyName = "StateConflictJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.StockItem), TypeInfoPropertyName = "StockItemJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.StrictTag), TypeInfoPropertyName = "StrictTagJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.SubmitTicket), TypeInfoPropertyName = "SubmitTicketJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum), TypeInfoPropertyName = "SubmitTicketReplyChannelsEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum?), TypeInfoPropertyName = "NullableSubmitTicketReplyChannelsEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.SubmitTicketOptionsModel), TypeInfoPropertyName = "SubmitTicketOptionsModelJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Subscription), TypeInfoPropertyName = "SubscriptionJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Subscription.IntervalEnum), TypeInfoPropertyName = "SubscriptionIntervalEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Subscription.IntervalEnum?), TypeInfoPropertyName = "NullableSubscriptionIntervalEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Surgery), TypeInfoPropertyName = "SurgeryJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Swatch), TypeInfoPropertyName = "SwatchJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Swatch?), TypeInfoPropertyName = "NullableSwatchJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Tag), TypeInfoPropertyName = "TagJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Tagged),
-    TypeInfoPropertyName = "TaggedJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Tagged.ModesEnum),
-    TypeInfoPropertyName = "TaggedModesEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Tagged.ModesEnum?),
-    TypeInfoPropertyName = "NullableTaggedModesEnumJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Tagged), TypeInfoPropertyName = "TaggedJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Tagged.ModesEnum), TypeInfoPropertyName = "TaggedModesEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Tagged.ModesEnum?), TypeInfoPropertyName = "NullableTaggedModesEnumJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Tally), TypeInfoPropertyName = "TallyJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Task), TypeInfoPropertyName = "TaskJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TextChoice),
-    TypeInfoPropertyName = "TextChoiceJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TextEntry),
-    TypeInfoPropertyName = "TextEntryJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TextEntry.TypeEnum),
-    TypeInfoPropertyName = "TextEntryTypeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TextEntry.TypeEnum?),
-    TypeInfoPropertyName = "NullableTextEntryTypeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Thread),
-    TypeInfoPropertyName = "ThreadJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TicketKeyProof),
-    TypeInfoPropertyName = "TicketKeyProofJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TicketMood),
-    TypeInfoPropertyName = "TicketMoodJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TicketProof),
-    TypeInfoPropertyName = "TicketProofJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TicketSettings),
-    TypeInfoPropertyName = "TicketSettingsJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TicketSettingsPace),
-    TypeInfoPropertyName = "TicketSettingsPaceJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TicketTempo),
-    TypeInfoPropertyName = "TicketTempoJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TextChoice), TypeInfoPropertyName = "TextChoiceJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TextEntry), TypeInfoPropertyName = "TextEntryJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TextEntry.TypeEnum), TypeInfoPropertyName = "TextEntryTypeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TextEntry.TypeEnum?), TypeInfoPropertyName = "NullableTextEntryTypeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Thread), TypeInfoPropertyName = "ThreadJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TicketKeyProof), TypeInfoPropertyName = "TicketKeyProofJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TicketMood), TypeInfoPropertyName = "TicketMoodJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TicketProof), TypeInfoPropertyName = "TicketProofJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TicketSettings), TypeInfoPropertyName = "TicketSettingsJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TicketSettingsPace), TypeInfoPropertyName = "TicketSettingsPaceJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TicketTempo), TypeInfoPropertyName = "TicketTempoJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Tier), TypeInfoPropertyName = "TierJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Tier?),
-    TypeInfoPropertyName = "NullableTierJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TitledDiscriminatedMembers),
-    TypeInfoPropertyName = "TitledDiscriminatedMembersJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TitledMembers),
-    TypeInfoPropertyName = "TitledMembersJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Tier?), TypeInfoPropertyName = "NullableTierJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TitledDiscriminatedMembers), TypeInfoPropertyName = "TitledDiscriminatedMembersJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TitledMembers), TypeInfoPropertyName = "TitledMembersJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Token), TypeInfoPropertyName = "TokenJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TracingConfiguration),
-    TypeInfoPropertyName = "TracingConfigurationJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TracingConfiguration2),
-    TypeInfoPropertyName = "TracingConfiguration2Json"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TrackEntry),
-    TypeInfoPropertyName = "TrackEntryJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TrackEntry.MediumEnum),
-    TypeInfoPropertyName = "TrackEntryMediumEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TrackEntry.MediumEnum?),
-    TypeInfoPropertyName = "NullableTrackEntryMediumEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TrackEntry.TypeEnum),
-    TypeInfoPropertyName = "TrackEntryTypeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TrackEntry.TypeEnum?),
-    TypeInfoPropertyName = "NullableTrackEntryTypeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TreatmentChoice),
-    TypeInfoPropertyName = "TreatmentChoiceJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TreatmentRecord),
-    TypeInfoPropertyName = "TreatmentRecordJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.TreeNode),
-    TypeInfoPropertyName = "TreeNodeJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TracingConfiguration), TypeInfoPropertyName = "TracingConfigurationJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TracingConfiguration2), TypeInfoPropertyName = "TracingConfiguration2Json")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TrackEntry), TypeInfoPropertyName = "TrackEntryJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TrackEntry.MediumEnum), TypeInfoPropertyName = "TrackEntryMediumEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TrackEntry.MediumEnum?), TypeInfoPropertyName = "NullableTrackEntryMediumEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TrackEntry.TypeEnum), TypeInfoPropertyName = "TrackEntryTypeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TrackEntry.TypeEnum?), TypeInfoPropertyName = "NullableTrackEntryTypeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TreatmentChoice), TypeInfoPropertyName = "TreatmentChoiceJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TreatmentRecord), TypeInfoPropertyName = "TreatmentRecordJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.TreeNode), TypeInfoPropertyName = "TreeNodeJson")]
 [JsonSerializable(typeof(global::PetstoreClient.Models.Truck), TypeInfoPropertyName = "TruckJson")]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.UnexpectedFailure),
-    TypeInfoPropertyName = "UnexpectedFailureJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.UniqueRanking),
-    TypeInfoPropertyName = "UniqueRankingJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.UniqueRosters),
-    TypeInfoPropertyName = "UniqueRostersJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.UploadPetCertificateRequest),
-    TypeInfoPropertyName = "UploadPetCertificateRequestJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.UploadPetDocumentRequest),
-    TypeInfoPropertyName = "UploadPetDocumentRequestJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum),
-    TypeInfoPropertyName = "UploadPetDocumentRequestDocumentTypeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum?),
-    TypeInfoPropertyName = "NullableUploadPetDocumentRequestDocumentTypeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.UpstreamFailure),
-    TypeInfoPropertyName = "UpstreamFailureJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Vehicle),
-    TypeInfoPropertyName = "VehicleJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Vessel),
-    TypeInfoPropertyName = "VesselJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.WarehouseStockEntryCafe),
-    TypeInfoPropertyName = "WarehouseStockEntryCafeJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.WeeklyRestriction),
-    TypeInfoPropertyName = "WeeklyRestrictionJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.WetFood),
-    TypeInfoPropertyName = "WetFoodJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.WireNameShapes),
-    TypeInfoPropertyName = "WireNameShapesJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Workspace),
-    TypeInfoPropertyName = "WorkspaceJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Workspace.OutcomeEnum),
-    TypeInfoPropertyName = "WorkspaceOutcomeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Workspace.OutcomeEnum?),
-    TypeInfoPropertyName = "NullableWorkspaceOutcomeEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.WorkspaceChannels),
-    TypeInfoPropertyName = "WorkspaceChannelsJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.Wrapper),
-    TypeInfoPropertyName = "WrapperJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.WrapperInner),
-    TypeInfoPropertyName = "WrapperInnerJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.WrapperInner.ModesEnum),
-    TypeInfoPropertyName = "WrapperInnerModesEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.Models.WrapperInner.ModesEnum?),
-    TypeInfoPropertyName = "NullableWrapperInnerModesEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<byte[]>),
-    TypeInfoPropertyName = "PatchValueByteArrayJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<decimal?>),
-    TypeInfoPropertyName = "PatchValueNullableDecimalJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<double?>),
-    TypeInfoPropertyName = "PatchValueNullableDoubleJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetKeeperUpdate>),
-    TypeInfoPropertyName = "PatchValuePetKeeperUpdateJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetProfileUpdate.TemperamentEnum?>),
-    TypeInfoPropertyName = "PatchValueNullablePetProfileUpdateTemperamentEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetTreatUpdate>),
-    TypeInfoPropertyName = "PatchValuePetTreatUpdateJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<global::PetstoreClient.SecretString>),
-    TypeInfoPropertyName = "PatchValueSecretStringJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<global::System.Collections.Generic.List<string>>),
-    TypeInfoPropertyName = "PatchValueListStringJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<global::System.DateOnly?>),
-    TypeInfoPropertyName = "PatchValueNullableDateOnlyJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<global::System.DateTimeOffset?>),
-    TypeInfoPropertyName = "PatchValueNullableDateTimeOffsetJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<global::System.Guid?>),
-    TypeInfoPropertyName = "PatchValueNullableGuidJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<global::System.TimeSpan?>),
-    TypeInfoPropertyName = "PatchValueNullableTimeSpanJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<int?>),
-    TypeInfoPropertyName = "PatchValueNullableIntJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<object>),
-    TypeInfoPropertyName = "PatchValueObjectJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.PatchValue<string>),
-    TypeInfoPropertyName = "PatchValueStringJson"
-)]
-[JsonSerializable(
-    typeof(global::PetstoreClient.SecretString),
-    TypeInfoPropertyName = "SecretStringJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<string, byte[]>),
-    TypeInfoPropertyName = "DictionaryStringByteArrayJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<string, decimal>),
-    TypeInfoPropertyName = "DictionaryStringDecimalJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<
-        string,
-        global::PetstoreClient.Models.Category
-    >),
-    TypeInfoPropertyName = "DictionaryStringCategoryJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<
-        string,
-        global::PetstoreClient.Models.QuotaRolesValue
-    >),
-    TypeInfoPropertyName = "DictionaryStringQuotaRolesValueJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<
-        string,
-        global::PetstoreClient.Models.Reference
-    >),
-    TypeInfoPropertyName = "DictionaryStringReferenceJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<
-        string,
-        global::PetstoreClient.Models.ShelfSlot
-    >),
-    TypeInfoPropertyName = "DictionaryStringShelfSlotJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<
-        string,
-        global::PetstoreClient.Models.Swatch
-    >),
-    TypeInfoPropertyName = "DictionaryStringSwatchJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<
-        string,
-        global::PetstoreClient.Models.Tag
-    >),
-    TypeInfoPropertyName = "DictionaryStringTagJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<
-        string,
-        global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Tag>
-    >),
-    TypeInfoPropertyName = "DictionaryStringDictionaryStringTagJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<
-        string,
-        global::System.Collections.Generic.Dictionary<string, object>
-    >),
-    TypeInfoPropertyName = "DictionaryStringDictionaryStringObjectJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<
-        string,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>
-    >),
-    TypeInfoPropertyName = "DictionaryStringListAllowanceTierJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<
-        string,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.ShelfLabel>
-    >),
-    TypeInfoPropertyName = "DictionaryStringListShelfLabelJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<string, global::System.DateTimeOffset>),
-    TypeInfoPropertyName = "DictionaryStringDateTimeOffsetJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<
-        string,
-        global::System.Text.Json.JsonElement
-    >),
-    TypeInfoPropertyName = "DictionaryStringJsonElementJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<string, int>),
-    TypeInfoPropertyName = "DictionaryStringIntJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<string, long>),
-    TypeInfoPropertyName = "DictionaryStringLongJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<string, object>),
-    TypeInfoPropertyName = "DictionaryStringObjectJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.Dictionary<string, string>),
-    TypeInfoPropertyName = "DictionaryStringStringJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.HashSet<decimal>),
-    TypeInfoPropertyName = "HashSetDecimalJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.AllowanceBadge>),
-    TypeInfoPropertyName = "HashSetAllowanceBadgeJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.CrewRoster>),
-    TypeInfoPropertyName = "HashSetCrewRosterJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.Label>),
-    TypeInfoPropertyName = "HashSetLabelJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.Measurement>),
-    TypeInfoPropertyName = "HashSetMeasurementJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.HashSet<string>),
-    TypeInfoPropertyName = "HashSetStringJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<byte[]>),
-    TypeInfoPropertyName = "ListByteArrayJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<decimal>),
-    TypeInfoPropertyName = "ListDecimalJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceBadge>),
-    TypeInfoPropertyName = "ListAllowanceBadgeJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>),
-    TypeInfoPropertyName = "ListAllowanceTierJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Category>),
-    TypeInfoPropertyName = "ListCategoryJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.CrewRoster>),
-    TypeInfoPropertyName = "ListCrewRosterJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Defaults.ModesEnum>),
-    TypeInfoPropertyName = "ListDefaultsModesEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>),
-    TypeInfoPropertyName = "ListDocumentShapesSignersEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.DossierLifetime.ChannelsEnum>),
-    TypeInfoPropertyName = "ListDossierLifetimeChannelsEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.DossierStep>),
-    TypeInfoPropertyName = "ListDossierStepJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Label>),
-    TypeInfoPropertyName = "ListLabelJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Measurement>),
-    TypeInfoPropertyName = "ListMeasurementJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Note>),
-    TypeInfoPropertyName = "ListNoteJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Order>),
-    TypeInfoPropertyName = "ListOrderJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.ParcelListParcelsItem>),
-    TypeInfoPropertyName = "ListParcelListParcelsItemJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>),
-    TypeInfoPropertyName = "ListPetJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>),
-    TypeInfoPropertyName = "ListPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Photo>),
-    TypeInfoPropertyName = "ListPhotoJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Quota>),
-    TypeInfoPropertyName = "ListQuotaJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.ReadingLevel>),
-    TypeInfoPropertyName = "ListReadingLevelJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.ShelfLabel>),
-    TypeInfoPropertyName = "ListShelfLabelJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.ShelfSlot>),
-    TypeInfoPropertyName = "ListShelfSlotJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum>),
-    TypeInfoPropertyName = "ListSubmitTicketReplyChannelsEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Swatch>),
-    TypeInfoPropertyName = "ListSwatchJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Tag>),
-    TypeInfoPropertyName = "ListTagJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Tagged.ModesEnum>),
-    TypeInfoPropertyName = "ListTaggedModesEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.WrapperInner.ModesEnum>),
-    TypeInfoPropertyName = "ListWrapperInnerModesEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<
-        string,
-        global::PetstoreClient.Models.Category
-    >>),
-    TypeInfoPropertyName = "ListDictionaryStringCategoryJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<
-        string,
-        global::PetstoreClient.Models.Swatch
-    >>),
-    TypeInfoPropertyName = "ListDictionaryStringSwatchJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<
-        string,
-        global::System.DateTimeOffset
-    >>),
-    TypeInfoPropertyName = "ListDictionaryStringDateTimeOffsetJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<
-        string,
-        object
-    >>),
-    TypeInfoPropertyName = "ListDictionaryStringObjectJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>),
-    TypeInfoPropertyName = "ListListAllowanceTierJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>>),
-    TypeInfoPropertyName = "ListListDocumentShapesSignersEnumJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.List<int>>),
-    TypeInfoPropertyName = "ListListIntJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::System.DateOnly>),
-    TypeInfoPropertyName = "ListDateOnlyJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::System.DateTimeOffset>),
-    TypeInfoPropertyName = "ListDateTimeOffsetJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::System.Guid>),
-    TypeInfoPropertyName = "ListGuidJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<global::System.Net.IPAddress>),
-    TypeInfoPropertyName = "ListIPAddressJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<int>),
-    TypeInfoPropertyName = "ListIntJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<long>),
-    TypeInfoPropertyName = "ListLongJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<object>),
-    TypeInfoPropertyName = "ListObjectJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.List<string>),
-    TypeInfoPropertyName = "ListStringJson"
-)]
-[JsonSerializable(
-    typeof(global::System.Collections.Generic.SortedDictionary<string, object>),
-    TypeInfoPropertyName = "SortedDictionaryStringObjectJson"
-)]
+[JsonSerializable(typeof(global::PetstoreClient.Models.UnexpectedFailure), TypeInfoPropertyName = "UnexpectedFailureJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.UniqueRanking), TypeInfoPropertyName = "UniqueRankingJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.UniqueRosters), TypeInfoPropertyName = "UniqueRostersJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.UploadPetCertificateRequest), TypeInfoPropertyName = "UploadPetCertificateRequestJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.UploadPetDocumentRequest), TypeInfoPropertyName = "UploadPetDocumentRequestJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum), TypeInfoPropertyName = "UploadPetDocumentRequestDocumentTypeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum?), TypeInfoPropertyName = "NullableUploadPetDocumentRequestDocumentTypeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.UpstreamFailure), TypeInfoPropertyName = "UpstreamFailureJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Vehicle), TypeInfoPropertyName = "VehicleJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Vessel), TypeInfoPropertyName = "VesselJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.WarehouseStockEntryCafe), TypeInfoPropertyName = "WarehouseStockEntryCafeJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.WeeklyRestriction), TypeInfoPropertyName = "WeeklyRestrictionJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.WetFood), TypeInfoPropertyName = "WetFoodJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.WireNameShapes), TypeInfoPropertyName = "WireNameShapesJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Workspace), TypeInfoPropertyName = "WorkspaceJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Workspace.OutcomeEnum), TypeInfoPropertyName = "WorkspaceOutcomeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Workspace.OutcomeEnum?), TypeInfoPropertyName = "NullableWorkspaceOutcomeEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.WorkspaceChannels), TypeInfoPropertyName = "WorkspaceChannelsJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.Wrapper), TypeInfoPropertyName = "WrapperJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.WrapperInner), TypeInfoPropertyName = "WrapperInnerJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.WrapperInner.ModesEnum), TypeInfoPropertyName = "WrapperInnerModesEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.Models.WrapperInner.ModesEnum?), TypeInfoPropertyName = "NullableWrapperInnerModesEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<byte[]>), TypeInfoPropertyName = "PatchValueByteArrayJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<decimal?>), TypeInfoPropertyName = "PatchValueNullableDecimalJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<double?>), TypeInfoPropertyName = "PatchValueNullableDoubleJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetKeeperUpdate>), TypeInfoPropertyName = "PatchValuePetKeeperUpdateJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetProfileUpdate.TemperamentEnum?>), TypeInfoPropertyName = "PatchValueNullablePetProfileUpdateTemperamentEnumJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetTreatUpdate>), TypeInfoPropertyName = "PatchValuePetTreatUpdateJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<global::PetstoreClient.SecretString>), TypeInfoPropertyName = "PatchValueSecretStringJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<global::System.Collections.Generic.List<string>>), TypeInfoPropertyName = "PatchValueListStringJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<global::System.DateOnly?>), TypeInfoPropertyName = "PatchValueNullableDateOnlyJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<global::System.DateTimeOffset?>), TypeInfoPropertyName = "PatchValueNullableDateTimeOffsetJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<global::System.Guid?>), TypeInfoPropertyName = "PatchValueNullableGuidJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<global::System.TimeSpan?>), TypeInfoPropertyName = "PatchValueNullableTimeSpanJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<int?>), TypeInfoPropertyName = "PatchValueNullableIntJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<object>), TypeInfoPropertyName = "PatchValueObjectJson")]
+[JsonSerializable(typeof(global::PetstoreClient.PatchValue<string>), TypeInfoPropertyName = "PatchValueStringJson")]
+[JsonSerializable(typeof(global::PetstoreClient.SecretString), TypeInfoPropertyName = "SecretStringJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, byte[]>), TypeInfoPropertyName = "DictionaryStringByteArrayJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, decimal>), TypeInfoPropertyName = "DictionaryStringDecimalJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Category>), TypeInfoPropertyName = "DictionaryStringCategoryJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.QuotaRolesValue>), TypeInfoPropertyName = "DictionaryStringQuotaRolesValueJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Reference>), TypeInfoPropertyName = "DictionaryStringReferenceJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.ShelfSlot>), TypeInfoPropertyName = "DictionaryStringShelfSlotJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Swatch>), TypeInfoPropertyName = "DictionaryStringSwatchJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Tag>), TypeInfoPropertyName = "DictionaryStringTagJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Tag>>), TypeInfoPropertyName = "DictionaryStringDictionaryStringTagJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.Dictionary<string, object>>), TypeInfoPropertyName = "DictionaryStringDictionaryStringObjectJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>), TypeInfoPropertyName = "DictionaryStringListAllowanceTierJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.List<global::PetstoreClient.Models.ShelfLabel>>), TypeInfoPropertyName = "DictionaryStringListShelfLabelJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, global::System.DateTimeOffset>), TypeInfoPropertyName = "DictionaryStringDateTimeOffsetJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement>), TypeInfoPropertyName = "DictionaryStringJsonElementJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, int>), TypeInfoPropertyName = "DictionaryStringIntJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, long>), TypeInfoPropertyName = "DictionaryStringLongJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, object>), TypeInfoPropertyName = "DictionaryStringObjectJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, string>), TypeInfoPropertyName = "DictionaryStringStringJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.HashSet<decimal>), TypeInfoPropertyName = "HashSetDecimalJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.AllowanceBadge>), TypeInfoPropertyName = "HashSetAllowanceBadgeJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.CrewRoster>), TypeInfoPropertyName = "HashSetCrewRosterJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.Label>), TypeInfoPropertyName = "HashSetLabelJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.Measurement>), TypeInfoPropertyName = "HashSetMeasurementJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.HashSet<string>), TypeInfoPropertyName = "HashSetStringJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<byte[]>), TypeInfoPropertyName = "ListByteArrayJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<decimal>), TypeInfoPropertyName = "ListDecimalJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceBadge>), TypeInfoPropertyName = "ListAllowanceBadgeJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>), TypeInfoPropertyName = "ListAllowanceTierJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Category>), TypeInfoPropertyName = "ListCategoryJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.CrewRoster>), TypeInfoPropertyName = "ListCrewRosterJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Defaults.ModesEnum>), TypeInfoPropertyName = "ListDefaultsModesEnumJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>), TypeInfoPropertyName = "ListDocumentShapesSignersEnumJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.DossierLifetime.ChannelsEnum>), TypeInfoPropertyName = "ListDossierLifetimeChannelsEnumJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.DossierStep>), TypeInfoPropertyName = "ListDossierStepJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Label>), TypeInfoPropertyName = "ListLabelJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Measurement>), TypeInfoPropertyName = "ListMeasurementJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Note>), TypeInfoPropertyName = "ListNoteJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Order>), TypeInfoPropertyName = "ListOrderJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.ParcelListParcelsItem>), TypeInfoPropertyName = "ListParcelListParcelsItemJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>), TypeInfoPropertyName = "ListPetJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>), TypeInfoPropertyName = "ListPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Photo>), TypeInfoPropertyName = "ListPhotoJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Quota>), TypeInfoPropertyName = "ListQuotaJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.ReadingLevel>), TypeInfoPropertyName = "ListReadingLevelJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.ShelfLabel>), TypeInfoPropertyName = "ListShelfLabelJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.ShelfSlot>), TypeInfoPropertyName = "ListShelfSlotJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum>), TypeInfoPropertyName = "ListSubmitTicketReplyChannelsEnumJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Swatch>), TypeInfoPropertyName = "ListSwatchJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Tag>), TypeInfoPropertyName = "ListTagJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.Tagged.ModesEnum>), TypeInfoPropertyName = "ListTaggedModesEnumJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::PetstoreClient.Models.WrapperInner.ModesEnum>), TypeInfoPropertyName = "ListWrapperInnerModesEnumJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Category>>), TypeInfoPropertyName = "ListDictionaryStringCategoryJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Swatch>>), TypeInfoPropertyName = "ListDictionaryStringSwatchJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<string, global::System.DateTimeOffset>>), TypeInfoPropertyName = "ListDictionaryStringDateTimeOffsetJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<string, object>>), TypeInfoPropertyName = "ListDictionaryStringObjectJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>), TypeInfoPropertyName = "ListListAllowanceTierJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>>), TypeInfoPropertyName = "ListListDocumentShapesSignersEnumJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::System.Collections.Generic.List<int>>), TypeInfoPropertyName = "ListListIntJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::System.DateOnly>), TypeInfoPropertyName = "ListDateOnlyJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::System.DateTimeOffset>), TypeInfoPropertyName = "ListDateTimeOffsetJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::System.Guid>), TypeInfoPropertyName = "ListGuidJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<global::System.Net.IPAddress>), TypeInfoPropertyName = "ListIPAddressJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<int>), TypeInfoPropertyName = "ListIntJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<long>), TypeInfoPropertyName = "ListLongJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<object>), TypeInfoPropertyName = "ListObjectJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.List<string>), TypeInfoPropertyName = "ListStringJson")]
+[JsonSerializable(typeof(global::System.Collections.Generic.SortedDictionary<string, object>), TypeInfoPropertyName = "SortedDictionaryStringObjectJson")]
 [JsonSerializable(typeof(global::System.DateOnly))]
 [JsonSerializable(typeof(global::System.DateOnly?), TypeInfoPropertyName = "NullableDateOnlyJson")]
 [JsonSerializable(typeof(global::System.DateTime))]
 [JsonSerializable(typeof(global::System.DateTimeOffset))]
-[JsonSerializable(
-    typeof(global::System.DateTimeOffset?),
-    TypeInfoPropertyName = "NullableDateTimeOffsetJson"
-)]
+[JsonSerializable(typeof(global::System.DateTimeOffset?), TypeInfoPropertyName = "NullableDateTimeOffsetJson")]
 [JsonSerializable(typeof(global::System.Guid))]
 [JsonSerializable(typeof(global::System.Guid?), TypeInfoPropertyName = "NullableGuidJson")]
 [JsonSerializable(typeof(global::System.Net.IPAddress))]

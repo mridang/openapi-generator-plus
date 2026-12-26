@@ -26,7 +26,7 @@ defmodule PetstoreClient.CallOutcome do
     end. The start is read once the hook's `start` has returned, so the hook's
     own time is not counted; the end is read before `finish` runs.
   * `request_body_size` - The size of the encoded request body in bytes before any
-    compression, or `nil` when the call has no body or streams it.
+    compression, or `nil` when the call has no body or streams it (a source or a multipart body).
   """
   @type t :: %__MODULE__{
           status_code: non_neg_integer(),

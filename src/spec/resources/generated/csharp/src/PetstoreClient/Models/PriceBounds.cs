@@ -24,7 +24,10 @@ public record PriceBounds
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public PriceBounds() { }
+    public PriceBounds()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,22 +40,21 @@ public record PriceBounds
     public PriceBounds(decimal amount)
     {
         this.Amount = amount;
+
     }
 
     [JsonRequired]
     [JsonPropertyName("amount")]
     public required decimal Amount { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(PriceBounds? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<decimal>.Default.Equals(this.Amount, other.Amount)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<decimal>.Default.Equals(this.Amount, other.Amount));
     }
 
     public override int GetHashCode()

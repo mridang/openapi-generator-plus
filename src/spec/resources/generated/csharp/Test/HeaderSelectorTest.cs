@@ -137,7 +137,11 @@ public static class HeaderSelectorTest
         [Trait("bhv", "headers001")]
         public void DefaultsContentTypeToApplicationJsonWhenEmpty()
         {
-            var headers = HeaderSelector.SelectHeaders(["application/json"], "", false);
+            var headers = HeaderSelector.SelectHeaders(
+                ["application/json"],
+                "",
+                false
+            );
             Assert.Equal("application/json", headers["Content-Type"]);
         }
 
@@ -145,7 +149,11 @@ public static class HeaderSelectorTest
         [Trait("bhv", "headers002")]
         public void DefaultsContentTypeToApplicationJsonWhenNil()
         {
-            var headers = HeaderSelector.SelectHeaders(["application/json"], null!, false);
+            var headers = HeaderSelector.SelectHeaders(
+                ["application/json"],
+                null!,
+                false
+            );
             Assert.Equal("application/json", headers["Content-Type"]);
         }
 
@@ -189,7 +197,11 @@ public static class HeaderSelectorTest
         [Trait("bhv", "headers018")]
         public void ReturnsSingleNonJSONAcceptAsIs()
         {
-            var headers = HeaderSelector.SelectHeaders(["text/html"], "application/json", false);
+            var headers = HeaderSelector.SelectHeaders(
+                ["text/html"],
+                "application/json",
+                false
+            );
             Assert.Equal("text/html", headers["Accept"]);
         }
 
@@ -274,7 +286,11 @@ public static class HeaderSelectorTest
         [Trait("bhv", "headers006")]
         public void DoesNotSetAcceptHeaderWhenAllEntriesAreBlank()
         {
-            var headers = HeaderSelector.SelectHeaders(["", "   "], "application/json", false);
+            var headers = HeaderSelector.SelectHeaders(
+                ["", "   "],
+                "application/json",
+                false
+            );
             Assert.False(headers.ContainsKey("Accept"));
         }
     }

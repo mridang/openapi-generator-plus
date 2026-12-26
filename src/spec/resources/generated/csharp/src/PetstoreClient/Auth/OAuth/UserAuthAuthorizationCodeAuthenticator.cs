@@ -28,23 +28,6 @@ public sealed class UserAuthAuthorizationCodeAuthenticator : OAuth2Authorization
     /// <param name="clientId">The clientId, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID</c>.</param>
     /// <param name="clientSecret">The clientSecret, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET</c>.</param>
     /// <param name="redirectUri">The redirectUri, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI</c>.</param>
-    public UserAuthAuthorizationCodeAuthenticator(
-        string host,
-        string? clientId = null,
-        string? clientSecret = null,
-        Uri? redirectUri = null
-    )
-        : base(
-            host,
-            ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID"),
-            ResolveCredential(
-                clientSecret,
-                "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET"
-            ),
-            new Uri("https://auth.example.com/authorize"),
-            new Uri("https://auth.example.com/oauth/token"),
-            ResolveUri(redirectUri, "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI"),
-            ["pets:read", "pets:write"],
-            new Uri("https://auth.example.com/oauth/refresh")
-        ) { }
+    public UserAuthAuthorizationCodeAuthenticator(string host, string? clientId = null, string? clientSecret = null, Uri? redirectUri = null)
+        : base(host, ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID"), ResolveCredential(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET"), new Uri("https://auth.example.com/authorize"), new Uri("https://auth.example.com/oauth/token"), ResolveUri(redirectUri, "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI"), ["pets:read", "pets:write"], new Uri("https://auth.example.com/oauth/refresh")) { }
 }

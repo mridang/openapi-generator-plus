@@ -27,7 +27,10 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public PackageRoots() { }
+    public PackageRoots()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -41,6 +44,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
     {
         this.Java = java;
         this.System2 = system2;
+
     }
 
     [JsonConverter(typeof(KindEnumConverter))]
@@ -60,11 +64,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
     /// </summary>
     internal sealed class KindEnumConverter : JsonConverter<KindEnum>
     {
-        public override KindEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override KindEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
@@ -72,31 +72,19 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
                 "alpha" => KindEnum.Alpha,
                 "beta" => KindEnum.Beta,
                 "node" => KindEnum.Node,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum KindEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum KindEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            KindEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, KindEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    KindEnum.Alpha => "alpha",
-                    KindEnum.Beta => "beta",
-                    KindEnum.Node => "node",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum KindEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                KindEnum.Alpha => "alpha",
+                KindEnum.Beta => "beta",
+                KindEnum.Node => "node",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum KindEnum")
+            }, options);
         }
     }
 
@@ -113,39 +101,23 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
     /// </summary>
     internal sealed class UiControlEnumConverter : JsonConverter<UiControlEnum>
     {
-        public override UiControlEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override UiControlEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "input" => UiControlEnum.Input,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum UiControlEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum UiControlEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            UiControlEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, UiControlEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    UiControlEnum.Input => "input",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum UiControlEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                UiControlEnum.Input => "input",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum UiControlEnum")
+            }, options);
         }
     }
 
@@ -174,7 +146,7 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
 
     [JsonPropertyName("ui:control")]
     public UiControlEnum? UiControl { get; init; } = UiControlEnum.Input;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -185,17 +157,11 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
     {
         if (_java is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "java",
-                "Required property 'java' on PackageRoots was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("java", "Required property 'java' on PackageRoots was null");
         }
         if (_system2 is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "system",
-                "Required property 'system' on PackageRoots was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("system", "Required property 'system' on PackageRoots was null");
         }
     }
 
@@ -205,16 +171,11 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
     public virtual bool Equals(PackageRoots? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Java, other.Java)
                     && EqualityComparer<string>.Default.Equals(this.System2, other.System2)
                     && EqualityComparer<KindEnum?>.Default.Equals(this.Kind, other.Kind)
-                    && EqualityComparer<UiControlEnum?>.Default.Equals(
-                        this.UiControl,
-                        other.UiControl
-                    )
-            );
+                    && EqualityComparer<UiControlEnum?>.Default.Equals(this.UiControl, other.UiControl));
     }
 
     public override int GetHashCode()
@@ -233,11 +194,9 @@ public record PackageRoots : global::System.Text.Json.Serialization.IJsonOnDeser
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Java=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Java));
-        sb.Append(", System2=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.System2));
+        sb.Append(", System2=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.System2));
         sb.Append(", Kind=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Kind));
-        sb.Append(", UiControl=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.UiControl));
+        sb.Append(", UiControl=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.UiControl));
         sb.Append('}');
         return sb.ToString();
     }

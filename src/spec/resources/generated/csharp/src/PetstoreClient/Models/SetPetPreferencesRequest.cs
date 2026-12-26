@@ -24,7 +24,10 @@ public record SetPetPreferencesRequest : global::System.Text.Json.Serialization.
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public SetPetPreferencesRequest() { }
+    public SetPetPreferencesRequest()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record SetPetPreferencesRequest : global::System.Text.Json.Serialization.
     public SetPetPreferencesRequest(string nickname)
     {
         this.Nickname = nickname;
+
     }
 
     [JsonRequired]
@@ -84,7 +88,7 @@ public record SetPetPreferencesRequest : global::System.Text.Json.Serialization.
 
     [JsonPropertyName("labels")]
     public List<string>? Labels { get; init; }
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -95,10 +99,7 @@ public record SetPetPreferencesRequest : global::System.Text.Json.Serialization.
     {
         if (_nickname is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "nickname",
-                "Required property 'nickname' on SetPetPreferencesRequest was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("nickname", "Required property 'nickname' on SetPetPreferencesRequest was null");
         }
     }
 
@@ -108,40 +109,20 @@ public record SetPetPreferencesRequest : global::System.Text.Json.Serialization.
     public virtual bool Equals(SetPetPreferencesRequest? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Nickname, other.Nickname)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Tags,
-                        other.Tags
-                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Tags, other.Tags)
                     && EqualityComparer<string?>.Default.Equals(this.Note, other.Note)
-                    && EqualityComparer<DateOnly?>.Default.Equals(
-                        this.RenewalDate,
-                        other.RenewalDate
-                    )
-                    && EqualityComparer<DateTimeOffset?>.Default.Equals(
-                        this.Reminder,
-                        other.Reminder
-                    )
+                    && EqualityComparer<DateOnly?>.Default.Equals(this.RenewalDate, other.RenewalDate)
+                    && EqualityComparer<DateTimeOffset?>.Default.Equals(this.Reminder, other.Reminder)
                     && EqualityComparer<int?>.Default.Equals(this.IntervalDays, other.IntervalDays)
                     && EqualityComparer<double?>.Default.Equals(this.Ratio, other.Ratio)
                     && EqualityComparer<bool?>.Default.Equals(this.Urgent, other.Urgent)
                     && EqualityComparer<TimeSpan?>.Default.Equals(this.Snooze, other.Snooze)
                     && EqualityComparer<string?>.Default.Equals(this.Route, other.Route)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Aliases,
-                        other.Aliases
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Limits,
-                        other.Limits
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Labels,
-                        other.Labels
-                    )
-            );
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Aliases, other.Aliases)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Limits, other.Limits)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Labels, other.Labels));
     }
 
     public override int GetHashCode()
@@ -168,28 +149,19 @@ public record SetPetPreferencesRequest : global::System.Text.Json.Serialization.
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Nickname=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Nickname));
+        sb.Append("Nickname=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Nickname));
         sb.Append(", Tags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tags));
         sb.Append(", Note=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Note));
-        sb.Append(", RenewalDate=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.RenewalDate));
-        sb.Append(", Reminder=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Reminder));
-        sb.Append(", IntervalDays=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.IntervalDays));
+        sb.Append(", RenewalDate=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.RenewalDate));
+        sb.Append(", Reminder=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Reminder));
+        sb.Append(", IntervalDays=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.IntervalDays));
         sb.Append(", Ratio=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Ratio));
-        sb.Append(", Urgent=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Urgent));
-        sb.Append(", Snooze=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Snooze));
+        sb.Append(", Urgent=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Urgent));
+        sb.Append(", Snooze=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Snooze));
         sb.Append(", Route=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Route));
-        sb.Append(", Aliases=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Aliases));
-        sb.Append(", Limits=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Limits));
-        sb.Append(", Labels=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Labels));
+        sb.Append(", Aliases=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Aliases));
+        sb.Append(", Limits=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Limits));
+        sb.Append(", Labels=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Labels));
         sb.Append('}');
         return sb.ToString();
     }

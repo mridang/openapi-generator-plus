@@ -37,18 +37,11 @@ namespace PetstoreClient;
 /// id, never the data.
 /// </summary>
 /// <typeparam name="T">The type the data of each event is decoded into, or a string.</typeparam>
-public sealed class SseStream<T>
-    : IAsyncEnumerable<ServerSentEvent<T>>,
-        IAsyncDisposable,
-        IDisposable
+public sealed class SseStream<T> : IAsyncEnumerable<ServerSentEvent<T>>, IAsyncDisposable, IDisposable
 {
     private const long MaxReconnectDelayMilliseconds = 30_000L;
 
-    private readonly Func<
-        string,
-        CancellationToken,
-        global::System.Threading.Tasks.Task<ByteStream>
-    > _opener;
+    private readonly Func<string, CancellationToken, global::System.Threading.Tasks.Task<ByteStream>> _opener;
     private readonly Func<string, T?>? _decoder;
     private readonly string? _terminator;
     private readonly int _maxReconnects;
@@ -129,28 +122,11 @@ public sealed class SseStream<T>
     {
         StreamOptions given = options ?? new StreamOptions();
         string lastEventId = given.LastEventId ?? string.Empty;
-        ByteStream first = await ConnectToAsync(
-                opener,
-                lastEventId,
-                method,
-                path,
-                cancellationToken
-            )
+        ByteStream first = await ConnectToAsync(opener, lastEventId, method, path, cancellationToken)
             .ConfigureAwait(false);
         return new SseStream<T>(
-            opener,
-            decoder,
-            terminator,
-            given,
-            hasBody,
-            singleUseBody,
-            method,
-            path,
-            first,
-            lastEventId,
-            timeProvider,
-            jitter
-        );
+            opener, decoder, terminator, given, hasBody, singleUseBody, method, path, first, lastEventId,
+            timeProvider, jitter);
     }
 
     /// <summary>The HTTP status code of the current connection.</summary>
@@ -165,9 +141,7 @@ public sealed class SseStream<T>
     /// </summary>
     public string LastEventId => Volatile.Read(ref _lastEventId);
 
-    private global::System.Threading.Tasks.Task<ByteStream> ConnectAsync(
-        CancellationToken cancellationToken
-    )
+    private global::System.Threading.Tasks.Task<ByteStream> ConnectAsync(CancellationToken cancellationToken)
     {
         return ConnectToAsync(_opener, _lastEventId, _method, _path, cancellationToken);
     }
@@ -185,15 +159,13 @@ public sealed class SseStream<T>
         {
             return stream;
         }
-        string type =
-            ResponseHeaders.FirstOf(stream.Headers.GetValues("content-type")) ?? string.Empty;
+        string type = ResponseHeaders.FirstOf(stream.Headers.GetValues("content-type")) ?? string.Empty;
         if (!type.StartsWith("text/event-stream", StringComparison.OrdinalIgnoreCase))
         {
             await stream.DisposeAsync().ConfigureAwait(false);
             int semicolon = type.IndexOf(';', StringComparison.Ordinal);
             SerializationException wrong = new(
-                $"Unexpected response Content-Type '{(semicolon >= 0 ? type[..semicolon] : type).Trim()}' for {path}: expected text/event-stream"
-            );
+                $"Unexpected response Content-Type '{(semicolon >= 0 ? type[..semicolon] : type).Trim()}' for {path}: expected text/event-stream");
             wrong.AttachResponse(stream.StatusCode, stream.Headers, null, method, path);
             throw wrong;
         }
@@ -251,10 +223,7 @@ public sealed class SseStream<T>
             }
             catch (EventStream.TooLongException tooLong)
             {
-                SerializationException failure = new(
-                    $"An event of the stream is too long: {tooLong.Message}",
-                    tooLong
-                );
+                SerializationException failure = new($"An event of the stream is too long: {tooLong.Message}", tooLong);
                 failure.AttachResponse(_current.StatusCode, _current.Headers, null, _method, _path);
                 throw failure;
             }
@@ -295,8 +264,7 @@ public sealed class SseStream<T>
                 _current.StatusCode,
                 "The server sent an error event",
                 _current.Headers,
-                raw.Data
-            );
+                raw.Data);
         }
         if (_terminator is not null && _terminator == raw.Data)
         {
@@ -317,9 +285,7 @@ public sealed class SseStream<T>
             catch (SerializationException failure)
             {
                 SerializationException wrapped = new(
-                    $"The data of an event does not decode: {failure.Message}",
-                    failure
-                );
+                    $"The data of an event does not decode: {failure.Message}", failure);
                 wrapped.AttachResponse(_current.StatusCode, _current.Headers, null, _method, _path);
                 throw wrapped;
             }
@@ -328,10 +294,7 @@ public sealed class SseStream<T>
         return new ServerSentEvent<T>(raw.Id, raw.Event, data, raw.Retry, raw.Data);
     }
 
-    private async global::System.Threading.Tasks.Task<bool> ReconnectAsync(
-        NetworkException? failure,
-        CancellationToken cancellationToken
-    )
+    private async global::System.Threading.Tasks.Task<bool> ReconnectAsync(NetworkException? failure, CancellationToken cancellationToken)
     {
         ApiException? cause = failure;
         while (true)
@@ -353,8 +316,7 @@ public sealed class SseStream<T>
                 }
                 throw new StreamException(
                     $"The event stream ended and was not re-established after {_maxReconnects} reconnects",
-                    new IOException("end of stream")
-                );
+                    new IOException("end of stream"));
             }
             int attempt = ++_consecutive;
             long wait = ReconnectWaitMilliseconds(
@@ -362,17 +324,10 @@ public sealed class SseStream<T>
                 _reconnectDelay,
                 _serverRetry,
                 RetryAfterOf(cause, _timeProvider.GetUtcNow()),
-                DefaultApiClient.JitterSample(_jitter)
-            );
+                DefaultApiClient.JitterSample(_jitter));
             if (wait > 0)
             {
-                await global::System
-                    .Threading.Tasks.Task.Delay(
-                        TimeSpan.FromMilliseconds(wait),
-                        _timeProvider,
-                        cancellationToken
-                    )
-                    .ConfigureAwait(false);
+                await global::System.Threading.Tasks.Task.Delay(TimeSpan.FromMilliseconds(wait), _timeProvider, cancellationToken).ConfigureAwait(false);
             }
             try
             {
@@ -385,8 +340,8 @@ public sealed class SseStream<T>
             {
                 cause = network;
             }
-            catch (ApiException status)
-                when (status.StatusCode is 408 or 429 or (>= 500 and <= 599))
+            catch (ApiException status) when (
+                status.StatusCode is 408 or 429 or (>= 500 and <= 599))
             {
                 cause = status;
             }
@@ -399,8 +354,7 @@ public sealed class SseStream<T>
             failure is not null
             && failure is not NetworkException
             && failure.StatusCode is 429 or 502 or 503 or 504
-            && failure.ResponseHeaders is { } headers
-        )
+            && failure.ResponseHeaders is { } headers)
         {
             if (ResponseHeaders.FirstOf(headers.GetValues("retry-after")) is { } retryAfter)
             {
@@ -432,13 +386,8 @@ public sealed class SseStream<T>
         {
             return after;
         }
-        long doubled = Math.Min(
-            MaxReconnectDelayMilliseconds,
-            baseDelay << Math.Min(attempt - 1, 20)
-        );
-        return (long)(
-            Math.Min(MaxReconnectDelayMilliseconds, doubled) * (1.0 - (0.25 * jitterSample))
-        );
+        long doubled = Math.Min(MaxReconnectDelayMilliseconds, baseDelay << Math.Min(attempt - 1, 20));
+        return (long)(Math.Min(MaxReconnectDelayMilliseconds, doubled) * (1.0 - (0.25 * jitterSample)));
     }
 
     /// <summary>Disposes the stream and aborts the connection; later calls do nothing.</summary>

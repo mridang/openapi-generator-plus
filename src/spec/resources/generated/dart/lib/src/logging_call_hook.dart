@@ -25,7 +25,7 @@ import 'retry_info.dart';
 /// when it ends and one at level `WARNING` before the wait of each retry. At
 /// level `FINEST` it also writes the names of the headers. The `object` of a
 /// record is a map of field names to values, with its text under `message`. No
-/// record holds a header value, a query string, a body, the URL that was sent
+/// record holds a request header value, a query string, a body, the URL that was sent
 /// or a credential. A failure is not logged as an error, because the caller
 /// receives it.
 ///

@@ -75,8 +75,7 @@ public class ParcelSeal(object value) : IEquatable<ParcelSeal>, global::Petstore
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<ParcelSealKeyed, TResult> onParcelSealKeyed,
-        Func<Dictionary<string, object>, TResult> onObject
-    )
+        Func<Dictionary<string, object>, TResult> onObject)
     {
         ArgumentNullException.ThrowIfNull(onParcelSealKeyed);
         ArgumentNullException.ThrowIfNull(onObject);
@@ -92,19 +91,17 @@ public class ParcelSeal(object value) : IEquatable<ParcelSeal>, global::Petstore
     }
 
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
-        false || ActualInstance is ParcelSealKeyed || ActualInstance is Dictionary<string, object>;
+        false
+        || ActualInstance is ParcelSealKeyed
+        || ActualInstance is Dictionary<string, object>
+        ;
 
     /// <summary>Value equality on the wrapped variant.</summary>
     public bool Equals(ParcelSeal? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    ActualInstance,
-                    other.ActualInstance
-                )
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(ActualInstance, other.ActualInstance));
     }
 
     public override bool Equals(object? obj)
@@ -119,53 +116,32 @@ public class ParcelSeal(object value) : IEquatable<ParcelSeal>, global::Petstore
 
     internal sealed class ParcelSealConverter : JsonConverter<ParcelSeal>
     {
-        public override ParcelSeal? Read(
-            ref Utf8JsonReader reader,
-            Type typeToConvert,
-            JsonSerializerOptions options
-        )
+        public override ParcelSeal? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             /* The document tells the variants apart by this property, so its value decides and not the shape. */
-            string? found =
-                doc.RootElement.ValueKind == JsonValueKind.Object
+            string? found = doc.RootElement.ValueKind == JsonValueKind.Object
                 && doc.RootElement.TryGetProperty("kind", out JsonElement tag)
-                && tag.ValueKind == JsonValueKind.String
-                    ? tag.GetString()
-                    : null;
+                && tag.ValueKind == JsonValueKind.String ? tag.GetString() : null;
             object? variant = found switch
             {
-                "bare" => global::PetstoreClient.DecodePath.Read<Dictionary<string, object>>(
-                    raw,
-                    options
-                ),
+                "bare" => global::PetstoreClient.DecodePath.Read<Dictionary<string, object>>(raw, options),
                 "keyed" => global::PetstoreClient.DecodePath.Read<ParcelSealKeyed>(raw, options),
                 null => throw new JsonException("Missing discriminator property 'kind'"),
-                _ => throw new JsonException(
-                    $"Unknown discriminator value for ParcelSeal: '{found}'"
-                ),
+                _ => throw new JsonException($"Unknown discriminator value for ParcelSeal: '{found}'"),
             };
             return new ParcelSeal(variant!);
         }
 
-        public override void Write(
-            Utf8JsonWriter writer,
-            ParcelSeal value,
-            JsonSerializerOptions options
-        )
+        public override void Write(Utf8JsonWriter writer, ParcelSeal value, JsonSerializerOptions options)
         {
             if (!((global::PetstoreClient.IOneOfWrapper)value).HoldsVariant)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the ParcelSeal union"
-                );
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the ParcelSeal union");
             }
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value.ActualInstance,
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.ActualInstance, options);
         }
     }
 }

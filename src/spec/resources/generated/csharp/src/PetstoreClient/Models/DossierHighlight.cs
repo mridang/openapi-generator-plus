@@ -14,20 +14,16 @@ namespace PetstoreClient.Models;
 
 public record DossierHighlight
 {
+    
     [JsonPropertyName("subject")]
     public DossierHighlightSubject? Subject { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(DossierHighlight? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<DossierHighlightSubject?>.Default.Equals(
-                    this.Subject,
-                    other.Subject
-                )
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<DossierHighlightSubject?>.Default.Equals(this.Subject, other.Subject));
     }
 
     public override int GetHashCode()
@@ -42,8 +38,7 @@ public record DossierHighlight
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Subject=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Subject));
+        sb.Append("Subject=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Subject));
         sb.Append('}');
         return sb.ToString();
     }

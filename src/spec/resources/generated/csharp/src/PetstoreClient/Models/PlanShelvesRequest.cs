@@ -24,7 +24,10 @@ public record PlanShelvesRequest : global::System.Text.Json.Serialization.IJsonO
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public PlanShelvesRequest() { }
+    public PlanShelvesRequest()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record PlanShelvesRequest : global::System.Text.Json.Serialization.IJsonO
     public PlanShelvesRequest(Dictionary<string, ShelfSlot> slots)
     {
         this.Slots = slots;
+
     }
 
     [JsonRequired]
@@ -48,7 +52,7 @@ public record PlanShelvesRequest : global::System.Text.Json.Serialization.IJsonO
     }
 
     private readonly Dictionary<string, ShelfSlot> _slots = null!;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -59,10 +63,7 @@ public record PlanShelvesRequest : global::System.Text.Json.Serialization.IJsonO
     {
         if (_slots is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "slots",
-                "Required property 'slots' on PlanShelvesRequest was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("slots", "Required property 'slots' on PlanShelvesRequest was null");
         }
     }
 
@@ -72,10 +73,8 @@ public record PlanShelvesRequest : global::System.Text.Json.Serialization.IJsonO
     public virtual bool Equals(PlanShelvesRequest? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Slots, other.Slots)
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Slots, other.Slots));
     }
 
     public override int GetHashCode()

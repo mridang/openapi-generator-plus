@@ -14,27 +14,20 @@ namespace PetstoreClient.Models;
 
 public record PortExposure
 {
+    
     [JsonPropertyName("exposedPorts")]
     public Dictionary<string, Dictionary<string, object>>? ExposedPorts { get; init; }
 
     [JsonPropertyName("marker")]
     public object? Marker { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PortExposure? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    this.ExposedPorts,
-                    other.ExposedPorts
-                )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Marker,
-                        other.Marker
-                    )
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.ExposedPorts, other.ExposedPorts)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Marker, other.Marker));
     }
 
     public override int GetHashCode()
@@ -50,10 +43,8 @@ public record PortExposure
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("ExposedPorts=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ExposedPorts));
-        sb.Append(", Marker=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Marker));
+        sb.Append("ExposedPorts=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.ExposedPorts));
+        sb.Append(", Marker=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Marker));
         sb.Append('}');
         return sb.ToString();
     }

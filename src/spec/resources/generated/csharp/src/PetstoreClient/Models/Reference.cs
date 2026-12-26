@@ -76,7 +76,9 @@ public class Reference(object value) : IEquatable<Reference>, global::PetstoreCl
     /// <param name="onString">Called with the held <c>string</c>.</param>
     /// <returns>What the called function returned.</returns>
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
-    public TResult Match<TResult>(Func<long, TResult> onLong, Func<string, TResult> onString)
+    public TResult Match<TResult>(
+        Func<long, TResult> onLong,
+        Func<string, TResult> onString)
     {
         ArgumentNullException.ThrowIfNull(onLong);
         ArgumentNullException.ThrowIfNull(onString);
@@ -92,19 +94,17 @@ public class Reference(object value) : IEquatable<Reference>, global::PetstoreCl
     }
 
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
-        false || ActualInstance is long || ActualInstance is string;
+        false
+        || ActualInstance is long
+        || ActualInstance is string
+        ;
 
     /// <summary>Value equality on the wrapped variant.</summary>
     public bool Equals(Reference? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    ActualInstance,
-                    other.ActualInstance
-                )
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(ActualInstance, other.ActualInstance));
     }
 
     public override bool Equals(object? obj)
@@ -119,55 +119,33 @@ public class Reference(object value) : IEquatable<Reference>, global::PetstoreCl
 
     internal sealed class ReferenceConverter : JsonConverter<Reference>
     {
-        public override Reference? Read(
-            ref Utf8JsonReader reader,
-            Type typeToConvert,
-            JsonSerializerOptions options
-        )
+        public override Reference? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             /* Variants are tried in schema declaration order (composedSchemas
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
-            try
-            {
-                return new Reference(
-                    global::PetstoreClient.ObjectSerializer.ReadJson<long>(raw, options)!
-                );
-            }
+            try { return new Reference(global::PetstoreClient.ObjectSerializer.ReadJson<long>(raw, options)!); }
             catch (JsonException) { }
-            try
-            {
-                return new Reference(
-                    global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!
-                );
-            }
+            try { return new Reference(global::PetstoreClient.ObjectSerializer.ReadJson<string>(raw, options)!); }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
              * store a raw value (or, like Dart, an empty object). The 7-SDK
              * majority (Python/Swift/Dart/Go/Rust plus Java/Kotlin/Node here)
              * surfaces oneOf no-match as a deserialize error so data-shape
              * bugs fail loudly instead of producing type-confused data. */
-            throw new JsonException($"JSON did not match any schema in the Reference union: {raw}");
+            throw new JsonException(
+                $"JSON did not match any schema in the Reference union: {raw}");
         }
 
-        public override void Write(
-            Utf8JsonWriter writer,
-            Reference value,
-            JsonSerializerOptions options
-        )
+        public override void Write(Utf8JsonWriter writer, Reference value, JsonSerializerOptions options)
         {
             if (!((global::PetstoreClient.IOneOfWrapper)value).HoldsVariant)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the Reference union"
-                );
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the Reference union");
             }
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value.ActualInstance,
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.ActualInstance, options);
         }
     }
 }

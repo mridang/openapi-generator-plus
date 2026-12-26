@@ -18,7 +18,7 @@ defmodule PetstoreClient.LoggingCallHook do
 
   A call writes one debug report when it ends and one warning report before the
   wait of each retry. A report is a keyword list of fields, with its text under
-  `:message`. No report holds a header value, a query string, a body, the URL that
+  `:message`. No report holds a request header value, a query string, a body, the URL that
   was sent or a credential. A failure is not logged as an error, because the caller
   receives it.
 
@@ -35,7 +35,7 @@ defmodule PetstoreClient.LoggingCallHook do
   @doc "Keeps what the reports say about the call. The headers stay as they are."
   @impl true
   def start(info, headers) do
-    # The state of an observer does not change, so the retries are counted beside it.
+    # The state cannot change between callbacks, so it holds a counter of the retries.
     {headers, %{info: info, trace_id: trace_id(headers), retries: :counters.new(1, [])}}
   end
 

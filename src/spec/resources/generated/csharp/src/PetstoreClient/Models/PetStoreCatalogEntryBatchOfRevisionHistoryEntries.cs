@@ -14,20 +14,16 @@ namespace PetstoreClient.Models;
 
 public record PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 {
+    
     [JsonPropertyName("entries")]
     public List<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>? Entries { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PetStoreCatalogEntryBatchOfRevisionHistoryEntries? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    this.Entries,
-                    other.Entries
-                )
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Entries, other.Entries));
     }
 
     public override int GetHashCode()
@@ -42,8 +38,7 @@ public record PetStoreCatalogEntryBatchOfRevisionHistoryEntries
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Entries=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Entries));
+        sb.Append("Entries=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Entries));
         sb.Append('}');
         return sb.ToString();
     }

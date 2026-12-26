@@ -22,59 +22,33 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
     /// </summary>
     internal sealed class VehicleConverter : JsonConverter<Vehicle>
     {
-        public override Vehicle? Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override Vehicle? Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
-            using global::System.Text.Json.JsonDocument doc =
-                global::System.Text.Json.JsonDocument.ParseValue(ref reader);
+            using global::System.Text.Json.JsonDocument doc = global::System.Text.Json.JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
-            if (
-                doc.RootElement.TryGetProperty(
-                    "vehicleType",
-                    out global::System.Text.Json.JsonElement disc
-                )
-                && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null
-            )
+            if (doc.RootElement.TryGetProperty("vehicleType", out global::System.Text.Json.JsonElement disc)
+                && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null)
             {
-                if (
-                    disc.ValueKind != global::System.Text.Json.JsonValueKind.String
-                    && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null
-                )
+                if (disc.ValueKind != global::System.Text.Json.JsonValueKind.String && disc.ValueKind != global::System.Text.Json.JsonValueKind.Null)
                 {
                     throw new global::System.Text.Json.JsonException(
-                        $"Discriminator property 'vehicleType' of Vehicle must be a string, got {disc.ValueKind}"
-                    );
+                        $"Discriminator property 'vehicleType' of Vehicle must be a string, got {disc.ValueKind}");
                 }
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
                     "car" => global::PetstoreClient.DecodePath.Read<Car>(raw, options),
                     "truck" => global::PetstoreClient.DecodePath.Read<Truck>(raw, options),
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unknown discriminator value '{discValue}' for Vehicle"
-                    ),
+                        _ => throw new global::System.Text.Json.JsonException(
+                        $"Unknown discriminator value '{discValue}' for Vehicle")
                 };
             }
-            throw new global::System.Text.Json.JsonException(
-                "Missing discriminator property 'vehicleType' in Vehicle"
-            );
+            throw new global::System.Text.Json.JsonException("Missing discriminator property 'vehicleType' in Vehicle");
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            Vehicle value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, Vehicle value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value,
-                value.GetType(),
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value, value.GetType(), options);
         }
     }
 
@@ -88,7 +62,10 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    protected Vehicle() { }
+    protected Vehicle()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -102,6 +79,7 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
     {
         this.VehicleType = vehicleType;
         this.Plate = plate;
+
     }
 
     [JsonRequired]
@@ -123,7 +101,7 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
     }
 
     private readonly string _plate = null!;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -134,17 +112,11 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
     {
         if (_vehicleType is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "vehicleType",
-                "Required property 'vehicleType' on Vehicle was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("vehicleType", "Required property 'vehicleType' on Vehicle was null");
         }
         if (_plate is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "plate",
-                "Required property 'plate' on Vehicle was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("plate", "Required property 'plate' on Vehicle was null");
         }
     }
 
@@ -154,11 +126,9 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
     public virtual bool Equals(Vehicle? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.VehicleType, other.VehicleType)
-                    && EqualityComparer<string>.Default.Equals(this.Plate, other.Plate)
-            );
+                    && EqualityComparer<string>.Default.Equals(this.Plate, other.Plate));
     }
 
     public override int GetHashCode()
@@ -174,8 +144,7 @@ public abstract record Vehicle : global::System.Text.Json.Serialization.IJsonOnD
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("VehicleType=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.VehicleType));
+        sb.Append("VehicleType=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.VehicleType));
         sb.Append(", Plate=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Plate));
         sb.Append('}');
         return sb.ToString();

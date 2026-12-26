@@ -14,17 +14,16 @@ namespace PetstoreClient.Models;
 
 public record Runtime
 {
+    
     [JsonPropertyName("path")]
     public string? Path { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Runtime? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<string?>.Default.Equals(this.Path, other.Path)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<string?>.Default.Equals(this.Path, other.Path));
     }
 
     public override int GetHashCode()

@@ -19,19 +19,11 @@ namespace PetstoreClient.Auth.OAuth;
 /// <item><description><c>SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID</c> for <c>clientId</c></description></item>
 /// </list>
 /// </summary>
-public sealed class DeviceAuthDeviceAuthorizationAuthenticator
-    : OAuth2DeviceAuthorizationAuthenticator
+public sealed class DeviceAuthDeviceAuthorizationAuthenticator : OAuth2DeviceAuthorizationAuthenticator
 {
     /// <summary>Creates the authenticator, reading each credential left null from the environment.</summary>
     /// <param name="host">API base URL.</param>
     /// <param name="clientId">The clientId, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID</c>.</param>
     public DeviceAuthDeviceAuthorizationAuthenticator(string host, string? clientId = null)
-        : base(
-            host,
-            ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID"),
-            new Uri("https://auth.example.com/oauth/device"),
-            new Uri("https://auth.example.com/oauth/token"),
-            ["pets:read", "pets:write"],
-            null
-        ) { }
+        : base(host, ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID"), new Uri("https://auth.example.com/oauth/device"), new Uri("https://auth.example.com/oauth/token"), ["pets:read", "pets:write"], null) { }
 }

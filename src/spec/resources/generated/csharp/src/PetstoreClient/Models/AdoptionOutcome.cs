@@ -24,7 +24,10 @@ public record AdoptionOutcome : global::System.Text.Json.Serialization.IJsonOnDe
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public AdoptionOutcome() { }
+    public AdoptionOutcome()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record AdoptionOutcome : global::System.Text.Json.Serialization.IJsonOnDe
     public AdoptionOutcome(AdoptionResult result)
     {
         this.Result = result;
+
     }
 
     [JsonRequired]
@@ -48,7 +52,7 @@ public record AdoptionOutcome : global::System.Text.Json.Serialization.IJsonOnDe
     }
 
     private readonly AdoptionResult _result = null!;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -59,10 +63,7 @@ public record AdoptionOutcome : global::System.Text.Json.Serialization.IJsonOnDe
     {
         if (_result is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "result",
-                "Required property 'result' on AdoptionOutcome was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("result", "Required property 'result' on AdoptionOutcome was null");
         }
     }
 
@@ -72,10 +73,8 @@ public record AdoptionOutcome : global::System.Text.Json.Serialization.IJsonOnDe
     public virtual bool Equals(AdoptionOutcome? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<AdoptionResult>.Default.Equals(this.Result, other.Result)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<AdoptionResult>.Default.Equals(this.Result, other.Result));
     }
 
     public override int GetHashCode()

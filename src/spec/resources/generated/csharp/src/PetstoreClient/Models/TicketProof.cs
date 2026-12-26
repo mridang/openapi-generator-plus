@@ -14,9 +14,7 @@ using System.Text.Json.Serialization;
 namespace PetstoreClient.Models;
 
 [JsonConverter(typeof(TicketProofConverter))]
-public class TicketProof(object value)
-    : IEquatable<TicketProof>,
-        global::PetstoreClient.IOneOfWrapper
+public class TicketProof(object value) : IEquatable<TicketProof>, global::PetstoreClient.IOneOfWrapper
 {
     /// <summary>The wrapped variant. The wrapper is immutable: to change it, build another one.</summary>
     public object? ActualInstance { get; } = value;
@@ -77,8 +75,7 @@ public class TicketProof(object value)
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<Dictionary<string, object>, TResult> onObject,
-        Func<TicketKeyProof, TResult> onTicketKeyProof
-    )
+        Func<TicketKeyProof, TResult> onTicketKeyProof)
     {
         ArgumentNullException.ThrowIfNull(onObject);
         ArgumentNullException.ThrowIfNull(onTicketKeyProof);
@@ -94,19 +91,17 @@ public class TicketProof(object value)
     }
 
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
-        false || ActualInstance is Dictionary<string, object> || ActualInstance is TicketKeyProof;
+        false
+        || ActualInstance is Dictionary<string, object>
+        || ActualInstance is TicketKeyProof
+        ;
 
     /// <summary>Value equality on the wrapped variant.</summary>
     public bool Equals(TicketProof? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    ActualInstance,
-                    other.ActualInstance
-                )
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(ActualInstance, other.ActualInstance));
     }
 
     public override bool Equals(object? obj)
@@ -121,53 +116,32 @@ public class TicketProof(object value)
 
     internal sealed class TicketProofConverter : JsonConverter<TicketProof>
     {
-        public override TicketProof? Read(
-            ref Utf8JsonReader reader,
-            Type typeToConvert,
-            JsonSerializerOptions options
-        )
+        public override TicketProof? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             /* The document tells the variants apart by this property, so its value decides and not the shape. */
-            string? found =
-                doc.RootElement.ValueKind == JsonValueKind.Object
+            string? found = doc.RootElement.ValueKind == JsonValueKind.Object
                 && doc.RootElement.TryGetProperty("method", out JsonElement tag)
-                && tag.ValueKind == JsonValueKind.String
-                    ? tag.GetString()
-                    : null;
+                && tag.ValueKind == JsonValueKind.String ? tag.GetString() : null;
             object? variant = found switch
             {
                 "key" => global::PetstoreClient.DecodePath.Read<TicketKeyProof>(raw, options),
-                "none" => global::PetstoreClient.DecodePath.Read<Dictionary<string, object>>(
-                    raw,
-                    options
-                ),
+                "none" => global::PetstoreClient.DecodePath.Read<Dictionary<string, object>>(raw, options),
                 null => throw new JsonException("Missing discriminator property 'method'"),
-                _ => throw new JsonException(
-                    $"Unknown discriminator value for TicketProof: '{found}'"
-                ),
+                _ => throw new JsonException($"Unknown discriminator value for TicketProof: '{found}'"),
             };
             return new TicketProof(variant!);
         }
 
-        public override void Write(
-            Utf8JsonWriter writer,
-            TicketProof value,
-            JsonSerializerOptions options
-        )
+        public override void Write(Utf8JsonWriter writer, TicketProof value, JsonSerializerOptions options)
         {
             if (!((global::PetstoreClient.IOneOfWrapper)value).HoldsVariant)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TicketProof union"
-                );
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TicketProof union");
             }
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value.ActualInstance,
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.ActualInstance, options);
         }
     }
 }

@@ -14,17 +14,16 @@ namespace PetstoreClient.Models;
 
 public record Measurement
 {
+    
     [JsonPropertyName("value")]
     public decimal? Value { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Measurement? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<decimal?>.Default.Equals(this.Value, other.Value)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<decimal?>.Default.Equals(this.Value, other.Value));
     }
 
     public override int GetHashCode()

@@ -24,7 +24,10 @@ public record ParcelSealKeyed : global::System.Text.Json.Serialization.IJsonOnDe
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public ParcelSealKeyed() { }
+    public ParcelSealKeyed()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record ParcelSealKeyed : global::System.Text.Json.Serialization.IJsonOnDe
     public ParcelSealKeyed(string key)
     {
         this.Key = key;
+
     }
 
     [JsonPropertyName("kind")]
@@ -51,7 +55,7 @@ public record ParcelSealKeyed : global::System.Text.Json.Serialization.IJsonOnDe
     }
 
     private readonly string _key = null!;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -62,10 +66,7 @@ public record ParcelSealKeyed : global::System.Text.Json.Serialization.IJsonOnDe
     {
         if (_key is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "key",
-                "Required property 'key' on ParcelSealKeyed was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("key", "Required property 'key' on ParcelSealKeyed was null");
         }
     }
 
@@ -75,11 +76,9 @@ public record ParcelSealKeyed : global::System.Text.Json.Serialization.IJsonOnDe
     public virtual bool Equals(ParcelSealKeyed? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Kind, other.Kind)
-                    && EqualityComparer<string>.Default.Equals(this.Key, other.Key)
-            );
+                    && EqualityComparer<string>.Default.Equals(this.Key, other.Key));
     }
 
     public override int GetHashCode()

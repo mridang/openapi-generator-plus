@@ -12,9 +12,7 @@ using System.Text.Json.Serialization;
 
 namespace PetstoreClient.Models;
 
-public record RejectedAdoption
-    : AdoptionResult,
-        global::System.Text.Json.Serialization.IJsonOnDeserialized
+public record RejectedAdoption : AdoptionResult, global::System.Text.Json.Serialization.IJsonOnDeserialized
 {
     /// <summary>
     /// Parameterless constructor used by System.Text.Json. Required members are
@@ -26,7 +24,10 @@ public record RejectedAdoption
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public RejectedAdoption() { }
+    public RejectedAdoption()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -40,6 +41,7 @@ public record RejectedAdoption
     {
         this.AdoptionId = adoptionId;
         this.Reason = reason;
+
     }
 
     [JsonPropertyName("outcome")]
@@ -58,7 +60,7 @@ public record RejectedAdoption
     }
 
     private readonly string _reason = null!;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -69,10 +71,7 @@ public record RejectedAdoption
     {
         if (_reason is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "reason",
-                "Required property 'reason' on RejectedAdoption was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("reason", "Required property 'reason' on RejectedAdoption was null");
         }
     }
 
@@ -82,12 +81,10 @@ public record RejectedAdoption
     public virtual bool Equals(RejectedAdoption? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Outcome, other.Outcome)
                     && EqualityComparer<Guid>.Default.Equals(this.AdoptionId, other.AdoptionId)
-                    && EqualityComparer<string>.Default.Equals(this.Reason, other.Reason)
-            );
+                    && EqualityComparer<string>.Default.Equals(this.Reason, other.Reason));
     }
 
     public override int GetHashCode()
@@ -104,12 +101,9 @@ public record RejectedAdoption
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Outcome=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Outcome));
-        sb.Append(", AdoptionId=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.AdoptionId));
-        sb.Append(", Reason=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Reason));
+        sb.Append("Outcome=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Outcome));
+        sb.Append(", AdoptionId=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.AdoptionId));
+        sb.Append(", Reason=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Reason));
         sb.Append('}');
         return sb.ToString();
     }

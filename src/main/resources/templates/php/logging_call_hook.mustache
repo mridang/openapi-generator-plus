@@ -13,7 +13,7 @@ use Psr\Log\LoggerInterface;
  * nothing.
  *
  * A call writes one debug record when it ends, with its data in the context,
- * and one warning before the wait of each retry. No record holds a header
+ * and one warning before the wait of each retry. No record holds a request header
  * value, a query string, a body, the URL that was sent or a credential. A
  * failure is not logged as an error, because the caller receives it.
  *

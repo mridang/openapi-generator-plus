@@ -98,7 +98,7 @@ pub struct CallOutcome<'a> {
     /// time is excluded. Zero when a hook refused the call before it started.
     pub duration: TimeDelta,
     /// The size of the encoded request body in bytes before any compression, or
-    /// `None` when the call has no body or streams it.
+    /// `None` when the call has no body or streams it (a source or a multipart body).
     pub request_body_size: Option<u64>,
 }
 

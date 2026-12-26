@@ -15,18 +15,11 @@ namespace Test;
 
 public class PageTest
 {
-    [Fact(
-        DisplayName = "a page prints its item count, whether a next page follows and its status and never its items"
-    )]
+    [Fact(DisplayName = "a page prints its item count, whether a next page follows and its status and never its items")]
     [Trait("bhv", "langcsharp098")]
     public void APagePrintsItsItemCountWhetherANextPageFollowsAndItsStatusAndNeverItsItems()
     {
-        var result = new ApiResult<string>(
-            200,
-            "hidden-body",
-            "hidden-body",
-            ResponseHeaders.Empty
-        );
+        var result = new ApiResult<string>(200, "hidden-body", "hidden-body", ResponseHeaders.Empty);
         var page = new Page<string, string?>(["hidden-item", "other"], "next", result);
         var last = new Page<string, string?>(["hidden-item"], null, result);
 

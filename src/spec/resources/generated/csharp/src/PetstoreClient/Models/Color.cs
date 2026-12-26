@@ -16,6 +16,7 @@ namespace PetstoreClient.Models;
 /// <summary>
 /// A standalone, reusable colour enumeration
 /// </summary>
+
 [JsonConverter(typeof(ColorConverter))]
 public enum Color
 {
@@ -35,11 +36,7 @@ public enum Color
 /// </summary>
 internal sealed class ColorConverter : JsonConverter<Color>
 {
-    public override Color Read(
-        ref Utf8JsonReader reader,
-        Type typeToConvert,
-        JsonSerializerOptions options
-    )
+    public override Color Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
@@ -47,22 +44,18 @@ internal sealed class ColorConverter : JsonConverter<Color>
             "red" => Color.Red,
             "green" => Color.Green,
             "blue" => Color.Blue,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Color"),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Color")
         };
     }
 
     public override void Write(Utf8JsonWriter writer, Color value, JsonSerializerOptions options)
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(
-            writer,
-            value switch
-            {
-                Color.Red => "red",
-                Color.Green => "green",
-                Color.Blue => "blue",
-                _ => throw new JsonException($"Unexpected value '{value}' for enum Color"),
-            },
-            options
-        );
+        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+        {
+            Color.Red => "red",
+            Color.Green => "green",
+            Color.Blue => "blue",
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Color")
+        }, options);
     }
 }

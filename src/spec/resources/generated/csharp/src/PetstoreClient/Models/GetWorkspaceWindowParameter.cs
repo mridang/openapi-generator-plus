@@ -12,8 +12,7 @@ using System.Text.Json.Serialization;
 
 namespace PetstoreClient.Models;
 
-public record GetWorkspaceWindowParameter
-    : global::System.Text.Json.Serialization.IJsonOnDeserialized
+public record GetWorkspaceWindowParameter : global::System.Text.Json.Serialization.IJsonOnDeserialized
 {
     /// <summary>
     /// Parameterless constructor used by System.Text.Json. Required members are
@@ -25,7 +24,10 @@ public record GetWorkspaceWindowParameter
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public GetWorkspaceWindowParameter() { }
+    public GetWorkspaceWindowParameter()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -38,6 +40,7 @@ public record GetWorkspaceWindowParameter
     public GetWorkspaceWindowParameter(string from)
     {
         this.From = from;
+
     }
 
     [JsonRequired]
@@ -49,7 +52,7 @@ public record GetWorkspaceWindowParameter
     }
 
     private readonly string _from = null!;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -60,10 +63,7 @@ public record GetWorkspaceWindowParameter
     {
         if (_from is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "from",
-                "Required property 'from' on GetWorkspaceWindowParameter was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("from", "Required property 'from' on GetWorkspaceWindowParameter was null");
         }
     }
 
@@ -73,10 +73,8 @@ public record GetWorkspaceWindowParameter
     public virtual bool Equals(GetWorkspaceWindowParameter? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<string>.Default.Equals(this.From, other.From)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<string>.Default.Equals(this.From, other.From));
     }
 
     public override int GetHashCode()

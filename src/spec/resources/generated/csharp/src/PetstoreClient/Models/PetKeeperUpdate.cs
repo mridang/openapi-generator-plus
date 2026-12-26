@@ -14,18 +14,17 @@ namespace PetstoreClient.Models;
 
 public record PetKeeperUpdate
 {
+    
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [JsonPropertyName("phone")]
     public PatchValue<string?> Phone { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PetKeeperUpdate? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<PatchValue<string?>>.Default.Equals(this.Phone, other.Phone)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<PatchValue<string?>>.Default.Equals(this.Phone, other.Phone));
     }
 
     public override int GetHashCode()

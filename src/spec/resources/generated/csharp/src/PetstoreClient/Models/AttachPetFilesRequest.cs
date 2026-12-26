@@ -24,7 +24,10 @@ public record AttachPetFilesRequest : global::System.Text.Json.Serialization.IJs
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public AttachPetFilesRequest() { }
+    public AttachPetFilesRequest()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record AttachPetFilesRequest : global::System.Text.Json.Serialization.IJs
     public AttachPetFilesRequest(System.IO.Stream file)
     {
         this.File = file;
+
     }
 
     [JsonRequired]
@@ -51,7 +55,7 @@ public record AttachPetFilesRequest : global::System.Text.Json.Serialization.IJs
 
     [JsonPropertyName("caption")]
     public string? Caption { get; init; }
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -62,10 +66,7 @@ public record AttachPetFilesRequest : global::System.Text.Json.Serialization.IJs
     {
         if (_file is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "file",
-                "Required property 'file' on AttachPetFilesRequest was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("file", "Required property 'file' on AttachPetFilesRequest was null");
         }
     }
 
@@ -75,11 +76,9 @@ public record AttachPetFilesRequest : global::System.Text.Json.Serialization.IJs
     public virtual bool Equals(AttachPetFilesRequest? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.File, other.File)
-                    && EqualityComparer<string?>.Default.Equals(this.Caption, other.Caption)
-            );
+                    && EqualityComparer<string?>.Default.Equals(this.Caption, other.Caption));
     }
 
     public override int GetHashCode()
@@ -96,8 +95,7 @@ public record AttachPetFilesRequest : global::System.Text.Json.Serialization.IJs
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("File=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.File));
-        sb.Append(", Caption=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Caption));
+        sb.Append(", Caption=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Caption));
         sb.Append('}');
         return sb.ToString();
     }

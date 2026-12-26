@@ -14,18 +14,17 @@ namespace PetstoreClient.Models;
 
 public record StampBase
 {
+    
     /// <example>stamp-1</example>
     [JsonPropertyName("id")]
     public string? Id { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(StampBase? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<string?>.Default.Equals(this.Id, other.Id)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<string?>.Default.Equals(this.Id, other.Id));
     }
 
     public override int GetHashCode()

@@ -14,6 +14,7 @@ namespace PetstoreClient.Models;
 
 public record Photo
 {
+    
     [JsonPropertyName("id")]
     public long? Id { get; init; }
 
@@ -25,18 +26,16 @@ public record Photo
 
     [JsonPropertyName("url")]
     public string? Url { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Photo? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<long?>.Default.Equals(this.Id, other.Id)
                     && EqualityComparer<string?>.Default.Equals(this.Caption, other.Caption)
                     && EqualityComparer<bool?>.Default.Equals(this.IsPrimary, other.IsPrimary)
-                    && EqualityComparer<string?>.Default.Equals(this.Url, other.Url)
-            );
+                    && EqualityComparer<string?>.Default.Equals(this.Url, other.Url));
     }
 
     public override int GetHashCode()
@@ -55,10 +54,8 @@ public record Photo
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Id=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Id));
-        sb.Append(", Caption=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Caption));
-        sb.Append(", IsPrimary=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.IsPrimary));
+        sb.Append(", Caption=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Caption));
+        sb.Append(", IsPrimary=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.IsPrimary));
         sb.Append(", Url=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Url));
         sb.Append('}');
         return sb.ToString();

@@ -26,9 +26,7 @@ public sealed class SubmitTicketResponseHeaders
         ArgumentNullException.ThrowIfNull(headers);
         return new SubmitTicketResponseHeaders
         {
-            SetCookie = headers.GetValues("Set-Cookie") is { Count: > 0 } header0
-                ? [.. header0]
-                : null,
+            SetCookie = headers.GetValues("Set-Cookie") is { Count: > 0 } header0 ? [.. header0] : null,
         };
     }
 }

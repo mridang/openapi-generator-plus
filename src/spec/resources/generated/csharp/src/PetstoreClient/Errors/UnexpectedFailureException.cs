@@ -91,9 +91,7 @@ public class UnexpectedFailureException : ApiException
         }
         try
         {
-            UnexpectedFailure decoded = ApiException.DecodeErrorBody<UnexpectedFailure>(
-                responseBody
-            );
+            UnexpectedFailure decoded = ApiException.DecodeErrorBody<UnexpectedFailure>(responseBody);
             return new UnexpectedFailureException(
                 statusCode,
                 status.Message,

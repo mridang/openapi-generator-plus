@@ -38,6 +38,7 @@ public class KotlinApiSurfaceSpec extends AbstractApiSurfaceSpec implements Kotl
                 Pattern.compile("\\bio[/.]opentelemetry[/.]"),
                 Pattern.compile("\\bcom[/.]fasterxml[/.]jackson[/.]"),
                 Pattern.compile("\\borg[/.]brotli[/.]"),
+                Pattern.compile("\\borg[/.]slf4j[/.]"),
                 Pattern.compile("\\bcom[/.]github[/.]luben[/.]"));
     }
 }

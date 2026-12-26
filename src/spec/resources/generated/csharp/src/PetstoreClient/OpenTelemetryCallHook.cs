@@ -64,16 +64,14 @@ public sealed class OpenTelemetryCallHook : ICallHook, IDisposable
     /// </summary>
     /// <param name="meterFactory">The factory that creates the meter, or null for a plain meter.</param>
     /// <param name="propagator">The propagator that writes the trace headers, or null for the current one of the application.</param>
-    public OpenTelemetryCallHook(
-        IMeterFactory? meterFactory,
-        DistributedContextPropagator? propagator
-    )
+    public OpenTelemetryCallHook(IMeterFactory? meterFactory, DistributedContextPropagator? propagator)
     {
         _propagator = propagator;
         _source = new ActivitySource(ScopeName, Client.SdkVersion);
-        _meter = meterFactory is null
-            ? new Meter(ScopeName, Client.SdkVersion)
-            : meterFactory.Create(new MeterOptions(ScopeName) { Version = Client.SdkVersion });
+        _meter =
+            meterFactory is null
+                ? new Meter(ScopeName, Client.SdkVersion)
+                : meterFactory.Create(new MeterOptions(ScopeName) { Version = Client.SdkVersion });
         _count = _meter.CreateCounter<long>("http.client.request.count", "{request}");
         _duration = _meter.CreateHistogram<double>("http.client.request.duration", "s");
     }
@@ -116,8 +114,11 @@ public sealed class OpenTelemetryCallHook : ICallHook, IDisposable
         _meter.Dispose();
     }
 
-    private sealed class Observer(OpenTelemetryCallHook owner, CallInfo info, Activity? activity)
-        : ICallObserver
+    private sealed class Observer(
+        OpenTelemetryCallHook owner,
+        CallInfo info,
+        Activity? activity
+    ) : ICallObserver
     {
         public void Finish(CallOutcome outcome)
         {

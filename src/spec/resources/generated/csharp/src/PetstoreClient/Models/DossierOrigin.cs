@@ -24,7 +24,10 @@ public record DossierOrigin
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public DossierOrigin() { }
+    public DossierOrigin()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record DossierOrigin
     public DossierOrigin(SystemEnum system2)
     {
         this.System2 = system2;
+
     }
 
     [JsonConverter(typeof(SystemEnumConverter))]
@@ -54,58 +58,40 @@ public record DossierOrigin
     /// </summary>
     internal sealed class SystemEnumConverter : JsonConverter<SystemEnum>
     {
-        public override SystemEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override SystemEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "portal" => SystemEnum.Portal,
                 "courier" => SystemEnum.Courier,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum SystemEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum SystemEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            SystemEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, SystemEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    SystemEnum.Portal => "portal",
-                    SystemEnum.Courier => "courier",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum SystemEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                SystemEnum.Portal => "portal",
+                SystemEnum.Courier => "courier",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum SystemEnum")
+            }, options);
         }
     }
 
     [JsonRequired]
     [JsonPropertyName("system")]
     public required SystemEnum System2 { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(DossierOrigin? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<SystemEnum>.Default.Equals(this.System2, other.System2)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<SystemEnum>.Default.Equals(this.System2, other.System2));
     }
 
     public override int GetHashCode()
@@ -120,8 +106,7 @@ public record DossierOrigin
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("System2=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.System2));
+        sb.Append("System2=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.System2));
         sb.Append('}');
         return sb.ToString();
     }

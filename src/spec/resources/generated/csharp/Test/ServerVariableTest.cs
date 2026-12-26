@@ -77,9 +77,7 @@ public class ServerVariableTest
         Assert.Throws<NotSupportedException>(() => values.Add("dev"));
     }
 
-    [Fact(
-        DisplayName = "two server variables built with the same default description and allowed values are equal"
-    )]
+    [Fact(DisplayName = "two server variables built with the same default description and allowed values are equal")]
     [Trait("bhv", "servers027")]
     public void TwoServerVariablesBuiltWithTheSameDefaultDescriptionAndAllowedValuesAreEqual()
     {
@@ -93,9 +91,7 @@ public class ServerVariableTest
         Assert.Equal(first.EnumValues, second.EnumValues);
     }
 
-    [Fact(
-        DisplayName = "changing the allowed values a server variable was built from does not change them"
-    )]
+    [Fact(DisplayName = "changing the allowed values a server variable was built from does not change them")]
     [Trait("bhv", "servers026")]
     public void ChangingTheAllowedValuesAServerVariableWasBuiltFromDoesNotChangeThem()
     {

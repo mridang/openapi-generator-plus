@@ -12,7 +12,7 @@ namespace {{packageName}};
 ///
 /// <para>A call writes one record at debug level when it ends, with its data in the key and
 /// value pairs of the state, and one at warning level before the wait of each retry. At trace
-/// level it also writes the names of the headers. No record holds a header value, a query
+/// level it also writes the names of the headers. No record holds a request header value, a query
 /// string, a body, the URL that was sent or a credential. A failure is not logged as an
 /// error, because the caller receives it.</para>
 ///
@@ -73,7 +73,7 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
             + string.Concat(this.Select(pair => string.Create(CultureInfo.InvariantCulture, $" {pair.Key}={pair.Value}")));
     }
 
-    private sealed class Observer(ILogger logger, CallInfo info, string? traceId, string requestHeaderNames)
+    private sealed class Observer(ILogger logger, CallInfo call, string? traceId, string requestHeaderNames)
         : ICallObserver
     {
         private int _attempts = 1;
@@ -115,7 +115,7 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
             {
                 Record names = new("{{callLog.headersMessage}}")
                 {
-                    new("{{callLog.operation}}", info.OperationId),
+                    new("{{callLog.operation}}", call.OperationId),
                     new("{{callLog.requestHeaderNames}}", requestHeaderNames),
                     new("{{callLog.responseHeaderNames}}", NamesOf(headers?.Names ?? [])),
                 };
@@ -128,11 +128,11 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
 
         private Record Described(string message, string tags)
         {
-            Record record = new(message) { new("{{callLog.operation}}", info.OperationId) };
+            Record record = new(message) { new("{{callLog.operation}}", call.OperationId) };
             record.AddIfPresent("{{callLog.tags}}", tags.Length > 0 ? tags : null);
-            record.Add(new("{{callLog.method}}", info.Method));
-            record.Add(new("{{callLog.host}}", info.ServerAddress));
-            record.Add(new("{{callLog.template}}", info.UrlTemplate));
+            record.Add(new("{{callLog.method}}", call.Method));
+            record.Add(new("{{callLog.host}}", call.ServerAddress));
+            record.Add(new("{{callLog.template}}", call.UrlTemplate));
             return record;
         }
 

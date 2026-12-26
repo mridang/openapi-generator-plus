@@ -31,7 +31,6 @@ public class OAuth2ImplicitAuthenticator : BaseAuthenticator, IHttpAwareAuthenti
     private readonly string _clientId;
     private readonly Uri _authorizationUrl;
     private readonly string[] _scopes;
-
     /* Written by SetAccessToken (typically from a callback thread) and read
      * by request threads, so volatile gives the reader a happens-before. */
     private volatile string? _accessToken;
@@ -43,12 +42,7 @@ public class OAuth2ImplicitAuthenticator : BaseAuthenticator, IHttpAwareAuthenti
     /// <param name="clientId">OAuth2 client identifier.</param>
     /// <param name="authorizationUrl">Authorization endpoint URL.</param>
     /// <param name="scopes">Requested scopes.</param>
-    public OAuth2ImplicitAuthenticator(
-        string host,
-        string clientId,
-        Uri authorizationUrl,
-        string[] scopes
-    )
+    public OAuth2ImplicitAuthenticator(string host, string clientId, Uri authorizationUrl, string[] scopes)
     {
         _host = host;
         _clientId = clientId;
@@ -112,8 +106,7 @@ public class OAuth2ImplicitAuthenticator : BaseAuthenticator, IHttpAwareAuthenti
                 {
                     throw new ArgumentException(
                         "Access token must contain only printable ASCII characters (RFC 7230 §3.2.6)",
-                        nameof(token)
-                    );
+                        nameof(token));
                 }
             }
         }

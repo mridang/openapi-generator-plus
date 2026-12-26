@@ -24,7 +24,10 @@ public record StockItem
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public StockItem() { }
+    public StockItem()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record StockItem
     public StockItem(Priority priority)
     {
         this.Priority = priority;
+
     }
 
     [JsonRequired]
@@ -44,33 +48,24 @@ public record StockItem
     public required Priority Priority { get; init; }
 
     [JsonPropertyName("availability")]
-    public Availability? Availability { get; init; } =
-        global::PetstoreClient.Models.Availability.OnHold;
+    public Availability? Availability { get; init; } = global::PetstoreClient.Models.Availability.OnHold;
 
     /// <summary>
     /// Quantity grid as an array of integer arrays
     /// </summary>
     [JsonPropertyName("matrix")]
     public List<List<int>>? Matrix { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(StockItem? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<Priority>.Default.Equals(this.Priority, other.Priority)
-                    && EqualityComparer<Availability?>.Default.Equals(
-                        this.Availability,
-                        other.Availability
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Matrix,
-                        other.Matrix
-                    )
-            );
+                    && EqualityComparer<Availability?>.Default.Equals(this.Availability, other.Availability)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Matrix, other.Matrix));
     }
 
     public override int GetHashCode()
@@ -87,12 +82,9 @@ public record StockItem
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Priority=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Priority));
-        sb.Append(", Availability=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Availability));
-        sb.Append(", Matrix=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Matrix));
+        sb.Append("Priority=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Priority));
+        sb.Append(", Availability=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Availability));
+        sb.Append(", Matrix=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Matrix));
         sb.Append('}');
         return sb.ToString();
     }

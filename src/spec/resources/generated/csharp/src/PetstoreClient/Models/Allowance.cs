@@ -14,7 +14,7 @@ namespace PetstoreClient.Models;
 
 public record Allowance
 {
-    [JsonConverter(typeof(GradeEnumConverter))]
+        [JsonConverter(typeof(GradeEnumConverter))]
     public enum GradeEnum
     {
         Number1 = 1,
@@ -30,17 +30,11 @@ public record Allowance
     /// </summary>
     internal sealed class GradeEnumConverter : JsonConverter<GradeEnum>
     {
-        public override GradeEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
-        )
+        public override GradeEnum Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
         {
             if (reader.TokenType != System.Text.Json.JsonTokenType.Number)
             {
-                throw new System.Text.Json.JsonException(
-                    $"Expected a JSON number for enum GradeEnum but got {reader.TokenType}."
-                );
+                throw new System.Text.Json.JsonException($"Expected a JSON number for enum GradeEnum but got {reader.TokenType}.");
             }
 
             long value = reader.GetInt64();
@@ -49,33 +43,23 @@ public record Allowance
                 1 => GradeEnum.Number1,
                 2 => GradeEnum.Number2,
                 3 => GradeEnum.Number3,
-                _ => throw new System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum GradeEnum"
-                ),
+                _ => throw new System.Text.Json.JsonException($"Unexpected value '{value}' for enum GradeEnum")
             };
         }
 
-        public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
-            GradeEnum value,
-            System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(System.Text.Json.Utf8JsonWriter writer, GradeEnum value, System.Text.Json.JsonSerializerOptions options)
         {
-            writer.WriteNumberValue(
-                value switch
-                {
-                    GradeEnum.Number1 => 1,
-                    GradeEnum.Number2 => 2,
-                    GradeEnum.Number3 => 3,
-                    _ => throw new System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum GradeEnum"
-                    ),
-                }
-            );
+            writer.WriteNumberValue(value switch
+            {
+                GradeEnum.Number1 => 1,
+                GradeEnum.Number2 => 2,
+                GradeEnum.Number3 => 3,
+                _ => throw new System.Text.Json.JsonException($"Unexpected value '{value}' for enum GradeEnum")
+            });
         }
     }
 
-    [JsonConverter(typeof(OffsetEnumConverter))]
+        [JsonConverter(typeof(OffsetEnumConverter))]
     public enum OffsetEnum
     {
         NumberMinus1 = -1,
@@ -91,17 +75,11 @@ public record Allowance
     /// </summary>
     internal sealed class OffsetEnumConverter : JsonConverter<OffsetEnum>
     {
-        public override OffsetEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
-        )
+        public override OffsetEnum Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
         {
             if (reader.TokenType != System.Text.Json.JsonTokenType.Number)
             {
-                throw new System.Text.Json.JsonException(
-                    $"Expected a JSON number for enum OffsetEnum but got {reader.TokenType}."
-                );
+                throw new System.Text.Json.JsonException($"Expected a JSON number for enum OffsetEnum but got {reader.TokenType}.");
             }
 
             long value = reader.GetInt64();
@@ -110,29 +88,19 @@ public record Allowance
                 -1 => OffsetEnum.NumberMinus1,
                 0 => OffsetEnum.Number0,
                 1 => OffsetEnum.Number1,
-                _ => throw new System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum OffsetEnum"
-                ),
+                _ => throw new System.Text.Json.JsonException($"Unexpected value '{value}' for enum OffsetEnum")
             };
         }
 
-        public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
-            OffsetEnum value,
-            System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(System.Text.Json.Utf8JsonWriter writer, OffsetEnum value, System.Text.Json.JsonSerializerOptions options)
         {
-            writer.WriteNumberValue(
-                value switch
-                {
-                    OffsetEnum.NumberMinus1 => -1,
-                    OffsetEnum.Number0 => 0,
-                    OffsetEnum.Number1 => 1,
-                    _ => throw new System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum OffsetEnum"
-                    ),
-                }
-            );
+            writer.WriteNumberValue(value switch
+            {
+                OffsetEnum.NumberMinus1 => -1,
+                OffsetEnum.Number0 => 0,
+                OffsetEnum.Number1 => 1,
+                _ => throw new System.Text.Json.JsonException($"Unexpected value '{value}' for enum OffsetEnum")
+            });
         }
     }
 
@@ -153,11 +121,7 @@ public record Allowance
     /// </summary>
     internal sealed class WeightEnumConverter : JsonConverter<WeightEnum>
     {
-        public override WeightEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override WeightEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             double? value = global::PetstoreClient.DecodePath.Read<double>(ref reader, options);
             return value switch
@@ -165,31 +129,19 @@ public record Allowance
                 0.5 => WeightEnum.Number0Dot5,
                 1.0 => WeightEnum.Number1Dot0,
                 2.5 => WeightEnum.Number2Dot5,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum WeightEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum WeightEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            WeightEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, WeightEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    WeightEnum.Number0Dot5 => 0.5,
-                    WeightEnum.Number1Dot0 => 1.0,
-                    WeightEnum.Number2Dot5 => 2.5,
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum WeightEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                WeightEnum.Number0Dot5 => 0.5,
+                WeightEnum.Number1Dot0 => 1.0,
+                WeightEnum.Number2Dot5 => 2.5,
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum WeightEnum")
+            }, options);
         }
     }
 
@@ -206,39 +158,23 @@ public record Allowance
     /// </summary>
     internal sealed class ConfirmedEnumConverter : JsonConverter<ConfirmedEnum>
     {
-        public override ConfirmedEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override ConfirmedEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             bool? value = global::PetstoreClient.DecodePath.Read<bool>(ref reader, options);
             return value switch
             {
                 true => ConfirmedEnum.True,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum ConfirmedEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ConfirmedEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            ConfirmedEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, ConfirmedEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    ConfirmedEnum.True => true,
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum ConfirmedEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                ConfirmedEnum.True => true,
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ConfirmedEnum")
+            }, options);
         }
     }
 
@@ -295,56 +231,30 @@ public record Allowance
 
     [JsonPropertyName("badges")]
     public HashSet<AllowanceBadge>? Badges { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Allowance? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.Label, other.Label)
                     && EqualityComparer<int?>.Default.Equals(this.Count, other.Count)
                     && EqualityComparer<double?>.Default.Equals(this.Ratio, other.Ratio)
                     && EqualityComparer<GradeEnum?>.Default.Equals(this.Grade, other.Grade)
                     && EqualityComparer<OffsetEnum?>.Default.Equals(this.Offset, other.Offset)
                     && EqualityComparer<WeightEnum?>.Default.Equals(this.Weight, other.Weight)
-                    && EqualityComparer<ConfirmedEnum?>.Default.Equals(
-                        this.Confirmed,
-                        other.Confirmed
-                    )
+                    && EqualityComparer<ConfirmedEnum?>.Default.Equals(this.Confirmed, other.Confirmed)
                     && EqualityComparer<int?>.Default.Equals(this.Step, other.Step)
                     && EqualityComparer<decimal?>.Default.Equals(this.Fee, other.Fee)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Codes,
-                        other.Codes
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Limits,
-                        other.Limits
-                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Codes, other.Codes)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Limits, other.Limits)
                     && EqualityComparer<AllowanceTier?>.Default.Equals(this.Tier, other.Tier)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Parts,
-                        other.Parts
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Rows,
-                        other.Rows
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.ByGroup,
-                        other.ByGroup
-                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Parts, other.Parts)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Rows, other.Rows)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.ByGroup, other.ByGroup)
                     && EqualityComparer<Reference?>.Default.Equals(this.Reference, other.Reference)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.ReferencesByName,
-                        other.ReferencesByName
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Badges,
-                        other.Badges
-                    )
-            );
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.ReferencesByName, other.ReferencesByName)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Badges, other.Badges));
     }
 
     public override int GetHashCode()
@@ -380,28 +290,20 @@ public record Allowance
         sb.Append(", Count=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Count));
         sb.Append(", Ratio=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Ratio));
         sb.Append(", Grade=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Grade));
-        sb.Append(", Offset=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Offset));
-        sb.Append(", Weight=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Weight));
-        sb.Append(", Confirmed=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Confirmed));
+        sb.Append(", Offset=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Offset));
+        sb.Append(", Weight=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Weight));
+        sb.Append(", Confirmed=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Confirmed));
         sb.Append(", Step=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Step));
         sb.Append(", Fee=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Fee));
         sb.Append(", Codes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Codes));
-        sb.Append(", Limits=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Limits));
+        sb.Append(", Limits=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Limits));
         sb.Append(", Tier=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tier));
         sb.Append(", Parts=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Parts));
         sb.Append(", Rows=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Rows));
-        sb.Append(", ByGroup=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ByGroup));
-        sb.Append(", Reference=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Reference));
-        sb.Append(", ReferencesByName=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ReferencesByName));
-        sb.Append(", Badges=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Badges));
+        sb.Append(", ByGroup=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.ByGroup));
+        sb.Append(", Reference=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Reference));
+        sb.Append(", ReferencesByName=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.ReferencesByName));
+        sb.Append(", Badges=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Badges));
         sb.Append('}');
         return sb.ToString();
     }

@@ -17,6 +17,7 @@ namespace PetstoreClient.Models;
 /// </summary>
 public record EdgeCases
 {
+    
     [JsonConverter(typeof(PhaseEnumConverter))]
     public enum PhaseEnum
     {
@@ -34,11 +35,7 @@ public record EdgeCases
     /// </summary>
     internal sealed class PhaseEnumConverter : JsonConverter<PhaseEnum>
     {
-        public override PhaseEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override PhaseEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
@@ -46,31 +43,19 @@ public record EdgeCases
                 "In-Stock" => PhaseEnum.InStock,
                 "on-hold" => PhaseEnum.OnHold,
                 "OUT_OF_STOCK" => PhaseEnum.OUTOFSTOCK,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum PhaseEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum PhaseEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            PhaseEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, PhaseEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    PhaseEnum.InStock => "In-Stock",
-                    PhaseEnum.OnHold => "on-hold",
-                    PhaseEnum.OUTOFSTOCK => "OUT_OF_STOCK",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum PhaseEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                PhaseEnum.InStock => "In-Stock",
+                PhaseEnum.OnHold => "on-hold",
+                PhaseEnum.OUTOFSTOCK => "OUT_OF_STOCK",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum PhaseEnum")
+            }, options);
         }
     }
 
@@ -142,35 +127,22 @@ public record EdgeCases
 
     [JsonPropertyName("slug")]
     public string? Slug { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(EdgeCases? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    this.FreeFormAny,
-                    other.FreeFormAny
-                )
-                    && EqualityComparer<Color?>.Default.Equals(
-                        this.FavoriteColor,
-                        other.FavoriteColor
-                    )
-                    && EqualityComparer<string?>.Default.Equals(
-                        this.PermissionsNote,
-                        other.PermissionsNote
-                    )
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.FreeFormAny, other.FreeFormAny)
+                    && EqualityComparer<Color?>.Default.Equals(this.FavoriteColor, other.FavoriteColor)
+                    && EqualityComparer<string?>.Default.Equals(this.PermissionsNote, other.PermissionsNote)
                     && EqualityComparer<bool?>.Default.Equals(this.And, other.And)
                     && EqualityComparer<bool?>.Default.Equals(this.Or, other.Or)
                     && EqualityComparer<bool?>.Default.Equals(this.Not, other.Not)
                     && EqualityComparer<string?>.Default.Equals(this.Class, other.Class)
                     && EqualityComparer<string?>.Default.Equals(this.Return, other.Return)
                     && EqualityComparer<TimeSpan?>.Default.Equals(this.RetryAfter, other.RetryAfter)
-                    && EqualityComparer<DateTimeOffset?>.Default.Equals(
-                        this.ExpiresAt,
-                        other.ExpiresAt
-                    )
+                    && EqualityComparer<DateTimeOffset?>.Default.Equals(this.ExpiresAt, other.ExpiresAt)
                     && EqualityComparer<bool?>.Default.Equals(this.N2fa, other.N2fa)
                     && EqualityComparer<Separator?>.Default.Equals(this.Separator, other.Separator)
                     && EqualityComparer<string?>.Default.Equals(this.Null, other.Null)
@@ -180,8 +152,7 @@ public record EdgeCases
                     && EqualityComparer<Result?>.Default.Equals(this.Outcome, other.Outcome)
                     && EqualityComparer<TimeOnly?>.Default.Equals(this.Cutoff, other.Cutoff)
                     && EqualityComparer<PhaseEnum?>.Default.Equals(this.Phase, other.Phase)
-                    && EqualityComparer<string?>.Default.Equals(this.Slug, other.Slug)
-            );
+                    && EqualityComparer<string?>.Default.Equals(this.Slug, other.Slug));
     }
 
     public override int GetHashCode()
@@ -215,34 +186,24 @@ public record EdgeCases
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("FreeFormAny=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.FreeFormAny));
-        sb.Append(", FavoriteColor=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.FavoriteColor));
-        sb.Append(", PermissionsNote=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.PermissionsNote));
+        sb.Append("FreeFormAny=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.FreeFormAny));
+        sb.Append(", FavoriteColor=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.FavoriteColor));
+        sb.Append(", PermissionsNote=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.PermissionsNote));
         sb.Append(", And=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.And));
         sb.Append(", Or=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Or));
         sb.Append(", Not=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Not));
         sb.Append(", Class=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Class));
-        sb.Append(", Return=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Return));
-        sb.Append(", RetryAfter=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.RetryAfter));
-        sb.Append(", ExpiresAt=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ExpiresAt));
+        sb.Append(", Return=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Return));
+        sb.Append(", RetryAfter=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.RetryAfter));
+        sb.Append(", ExpiresAt=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.ExpiresAt));
         sb.Append(", N2fa=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.N2fa));
-        sb.Append(", Separator=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Separator));
+        sb.Append(", Separator=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Separator));
         sb.Append(", Null=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Null));
         sb.Append(", True=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.True));
         sb.Append(", False=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.False));
-        sb.Append(", LastError=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.LastError));
-        sb.Append(", Outcome=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Outcome));
-        sb.Append(", Cutoff=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Cutoff));
+        sb.Append(", LastError=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.LastError));
+        sb.Append(", Outcome=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Outcome));
+        sb.Append(", Cutoff=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Cutoff));
         sb.Append(", Phase=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Phase));
         sb.Append(", Slug=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Slug));
         sb.Append('}');

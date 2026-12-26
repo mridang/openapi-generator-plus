@@ -31,16 +31,12 @@ public sealed class OAuth2ServerException : OpenAPIException
 {
     /// <summary>HTTP status code returned by the token endpoint.</summary>
     public int StatusCode { get; }
-
     /// <summary>OAuth2 error code from the response body (RFC 6749 §5.2).</summary>
     public string? Code { get; }
-
     /// <summary>Optional human-readable error description.</summary>
     public string? Description { get; }
-
     /// <summary>Optional URL to a page describing the error.</summary>
     public string? Uri { get; }
-
     /// <summary>Raw response body for diagnostics.</summary>
     public string RawBody { get; }
 
@@ -61,12 +57,7 @@ public sealed class OAuth2ServerException : OpenAPIException
         RawBody = rawBody;
     }
 
-    private static string BuildMessage(
-        int statusCode,
-        string? code,
-        string? description,
-        string rawBody
-    )
+    private static string BuildMessage(int statusCode, string? code, string? description, string rawBody)
     {
         if (code is null)
         {

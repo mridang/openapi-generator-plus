@@ -14,9 +14,7 @@ using System.Text.Json.Serialization;
 namespace PetstoreClient.Models;
 
 [JsonConverter(typeof(SetPetAvatarThumbnailRequestConverter))]
-public class SetPetAvatarThumbnailRequest(object value)
-    : IEquatable<SetPetAvatarThumbnailRequest>,
-        global::PetstoreClient.IOneOfWrapper
+public class SetPetAvatarThumbnailRequest(object value) : IEquatable<SetPetAvatarThumbnailRequest>, global::PetstoreClient.IOneOfWrapper
 {
     /// <summary>The wrapped variant. The wrapper is immutable: to change it, build another one.</summary>
     public object? ActualInstance { get; } = value;
@@ -77,8 +75,7 @@ public class SetPetAvatarThumbnailRequest(object value)
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<byte[], TResult> onByte,
-        Func<List<byte[]>, TResult> onListByte
-    )
+        Func<List<byte[]>, TResult> onListByte)
     {
         ArgumentNullException.ThrowIfNull(onByte);
         ArgumentNullException.ThrowIfNull(onListByte);
@@ -90,25 +87,21 @@ public class SetPetAvatarThumbnailRequest(object value)
         {
             return onListByte(heldListByte);
         }
-        throw new InvalidOperationException(
-            "The SetPetAvatarThumbnailRequest union holds no declared variant"
-        );
+        throw new InvalidOperationException("The SetPetAvatarThumbnailRequest union holds no declared variant");
     }
 
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
-        false || ActualInstance is byte[] || ActualInstance is List<byte[]>;
+        false
+        || ActualInstance is byte[]
+        || ActualInstance is List<byte[]>
+        ;
 
     /// <summary>Value equality on the wrapped variant.</summary>
     public bool Equals(SetPetAvatarThumbnailRequest? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    ActualInstance,
-                    other.ActualInstance
-                )
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(ActualInstance, other.ActualInstance));
     }
 
     public override bool Equals(object? obj)
@@ -121,32 +114,17 @@ public class SetPetAvatarThumbnailRequest(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
-    internal sealed class SetPetAvatarThumbnailRequestConverter
-        : JsonConverter<SetPetAvatarThumbnailRequest>
+    internal sealed class SetPetAvatarThumbnailRequestConverter : JsonConverter<SetPetAvatarThumbnailRequest>
     {
-        public override SetPetAvatarThumbnailRequest? Read(
-            ref Utf8JsonReader reader,
-            Type typeToConvert,
-            JsonSerializerOptions options
-        )
+        public override SetPetAvatarThumbnailRequest? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             /* Variants are tried in schema declaration order (composedSchemas
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
-            try
-            {
-                return new SetPetAvatarThumbnailRequest(
-                    global::PetstoreClient.ObjectSerializer.ReadJson<byte[]>(raw, options)!
-                );
-            }
+            try { return new SetPetAvatarThumbnailRequest(global::PetstoreClient.ObjectSerializer.ReadJson<byte[]>(raw, options)!); }
             catch (JsonException) { }
-            try
-            {
-                return new SetPetAvatarThumbnailRequest(
-                    global::PetstoreClient.ObjectSerializer.ReadJson<List<byte[]>>(raw, options)!
-                );
-            }
+            try { return new SetPetAvatarThumbnailRequest(global::PetstoreClient.ObjectSerializer.ReadJson<List<byte[]>>(raw, options)!); }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
              * store a raw value (or, like Dart, an empty object). The 7-SDK
@@ -154,27 +132,17 @@ public class SetPetAvatarThumbnailRequest(object value)
              * surfaces oneOf no-match as a deserialize error so data-shape
              * bugs fail loudly instead of producing type-confused data. */
             throw new JsonException(
-                $"JSON did not match any schema in the SetPetAvatarThumbnailRequest union: {raw}"
-            );
+                $"JSON did not match any schema in the SetPetAvatarThumbnailRequest union: {raw}");
         }
 
-        public override void Write(
-            Utf8JsonWriter writer,
-            SetPetAvatarThumbnailRequest value,
-            JsonSerializerOptions options
-        )
+        public override void Write(Utf8JsonWriter writer, SetPetAvatarThumbnailRequest value, JsonSerializerOptions options)
         {
             if (!((global::PetstoreClient.IOneOfWrapper)value).HoldsVariant)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the SetPetAvatarThumbnailRequest union"
-                );
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the SetPetAvatarThumbnailRequest union");
             }
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value.ActualInstance,
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.ActualInstance, options);
         }
     }
 }

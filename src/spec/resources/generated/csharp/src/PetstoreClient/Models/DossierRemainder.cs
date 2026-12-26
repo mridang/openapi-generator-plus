@@ -14,6 +14,7 @@ namespace PetstoreClient.Models;
 
 public record DossierRemainder
 {
+    
     [JsonPropertyName("other")]
     public string? Other { get; init; }
 
@@ -22,20 +23,15 @@ public record DossierRemainder
 
     [JsonPropertyName("seal")]
     public byte[]? Seal { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(DossierRemainder? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.Other, other.Other)
                     && EqualityComparer<DossierFormType?>.Default.Equals(this.Form, other.Form)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Seal,
-                        other.Seal
-                    )
-            );
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Seal, other.Seal));
     }
 
     public override int GetHashCode()

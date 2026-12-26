@@ -17,13 +17,7 @@ namespace Test;
 
 public class MetadataTest
 {
-    private static readonly string[] PagingNames =
-    [
-        "`offset`",
-        "`page`",
-        "`has_more`",
-        "`next_url`",
-    ];
+    private static readonly string[] PagingNames = ["`offset`", "`page`", "`has_more`", "`next_url`"];
 
     private readonly ObjectSerializer _serializer = new();
 
@@ -51,9 +45,7 @@ public class MetadataTest
         Assert.NotNull(metadata);
     }
 
-    [Fact(
-        DisplayName = "a schema named with dots, a hyphen and an accent is one model with a plain name"
-    )]
+    [Fact(DisplayName = "a schema named with dots, a hyphen and an accent is one model with a plain name")]
     [Trait("bhv", "models030")]
     public void ASchemaNamedWithDotsAHyphenAndAnAccentIsOneModel()
     {
@@ -62,24 +54,16 @@ public class MetadataTest
         Assert.Equal("x", model!.Label);
     }
 
-    [Fact(
-        DisplayName = "additional properties with numeric names are written as members beside the named fields"
-    )]
+    [Fact(DisplayName = "additional properties with numeric names are written as members beside the named fields")]
     [Trait("bhv", "misc093")]
     public void AdditionalPropertiesWithNumericNamesAreWrittenAsMembersBesideTheNamedFields()
     {
         var metadata = new Metadata();
         metadata.AdditionalProperties["404"] = "missing";
-        Assert.Contains(
-            "\"404\":\"missing\"",
-            _serializer.Serialize(metadata),
-            StringComparison.Ordinal
-        );
+        Assert.Contains("\"404\":\"missing\"", _serializer.Serialize(metadata), StringComparison.Ordinal);
     }
 
-    [Fact(
-        DisplayName = "a new model starts with an empty additional properties collection never a null one"
-    )]
+    [Fact(DisplayName = "a new model starts with an empty additional properties collection never a null one")]
     [Trait("bhv", "langcsharp029")]
     public void ANewModelStartsWithAnEmptyAdditionalPropertiesCollectionNeverANullOne()
     {
@@ -97,9 +81,7 @@ public class MetadataTest
         Assert.Empty(metadata.AdditionalProperties);
     }
 
-    [Fact(
-        DisplayName = "an additional property entry is written flat at the top level of the body"
-    )]
+    [Fact(DisplayName = "an additional property entry is written flat at the top level of the body")]
     [Trait("bhv", "langcsharp030")]
     public void AnAdditionalPropertyEntryIsWrittenFlatAtTheTopLevelOfTheBody()
     {
@@ -141,9 +123,7 @@ public class MetadataTest
         Assert.Equal("world", deserialized.AdditionalProperties["anotherField"]);
     }
 
-    [Fact(
-        DisplayName = "additional properties with a declared value type are exposed as a string keyed map of it"
-    )]
+    [Fact(DisplayName = "additional properties with a declared value type are exposed as a string keyed map of it")]
     [Trait("bhv", "models009")]
     public void AdditionalPropertiesWithADeclaredValueTypeAreExposedAsAStringKeyedMapOfIt()
     {
@@ -153,9 +133,7 @@ public class MetadataTest
         Assert.Equal("value", extras["key"]);
     }
 
-    [Fact(
-        DisplayName = "a pattern properties value schema types the extra properties and a wrong type fails decoding"
-    )]
+    [Fact(DisplayName = "a pattern properties value schema types the extra properties and a wrong type fails decoding")]
     [Trait("bhv", "models704")]
     public void APatternPropertiesValueSchemaTypesTheExtraPropertiesAndAWrongTypeFailsDecoding()
     {
@@ -164,79 +142,52 @@ public class MetadataTest
         Dictionary<string, int> extras = sensors!.AdditionalProperties;
         Assert.Equal(3, extras["s1"]);
         Assert.Equal(4, extras["s2"]);
-        Assert.Throws<PetstoreClient.Errors.SerializationException>(() =>
-            _serializer.Deserialize<Sensors>("{\"s1\":\"three\"}")
-        );
+        Assert.Throws<PetstoreClient.Errors.SerializationException>(() => _serializer.Deserialize<Sensors>("{\"s1\":\"three\"}"));
     }
 
-    [Theory(
-        DisplayName = "an additional property with the wrong JSON type fails the decode and extras affect equality"
-    )]
+    [Theory(DisplayName = "an additional property with the wrong JSON type fails the decode and extras affect equality")]
     [Trait("bhv", "models025")]
     [InlineData("{\"a\":2.5}")]
     [InlineData("{\"a\":\"2\"}")]
     [InlineData("{\"a\":3000000000}")]
-    public void AnAdditionalPropertyWithTheWrongJSONTypeFailsTheDecodeAndExtrasAffectEquality(
-        string body
-    )
+    public void AnAdditionalPropertyWithTheWrongJSONTypeFailsTheDecodeAndExtrasAffectEquality(string body)
     {
-        Assert.Throws<PetstoreClient.Errors.SerializationException>(() =>
-            _serializer.Deserialize<Counters>(body)
-        );
-        Assert.Throws<PetstoreClient.Errors.SerializationException>(() =>
-            _serializer.Deserialize<Metadata>("{\"a\":3}")
-        );
+        Assert.Throws<PetstoreClient.Errors.SerializationException>(() => _serializer.Deserialize<Counters>(body));
+        Assert.Throws<PetstoreClient.Errors.SerializationException>(() => _serializer.Deserialize<Metadata>("{\"a\":3}"));
     }
 
-    [Fact(
-        DisplayName = "a typed additional property decodes to its model and undeclared keys survive a round trip"
-    )]
+    [Fact(DisplayName = "a typed additional property decodes to its model and undeclared keys survive a round trip")]
     [Trait("bhv", "models026")]
     public void ATypedAdditionalPropertyDecodesToItsModelAndUndeclaredKeysSurviveARoundTrip()
     {
-        var roster = _serializer.Deserialize<Roster>(
-            "{\"label\":\"l\",\"a\":{\"id\":1,\"name\":\"x\"}}"
-        );
+        var roster = _serializer.Deserialize<Roster>("{\"label\":\"l\",\"a\":{\"id\":1,\"name\":\"x\"}}");
 
         Category category = roster!.AdditionalProperties["a"];
         Assert.Equal(1L, category.Id);
         Assert.Equal("x", category.Name);
-        Assert.Throws<PetstoreClient.Errors.SerializationException>(() =>
-            _serializer.Deserialize<Roster>("{\"a\":{\"id\":\"x\"}}")
-        );
+        Assert.Throws<PetstoreClient.Errors.SerializationException>(
+            () => _serializer.Deserialize<Roster>("{\"a\":{\"id\":\"x\"}}"));
     }
 
-    [Fact(
-        DisplayName = "a null additional property value is rejected unless the value schema is nullable"
-    )]
+    [Fact(DisplayName = "a null additional property value is rejected unless the value schema is nullable")]
     [Trait("bhv", "models027")]
     public void ANullAdditionalPropertyValueIsRejectedUnlessTheValueSchemaIsNullable()
     {
-        Assert.Throws<PetstoreClient.Errors.SerializationException>(() =>
-            _serializer.Deserialize<Counters>("{\"a\":null}")
-        );
+        Assert.Throws<PetstoreClient.Errors.SerializationException>(() => _serializer.Deserialize<Counters>("{\"a\":null}"));
         var sparse = _serializer.Deserialize<Sparse>("{\"a\":null}");
 
         Assert.True(sparse!.AdditionalProperties.ContainsKey("a"));
         Assert.Null(sparse.AdditionalProperties["a"]);
     }
 
-    [Fact(
-        DisplayName = "a typed additional property is written back at the top level after the declared properties"
-    )]
+    [Fact(DisplayName = "a typed additional property is written back at the top level after the declared properties")]
     [Trait("bhv", "models028")]
     public void ATypedAdditionalPropertyIsWrittenBackAtTheTopLevelAfterTheDeclaredProperties()
     {
-        var moments = _serializer.Deserialize<Moments>(
-            "{\"label\":\"l\",\"at\":\"2024-01-01T00:00:00Z\"}"
-        );
+        var moments = _serializer.Deserialize<Moments>("{\"label\":\"l\",\"at\":\"2024-01-01T00:00:00Z\"}");
         var json = _serializer.Serialize(moments);
 
-        Assert.StartsWith(
-            "{\"label\":\"l\",\"at\":\"2024-01-01T00:00:00",
-            json,
-            StringComparison.Ordinal
-        );
+        Assert.StartsWith("{\"label\":\"l\",\"at\":\"2024-01-01T00:00:00", json, StringComparison.Ordinal);
         Assert.Equal(moments, _serializer.Deserialize<Moments>(json));
 
         var blobs = _serializer.Deserialize<Blobs>("{\"b\":\"aGk=\"}");
@@ -244,23 +195,17 @@ public class MetadataTest
         Assert.Equal("{\"b\":\"aGk=\"}", _serializer.Serialize(blobs));
     }
 
-    [Fact(
-        DisplayName = "a free-form additionalProperties keeps accepting and returning any JSON value"
-    )]
+    [Fact(DisplayName = "a free-form additionalProperties keeps accepting and returning any JSON value")]
     [Trait("bhv", "models029")]
     public void AFreeFormAdditionalPropertiesKeepsAcceptingAndReturningAnyJSONValue()
     {
-        var freeform = _serializer.Deserialize<Freeform>(
-            "{\"a\":1,\"b\":\"x\",\"c\":[true],\"d\":null}"
-        );
+        var freeform = _serializer.Deserialize<Freeform>("{\"a\":1,\"b\":\"x\",\"c\":[true],\"d\":null}");
 
         Assert.Equal(4, freeform!.AdditionalProperties.Count);
         Assert.True(freeform.AdditionalProperties.ContainsKey("d"));
     }
 
-    [Fact(
-        DisplayName = "every dev dependency the test suite uses is declared in the project manifest"
-    )]
+    [Fact(DisplayName = "every dev dependency the test suite uses is declared in the project manifest")]
     [Trait("bhv", "langcsharp031")]
     public void EveryDevDependencyTheTestSuiteUsesIsDeclaredInTheProjectManifest()
     {
@@ -274,9 +219,7 @@ public class MetadataTest
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (
             root is not null
-            && !global::System.IO.File.Exists(
-                Path.Combine(root.FullName, ".openapi-generator", "DEV-DEPENDENCIES")
-            )
+            && !global::System.IO.File.Exists(Path.Combine(root.FullName, ".openapi-generator", "DEV-DEPENDENCIES"))
         )
         {
             root = root.Parent;
@@ -312,9 +255,7 @@ public class MetadataTest
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (
             root is not null
-            && !global::System.IO.File.Exists(
-                Path.Combine(root.FullName, "PetstoreClient.Test.csproj")
-            )
+            && !global::System.IO.File.Exists(Path.Combine(root.FullName, "PetstoreClient.Test.csproj"))
         )
         {
             root = root.Parent;
@@ -329,13 +270,7 @@ public class MetadataTest
     {
         /* The description is escaped for string literals when it is read; a
            comment must show the prose, so no backslash may sit before a quote. */
-        var model = Path.Combine(
-            ProjectRoot().FullName,
-            "src",
-            "PetstoreClient",
-            "Models",
-            "Metadata.cs"
-        );
+        var model = Path.Combine(ProjectRoot().FullName, "src", "PetstoreClient", "Models", "Metadata.cs");
 
         var header = string.Join("\n", global::System.IO.File.ReadLines(model).Take(2));
 
@@ -350,19 +285,15 @@ public class MetadataTest
         /* The package manifest must carry a description, wired from the spec's
            description with a generated fallback, so the NuGet listing is never blank. */
         var manifest = global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "src", "PetstoreClient", "PetstoreClient.csproj")
-        );
+            Path.Combine(ProjectRoot().FullName, "src", "PetstoreClient", "PetstoreClient.csproj"));
 
         var match = System.Text.RegularExpressions.Regex.Match(
             manifest,
             "<Description>(.*?)</Description>",
-            System.Text.RegularExpressions.RegexOptions.Singleline
-        );
+            System.Text.RegularExpressions.RegexOptions.Singleline);
 
         Assert.True(match.Success, "the project file must declare a <Description>");
-        var text = match
-            .Groups[1]
-            .Value.Replace("<![CDATA[", "", StringComparison.Ordinal)
+        var text = match.Groups[1].Value.Replace("<![CDATA[", "", StringComparison.Ordinal)
             .Replace("]]>", "", StringComparison.Ordinal)
             .Trim();
         Assert.NotEmpty(text);
@@ -372,12 +303,13 @@ public class MetadataTest
     [Trait("bhv", "metadata001")]
     public void TheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata()
     {
-        var readme = global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "README.md")
-        );
+        var readme = global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
 
         Assert.Contains("## API information", readme, StringComparison.Ordinal);
-        Assert.All(PagingNames, name => Assert.Contains(name, readme, StringComparison.Ordinal));
+        Assert.All(
+            PagingNames,
+            name => Assert.Contains(name, readme, StringComparison.Ordinal)
+        );
     }
 
     [Theory(DisplayName = "the Makefile has the target names that every SDK shares")]
@@ -392,9 +324,7 @@ public class MetadataTest
     [InlineData("clean")]
     public void TheMakefileHasTheTargetNamesThatEverySDKShares(string target)
     {
-        var makefile = global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "Makefile")
-        );
+        var makefile = global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, "Makefile"));
 
         Assert.Contains($"\n{target}:", makefile, StringComparison.Ordinal);
     }
@@ -403,9 +333,7 @@ public class MetadataTest
     [Trait("bhv", "readme001")]
     public void TheREADMENamesTheEnvironmentVariableOfEveryCredential()
     {
-        var readme = global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "README.md")
-        );
+        var readme = global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
 
         string[] variables =
         [
@@ -447,84 +375,51 @@ public class MetadataTest
             "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET",
             "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI",
         ];
-        Assert.All(
-            variables,
-            name => Assert.Contains($"`{name}`", readme, StringComparison.Ordinal)
-        );
+        Assert.All(variables, name => Assert.Contains($"`{name}`", readme, StringComparison.Ordinal));
     }
 
     [Fact(DisplayName = "the README names the builder setter that rejects a SOCKS proxy")]
     [Trait("bhv", "options044")]
     public void READMENamesTheBuilderSetterThatRejectsASOCKSProxy()
     {
-        var readme = global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "README.md")
-        );
+        var readme = global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
 
         Assert.Contains(
             "`TransportOptionsBuilder.Proxy(...)` accepts only `http://` and `https://` URLs.",
             readme,
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
         Assert.DoesNotContain("`TransportOptions.Proxy(...)`", readme, StringComparison.Ordinal);
     }
 
-    [Fact(
-        DisplayName = "a model external docs description is documented verbatim without HTML entities"
-    )]
+    [Fact(DisplayName = "a model external docs description is documented verbatim without HTML entities")]
     [Trait("bhv", "serializationobject227")]
     public void AModelExternalDocsDescriptionIsDocumentedVerbatimWithoutHTMLEntities()
     {
         var account = global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "src", "PetstoreClient", "Models", "Account.cs")
-        );
+            Path.Combine(ProjectRoot().FullName, "src", "PetstoreClient", "Models", "Account.cs"));
 
         Assert.Contains(
             "<![CDATA[Account <docs> & \"notes\" it's here]]>",
             account,
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
     }
 
-    [Fact(
-        DisplayName = "the project file writes the documentation file and packs the readme and symbols"
-    )]
+    [Fact(DisplayName = "the project file writes the documentation file and packs the readme and symbols")]
     [Trait("bhv", "langcsharp032")]
     public void TheProjectFileWritesTheDocumentationFileAndPacksTheReadmeAndSymbols()
     {
         var projectFolder = Path.Combine(ProjectRoot().FullName, "src", "PetstoreClient");
-        var manifest = global::System.IO.File.ReadAllText(
-            Path.Combine(projectFolder, "PetstoreClient.csproj")
-        );
+        var manifest = global::System.IO.File.ReadAllText(Path.Combine(projectFolder, "PetstoreClient.csproj"));
 
-        Assert.Contains(
-            "<GenerateDocumentationFile>true</GenerateDocumentationFile>",
-            manifest,
-            StringComparison.Ordinal
-        );
-        Assert.Contains(
-            "<PackageReadmeFile>README.md</PackageReadmeFile>",
-            manifest,
-            StringComparison.Ordinal
-        );
+        Assert.Contains("<GenerateDocumentationFile>true</GenerateDocumentationFile>", manifest, StringComparison.Ordinal);
+        Assert.Contains("<PackageReadmeFile>README.md</PackageReadmeFile>", manifest, StringComparison.Ordinal);
         Assert.Contains("<Deterministic>true</Deterministic>", manifest, StringComparison.Ordinal);
-        Assert.Contains(
-            "<IncludeSymbols>true</IncludeSymbols>",
-            manifest,
-            StringComparison.Ordinal
-        );
-        Assert.Contains(
-            "<SymbolPackageFormat>snupkg</SymbolPackageFormat>",
-            manifest,
-            StringComparison.Ordinal
-        );
+        Assert.Contains("<IncludeSymbols>true</IncludeSymbols>", manifest, StringComparison.Ordinal);
+        Assert.Contains("<SymbolPackageFormat>snupkg</SymbolPackageFormat>", manifest, StringComparison.Ordinal);
         Assert.Contains("ContinuousIntegrationBuild", manifest, StringComparison.Ordinal);
         Assert.True(
-            global::System.IO.File.Exists(
-                Path.GetFullPath(Path.Combine(projectFolder, "../../README.md"))
-            ),
-            "the packed README must exist at ../../README.md"
-        );
+            global::System.IO.File.Exists(Path.GetFullPath(Path.Combine(projectFolder, "../../README.md"))),
+            "the packed README must exist at ../../README.md");
     }
 
     [Theory(DisplayName = "the readme documents the behaviour that most surprises callers")]
@@ -543,22 +438,16 @@ public class MetadataTest
     [InlineData("### Configuration and transport options")]
     public void TheReadmeDocumentsTheBehaviourThatMostSurprisesCallers(string heading)
     {
-        var readme = global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "README.md")
-        );
+        var readme = global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
 
         Assert.Contains(heading, readme, StringComparison.Ordinal);
     }
 
-    [Fact(
-        DisplayName = "the README has a testing your code section that names the interfaces and shows a fake"
-    )]
+    [Fact(DisplayName = "the README has a testing your code section that names the interfaces and shows a fake")]
     [Trait("bhv", "mocking009")]
     public void TheREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake()
     {
-        var readme = global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "README.md")
-        );
+        var readme = global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
         int start = readme.IndexOf("\n### Testing your code\n", StringComparison.Ordinal);
         Assert.True(start >= 0);
         int end = readme.IndexOf("\n### ", start + 4, StringComparison.Ordinal);
@@ -572,24 +461,18 @@ public class MetadataTest
     [Trait("bhv", "langcsharp034")]
     public void TheReadmeNamesTheVersioningPolicyThePackageFollows()
     {
-        var readme = global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "README.md")
-        );
+        var readme = global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
 
         Assert.Contains("follows semantic versioning", readme, StringComparison.Ordinal);
     }
 
-    [Fact(
-        DisplayName = "the skills model sample copies a model with a with expression instead of building one"
-    )]
+    [Fact(DisplayName = "the skills model sample copies a model with a with expression instead of building one")]
     [Trait("bhv", "langcsharp035")]
     public void TheSkillsModelSampleCopiesAModelWithAWithExpressionInsteadOfBuildingOne()
     {
         /* The first model has a required property, so a bare constructor call would
            not compile; the sample copies a model it is given with a with expression. */
-        var skills = global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "SKILLS.md")
-        );
+        var skills = global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, "SKILLS.md"));
 
         Assert.Contains("model with {", skills, StringComparison.Ordinal);
         Assert.DoesNotContain("new Account(", skills, StringComparison.Ordinal);
@@ -599,16 +482,10 @@ public class MetadataTest
     [Trait("bhv", "langcsharp036")]
     public void TheMakefileCarriesADependencyAuditTarget()
     {
-        var makefile = global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "Makefile")
-        );
+        var makefile = global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, "Makefile"));
 
         Assert.Contains("\naudit:\n", makefile, StringComparison.Ordinal);
-        Assert.Contains(
-            "dotnet list package --vulnerable --include-transitive",
-            makefile,
-            StringComparison.Ordinal
-        );
+        Assert.Contains("dotnet list package --vulnerable --include-transitive", makefile, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "no generated model carries a literal example null doc line")]
@@ -618,28 +495,18 @@ public class MetadataTest
         /* A property that declares no example leaves the codegen example as the
            string "null", which is truthy in Mustache; Tag carries no example, so it
            is the canary for a bogus example element. */
-        var model = Path.Combine(
-            ProjectRoot().FullName,
-            "src",
-            "PetstoreClient",
-            "Models",
-            "Tag.cs"
-        );
+        var model = Path.Combine(ProjectRoot().FullName, "src", "PetstoreClient", "Models", "Tag.cs");
 
         var source = global::System.IO.File.ReadAllText(model);
 
         Assert.DoesNotContain("<example>null</example>", source, StringComparison.Ordinal);
     }
 
-    [Fact(
-        DisplayName = "the skills guide names the root error and the error types that are siblings of the API error"
-    )]
+    [Fact(DisplayName = "the skills guide names the root error and the error types that are siblings of the API error")]
     [Trait("bhv", "skills001")]
     public void TheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError()
     {
-        var skills = global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "SKILLS.md")
-        );
+        var skills = global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, "SKILLS.md"));
 
         Assert.Contains("OpenAPIException", skills, StringComparison.Ordinal);
         Assert.Contains("SerializationException", skills, StringComparison.Ordinal);
@@ -651,9 +518,7 @@ public class MetadataTest
     [Trait("bhv", "skills002")]
     public void TheSkillsGuideDocumentsTheRetriesInItsConfigurationSection()
     {
-        var skills = global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "SKILLS.md")
-        );
+        var skills = global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, "SKILLS.md"));
 
         var start = skills.IndexOf("\n## Configuration\n", StringComparison.Ordinal);
         Assert.True(start >= 0, "SKILLS.md has no Configuration section");
@@ -661,7 +526,10 @@ public class MetadataTest
         var section = end < 0 ? skills.Substring(start) : skills.Substring(start, end - start);
 
         Assert.Contains("### Retries", section, StringComparison.Ordinal);
-        Assert.All(PagingNames, name => Assert.Contains(name, skills, StringComparison.Ordinal));
+        Assert.All(
+            PagingNames,
+            name => Assert.Contains(name, skills, StringComparison.Ordinal)
+        );
     }
 
     [Fact(DisplayName = "equality includes additional properties")]
@@ -688,9 +556,7 @@ public class MetadataTest
         Assert.Equal(withExtra.GetHashCode(), sameExtra.GetHashCode());
     }
 
-    [Fact(
-        DisplayName = "models built from the same values are equal and a nested change makes them unequal"
-    )]
+    [Fact(DisplayName = "models built from the same values are equal and a nested change makes them unequal")]
     [Trait("bhv", "equality001")]
     public void ModelsBuiltFromTheSameValuesAreEqualAndANestedChangeMakesThemUnequal()
     {
@@ -718,35 +584,23 @@ public class MetadataTest
         Assert.False(left.Equals((new object?[1])[0]));
     }
 
-    [Fact(
-        DisplayName = "models decoded from the same JSON are equal and a nested change makes them unequal"
-    )]
+    [Fact(DisplayName = "models decoded from the same JSON are equal and a nested change makes them unequal")]
     [Trait("bhv", "equality002")]
     public void ModelsDecodedFromTheSameJSONAreEqualAndANestedChangeMakesThemUnequal()
     {
-        const string pet =
-            "{\"name\":\"Rex\",\"photoUrls\":[\"a\"],\"category\":{\"id\":1,\"name\":\"Dogs\"},"
+        const string pet = "{\"name\":\"Rex\",\"photoUrls\":[\"a\"],\"category\":{\"id\":1,\"name\":\"Dogs\"},"
             + "\"tags\":[{\"id\":2,\"name\":\"calm\"}]}";
         const string roster = "{\"label\":\"l\",\"a\":{\"id\":1,\"name\":\"x\"}}";
         var first = _serializer.Deserialize<Pet>(pet);
         var firstRoster = _serializer.Deserialize<Roster>(roster);
 
         Assert.Equal(first, _serializer.Deserialize<Pet>(pet));
-        Assert.NotEqual(
-            first,
-            _serializer.Deserialize<Pet>(pet.Replace("Dogs", "Cats", StringComparison.Ordinal))
-        );
-        Assert.NotEqual(
-            first,
-            _serializer.Deserialize<Pet>(pet.Replace("calm", "wild", StringComparison.Ordinal))
-        );
+        Assert.NotEqual(first, _serializer.Deserialize<Pet>(pet.Replace("Dogs", "Cats", StringComparison.Ordinal)));
+        Assert.NotEqual(first, _serializer.Deserialize<Pet>(pet.Replace("calm", "wild", StringComparison.Ordinal)));
         Assert.Equal(firstRoster, _serializer.Deserialize<Roster>(roster));
         Assert.NotEqual(
             firstRoster,
-            _serializer.Deserialize<Roster>(
-                roster.Replace("\"x\"", "\"y\"", StringComparison.Ordinal)
-            )
-        );
+            _serializer.Deserialize<Roster>(roster.Replace("\"x\"", "\"y\"", StringComparison.Ordinal)));
         Assert.False(first!.Equals(firstRoster));
         Assert.False(first.Equals(NoObject()));
     }
@@ -761,10 +615,7 @@ public class MetadataTest
         Assert.Equal(first, _serializer.Deserialize<Account>(account));
         Assert.NotEqual(
             first,
-            _serializer.Deserialize<Account>(
-                account.Replace("\"a\"", "\"b\"", StringComparison.Ordinal)
-            )
-        );
+            _serializer.Deserialize<Account>(account.Replace("\"a\"", "\"b\"", StringComparison.Ordinal)));
     }
 
     [Fact(DisplayName = "the string form shows the fields and the additional properties map")]
@@ -788,11 +639,7 @@ public class MetadataTest
         var metadata = new Metadata
         {
             CreatedAt = new DateTimeOffset(2024, 1, 15, 10, 30, 0, TimeSpan.Zero),
-            AdditionalProperties = new Dictionary<string, string>
-            {
-                ["createdAt"] = "x",
-                ["extra"] = "y",
-            },
+            AdditionalProperties = new Dictionary<string, string> { ["createdAt"] = "x", ["extra"] = "y" },
         };
 
         var json = _serializer.Serialize(metadata);
@@ -801,9 +648,7 @@ public class MetadataTest
         Assert.Equal(2, metadata.AdditionalProperties!.Count);
     }
 
-    [Fact(
-        DisplayName = "an additional property named like an unset declared property is not written"
-    )]
+    [Fact(DisplayName = "an additional property named like an unset declared property is not written")]
     [Trait("bhv", "langcsharp097")]
     public void AnAdditionalPropertyNamedLikeAnUnsetDeclaredPropertyIsNotWritten()
     {
@@ -815,9 +660,7 @@ public class MetadataTest
         Assert.Equal("{}", _serializer.Serialize(metadata));
     }
 
-    [Fact(
-        DisplayName = "a newly built models additional properties start as an empty collection never null"
-    )]
+    [Fact(DisplayName = "a newly built models additional properties start as an empty collection never null")]
     [Trait("bhv", "models013")]
     public void ANewlyBuiltModelsAdditionalPropertiesStartAsAnEmptyCollectionNeverNull()
     {
@@ -827,9 +670,7 @@ public class MetadataTest
         Assert.Empty(metadata.AdditionalProperties);
     }
 
-    [Fact(
-        DisplayName = "a changed copy of a model keeps the additional properties of the original"
-    )]
+    [Fact(DisplayName = "a changed copy of a model keeps the additional properties of the original")]
     [Trait("bhv", "models015")]
     public void AChangedCopyOfAModelKeepsTheAdditionalPropertiesOfTheOriginal()
     {
@@ -841,9 +682,7 @@ public class MetadataTest
         Assert.Contains("k", copy.AdditionalProperties.Keys);
     }
 
-    [Fact(
-        DisplayName = "a copy clears an optional field only when null is passed explicitly else keeps it"
-    )]
+    [Fact(DisplayName = "a copy clears an optional field only when null is passed explicitly else keeps it")]
     [Trait("bhv", "models016")]
     public void ACopyClearsAnOptionalFieldOnlyWhenNullIsPassedExplicitlyElseKeepsIt()
     {
@@ -856,9 +695,7 @@ public class MetadataTest
         Assert.Null(cleared.CreatedAt);
     }
 
-    [Fact(
-        DisplayName = "a copy can set or clear an optional field and the original model keeps its value"
-    )]
+    [Fact(DisplayName = "a copy can set or clear an optional field and the original model keeps its value")]
     [Trait("bhv", "models017")]
     public void ACopyCanSetOrClearAnOptionalFieldAndTheOriginalModelKeepsItsValue()
     {
@@ -873,32 +710,24 @@ public class MetadataTest
         Assert.Equal(DateTimeOffset.UnixEpoch, original.CreatedAt);
     }
 
-    [Fact(
-        DisplayName = "a generated model whose schema allows undeclared properties reports that it does"
-    )]
+    [Fact(DisplayName = "a generated model whose schema allows undeclared properties reports that it does")]
     [Trait("bhv", "models022")]
     public void AGeneratedModelWhoseSchemaAllowsUndeclaredPropertiesReportsThatItDoes()
     {
         Assert.NotNull(typeof(Metadata).GetProperty(nameof(Metadata.AdditionalProperties)));
     }
 
-    [Fact(
-        DisplayName = "undeclared keys named like the SD ks own methods are kept as additional properties"
-    )]
+    [Fact(DisplayName = "undeclared keys named like the SD ks own methods are kept as additional properties")]
     [Trait("bhv", "models023")]
     public void UndeclaredKeysNamedLikeTheSDKsOwnMethodsAreKeptAsAdditionalProperties()
     {
-        var metadata = _serializer.Deserialize<Metadata>(
-            "{\"ToString\":\"1\",\"GetHashCode\":\"2\"}"
-        )!;
+        var metadata = _serializer.Deserialize<Metadata>("{\"ToString\":\"1\",\"GetHashCode\":\"2\"}")!;
 
         Assert.Contains("ToString", metadata.AdditionalProperties.Keys);
         Assert.Contains("GetHashCode", metadata.AdditionalProperties.Keys);
     }
 
-    [Fact(
-        DisplayName = "undeclared keys are kept as additional properties on every nested model read from the wire"
-    )]
+    [Fact(DisplayName = "undeclared keys are kept as additional properties on every nested model read from the wire")]
     [Trait("bhv", "serialization052")]
     public void UndeclaredKeysAreKeptAsAdditionalPropertiesOnEveryNestedModelReadFromTheWire()
     {
@@ -907,9 +736,7 @@ public class MetadataTest
         Assert.Contains("k", items[0].AdditionalProperties.Keys);
     }
 
-    [Fact(
-        DisplayName = "undeclared keys held by a nested model are written back under that model when serialized"
-    )]
+    [Fact(DisplayName = "undeclared keys held by a nested model are written back under that model when serialized")]
     [Trait("bhv", "serialization053")]
     public void UndeclaredKeysHeldByANestedModelAreWrittenBackUnderThatModelWhenSerialized()
     {
@@ -922,13 +749,7 @@ public class MetadataTest
     [Trait("bhv", "operations902")]
     public void TheDocumentationOfAPreReleaseOperationSaysSo()
     {
-        var path = Path.Combine(
-            ProjectRoot().FullName,
-            "src",
-            "PetstoreClient",
-            "Api",
-            "PetApi.cs"
-        );
+        var path = Path.Combine(ProjectRoot().FullName, "src", "PetstoreClient", "Api", "PetApi.cs");
 
         Assert.Contains(
             "Pre-release (beta): this operation can change or be removed without notice.",
@@ -938,78 +759,53 @@ public class MetadataTest
     }
 
     private static string Quickstart() =>
-        global::System.IO.File.ReadAllText(
-            Path.Combine(ProjectRoot().FullName, "examples", "Quickstart", "Program.cs")
-        );
+        global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, "examples", "Quickstart", "Program.cs"));
 
     private static string ReadRootFile(string name) =>
         global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, name));
 
     /* The info string and the body of every fence tagged csharp, in file order. */
     private static List<(string Info, string Body)> CSharpFences(string text) =>
-        System
-            .Text.RegularExpressions.Regex.Matches(
+        System.Text.RegularExpressions.Regex.Matches(
                 text,
                 "^```(csharp[^\n]*)\n(.*?)^```$",
                 System.Text.RegularExpressions.RegexOptions.Multiline
-                    | System.Text.RegularExpressions.RegexOptions.Singleline
-            )
+                    | System.Text.RegularExpressions.RegexOptions.Singleline)
             .Select(match => (match.Groups[1].Value, match.Groups[2].Value))
             .ToList();
 
     private static string WithoutWhitespace(string text) =>
         string.Concat(text.Where(character => !char.IsWhiteSpace(character)));
 
-    [Fact(
-        DisplayName = "a generated SDK ships a quickstart example that builds a client and calls one operation"
-    )]
+    [Fact(DisplayName = "a generated SDK ships a quickstart example that builds a client and calls one operation")]
     [Trait("bhv", "examples001")]
     public void AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation()
     {
         var quickstart = Quickstart();
 
-        Assert.Contains(
-            "using var client = Client.WithToken(host, token);",
-            quickstart,
-            StringComparison.Ordinal
-        );
+        Assert.Contains("using var client = Client.WithToken(host, token);", quickstart, StringComparison.Ordinal);
         Assert.Contains(
             "await client.Documents.SearchDocumentsAsync()",
             quickstart,
-            StringComparison.Ordinal
-        );
+            StringComparison.Ordinal);
     }
 
-    [Fact(
-        DisplayName = "the quickstart reads the host and token from the environment and holds no literal credential"
-    )]
+    [Fact(DisplayName = "the quickstart reads the host and token from the environment and holds no literal credential")]
     [Trait("bhv", "examples002")]
     public void TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential()
     {
         var quickstart = Quickstart();
         var readme = ReadRootFile("README.md");
 
-        foreach (
-            var name in new[]
-            {
-                "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL",
-                "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN",
-            }
-        )
+        foreach (var name in new[] { "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" })
         {
-            Assert.Contains(
-                $"Environment.GetEnvironmentVariable(\"{name}\")",
-                quickstart,
-                StringComparison.Ordinal
-            );
+            Assert.Contains($"Environment.GetEnvironmentVariable(\"{name}\")", quickstart, StringComparison.Ordinal);
             Assert.Contains(name, readme, StringComparison.Ordinal);
         }
         Assert.DoesNotContain("your-token", quickstart, StringComparison.Ordinal);
     }
 
-    [Fact(
-        DisplayName = "the README usage fence and the quickstart hold the same statements line for line"
-    )]
+    [Fact(DisplayName = "the README usage fence and the quickstart hold the same statements line for line")]
     [Trait("bhv", "examples003")]
     public void TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine()
     {
@@ -1041,9 +837,7 @@ public class MetadataTest
         }
     }
 
-    [Fact(
-        DisplayName = "every fence in the README and SKILLS tagged with the SDK language declares its kind"
-    )]
+    [Fact(DisplayName = "every fence in the README and SKILLS tagged with the SDK language declares its kind")]
     [Trait("bhv", "examples004")]
     public void EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind()
     {
@@ -1067,30 +861,16 @@ public class MetadataTest
                 foreach (var line in body.Split('\n'))
                 {
                     var stripped = line.Trim();
-                    Assert.False(
-                        stripped == "..." || line.Contains("(...)", StringComparison.Ordinal),
-                        $"{name}: {line}"
-                    );
-                    Assert.False(
-                        stripped.StartsWith('<') && stripped.EndsWith('>'),
-                        $"{name}: {line}"
-                    );
-                    Assert.False(
-                        line.Contains("default!", StringComparison.Ordinal),
-                        $"{name}: {line}"
-                    );
-                    Assert.False(
-                        line.Contains("SomeOperation", StringComparison.Ordinal),
-                        $"{name}: {line}"
-                    );
+                    Assert.False(stripped == "..." || line.Contains("(...)", StringComparison.Ordinal), $"{name}: {line}");
+                    Assert.False(stripped.StartsWith('<') && stripped.EndsWith('>'), $"{name}: {line}");
+                    Assert.False(line.Contains("default!", StringComparison.Ordinal), $"{name}: {line}");
+                    Assert.False(line.Contains("SomeOperation", StringComparison.Ordinal), $"{name}: {line}");
                 }
             }
         }
     }
 
-    [Fact(
-        DisplayName = "the SDK makefile has an examples target that builds every file under examples"
-    )]
+    [Fact(DisplayName = "the SDK makefile has an examples target that builds every file under examples")]
     [Trait("bhv", "examples006")]
     public void TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples()
     {
@@ -1098,16 +878,10 @@ public class MetadataTest
 
         Assert.Contains("\nexamples:\n", makefile, StringComparison.Ordinal);
         Assert.Contains("\nexamples-run: examples\n", makefile, StringComparison.Ordinal);
-        Assert.Contains(
-            "dotnet build examples/Quickstart/Quickstart.csproj",
-            makefile,
-            StringComparison.Ordinal
-        );
+        Assert.Contains("dotnet build examples/Quickstart/Quickstart.csproj", makefile, StringComparison.Ordinal);
     }
 
-    [Fact(
-        DisplayName = "the reference has every operation and a call of each one that is not deprecated"
-    )]
+    [Fact(DisplayName = "the reference has every operation and a call of each one that is not deprecated")]
     [Trait("bhv", "examples007")]
     public void TheReferenceHasEveryOperationAndACallOfEachOneThatIsNotDeprecated()
     {
@@ -1120,10 +894,7 @@ public class MetadataTest
         foreach (var section in sections)
         {
             var deprecated = section.Contains("\nDeprecated: ", StringComparison.Ordinal);
-            Assert.Equal(
-                !deprecated,
-                section.Contains("\n```csharp file\n", StringComparison.Ordinal)
-            );
+            Assert.Equal(!deprecated, section.Contains("\n```csharp file\n", StringComparison.Ordinal));
         }
     }
 }

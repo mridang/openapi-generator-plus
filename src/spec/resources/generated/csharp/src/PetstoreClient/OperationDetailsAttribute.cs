@@ -20,8 +20,7 @@ namespace PetstoreClient;
 /// <param name="method">The upper-case HTTP method.</param>
 /// <param name="urlTemplate">The spec path template of the operation, without the server base path.</param>
 [AttributeUsage(AttributeTargets.Method)]
-public sealed class OperationDetailsAttribute(string operationId, string method, string urlTemplate)
-    : Attribute
+public sealed class OperationDetailsAttribute(string operationId, string method, string urlTemplate) : Attribute
 {
     /// <summary>The operation id exactly as the spec writes it.</summary>
     public string OperationId { get; } = operationId;

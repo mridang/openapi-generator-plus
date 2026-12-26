@@ -24,7 +24,10 @@ public record Surgery : global::System.Text.Json.Serialization.IJsonOnDeserializ
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public Surgery() { }
+    public Surgery()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record Surgery : global::System.Text.Json.Serialization.IJsonOnDeserializ
     public Surgery(string procedureName)
     {
         this.ProcedureName = procedureName;
+
     }
 
     [JsonRequired]
@@ -54,7 +58,7 @@ public record Surgery : global::System.Text.Json.Serialization.IJsonOnDeserializ
 
     [JsonPropertyName("notes")]
     public string? Notes { get; init; }
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -65,10 +69,7 @@ public record Surgery : global::System.Text.Json.Serialization.IJsonOnDeserializ
     {
         if (_procedureName is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "procedureName",
-                "Required property 'procedureName' on Surgery was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("procedureName", "Required property 'procedureName' on Surgery was null");
         }
     }
 
@@ -78,15 +79,10 @@ public record Surgery : global::System.Text.Json.Serialization.IJsonOnDeserializ
     public virtual bool Equals(Surgery? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.ProcedureName, other.ProcedureName)
-                    && EqualityComparer<int?>.Default.Equals(
-                        this.DurationMinutes,
-                        other.DurationMinutes
-                    )
-                    && EqualityComparer<string?>.Default.Equals(this.Notes, other.Notes)
-            );
+                    && EqualityComparer<int?>.Default.Equals(this.DurationMinutes, other.DurationMinutes)
+                    && EqualityComparer<string?>.Default.Equals(this.Notes, other.Notes));
     }
 
     public override int GetHashCode()
@@ -103,10 +99,8 @@ public record Surgery : global::System.Text.Json.Serialization.IJsonOnDeserializ
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("ProcedureName=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ProcedureName));
-        sb.Append(", DurationMinutes=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.DurationMinutes));
+        sb.Append("ProcedureName=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.ProcedureName));
+        sb.Append(", DurationMinutes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.DurationMinutes));
         sb.Append(", Notes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Notes));
         sb.Append('}');
         return sb.ToString();

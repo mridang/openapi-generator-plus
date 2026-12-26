@@ -24,7 +24,10 @@ public record AttachPetImageRequest : global::System.Text.Json.Serialization.IJs
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public AttachPetImageRequest() { }
+    public AttachPetImageRequest()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record AttachPetImageRequest : global::System.Text.Json.Serialization.IJs
     public AttachPetImageRequest(System.IO.Stream image)
     {
         this.Image = image;
+
     }
 
     [JsonRequired]
@@ -51,7 +55,7 @@ public record AttachPetImageRequest : global::System.Text.Json.Serialization.IJs
 
     [JsonPropertyName("note")]
     public string? Note { get; init; }
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -62,10 +66,7 @@ public record AttachPetImageRequest : global::System.Text.Json.Serialization.IJs
     {
         if (_image is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "image",
-                "Required property 'image' on AttachPetImageRequest was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("image", "Required property 'image' on AttachPetImageRequest was null");
         }
     }
 
@@ -75,11 +76,9 @@ public record AttachPetImageRequest : global::System.Text.Json.Serialization.IJs
     public virtual bool Equals(AttachPetImageRequest? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Image, other.Image)
-                    && EqualityComparer<string?>.Default.Equals(this.Note, other.Note)
-            );
+                    && EqualityComparer<string?>.Default.Equals(this.Note, other.Note));
     }
 
     public override int GetHashCode()

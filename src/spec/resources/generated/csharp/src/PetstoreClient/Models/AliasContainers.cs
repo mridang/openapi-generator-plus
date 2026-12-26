@@ -24,7 +24,10 @@ public record AliasContainers
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public AliasContainers() { }
+    public AliasContainers()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record AliasContainers
     public AliasContainers(List<Dictionary<string, object>>? bagsOrNone)
     {
         this.BagsOrNone = bagsOrNone;
+
     }
 
     [JsonPropertyName("ids")]
@@ -72,53 +76,24 @@ public record AliasContainers
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     [JsonPropertyName("bagsOrNone")]
     public List<Dictionary<string, object>>? BagsOrNone { get; init; } = [];
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(AliasContainers? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Ids, other.Ids)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.UniqueIds,
-                        other.UniqueIds
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.IdsByName,
-                        other.IdsByName
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Sessions,
-                        other.Sessions
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Bags,
-                        other.Bags
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.BagsByName,
-                        other.BagsByName
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.DescribedBag,
-                        other.DescribedBag
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.DescribedBags,
-                        other.DescribedBags
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.WrappedNotes,
-                        other.WrappedNotes
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.BagsOrNone,
-                        other.BagsOrNone
-                    )
-            );
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.UniqueIds, other.UniqueIds)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.IdsByName, other.IdsByName)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Sessions, other.Sessions)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Bags, other.Bags)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.BagsByName, other.BagsByName)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.DescribedBag, other.DescribedBag)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.DescribedBags, other.DescribedBags)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.WrappedNotes, other.WrappedNotes)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.BagsOrNone, other.BagsOrNone));
     }
 
     public override int GetHashCode()
@@ -143,23 +118,15 @@ public record AliasContainers
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Ids=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Ids));
-        sb.Append(", UniqueIds=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.UniqueIds));
-        sb.Append(", IdsByName=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.IdsByName));
-        sb.Append(", Sessions=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Sessions));
+        sb.Append(", UniqueIds=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.UniqueIds));
+        sb.Append(", IdsByName=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.IdsByName));
+        sb.Append(", Sessions=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Sessions));
         sb.Append(", Bags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Bags));
-        sb.Append(", BagsByName=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.BagsByName));
-        sb.Append(", DescribedBag=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.DescribedBag));
-        sb.Append(", DescribedBags=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.DescribedBags));
-        sb.Append(", WrappedNotes=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.WrappedNotes));
-        sb.Append(", BagsOrNone=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.BagsOrNone));
+        sb.Append(", BagsByName=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.BagsByName));
+        sb.Append(", DescribedBag=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.DescribedBag));
+        sb.Append(", DescribedBags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.DescribedBags));
+        sb.Append(", WrappedNotes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.WrappedNotes));
+        sb.Append(", BagsOrNone=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.BagsOrNone));
         sb.Append('}');
         return sb.ToString();
     }

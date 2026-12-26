@@ -26,7 +26,9 @@ public record Car : Vehicle
     [global::System.Text.Json.Serialization.JsonConstructor]
     public Car()
     {
+
         this.VehicleType = "car";
+
     }
 
     /// <summary>
@@ -43,24 +45,23 @@ public record Car : Vehicle
         this.DoorCount = doorCount;
 
         this.VehicleType = "car";
+
     }
 
     [JsonRequired]
     [JsonPropertyName("doorCount")]
     public required int DoorCount { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(Car? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.VehicleType, other.VehicleType)
                     && EqualityComparer<string>.Default.Equals(this.Plate, other.Plate)
-                    && EqualityComparer<int>.Default.Equals(this.DoorCount, other.DoorCount)
-            );
+                    && EqualityComparer<int>.Default.Equals(this.DoorCount, other.DoorCount));
     }
 
     public override int GetHashCode()
@@ -77,11 +78,9 @@ public record Car : Vehicle
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("VehicleType=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.VehicleType));
+        sb.Append("VehicleType=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.VehicleType));
         sb.Append(", Plate=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Plate));
-        sb.Append(", DoorCount=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.DoorCount));
+        sb.Append(", DoorCount=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.DoorCount));
         sb.Append('}');
         return sb.ToString();
     }

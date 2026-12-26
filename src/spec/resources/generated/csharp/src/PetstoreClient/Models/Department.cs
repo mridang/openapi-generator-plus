@@ -24,7 +24,10 @@ public record Department : global::System.Text.Json.Serialization.IJsonOnDeseria
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public Department() { }
+    public Department()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record Department : global::System.Text.Json.Serialization.IJsonOnDeseria
     public Department(string name)
     {
         this.Name = name;
+
     }
 
     [JsonRequired]
@@ -51,7 +55,7 @@ public record Department : global::System.Text.Json.Serialization.IJsonOnDeseria
 
     [JsonPropertyName("lead")]
     public Employee? Lead { get; init; }
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -62,10 +66,7 @@ public record Department : global::System.Text.Json.Serialization.IJsonOnDeseria
     {
         if (_name is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "name",
-                "Required property 'name' on Department was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("name", "Required property 'name' on Department was null");
         }
     }
 
@@ -75,11 +76,9 @@ public record Department : global::System.Text.Json.Serialization.IJsonOnDeseria
     public virtual bool Equals(Department? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Name, other.Name)
-                    && EqualityComparer<Employee?>.Default.Equals(this.Lead, other.Lead)
-            );
+                    && EqualityComparer<Employee?>.Default.Equals(this.Lead, other.Lead));
     }
 
     public override int GetHashCode()

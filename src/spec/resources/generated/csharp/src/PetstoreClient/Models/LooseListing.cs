@@ -14,20 +14,16 @@ namespace PetstoreClient.Models;
 
 public record LooseListing
 {
+    
     [JsonPropertyName("members")]
     public List<object>? Members { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(LooseListing? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    this.Members,
-                    other.Members
-                )
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Members, other.Members));
     }
 
     public override int GetHashCode()
@@ -42,8 +38,7 @@ public record LooseListing
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Members=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Members));
+        sb.Append("Members=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Members));
         sb.Append('}');
         return sb.ToString();
     }

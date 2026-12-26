@@ -30,38 +30,24 @@ public enum FulfilmentState
 /// </summary>
 internal sealed class FulfilmentStateConverter : JsonConverter<FulfilmentState>
 {
-    public override FulfilmentState Read(
-        ref Utf8JsonReader reader,
-        Type typeToConvert,
-        JsonSerializerOptions options
-    )
+    public override FulfilmentState Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
         {
             "pending" => FulfilmentState.Pending,
             "shipped" => FulfilmentState.Shipped,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum FulfilmentState"),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum FulfilmentState")
         };
     }
 
-    public override void Write(
-        Utf8JsonWriter writer,
-        FulfilmentState value,
-        JsonSerializerOptions options
-    )
+    public override void Write(Utf8JsonWriter writer, FulfilmentState value, JsonSerializerOptions options)
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(
-            writer,
-            value switch
-            {
-                FulfilmentState.Pending => "pending",
-                FulfilmentState.Shipped => "shipped",
-                _ => throw new JsonException(
-                    $"Unexpected value '{value}' for enum FulfilmentState"
-                ),
-            },
-            options
-        );
+        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+        {
+            FulfilmentState.Pending => "pending",
+            FulfilmentState.Shipped => "shipped",
+            _ => throw new JsonException($"Unexpected value '{value}' for enum FulfilmentState")
+        }, options);
     }
 }

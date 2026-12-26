@@ -27,10 +27,7 @@ internal static class ModelShapes
     /// <param name="typeInfo">The metadata of any type; one that is no model is left as it is.</param>
     internal static void Apply(JsonTypeInfo typeInfo)
     {
-        if (
-            typeInfo.Kind == JsonTypeInfoKind.Object
-            && s_shapes.TryGetValue(typeInfo.Type, out Action<JsonTypeInfo>? shape)
-        )
+        if (typeInfo.Kind == JsonTypeInfoKind.Object && s_shapes.TryGetValue(typeInfo.Type, out Action<JsonTypeInfo>? shape))
         {
             shape(typeInfo);
         }
@@ -42,9 +39,7 @@ internal static class ModelShapes
     /// <returns>The copy.</returns>
     internal static IList CopyList(Type type, IList list)
     {
-        return s_lists.TryGetValue(type, out Func<IList, IList>? copy)
-            ? copy(list)
-            : list.Cast<object?>().ToList();
+        return s_lists.TryGetValue(type, out Func<IList, IList>? copy) ? copy(list) : list.Cast<object?>().ToList();
     }
 
     /// <summary>Makes an empty dictionary of a type the document declares.</summary>
@@ -59,190 +54,42 @@ internal static class ModelShapes
     {
         [typeof(List<byte[]>)] = list => new List<byte[]>((List<byte[]>)list),
         [typeof(List<decimal>)] = list => new List<decimal>((List<decimal>)list),
-        [typeof(List<global::PetstoreClient.Models.AllowanceBadge>)] =
-            list => new List<global::PetstoreClient.Models.AllowanceBadge>(
-                (List<global::PetstoreClient.Models.AllowanceBadge>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.AllowanceTier>)] =
-            list => new List<global::PetstoreClient.Models.AllowanceTier>(
-                (List<global::PetstoreClient.Models.AllowanceTier>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.Category>)] =
-            list => new List<global::PetstoreClient.Models.Category>(
-                (List<global::PetstoreClient.Models.Category>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.CrewRoster>)] =
-            list => new List<global::PetstoreClient.Models.CrewRoster>(
-                (List<global::PetstoreClient.Models.CrewRoster>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.Defaults.ModesEnum>)] =
-            list => new List<global::PetstoreClient.Models.Defaults.ModesEnum>(
-                (List<global::PetstoreClient.Models.Defaults.ModesEnum>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>)] =
-            list => new List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>(
-                (List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.DossierLifetime.ChannelsEnum>)] =
-            list => new List<global::PetstoreClient.Models.DossierLifetime.ChannelsEnum>(
-                (List<global::PetstoreClient.Models.DossierLifetime.ChannelsEnum>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.DossierStep>)] =
-            list => new List<global::PetstoreClient.Models.DossierStep>(
-                (List<global::PetstoreClient.Models.DossierStep>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.Label>)] =
-            list => new List<global::PetstoreClient.Models.Label>(
-                (List<global::PetstoreClient.Models.Label>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.Measurement>)] =
-            list => new List<global::PetstoreClient.Models.Measurement>(
-                (List<global::PetstoreClient.Models.Measurement>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.Note>)] =
-            list => new List<global::PetstoreClient.Models.Note>(
-                (List<global::PetstoreClient.Models.Note>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.Order>)] =
-            list => new List<global::PetstoreClient.Models.Order>(
-                (List<global::PetstoreClient.Models.Order>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.ParcelListParcelsItem>)] =
-            list => new List<global::PetstoreClient.Models.ParcelListParcelsItem>(
-                (List<global::PetstoreClient.Models.ParcelListParcelsItem>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.Pet>)] =
-            list => new List<global::PetstoreClient.Models.Pet>(
-                (List<global::PetstoreClient.Models.Pet>)list
-            ),
-        [
-            typeof(List<global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>)
-        ] =
-            list => new List<global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>(
-                (List<global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>)
-                    list
-            ),
-        [typeof(List<global::PetstoreClient.Models.Photo>)] =
-            list => new List<global::PetstoreClient.Models.Photo>(
-                (List<global::PetstoreClient.Models.Photo>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.Quota>)] =
-            list => new List<global::PetstoreClient.Models.Quota>(
-                (List<global::PetstoreClient.Models.Quota>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.ReadingLevel>)] =
-            list => new List<global::PetstoreClient.Models.ReadingLevel>(
-                (List<global::PetstoreClient.Models.ReadingLevel>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.ShelfLabel>)] =
-            list => new List<global::PetstoreClient.Models.ShelfLabel>(
-                (List<global::PetstoreClient.Models.ShelfLabel>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.ShelfSlot>)] =
-            list => new List<global::PetstoreClient.Models.ShelfSlot>(
-                (List<global::PetstoreClient.Models.ShelfSlot>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum>)] =
-            list => new List<global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum>(
-                (List<global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.Swatch>)] =
-            list => new List<global::PetstoreClient.Models.Swatch>(
-                (List<global::PetstoreClient.Models.Swatch>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.Tag>)] =
-            list => new List<global::PetstoreClient.Models.Tag>(
-                (List<global::PetstoreClient.Models.Tag>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.Tagged.ModesEnum>)] =
-            list => new List<global::PetstoreClient.Models.Tagged.ModesEnum>(
-                (List<global::PetstoreClient.Models.Tagged.ModesEnum>)list
-            ),
-        [typeof(List<global::PetstoreClient.Models.WrapperInner.ModesEnum>)] =
-            list => new List<global::PetstoreClient.Models.WrapperInner.ModesEnum>(
-                (List<global::PetstoreClient.Models.WrapperInner.ModesEnum>)list
-            ),
-        [
-            typeof(List<global::System.Collections.Generic.Dictionary<
-                string,
-                global::PetstoreClient.Models.Category
-            >>)
-        ] = list => new List<global::System.Collections.Generic.Dictionary<
-            string,
-            global::PetstoreClient.Models.Category
-        >>(
-            (List<global::System.Collections.Generic.Dictionary<
-                string,
-                global::PetstoreClient.Models.Category
-            >>)
-                list
-        ),
-        [
-            typeof(List<global::System.Collections.Generic.Dictionary<
-                string,
-                global::PetstoreClient.Models.Swatch
-            >>)
-        ] = list => new List<global::System.Collections.Generic.Dictionary<
-            string,
-            global::PetstoreClient.Models.Swatch
-        >>(
-            (List<global::System.Collections.Generic.Dictionary<
-                string,
-                global::PetstoreClient.Models.Swatch
-            >>)
-                list
-        ),
-        [
-            typeof(List<global::System.Collections.Generic.Dictionary<
-                string,
-                global::System.DateTimeOffset
-            >>)
-        ] = list => new List<global::System.Collections.Generic.Dictionary<
-            string,
-            global::System.DateTimeOffset
-        >>(
-            (List<global::System.Collections.Generic.Dictionary<
-                string,
-                global::System.DateTimeOffset
-            >>)
-                list
-        ),
-        [typeof(List<global::System.Collections.Generic.Dictionary<string, object>>)] =
-            list => new List<global::System.Collections.Generic.Dictionary<string, object>>(
-                (List<global::System.Collections.Generic.Dictionary<string, object>>)list
-            ),
-        [
-            typeof(List<global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>)
-        ] =
-            list => new List<global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>(
-                (List<global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>)
-                    list
-            ),
-        [
-            typeof(List<global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>>)
-        ] =
-            list => new List<global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>>(
-                (List<global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>>)
-                    list
-            ),
-        [typeof(List<global::System.Collections.Generic.List<int>>)] =
-            list => new List<global::System.Collections.Generic.List<int>>(
-                (List<global::System.Collections.Generic.List<int>>)list
-            ),
-        [typeof(List<global::System.DateOnly>)] = list => new List<global::System.DateOnly>(
-            (List<global::System.DateOnly>)list
-        ),
-        [typeof(List<global::System.DateTimeOffset>)] =
-            list => new List<global::System.DateTimeOffset>(
-                (List<global::System.DateTimeOffset>)list
-            ),
-        [typeof(List<global::System.Guid>)] = list => new List<global::System.Guid>(
-            (List<global::System.Guid>)list
-        ),
-        [typeof(List<global::System.Net.IPAddress>)] =
-            list => new List<global::System.Net.IPAddress>(
-                (List<global::System.Net.IPAddress>)list
-            ),
+        [typeof(List<global::PetstoreClient.Models.AllowanceBadge>)] = list => new List<global::PetstoreClient.Models.AllowanceBadge>((List<global::PetstoreClient.Models.AllowanceBadge>)list),
+        [typeof(List<global::PetstoreClient.Models.AllowanceTier>)] = list => new List<global::PetstoreClient.Models.AllowanceTier>((List<global::PetstoreClient.Models.AllowanceTier>)list),
+        [typeof(List<global::PetstoreClient.Models.Category>)] = list => new List<global::PetstoreClient.Models.Category>((List<global::PetstoreClient.Models.Category>)list),
+        [typeof(List<global::PetstoreClient.Models.CrewRoster>)] = list => new List<global::PetstoreClient.Models.CrewRoster>((List<global::PetstoreClient.Models.CrewRoster>)list),
+        [typeof(List<global::PetstoreClient.Models.Defaults.ModesEnum>)] = list => new List<global::PetstoreClient.Models.Defaults.ModesEnum>((List<global::PetstoreClient.Models.Defaults.ModesEnum>)list),
+        [typeof(List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>)] = list => new List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>((List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>)list),
+        [typeof(List<global::PetstoreClient.Models.DossierLifetime.ChannelsEnum>)] = list => new List<global::PetstoreClient.Models.DossierLifetime.ChannelsEnum>((List<global::PetstoreClient.Models.DossierLifetime.ChannelsEnum>)list),
+        [typeof(List<global::PetstoreClient.Models.DossierStep>)] = list => new List<global::PetstoreClient.Models.DossierStep>((List<global::PetstoreClient.Models.DossierStep>)list),
+        [typeof(List<global::PetstoreClient.Models.Label>)] = list => new List<global::PetstoreClient.Models.Label>((List<global::PetstoreClient.Models.Label>)list),
+        [typeof(List<global::PetstoreClient.Models.Measurement>)] = list => new List<global::PetstoreClient.Models.Measurement>((List<global::PetstoreClient.Models.Measurement>)list),
+        [typeof(List<global::PetstoreClient.Models.Note>)] = list => new List<global::PetstoreClient.Models.Note>((List<global::PetstoreClient.Models.Note>)list),
+        [typeof(List<global::PetstoreClient.Models.Order>)] = list => new List<global::PetstoreClient.Models.Order>((List<global::PetstoreClient.Models.Order>)list),
+        [typeof(List<global::PetstoreClient.Models.ParcelListParcelsItem>)] = list => new List<global::PetstoreClient.Models.ParcelListParcelsItem>((List<global::PetstoreClient.Models.ParcelListParcelsItem>)list),
+        [typeof(List<global::PetstoreClient.Models.Pet>)] = list => new List<global::PetstoreClient.Models.Pet>((List<global::PetstoreClient.Models.Pet>)list),
+        [typeof(List<global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>)] = list => new List<global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>((List<global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>)list),
+        [typeof(List<global::PetstoreClient.Models.Photo>)] = list => new List<global::PetstoreClient.Models.Photo>((List<global::PetstoreClient.Models.Photo>)list),
+        [typeof(List<global::PetstoreClient.Models.Quota>)] = list => new List<global::PetstoreClient.Models.Quota>((List<global::PetstoreClient.Models.Quota>)list),
+        [typeof(List<global::PetstoreClient.Models.ReadingLevel>)] = list => new List<global::PetstoreClient.Models.ReadingLevel>((List<global::PetstoreClient.Models.ReadingLevel>)list),
+        [typeof(List<global::PetstoreClient.Models.ShelfLabel>)] = list => new List<global::PetstoreClient.Models.ShelfLabel>((List<global::PetstoreClient.Models.ShelfLabel>)list),
+        [typeof(List<global::PetstoreClient.Models.ShelfSlot>)] = list => new List<global::PetstoreClient.Models.ShelfSlot>((List<global::PetstoreClient.Models.ShelfSlot>)list),
+        [typeof(List<global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum>)] = list => new List<global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum>((List<global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum>)list),
+        [typeof(List<global::PetstoreClient.Models.Swatch>)] = list => new List<global::PetstoreClient.Models.Swatch>((List<global::PetstoreClient.Models.Swatch>)list),
+        [typeof(List<global::PetstoreClient.Models.Tag>)] = list => new List<global::PetstoreClient.Models.Tag>((List<global::PetstoreClient.Models.Tag>)list),
+        [typeof(List<global::PetstoreClient.Models.Tagged.ModesEnum>)] = list => new List<global::PetstoreClient.Models.Tagged.ModesEnum>((List<global::PetstoreClient.Models.Tagged.ModesEnum>)list),
+        [typeof(List<global::PetstoreClient.Models.WrapperInner.ModesEnum>)] = list => new List<global::PetstoreClient.Models.WrapperInner.ModesEnum>((List<global::PetstoreClient.Models.WrapperInner.ModesEnum>)list),
+        [typeof(List<global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Category>>)] = list => new List<global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Category>>((List<global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Category>>)list),
+        [typeof(List<global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Swatch>>)] = list => new List<global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Swatch>>((List<global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Swatch>>)list),
+        [typeof(List<global::System.Collections.Generic.Dictionary<string, global::System.DateTimeOffset>>)] = list => new List<global::System.Collections.Generic.Dictionary<string, global::System.DateTimeOffset>>((List<global::System.Collections.Generic.Dictionary<string, global::System.DateTimeOffset>>)list),
+        [typeof(List<global::System.Collections.Generic.Dictionary<string, object>>)] = list => new List<global::System.Collections.Generic.Dictionary<string, object>>((List<global::System.Collections.Generic.Dictionary<string, object>>)list),
+        [typeof(List<global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>)] = list => new List<global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>((List<global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>)list),
+        [typeof(List<global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>>)] = list => new List<global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>>((List<global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>>)list),
+        [typeof(List<global::System.Collections.Generic.List<int>>)] = list => new List<global::System.Collections.Generic.List<int>>((List<global::System.Collections.Generic.List<int>>)list),
+        [typeof(List<global::System.DateOnly>)] = list => new List<global::System.DateOnly>((List<global::System.DateOnly>)list),
+        [typeof(List<global::System.DateTimeOffset>)] = list => new List<global::System.DateTimeOffset>((List<global::System.DateTimeOffset>)list),
+        [typeof(List<global::System.Guid>)] = list => new List<global::System.Guid>((List<global::System.Guid>)list),
+        [typeof(List<global::System.Net.IPAddress>)] = list => new List<global::System.Net.IPAddress>((List<global::System.Net.IPAddress>)list),
         [typeof(List<int>)] = list => new List<int>((List<int>)list),
         [typeof(List<long>)] = list => new List<long>((List<long>)list),
         [typeof(List<object>)] = list => new List<object>((List<object>)list),
@@ -253,65 +100,18 @@ internal static class ModelShapes
     {
         [typeof(Dictionary<string, byte[]>)] = () => new Dictionary<string, byte[]>(),
         [typeof(Dictionary<string, decimal>)] = () => new Dictionary<string, decimal>(),
-        [typeof(Dictionary<string, global::PetstoreClient.Models.Category>)] = () =>
-            new Dictionary<string, global::PetstoreClient.Models.Category>(),
-        [typeof(Dictionary<string, global::PetstoreClient.Models.QuotaRolesValue>)] = () =>
-            new Dictionary<string, global::PetstoreClient.Models.QuotaRolesValue>(),
-        [typeof(Dictionary<string, global::PetstoreClient.Models.Reference>)] = () =>
-            new Dictionary<string, global::PetstoreClient.Models.Reference>(),
-        [typeof(Dictionary<string, global::PetstoreClient.Models.ShelfSlot>)] = () =>
-            new Dictionary<string, global::PetstoreClient.Models.ShelfSlot>(),
-        [typeof(Dictionary<string, global::PetstoreClient.Models.Swatch>)] = () =>
-            new Dictionary<string, global::PetstoreClient.Models.Swatch>(),
-        [typeof(Dictionary<string, global::PetstoreClient.Models.Tag>)] = () =>
-            new Dictionary<string, global::PetstoreClient.Models.Tag>(),
-        [
-            typeof(Dictionary<
-                string,
-                global::System.Collections.Generic.Dictionary<
-                    string,
-                    global::PetstoreClient.Models.Tag
-                >
-            >)
-        ] = () =>
-            new Dictionary<
-                string,
-                global::System.Collections.Generic.Dictionary<
-                    string,
-                    global::PetstoreClient.Models.Tag
-                >
-            >(),
-        [
-            typeof(Dictionary<
-                string,
-                global::System.Collections.Generic.Dictionary<string, object>
-            >)
-        ] = () =>
-            new Dictionary<string, global::System.Collections.Generic.Dictionary<string, object>>(),
-        [
-            typeof(Dictionary<
-                string,
-                global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>
-            >)
-        ] = () =>
-            new Dictionary<
-                string,
-                global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>
-            >(),
-        [
-            typeof(Dictionary<
-                string,
-                global::System.Collections.Generic.List<global::PetstoreClient.Models.ShelfLabel>
-            >)
-        ] = () =>
-            new Dictionary<
-                string,
-                global::System.Collections.Generic.List<global::PetstoreClient.Models.ShelfLabel>
-            >(),
-        [typeof(Dictionary<string, global::System.DateTimeOffset>)] = () =>
-            new Dictionary<string, global::System.DateTimeOffset>(),
-        [typeof(Dictionary<string, global::System.Text.Json.JsonElement>)] = () =>
-            new Dictionary<string, global::System.Text.Json.JsonElement>(),
+        [typeof(Dictionary<string, global::PetstoreClient.Models.Category>)] = () => new Dictionary<string, global::PetstoreClient.Models.Category>(),
+        [typeof(Dictionary<string, global::PetstoreClient.Models.QuotaRolesValue>)] = () => new Dictionary<string, global::PetstoreClient.Models.QuotaRolesValue>(),
+        [typeof(Dictionary<string, global::PetstoreClient.Models.Reference>)] = () => new Dictionary<string, global::PetstoreClient.Models.Reference>(),
+        [typeof(Dictionary<string, global::PetstoreClient.Models.ShelfSlot>)] = () => new Dictionary<string, global::PetstoreClient.Models.ShelfSlot>(),
+        [typeof(Dictionary<string, global::PetstoreClient.Models.Swatch>)] = () => new Dictionary<string, global::PetstoreClient.Models.Swatch>(),
+        [typeof(Dictionary<string, global::PetstoreClient.Models.Tag>)] = () => new Dictionary<string, global::PetstoreClient.Models.Tag>(),
+        [typeof(Dictionary<string, global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Tag>>)] = () => new Dictionary<string, global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Tag>>(),
+        [typeof(Dictionary<string, global::System.Collections.Generic.Dictionary<string, object>>)] = () => new Dictionary<string, global::System.Collections.Generic.Dictionary<string, object>>(),
+        [typeof(Dictionary<string, global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>)] = () => new Dictionary<string, global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>(),
+        [typeof(Dictionary<string, global::System.Collections.Generic.List<global::PetstoreClient.Models.ShelfLabel>>)] = () => new Dictionary<string, global::System.Collections.Generic.List<global::PetstoreClient.Models.ShelfLabel>>(),
+        [typeof(Dictionary<string, global::System.DateTimeOffset>)] = () => new Dictionary<string, global::System.DateTimeOffset>(),
+        [typeof(Dictionary<string, global::System.Text.Json.JsonElement>)] = () => new Dictionary<string, global::System.Text.Json.JsonElement>(),
         [typeof(Dictionary<string, int>)] = () => new Dictionary<string, int>(),
         [typeof(Dictionary<string, long>)] = () => new Dictionary<string, long>(),
         [typeof(Dictionary<string, object>)] = () => new Dictionary<string, object>(),
@@ -323,8 +123,7 @@ internal static class ModelShapes
         [typeof(global::PetstoreClient.Models.AccessRefusal)] = ShapeAccessRefusal,
         [typeof(global::PetstoreClient.Models.AccessRefusalError)] = ShapeAccessRefusalError,
         [typeof(global::PetstoreClient.Models.Account)] = ShapeAccount,
-        [typeof(global::PetstoreClient.Models.AcknowledgeNoticeRequest)] =
-            ShapeAcknowledgeNoticeRequest,
+        [typeof(global::PetstoreClient.Models.AcknowledgeNoticeRequest)] = ShapeAcknowledgeNoticeRequest,
         [typeof(global::PetstoreClient.Models.AddPetPhotosRequest)] = ShapeAddPetPhotosRequest,
         [typeof(global::PetstoreClient.Models.Adoption)] = ShapeAdoption,
         [typeof(global::PetstoreClient.Models.AdoptionOutcome)] = ShapeAdoptionOutcome,
@@ -381,10 +180,8 @@ internal static class ModelShapes
         [typeof(global::PetstoreClient.Models.File2)] = ShapeFile2,
         [typeof(global::PetstoreClient.Models.FormatDefaults)] = ShapeFormatDefaults,
         [typeof(global::PetstoreClient.Models.Freeform)] = ShapeFreeform,
-        [typeof(global::PetstoreClient.Models.GetStagingPetInfoServerModel)] =
-            ShapeGetStagingPetInfoServerModel,
-        [typeof(global::PetstoreClient.Models.GetWorkspaceWindowParameter)] =
-            ShapeGetWorkspaceWindowParameter,
+        [typeof(global::PetstoreClient.Models.GetStagingPetInfoServerModel)] = ShapeGetStagingPetInfoServerModel,
+        [typeof(global::PetstoreClient.Models.GetWorkspaceWindowParameter)] = ShapeGetWorkspaceWindowParameter,
         [typeof(global::PetstoreClient.Models.IPAM)] = ShapeIPAM,
         [typeof(global::PetstoreClient.Models.Label)] = ShapeLabel,
         [typeof(global::PetstoreClient.Models.LabelMatch)] = ShapeLabelMatch,
@@ -431,12 +228,8 @@ internal static class ModelShapes
         [typeof(global::PetstoreClient.Models.PetPageNumberPage)] = ShapePetPageNumberPage,
         [typeof(global::PetstoreClient.Models.PetPassport)] = ShapePetPassport,
         [typeof(global::PetstoreClient.Models.PetProfileUpdate)] = ShapePetProfileUpdate,
-        [typeof(global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries)] =
-            ShapePetStoreCatalogEntryBatchOfRevisionHistoryEntries,
-        [
-            typeof(global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)
-        ] =
-            ShapePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        [typeof(global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries)] = ShapePetStoreCatalogEntryBatchOfRevisionHistoryEntries,
+        [typeof(global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)] = ShapePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         [typeof(global::PetstoreClient.Models.PetWithOwner)] = ShapePetWithOwner,
         [typeof(global::PetstoreClient.Models.PhaseHolder)] = ShapePhaseHolder,
         [typeof(global::PetstoreClient.Models.Photo)] = ShapePhoto,
@@ -451,8 +244,7 @@ internal static class ModelShapes
         [typeof(global::PetstoreClient.Models.Quota)] = ShapeQuota,
         [typeof(global::PetstoreClient.Models.Range)] = ShapeRange,
         [typeof(global::PetstoreClient.Models.Reading)] = ShapeReading,
-        [typeof(global::PetstoreClient.Models.RegisterPetWebhookRequest)] =
-            ShapeRegisterPetWebhookRequest,
+        [typeof(global::PetstoreClient.Models.RegisterPetWebhookRequest)] = ShapeRegisterPetWebhookRequest,
         [typeof(global::PetstoreClient.Models.RejectedAdoption)] = ShapeRejectedAdoption,
         [typeof(global::PetstoreClient.Models.RejectedRequest)] = ShapeRejectedRequest,
         [typeof(global::PetstoreClient.Models.RequiredNullable)] = ShapeRequiredNullable,
@@ -466,8 +258,7 @@ internal static class ModelShapes
         [typeof(global::PetstoreClient.Models.Runtime)] = ShapeRuntime,
         [typeof(global::PetstoreClient.Models.Sensors)] = ShapeSensors,
         [typeof(global::PetstoreClient.Models.SetPetAvatarRequest)] = ShapeSetPetAvatarRequest,
-        [typeof(global::PetstoreClient.Models.SetPetPreferencesRequest)] =
-            ShapeSetPetPreferencesRequest,
+        [typeof(global::PetstoreClient.Models.SetPetPreferencesRequest)] = ShapeSetPetPreferencesRequest,
         [typeof(global::PetstoreClient.Models.ShelfCounts)] = ShapeShelfCounts,
         [typeof(global::PetstoreClient.Models.ShelfLabel)] = ShapeShelfLabel,
         [typeof(global::PetstoreClient.Models.ShelfSlot)] = ShapeShelfSlot,
@@ -482,8 +273,7 @@ internal static class ModelShapes
         [typeof(global::PetstoreClient.Models.StockItem)] = ShapeStockItem,
         [typeof(global::PetstoreClient.Models.StrictTag)] = ShapeStrictTag,
         [typeof(global::PetstoreClient.Models.SubmitTicket)] = ShapeSubmitTicket,
-        [typeof(global::PetstoreClient.Models.SubmitTicketOptionsModel)] =
-            ShapeSubmitTicketOptionsModel,
+        [typeof(global::PetstoreClient.Models.SubmitTicketOptionsModel)] = ShapeSubmitTicketOptionsModel,
         [typeof(global::PetstoreClient.Models.Subscription)] = ShapeSubscription,
         [typeof(global::PetstoreClient.Models.Surgery)] = ShapeSurgery,
         [typeof(global::PetstoreClient.Models.Tag)] = ShapeTag,
@@ -502,13 +292,10 @@ internal static class ModelShapes
         [typeof(global::PetstoreClient.Models.UnexpectedFailure)] = ShapeUnexpectedFailure,
         [typeof(global::PetstoreClient.Models.UniqueRanking)] = ShapeUniqueRanking,
         [typeof(global::PetstoreClient.Models.UniqueRosters)] = ShapeUniqueRosters,
-        [typeof(global::PetstoreClient.Models.UploadPetCertificateRequest)] =
-            ShapeUploadPetCertificateRequest,
-        [typeof(global::PetstoreClient.Models.UploadPetDocumentRequest)] =
-            ShapeUploadPetDocumentRequest,
+        [typeof(global::PetstoreClient.Models.UploadPetCertificateRequest)] = ShapeUploadPetCertificateRequest,
+        [typeof(global::PetstoreClient.Models.UploadPetDocumentRequest)] = ShapeUploadPetDocumentRequest,
         [typeof(global::PetstoreClient.Models.UpstreamFailure)] = ShapeUpstreamFailure,
-        [typeof(global::PetstoreClient.Models.WarehouseStockEntryCafe)] =
-            ShapeWarehouseStockEntryCafe,
+        [typeof(global::PetstoreClient.Models.WarehouseStockEntryCafe)] = ShapeWarehouseStockEntryCafe,
         [typeof(global::PetstoreClient.Models.WeeklyRestriction)] = ShapeWeeklyRestriction,
         [typeof(global::PetstoreClient.Models.WetFood)] = ShapeWetFood,
         [typeof(global::PetstoreClient.Models.WireNameShapes)] = ShapeWireNameShapes,
@@ -521,10 +308,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.AccessRefusal NewAccessRefusal();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Error")]
-    private static extern void SetError(
-        global::PetstoreClient.Models.AccessRefusal model,
-        global::PetstoreClient.Models.AccessRefusalError value
-    );
+    private static extern void SetError(global::PetstoreClient.Models.AccessRefusal model, global::PetstoreClient.Models.AccessRefusalError value);
 
     private static void ShapeAccessRefusal(JsonTypeInfo typeInfo)
     {
@@ -533,11 +317,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "error" => (model, value) =>
-                    SetError(
-                        (global::PetstoreClient.Models.AccessRefusal)model,
-                        (global::PetstoreClient.Models.AccessRefusalError)value!
-                    ),
+                "error" => (model, value) => SetError((global::PetstoreClient.Models.AccessRefusal)model, (global::PetstoreClient.Models.AccessRefusalError)value!),
                 _ => property.Set,
             };
         }
@@ -547,10 +327,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.AccessRefusalError NewAccessRefusalError();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Code")]
-    private static extern void SetCode(
-        global::PetstoreClient.Models.AccessRefusalError model,
-        string value
-    );
+    private static extern void SetCode(global::PetstoreClient.Models.AccessRefusalError model, string value);
 
     private static void ShapeAccessRefusalError(JsonTypeInfo typeInfo)
     {
@@ -559,11 +336,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "code" => (model, value) =>
-                    SetCode(
-                        (global::PetstoreClient.Models.AccessRefusalError)model,
-                        (string)value!
-                    ),
+                "code" => (model, value) => SetCode((global::PetstoreClient.Models.AccessRefusalError)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -576,16 +349,10 @@ internal static class ModelShapes
     private static extern void SetId(global::PetstoreClient.Models.Account model, long? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Username")]
-    private static extern void SetUsername(
-        global::PetstoreClient.Models.Account model,
-        string value
-    );
+    private static extern void SetUsername(global::PetstoreClient.Models.Account model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Password")]
-    private static extern void SetPassword(
-        global::PetstoreClient.Models.Account model,
-        global::PetstoreClient.SecretString value
-    );
+    private static extern void SetPassword(global::PetstoreClient.Models.Account model, global::PetstoreClient.SecretString value);
 
     private static void ShapeAccount(JsonTypeInfo typeInfo)
     {
@@ -594,15 +361,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "id" => (model, value) =>
-                    SetId((global::PetstoreClient.Models.Account)model, (long?)value!),
-                "username" => (model, value) =>
-                    SetUsername((global::PetstoreClient.Models.Account)model, (string)value!),
-                "password" => (model, value) =>
-                    SetPassword(
-                        (global::PetstoreClient.Models.Account)model,
-                        (global::PetstoreClient.SecretString)value!
-                    ),
+                "id" => (model, value) => SetId((global::PetstoreClient.Models.Account)model, (long?)value!),
+                "username" => (model, value) => SetUsername((global::PetstoreClient.Models.Account)model, (string)value!),
+                "password" => (model, value) => SetPassword((global::PetstoreClient.Models.Account)model, (global::PetstoreClient.SecretString)value!),
                 _ => property.Set,
             };
         }
@@ -612,10 +373,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.AcknowledgeNoticeRequest NewAcknowledgeNoticeRequest();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Reference")]
-    private static extern void SetReference(
-        global::PetstoreClient.Models.AcknowledgeNoticeRequest model,
-        string value
-    );
+    private static extern void SetReference(global::PetstoreClient.Models.AcknowledgeNoticeRequest model, string value);
 
     private static void ShapeAcknowledgeNoticeRequest(JsonTypeInfo typeInfo)
     {
@@ -624,11 +382,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "reference" => (model, value) =>
-                    SetReference(
-                        (global::PetstoreClient.Models.AcknowledgeNoticeRequest)model,
-                        (string)value!
-                    ),
+                "reference" => (model, value) => SetReference((global::PetstoreClient.Models.AcknowledgeNoticeRequest)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -638,16 +392,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.AddPetPhotosRequest NewAddPetPhotosRequest();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Files")]
-    private static extern void SetFiles(
-        global::PetstoreClient.Models.AddPetPhotosRequest model,
-        List<System.IO.Stream> value
-    );
+    private static extern void SetFiles(global::PetstoreClient.Models.AddPetPhotosRequest model, List<System.IO.Stream> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Metadata")]
-    private static extern void SetMetadata(
-        global::PetstoreClient.Models.AddPetPhotosRequest model,
-        global::PetstoreClient.Models.PhotoMetadata value
-    );
+    private static extern void SetMetadata(global::PetstoreClient.Models.AddPetPhotosRequest model, global::PetstoreClient.Models.PhotoMetadata value);
 
     private static void ShapeAddPetPhotosRequest(JsonTypeInfo typeInfo)
     {
@@ -656,16 +404,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "files" => (model, value) =>
-                    SetFiles(
-                        (global::PetstoreClient.Models.AddPetPhotosRequest)model,
-                        (List<System.IO.Stream>)value!
-                    ),
-                "metadata" => (model, value) =>
-                    SetMetadata(
-                        (global::PetstoreClient.Models.AddPetPhotosRequest)model,
-                        (global::PetstoreClient.Models.PhotoMetadata)value!
-                    ),
+                "files" => (model, value) => SetFiles((global::PetstoreClient.Models.AddPetPhotosRequest)model, (List<System.IO.Stream>)value!),
+                "metadata" => (model, value) => SetMetadata((global::PetstoreClient.Models.AddPetPhotosRequest)model, (global::PetstoreClient.Models.PhotoMetadata)value!),
                 _ => property.Set,
             };
         }
@@ -675,58 +415,34 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Adoption NewAdoption();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Id")]
-    private static extern void SetId(
-        global::PetstoreClient.Models.Adoption model,
-        global::System.Guid value
-    );
+    private static extern void SetId(global::PetstoreClient.Models.Adoption model, global::System.Guid value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_PetId")]
     private static extern void SetPetId(global::PetstoreClient.Models.Adoption model, long value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AdoptedAt")]
-    private static extern void SetAdoptedAt(
-        global::PetstoreClient.Models.Adoption model,
-        global::System.DateTimeOffset value
-    );
+    private static extern void SetAdoptedAt(global::PetstoreClient.Models.Adoption model, global::System.DateTimeOffset value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_HomeVisit")]
-    private static extern void SetHomeVisit(
-        global::PetstoreClient.Models.Adoption model,
-        bool value
-    );
+    private static extern void SetHomeVisit(global::PetstoreClient.Models.Adoption model, bool value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Status")]
-    private static extern void SetStatus(
-        global::PetstoreClient.Models.Adoption model,
-        global::PetstoreClient.Models.Adoption.StatusEnum value
-    );
+    private static extern void SetStatus(global::PetstoreClient.Models.Adoption model, global::PetstoreClient.Models.Adoption.StatusEnum value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_FeeUsd")]
-    private static extern void SetFeeUsd(
-        global::PetstoreClient.Models.Adoption model,
-        decimal? value
-    );
+    private static extern void SetFeeUsd(global::PetstoreClient.Models.Adoption model, decimal? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Coverage")]
-    private static extern void SetCoverage(
-        global::PetstoreClient.Models.Adoption model,
-        global::PetstoreClient.Models.Coverage? value
-    );
+    private static extern void SetCoverage(global::PetstoreClient.Models.Adoption model, global::PetstoreClient.Models.Coverage? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Object")]
-    private static extern void SetObject(
-        global::PetstoreClient.Models.Adoption model,
-        string value
-    );
+    private static extern void SetObject(global::PetstoreClient.Models.Adoption model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Type")]
     private static extern void SetType(global::PetstoreClient.Models.Adoption model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Class")]
-    private static extern void SetClass(
-        global::PetstoreClient.Models.Adoption model,
-        global::PetstoreClient.Models.Adoption.ClassEnum? value
-    );
+    private static extern void SetClass(global::PetstoreClient.Models.Adoption model, global::PetstoreClient.Models.Adoption.ClassEnum? value);
 
     private static void ShapeAdoption(JsonTypeInfo typeInfo)
     {
@@ -735,41 +451,16 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "id" => (model, value) =>
-                    SetId(
-                        (global::PetstoreClient.Models.Adoption)model,
-                        (global::System.Guid)value!
-                    ),
-                "petId" => (model, value) =>
-                    SetPetId((global::PetstoreClient.Models.Adoption)model, (long)value!),
-                "adoptedAt" => (model, value) =>
-                    SetAdoptedAt(
-                        (global::PetstoreClient.Models.Adoption)model,
-                        (global::System.DateTimeOffset)value!
-                    ),
-                "homeVisit" => (model, value) =>
-                    SetHomeVisit((global::PetstoreClient.Models.Adoption)model, (bool)value!),
-                "status" => (model, value) =>
-                    SetStatus(
-                        (global::PetstoreClient.Models.Adoption)model,
-                        (global::PetstoreClient.Models.Adoption.StatusEnum)value!
-                    ),
-                "feeUsd" => (model, value) =>
-                    SetFeeUsd((global::PetstoreClient.Models.Adoption)model, (decimal?)value!),
-                "coverage" => (model, value) =>
-                    SetCoverage(
-                        (global::PetstoreClient.Models.Adoption)model,
-                        (global::PetstoreClient.Models.Coverage?)value!
-                    ),
-                "object" => (model, value) =>
-                    SetObject((global::PetstoreClient.Models.Adoption)model, (string)value!),
-                "type" => (model, value) =>
-                    SetType((global::PetstoreClient.Models.Adoption)model, (string)value!),
-                "class" => (model, value) =>
-                    SetClass(
-                        (global::PetstoreClient.Models.Adoption)model,
-                        (global::PetstoreClient.Models.Adoption.ClassEnum?)value!
-                    ),
+                "id" => (model, value) => SetId((global::PetstoreClient.Models.Adoption)model, (global::System.Guid)value!),
+                "petId" => (model, value) => SetPetId((global::PetstoreClient.Models.Adoption)model, (long)value!),
+                "adoptedAt" => (model, value) => SetAdoptedAt((global::PetstoreClient.Models.Adoption)model, (global::System.DateTimeOffset)value!),
+                "homeVisit" => (model, value) => SetHomeVisit((global::PetstoreClient.Models.Adoption)model, (bool)value!),
+                "status" => (model, value) => SetStatus((global::PetstoreClient.Models.Adoption)model, (global::PetstoreClient.Models.Adoption.StatusEnum)value!),
+                "feeUsd" => (model, value) => SetFeeUsd((global::PetstoreClient.Models.Adoption)model, (decimal?)value!),
+                "coverage" => (model, value) => SetCoverage((global::PetstoreClient.Models.Adoption)model, (global::PetstoreClient.Models.Coverage?)value!),
+                "object" => (model, value) => SetObject((global::PetstoreClient.Models.Adoption)model, (string)value!),
+                "type" => (model, value) => SetType((global::PetstoreClient.Models.Adoption)model, (string)value!),
+                "class" => (model, value) => SetClass((global::PetstoreClient.Models.Adoption)model, (global::PetstoreClient.Models.Adoption.ClassEnum?)value!),
                 _ => property.Set,
             };
         }
@@ -779,10 +470,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.AdoptionOutcome NewAdoptionOutcome();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Result")]
-    private static extern void SetResult(
-        global::PetstoreClient.Models.AdoptionOutcome model,
-        global::PetstoreClient.Models.AdoptionResult value
-    );
+    private static extern void SetResult(global::PetstoreClient.Models.AdoptionOutcome model, global::PetstoreClient.Models.AdoptionResult value);
 
     private static void ShapeAdoptionOutcome(JsonTypeInfo typeInfo)
     {
@@ -791,11 +479,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "result" => (model, value) =>
-                    SetResult(
-                        (global::PetstoreClient.Models.AdoptionOutcome)model,
-                        (global::PetstoreClient.Models.AdoptionResult)value!
-                    ),
+                "result" => (model, value) => SetResult((global::PetstoreClient.Models.AdoptionOutcome)model, (global::PetstoreClient.Models.AdoptionResult)value!),
                 _ => property.Set,
             };
         }
@@ -805,76 +489,34 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.AliasContainers NewAliasContainers();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Ids")]
-    private static extern void SetIds(
-        global::PetstoreClient.Models.AliasContainers model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetIds(global::PetstoreClient.Models.AliasContainers model, global::System.Collections.Generic.List<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_UniqueIds")]
-    private static extern void SetUniqueIds(
-        global::PetstoreClient.Models.AliasContainers model,
-        global::System.Collections.Generic.HashSet<string> value
-    );
+    private static extern void SetUniqueIds(global::PetstoreClient.Models.AliasContainers model, global::System.Collections.Generic.HashSet<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_IdsByName")]
-    private static extern void SetIdsByName(
-        global::PetstoreClient.Models.AliasContainers model,
-        global::System.Collections.Generic.Dictionary<string, string> value
-    );
+    private static extern void SetIdsByName(global::PetstoreClient.Models.AliasContainers model, global::System.Collections.Generic.Dictionary<string, string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Sessions")]
-    private static extern void SetSessions(
-        global::PetstoreClient.Models.AliasContainers model,
-        global::System.Collections.Generic.List<global::System.Guid> value
-    );
+    private static extern void SetSessions(global::PetstoreClient.Models.AliasContainers model, global::System.Collections.Generic.List<global::System.Guid> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Bags")]
-    private static extern void SetBags(
-        global::PetstoreClient.Models.AliasContainers model,
-        global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<
-            string,
-            object
-        >> value
-    );
+    private static extern void SetBags(global::PetstoreClient.Models.AliasContainers model, global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<string, object>> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_BagsByName")]
-    private static extern void SetBagsByName(
-        global::PetstoreClient.Models.AliasContainers model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::System.Collections.Generic.Dictionary<string, object>
-        > value
-    );
+    private static extern void SetBagsByName(global::PetstoreClient.Models.AliasContainers model, global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.Dictionary<string, object>> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_DescribedBag")]
-    private static extern void SetDescribedBag(
-        global::PetstoreClient.Models.AliasContainers model,
-        object value
-    );
+    private static extern void SetDescribedBag(global::PetstoreClient.Models.AliasContainers model, object value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_DescribedBags")]
-    private static extern void SetDescribedBags(
-        global::PetstoreClient.Models.AliasContainers model,
-        global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<
-            string,
-            object
-        >> value
-    );
+    private static extern void SetDescribedBags(global::PetstoreClient.Models.AliasContainers model, global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<string, object>> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_WrappedNotes")]
-    private static extern void SetWrappedNotes(
-        global::PetstoreClient.Models.AliasContainers model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Note> value
-    );
+    private static extern void SetWrappedNotes(global::PetstoreClient.Models.AliasContainers model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Note> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_BagsOrNone")]
-    private static extern void SetBagsOrNone(
-        global::PetstoreClient.Models.AliasContainers model,
-        global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<
-            string,
-            object
-        >> value
-    );
+    private static extern void SetBagsOrNone(global::PetstoreClient.Models.AliasContainers model, global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<string, object>> value);
 
     private static void ShapeAliasContainers(JsonTypeInfo typeInfo)
     {
@@ -883,73 +525,16 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "ids" => (model, value) =>
-                    SetIds(
-                        (global::PetstoreClient.Models.AliasContainers)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
-                "uniqueIds" => (model, value) =>
-                    SetUniqueIds(
-                        (global::PetstoreClient.Models.AliasContainers)model,
-                        (global::System.Collections.Generic.HashSet<string>)value!
-                    ),
-                "idsByName" => (model, value) =>
-                    SetIdsByName(
-                        (global::PetstoreClient.Models.AliasContainers)model,
-                        (global::System.Collections.Generic.Dictionary<string, string>)value!
-                    ),
-                "sessions" => (model, value) =>
-                    SetSessions(
-                        (global::PetstoreClient.Models.AliasContainers)model,
-                        (global::System.Collections.Generic.List<global::System.Guid>)value!
-                    ),
-                "bags" => (model, value) =>
-                    SetBags(
-                        (global::PetstoreClient.Models.AliasContainers)model,
-                        (global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<
-                            string,
-                            object
-                        >>)
-                            value!
-                    ),
-                "bagsByName" => (model, value) =>
-                    SetBagsByName(
-                        (global::PetstoreClient.Models.AliasContainers)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::System.Collections.Generic.Dictionary<string, object>
-                        >)
-                            value!
-                    ),
-                "describedBag" => (model, value) =>
-                    SetDescribedBag(
-                        (global::PetstoreClient.Models.AliasContainers)model,
-                        (object)value!
-                    ),
-                "describedBags" => (model, value) =>
-                    SetDescribedBags(
-                        (global::PetstoreClient.Models.AliasContainers)model,
-                        (global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<
-                            string,
-                            object
-                        >>)
-                            value!
-                    ),
-                "wrappedNotes" => (model, value) =>
-                    SetWrappedNotes(
-                        (global::PetstoreClient.Models.AliasContainers)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Note>)
-                            value!
-                    ),
-                "bagsOrNone" => (model, value) =>
-                    SetBagsOrNone(
-                        (global::PetstoreClient.Models.AliasContainers)model,
-                        (global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<
-                            string,
-                            object
-                        >>)
-                            value!
-                    ),
+                "ids" => (model, value) => SetIds((global::PetstoreClient.Models.AliasContainers)model, (global::System.Collections.Generic.List<string>)value!),
+                "uniqueIds" => (model, value) => SetUniqueIds((global::PetstoreClient.Models.AliasContainers)model, (global::System.Collections.Generic.HashSet<string>)value!),
+                "idsByName" => (model, value) => SetIdsByName((global::PetstoreClient.Models.AliasContainers)model, (global::System.Collections.Generic.Dictionary<string, string>)value!),
+                "sessions" => (model, value) => SetSessions((global::PetstoreClient.Models.AliasContainers)model, (global::System.Collections.Generic.List<global::System.Guid>)value!),
+                "bags" => (model, value) => SetBags((global::PetstoreClient.Models.AliasContainers)model, (global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<string, object>>)value!),
+                "bagsByName" => (model, value) => SetBagsByName((global::PetstoreClient.Models.AliasContainers)model, (global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.Dictionary<string, object>>)value!),
+                "describedBag" => (model, value) => SetDescribedBag((global::PetstoreClient.Models.AliasContainers)model, (object)value!),
+                "describedBags" => (model, value) => SetDescribedBags((global::PetstoreClient.Models.AliasContainers)model, (global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<string, object>>)value!),
+                "wrappedNotes" => (model, value) => SetWrappedNotes((global::PetstoreClient.Models.AliasContainers)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Note>)value!),
+                "bagsOrNone" => (model, value) => SetBagsOrNone((global::PetstoreClient.Models.AliasContainers)model, (global::System.Collections.Generic.List<global::System.Collections.Generic.Dictionary<string, object>>)value!),
                 _ => property.Set,
             };
         }
@@ -959,112 +544,58 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Allowance NewAllowance();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Label")]
-    private static extern void SetLabel(
-        global::PetstoreClient.Models.Allowance model,
-        string value
-    );
+    private static extern void SetLabel(global::PetstoreClient.Models.Allowance model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Count")]
     private static extern void SetCount(global::PetstoreClient.Models.Allowance model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Ratio")]
-    private static extern void SetRatio(
-        global::PetstoreClient.Models.Allowance model,
-        double? value
-    );
+    private static extern void SetRatio(global::PetstoreClient.Models.Allowance model, double? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Grade")]
-    private static extern void SetGrade(
-        global::PetstoreClient.Models.Allowance model,
-        global::PetstoreClient.Models.Allowance.GradeEnum? value
-    );
+    private static extern void SetGrade(global::PetstoreClient.Models.Allowance model, global::PetstoreClient.Models.Allowance.GradeEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Offset")]
-    private static extern void SetOffset(
-        global::PetstoreClient.Models.Allowance model,
-        global::PetstoreClient.Models.Allowance.OffsetEnum? value
-    );
+    private static extern void SetOffset(global::PetstoreClient.Models.Allowance model, global::PetstoreClient.Models.Allowance.OffsetEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Weight")]
-    private static extern void SetWeight(
-        global::PetstoreClient.Models.Allowance model,
-        global::PetstoreClient.Models.Allowance.WeightEnum? value
-    );
+    private static extern void SetWeight(global::PetstoreClient.Models.Allowance model, global::PetstoreClient.Models.Allowance.WeightEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Confirmed")]
-    private static extern void SetConfirmed(
-        global::PetstoreClient.Models.Allowance model,
-        global::PetstoreClient.Models.Allowance.ConfirmedEnum? value
-    );
+    private static extern void SetConfirmed(global::PetstoreClient.Models.Allowance model, global::PetstoreClient.Models.Allowance.ConfirmedEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Step")]
     private static extern void SetStep(global::PetstoreClient.Models.Allowance model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Fee")]
-    private static extern void SetFee(
-        global::PetstoreClient.Models.Allowance model,
-        decimal? value
-    );
+    private static extern void SetFee(global::PetstoreClient.Models.Allowance model, decimal? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Codes")]
-    private static extern void SetCodes(
-        global::PetstoreClient.Models.Allowance model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetCodes(global::PetstoreClient.Models.Allowance model, global::System.Collections.Generic.List<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Limits")]
-    private static extern void SetLimits(
-        global::PetstoreClient.Models.Allowance model,
-        global::System.Collections.Generic.Dictionary<string, int> value
-    );
+    private static extern void SetLimits(global::PetstoreClient.Models.Allowance model, global::System.Collections.Generic.Dictionary<string, int> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Tier")]
-    private static extern void SetTier(
-        global::PetstoreClient.Models.Allowance model,
-        global::PetstoreClient.Models.AllowanceTier value
-    );
+    private static extern void SetTier(global::PetstoreClient.Models.Allowance model, global::PetstoreClient.Models.AllowanceTier value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Parts")]
-    private static extern void SetParts(
-        global::PetstoreClient.Models.Allowance model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier> value
-    );
+    private static extern void SetParts(global::PetstoreClient.Models.Allowance model, global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Rows")]
-    private static extern void SetRows(
-        global::PetstoreClient.Models.Allowance model,
-        global::System.Collections.Generic.List<global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>> value
-    );
+    private static extern void SetRows(global::PetstoreClient.Models.Allowance model, global::System.Collections.Generic.List<global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ByGroup")]
-    private static extern void SetByGroup(
-        global::PetstoreClient.Models.Allowance model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>
-        > value
-    );
+    private static extern void SetByGroup(global::PetstoreClient.Models.Allowance model, global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Reference")]
-    private static extern void SetReference(
-        global::PetstoreClient.Models.Allowance model,
-        global::PetstoreClient.Models.Reference value
-    );
+    private static extern void SetReference(global::PetstoreClient.Models.Allowance model, global::PetstoreClient.Models.Reference value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ReferencesByName")]
-    private static extern void SetReferencesByName(
-        global::PetstoreClient.Models.Allowance model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::PetstoreClient.Models.Reference
-        > value
-    );
+    private static extern void SetReferencesByName(global::PetstoreClient.Models.Allowance model, global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Reference> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Badges")]
-    private static extern void SetBadges(
-        global::PetstoreClient.Models.Allowance model,
-        global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.AllowanceBadge> value
-    );
+    private static extern void SetBadges(global::PetstoreClient.Models.Allowance model, global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.AllowanceBadge> value);
 
     private static void ShapeAllowance(JsonTypeInfo typeInfo)
     {
@@ -1073,92 +604,24 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "label" => (model, value) =>
-                    SetLabel((global::PetstoreClient.Models.Allowance)model, (string)value!),
-                "count" => (model, value) =>
-                    SetCount((global::PetstoreClient.Models.Allowance)model, (int?)value!),
-                "ratio" => (model, value) =>
-                    SetRatio((global::PetstoreClient.Models.Allowance)model, (double?)value!),
-                "grade" => (model, value) =>
-                    SetGrade(
-                        (global::PetstoreClient.Models.Allowance)model,
-                        (global::PetstoreClient.Models.Allowance.GradeEnum?)value!
-                    ),
-                "offset" => (model, value) =>
-                    SetOffset(
-                        (global::PetstoreClient.Models.Allowance)model,
-                        (global::PetstoreClient.Models.Allowance.OffsetEnum?)value!
-                    ),
-                "weight" => (model, value) =>
-                    SetWeight(
-                        (global::PetstoreClient.Models.Allowance)model,
-                        (global::PetstoreClient.Models.Allowance.WeightEnum?)value!
-                    ),
-                "confirmed" => (model, value) =>
-                    SetConfirmed(
-                        (global::PetstoreClient.Models.Allowance)model,
-                        (global::PetstoreClient.Models.Allowance.ConfirmedEnum?)value!
-                    ),
-                "step" => (model, value) =>
-                    SetStep((global::PetstoreClient.Models.Allowance)model, (int?)value!),
-                "fee" => (model, value) =>
-                    SetFee((global::PetstoreClient.Models.Allowance)model, (decimal?)value!),
-                "codes" => (model, value) =>
-                    SetCodes(
-                        (global::PetstoreClient.Models.Allowance)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
-                "limits" => (model, value) =>
-                    SetLimits(
-                        (global::PetstoreClient.Models.Allowance)model,
-                        (global::System.Collections.Generic.Dictionary<string, int>)value!
-                    ),
-                "tier" => (model, value) =>
-                    SetTier(
-                        (global::PetstoreClient.Models.Allowance)model,
-                        (global::PetstoreClient.Models.AllowanceTier)value!
-                    ),
-                "parts" => (model, value) =>
-                    SetParts(
-                        (global::PetstoreClient.Models.Allowance)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>)
-                            value!
-                    ),
-                "rows" => (model, value) =>
-                    SetRows(
-                        (global::PetstoreClient.Models.Allowance)model,
-                        (global::System.Collections.Generic.List<global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>)
-                            value!
-                    ),
-                "byGroup" => (model, value) =>
-                    SetByGroup(
-                        (global::PetstoreClient.Models.Allowance)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>
-                        >)
-                            value!
-                    ),
-                "reference" => (model, value) =>
-                    SetReference(
-                        (global::PetstoreClient.Models.Allowance)model,
-                        (global::PetstoreClient.Models.Reference)value!
-                    ),
-                "referencesByName" => (model, value) =>
-                    SetReferencesByName(
-                        (global::PetstoreClient.Models.Allowance)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::PetstoreClient.Models.Reference
-                        >)
-                            value!
-                    ),
-                "badges" => (model, value) =>
-                    SetBadges(
-                        (global::PetstoreClient.Models.Allowance)model,
-                        (global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.AllowanceBadge>)
-                            value!
-                    ),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.Allowance)model, (string)value!),
+                "count" => (model, value) => SetCount((global::PetstoreClient.Models.Allowance)model, (int?)value!),
+                "ratio" => (model, value) => SetRatio((global::PetstoreClient.Models.Allowance)model, (double?)value!),
+                "grade" => (model, value) => SetGrade((global::PetstoreClient.Models.Allowance)model, (global::PetstoreClient.Models.Allowance.GradeEnum?)value!),
+                "offset" => (model, value) => SetOffset((global::PetstoreClient.Models.Allowance)model, (global::PetstoreClient.Models.Allowance.OffsetEnum?)value!),
+                "weight" => (model, value) => SetWeight((global::PetstoreClient.Models.Allowance)model, (global::PetstoreClient.Models.Allowance.WeightEnum?)value!),
+                "confirmed" => (model, value) => SetConfirmed((global::PetstoreClient.Models.Allowance)model, (global::PetstoreClient.Models.Allowance.ConfirmedEnum?)value!),
+                "step" => (model, value) => SetStep((global::PetstoreClient.Models.Allowance)model, (int?)value!),
+                "fee" => (model, value) => SetFee((global::PetstoreClient.Models.Allowance)model, (decimal?)value!),
+                "codes" => (model, value) => SetCodes((global::PetstoreClient.Models.Allowance)model, (global::System.Collections.Generic.List<string>)value!),
+                "limits" => (model, value) => SetLimits((global::PetstoreClient.Models.Allowance)model, (global::System.Collections.Generic.Dictionary<string, int>)value!),
+                "tier" => (model, value) => SetTier((global::PetstoreClient.Models.Allowance)model, (global::PetstoreClient.Models.AllowanceTier)value!),
+                "parts" => (model, value) => SetParts((global::PetstoreClient.Models.Allowance)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>)value!),
+                "rows" => (model, value) => SetRows((global::PetstoreClient.Models.Allowance)model, (global::System.Collections.Generic.List<global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>)value!),
+                "byGroup" => (model, value) => SetByGroup((global::PetstoreClient.Models.Allowance)model, (global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.List<global::PetstoreClient.Models.AllowanceTier>>)value!),
+                "reference" => (model, value) => SetReference((global::PetstoreClient.Models.Allowance)model, (global::PetstoreClient.Models.Reference)value!),
+                "referencesByName" => (model, value) => SetReferencesByName((global::PetstoreClient.Models.Allowance)model, (global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Reference>)value!),
+                "badges" => (model, value) => SetBadges((global::PetstoreClient.Models.Allowance)model, (global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.AllowanceBadge>)value!),
                 _ => property.Set,
             };
         }
@@ -1168,10 +631,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.AllowanceBadge NewAllowanceBadge();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Code")]
-    private static extern void SetCode(
-        global::PetstoreClient.Models.AllowanceBadge model,
-        string value
-    );
+    private static extern void SetCode(global::PetstoreClient.Models.AllowanceBadge model, string value);
 
     private static void ShapeAllowanceBadge(JsonTypeInfo typeInfo)
     {
@@ -1180,8 +640,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "code" => (model, value) =>
-                    SetCode((global::PetstoreClient.Models.AllowanceBadge)model, (string)value!),
+                "code" => (model, value) => SetCode((global::PetstoreClient.Models.AllowanceBadge)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1191,46 +650,25 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.AllowanceTier NewAllowanceTier();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Level")]
-    private static extern void SetLevel(
-        global::PetstoreClient.Models.AllowanceTier model,
-        int? value
-    );
+    private static extern void SetLevel(global::PetstoreClient.Models.AllowanceTier model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Name")]
-    private static extern void SetName(
-        global::PetstoreClient.Models.AllowanceTier model,
-        string value
-    );
+    private static extern void SetName(global::PetstoreClient.Models.AllowanceTier model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Meta")]
-    private static extern void SetMeta(
-        global::PetstoreClient.Models.AllowanceTier model,
-        object value
-    );
+    private static extern void SetMeta(global::PetstoreClient.Models.AllowanceTier model, object value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Serial")]
-    private static extern void SetSerial(
-        global::PetstoreClient.Models.AllowanceTier model,
-        long? value
-    );
+    private static extern void SetSerial(global::PetstoreClient.Models.AllowanceTier model, long? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Note")]
-    private static extern void SetNote(
-        global::PetstoreClient.Models.AllowanceTier model,
-        string value
-    );
+    private static extern void SetNote(global::PetstoreClient.Models.AllowanceTier model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Tags")]
-    private static extern void SetTags(
-        global::PetstoreClient.Models.AllowanceTier model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetTags(global::PetstoreClient.Models.AllowanceTier model, global::System.Collections.Generic.List<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Extras")]
-    private static extern void SetExtras(
-        global::PetstoreClient.Models.AllowanceTier model,
-        global::System.Collections.Generic.Dictionary<string, string> value
-    );
+    private static extern void SetExtras(global::PetstoreClient.Models.AllowanceTier model, global::System.Collections.Generic.Dictionary<string, string> value);
 
     private static void ShapeAllowanceTier(JsonTypeInfo typeInfo)
     {
@@ -1239,26 +677,13 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "level" => (model, value) =>
-                    SetLevel((global::PetstoreClient.Models.AllowanceTier)model, (int?)value!),
-                "name" => (model, value) =>
-                    SetName((global::PetstoreClient.Models.AllowanceTier)model, (string)value!),
-                "meta" => (model, value) =>
-                    SetMeta((global::PetstoreClient.Models.AllowanceTier)model, (object)value!),
-                "serial" => (model, value) =>
-                    SetSerial((global::PetstoreClient.Models.AllowanceTier)model, (long?)value!),
-                "note" => (model, value) =>
-                    SetNote((global::PetstoreClient.Models.AllowanceTier)model, (string)value!),
-                "tags" => (model, value) =>
-                    SetTags(
-                        (global::PetstoreClient.Models.AllowanceTier)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
-                "extras" => (model, value) =>
-                    SetExtras(
-                        (global::PetstoreClient.Models.AllowanceTier)model,
-                        (global::System.Collections.Generic.Dictionary<string, string>)value!
-                    ),
+                "level" => (model, value) => SetLevel((global::PetstoreClient.Models.AllowanceTier)model, (int?)value!),
+                "name" => (model, value) => SetName((global::PetstoreClient.Models.AllowanceTier)model, (string)value!),
+                "meta" => (model, value) => SetMeta((global::PetstoreClient.Models.AllowanceTier)model, (object)value!),
+                "serial" => (model, value) => SetSerial((global::PetstoreClient.Models.AllowanceTier)model, (long?)value!),
+                "note" => (model, value) => SetNote((global::PetstoreClient.Models.AllowanceTier)model, (string)value!),
+                "tags" => (model, value) => SetTags((global::PetstoreClient.Models.AllowanceTier)model, (global::System.Collections.Generic.List<string>)value!),
+                "extras" => (model, value) => SetExtras((global::PetstoreClient.Models.AllowanceTier)model, (global::System.Collections.Generic.Dictionary<string, string>)value!),
                 _ => property.Set,
             };
         }
@@ -1271,16 +696,10 @@ internal static class ModelShapes
     private static extern void SetCode(global::PetstoreClient.Models.ApiResponse model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Type")]
-    private static extern void SetType(
-        global::PetstoreClient.Models.ApiResponse model,
-        string value
-    );
+    private static extern void SetType(global::PetstoreClient.Models.ApiResponse model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Message")]
-    private static extern void SetMessage(
-        global::PetstoreClient.Models.ApiResponse model,
-        string value
-    );
+    private static extern void SetMessage(global::PetstoreClient.Models.ApiResponse model, string value);
 
     private static void ShapeApiResponse(JsonTypeInfo typeInfo)
     {
@@ -1289,12 +708,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "code" => (model, value) =>
-                    SetCode((global::PetstoreClient.Models.ApiResponse)model, (int?)value!),
-                "type" => (model, value) =>
-                    SetType((global::PetstoreClient.Models.ApiResponse)model, (string)value!),
-                "message" => (model, value) =>
-                    SetMessage((global::PetstoreClient.Models.ApiResponse)model, (string)value!),
+                "code" => (model, value) => SetCode((global::PetstoreClient.Models.ApiResponse)model, (int?)value!),
+                "type" => (model, value) => SetType((global::PetstoreClient.Models.ApiResponse)model, (string)value!),
+                "message" => (model, value) => SetMessage((global::PetstoreClient.Models.ApiResponse)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1304,16 +720,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.AppendPetNoteRequest NewAppendPetNoteRequest();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Note")]
-    private static extern void SetNote(
-        global::PetstoreClient.Models.AppendPetNoteRequest model,
-        string value
-    );
+    private static extern void SetNote(global::PetstoreClient.Models.AppendPetNoteRequest model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Pinned")]
-    private static extern void SetPinned(
-        global::PetstoreClient.Models.AppendPetNoteRequest model,
-        bool? value
-    );
+    private static extern void SetPinned(global::PetstoreClient.Models.AppendPetNoteRequest model, bool? value);
 
     private static void ShapeAppendPetNoteRequest(JsonTypeInfo typeInfo)
     {
@@ -1322,16 +732,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "note" => (model, value) =>
-                    SetNote(
-                        (global::PetstoreClient.Models.AppendPetNoteRequest)model,
-                        (string)value!
-                    ),
-                "pinned" => (model, value) =>
-                    SetPinned(
-                        (global::PetstoreClient.Models.AppendPetNoteRequest)model,
-                        (bool?)value!
-                    ),
+                "note" => (model, value) => SetNote((global::PetstoreClient.Models.AppendPetNoteRequest)model, (string)value!),
+                "pinned" => (model, value) => SetPinned((global::PetstoreClient.Models.AppendPetNoteRequest)model, (bool?)value!),
                 _ => property.Set,
             };
         }
@@ -1341,22 +743,13 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ApprovedAdoption NewApprovedAdoption();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Outcome")]
-    private static extern void SetOutcome(
-        global::PetstoreClient.Models.ApprovedAdoption model,
-        string value
-    );
+    private static extern void SetOutcome(global::PetstoreClient.Models.ApprovedAdoption model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AdoptionId")]
-    private static extern void SetAdoptionId(
-        global::PetstoreClient.Models.ApprovedAdoption model,
-        global::System.Guid value
-    );
+    private static extern void SetAdoptionId(global::PetstoreClient.Models.ApprovedAdoption model, global::System.Guid value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ApprovedAt")]
-    private static extern void SetApprovedAt(
-        global::PetstoreClient.Models.ApprovedAdoption model,
-        global::System.DateTimeOffset value
-    );
+    private static extern void SetApprovedAt(global::PetstoreClient.Models.ApprovedAdoption model, global::System.DateTimeOffset value);
 
     private static void ShapeApprovedAdoption(JsonTypeInfo typeInfo)
     {
@@ -1365,21 +758,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "outcome" => (model, value) =>
-                    SetOutcome(
-                        (global::PetstoreClient.Models.ApprovedAdoption)model,
-                        (string)value!
-                    ),
-                "adoptionId" => (model, value) =>
-                    SetAdoptionId(
-                        (global::PetstoreClient.Models.ApprovedAdoption)model,
-                        (global::System.Guid)value!
-                    ),
-                "approvedAt" => (model, value) =>
-                    SetApprovedAt(
-                        (global::PetstoreClient.Models.ApprovedAdoption)model,
-                        (global::System.DateTimeOffset)value!
-                    ),
+                "outcome" => (model, value) => SetOutcome((global::PetstoreClient.Models.ApprovedAdoption)model, (string)value!),
+                "adoptionId" => (model, value) => SetAdoptionId((global::PetstoreClient.Models.ApprovedAdoption)model, (global::System.Guid)value!),
+                "approvedAt" => (model, value) => SetApprovedAt((global::PetstoreClient.Models.ApprovedAdoption)model, (global::System.DateTimeOffset)value!),
                 _ => property.Set,
             };
         }
@@ -1389,16 +770,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.AttachPetFilesRequest NewAttachPetFilesRequest();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_File")]
-    private static extern void SetFile(
-        global::PetstoreClient.Models.AttachPetFilesRequest model,
-        System.IO.Stream value
-    );
+    private static extern void SetFile(global::PetstoreClient.Models.AttachPetFilesRequest model, System.IO.Stream value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Caption")]
-    private static extern void SetCaption(
-        global::PetstoreClient.Models.AttachPetFilesRequest model,
-        string value
-    );
+    private static extern void SetCaption(global::PetstoreClient.Models.AttachPetFilesRequest model, string value);
 
     private static void ShapeAttachPetFilesRequest(JsonTypeInfo typeInfo)
     {
@@ -1407,16 +782,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "file" => (model, value) =>
-                    SetFile(
-                        (global::PetstoreClient.Models.AttachPetFilesRequest)model,
-                        (System.IO.Stream)value!
-                    ),
-                "caption" => (model, value) =>
-                    SetCaption(
-                        (global::PetstoreClient.Models.AttachPetFilesRequest)model,
-                        (string)value!
-                    ),
+                "file" => (model, value) => SetFile((global::PetstoreClient.Models.AttachPetFilesRequest)model, (System.IO.Stream)value!),
+                "caption" => (model, value) => SetCaption((global::PetstoreClient.Models.AttachPetFilesRequest)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1426,16 +793,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.AttachPetImageRequest NewAttachPetImageRequest();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Image")]
-    private static extern void SetImage(
-        global::PetstoreClient.Models.AttachPetImageRequest model,
-        System.IO.Stream value
-    );
+    private static extern void SetImage(global::PetstoreClient.Models.AttachPetImageRequest model, System.IO.Stream value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Note")]
-    private static extern void SetNote(
-        global::PetstoreClient.Models.AttachPetImageRequest model,
-        string value
-    );
+    private static extern void SetNote(global::PetstoreClient.Models.AttachPetImageRequest model, string value);
 
     private static void ShapeAttachPetImageRequest(JsonTypeInfo typeInfo)
     {
@@ -1444,16 +805,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "image" => (model, value) =>
-                    SetImage(
-                        (global::PetstoreClient.Models.AttachPetImageRequest)model,
-                        (System.IO.Stream)value!
-                    ),
-                "note" => (model, value) =>
-                    SetNote(
-                        (global::PetstoreClient.Models.AttachPetImageRequest)model,
-                        (string)value!
-                    ),
+                "image" => (model, value) => SetImage((global::PetstoreClient.Models.AttachPetImageRequest)model, (System.IO.Stream)value!),
+                "note" => (model, value) => SetNote((global::PetstoreClient.Models.AttachPetImageRequest)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1463,10 +816,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Audit NewAudit();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Tags")]
-    private static extern void SetTags(
-        global::PetstoreClient.Models.Audit model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetTags(global::PetstoreClient.Models.Audit model, global::System.Collections.Generic.List<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Score")]
     private static extern void SetScore(global::PetstoreClient.Models.Audit model, int? value);
@@ -1481,15 +831,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "tags" => (model, value) =>
-                    SetTags(
-                        (global::PetstoreClient.Models.Audit)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
-                "score" => (model, value) =>
-                    SetScore((global::PetstoreClient.Models.Audit)model, (int?)value!),
-                "payload" => (model, value) =>
-                    SetPayload((global::PetstoreClient.Models.Audit)model, (string)value!),
+                "tags" => (model, value) => SetTags((global::PetstoreClient.Models.Audit)model, (global::System.Collections.Generic.List<string>)value!),
+                "score" => (model, value) => SetScore((global::PetstoreClient.Models.Audit)model, (int?)value!),
+                "payload" => (model, value) => SetPayload((global::PetstoreClient.Models.Audit)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1499,22 +843,13 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.BinaryVault NewBinaryVault();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Seal")]
-    private static extern void SetSeal(
-        global::PetstoreClient.Models.BinaryVault model,
-        byte[] value
-    );
+    private static extern void SetSeal(global::PetstoreClient.Models.BinaryVault model, byte[] value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Shards")]
-    private static extern void SetShards(
-        global::PetstoreClient.Models.BinaryVault model,
-        global::System.Collections.Generic.List<byte[]> value
-    );
+    private static extern void SetShards(global::PetstoreClient.Models.BinaryVault model, global::System.Collections.Generic.List<byte[]> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Labels")]
-    private static extern void SetLabels(
-        global::PetstoreClient.Models.BinaryVault model,
-        global::System.Collections.Generic.Dictionary<string, byte[]> value
-    );
+    private static extern void SetLabels(global::PetstoreClient.Models.BinaryVault model, global::System.Collections.Generic.Dictionary<string, byte[]> value);
 
     private static void ShapeBinaryVault(JsonTypeInfo typeInfo)
     {
@@ -1523,18 +858,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "seal" => (model, value) =>
-                    SetSeal((global::PetstoreClient.Models.BinaryVault)model, (byte[])value!),
-                "shards" => (model, value) =>
-                    SetShards(
-                        (global::PetstoreClient.Models.BinaryVault)model,
-                        (global::System.Collections.Generic.List<byte[]>)value!
-                    ),
-                "labels" => (model, value) =>
-                    SetLabels(
-                        (global::PetstoreClient.Models.BinaryVault)model,
-                        (global::System.Collections.Generic.Dictionary<string, byte[]>)value!
-                    ),
+                "seal" => (model, value) => SetSeal((global::PetstoreClient.Models.BinaryVault)model, (byte[])value!),
+                "shards" => (model, value) => SetShards((global::PetstoreClient.Models.BinaryVault)model, (global::System.Collections.Generic.List<byte[]>)value!),
+                "labels" => (model, value) => SetLabels((global::PetstoreClient.Models.BinaryVault)model, (global::System.Collections.Generic.Dictionary<string, byte[]>)value!),
                 _ => property.Set,
             };
         }
@@ -1547,13 +873,7 @@ internal static class ModelShapes
     private static extern void SetLabel(global::PetstoreClient.Models.Blobs model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AdditionalPropertiesWire")]
-    private static extern void SetAdditionalPropertiesWire(
-        global::PetstoreClient.Models.Blobs model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::System.Text.Json.JsonElement
-        > value
-    );
+    private static extern void SetAdditionalPropertiesWire(global::PetstoreClient.Models.Blobs model, global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement> value);
 
     private static void ShapeBlobs(JsonTypeInfo typeInfo)
     {
@@ -1562,17 +882,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                _ when property.IsExtensionData => (model, value) =>
-                    SetAdditionalPropertiesWire(
-                        (global::PetstoreClient.Models.Blobs)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::System.Text.Json.JsonElement
-                        >)
-                            value!
-                    ),
-                "label" => (model, value) =>
-                    SetLabel((global::PetstoreClient.Models.Blobs)model, (string)value!),
+                _ when property.IsExtensionData => (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Blobs)model, (global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement>)value!),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.Blobs)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1581,9 +892,7 @@ internal static class ModelShapes
             false,
             model => ((global::PetstoreClient.Models.Blobs)model).AdditionalProperties!,
             model => ((global::PetstoreClient.Models.Blobs)model).AdditionalPropertiesWire,
-            (model, value) =>
-                SetAdditionalPropertiesWire((global::PetstoreClient.Models.Blobs)model, value)
-        );
+            (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Blobs)model, value));
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
@@ -1599,12 +908,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "oarCount" => (model, value) =>
-                    SetOarCount((global::PetstoreClient.Models.Boat)model, (int?)value!),
-                "vesselType" => (model, value) =>
-                    SetVesselType((global::PetstoreClient.Models.Vessel)model, (string)value!),
-                "registration" => (model, value) =>
-                    SetRegistration((global::PetstoreClient.Models.Vessel)model, (string)value!),
+                "oarCount" => (model, value) => SetOarCount((global::PetstoreClient.Models.Boat)model, (int?)value!),
+                "vesselType" => (model, value) => SetVesselType((global::PetstoreClient.Models.Vessel)model, (string)value!),
+                "registration" => (model, value) => SetRegistration((global::PetstoreClient.Models.Vessel)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1623,12 +929,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "doorCount" => (model, value) =>
-                    SetDoorCount((global::PetstoreClient.Models.Car)model, (int)value!),
-                "vehicleType" => (model, value) =>
-                    SetVehicleType((global::PetstoreClient.Models.Vehicle)model, (string)value!),
-                "plate" => (model, value) =>
-                    SetPlate((global::PetstoreClient.Models.Vehicle)model, (string)value!),
+                "doorCount" => (model, value) => SetDoorCount((global::PetstoreClient.Models.Car)model, (int)value!),
+                "vehicleType" => (model, value) => SetVehicleType((global::PetstoreClient.Models.Vehicle)model, (string)value!),
+                "plate" => (model, value) => SetPlate((global::PetstoreClient.Models.Vehicle)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1638,10 +941,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.CatalogEntryBase NewCatalogEntryBase();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_LegacyCode")]
-    private static extern void SetLegacyCode(
-        global::PetstoreClient.Models.CatalogEntryBase model,
-        string value
-    );
+    private static extern void SetLegacyCode(global::PetstoreClient.Models.CatalogEntryBase model, string value);
 
     private static void ShapeCatalogEntryBase(JsonTypeInfo typeInfo)
     {
@@ -1650,11 +950,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "legacyCode" => (model, value) =>
-                    SetLegacyCode(
-                        (global::PetstoreClient.Models.CatalogEntryBase)model,
-                        (string)value!
-                    ),
+                "legacyCode" => (model, value) => SetLegacyCode((global::PetstoreClient.Models.CatalogEntryBase)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1670,10 +966,7 @@ internal static class ModelShapes
     private static extern void SetName(global::PetstoreClient.Models.Category model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Annotation")]
-    private static extern void SetAnnotation(
-        global::PetstoreClient.Models.Category model,
-        object value
-    );
+    private static extern void SetAnnotation(global::PetstoreClient.Models.Category model, object value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Type")]
     private static extern void SetType(global::PetstoreClient.Models.Category model, string value);
@@ -1685,14 +978,10 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "id" => (model, value) =>
-                    SetId((global::PetstoreClient.Models.Category)model, (long?)value!),
-                "name" => (model, value) =>
-                    SetName((global::PetstoreClient.Models.Category)model, (string)value!),
-                "annotation" => (model, value) =>
-                    SetAnnotation((global::PetstoreClient.Models.Category)model, (object)value!),
-                "type" => (model, value) =>
-                    SetType((global::PetstoreClient.Models.Category)model, (string)value!),
+                "id" => (model, value) => SetId((global::PetstoreClient.Models.Category)model, (long?)value!),
+                "name" => (model, value) => SetName((global::PetstoreClient.Models.Category)model, (string)value!),
+                "annotation" => (model, value) => SetAnnotation((global::PetstoreClient.Models.Category)model, (object)value!),
+                "type" => (model, value) => SetType((global::PetstoreClient.Models.Category)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1711,12 +1000,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "radius" => (model, value) =>
-                    SetRadius((global::PetstoreClient.Models.Circle)model, (double)value!),
-                "shapeType" => (model, value) =>
-                    SetShapeType((global::PetstoreClient.Models.Shape)model, (string)value!),
-                "label" => (model, value) =>
-                    SetLabel((global::PetstoreClient.Models.Shape)model, (string)value!),
+                "radius" => (model, value) => SetRadius((global::PetstoreClient.Models.Circle)model, (double)value!),
+                "shapeType" => (model, value) => SetShapeType((global::PetstoreClient.Models.Shape)model, (string)value!),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.Shape)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1726,10 +1012,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ClientErrorModel NewClientErrorModel();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Reason")]
-    private static extern void SetReason(
-        global::PetstoreClient.Models.ClientErrorModel model,
-        string value
-    );
+    private static extern void SetReason(global::PetstoreClient.Models.ClientErrorModel model, string value);
 
     private static void ShapeClientErrorModel(JsonTypeInfo typeInfo)
     {
@@ -1738,11 +1021,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "reason" => (model, value) =>
-                    SetReason(
-                        (global::PetstoreClient.Models.ClientErrorModel)model,
-                        (string)value!
-                    ),
+                "reason" => (model, value) => SetReason((global::PetstoreClient.Models.ClientErrorModel)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1752,10 +1031,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ConflictErrorModel NewConflictErrorModel();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Reason")]
-    private static extern void SetReason(
-        global::PetstoreClient.Models.ConflictErrorModel model,
-        string value
-    );
+    private static extern void SetReason(global::PetstoreClient.Models.ConflictErrorModel model, string value);
 
     private static void ShapeConflictErrorModel(JsonTypeInfo typeInfo)
     {
@@ -1764,11 +1040,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "reason" => (model, value) =>
-                    SetReason(
-                        (global::PetstoreClient.Models.ConflictErrorModel)model,
-                        (string)value!
-                    ),
+                "reason" => (model, value) => SetReason((global::PetstoreClient.Models.ConflictErrorModel)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1778,10 +1050,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ConstChildA NewConstChildA();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Object")]
-    private static extern void SetObject(
-        global::PetstoreClient.Models.ConstChildA model,
-        global::PetstoreClient.Models.ConstChildA.ObjectEnum value
-    );
+    private static extern void SetObject(global::PetstoreClient.Models.ConstChildA model, global::PetstoreClient.Models.ConstChildA.ObjectEnum value);
 
     private static void ShapeConstChildA(JsonTypeInfo typeInfo)
     {
@@ -1790,11 +1059,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "object" => (model, value) =>
-                    SetObject(
-                        (global::PetstoreClient.Models.ConstChildA)model,
-                        (global::PetstoreClient.Models.ConstChildA.ObjectEnum)value!
-                    ),
+                "object" => (model, value) => SetObject((global::PetstoreClient.Models.ConstChildA)model, (global::PetstoreClient.Models.ConstChildA.ObjectEnum)value!),
                 _ => property.Set,
             };
         }
@@ -1804,10 +1069,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ConstChildB NewConstChildB();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Object")]
-    private static extern void SetObject(
-        global::PetstoreClient.Models.ConstChildB model,
-        global::PetstoreClient.Models.ConstChildB.ObjectEnum value
-    );
+    private static extern void SetObject(global::PetstoreClient.Models.ConstChildB model, global::PetstoreClient.Models.ConstChildB.ObjectEnum value);
 
     private static void ShapeConstChildB(JsonTypeInfo typeInfo)
     {
@@ -1816,11 +1078,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "object" => (model, value) =>
-                    SetObject(
-                        (global::PetstoreClient.Models.ConstChildB)model,
-                        (global::PetstoreClient.Models.ConstChildB.ObjectEnum)value!
-                    ),
+                "object" => (model, value) => SetObject((global::PetstoreClient.Models.ConstChildB)model, (global::PetstoreClient.Models.ConstChildB.ObjectEnum)value!),
                 _ => property.Set,
             };
         }
@@ -1833,13 +1091,7 @@ internal static class ModelShapes
     private static extern void SetLabel(global::PetstoreClient.Models.Counters model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AdditionalPropertiesWire")]
-    private static extern void SetAdditionalPropertiesWire(
-        global::PetstoreClient.Models.Counters model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::System.Text.Json.JsonElement
-        > value
-    );
+    private static extern void SetAdditionalPropertiesWire(global::PetstoreClient.Models.Counters model, global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement> value);
 
     private static void ShapeCounters(JsonTypeInfo typeInfo)
     {
@@ -1848,17 +1100,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                _ when property.IsExtensionData => (model, value) =>
-                    SetAdditionalPropertiesWire(
-                        (global::PetstoreClient.Models.Counters)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::System.Text.Json.JsonElement
-                        >)
-                            value!
-                    ),
-                "label" => (model, value) =>
-                    SetLabel((global::PetstoreClient.Models.Counters)model, (string)value!),
+                _ when property.IsExtensionData => (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Counters)model, (global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement>)value!),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.Counters)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -1867,19 +1110,14 @@ internal static class ModelShapes
             false,
             model => ((global::PetstoreClient.Models.Counters)model).AdditionalProperties!,
             model => ((global::PetstoreClient.Models.Counters)model).AdditionalPropertiesWire,
-            (model, value) =>
-                SetAdditionalPropertiesWire((global::PetstoreClient.Models.Counters)model, value)
-        );
+            (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Counters)model, value));
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
     private static extern global::PetstoreClient.Models.CrewRoster NewCrewRoster();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Names")]
-    private static extern void SetNames(
-        global::PetstoreClient.Models.CrewRoster model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetNames(global::PetstoreClient.Models.CrewRoster model, global::System.Collections.Generic.List<string> value);
 
     private static void ShapeCrewRoster(JsonTypeInfo typeInfo)
     {
@@ -1888,11 +1126,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "names" => (model, value) =>
-                    SetNames(
-                        (global::PetstoreClient.Models.CrewRoster)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
+                "names" => (model, value) => SetNames((global::PetstoreClient.Models.CrewRoster)model, (global::System.Collections.Generic.List<string>)value!),
                 _ => property.Set,
             };
         }
@@ -1902,10 +1136,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DayRestriction NewDayRestriction();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_StartDayOfWeek")]
-    private static extern void SetStartDayOfWeek(
-        global::PetstoreClient.Models.DayRestriction model,
-        long? value
-    );
+    private static extern void SetStartDayOfWeek(global::PetstoreClient.Models.DayRestriction model, long? value);
 
     private static void ShapeDayRestriction(JsonTypeInfo typeInfo)
     {
@@ -1914,11 +1145,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "start_day_of_week" => (model, value) =>
-                    SetStartDayOfWeek(
-                        (global::PetstoreClient.Models.DayRestriction)model,
-                        (long?)value!
-                    ),
+                "start_day_of_week" => (model, value) => SetStartDayOfWeek((global::PetstoreClient.Models.DayRestriction)model, (long?)value!),
                 _ => property.Set,
             };
         }
@@ -1928,22 +1155,13 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DecimalContainers NewDecimalContainers();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Amounts")]
-    private static extern void SetAmounts(
-        global::PetstoreClient.Models.DecimalContainers model,
-        global::System.Collections.Generic.List<decimal> value
-    );
+    private static extern void SetAmounts(global::PetstoreClient.Models.DecimalContainers model, global::System.Collections.Generic.List<decimal> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_UniqueAmounts")]
-    private static extern void SetUniqueAmounts(
-        global::PetstoreClient.Models.DecimalContainers model,
-        global::System.Collections.Generic.HashSet<decimal> value
-    );
+    private static extern void SetUniqueAmounts(global::PetstoreClient.Models.DecimalContainers model, global::System.Collections.Generic.HashSet<decimal> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AmountsByName")]
-    private static extern void SetAmountsByName(
-        global::PetstoreClient.Models.DecimalContainers model,
-        global::System.Collections.Generic.Dictionary<string, decimal> value
-    );
+    private static extern void SetAmountsByName(global::PetstoreClient.Models.DecimalContainers model, global::System.Collections.Generic.Dictionary<string, decimal> value);
 
     private static void ShapeDecimalContainers(JsonTypeInfo typeInfo)
     {
@@ -1952,21 +1170,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "amounts" => (model, value) =>
-                    SetAmounts(
-                        (global::PetstoreClient.Models.DecimalContainers)model,
-                        (global::System.Collections.Generic.List<decimal>)value!
-                    ),
-                "uniqueAmounts" => (model, value) =>
-                    SetUniqueAmounts(
-                        (global::PetstoreClient.Models.DecimalContainers)model,
-                        (global::System.Collections.Generic.HashSet<decimal>)value!
-                    ),
-                "amountsByName" => (model, value) =>
-                    SetAmountsByName(
-                        (global::PetstoreClient.Models.DecimalContainers)model,
-                        (global::System.Collections.Generic.Dictionary<string, decimal>)value!
-                    ),
+                "amounts" => (model, value) => SetAmounts((global::PetstoreClient.Models.DecimalContainers)model, (global::System.Collections.Generic.List<decimal>)value!),
+                "uniqueAmounts" => (model, value) => SetUniqueAmounts((global::PetstoreClient.Models.DecimalContainers)model, (global::System.Collections.Generic.HashSet<decimal>)value!),
+                "amountsByName" => (model, value) => SetAmountsByName((global::PetstoreClient.Models.DecimalContainers)model, (global::System.Collections.Generic.Dictionary<string, decimal>)value!),
                 _ => property.Set,
             };
         }
@@ -1976,10 +1182,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DefaultedUnionHolder NewDefaultedUnionHolder();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Mode")]
-    private static extern void SetMode(
-        global::PetstoreClient.Models.DefaultedUnionHolder model,
-        global::PetstoreClient.Models.IdOrCode value
-    );
+    private static extern void SetMode(global::PetstoreClient.Models.DefaultedUnionHolder model, global::PetstoreClient.Models.IdOrCode value);
 
     private static void ShapeDefaultedUnionHolder(JsonTypeInfo typeInfo)
     {
@@ -1988,11 +1191,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "mode" => (model, value) =>
-                    SetMode(
-                        (global::PetstoreClient.Models.DefaultedUnionHolder)model,
-                        (global::PetstoreClient.Models.IdOrCode)value!
-                    ),
+                "mode" => (model, value) => SetMode((global::PetstoreClient.Models.DefaultedUnionHolder)model, (global::PetstoreClient.Models.IdOrCode)value!),
                 _ => property.Set,
             };
         }
@@ -2005,118 +1204,64 @@ internal static class ModelShapes
     private static extern void SetRetries(global::PetstoreClient.Models.Defaults model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Mode")]
-    private static extern void SetMode(
-        global::PetstoreClient.Models.Defaults model,
-        global::PetstoreClient.Models.Defaults.ModeEnum? value
-    );
+    private static extern void SetMode(global::PetstoreClient.Models.Defaults model, global::PetstoreClient.Models.Defaults.ModeEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Label")]
     private static extern void SetLabel(global::PetstoreClient.Models.Defaults model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Greeting")]
-    private static extern void SetGreeting(
-        global::PetstoreClient.Models.Defaults model,
-        string value
-    );
+    private static extern void SetGreeting(global::PetstoreClient.Models.Defaults model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Swatch")]
-    private static extern void SetSwatch(
-        global::PetstoreClient.Models.Defaults model,
-        global::PetstoreClient.Models.Swatch? value
-    );
+    private static extern void SetSwatch(global::PetstoreClient.Models.Defaults model, global::PetstoreClient.Models.Swatch? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Ratio")]
-    private static extern void SetRatio(
-        global::PetstoreClient.Models.Defaults model,
-        decimal? value
-    );
+    private static extern void SetRatio(global::PetstoreClient.Models.Defaults model, decimal? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Scale")]
     private static extern void SetScale(global::PetstoreClient.Models.Defaults model, float? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Weight")]
-    private static extern void SetWeight(
-        global::PetstoreClient.Models.Defaults model,
-        double? value
-    );
+    private static extern void SetWeight(global::PetstoreClient.Models.Defaults model, double? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Ceiling")]
-    private static extern void SetCeiling(
-        global::PetstoreClient.Models.Defaults model,
-        long? value
-    );
+    private static extern void SetCeiling(global::PetstoreClient.Models.Defaults model, long? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Enabled")]
-    private static extern void SetEnabled(
-        global::PetstoreClient.Models.Defaults model,
-        bool? value
-    );
+    private static extern void SetEnabled(global::PetstoreClient.Models.Defaults model, bool? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Tags")]
-    private static extern void SetTags(
-        global::PetstoreClient.Models.Defaults model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetTags(global::PetstoreClient.Models.Defaults model, global::System.Collections.Generic.List<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Limits")]
-    private static extern void SetLimits(
-        global::PetstoreClient.Models.Defaults model,
-        global::System.Collections.Generic.Dictionary<string, int> value
-    );
+    private static extern void SetLimits(global::PetstoreClient.Models.Defaults model, global::System.Collections.Generic.Dictionary<string, int> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Since")]
-    private static extern void SetSince(
-        global::PetstoreClient.Models.Defaults model,
-        global::System.DateOnly? value
-    );
+    private static extern void SetSince(global::PetstoreClient.Models.Defaults model, global::System.DateOnly? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Swatches")]
-    private static extern void SetSwatches(
-        global::PetstoreClient.Models.Defaults model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Swatch> value
-    );
+    private static extern void SetSwatches(global::PetstoreClient.Models.Defaults model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Swatch> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Dates")]
-    private static extern void SetDates(
-        global::PetstoreClient.Models.Defaults model,
-        global::System.Collections.Generic.List<global::System.DateOnly> value
-    );
+    private static extern void SetDates(global::PetstoreClient.Models.Defaults model, global::System.Collections.Generic.List<global::System.DateOnly> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Stamps")]
-    private static extern void SetStamps(
-        global::PetstoreClient.Models.Defaults model,
-        global::System.Collections.Generic.List<global::System.DateTimeOffset> value
-    );
+    private static extern void SetStamps(global::PetstoreClient.Models.Defaults model, global::System.Collections.Generic.List<global::System.DateTimeOffset> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Categories")]
-    private static extern void SetCategories(
-        global::PetstoreClient.Models.Defaults model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Category> value
-    );
+    private static extern void SetCategories(global::PetstoreClient.Models.Defaults model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Category> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Modes")]
-    private static extern void SetModes(
-        global::PetstoreClient.Models.Defaults model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Defaults.ModesEnum> value
-    );
+    private static extern void SetModes(global::PetstoreClient.Models.Defaults model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Defaults.ModesEnum> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Amounts")]
-    private static extern void SetAmounts(
-        global::PetstoreClient.Models.Defaults model,
-        global::System.Collections.Generic.List<decimal> value
-    );
+    private static extern void SetAmounts(global::PetstoreClient.Models.Defaults model, global::System.Collections.Generic.List<decimal> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Measure")]
-    private static extern void SetMeasure(
-        global::PetstoreClient.Models.Defaults model,
-        global::PetstoreClient.Models.DefaultsMeasure value
-    );
+    private static extern void SetMeasure(global::PetstoreClient.Models.Defaults model, global::PetstoreClient.Models.DefaultsMeasure value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Readings")]
-    private static extern void SetReadings(
-        global::PetstoreClient.Models.Defaults model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.ReadingLevel> value
-    );
+    private static extern void SetReadings(global::PetstoreClient.Models.Defaults model, global::System.Collections.Generic.List<global::PetstoreClient.Models.ReadingLevel> value);
 
     private static void ShapeDefaults(JsonTypeInfo typeInfo)
     {
@@ -2125,92 +1270,27 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "retries" => (model, value) =>
-                    SetRetries((global::PetstoreClient.Models.Defaults)model, (int?)value!),
-                "mode" => (model, value) =>
-                    SetMode(
-                        (global::PetstoreClient.Models.Defaults)model,
-                        (global::PetstoreClient.Models.Defaults.ModeEnum?)value!
-                    ),
-                "label" => (model, value) =>
-                    SetLabel((global::PetstoreClient.Models.Defaults)model, (string)value!),
-                "greeting" => (model, value) =>
-                    SetGreeting((global::PetstoreClient.Models.Defaults)model, (string)value!),
-                "swatch" => (model, value) =>
-                    SetSwatch(
-                        (global::PetstoreClient.Models.Defaults)model,
-                        (global::PetstoreClient.Models.Swatch?)value!
-                    ),
-                "ratio" => (model, value) =>
-                    SetRatio((global::PetstoreClient.Models.Defaults)model, (decimal?)value!),
-                "scale" => (model, value) =>
-                    SetScale((global::PetstoreClient.Models.Defaults)model, (float?)value!),
-                "weight" => (model, value) =>
-                    SetWeight((global::PetstoreClient.Models.Defaults)model, (double?)value!),
-                "ceiling" => (model, value) =>
-                    SetCeiling((global::PetstoreClient.Models.Defaults)model, (long?)value!),
-                "enabled" => (model, value) =>
-                    SetEnabled((global::PetstoreClient.Models.Defaults)model, (bool?)value!),
-                "tags" => (model, value) =>
-                    SetTags(
-                        (global::PetstoreClient.Models.Defaults)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
-                "limits" => (model, value) =>
-                    SetLimits(
-                        (global::PetstoreClient.Models.Defaults)model,
-                        (global::System.Collections.Generic.Dictionary<string, int>)value!
-                    ),
-                "since" => (model, value) =>
-                    SetSince(
-                        (global::PetstoreClient.Models.Defaults)model,
-                        (global::System.DateOnly?)value!
-                    ),
-                "swatches" => (model, value) =>
-                    SetSwatches(
-                        (global::PetstoreClient.Models.Defaults)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Swatch>)
-                            value!
-                    ),
-                "dates" => (model, value) =>
-                    SetDates(
-                        (global::PetstoreClient.Models.Defaults)model,
-                        (global::System.Collections.Generic.List<global::System.DateOnly>)value!
-                    ),
-                "stamps" => (model, value) =>
-                    SetStamps(
-                        (global::PetstoreClient.Models.Defaults)model,
-                        (global::System.Collections.Generic.List<global::System.DateTimeOffset>)
-                            value!
-                    ),
-                "categories" => (model, value) =>
-                    SetCategories(
-                        (global::PetstoreClient.Models.Defaults)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Category>)
-                            value!
-                    ),
-                "modes" => (model, value) =>
-                    SetModes(
-                        (global::PetstoreClient.Models.Defaults)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Defaults.ModesEnum>)
-                            value!
-                    ),
-                "amounts" => (model, value) =>
-                    SetAmounts(
-                        (global::PetstoreClient.Models.Defaults)model,
-                        (global::System.Collections.Generic.List<decimal>)value!
-                    ),
-                "measure" => (model, value) =>
-                    SetMeasure(
-                        (global::PetstoreClient.Models.Defaults)model,
-                        (global::PetstoreClient.Models.DefaultsMeasure)value!
-                    ),
-                "readings" => (model, value) =>
-                    SetReadings(
-                        (global::PetstoreClient.Models.Defaults)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.ReadingLevel>)
-                            value!
-                    ),
+                "retries" => (model, value) => SetRetries((global::PetstoreClient.Models.Defaults)model, (int?)value!),
+                "mode" => (model, value) => SetMode((global::PetstoreClient.Models.Defaults)model, (global::PetstoreClient.Models.Defaults.ModeEnum?)value!),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.Defaults)model, (string)value!),
+                "greeting" => (model, value) => SetGreeting((global::PetstoreClient.Models.Defaults)model, (string)value!),
+                "swatch" => (model, value) => SetSwatch((global::PetstoreClient.Models.Defaults)model, (global::PetstoreClient.Models.Swatch?)value!),
+                "ratio" => (model, value) => SetRatio((global::PetstoreClient.Models.Defaults)model, (decimal?)value!),
+                "scale" => (model, value) => SetScale((global::PetstoreClient.Models.Defaults)model, (float?)value!),
+                "weight" => (model, value) => SetWeight((global::PetstoreClient.Models.Defaults)model, (double?)value!),
+                "ceiling" => (model, value) => SetCeiling((global::PetstoreClient.Models.Defaults)model, (long?)value!),
+                "enabled" => (model, value) => SetEnabled((global::PetstoreClient.Models.Defaults)model, (bool?)value!),
+                "tags" => (model, value) => SetTags((global::PetstoreClient.Models.Defaults)model, (global::System.Collections.Generic.List<string>)value!),
+                "limits" => (model, value) => SetLimits((global::PetstoreClient.Models.Defaults)model, (global::System.Collections.Generic.Dictionary<string, int>)value!),
+                "since" => (model, value) => SetSince((global::PetstoreClient.Models.Defaults)model, (global::System.DateOnly?)value!),
+                "swatches" => (model, value) => SetSwatches((global::PetstoreClient.Models.Defaults)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Swatch>)value!),
+                "dates" => (model, value) => SetDates((global::PetstoreClient.Models.Defaults)model, (global::System.Collections.Generic.List<global::System.DateOnly>)value!),
+                "stamps" => (model, value) => SetStamps((global::PetstoreClient.Models.Defaults)model, (global::System.Collections.Generic.List<global::System.DateTimeOffset>)value!),
+                "categories" => (model, value) => SetCategories((global::PetstoreClient.Models.Defaults)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Category>)value!),
+                "modes" => (model, value) => SetModes((global::PetstoreClient.Models.Defaults)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Defaults.ModesEnum>)value!),
+                "amounts" => (model, value) => SetAmounts((global::PetstoreClient.Models.Defaults)model, (global::System.Collections.Generic.List<decimal>)value!),
+                "measure" => (model, value) => SetMeasure((global::PetstoreClient.Models.Defaults)model, (global::PetstoreClient.Models.DefaultsMeasure)value!),
+                "readings" => (model, value) => SetReadings((global::PetstoreClient.Models.Defaults)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.ReadingLevel>)value!),
                 _ => property.Set,
             };
         }
@@ -2220,16 +1300,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Department NewDepartment();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Name")]
-    private static extern void SetName(
-        global::PetstoreClient.Models.Department model,
-        string value
-    );
+    private static extern void SetName(global::PetstoreClient.Models.Department model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Lead")]
-    private static extern void SetLead(
-        global::PetstoreClient.Models.Department model,
-        global::PetstoreClient.Models.Employee value
-    );
+    private static extern void SetLead(global::PetstoreClient.Models.Department model, global::PetstoreClient.Models.Employee value);
 
     private static void ShapeDepartment(JsonTypeInfo typeInfo)
     {
@@ -2238,13 +1312,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "name" => (model, value) =>
-                    SetName((global::PetstoreClient.Models.Department)model, (string)value!),
-                "lead" => (model, value) =>
-                    SetLead(
-                        (global::PetstoreClient.Models.Department)model,
-                        (global::PetstoreClient.Models.Employee)value!
-                    ),
+                "name" => (model, value) => SetName((global::PetstoreClient.Models.Department)model, (string)value!),
+                "lead" => (model, value) => SetLead((global::PetstoreClient.Models.Department)model, (global::PetstoreClient.Models.Employee)value!),
                 _ => property.Set,
             };
         }
@@ -2254,28 +1323,16 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DocumentShapes NewDocumentShapes();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Signers")]
-    private static extern void SetSigners(
-        global::PetstoreClient.Models.DocumentShapes model,
-        global::System.Collections.Generic.List<global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>> value
-    );
+    private static extern void SetSigners(global::PetstoreClient.Models.DocumentShapes model, global::System.Collections.Generic.List<global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Mode")]
-    private static extern void SetMode(
-        global::PetstoreClient.Models.DocumentShapes model,
-        global::PetstoreClient.Models.DocumentShapes.ModeEnum? value
-    );
+    private static extern void SetMode(global::PetstoreClient.Models.DocumentShapes model, global::PetstoreClient.Models.DocumentShapes.ModeEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Validation")]
-    private static extern void SetValidation(
-        global::PetstoreClient.Models.DocumentShapes model,
-        string value
-    );
+    private static extern void SetValidation(global::PetstoreClient.Models.DocumentShapes model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Direction")]
-    private static extern void SetDirection(
-        global::PetstoreClient.Models.DocumentShapes model,
-        global::PetstoreClient.Models.DocumentShapes.DirectionEnum? value
-    );
+    private static extern void SetDirection(global::PetstoreClient.Models.DocumentShapes model, global::PetstoreClient.Models.DocumentShapes.DirectionEnum? value);
 
     private static void ShapeDocumentShapes(JsonTypeInfo typeInfo)
     {
@@ -2284,27 +1341,10 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "signers" => (model, value) =>
-                    SetSigners(
-                        (global::PetstoreClient.Models.DocumentShapes)model,
-                        (global::System.Collections.Generic.List<global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>>)
-                            value!
-                    ),
-                "mode" => (model, value) =>
-                    SetMode(
-                        (global::PetstoreClient.Models.DocumentShapes)model,
-                        (global::PetstoreClient.Models.DocumentShapes.ModeEnum?)value!
-                    ),
-                "validation" => (model, value) =>
-                    SetValidation(
-                        (global::PetstoreClient.Models.DocumentShapes)model,
-                        (string)value!
-                    ),
-                "direction" => (model, value) =>
-                    SetDirection(
-                        (global::PetstoreClient.Models.DocumentShapes)model,
-                        (global::PetstoreClient.Models.DocumentShapes.DirectionEnum?)value!
-                    ),
+                "signers" => (model, value) => SetSigners((global::PetstoreClient.Models.DocumentShapes)model, (global::System.Collections.Generic.List<global::System.Collections.Generic.List<global::PetstoreClient.Models.DocumentShapes.SignersEnum>>)value!),
+                "mode" => (model, value) => SetMode((global::PetstoreClient.Models.DocumentShapes)model, (global::PetstoreClient.Models.DocumentShapes.ModeEnum?)value!),
+                "validation" => (model, value) => SetValidation((global::PetstoreClient.Models.DocumentShapes)model, (string)value!),
+                "direction" => (model, value) => SetDirection((global::PetstoreClient.Models.DocumentShapes)model, (global::PetstoreClient.Models.DocumentShapes.DirectionEnum?)value!),
                 _ => property.Set,
             };
         }
@@ -2314,10 +1354,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DossierClassification NewDossierClassification();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Template")]
-    private static extern void SetTemplate(
-        global::PetstoreClient.Models.DossierClassification model,
-        global::PetstoreClient.Models.DossierClassification.TemplateEnum? value
-    );
+    private static extern void SetTemplate(global::PetstoreClient.Models.DossierClassification model, global::PetstoreClient.Models.DossierClassification.TemplateEnum? value);
 
     private static void ShapeDossierClassification(JsonTypeInfo typeInfo)
     {
@@ -2326,11 +1363,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "$template" => (model, value) =>
-                    SetTemplate(
-                        (global::PetstoreClient.Models.DossierClassification)model,
-                        (global::PetstoreClient.Models.DossierClassification.TemplateEnum?)value!
-                    ),
+                "$template" => (model, value) => SetTemplate((global::PetstoreClient.Models.DossierClassification)model, (global::PetstoreClient.Models.DossierClassification.TemplateEnum?)value!),
                 _ => property.Set,
             };
         }
@@ -2340,10 +1373,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DossierHighlight NewDossierHighlight();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Subject")]
-    private static extern void SetSubject(
-        global::PetstoreClient.Models.DossierHighlight model,
-        global::PetstoreClient.Models.DossierHighlightSubject value
-    );
+    private static extern void SetSubject(global::PetstoreClient.Models.DossierHighlight model, global::PetstoreClient.Models.DossierHighlightSubject value);
 
     private static void ShapeDossierHighlight(JsonTypeInfo typeInfo)
     {
@@ -2352,11 +1382,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "subject" => (model, value) =>
-                    SetSubject(
-                        (global::PetstoreClient.Models.DossierHighlight)model,
-                        (global::PetstoreClient.Models.DossierHighlightSubject)value!
-                    ),
+                "subject" => (model, value) => SetSubject((global::PetstoreClient.Models.DossierHighlight)model, (global::PetstoreClient.Models.DossierHighlightSubject)value!),
                 _ => property.Set,
             };
         }
@@ -2366,16 +1392,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DossierLetter NewDossierLetter();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Sheets")]
-    private static extern void SetSheets(
-        global::PetstoreClient.Models.DossierLetter model,
-        long value
-    );
+    private static extern void SetSheets(global::PetstoreClient.Models.DossierLetter model, long value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Signer")]
-    private static extern void SetSigner(
-        global::PetstoreClient.Models.DossierLetter model,
-        global::PetstoreClient.Models.DossierSigner value
-    );
+    private static extern void SetSigner(global::PetstoreClient.Models.DossierLetter model, global::PetstoreClient.Models.DossierSigner value);
 
     private static void ShapeDossierLetter(JsonTypeInfo typeInfo)
     {
@@ -2384,13 +1404,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "sheets" => (model, value) =>
-                    SetSheets((global::PetstoreClient.Models.DossierLetter)model, (long)value!),
-                "signer" => (model, value) =>
-                    SetSigner(
-                        (global::PetstoreClient.Models.DossierLetter)model,
-                        (global::PetstoreClient.Models.DossierSigner)value!
-                    ),
+                "sheets" => (model, value) => SetSheets((global::PetstoreClient.Models.DossierLetter)model, (long)value!),
+                "signer" => (model, value) => SetSigner((global::PetstoreClient.Models.DossierLetter)model, (global::PetstoreClient.Models.DossierSigner)value!),
                 _ => property.Set,
             };
         }
@@ -2400,16 +1415,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DossierLifetime NewDossierLifetime();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Seconds")]
-    private static extern void SetSeconds(
-        global::PetstoreClient.Models.DossierLifetime model,
-        global::PetstoreClient.Models.DossierSeconds value
-    );
+    private static extern void SetSeconds(global::PetstoreClient.Models.DossierLifetime model, global::PetstoreClient.Models.DossierSeconds value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Channels")]
-    private static extern void SetChannels(
-        global::PetstoreClient.Models.DossierLifetime model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.DossierLifetime.ChannelsEnum> value
-    );
+    private static extern void SetChannels(global::PetstoreClient.Models.DossierLifetime model, global::System.Collections.Generic.List<global::PetstoreClient.Models.DossierLifetime.ChannelsEnum> value);
 
     private static void ShapeDossierLifetime(JsonTypeInfo typeInfo)
     {
@@ -2418,17 +1427,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "seconds" => (model, value) =>
-                    SetSeconds(
-                        (global::PetstoreClient.Models.DossierLifetime)model,
-                        (global::PetstoreClient.Models.DossierSeconds)value!
-                    ),
-                "channels" => (model, value) =>
-                    SetChannels(
-                        (global::PetstoreClient.Models.DossierLifetime)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.DossierLifetime.ChannelsEnum>)
-                            value!
-                    ),
+                "seconds" => (model, value) => SetSeconds((global::PetstoreClient.Models.DossierLifetime)model, (global::PetstoreClient.Models.DossierSeconds)value!),
+                "channels" => (model, value) => SetChannels((global::PetstoreClient.Models.DossierLifetime)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.DossierLifetime.ChannelsEnum>)value!),
                 _ => property.Set,
             };
         }
@@ -2438,10 +1438,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DossierOrigin NewDossierOrigin();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_System2")]
-    private static extern void SetSystem2(
-        global::PetstoreClient.Models.DossierOrigin model,
-        global::PetstoreClient.Models.DossierOrigin.SystemEnum value
-    );
+    private static extern void SetSystem2(global::PetstoreClient.Models.DossierOrigin model, global::PetstoreClient.Models.DossierOrigin.SystemEnum value);
 
     private static void ShapeDossierOrigin(JsonTypeInfo typeInfo)
     {
@@ -2450,11 +1447,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "system" => (model, value) =>
-                    SetSystem2(
-                        (global::PetstoreClient.Models.DossierOrigin)model,
-                        (global::PetstoreClient.Models.DossierOrigin.SystemEnum)value!
-                    ),
+                "system" => (model, value) => SetSystem2((global::PetstoreClient.Models.DossierOrigin)model, (global::PetstoreClient.Models.DossierOrigin.SystemEnum)value!),
                 _ => property.Set,
             };
         }
@@ -2464,16 +1457,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DossierParcel NewDossierParcel();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Grams")]
-    private static extern void SetGrams(
-        global::PetstoreClient.Models.DossierParcel model,
-        long value
-    );
+    private static extern void SetGrams(global::PetstoreClient.Models.DossierParcel model, long value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Signer")]
-    private static extern void SetSigner(
-        global::PetstoreClient.Models.DossierParcel model,
-        global::PetstoreClient.Models.DossierSigner value
-    );
+    private static extern void SetSigner(global::PetstoreClient.Models.DossierParcel model, global::PetstoreClient.Models.DossierSigner value);
 
     private static void ShapeDossierParcel(JsonTypeInfo typeInfo)
     {
@@ -2482,13 +1469,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "grams" => (model, value) =>
-                    SetGrams((global::PetstoreClient.Models.DossierParcel)model, (long)value!),
-                "signer" => (model, value) =>
-                    SetSigner(
-                        (global::PetstoreClient.Models.DossierParcel)model,
-                        (global::PetstoreClient.Models.DossierSigner)value!
-                    ),
+                "grams" => (model, value) => SetGrams((global::PetstoreClient.Models.DossierParcel)model, (long)value!),
+                "signer" => (model, value) => SetSigner((global::PetstoreClient.Models.DossierParcel)model, (global::PetstoreClient.Models.DossierSigner)value!),
                 _ => property.Set,
             };
         }
@@ -2498,28 +1480,16 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DossierRecord NewDossierRecord();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Value")]
-    private static extern void SetValue(
-        global::PetstoreClient.Models.DossierRecord model,
-        decimal? value
-    );
+    private static extern void SetValue(global::PetstoreClient.Models.DossierRecord model, decimal? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Window")]
-    private static extern void SetWindow(
-        global::PetstoreClient.Models.DossierRecord model,
-        decimal value
-    );
+    private static extern void SetWindow(global::PetstoreClient.Models.DossierRecord model, decimal value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Annotations")]
-    private static extern void SetAnnotations(
-        global::PetstoreClient.Models.DossierRecord model,
-        global::System.Collections.Generic.Dictionary<string, string> value
-    );
+    private static extern void SetAnnotations(global::PetstoreClient.Models.DossierRecord model, global::System.Collections.Generic.Dictionary<string, string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Steps")]
-    private static extern void SetSteps(
-        global::PetstoreClient.Models.DossierRecord model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.DossierStep> value
-    );
+    private static extern void SetSteps(global::PetstoreClient.Models.DossierRecord model, global::System.Collections.Generic.List<global::PetstoreClient.Models.DossierStep> value);
 
     private static void ShapeDossierRecord(JsonTypeInfo typeInfo)
     {
@@ -2528,21 +1498,10 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "value" => (model, value) =>
-                    SetValue((global::PetstoreClient.Models.DossierRecord)model, (decimal?)value!),
-                "window" => (model, value) =>
-                    SetWindow((global::PetstoreClient.Models.DossierRecord)model, (decimal)value!),
-                "annotations" => (model, value) =>
-                    SetAnnotations(
-                        (global::PetstoreClient.Models.DossierRecord)model,
-                        (global::System.Collections.Generic.Dictionary<string, string>)value!
-                    ),
-                "steps" => (model, value) =>
-                    SetSteps(
-                        (global::PetstoreClient.Models.DossierRecord)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.DossierStep>)
-                            value!
-                    ),
+                "value" => (model, value) => SetValue((global::PetstoreClient.Models.DossierRecord)model, (decimal?)value!),
+                "window" => (model, value) => SetWindow((global::PetstoreClient.Models.DossierRecord)model, (decimal)value!),
+                "annotations" => (model, value) => SetAnnotations((global::PetstoreClient.Models.DossierRecord)model, (global::System.Collections.Generic.Dictionary<string, string>)value!),
+                "steps" => (model, value) => SetSteps((global::PetstoreClient.Models.DossierRecord)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.DossierStep>)value!),
                 _ => property.Set,
             };
         }
@@ -2552,22 +1511,13 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DossierRemainder NewDossierRemainder();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Other")]
-    private static extern void SetOther(
-        global::PetstoreClient.Models.DossierRemainder model,
-        string value
-    );
+    private static extern void SetOther(global::PetstoreClient.Models.DossierRemainder model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Form")]
-    private static extern void SetForm(
-        global::PetstoreClient.Models.DossierRemainder model,
-        global::PetstoreClient.Models.DossierFormType? value
-    );
+    private static extern void SetForm(global::PetstoreClient.Models.DossierRemainder model, global::PetstoreClient.Models.DossierFormType? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Seal")]
-    private static extern void SetSeal(
-        global::PetstoreClient.Models.DossierRemainder model,
-        byte[] value
-    );
+    private static extern void SetSeal(global::PetstoreClient.Models.DossierRemainder model, byte[] value);
 
     private static void ShapeDossierRemainder(JsonTypeInfo typeInfo)
     {
@@ -2576,15 +1526,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "other" => (model, value) =>
-                    SetOther((global::PetstoreClient.Models.DossierRemainder)model, (string)value!),
-                "form" => (model, value) =>
-                    SetForm(
-                        (global::PetstoreClient.Models.DossierRemainder)model,
-                        (global::PetstoreClient.Models.DossierFormType?)value!
-                    ),
-                "seal" => (model, value) =>
-                    SetSeal((global::PetstoreClient.Models.DossierRemainder)model, (byte[])value!),
+                "other" => (model, value) => SetOther((global::PetstoreClient.Models.DossierRemainder)model, (string)value!),
+                "form" => (model, value) => SetForm((global::PetstoreClient.Models.DossierRemainder)model, (global::PetstoreClient.Models.DossierFormType?)value!),
+                "seal" => (model, value) => SetSeal((global::PetstoreClient.Models.DossierRemainder)model, (byte[])value!),
                 _ => property.Set,
             };
         }
@@ -2594,10 +1538,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DossierSigner NewDossierSigner();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Initials")]
-    private static extern void SetInitials(
-        global::PetstoreClient.Models.DossierSigner model,
-        string value
-    );
+    private static extern void SetInitials(global::PetstoreClient.Models.DossierSigner model, string value);
 
     private static void ShapeDossierSigner(JsonTypeInfo typeInfo)
     {
@@ -2606,8 +1547,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "initials" => (model, value) =>
-                    SetInitials((global::PetstoreClient.Models.DossierSigner)model, (string)value!),
+                "initials" => (model, value) => SetInitials((global::PetstoreClient.Models.DossierSigner)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -2617,10 +1557,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DossierStanding NewDossierStanding();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Credit")]
-    private static extern void SetCredit(
-        global::PetstoreClient.Models.DossierStanding model,
-        string value
-    );
+    private static extern void SetCredit(global::PetstoreClient.Models.DossierStanding model, string value);
 
     private static void ShapeDossierStanding(JsonTypeInfo typeInfo)
     {
@@ -2629,8 +1566,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "credit" => (model, value) =>
-                    SetCredit((global::PetstoreClient.Models.DossierStanding)model, (string)value!),
+                "credit" => (model, value) => SetCredit((global::PetstoreClient.Models.DossierStanding)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -2640,58 +1576,31 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DossierStep NewDossierStep();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Outputs")]
-    private static extern void SetOutputs(
-        global::PetstoreClient.Models.DossierStep model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetOutputs(global::PetstoreClient.Models.DossierStep model, global::System.Collections.Generic.List<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Gate")]
-    private static extern void SetGate(
-        global::PetstoreClient.Models.DossierStep model,
-        global::PetstoreClient.Models.DossierStepGate value
-    );
+    private static extern void SetGate(global::PetstoreClient.Models.DossierStep model, global::PetstoreClient.Models.DossierStepGate value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Effect")]
-    private static extern void SetEffect(
-        global::PetstoreClient.Models.DossierStep model,
-        global::PetstoreClient.Models.DossierStep.EffectEnum? value
-    );
+    private static extern void SetEffect(global::PetstoreClient.Models.DossierStep model, global::PetstoreClient.Models.DossierStep.EffectEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Kind")]
-    private static extern void SetKind(
-        global::PetstoreClient.Models.DossierStep model,
-        global::PetstoreClient.Models.DossierStepKind? value
-    );
+    private static extern void SetKind(global::PetstoreClient.Models.DossierStep model, global::PetstoreClient.Models.DossierStepKind? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Verdict")]
-    private static extern void SetVerdict(
-        global::PetstoreClient.Models.DossierStep model,
-        global::PetstoreClient.Models.DossierVerdict value
-    );
+    private static extern void SetVerdict(global::PetstoreClient.Models.DossierStep model, global::PetstoreClient.Models.DossierVerdict value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Phase")]
-    private static extern void SetPhase(
-        global::PetstoreClient.Models.DossierStep model,
-        global::PetstoreClient.Models.DossierStepKind? value
-    );
+    private static extern void SetPhase(global::PetstoreClient.Models.DossierStep model, global::PetstoreClient.Models.DossierStepKind? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Labels")]
-    private static extern void SetLabels(
-        global::PetstoreClient.Models.DossierStep model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetLabels(global::PetstoreClient.Models.DossierStep model, global::System.Collections.Generic.List<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Mode")]
-    private static extern void SetMode(
-        global::PetstoreClient.Models.DossierStep model,
-        global::PetstoreClient.Models.DossierMode? value
-    );
+    private static extern void SetMode(global::PetstoreClient.Models.DossierStep model, global::PetstoreClient.Models.DossierMode? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Tag")]
-    private static extern void SetTag(
-        global::PetstoreClient.Models.DossierStep model,
-        global::PetstoreClient.Models.DossierTag value
-    );
+    private static extern void SetTag(global::PetstoreClient.Models.DossierStep model, global::PetstoreClient.Models.DossierTag value);
 
     private static void ShapeDossierStep(JsonTypeInfo typeInfo)
     {
@@ -2700,51 +1609,15 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "outputs" => (model, value) =>
-                    SetOutputs(
-                        (global::PetstoreClient.Models.DossierStep)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
-                "gate" => (model, value) =>
-                    SetGate(
-                        (global::PetstoreClient.Models.DossierStep)model,
-                        (global::PetstoreClient.Models.DossierStepGate)value!
-                    ),
-                "effect" => (model, value) =>
-                    SetEffect(
-                        (global::PetstoreClient.Models.DossierStep)model,
-                        (global::PetstoreClient.Models.DossierStep.EffectEnum?)value!
-                    ),
-                "kind" => (model, value) =>
-                    SetKind(
-                        (global::PetstoreClient.Models.DossierStep)model,
-                        (global::PetstoreClient.Models.DossierStepKind?)value!
-                    ),
-                "verdict" => (model, value) =>
-                    SetVerdict(
-                        (global::PetstoreClient.Models.DossierStep)model,
-                        (global::PetstoreClient.Models.DossierVerdict)value!
-                    ),
-                "phase" => (model, value) =>
-                    SetPhase(
-                        (global::PetstoreClient.Models.DossierStep)model,
-                        (global::PetstoreClient.Models.DossierStepKind?)value!
-                    ),
-                "labels" => (model, value) =>
-                    SetLabels(
-                        (global::PetstoreClient.Models.DossierStep)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
-                "mode" => (model, value) =>
-                    SetMode(
-                        (global::PetstoreClient.Models.DossierStep)model,
-                        (global::PetstoreClient.Models.DossierMode?)value!
-                    ),
-                "tag" => (model, value) =>
-                    SetTag(
-                        (global::PetstoreClient.Models.DossierStep)model,
-                        (global::PetstoreClient.Models.DossierTag)value!
-                    ),
+                "outputs" => (model, value) => SetOutputs((global::PetstoreClient.Models.DossierStep)model, (global::System.Collections.Generic.List<string>)value!),
+                "gate" => (model, value) => SetGate((global::PetstoreClient.Models.DossierStep)model, (global::PetstoreClient.Models.DossierStepGate)value!),
+                "effect" => (model, value) => SetEffect((global::PetstoreClient.Models.DossierStep)model, (global::PetstoreClient.Models.DossierStep.EffectEnum?)value!),
+                "kind" => (model, value) => SetKind((global::PetstoreClient.Models.DossierStep)model, (global::PetstoreClient.Models.DossierStepKind?)value!),
+                "verdict" => (model, value) => SetVerdict((global::PetstoreClient.Models.DossierStep)model, (global::PetstoreClient.Models.DossierVerdict)value!),
+                "phase" => (model, value) => SetPhase((global::PetstoreClient.Models.DossierStep)model, (global::PetstoreClient.Models.DossierStepKind?)value!),
+                "labels" => (model, value) => SetLabels((global::PetstoreClient.Models.DossierStep)model, (global::System.Collections.Generic.List<string>)value!),
+                "mode" => (model, value) => SetMode((global::PetstoreClient.Models.DossierStep)model, (global::PetstoreClient.Models.DossierMode?)value!),
+                "tag" => (model, value) => SetTag((global::PetstoreClient.Models.DossierStep)model, (global::PetstoreClient.Models.DossierTag)value!),
                 _ => property.Set,
             };
         }
@@ -2754,10 +1627,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DossierStepGate NewDossierStepGate();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Condition")]
-    private static extern void SetCondition(
-        global::PetstoreClient.Models.DossierStepGate model,
-        string value
-    );
+    private static extern void SetCondition(global::PetstoreClient.Models.DossierStepGate model, string value);
 
     private static void ShapeDossierStepGate(JsonTypeInfo typeInfo)
     {
@@ -2766,11 +1636,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "condition" => (model, value) =>
-                    SetCondition(
-                        (global::PetstoreClient.Models.DossierStepGate)model,
-                        (string)value!
-                    ),
+                "condition" => (model, value) => SetCondition((global::PetstoreClient.Models.DossierStepGate)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -2780,10 +1646,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DossierTag NewDossierTag();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Text")]
-    private static extern void SetText(
-        global::PetstoreClient.Models.DossierTag model,
-        string value
-    );
+    private static extern void SetText(global::PetstoreClient.Models.DossierTag model, string value);
 
     private static void ShapeDossierTag(JsonTypeInfo typeInfo)
     {
@@ -2792,8 +1655,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "text" => (model, value) =>
-                    SetText((global::PetstoreClient.Models.DossierTag)model, (string)value!),
+                "text" => (model, value) => SetText((global::PetstoreClient.Models.DossierTag)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -2803,22 +1665,13 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.DryFood NewDryFood();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_FoodType")]
-    private static extern void SetFoodType(
-        global::PetstoreClient.Models.DryFood model,
-        string value
-    );
+    private static extern void SetFoodType(global::PetstoreClient.Models.DryFood model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_WeightKg")]
-    private static extern void SetWeightKg(
-        global::PetstoreClient.Models.DryFood model,
-        double value
-    );
+    private static extern void SetWeightKg(global::PetstoreClient.Models.DryFood model, double value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_PricePerKg")]
-    private static extern void SetPricePerKg(
-        global::PetstoreClient.Models.DryFood model,
-        decimal? value
-    );
+    private static extern void SetPricePerKg(global::PetstoreClient.Models.DryFood model, decimal? value);
 
     private static void ShapeDryFood(JsonTypeInfo typeInfo)
     {
@@ -2827,12 +1680,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "foodType" => (model, value) =>
-                    SetFoodType((global::PetstoreClient.Models.DryFood)model, (string)value!),
-                "weightKg" => (model, value) =>
-                    SetWeightKg((global::PetstoreClient.Models.DryFood)model, (double)value!),
-                "pricePerKg" => (model, value) =>
-                    SetPricePerKg((global::PetstoreClient.Models.DryFood)model, (decimal?)value!),
+                "foodType" => (model, value) => SetFoodType((global::PetstoreClient.Models.DryFood)model, (string)value!),
+                "weightKg" => (model, value) => SetWeightKg((global::PetstoreClient.Models.DryFood)model, (double)value!),
+                "pricePerKg" => (model, value) => SetPricePerKg((global::PetstoreClient.Models.DryFood)model, (decimal?)value!),
                 _ => property.Set,
             };
         }
@@ -2842,22 +1692,13 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.EdgeCases NewEdgeCases();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_FreeFormAny")]
-    private static extern void SetFreeFormAny(
-        global::PetstoreClient.Models.EdgeCases model,
-        object value
-    );
+    private static extern void SetFreeFormAny(global::PetstoreClient.Models.EdgeCases model, object value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_FavoriteColor")]
-    private static extern void SetFavoriteColor(
-        global::PetstoreClient.Models.EdgeCases model,
-        global::PetstoreClient.Models.Color? value
-    );
+    private static extern void SetFavoriteColor(global::PetstoreClient.Models.EdgeCases model, global::PetstoreClient.Models.Color? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_PermissionsNote")]
-    private static extern void SetPermissionsNote(
-        global::PetstoreClient.Models.EdgeCases model,
-        string value
-    );
+    private static extern void SetPermissionsNote(global::PetstoreClient.Models.EdgeCases model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_And")]
     private static extern void SetAnd(global::PetstoreClient.Models.EdgeCases model, bool? value);
@@ -2869,37 +1710,22 @@ internal static class ModelShapes
     private static extern void SetNot(global::PetstoreClient.Models.EdgeCases model, bool? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Class")]
-    private static extern void SetClass(
-        global::PetstoreClient.Models.EdgeCases model,
-        string value
-    );
+    private static extern void SetClass(global::PetstoreClient.Models.EdgeCases model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Return")]
-    private static extern void SetReturn(
-        global::PetstoreClient.Models.EdgeCases model,
-        string value
-    );
+    private static extern void SetReturn(global::PetstoreClient.Models.EdgeCases model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_RetryAfter")]
-    private static extern void SetRetryAfter(
-        global::PetstoreClient.Models.EdgeCases model,
-        global::System.TimeSpan? value
-    );
+    private static extern void SetRetryAfter(global::PetstoreClient.Models.EdgeCases model, global::System.TimeSpan? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ExpiresAt")]
-    private static extern void SetExpiresAt(
-        global::PetstoreClient.Models.EdgeCases model,
-        global::System.DateTimeOffset? value
-    );
+    private static extern void SetExpiresAt(global::PetstoreClient.Models.EdgeCases model, global::System.DateTimeOffset? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_N2fa")]
     private static extern void SetN2fa(global::PetstoreClient.Models.EdgeCases model, bool? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Separator")]
-    private static extern void SetSeparator(
-        global::PetstoreClient.Models.EdgeCases model,
-        global::PetstoreClient.Models.Separator? value
-    );
+    private static extern void SetSeparator(global::PetstoreClient.Models.EdgeCases model, global::PetstoreClient.Models.Separator? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Null")]
     private static extern void SetNull(global::PetstoreClient.Models.EdgeCases model, string value);
@@ -2911,28 +1737,16 @@ internal static class ModelShapes
     private static extern void SetFalse(global::PetstoreClient.Models.EdgeCases model, bool? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_LastError")]
-    private static extern void SetLastError(
-        global::PetstoreClient.Models.EdgeCases model,
-        global::PetstoreClient.Models.Error value
-    );
+    private static extern void SetLastError(global::PetstoreClient.Models.EdgeCases model, global::PetstoreClient.Models.Error value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Outcome")]
-    private static extern void SetOutcome(
-        global::PetstoreClient.Models.EdgeCases model,
-        global::PetstoreClient.Models.Result value
-    );
+    private static extern void SetOutcome(global::PetstoreClient.Models.EdgeCases model, global::PetstoreClient.Models.Result value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Cutoff")]
-    private static extern void SetCutoff(
-        global::PetstoreClient.Models.EdgeCases model,
-        global::System.TimeOnly? value
-    );
+    private static extern void SetCutoff(global::PetstoreClient.Models.EdgeCases model, global::System.TimeOnly? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Phase")]
-    private static extern void SetPhase(
-        global::PetstoreClient.Models.EdgeCases model,
-        global::PetstoreClient.Models.EdgeCases.PhaseEnum? value
-    );
+    private static extern void SetPhase(global::PetstoreClient.Models.EdgeCases model, global::PetstoreClient.Models.EdgeCases.PhaseEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Slug")]
     private static extern void SetSlug(global::PetstoreClient.Models.EdgeCases model, string value);
@@ -2944,73 +1758,26 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "freeFormAny" => (model, value) =>
-                    SetFreeFormAny((global::PetstoreClient.Models.EdgeCases)model, (object)value!),
-                "favoriteColor" => (model, value) =>
-                    SetFavoriteColor(
-                        (global::PetstoreClient.Models.EdgeCases)model,
-                        (global::PetstoreClient.Models.Color?)value!
-                    ),
-                "permissionsNote" => (model, value) =>
-                    SetPermissionsNote(
-                        (global::PetstoreClient.Models.EdgeCases)model,
-                        (string)value!
-                    ),
-                "and" => (model, value) =>
-                    SetAnd((global::PetstoreClient.Models.EdgeCases)model, (bool?)value!),
-                "or" => (model, value) =>
-                    SetOr((global::PetstoreClient.Models.EdgeCases)model, (bool?)value!),
-                "not" => (model, value) =>
-                    SetNot((global::PetstoreClient.Models.EdgeCases)model, (bool?)value!),
-                "class" => (model, value) =>
-                    SetClass((global::PetstoreClient.Models.EdgeCases)model, (string)value!),
-                "return" => (model, value) =>
-                    SetReturn((global::PetstoreClient.Models.EdgeCases)model, (string)value!),
-                "retryAfter" => (model, value) =>
-                    SetRetryAfter(
-                        (global::PetstoreClient.Models.EdgeCases)model,
-                        (global::System.TimeSpan?)value!
-                    ),
-                "expiresAt" => (model, value) =>
-                    SetExpiresAt(
-                        (global::PetstoreClient.Models.EdgeCases)model,
-                        (global::System.DateTimeOffset?)value!
-                    ),
-                "2fa" => (model, value) =>
-                    SetN2fa((global::PetstoreClient.Models.EdgeCases)model, (bool?)value!),
-                "separator" => (model, value) =>
-                    SetSeparator(
-                        (global::PetstoreClient.Models.EdgeCases)model,
-                        (global::PetstoreClient.Models.Separator?)value!
-                    ),
-                "null" => (model, value) =>
-                    SetNull((global::PetstoreClient.Models.EdgeCases)model, (string)value!),
-                "true" => (model, value) =>
-                    SetTrue((global::PetstoreClient.Models.EdgeCases)model, (bool?)value!),
-                "false" => (model, value) =>
-                    SetFalse((global::PetstoreClient.Models.EdgeCases)model, (bool?)value!),
-                "lastError" => (model, value) =>
-                    SetLastError(
-                        (global::PetstoreClient.Models.EdgeCases)model,
-                        (global::PetstoreClient.Models.Error)value!
-                    ),
-                "outcome" => (model, value) =>
-                    SetOutcome(
-                        (global::PetstoreClient.Models.EdgeCases)model,
-                        (global::PetstoreClient.Models.Result)value!
-                    ),
-                "cutoff" => (model, value) =>
-                    SetCutoff(
-                        (global::PetstoreClient.Models.EdgeCases)model,
-                        (global::System.TimeOnly?)value!
-                    ),
-                "phase" => (model, value) =>
-                    SetPhase(
-                        (global::PetstoreClient.Models.EdgeCases)model,
-                        (global::PetstoreClient.Models.EdgeCases.PhaseEnum?)value!
-                    ),
-                "slug" => (model, value) =>
-                    SetSlug((global::PetstoreClient.Models.EdgeCases)model, (string)value!),
+                "freeFormAny" => (model, value) => SetFreeFormAny((global::PetstoreClient.Models.EdgeCases)model, (object)value!),
+                "favoriteColor" => (model, value) => SetFavoriteColor((global::PetstoreClient.Models.EdgeCases)model, (global::PetstoreClient.Models.Color?)value!),
+                "permissionsNote" => (model, value) => SetPermissionsNote((global::PetstoreClient.Models.EdgeCases)model, (string)value!),
+                "and" => (model, value) => SetAnd((global::PetstoreClient.Models.EdgeCases)model, (bool?)value!),
+                "or" => (model, value) => SetOr((global::PetstoreClient.Models.EdgeCases)model, (bool?)value!),
+                "not" => (model, value) => SetNot((global::PetstoreClient.Models.EdgeCases)model, (bool?)value!),
+                "class" => (model, value) => SetClass((global::PetstoreClient.Models.EdgeCases)model, (string)value!),
+                "return" => (model, value) => SetReturn((global::PetstoreClient.Models.EdgeCases)model, (string)value!),
+                "retryAfter" => (model, value) => SetRetryAfter((global::PetstoreClient.Models.EdgeCases)model, (global::System.TimeSpan?)value!),
+                "expiresAt" => (model, value) => SetExpiresAt((global::PetstoreClient.Models.EdgeCases)model, (global::System.DateTimeOffset?)value!),
+                "2fa" => (model, value) => SetN2fa((global::PetstoreClient.Models.EdgeCases)model, (bool?)value!),
+                "separator" => (model, value) => SetSeparator((global::PetstoreClient.Models.EdgeCases)model, (global::PetstoreClient.Models.Separator?)value!),
+                "null" => (model, value) => SetNull((global::PetstoreClient.Models.EdgeCases)model, (string)value!),
+                "true" => (model, value) => SetTrue((global::PetstoreClient.Models.EdgeCases)model, (bool?)value!),
+                "false" => (model, value) => SetFalse((global::PetstoreClient.Models.EdgeCases)model, (bool?)value!),
+                "lastError" => (model, value) => SetLastError((global::PetstoreClient.Models.EdgeCases)model, (global::PetstoreClient.Models.Error)value!),
+                "outcome" => (model, value) => SetOutcome((global::PetstoreClient.Models.EdgeCases)model, (global::PetstoreClient.Models.Result)value!),
+                "cutoff" => (model, value) => SetCutoff((global::PetstoreClient.Models.EdgeCases)model, (global::System.TimeOnly?)value!),
+                "phase" => (model, value) => SetPhase((global::PetstoreClient.Models.EdgeCases)model, (global::PetstoreClient.Models.EdgeCases.PhaseEnum?)value!),
+                "slug" => (model, value) => SetSlug((global::PetstoreClient.Models.EdgeCases)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3023,10 +1790,7 @@ internal static class ModelShapes
     private static extern void SetName(global::PetstoreClient.Models.Employee model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Department")]
-    private static extern void SetDepartment(
-        global::PetstoreClient.Models.Employee model,
-        global::PetstoreClient.Models.Department value
-    );
+    private static extern void SetDepartment(global::PetstoreClient.Models.Employee model, global::PetstoreClient.Models.Department value);
 
     private static void ShapeEmployee(JsonTypeInfo typeInfo)
     {
@@ -3035,13 +1799,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "name" => (model, value) =>
-                    SetName((global::PetstoreClient.Models.Employee)model, (string)value!),
-                "department" => (model, value) =>
-                    SetDepartment(
-                        (global::PetstoreClient.Models.Employee)model,
-                        (global::PetstoreClient.Models.Department)value!
-                    ),
+                "name" => (model, value) => SetName((global::PetstoreClient.Models.Employee)model, (string)value!),
+                "department" => (model, value) => SetDepartment((global::PetstoreClient.Models.Employee)model, (global::PetstoreClient.Models.Department)value!),
                 _ => property.Set,
             };
         }
@@ -3051,16 +1810,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.EnumFlags NewEnumFlags();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Flag")]
-    private static extern void SetFlag(
-        global::PetstoreClient.Models.EnumFlags model,
-        global::PetstoreClient.Models.EnumFlags.FlagEnum value
-    );
+    private static extern void SetFlag(global::PetstoreClient.Models.EnumFlags model, global::PetstoreClient.Models.EnumFlags.FlagEnum value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Ratio")]
-    private static extern void SetRatio(
-        global::PetstoreClient.Models.EnumFlags model,
-        global::PetstoreClient.Models.EnumFlags.RatioEnum? value
-    );
+    private static extern void SetRatio(global::PetstoreClient.Models.EnumFlags model, global::PetstoreClient.Models.EnumFlags.RatioEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Name")]
     private static extern void SetName(global::PetstoreClient.Models.EnumFlags model, string value);
@@ -3072,18 +1825,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "flag" => (model, value) =>
-                    SetFlag(
-                        (global::PetstoreClient.Models.EnumFlags)model,
-                        (global::PetstoreClient.Models.EnumFlags.FlagEnum)value!
-                    ),
-                "ratio" => (model, value) =>
-                    SetRatio(
-                        (global::PetstoreClient.Models.EnumFlags)model,
-                        (global::PetstoreClient.Models.EnumFlags.RatioEnum?)value!
-                    ),
-                "name" => (model, value) =>
-                    SetName((global::PetstoreClient.Models.EnumFlags)model, (string)value!),
+                "flag" => (model, value) => SetFlag((global::PetstoreClient.Models.EnumFlags)model, (global::PetstoreClient.Models.EnumFlags.FlagEnum)value!),
+                "ratio" => (model, value) => SetRatio((global::PetstoreClient.Models.EnumFlags)model, (global::PetstoreClient.Models.EnumFlags.RatioEnum?)value!),
+                "name" => (model, value) => SetName((global::PetstoreClient.Models.EnumFlags)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3093,10 +1837,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Environment NewEnvironment();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Region")]
-    private static extern void SetRegion(
-        global::PetstoreClient.Models.Environment model,
-        string value
-    );
+    private static extern void SetRegion(global::PetstoreClient.Models.Environment model, string value);
 
     private static void ShapeEnvironment(JsonTypeInfo typeInfo)
     {
@@ -3105,8 +1846,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "region" => (model, value) =>
-                    SetRegion((global::PetstoreClient.Models.Environment)model, (string)value!),
+                "region" => (model, value) => SetRegion((global::PetstoreClient.Models.Environment)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3116,16 +1856,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.EpisodeEntry NewEpisodeEntry();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_LegacyCode")]
-    private static extern void SetLegacyCode(
-        global::PetstoreClient.Models.EpisodeEntry model,
-        string value
-    );
+    private static extern void SetLegacyCode(global::PetstoreClient.Models.EpisodeEntry model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Type")]
-    private static extern void SetType(
-        global::PetstoreClient.Models.EpisodeEntry model,
-        global::PetstoreClient.Models.EpisodeEntry.TypeEnum value
-    );
+    private static extern void SetType(global::PetstoreClient.Models.EpisodeEntry model, global::PetstoreClient.Models.EpisodeEntry.TypeEnum value);
 
     private static void ShapeEpisodeEntry(JsonTypeInfo typeInfo)
     {
@@ -3134,16 +1868,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "legacyCode" => (model, value) =>
-                    SetLegacyCode(
-                        (global::PetstoreClient.Models.EpisodeEntry)model,
-                        (string)value!
-                    ),
-                "type" => (model, value) =>
-                    SetType(
-                        (global::PetstoreClient.Models.EpisodeEntry)model,
-                        (global::PetstoreClient.Models.EpisodeEntry.TypeEnum)value!
-                    ),
+                "legacyCode" => (model, value) => SetLegacyCode((global::PetstoreClient.Models.EpisodeEntry)model, (string)value!),
+                "type" => (model, value) => SetType((global::PetstoreClient.Models.EpisodeEntry)model, (global::PetstoreClient.Models.EpisodeEntry.TypeEnum)value!),
                 _ => property.Set,
             };
         }
@@ -3165,10 +1891,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "code" => (model, value) =>
-                    SetCode((global::PetstoreClient.Models.Error)model, (int?)value!),
-                "message" => (model, value) =>
-                    SetMessage((global::PetstoreClient.Models.Error)model, (string)value!),
+                "code" => (model, value) => SetCode((global::PetstoreClient.Models.Error)model, (int?)value!),
+                "message" => (model, value) => SetMessage((global::PetstoreClient.Models.Error)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3187,8 +1911,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "size" => (model, value) =>
-                    SetSize((global::PetstoreClient.Models.File)model, (long?)value!),
+                "size" => (model, value) => SetSize((global::PetstoreClient.Models.File)model, (long?)value!),
                 _ => property.Set,
             };
         }
@@ -3207,8 +1930,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "checksum" => (model, value) =>
-                    SetChecksum((global::PetstoreClient.Models.File2)model, (string)value!),
+                "checksum" => (model, value) => SetChecksum((global::PetstoreClient.Models.File2)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3218,70 +1940,37 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.FormatDefaults NewFormatDefaults();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Identifier")]
-    private static extern void SetIdentifier(
-        global::PetstoreClient.Models.FormatDefaults model,
-        global::System.Guid? value
-    );
+    private static extern void SetIdentifier(global::PetstoreClient.Models.FormatDefaults model, global::System.Guid? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Homepage")]
-    private static extern void SetHomepage(
-        global::PetstoreClient.Models.FormatDefaults model,
-        global::System.Uri value
-    );
+    private static extern void SetHomepage(global::PetstoreClient.Models.FormatDefaults model, global::System.Uri value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Alarm")]
-    private static extern void SetAlarm(
-        global::PetstoreClient.Models.FormatDefaults model,
-        global::System.TimeOnly? value
-    );
+    private static extern void SetAlarm(global::PetstoreClient.Models.FormatDefaults model, global::System.TimeOnly? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Interval")]
-    private static extern void SetInterval(
-        global::PetstoreClient.Models.FormatDefaults model,
-        global::System.TimeSpan? value
-    );
+    private static extern void SetInterval(global::PetstoreClient.Models.FormatDefaults model, global::System.TimeSpan? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Token")]
-    private static extern void SetToken(
-        global::PetstoreClient.Models.FormatDefaults model,
-        byte[] value
-    );
+    private static extern void SetToken(global::PetstoreClient.Models.FormatDefaults model, byte[] value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Gateway")]
-    private static extern void SetGateway(
-        global::PetstoreClient.Models.FormatDefaults model,
-        global::System.Net.IPAddress value
-    );
+    private static extern void SetGateway(global::PetstoreClient.Models.FormatDefaults model, global::System.Net.IPAddress value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Relay")]
-    private static extern void SetRelay(
-        global::PetstoreClient.Models.FormatDefaults model,
-        global::System.Net.IPAddress value
-    );
+    private static extern void SetRelay(global::PetstoreClient.Models.FormatDefaults model, global::System.Net.IPAddress value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Fee")]
-    private static extern void SetFee(
-        global::PetstoreClient.Models.FormatDefaults model,
-        decimal? value
-    );
+    private static extern void SetFee(global::PetstoreClient.Models.FormatDefaults model, decimal? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Total")]
-    private static extern void SetTotal(
-        global::PetstoreClient.Models.FormatDefaults model,
-        decimal? value
-    );
+    private static extern void SetTotal(global::PetstoreClient.Models.FormatDefaults model, decimal? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_CreatedOn")]
-    private static extern void SetCreatedOn(
-        global::PetstoreClient.Models.FormatDefaults model,
-        global::System.DateOnly? value
-    );
+    private static extern void SetCreatedOn(global::PetstoreClient.Models.FormatDefaults model, global::System.DateOnly? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_CreatedAt")]
-    private static extern void SetCreatedAt(
-        global::PetstoreClient.Models.FormatDefaults model,
-        global::System.DateTimeOffset? value
-    );
+    private static extern void SetCreatedAt(global::PetstoreClient.Models.FormatDefaults model, global::System.DateTimeOffset? value);
 
     private static void ShapeFormatDefaults(JsonTypeInfo typeInfo)
     {
@@ -3290,52 +1979,17 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "identifier" => (model, value) =>
-                    SetIdentifier(
-                        (global::PetstoreClient.Models.FormatDefaults)model,
-                        (global::System.Guid?)value!
-                    ),
-                "homepage" => (model, value) =>
-                    SetHomepage(
-                        (global::PetstoreClient.Models.FormatDefaults)model,
-                        (global::System.Uri)value!
-                    ),
-                "alarm" => (model, value) =>
-                    SetAlarm(
-                        (global::PetstoreClient.Models.FormatDefaults)model,
-                        (global::System.TimeOnly?)value!
-                    ),
-                "interval" => (model, value) =>
-                    SetInterval(
-                        (global::PetstoreClient.Models.FormatDefaults)model,
-                        (global::System.TimeSpan?)value!
-                    ),
-                "token" => (model, value) =>
-                    SetToken((global::PetstoreClient.Models.FormatDefaults)model, (byte[])value!),
-                "gateway" => (model, value) =>
-                    SetGateway(
-                        (global::PetstoreClient.Models.FormatDefaults)model,
-                        (global::System.Net.IPAddress)value!
-                    ),
-                "relay" => (model, value) =>
-                    SetRelay(
-                        (global::PetstoreClient.Models.FormatDefaults)model,
-                        (global::System.Net.IPAddress)value!
-                    ),
-                "fee" => (model, value) =>
-                    SetFee((global::PetstoreClient.Models.FormatDefaults)model, (decimal?)value!),
-                "total" => (model, value) =>
-                    SetTotal((global::PetstoreClient.Models.FormatDefaults)model, (decimal?)value!),
-                "createdOn" => (model, value) =>
-                    SetCreatedOn(
-                        (global::PetstoreClient.Models.FormatDefaults)model,
-                        (global::System.DateOnly?)value!
-                    ),
-                "createdAt" => (model, value) =>
-                    SetCreatedAt(
-                        (global::PetstoreClient.Models.FormatDefaults)model,
-                        (global::System.DateTimeOffset?)value!
-                    ),
+                "identifier" => (model, value) => SetIdentifier((global::PetstoreClient.Models.FormatDefaults)model, (global::System.Guid?)value!),
+                "homepage" => (model, value) => SetHomepage((global::PetstoreClient.Models.FormatDefaults)model, (global::System.Uri)value!),
+                "alarm" => (model, value) => SetAlarm((global::PetstoreClient.Models.FormatDefaults)model, (global::System.TimeOnly?)value!),
+                "interval" => (model, value) => SetInterval((global::PetstoreClient.Models.FormatDefaults)model, (global::System.TimeSpan?)value!),
+                "token" => (model, value) => SetToken((global::PetstoreClient.Models.FormatDefaults)model, (byte[])value!),
+                "gateway" => (model, value) => SetGateway((global::PetstoreClient.Models.FormatDefaults)model, (global::System.Net.IPAddress)value!),
+                "relay" => (model, value) => SetRelay((global::PetstoreClient.Models.FormatDefaults)model, (global::System.Net.IPAddress)value!),
+                "fee" => (model, value) => SetFee((global::PetstoreClient.Models.FormatDefaults)model, (decimal?)value!),
+                "total" => (model, value) => SetTotal((global::PetstoreClient.Models.FormatDefaults)model, (decimal?)value!),
+                "createdOn" => (model, value) => SetCreatedOn((global::PetstoreClient.Models.FormatDefaults)model, (global::System.DateOnly?)value!),
+                "createdAt" => (model, value) => SetCreatedAt((global::PetstoreClient.Models.FormatDefaults)model, (global::System.DateTimeOffset?)value!),
                 _ => property.Set,
             };
         }
@@ -3348,10 +2002,7 @@ internal static class ModelShapes
     private static extern void SetLabel(global::PetstoreClient.Models.Freeform model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AdditionalProperties")]
-    private static extern void SetAdditionalProperties(
-        global::PetstoreClient.Models.Freeform model,
-        global::System.Collections.Generic.Dictionary<string, object> value
-    );
+    private static extern void SetAdditionalProperties(global::PetstoreClient.Models.Freeform model, global::System.Collections.Generic.Dictionary<string, object> value);
 
     private static void ShapeFreeform(JsonTypeInfo typeInfo)
     {
@@ -3360,13 +2011,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                _ when property.IsExtensionData => (model, value) =>
-                    SetAdditionalProperties(
-                        (global::PetstoreClient.Models.Freeform)model,
-                        (global::System.Collections.Generic.Dictionary<string, object>)value!
-                    ),
-                "label" => (model, value) =>
-                    SetLabel((global::PetstoreClient.Models.Freeform)model, (string)value!),
+                _ when property.IsExtensionData => (model, value) => SetAdditionalProperties((global::PetstoreClient.Models.Freeform)model, (global::System.Collections.Generic.Dictionary<string, object>)value!),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.Freeform)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3376,10 +2022,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.GetStagingPetInfoServerModel NewGetStagingPetInfoServerModel();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Region")]
-    private static extern void SetRegion(
-        global::PetstoreClient.Models.GetStagingPetInfoServerModel model,
-        string value
-    );
+    private static extern void SetRegion(global::PetstoreClient.Models.GetStagingPetInfoServerModel model, string value);
 
     private static void ShapeGetStagingPetInfoServerModel(JsonTypeInfo typeInfo)
     {
@@ -3388,11 +2031,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "region" => (model, value) =>
-                    SetRegion(
-                        (global::PetstoreClient.Models.GetStagingPetInfoServerModel)model,
-                        (string)value!
-                    ),
+                "region" => (model, value) => SetRegion((global::PetstoreClient.Models.GetStagingPetInfoServerModel)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3402,10 +2041,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.GetWorkspaceWindowParameter NewGetWorkspaceWindowParameter();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_From")]
-    private static extern void SetFrom(
-        global::PetstoreClient.Models.GetWorkspaceWindowParameter model,
-        string value
-    );
+    private static extern void SetFrom(global::PetstoreClient.Models.GetWorkspaceWindowParameter model, string value);
 
     private static void ShapeGetWorkspaceWindowParameter(JsonTypeInfo typeInfo)
     {
@@ -3414,11 +2050,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "from" => (model, value) =>
-                    SetFrom(
-                        (global::PetstoreClient.Models.GetWorkspaceWindowParameter)model,
-                        (string)value!
-                    ),
+                "from" => (model, value) => SetFrom((global::PetstoreClient.Models.GetWorkspaceWindowParameter)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3437,8 +2069,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "driver" => (model, value) =>
-                    SetDriver((global::PetstoreClient.Models.IPAM)model, (string)value!),
+                "driver" => (model, value) => SetDriver((global::PetstoreClient.Models.IPAM)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3457,8 +2088,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "text" => (model, value) =>
-                    SetText((global::PetstoreClient.Models.Label)model, (string)value!),
+                "text" => (model, value) => SetText((global::PetstoreClient.Models.Label)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3468,10 +2098,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.LabelMatch NewLabelMatch();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Label")]
-    private static extern void SetLabel(
-        global::PetstoreClient.Models.LabelMatch model,
-        string value
-    );
+    private static extern void SetLabel(global::PetstoreClient.Models.LabelMatch model, string value);
 
     private static void ShapeLabelMatch(JsonTypeInfo typeInfo)
     {
@@ -3480,8 +2107,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "label" => (model, value) =>
-                    SetLabel((global::PetstoreClient.Models.LabelMatch)model, (string)value!),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.LabelMatch)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3491,10 +2117,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.LabelNot NewLabelNot();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Not")]
-    private static extern void SetNot(
-        global::PetstoreClient.Models.LabelNot model,
-        global::PetstoreClient.Models.LabelFilter value
-    );
+    private static extern void SetNot(global::PetstoreClient.Models.LabelNot model, global::PetstoreClient.Models.LabelFilter value);
 
     private static void ShapeLabelNot(JsonTypeInfo typeInfo)
     {
@@ -3503,11 +2126,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "not" => (model, value) =>
-                    SetNot(
-                        (global::PetstoreClient.Models.LabelNot)model,
-                        (global::PetstoreClient.Models.LabelFilter)value!
-                    ),
+                "not" => (model, value) => SetNot((global::PetstoreClient.Models.LabelNot)model, (global::PetstoreClient.Models.LabelFilter)value!),
                 _ => property.Set,
             };
         }
@@ -3520,10 +2139,7 @@ internal static class ModelShapes
     private static extern void SetEntryId(global::PetstoreClient.Models.Ledger model, long value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_EntryIds")]
-    private static extern void SetEntryIds(
-        global::PetstoreClient.Models.Ledger model,
-        global::System.Collections.Generic.List<long> value
-    );
+    private static extern void SetEntryIds(global::PetstoreClient.Models.Ledger model, global::System.Collections.Generic.List<long> value);
 
     private static void ShapeLedger(JsonTypeInfo typeInfo)
     {
@@ -3532,13 +2148,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "entryId" => (model, value) =>
-                    SetEntryId((global::PetstoreClient.Models.Ledger)model, (long)value!),
-                "entryIds" => (model, value) =>
-                    SetEntryIds(
-                        (global::PetstoreClient.Models.Ledger)model,
-                        (global::System.Collections.Generic.List<long>)value!
-                    ),
+                "entryId" => (model, value) => SetEntryId((global::PetstoreClient.Models.Ledger)model, (long)value!),
+                "entryIds" => (model, value) => SetEntryIds((global::PetstoreClient.Models.Ledger)model, (global::System.Collections.Generic.List<long>)value!),
                 _ => property.Set,
             };
         }
@@ -3554,10 +2165,7 @@ internal static class ModelShapes
     private static extern void SetPages(global::PetstoreClient.Models.Letter model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Route")]
-    private static extern void SetRoute(
-        global::PetstoreClient.Models.Letter model,
-        (string, int)? value
-    );
+    private static extern void SetRoute(global::PetstoreClient.Models.Letter model, (string, int)? value);
 
     private static void ShapeLetter(JsonTypeInfo typeInfo)
     {
@@ -3566,12 +2174,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "kind" => (model, value) =>
-                    SetKind((global::PetstoreClient.Models.Letter)model, (string)value!),
-                "pages" => (model, value) =>
-                    SetPages((global::PetstoreClient.Models.Letter)model, (int?)value!),
-                "route" => (model, value) =>
-                    SetRoute((global::PetstoreClient.Models.Letter)model, ((string, int)?)value!),
+                "kind" => (model, value) => SetKind((global::PetstoreClient.Models.Letter)model, (string)value!),
+                "pages" => (model, value) => SetPages((global::PetstoreClient.Models.Letter)model, (int?)value!),
+                "route" => (model, value) => SetRoute((global::PetstoreClient.Models.Letter)model, ((string, int)?)value!),
                 _ => property.Set,
             };
         }
@@ -3581,16 +2186,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.LinesEntry NewLinesEntry();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Type")]
-    private static extern void SetType(
-        global::PetstoreClient.Models.LinesEntry model,
-        global::PetstoreClient.Models.LinesEntry.TypeEnum value
-    );
+    private static extern void SetType(global::PetstoreClient.Models.LinesEntry model, global::PetstoreClient.Models.LinesEntry.TypeEnum value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Lines")]
-    private static extern void SetLines(
-        global::PetstoreClient.Models.LinesEntry model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetLines(global::PetstoreClient.Models.LinesEntry model, global::System.Collections.Generic.List<string> value);
 
     private static void ShapeLinesEntry(JsonTypeInfo typeInfo)
     {
@@ -3599,16 +2198,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "type" => (model, value) =>
-                    SetType(
-                        (global::PetstoreClient.Models.LinesEntry)model,
-                        (global::PetstoreClient.Models.LinesEntry.TypeEnum)value!
-                    ),
-                "lines" => (model, value) =>
-                    SetLines(
-                        (global::PetstoreClient.Models.LinesEntry)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
+                "type" => (model, value) => SetType((global::PetstoreClient.Models.LinesEntry)model, (global::PetstoreClient.Models.LinesEntry.TypeEnum)value!),
+                "lines" => (model, value) => SetLines((global::PetstoreClient.Models.LinesEntry)model, (global::System.Collections.Generic.List<string>)value!),
                 _ => property.Set,
             };
         }
@@ -3618,10 +2209,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.LooseListing NewLooseListing();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Members")]
-    private static extern void SetMembers(
-        global::PetstoreClient.Models.LooseListing model,
-        global::System.Collections.Generic.List<object> value
-    );
+    private static extern void SetMembers(global::PetstoreClient.Models.LooseListing model, global::System.Collections.Generic.List<object> value);
 
     private static void ShapeLooseListing(JsonTypeInfo typeInfo)
     {
@@ -3630,11 +2218,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "members" => (model, value) =>
-                    SetMembers(
-                        (global::PetstoreClient.Models.LooseListing)model,
-                        (global::System.Collections.Generic.List<object>)value!
-                    ),
+                "members" => (model, value) => SetMembers((global::PetstoreClient.Models.LooseListing)model, (global::System.Collections.Generic.List<object>)value!),
                 _ => property.Set,
             };
         }
@@ -3644,10 +2228,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Measurement NewMeasurement();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Value")]
-    private static extern void SetValue(
-        global::PetstoreClient.Models.Measurement model,
-        decimal? value
-    );
+    private static extern void SetValue(global::PetstoreClient.Models.Measurement model, decimal? value);
 
     private static void ShapeMeasurement(JsonTypeInfo typeInfo)
     {
@@ -3656,8 +2237,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "value" => (model, value) =>
-                    SetValue((global::PetstoreClient.Models.Measurement)model, (decimal?)value!),
+                "value" => (model, value) => SetValue((global::PetstoreClient.Models.Measurement)model, (decimal?)value!),
                 _ => property.Set,
             };
         }
@@ -3667,22 +2247,13 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Medication NewMedication();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_DrugName")]
-    private static extern void SetDrugName(
-        global::PetstoreClient.Models.Medication model,
-        string value
-    );
+    private static extern void SetDrugName(global::PetstoreClient.Models.Medication model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Dosage")]
-    private static extern void SetDosage(
-        global::PetstoreClient.Models.Medication model,
-        string value
-    );
+    private static extern void SetDosage(global::PetstoreClient.Models.Medication model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Notes")]
-    private static extern void SetNotes(
-        global::PetstoreClient.Models.Medication model,
-        string value
-    );
+    private static extern void SetNotes(global::PetstoreClient.Models.Medication model, string value);
 
     private static void ShapeMedication(JsonTypeInfo typeInfo)
     {
@@ -3691,12 +2262,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "drugName" => (model, value) =>
-                    SetDrugName((global::PetstoreClient.Models.Medication)model, (string)value!),
-                "dosage" => (model, value) =>
-                    SetDosage((global::PetstoreClient.Models.Medication)model, (string)value!),
-                "notes" => (model, value) =>
-                    SetNotes((global::PetstoreClient.Models.Medication)model, (string)value!),
+                "drugName" => (model, value) => SetDrugName((global::PetstoreClient.Models.Medication)model, (string)value!),
+                "dosage" => (model, value) => SetDosage((global::PetstoreClient.Models.Medication)model, (string)value!),
+                "notes" => (model, value) => SetNotes((global::PetstoreClient.Models.Medication)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3706,16 +2274,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.MemberNotFound NewMemberNotFound();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Code")]
-    private static extern void SetCode(
-        global::PetstoreClient.Models.MemberNotFound model,
-        int? value
-    );
+    private static extern void SetCode(global::PetstoreClient.Models.MemberNotFound model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Detail")]
-    private static extern void SetDetail(
-        global::PetstoreClient.Models.MemberNotFound model,
-        string value
-    );
+    private static extern void SetDetail(global::PetstoreClient.Models.MemberNotFound model, string value);
 
     private static void ShapeMemberNotFound(JsonTypeInfo typeInfo)
     {
@@ -3724,10 +2286,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "code" => (model, value) =>
-                    SetCode((global::PetstoreClient.Models.MemberNotFound)model, (int?)value!),
-                "detail" => (model, value) =>
-                    SetDetail((global::PetstoreClient.Models.MemberNotFound)model, (string)value!),
+                "code" => (model, value) => SetCode((global::PetstoreClient.Models.MemberNotFound)model, (int?)value!),
+                "detail" => (model, value) => SetDetail((global::PetstoreClient.Models.MemberNotFound)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3743,16 +2303,10 @@ internal static class ModelShapes
     private static extern void SetText(global::PetstoreClient.Models.Memo model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Roots")]
-    private static extern void SetRoots(
-        global::PetstoreClient.Models.Memo model,
-        global::PetstoreClient.Models.PackageRoots value
-    );
+    private static extern void SetRoots(global::PetstoreClient.Models.Memo model, global::PetstoreClient.Models.PackageRoots value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Quota")]
-    private static extern void SetQuota(
-        global::PetstoreClient.Models.Memo model,
-        global::PetstoreClient.Models.Quota value
-    );
+    private static extern void SetQuota(global::PetstoreClient.Models.Memo model, global::PetstoreClient.Models.Quota value);
 
     private static void ShapeMemo(JsonTypeInfo typeInfo)
     {
@@ -3761,20 +2315,10 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "memoId" => (model, value) =>
-                    SetMemoId((global::PetstoreClient.Models.Memo)model, (string)value!),
-                "text" => (model, value) =>
-                    SetText((global::PetstoreClient.Models.Memo)model, (string)value!),
-                "roots" => (model, value) =>
-                    SetRoots(
-                        (global::PetstoreClient.Models.Memo)model,
-                        (global::PetstoreClient.Models.PackageRoots)value!
-                    ),
-                "quota" => (model, value) =>
-                    SetQuota(
-                        (global::PetstoreClient.Models.Memo)model,
-                        (global::PetstoreClient.Models.Quota)value!
-                    ),
+                "memoId" => (model, value) => SetMemoId((global::PetstoreClient.Models.Memo)model, (string)value!),
+                "text" => (model, value) => SetText((global::PetstoreClient.Models.Memo)model, (string)value!),
+                "roots" => (model, value) => SetRoots((global::PetstoreClient.Models.Memo)model, (global::PetstoreClient.Models.PackageRoots)value!),
+                "quota" => (model, value) => SetQuota((global::PetstoreClient.Models.Memo)model, (global::PetstoreClient.Models.Quota)value!),
                 _ => property.Set,
             };
         }
@@ -3784,19 +2328,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Metadata NewMetadata();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_CreatedAt")]
-    private static extern void SetCreatedAt(
-        global::PetstoreClient.Models.Metadata model,
-        global::System.DateTimeOffset? value
-    );
+    private static extern void SetCreatedAt(global::PetstoreClient.Models.Metadata model, global::System.DateTimeOffset? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AdditionalPropertiesWire")]
-    private static extern void SetAdditionalPropertiesWire(
-        global::PetstoreClient.Models.Metadata model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::System.Text.Json.JsonElement
-        > value
-    );
+    private static extern void SetAdditionalPropertiesWire(global::PetstoreClient.Models.Metadata model, global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement> value);
 
     private static void ShapeMetadata(JsonTypeInfo typeInfo)
     {
@@ -3805,20 +2340,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                _ when property.IsExtensionData => (model, value) =>
-                    SetAdditionalPropertiesWire(
-                        (global::PetstoreClient.Models.Metadata)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::System.Text.Json.JsonElement
-                        >)
-                            value!
-                    ),
-                "createdAt" => (model, value) =>
-                    SetCreatedAt(
-                        (global::PetstoreClient.Models.Metadata)model,
-                        (global::System.DateTimeOffset?)value!
-                    ),
+                _ when property.IsExtensionData => (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Metadata)model, (global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement>)value!),
+                "createdAt" => (model, value) => SetCreatedAt((global::PetstoreClient.Models.Metadata)model, (global::System.DateTimeOffset?)value!),
                 _ => property.Set,
             };
         }
@@ -3827,19 +2350,14 @@ internal static class ModelShapes
             false,
             model => ((global::PetstoreClient.Models.Metadata)model).AdditionalProperties!,
             model => ((global::PetstoreClient.Models.Metadata)model).AdditionalPropertiesWire,
-            (model, value) =>
-                SetAdditionalPropertiesWire((global::PetstoreClient.Models.Metadata)model, value)
-        );
+            (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Metadata)model, value));
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
     private static extern global::PetstoreClient.Models.ModelDefault NewModelDefault();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Kind")]
-    private static extern void SetKind(
-        global::PetstoreClient.Models.ModelDefault model,
-        string value
-    );
+    private static extern void SetKind(global::PetstoreClient.Models.ModelDefault model, string value);
 
     private static void ShapeModelDefault(JsonTypeInfo typeInfo)
     {
@@ -3848,8 +2366,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "kind" => (model, value) =>
-                    SetKind((global::PetstoreClient.Models.ModelDefault)model, (string)value!),
+                "kind" => (model, value) => SetKind((global::PetstoreClient.Models.ModelDefault)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3862,13 +2379,7 @@ internal static class ModelShapes
     private static extern void SetLabel(global::PetstoreClient.Models.Moments model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AdditionalPropertiesWire")]
-    private static extern void SetAdditionalPropertiesWire(
-        global::PetstoreClient.Models.Moments model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::System.Text.Json.JsonElement
-        > value
-    );
+    private static extern void SetAdditionalPropertiesWire(global::PetstoreClient.Models.Moments model, global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement> value);
 
     private static void ShapeMoments(JsonTypeInfo typeInfo)
     {
@@ -3877,17 +2388,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                _ when property.IsExtensionData => (model, value) =>
-                    SetAdditionalPropertiesWire(
-                        (global::PetstoreClient.Models.Moments)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::System.Text.Json.JsonElement
-                        >)
-                            value!
-                    ),
-                "label" => (model, value) =>
-                    SetLabel((global::PetstoreClient.Models.Moments)model, (string)value!),
+                _ when property.IsExtensionData => (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Moments)model, (global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement>)value!),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.Moments)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -3896,79 +2398,44 @@ internal static class ModelShapes
             false,
             model => ((global::PetstoreClient.Models.Moments)model).AdditionalProperties!,
             model => ((global::PetstoreClient.Models.Moments)model).AdditionalPropertiesWire,
-            (model, value) =>
-                SetAdditionalPropertiesWire((global::PetstoreClient.Models.Moments)model, value)
-        );
+            (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Moments)model, value));
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
     private static extern global::PetstoreClient.Models.NativeValues NewNativeValues();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Address4")]
-    private static extern void SetAddress4(
-        global::PetstoreClient.Models.NativeValues model,
-        global::System.Net.IPAddress value
-    );
+    private static extern void SetAddress4(global::PetstoreClient.Models.NativeValues model, global::System.Net.IPAddress value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Address6")]
-    private static extern void SetAddress6(
-        global::PetstoreClient.Models.NativeValues model,
-        global::System.Net.IPAddress value
-    );
+    private static extern void SetAddress6(global::PetstoreClient.Models.NativeValues model, global::System.Net.IPAddress value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Addresses")]
-    private static extern void SetAddresses(
-        global::PetstoreClient.Models.NativeValues model,
-        global::System.Collections.Generic.List<global::System.Net.IPAddress> value
-    );
+    private static extern void SetAddresses(global::PetstoreClient.Models.NativeValues model, global::System.Collections.Generic.List<global::System.Net.IPAddress> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Homepage")]
-    private static extern void SetHomepage(
-        global::PetstoreClient.Models.NativeValues model,
-        global::System.Uri value
-    );
+    private static extern void SetHomepage(global::PetstoreClient.Models.NativeValues model, global::System.Uri value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Amount")]
-    private static extern void SetAmount(
-        global::PetstoreClient.Models.NativeValues model,
-        decimal? value
-    );
+    private static extern void SetAmount(global::PetstoreClient.Models.NativeValues model, decimal? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Amounts")]
-    private static extern void SetAmounts(
-        global::PetstoreClient.Models.NativeValues model,
-        global::System.Collections.Generic.List<decimal> value
-    );
+    private static extern void SetAmounts(global::PetstoreClient.Models.NativeValues model, global::System.Collections.Generic.List<decimal> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Ledger")]
-    private static extern void SetLedger(
-        global::PetstoreClient.Models.NativeValues model,
-        decimal? value
-    );
+    private static extern void SetLedger(global::PetstoreClient.Models.NativeValues model, decimal? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Wait")]
-    private static extern void SetWait(
-        global::PetstoreClient.Models.NativeValues model,
-        global::System.TimeSpan? value
-    );
+    private static extern void SetWait(global::PetstoreClient.Models.NativeValues model, global::System.TimeSpan? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Since")]
-    private static extern void SetSince(
-        global::PetstoreClient.Models.NativeValues model,
-        global::System.DateOnly? value
-    );
+    private static extern void SetSince(global::PetstoreClient.Models.NativeValues model, global::System.DateOnly? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Host")]
-    private static extern void SetHost(
-        global::PetstoreClient.Models.NativeValues model,
-        string value
-    );
+    private static extern void SetHost(global::PetstoreClient.Models.NativeValues model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Contact")]
-    private static extern void SetContact(
-        global::PetstoreClient.Models.NativeValues model,
-        string value
-    );
+    private static extern void SetContact(global::PetstoreClient.Models.NativeValues model, string value);
 
     private static void ShapeNativeValues(JsonTypeInfo typeInfo)
     {
@@ -3977,50 +2444,17 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "address4" => (model, value) =>
-                    SetAddress4(
-                        (global::PetstoreClient.Models.NativeValues)model,
-                        (global::System.Net.IPAddress)value!
-                    ),
-                "address6" => (model, value) =>
-                    SetAddress6(
-                        (global::PetstoreClient.Models.NativeValues)model,
-                        (global::System.Net.IPAddress)value!
-                    ),
-                "addresses" => (model, value) =>
-                    SetAddresses(
-                        (global::PetstoreClient.Models.NativeValues)model,
-                        (global::System.Collections.Generic.List<global::System.Net.IPAddress>)
-                            value!
-                    ),
-                "homepage" => (model, value) =>
-                    SetHomepage(
-                        (global::PetstoreClient.Models.NativeValues)model,
-                        (global::System.Uri)value!
-                    ),
-                "amount" => (model, value) =>
-                    SetAmount((global::PetstoreClient.Models.NativeValues)model, (decimal?)value!),
-                "amounts" => (model, value) =>
-                    SetAmounts(
-                        (global::PetstoreClient.Models.NativeValues)model,
-                        (global::System.Collections.Generic.List<decimal>)value!
-                    ),
-                "ledger" => (model, value) =>
-                    SetLedger((global::PetstoreClient.Models.NativeValues)model, (decimal?)value!),
-                "wait" => (model, value) =>
-                    SetWait(
-                        (global::PetstoreClient.Models.NativeValues)model,
-                        (global::System.TimeSpan?)value!
-                    ),
-                "since" => (model, value) =>
-                    SetSince(
-                        (global::PetstoreClient.Models.NativeValues)model,
-                        (global::System.DateOnly?)value!
-                    ),
-                "host" => (model, value) =>
-                    SetHost((global::PetstoreClient.Models.NativeValues)model, (string)value!),
-                "contact" => (model, value) =>
-                    SetContact((global::PetstoreClient.Models.NativeValues)model, (string)value!),
+                "address4" => (model, value) => SetAddress4((global::PetstoreClient.Models.NativeValues)model, (global::System.Net.IPAddress)value!),
+                "address6" => (model, value) => SetAddress6((global::PetstoreClient.Models.NativeValues)model, (global::System.Net.IPAddress)value!),
+                "addresses" => (model, value) => SetAddresses((global::PetstoreClient.Models.NativeValues)model, (global::System.Collections.Generic.List<global::System.Net.IPAddress>)value!),
+                "homepage" => (model, value) => SetHomepage((global::PetstoreClient.Models.NativeValues)model, (global::System.Uri)value!),
+                "amount" => (model, value) => SetAmount((global::PetstoreClient.Models.NativeValues)model, (decimal?)value!),
+                "amounts" => (model, value) => SetAmounts((global::PetstoreClient.Models.NativeValues)model, (global::System.Collections.Generic.List<decimal>)value!),
+                "ledger" => (model, value) => SetLedger((global::PetstoreClient.Models.NativeValues)model, (decimal?)value!),
+                "wait" => (model, value) => SetWait((global::PetstoreClient.Models.NativeValues)model, (global::System.TimeSpan?)value!),
+                "since" => (model, value) => SetSince((global::PetstoreClient.Models.NativeValues)model, (global::System.DateOnly?)value!),
+                "host" => (model, value) => SetHost((global::PetstoreClient.Models.NativeValues)model, (string)value!),
+                "contact" => (model, value) => SetContact((global::PetstoreClient.Models.NativeValues)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -4030,13 +2464,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.NestedMapHolder NewNestedMapHolder();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Scopes")]
-    private static extern void SetScopes(
-        global::PetstoreClient.Models.NestedMapHolder model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Tag>
-        > value
-    );
+    private static extern void SetScopes(global::PetstoreClient.Models.NestedMapHolder model, global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Tag>> value);
 
     private static void ShapeNestedMapHolder(JsonTypeInfo typeInfo)
     {
@@ -4045,18 +2473,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "scopes" => (model, value) =>
-                    SetScopes(
-                        (global::PetstoreClient.Models.NestedMapHolder)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::System.Collections.Generic.Dictionary<
-                                string,
-                                global::PetstoreClient.Models.Tag
-                            >
-                        >)
-                            value!
-                    ),
+                "scopes" => (model, value) => SetScopes((global::PetstoreClient.Models.NestedMapHolder)model, (global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.Tag>>)value!),
                 _ => property.Set,
             };
         }
@@ -4075,8 +2492,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "name" => (model, value) =>
-                    SetName((global::PetstoreClient.Models.Network)model, (string)value!),
+                "name" => (model, value) => SetName((global::PetstoreClient.Models.Network)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -4086,10 +2502,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.NotImplemented NewNotImplemented();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Reason")]
-    private static extern void SetReason(
-        global::PetstoreClient.Models.NotImplemented model,
-        string value
-    );
+    private static extern void SetReason(global::PetstoreClient.Models.NotImplemented model, string value);
 
     private static void ShapeNotImplemented(JsonTypeInfo typeInfo)
     {
@@ -4098,8 +2511,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "reason" => (model, value) =>
-                    SetReason((global::PetstoreClient.Models.NotImplemented)model, (string)value!),
+                "reason" => (model, value) => SetReason((global::PetstoreClient.Models.NotImplemented)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -4118,8 +2530,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "text" => (model, value) =>
-                    SetText((global::PetstoreClient.Models.Note)model, (string)value!),
+                "text" => (model, value) => SetText((global::PetstoreClient.Models.Note)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -4129,16 +2540,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.NoticeAcknowledgement NewNoticeAcknowledgement();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Ok")]
-    private static extern void SetOk(
-        global::PetstoreClient.Models.NoticeAcknowledgement model,
-        bool value
-    );
+    private static extern void SetOk(global::PetstoreClient.Models.NoticeAcknowledgement model, bool value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Hosts")]
-    private static extern void SetHosts(
-        global::PetstoreClient.Models.NoticeAcknowledgement model,
-        string value
-    );
+    private static extern void SetHosts(global::PetstoreClient.Models.NoticeAcknowledgement model, string value);
 
     private static void ShapeNoticeAcknowledgement(JsonTypeInfo typeInfo)
     {
@@ -4147,13 +2552,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "ok" => (model, value) =>
-                    SetOk((global::PetstoreClient.Models.NoticeAcknowledgement)model, (bool)value!),
-                "hosts" => (model, value) =>
-                    SetHosts(
-                        (global::PetstoreClient.Models.NoticeAcknowledgement)model,
-                        (string)value!
-                    ),
+                "ok" => (model, value) => SetOk((global::PetstoreClient.Models.NoticeAcknowledgement)model, (bool)value!),
+                "hosts" => (model, value) => SetHosts((global::PetstoreClient.Models.NoticeAcknowledgement)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -4163,10 +2563,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.NullableBalance NewNullableBalance();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Balance")]
-    private static extern void SetBalance(
-        global::PetstoreClient.Models.NullableBalance model,
-        decimal? value
-    );
+    private static extern void SetBalance(global::PetstoreClient.Models.NullableBalance model, decimal? value);
 
     private static void ShapeNullableBalance(JsonTypeInfo typeInfo)
     {
@@ -4175,11 +2572,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "balance" => (model, value) =>
-                    SetBalance(
-                        (global::PetstoreClient.Models.NullableBalance)model,
-                        (decimal?)value!
-                    ),
+                "balance" => (model, value) => SetBalance((global::PetstoreClient.Models.NullableBalance)model, (decimal?)value!),
                 _ => property.Set,
             };
         }
@@ -4189,28 +2582,16 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.NullableContainers NewNullableContainers();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Labels")]
-    private static extern void SetLabels(
-        global::PetstoreClient.Models.NullableContainers model,
-        global::System.Collections.Generic.Dictionary<string, string> value
-    );
+    private static extern void SetLabels(global::PetstoreClient.Models.NullableContainers model, global::System.Collections.Generic.Dictionary<string, string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Tags")]
-    private static extern void SetTags(
-        global::PetstoreClient.Models.NullableContainers model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetTags(global::PetstoreClient.Models.NullableContainers model, global::System.Collections.Generic.List<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Aliases")]
-    private static extern void SetAliases(
-        global::PetstoreClient.Models.NullableContainers model,
-        global::System.Collections.Generic.Dictionary<string, string> value
-    );
+    private static extern void SetAliases(global::PetstoreClient.Models.NullableContainers model, global::System.Collections.Generic.Dictionary<string, string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Counters")]
-    private static extern void SetCounters(
-        global::PetstoreClient.Models.NullableContainers model,
-        global::System.Collections.Generic.Dictionary<string, long> value
-    );
+    private static extern void SetCounters(global::PetstoreClient.Models.NullableContainers model, global::System.Collections.Generic.Dictionary<string, long> value);
 
     private static void ShapeNullableContainers(JsonTypeInfo typeInfo)
     {
@@ -4219,26 +2600,10 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "labels" => (model, value) =>
-                    SetLabels(
-                        (global::PetstoreClient.Models.NullableContainers)model,
-                        (global::System.Collections.Generic.Dictionary<string, string>)value!
-                    ),
-                "tags" => (model, value) =>
-                    SetTags(
-                        (global::PetstoreClient.Models.NullableContainers)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
-                "aliases" => (model, value) =>
-                    SetAliases(
-                        (global::PetstoreClient.Models.NullableContainers)model,
-                        (global::System.Collections.Generic.Dictionary<string, string>)value!
-                    ),
-                "counters" => (model, value) =>
-                    SetCounters(
-                        (global::PetstoreClient.Models.NullableContainers)model,
-                        (global::System.Collections.Generic.Dictionary<string, long>)value!
-                    ),
+                "labels" => (model, value) => SetLabels((global::PetstoreClient.Models.NullableContainers)model, (global::System.Collections.Generic.Dictionary<string, string>)value!),
+                "tags" => (model, value) => SetTags((global::PetstoreClient.Models.NullableContainers)model, (global::System.Collections.Generic.List<string>)value!),
+                "aliases" => (model, value) => SetAliases((global::PetstoreClient.Models.NullableContainers)model, (global::System.Collections.Generic.Dictionary<string, string>)value!),
+                "counters" => (model, value) => SetCounters((global::PetstoreClient.Models.NullableContainers)model, (global::System.Collections.Generic.Dictionary<string, long>)value!),
                 _ => property.Set,
             };
         }
@@ -4248,10 +2613,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.NumberChoice NewNumberChoice();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Number")]
-    private static extern void SetNumber(
-        global::PetstoreClient.Models.NumberChoice model,
-        long? value
-    );
+    private static extern void SetNumber(global::PetstoreClient.Models.NumberChoice model, long? value);
 
     private static void ShapeNumberChoice(JsonTypeInfo typeInfo)
     {
@@ -4260,8 +2622,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "number" => (model, value) =>
-                    SetNumber((global::PetstoreClient.Models.NumberChoice)model, (long?)value!),
+                "number" => (model, value) => SetNumber((global::PetstoreClient.Models.NumberChoice)model, (long?)value!),
                 _ => property.Set,
             };
         }
@@ -4280,22 +2641,13 @@ internal static class ModelShapes
     private static extern void SetQuantity(global::PetstoreClient.Models.Order model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_TrackingId")]
-    private static extern void SetTrackingId(
-        global::PetstoreClient.Models.Order model,
-        global::System.Guid? value
-    );
+    private static extern void SetTrackingId(global::PetstoreClient.Models.Order model, global::System.Guid? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ShipDate")]
-    private static extern void SetShipDate(
-        global::PetstoreClient.Models.Order model,
-        global::System.DateTimeOffset? value
-    );
+    private static extern void SetShipDate(global::PetstoreClient.Models.Order model, global::System.DateTimeOffset? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Status")]
-    private static extern void SetStatus(
-        global::PetstoreClient.Models.Order model,
-        global::PetstoreClient.Models.Order.StatusEnum? value
-    );
+    private static extern void SetStatus(global::PetstoreClient.Models.Order model, global::PetstoreClient.Models.Order.StatusEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Complete")]
     private static extern void SetComplete(global::PetstoreClient.Models.Order model, bool? value);
@@ -4307,29 +2659,13 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "id" => (model, value) =>
-                    SetId((global::PetstoreClient.Models.Order)model, (long?)value!),
-                "petId" => (model, value) =>
-                    SetPetId((global::PetstoreClient.Models.Order)model, (long?)value!),
-                "quantity" => (model, value) =>
-                    SetQuantity((global::PetstoreClient.Models.Order)model, (int?)value!),
-                "trackingId" => (model, value) =>
-                    SetTrackingId(
-                        (global::PetstoreClient.Models.Order)model,
-                        (global::System.Guid?)value!
-                    ),
-                "shipDate" => (model, value) =>
-                    SetShipDate(
-                        (global::PetstoreClient.Models.Order)model,
-                        (global::System.DateTimeOffset?)value!
-                    ),
-                "status" => (model, value) =>
-                    SetStatus(
-                        (global::PetstoreClient.Models.Order)model,
-                        (global::PetstoreClient.Models.Order.StatusEnum?)value!
-                    ),
-                "complete" => (model, value) =>
-                    SetComplete((global::PetstoreClient.Models.Order)model, (bool?)value!),
+                "id" => (model, value) => SetId((global::PetstoreClient.Models.Order)model, (long?)value!),
+                "petId" => (model, value) => SetPetId((global::PetstoreClient.Models.Order)model, (long?)value!),
+                "quantity" => (model, value) => SetQuantity((global::PetstoreClient.Models.Order)model, (int?)value!),
+                "trackingId" => (model, value) => SetTrackingId((global::PetstoreClient.Models.Order)model, (global::System.Guid?)value!),
+                "shipDate" => (model, value) => SetShipDate((global::PetstoreClient.Models.Order)model, (global::System.DateTimeOffset?)value!),
+                "status" => (model, value) => SetStatus((global::PetstoreClient.Models.Order)model, (global::PetstoreClient.Models.Order.StatusEnum?)value!),
+                "complete" => (model, value) => SetComplete((global::PetstoreClient.Models.Order)model, (bool?)value!),
                 _ => property.Set,
             };
         }
@@ -4339,28 +2675,16 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PackageRoots NewPackageRoots();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Java")]
-    private static extern void SetJava(
-        global::PetstoreClient.Models.PackageRoots model,
-        string value
-    );
+    private static extern void SetJava(global::PetstoreClient.Models.PackageRoots model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_System2")]
-    private static extern void SetSystem2(
-        global::PetstoreClient.Models.PackageRoots model,
-        string value
-    );
+    private static extern void SetSystem2(global::PetstoreClient.Models.PackageRoots model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Kind")]
-    private static extern void SetKind(
-        global::PetstoreClient.Models.PackageRoots model,
-        global::PetstoreClient.Models.PackageRoots.KindEnum? value
-    );
+    private static extern void SetKind(global::PetstoreClient.Models.PackageRoots model, global::PetstoreClient.Models.PackageRoots.KindEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_UiControl")]
-    private static extern void SetUiControl(
-        global::PetstoreClient.Models.PackageRoots model,
-        global::PetstoreClient.Models.PackageRoots.UiControlEnum? value
-    );
+    private static extern void SetUiControl(global::PetstoreClient.Models.PackageRoots model, global::PetstoreClient.Models.PackageRoots.UiControlEnum? value);
 
     private static void ShapePackageRoots(JsonTypeInfo typeInfo)
     {
@@ -4369,20 +2693,10 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "java" => (model, value) =>
-                    SetJava((global::PetstoreClient.Models.PackageRoots)model, (string)value!),
-                "system" => (model, value) =>
-                    SetSystem2((global::PetstoreClient.Models.PackageRoots)model, (string)value!),
-                "kind" => (model, value) =>
-                    SetKind(
-                        (global::PetstoreClient.Models.PackageRoots)model,
-                        (global::PetstoreClient.Models.PackageRoots.KindEnum?)value!
-                    ),
-                "ui:control" => (model, value) =>
-                    SetUiControl(
-                        (global::PetstoreClient.Models.PackageRoots)model,
-                        (global::PetstoreClient.Models.PackageRoots.UiControlEnum?)value!
-                    ),
+                "java" => (model, value) => SetJava((global::PetstoreClient.Models.PackageRoots)model, (string)value!),
+                "system" => (model, value) => SetSystem2((global::PetstoreClient.Models.PackageRoots)model, (string)value!),
+                "kind" => (model, value) => SetKind((global::PetstoreClient.Models.PackageRoots)model, (global::PetstoreClient.Models.PackageRoots.KindEnum?)value!),
+                "ui:control" => (model, value) => SetUiControl((global::PetstoreClient.Models.PackageRoots)model, (global::PetstoreClient.Models.PackageRoots.UiControlEnum?)value!),
                 _ => property.Set,
             };
         }
@@ -4395,10 +2709,7 @@ internal static class ModelShapes
     private static extern void SetKind(global::PetstoreClient.Models.Packet model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_WeightKg")]
-    private static extern void SetWeightKg(
-        global::PetstoreClient.Models.Packet model,
-        double? value
-    );
+    private static extern void SetWeightKg(global::PetstoreClient.Models.Packet model, double? value);
 
     private static void ShapePacket(JsonTypeInfo typeInfo)
     {
@@ -4407,10 +2718,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "kind" => (model, value) =>
-                    SetKind((global::PetstoreClient.Models.Packet)model, (string)value!),
-                "weightKg" => (model, value) =>
-                    SetWeightKg((global::PetstoreClient.Models.Packet)model, (double?)value!),
+                "kind" => (model, value) => SetKind((global::PetstoreClient.Models.Packet)model, (string)value!),
+                "weightKg" => (model, value) => SetWeightKg((global::PetstoreClient.Models.Packet)model, (double?)value!),
                 _ => property.Set,
             };
         }
@@ -4420,16 +2729,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ParcelList NewParcelList();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_PageSize")]
-    private static extern void SetPageSize(
-        global::PetstoreClient.Models.ParcelList model,
-        long? value
-    );
+    private static extern void SetPageSize(global::PetstoreClient.Models.ParcelList model, long? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Parcels")]
-    private static extern void SetParcels(
-        global::PetstoreClient.Models.ParcelList model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.ParcelListParcelsItem> value
-    );
+    private static extern void SetParcels(global::PetstoreClient.Models.ParcelList model, global::System.Collections.Generic.List<global::PetstoreClient.Models.ParcelListParcelsItem> value);
 
     private static void ShapeParcelList(JsonTypeInfo typeInfo)
     {
@@ -4438,14 +2741,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "page_size" => (model, value) =>
-                    SetPageSize((global::PetstoreClient.Models.ParcelList)model, (long?)value!),
-                "parcels" => (model, value) =>
-                    SetParcels(
-                        (global::PetstoreClient.Models.ParcelList)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.ParcelListParcelsItem>)
-                            value!
-                    ),
+                "page_size" => (model, value) => SetPageSize((global::PetstoreClient.Models.ParcelList)model, (long?)value!),
+                "parcels" => (model, value) => SetParcels((global::PetstoreClient.Models.ParcelList)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.ParcelListParcelsItem>)value!),
                 _ => property.Set,
             };
         }
@@ -4455,16 +2752,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ParcelListParcelsItem NewParcelListParcelsItem();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Id")]
-    private static extern void SetId(
-        global::PetstoreClient.Models.ParcelListParcelsItem model,
-        string value
-    );
+    private static extern void SetId(global::PetstoreClient.Models.ParcelListParcelsItem model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Weight")]
-    private static extern void SetWeight(
-        global::PetstoreClient.Models.ParcelListParcelsItem model,
-        long? value
-    );
+    private static extern void SetWeight(global::PetstoreClient.Models.ParcelListParcelsItem model, long? value);
 
     private static void ShapeParcelListParcelsItem(JsonTypeInfo typeInfo)
     {
@@ -4473,16 +2764,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "id" => (model, value) =>
-                    SetId(
-                        (global::PetstoreClient.Models.ParcelListParcelsItem)model,
-                        (string)value!
-                    ),
-                "weight" => (model, value) =>
-                    SetWeight(
-                        (global::PetstoreClient.Models.ParcelListParcelsItem)model,
-                        (long?)value!
-                    ),
+                "id" => (model, value) => SetId((global::PetstoreClient.Models.ParcelListParcelsItem)model, (string)value!),
+                "weight" => (model, value) => SetWeight((global::PetstoreClient.Models.ParcelListParcelsItem)model, (long?)value!),
                 _ => property.Set,
             };
         }
@@ -4492,16 +2775,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ParcelSealKeyed NewParcelSealKeyed();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Kind")]
-    private static extern void SetKind(
-        global::PetstoreClient.Models.ParcelSealKeyed model,
-        string value
-    );
+    private static extern void SetKind(global::PetstoreClient.Models.ParcelSealKeyed model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Key")]
-    private static extern void SetKey(
-        global::PetstoreClient.Models.ParcelSealKeyed model,
-        string value
-    );
+    private static extern void SetKey(global::PetstoreClient.Models.ParcelSealKeyed model, string value);
 
     private static void ShapeParcelSealKeyed(JsonTypeInfo typeInfo)
     {
@@ -4510,10 +2787,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "kind" => (model, value) =>
-                    SetKind((global::PetstoreClient.Models.ParcelSealKeyed)model, (string)value!),
-                "key" => (model, value) =>
-                    SetKey((global::PetstoreClient.Models.ParcelSealKeyed)model, (string)value!),
+                "kind" => (model, value) => SetKind((global::PetstoreClient.Models.ParcelSealKeyed)model, (string)value!),
+                "key" => (model, value) => SetKey((global::PetstoreClient.Models.ParcelSealKeyed)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -4532,52 +2807,28 @@ internal static class ModelShapes
     private static extern void SetName(global::PetstoreClient.Models.Pet model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Category")]
-    private static extern void SetCategory(
-        global::PetstoreClient.Models.Pet model,
-        global::PetstoreClient.Models.Category value
-    );
+    private static extern void SetCategory(global::PetstoreClient.Models.Pet model, global::PetstoreClient.Models.Category value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_PhotoUrls")]
-    private static extern void SetPhotoUrls(
-        global::PetstoreClient.Models.Pet model,
-        global::System.Collections.Generic.HashSet<string> value
-    );
+    private static extern void SetPhotoUrls(global::PetstoreClient.Models.Pet model, global::System.Collections.Generic.HashSet<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Tags")]
-    private static extern void SetTags(
-        global::PetstoreClient.Models.Pet model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Tag> value
-    );
+    private static extern void SetTags(global::PetstoreClient.Models.Pet model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Tag> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Status")]
-    private static extern void SetStatus(
-        global::PetstoreClient.Models.Pet model,
-        global::PetstoreClient.Models.Pet.StatusEnum? value
-    );
+    private static extern void SetStatus(global::PetstoreClient.Models.Pet model, global::PetstoreClient.Models.Pet.StatusEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Location")]
-    private static extern void SetLocation(
-        global::PetstoreClient.Models.Pet model,
-        (double, double, string)? value
-    );
+    private static extern void SetLocation(global::PetstoreClient.Models.Pet model, (double, double, string)? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_HomepageUrl")]
-    private static extern void SetHomepageUrl(
-        global::PetstoreClient.Models.Pet model,
-        global::System.Uri value
-    );
+    private static extern void SetHomepageUrl(global::PetstoreClient.Models.Pet model, global::System.Uri value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ThumbnailRef")]
-    private static extern void SetThumbnailRef(
-        global::PetstoreClient.Models.Pet model,
-        string value
-    );
+    private static extern void SetThumbnailRef(global::PetstoreClient.Models.Pet model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_LinkTemplate")]
-    private static extern void SetLinkTemplate(
-        global::PetstoreClient.Models.Pet model,
-        string value
-    );
+    private static extern void SetLinkTemplate(global::PetstoreClient.Models.Pet model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_OwnerEmail")]
     private static extern void SetOwnerEmail(global::PetstoreClient.Models.Pet model, string value);
@@ -4595,53 +2846,20 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "id" => (model, value) =>
-                    SetId((global::PetstoreClient.Models.Pet)model, (long?)value!),
-                "microchipId" => (model, value) =>
-                    SetMicrochipId((global::PetstoreClient.Models.Pet)model, (long?)value!),
-                "name" => (model, value) =>
-                    SetName((global::PetstoreClient.Models.Pet)model, (string)value!),
-                "category" => (model, value) =>
-                    SetCategory(
-                        (global::PetstoreClient.Models.Pet)model,
-                        (global::PetstoreClient.Models.Category)value!
-                    ),
-                "photoUrls" => (model, value) =>
-                    SetPhotoUrls(
-                        (global::PetstoreClient.Models.Pet)model,
-                        (global::System.Collections.Generic.HashSet<string>)value!
-                    ),
-                "tags" => (model, value) =>
-                    SetTags(
-                        (global::PetstoreClient.Models.Pet)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Tag>)
-                            value!
-                    ),
-                "status" => (model, value) =>
-                    SetStatus(
-                        (global::PetstoreClient.Models.Pet)model,
-                        (global::PetstoreClient.Models.Pet.StatusEnum?)value!
-                    ),
-                "location" => (model, value) =>
-                    SetLocation(
-                        (global::PetstoreClient.Models.Pet)model,
-                        ((double, double, string)?)value!
-                    ),
-                "homepageUrl" => (model, value) =>
-                    SetHomepageUrl(
-                        (global::PetstoreClient.Models.Pet)model,
-                        (global::System.Uri)value!
-                    ),
-                "thumbnailRef" => (model, value) =>
-                    SetThumbnailRef((global::PetstoreClient.Models.Pet)model, (string)value!),
-                "linkTemplate" => (model, value) =>
-                    SetLinkTemplate((global::PetstoreClient.Models.Pet)model, (string)value!),
-                "ownerEmail" => (model, value) =>
-                    SetOwnerEmail((global::PetstoreClient.Models.Pet)model, (string)value!),
-                "weightKg" => (model, value) =>
-                    SetWeightKg((global::PetstoreClient.Models.Pet)model, (decimal?)value!),
-                "nickname" => (model, value) =>
-                    SetNickname((global::PetstoreClient.Models.Pet)model, (string)value!),
+                "id" => (model, value) => SetId((global::PetstoreClient.Models.Pet)model, (long?)value!),
+                "microchipId" => (model, value) => SetMicrochipId((global::PetstoreClient.Models.Pet)model, (long?)value!),
+                "name" => (model, value) => SetName((global::PetstoreClient.Models.Pet)model, (string)value!),
+                "category" => (model, value) => SetCategory((global::PetstoreClient.Models.Pet)model, (global::PetstoreClient.Models.Category)value!),
+                "photoUrls" => (model, value) => SetPhotoUrls((global::PetstoreClient.Models.Pet)model, (global::System.Collections.Generic.HashSet<string>)value!),
+                "tags" => (model, value) => SetTags((global::PetstoreClient.Models.Pet)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Tag>)value!),
+                "status" => (model, value) => SetStatus((global::PetstoreClient.Models.Pet)model, (global::PetstoreClient.Models.Pet.StatusEnum?)value!),
+                "location" => (model, value) => SetLocation((global::PetstoreClient.Models.Pet)model, ((double, double, string)?)value!),
+                "homepageUrl" => (model, value) => SetHomepageUrl((global::PetstoreClient.Models.Pet)model, (global::System.Uri)value!),
+                "thumbnailRef" => (model, value) => SetThumbnailRef((global::PetstoreClient.Models.Pet)model, (string)value!),
+                "linkTemplate" => (model, value) => SetLinkTemplate((global::PetstoreClient.Models.Pet)model, (string)value!),
+                "ownerEmail" => (model, value) => SetOwnerEmail((global::PetstoreClient.Models.Pet)model, (string)value!),
+                "weightKg" => (model, value) => SetWeightKg((global::PetstoreClient.Models.Pet)model, (decimal?)value!),
+                "nickname" => (model, value) => SetNickname((global::PetstoreClient.Models.Pet)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -4651,22 +2869,13 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetAfterPage NewPetAfterPage();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Data")]
-    private static extern void SetData(
-        global::PetstoreClient.Models.PetAfterPage model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value
-    );
+    private static extern void SetData(global::PetstoreClient.Models.PetAfterPage model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_HasMore")]
-    private static extern void SetHasMore(
-        global::PetstoreClient.Models.PetAfterPage model,
-        bool? value
-    );
+    private static extern void SetHasMore(global::PetstoreClient.Models.PetAfterPage model, bool? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_LastId")]
-    private static extern void SetLastId(
-        global::PetstoreClient.Models.PetAfterPage model,
-        string value
-    );
+    private static extern void SetLastId(global::PetstoreClient.Models.PetAfterPage model, string value);
 
     private static void ShapePetAfterPage(JsonTypeInfo typeInfo)
     {
@@ -4675,16 +2884,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "data" => (model, value) =>
-                    SetData(
-                        (global::PetstoreClient.Models.PetAfterPage)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)
-                            value!
-                    ),
-                "has_more" => (model, value) =>
-                    SetHasMore((global::PetstoreClient.Models.PetAfterPage)model, (bool?)value!),
-                "last_id" => (model, value) =>
-                    SetLastId((global::PetstoreClient.Models.PetAfterPage)model, (string)value!),
+                "data" => (model, value) => SetData((global::PetstoreClient.Models.PetAfterPage)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)value!),
+                "has_more" => (model, value) => SetHasMore((global::PetstoreClient.Models.PetAfterPage)model, (bool?)value!),
+                "last_id" => (model, value) => SetLastId((global::PetstoreClient.Models.PetAfterPage)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -4694,16 +2896,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetArchivePage NewPetArchivePage();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Items")]
-    private static extern void SetItems(
-        global::PetstoreClient.Models.PetArchivePage model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value
-    );
+    private static extern void SetItems(global::PetstoreClient.Models.PetArchivePage model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_NextCursor")]
-    private static extern void SetNextCursor(
-        global::PetstoreClient.Models.PetArchivePage model,
-        string value
-    );
+    private static extern void SetNextCursor(global::PetstoreClient.Models.PetArchivePage model, string value);
 
     private static void ShapePetArchivePage(JsonTypeInfo typeInfo)
     {
@@ -4712,17 +2908,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "items" => (model, value) =>
-                    SetItems(
-                        (global::PetstoreClient.Models.PetArchivePage)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)
-                            value!
-                    ),
-                "next_cursor" => (model, value) =>
-                    SetNextCursor(
-                        (global::PetstoreClient.Models.PetArchivePage)model,
-                        (string)value!
-                    ),
+                "items" => (model, value) => SetItems((global::PetstoreClient.Models.PetArchivePage)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)value!),
+                "next_cursor" => (model, value) => SetNextCursor((global::PetstoreClient.Models.PetArchivePage)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -4732,16 +2919,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetCatalogPage NewPetCatalogPage();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Items")]
-    private static extern void SetItems(
-        global::PetstoreClient.Models.PetCatalogPage model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value
-    );
+    private static extern void SetItems(global::PetstoreClient.Models.PetCatalogPage model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_NextCursor")]
-    private static extern void SetNextCursor(
-        global::PetstoreClient.Models.PetCatalogPage model,
-        string value
-    );
+    private static extern void SetNextCursor(global::PetstoreClient.Models.PetCatalogPage model, string value);
 
     private static void ShapePetCatalogPage(JsonTypeInfo typeInfo)
     {
@@ -4750,17 +2931,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "items" => (model, value) =>
-                    SetItems(
-                        (global::PetstoreClient.Models.PetCatalogPage)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)
-                            value!
-                    ),
-                "next_cursor" => (model, value) =>
-                    SetNextCursor(
-                        (global::PetstoreClient.Models.PetCatalogPage)model,
-                        (string)value!
-                    ),
+                "items" => (model, value) => SetItems((global::PetstoreClient.Models.PetCatalogPage)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)value!),
+                "next_cursor" => (model, value) => SetNextCursor((global::PetstoreClient.Models.PetCatalogPage)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -4770,16 +2942,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetCriteria NewPetCriteria();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Breed")]
-    private static extern void SetBreed(
-        global::PetstoreClient.Models.PetCriteria model,
-        string value
-    );
+    private static extern void SetBreed(global::PetstoreClient.Models.PetCriteria model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_MinAge")]
-    private static extern void SetMinAge(
-        global::PetstoreClient.Models.PetCriteria model,
-        int? value
-    );
+    private static extern void SetMinAge(global::PetstoreClient.Models.PetCriteria model, int? value);
 
     private static void ShapePetCriteria(JsonTypeInfo typeInfo)
     {
@@ -4788,10 +2954,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "breed" => (model, value) =>
-                    SetBreed((global::PetstoreClient.Models.PetCriteria)model, (string)value!),
-                "min_age" => (model, value) =>
-                    SetMinAge((global::PetstoreClient.Models.PetCriteria)model, (int?)value!),
+                "breed" => (model, value) => SetBreed((global::PetstoreClient.Models.PetCriteria)model, (string)value!),
+                "min_age" => (model, value) => SetMinAge((global::PetstoreClient.Models.PetCriteria)model, (int?)value!),
                 _ => property.Set,
             };
         }
@@ -4801,16 +2965,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetEventPage NewPetEventPage();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Events")]
-    private static extern void SetEvents(
-        global::PetstoreClient.Models.PetEventPage model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetEvents(global::PetstoreClient.Models.PetEventPage model, global::System.Collections.Generic.List<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Upto")]
-    private static extern void SetUpto(
-        global::PetstoreClient.Models.PetEventPage model,
-        string value
-    );
+    private static extern void SetUpto(global::PetstoreClient.Models.PetEventPage model, string value);
 
     private static void ShapePetEventPage(JsonTypeInfo typeInfo)
     {
@@ -4819,38 +2977,24 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "events" => (model, value) =>
-                    SetEvents(
-                        (global::PetstoreClient.Models.PetEventPage)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
-                "upto" => (model, value) =>
-                    SetUpto((global::PetstoreClient.Models.PetEventPage)model, (string)value!),
+                "events" => (model, value) => SetEvents((global::PetstoreClient.Models.PetEventPage)model, (global::System.Collections.Generic.List<string>)value!),
+                "upto" => (model, value) => SetUpto((global::PetstoreClient.Models.PetEventPage)model, (string)value!),
                 _ => property.Set,
             };
         }
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Kind")]
-    private static extern void SetKind(
-        global::PetstoreClient.Models.PetHousingUpdate model,
-        string value
-    );
+    private static extern void SetKind(global::PetstoreClient.Models.PetHousingUpdate model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Address")]
-    private static extern void SetAddress(
-        global::PetstoreClient.Models.PetHousingUpdate model,
-        global::PetstoreClient.PatchValue<string> value
-    );
+    private static extern void SetAddress(global::PetstoreClient.Models.PetHousingUpdate model, global::PetstoreClient.PatchValue<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
     private static extern global::PetstoreClient.Models.PetKeeperUpdate NewPetKeeperUpdate();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Phone")]
-    private static extern void SetPhone(
-        global::PetstoreClient.Models.PetKeeperUpdate model,
-        global::PetstoreClient.PatchValue<string> value
-    );
+    private static extern void SetPhone(global::PetstoreClient.Models.PetKeeperUpdate model, global::PetstoreClient.PatchValue<string> value);
 
     private static void ShapePetKeeperUpdate(JsonTypeInfo typeInfo)
     {
@@ -4859,11 +3003,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "phone" => (model, value) =>
-                    SetPhone(
-                        (global::PetstoreClient.Models.PetKeeperUpdate)model,
-                        (global::PetstoreClient.PatchValue<string>)value!
-                    ),
+                "phone" => (model, value) => SetPhone((global::PetstoreClient.Models.PetKeeperUpdate)model, (global::PetstoreClient.PatchValue<string>)value!),
                 _ => property.Set,
             };
         }
@@ -4873,10 +3013,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetKennelUpdate NewPetKennelUpdate();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Doors")]
-    private static extern void SetDoors(
-        global::PetstoreClient.Models.PetKennelUpdate model,
-        global::PetstoreClient.PatchValue<int?> value
-    );
+    private static extern void SetDoors(global::PetstoreClient.Models.PetKennelUpdate model, global::PetstoreClient.PatchValue<int?> value);
 
     private static void ShapePetKennelUpdate(JsonTypeInfo typeInfo)
     {
@@ -4885,18 +3022,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "doors" => (model, value) =>
-                    SetDoors(
-                        (global::PetstoreClient.Models.PetKennelUpdate)model,
-                        (global::PetstoreClient.PatchValue<int?>)value!
-                    ),
-                "kind" => (model, value) =>
-                    SetKind((global::PetstoreClient.Models.PetHousingUpdate)model, (string)value!),
-                "address" => (model, value) =>
-                    SetAddress(
-                        (global::PetstoreClient.Models.PetHousingUpdate)model,
-                        (global::PetstoreClient.PatchValue<string>)value!
-                    ),
+                "doors" => (model, value) => SetDoors((global::PetstoreClient.Models.PetKennelUpdate)model, (global::PetstoreClient.PatchValue<int?>)value!),
+                "kind" => (model, value) => SetKind((global::PetstoreClient.Models.PetHousingUpdate)model, (string)value!),
+                "address" => (model, value) => SetAddress((global::PetstoreClient.Models.PetHousingUpdate)model, (global::PetstoreClient.PatchValue<string>)value!),
                 _ => property.Set,
             };
         }
@@ -4915,8 +3043,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "label" => (model, value) =>
-                    SetLabel((global::PetstoreClient.Models.PetLabel)model, (string)value!),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.PetLabel)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -4926,22 +3053,13 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetMatchPage NewPetMatchPage();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Pets")]
-    private static extern void SetPets(
-        global::PetstoreClient.Models.PetMatchPage model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value
-    );
+    private static extern void SetPets(global::PetstoreClient.Models.PetMatchPage model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Owners")]
-    private static extern void SetOwners(
-        global::PetstoreClient.Models.PetMatchPage model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetOwners(global::PetstoreClient.Models.PetMatchPage model, global::System.Collections.Generic.List<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_NextCursor")]
-    private static extern void SetNextCursor(
-        global::PetstoreClient.Models.PetMatchPage model,
-        string value
-    );
+    private static extern void SetNextCursor(global::PetstoreClient.Models.PetMatchPage model, string value);
 
     private static void ShapePetMatchPage(JsonTypeInfo typeInfo)
     {
@@ -4950,22 +3068,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "pets" => (model, value) =>
-                    SetPets(
-                        (global::PetstoreClient.Models.PetMatchPage)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)
-                            value!
-                    ),
-                "owners" => (model, value) =>
-                    SetOwners(
-                        (global::PetstoreClient.Models.PetMatchPage)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
-                "next_cursor" => (model, value) =>
-                    SetNextCursor(
-                        (global::PetstoreClient.Models.PetMatchPage)model,
-                        (string)value!
-                    ),
+                "pets" => (model, value) => SetPets((global::PetstoreClient.Models.PetMatchPage)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)value!),
+                "owners" => (model, value) => SetOwners((global::PetstoreClient.Models.PetMatchPage)model, (global::System.Collections.Generic.List<string>)value!),
+                "next_cursor" => (model, value) => SetNextCursor((global::PetstoreClient.Models.PetMatchPage)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -4975,16 +3080,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetNextUrlPage NewPetNextUrlPage();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Items")]
-    private static extern void SetItems(
-        global::PetstoreClient.Models.PetNextUrlPage model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value
-    );
+    private static extern void SetItems(global::PetstoreClient.Models.PetNextUrlPage model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_NextUrl")]
-    private static extern void SetNextUrl(
-        global::PetstoreClient.Models.PetNextUrlPage model,
-        global::System.Uri value
-    );
+    private static extern void SetNextUrl(global::PetstoreClient.Models.PetNextUrlPage model, global::System.Uri value);
 
     private static void ShapePetNextUrlPage(JsonTypeInfo typeInfo)
     {
@@ -4993,17 +3092,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "items" => (model, value) =>
-                    SetItems(
-                        (global::PetstoreClient.Models.PetNextUrlPage)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)
-                            value!
-                    ),
-                "next_url" => (model, value) =>
-                    SetNextUrl(
-                        (global::PetstoreClient.Models.PetNextUrlPage)model,
-                        (global::System.Uri)value!
-                    ),
+                "items" => (model, value) => SetItems((global::PetstoreClient.Models.PetNextUrlPage)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)value!),
+                "next_url" => (model, value) => SetNextUrl((global::PetstoreClient.Models.PetNextUrlPage)model, (global::System.Uri)value!),
                 _ => property.Set,
             };
         }
@@ -5013,16 +3103,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetNotePage NewPetNotePage();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Rows")]
-    private static extern void SetRows(
-        global::PetstoreClient.Models.PetNotePage model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetRows(global::PetstoreClient.Models.PetNotePage model, global::System.Collections.Generic.List<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Following")]
-    private static extern void SetFollowing(
-        global::PetstoreClient.Models.PetNotePage model,
-        string value
-    );
+    private static extern void SetFollowing(global::PetstoreClient.Models.PetNotePage model, string value);
 
     private static void ShapePetNotePage(JsonTypeInfo typeInfo)
     {
@@ -5031,13 +3115,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "rows" => (model, value) =>
-                    SetRows(
-                        (global::PetstoreClient.Models.PetNotePage)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
-                "following" => (model, value) =>
-                    SetFollowing((global::PetstoreClient.Models.PetNotePage)model, (string)value!),
+                "rows" => (model, value) => SetRows((global::PetstoreClient.Models.PetNotePage)model, (global::System.Collections.Generic.List<string>)value!),
+                "following" => (model, value) => SetFollowing((global::PetstoreClient.Models.PetNotePage)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -5047,16 +3126,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetOffsetPage NewPetOffsetPage();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Items")]
-    private static extern void SetItems(
-        global::PetstoreClient.Models.PetOffsetPage model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value
-    );
+    private static extern void SetItems(global::PetstoreClient.Models.PetOffsetPage model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_HasMore")]
-    private static extern void SetHasMore(
-        global::PetstoreClient.Models.PetOffsetPage model,
-        bool? value
-    );
+    private static extern void SetHasMore(global::PetstoreClient.Models.PetOffsetPage model, bool? value);
 
     private static void ShapePetOffsetPage(JsonTypeInfo typeInfo)
     {
@@ -5065,14 +3138,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "items" => (model, value) =>
-                    SetItems(
-                        (global::PetstoreClient.Models.PetOffsetPage)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)
-                            value!
-                    ),
-                "has_more" => (model, value) =>
-                    SetHasMore((global::PetstoreClient.Models.PetOffsetPage)model, (bool?)value!),
+                "items" => (model, value) => SetItems((global::PetstoreClient.Models.PetOffsetPage)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)value!),
+                "has_more" => (model, value) => SetHasMore((global::PetstoreClient.Models.PetOffsetPage)model, (bool?)value!),
                 _ => property.Set,
             };
         }
@@ -5082,16 +3149,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetPageNumberPage NewPetPageNumberPage();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Items")]
-    private static extern void SetItems(
-        global::PetstoreClient.Models.PetPageNumberPage model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value
-    );
+    private static extern void SetItems(global::PetstoreClient.Models.PetPageNumberPage model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_HasMore")]
-    private static extern void SetHasMore(
-        global::PetstoreClient.Models.PetPageNumberPage model,
-        bool? value
-    );
+    private static extern void SetHasMore(global::PetstoreClient.Models.PetPageNumberPage model, bool? value);
 
     private static void ShapePetPageNumberPage(JsonTypeInfo typeInfo)
     {
@@ -5100,17 +3161,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "items" => (model, value) =>
-                    SetItems(
-                        (global::PetstoreClient.Models.PetPageNumberPage)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)
-                            value!
-                    ),
-                "has_more" => (model, value) =>
-                    SetHasMore(
-                        (global::PetstoreClient.Models.PetPageNumberPage)model,
-                        (bool?)value!
-                    ),
+                "items" => (model, value) => SetItems((global::PetstoreClient.Models.PetPageNumberPage)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Pet>)value!),
+                "has_more" => (model, value) => SetHasMore((global::PetstoreClient.Models.PetPageNumberPage)model, (bool?)value!),
                 _ => property.Set,
             };
         }
@@ -5120,34 +3172,19 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetPassport NewPetPassport();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Pet")]
-    private static extern void SetPet(
-        global::PetstoreClient.Models.PetPassport model,
-        global::PetstoreClient.Models.Pet value
-    );
+    private static extern void SetPet(global::PetstoreClient.Models.PetPassport model, global::PetstoreClient.Models.Pet value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Thumbnail")]
-    private static extern void SetThumbnail(
-        global::PetstoreClient.Models.PetPassport model,
-        byte[] value
-    );
+    private static extern void SetThumbnail(global::PetstoreClient.Models.PetPassport model, byte[] value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Scans")]
-    private static extern void SetScans(
-        global::PetstoreClient.Models.PetPassport model,
-        global::System.Collections.Generic.List<byte[]> value
-    );
+    private static extern void SetScans(global::PetstoreClient.Models.PetPassport model, global::System.Collections.Generic.List<byte[]> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_IssuedAt")]
-    private static extern void SetIssuedAt(
-        global::PetstoreClient.Models.PetPassport model,
-        global::System.DateTimeOffset? value
-    );
+    private static extern void SetIssuedAt(global::PetstoreClient.Models.PetPassport model, global::System.DateTimeOffset? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_BiometricChip")]
-    private static extern void SetBiometricChip(
-        global::PetstoreClient.Models.PetPassport model,
-        byte[] value
-    );
+    private static extern void SetBiometricChip(global::PetstoreClient.Models.PetPassport model, byte[] value);
 
     private static void ShapePetPassport(JsonTypeInfo typeInfo)
     {
@@ -5156,28 +3193,11 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "pet" => (model, value) =>
-                    SetPet(
-                        (global::PetstoreClient.Models.PetPassport)model,
-                        (global::PetstoreClient.Models.Pet)value!
-                    ),
-                "thumbnail" => (model, value) =>
-                    SetThumbnail((global::PetstoreClient.Models.PetPassport)model, (byte[])value!),
-                "scans" => (model, value) =>
-                    SetScans(
-                        (global::PetstoreClient.Models.PetPassport)model,
-                        (global::System.Collections.Generic.List<byte[]>)value!
-                    ),
-                "issuedAt" => (model, value) =>
-                    SetIssuedAt(
-                        (global::PetstoreClient.Models.PetPassport)model,
-                        (global::System.DateTimeOffset?)value!
-                    ),
-                "biometricChip" => (model, value) =>
-                    SetBiometricChip(
-                        (global::PetstoreClient.Models.PetPassport)model,
-                        (byte[])value!
-                    ),
+                "pet" => (model, value) => SetPet((global::PetstoreClient.Models.PetPassport)model, (global::PetstoreClient.Models.Pet)value!),
+                "thumbnail" => (model, value) => SetThumbnail((global::PetstoreClient.Models.PetPassport)model, (byte[])value!),
+                "scans" => (model, value) => SetScans((global::PetstoreClient.Models.PetPassport)model, (global::System.Collections.Generic.List<byte[]>)value!),
+                "issuedAt" => (model, value) => SetIssuedAt((global::PetstoreClient.Models.PetPassport)model, (global::System.DateTimeOffset?)value!),
+                "biometricChip" => (model, value) => SetBiometricChip((global::PetstoreClient.Models.PetPassport)model, (byte[])value!),
                 _ => property.Set,
             };
         }
@@ -5187,106 +3207,55 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetProfileUpdate NewPetProfileUpdate();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Nickname")]
-    private static extern void SetNickname(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<string> value
-    );
+    private static extern void SetNickname(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Weight")]
-    private static extern void SetWeight(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<double?> value
-    );
+    private static extern void SetWeight(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<double?> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Birthday")]
-    private static extern void SetBirthday(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<global::System.DateOnly?> value
-    );
+    private static extern void SetBirthday(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<global::System.DateOnly?> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_CheckedAt")]
-    private static extern void SetCheckedAt(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<global::System.DateTimeOffset?> value
-    );
+    private static extern void SetCheckedAt(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<global::System.DateTimeOffset?> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Temperament")]
-    private static extern void SetTemperament(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetProfileUpdate.TemperamentEnum?> value
-    );
+    private static extern void SetTemperament(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetProfileUpdate.TemperamentEnum?> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Aliases")]
-    private static extern void SetAliases(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<global::System.Collections.Generic.List<string>> value
-    );
+    private static extern void SetAliases(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<global::System.Collections.Generic.List<string>> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AccessCode")]
-    private static extern void SetAccessCode(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<global::PetstoreClient.SecretString> value
-    );
+    private static extern void SetAccessCode(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<global::PetstoreClient.SecretString> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_TrackerId")]
-    private static extern void SetTrackerId(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<global::System.Guid?> value
-    );
+    private static extern void SetTrackerId(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<global::System.Guid?> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_InsuredFor")]
-    private static extern void SetInsuredFor(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<decimal?> value
-    );
+    private static extern void SetInsuredFor(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<decimal?> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_WalkTime")]
-    private static extern void SetWalkTime(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<global::System.TimeSpan?> value
-    );
+    private static extern void SetWalkTime(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<global::System.TimeSpan?> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_PawPrint")]
-    private static extern void SetPawPrint(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<byte[]> value
-    );
+    private static extern void SetPawPrint(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<byte[]> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Motto")]
-    private static extern void SetMotto(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<string> value
-    );
+    private static extern void SetMotto(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Keeper")]
-    private static extern void SetKeeper(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetKeeperUpdate> value
-    );
+    private static extern void SetKeeper(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetKeeperUpdate> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Listed")]
-    private static extern void SetListed(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        bool? value
-    );
+    private static extern void SetListed(global::PetstoreClient.Models.PetProfileUpdate model, bool? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Treat")]
-    private static extern void SetTreat(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetTreatUpdate> value
-    );
+    private static extern void SetTreat(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetTreatUpdate> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Notes")]
-    private static extern void SetNotes(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.PatchValue<object> value
-    );
+    private static extern void SetNotes(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.PatchValue<object> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Kennel")]
-    private static extern void SetKennel(
-        global::PetstoreClient.Models.PetProfileUpdate model,
-        global::PetstoreClient.Models.PetKennelUpdate value
-    );
+    private static extern void SetKennel(global::PetstoreClient.Models.PetProfileUpdate model, global::PetstoreClient.Models.PetKennelUpdate value);
 
     private static void ShapePetProfileUpdate(JsonTypeInfo typeInfo)
     {
@@ -5295,93 +3264,23 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "nickname" => (model, value) =>
-                    SetNickname(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<string>)value!
-                    ),
-                "weight" => (model, value) =>
-                    SetWeight(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<double?>)value!
-                    ),
-                "birthday" => (model, value) =>
-                    SetBirthday(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<global::System.DateOnly?>)value!
-                    ),
-                "checkedAt" => (model, value) =>
-                    SetCheckedAt(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<global::System.DateTimeOffset?>)value!
-                    ),
-                "temperament" => (model, value) =>
-                    SetTemperament(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetProfileUpdate.TemperamentEnum?>)
-                            value!
-                    ),
-                "aliases" => (model, value) =>
-                    SetAliases(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<global::System.Collections.Generic.List<string>>)
-                            value!
-                    ),
-                "accessCode" => (model, value) =>
-                    SetAccessCode(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<global::PetstoreClient.SecretString>)
-                            value!
-                    ),
-                "trackerId" => (model, value) =>
-                    SetTrackerId(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<global::System.Guid?>)value!
-                    ),
-                "insuredFor" => (model, value) =>
-                    SetInsuredFor(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<decimal?>)value!
-                    ),
-                "walkTime" => (model, value) =>
-                    SetWalkTime(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<global::System.TimeSpan?>)value!
-                    ),
-                "pawPrint" => (model, value) =>
-                    SetPawPrint(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<byte[]>)value!
-                    ),
-                "motto" => (model, value) =>
-                    SetMotto(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<string>)value!
-                    ),
-                "keeper" => (model, value) =>
-                    SetKeeper(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetKeeperUpdate>)
-                            value!
-                    ),
-                "listed" => (model, value) =>
-                    SetListed((global::PetstoreClient.Models.PetProfileUpdate)model, (bool?)value!),
-                "treat" => (model, value) =>
-                    SetTreat(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetTreatUpdate>)
-                            value!
-                    ),
-                "notes" => (model, value) =>
-                    SetNotes(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.PatchValue<object>)value!
-                    ),
-                "kennel" => (model, value) =>
-                    SetKennel(
-                        (global::PetstoreClient.Models.PetProfileUpdate)model,
-                        (global::PetstoreClient.Models.PetKennelUpdate)value!
-                    ),
+                "nickname" => (model, value) => SetNickname((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<string>)value!),
+                "weight" => (model, value) => SetWeight((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<double?>)value!),
+                "birthday" => (model, value) => SetBirthday((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<global::System.DateOnly?>)value!),
+                "checkedAt" => (model, value) => SetCheckedAt((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<global::System.DateTimeOffset?>)value!),
+                "temperament" => (model, value) => SetTemperament((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetProfileUpdate.TemperamentEnum?>)value!),
+                "aliases" => (model, value) => SetAliases((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<global::System.Collections.Generic.List<string>>)value!),
+                "accessCode" => (model, value) => SetAccessCode((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<global::PetstoreClient.SecretString>)value!),
+                "trackerId" => (model, value) => SetTrackerId((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<global::System.Guid?>)value!),
+                "insuredFor" => (model, value) => SetInsuredFor((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<decimal?>)value!),
+                "walkTime" => (model, value) => SetWalkTime((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<global::System.TimeSpan?>)value!),
+                "pawPrint" => (model, value) => SetPawPrint((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<byte[]>)value!),
+                "motto" => (model, value) => SetMotto((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<string>)value!),
+                "keeper" => (model, value) => SetKeeper((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetKeeperUpdate>)value!),
+                "listed" => (model, value) => SetListed((global::PetstoreClient.Models.PetProfileUpdate)model, (bool?)value!),
+                "treat" => (model, value) => SetTreat((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<global::PetstoreClient.Models.PetTreatUpdate>)value!),
+                "notes" => (model, value) => SetNotes((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.PatchValue<object>)value!),
+                "kennel" => (model, value) => SetKennel((global::PetstoreClient.Models.PetProfileUpdate)model, (global::PetstoreClient.Models.PetKennelUpdate)value!),
                 _ => property.Set,
             };
         }
@@ -5391,26 +3290,16 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries NewPetStoreCatalogEntryBatchOfRevisionHistoryEntries();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Entries")]
-    private static extern void SetEntries(
-        global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields> value
-    );
+    private static extern void SetEntries(global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries model, global::System.Collections.Generic.List<global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields> value);
 
-    private static void ShapePetStoreCatalogEntryBatchOfRevisionHistoryEntries(
-        JsonTypeInfo typeInfo
-    )
+    private static void ShapePetStoreCatalogEntryBatchOfRevisionHistoryEntries(JsonTypeInfo typeInfo)
     {
         typeInfo.CreateObject = NewPetStoreCatalogEntryBatchOfRevisionHistoryEntries;
         foreach (JsonPropertyInfo property in typeInfo.Properties)
         {
             property.Set = property.Name switch
             {
-                "entries" => (model, value) =>
-                    SetEntries(
-                        (global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>)
-                            value!
-                    ),
+                "entries" => (model, value) => SetEntries((global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>)value!),
                 _ => property.Set,
             };
         }
@@ -5420,37 +3309,20 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields NewPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Label")]
-    private static extern void SetLabel(
-        global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model,
-        string value
-    );
+    private static extern void SetLabel(global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Note")]
-    private static extern void SetNote(
-        global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model,
-        string value
-    );
+    private static extern void SetNote(global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model, string value);
 
-    private static void ShapePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
-        JsonTypeInfo typeInfo
-    )
+    private static void ShapePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(JsonTypeInfo typeInfo)
     {
-        typeInfo.CreateObject =
-            NewPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields;
+        typeInfo.CreateObject = NewPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields;
         foreach (JsonPropertyInfo property in typeInfo.Properties)
         {
             property.Set = property.Name switch
             {
-                "label" => (model, value) =>
-                    SetLabel(
-                        (global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)model,
-                        (string)value!
-                    ),
-                "note" => (model, value) =>
-                    SetNote(
-                        (global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)model,
-                        (string)value!
-                    ),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)model, (string)value!),
+                "note" => (model, value) => SetNote((global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -5463,88 +3335,46 @@ internal static class ModelShapes
     private static extern void SetId(global::PetstoreClient.Models.PetWithOwner model, long? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_MicrochipId")]
-    private static extern void SetMicrochipId(
-        global::PetstoreClient.Models.PetWithOwner model,
-        long? value
-    );
+    private static extern void SetMicrochipId(global::PetstoreClient.Models.PetWithOwner model, long? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Name")]
-    private static extern void SetName(
-        global::PetstoreClient.Models.PetWithOwner model,
-        string value
-    );
+    private static extern void SetName(global::PetstoreClient.Models.PetWithOwner model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Category")]
-    private static extern void SetCategory(
-        global::PetstoreClient.Models.PetWithOwner model,
-        global::PetstoreClient.Models.Category value
-    );
+    private static extern void SetCategory(global::PetstoreClient.Models.PetWithOwner model, global::PetstoreClient.Models.Category value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_PhotoUrls")]
-    private static extern void SetPhotoUrls(
-        global::PetstoreClient.Models.PetWithOwner model,
-        global::System.Collections.Generic.HashSet<string> value
-    );
+    private static extern void SetPhotoUrls(global::PetstoreClient.Models.PetWithOwner model, global::System.Collections.Generic.HashSet<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Tags")]
-    private static extern void SetTags(
-        global::PetstoreClient.Models.PetWithOwner model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Tag> value
-    );
+    private static extern void SetTags(global::PetstoreClient.Models.PetWithOwner model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Tag> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Status")]
-    private static extern void SetStatus(
-        global::PetstoreClient.Models.PetWithOwner model,
-        global::PetstoreClient.Models.PetWithOwner.StatusEnum? value
-    );
+    private static extern void SetStatus(global::PetstoreClient.Models.PetWithOwner model, global::PetstoreClient.Models.PetWithOwner.StatusEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Location")]
-    private static extern void SetLocation(
-        global::PetstoreClient.Models.PetWithOwner model,
-        (double, double, string)? value
-    );
+    private static extern void SetLocation(global::PetstoreClient.Models.PetWithOwner model, (double, double, string)? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_HomepageUrl")]
-    private static extern void SetHomepageUrl(
-        global::PetstoreClient.Models.PetWithOwner model,
-        global::System.Uri value
-    );
+    private static extern void SetHomepageUrl(global::PetstoreClient.Models.PetWithOwner model, global::System.Uri value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ThumbnailRef")]
-    private static extern void SetThumbnailRef(
-        global::PetstoreClient.Models.PetWithOwner model,
-        string value
-    );
+    private static extern void SetThumbnailRef(global::PetstoreClient.Models.PetWithOwner model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_LinkTemplate")]
-    private static extern void SetLinkTemplate(
-        global::PetstoreClient.Models.PetWithOwner model,
-        string value
-    );
+    private static extern void SetLinkTemplate(global::PetstoreClient.Models.PetWithOwner model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_OwnerEmail")]
-    private static extern void SetOwnerEmail(
-        global::PetstoreClient.Models.PetWithOwner model,
-        string value
-    );
+    private static extern void SetOwnerEmail(global::PetstoreClient.Models.PetWithOwner model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_WeightKg")]
-    private static extern void SetWeightKg(
-        global::PetstoreClient.Models.PetWithOwner model,
-        decimal? value
-    );
+    private static extern void SetWeightKg(global::PetstoreClient.Models.PetWithOwner model, decimal? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Nickname")]
-    private static extern void SetNickname(
-        global::PetstoreClient.Models.PetWithOwner model,
-        string value
-    );
+    private static extern void SetNickname(global::PetstoreClient.Models.PetWithOwner model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_OwnerName")]
-    private static extern void SetOwnerName(
-        global::PetstoreClient.Models.PetWithOwner model,
-        string value
-    );
+    private static extern void SetOwnerName(global::PetstoreClient.Models.PetWithOwner model, string value);
 
     private static void ShapePetWithOwner(JsonTypeInfo typeInfo)
     {
@@ -5553,70 +3383,21 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "id" => (model, value) =>
-                    SetId((global::PetstoreClient.Models.PetWithOwner)model, (long?)value!),
-                "microchipId" => (model, value) =>
-                    SetMicrochipId(
-                        (global::PetstoreClient.Models.PetWithOwner)model,
-                        (long?)value!
-                    ),
-                "name" => (model, value) =>
-                    SetName((global::PetstoreClient.Models.PetWithOwner)model, (string)value!),
-                "category" => (model, value) =>
-                    SetCategory(
-                        (global::PetstoreClient.Models.PetWithOwner)model,
-                        (global::PetstoreClient.Models.Category)value!
-                    ),
-                "photoUrls" => (model, value) =>
-                    SetPhotoUrls(
-                        (global::PetstoreClient.Models.PetWithOwner)model,
-                        (global::System.Collections.Generic.HashSet<string>)value!
-                    ),
-                "tags" => (model, value) =>
-                    SetTags(
-                        (global::PetstoreClient.Models.PetWithOwner)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Tag>)
-                            value!
-                    ),
-                "status" => (model, value) =>
-                    SetStatus(
-                        (global::PetstoreClient.Models.PetWithOwner)model,
-                        (global::PetstoreClient.Models.PetWithOwner.StatusEnum?)value!
-                    ),
-                "location" => (model, value) =>
-                    SetLocation(
-                        (global::PetstoreClient.Models.PetWithOwner)model,
-                        ((double, double, string)?)value!
-                    ),
-                "homepageUrl" => (model, value) =>
-                    SetHomepageUrl(
-                        (global::PetstoreClient.Models.PetWithOwner)model,
-                        (global::System.Uri)value!
-                    ),
-                "thumbnailRef" => (model, value) =>
-                    SetThumbnailRef(
-                        (global::PetstoreClient.Models.PetWithOwner)model,
-                        (string)value!
-                    ),
-                "linkTemplate" => (model, value) =>
-                    SetLinkTemplate(
-                        (global::PetstoreClient.Models.PetWithOwner)model,
-                        (string)value!
-                    ),
-                "ownerEmail" => (model, value) =>
-                    SetOwnerEmail(
-                        (global::PetstoreClient.Models.PetWithOwner)model,
-                        (string)value!
-                    ),
-                "weightKg" => (model, value) =>
-                    SetWeightKg(
-                        (global::PetstoreClient.Models.PetWithOwner)model,
-                        (decimal?)value!
-                    ),
-                "nickname" => (model, value) =>
-                    SetNickname((global::PetstoreClient.Models.PetWithOwner)model, (string)value!),
-                "ownerName" => (model, value) =>
-                    SetOwnerName((global::PetstoreClient.Models.PetWithOwner)model, (string)value!),
+                "id" => (model, value) => SetId((global::PetstoreClient.Models.PetWithOwner)model, (long?)value!),
+                "microchipId" => (model, value) => SetMicrochipId((global::PetstoreClient.Models.PetWithOwner)model, (long?)value!),
+                "name" => (model, value) => SetName((global::PetstoreClient.Models.PetWithOwner)model, (string)value!),
+                "category" => (model, value) => SetCategory((global::PetstoreClient.Models.PetWithOwner)model, (global::PetstoreClient.Models.Category)value!),
+                "photoUrls" => (model, value) => SetPhotoUrls((global::PetstoreClient.Models.PetWithOwner)model, (global::System.Collections.Generic.HashSet<string>)value!),
+                "tags" => (model, value) => SetTags((global::PetstoreClient.Models.PetWithOwner)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Tag>)value!),
+                "status" => (model, value) => SetStatus((global::PetstoreClient.Models.PetWithOwner)model, (global::PetstoreClient.Models.PetWithOwner.StatusEnum?)value!),
+                "location" => (model, value) => SetLocation((global::PetstoreClient.Models.PetWithOwner)model, ((double, double, string)?)value!),
+                "homepageUrl" => (model, value) => SetHomepageUrl((global::PetstoreClient.Models.PetWithOwner)model, (global::System.Uri)value!),
+                "thumbnailRef" => (model, value) => SetThumbnailRef((global::PetstoreClient.Models.PetWithOwner)model, (string)value!),
+                "linkTemplate" => (model, value) => SetLinkTemplate((global::PetstoreClient.Models.PetWithOwner)model, (string)value!),
+                "ownerEmail" => (model, value) => SetOwnerEmail((global::PetstoreClient.Models.PetWithOwner)model, (string)value!),
+                "weightKg" => (model, value) => SetWeightKg((global::PetstoreClient.Models.PetWithOwner)model, (decimal?)value!),
+                "nickname" => (model, value) => SetNickname((global::PetstoreClient.Models.PetWithOwner)model, (string)value!),
+                "ownerName" => (model, value) => SetOwnerName((global::PetstoreClient.Models.PetWithOwner)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -5626,10 +3407,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PhaseHolder NewPhaseHolder();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Phase")]
-    private static extern void SetPhase(
-        global::PetstoreClient.Models.PhaseHolder model,
-        global::PetstoreClient.Models.Phase2? value
-    );
+    private static extern void SetPhase(global::PetstoreClient.Models.PhaseHolder model, global::PetstoreClient.Models.Phase2? value);
 
     private static void ShapePhaseHolder(JsonTypeInfo typeInfo)
     {
@@ -5638,11 +3416,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "phase" => (model, value) =>
-                    SetPhase(
-                        (global::PetstoreClient.Models.PhaseHolder)model,
-                        (global::PetstoreClient.Models.Phase2?)value!
-                    ),
+                "phase" => (model, value) => SetPhase((global::PetstoreClient.Models.PhaseHolder)model, (global::PetstoreClient.Models.Phase2?)value!),
                 _ => property.Set,
             };
         }
@@ -5670,14 +3444,10 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "id" => (model, value) =>
-                    SetId((global::PetstoreClient.Models.Photo)model, (long?)value!),
-                "caption" => (model, value) =>
-                    SetCaption((global::PetstoreClient.Models.Photo)model, (string)value!),
-                "isPrimary" => (model, value) =>
-                    SetIsPrimary((global::PetstoreClient.Models.Photo)model, (bool?)value!),
-                "url" => (model, value) =>
-                    SetUrl((global::PetstoreClient.Models.Photo)model, (string)value!),
+                "id" => (model, value) => SetId((global::PetstoreClient.Models.Photo)model, (long?)value!),
+                "caption" => (model, value) => SetCaption((global::PetstoreClient.Models.Photo)model, (string)value!),
+                "isPrimary" => (model, value) => SetIsPrimary((global::PetstoreClient.Models.Photo)model, (bool?)value!),
+                "url" => (model, value) => SetUrl((global::PetstoreClient.Models.Photo)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -5687,28 +3457,16 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PhotoMetadata NewPhotoMetadata();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Caption")]
-    private static extern void SetCaption(
-        global::PetstoreClient.Models.PhotoMetadata model,
-        string value
-    );
+    private static extern void SetCaption(global::PetstoreClient.Models.PhotoMetadata model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_IsPrimary")]
-    private static extern void SetIsPrimary(
-        global::PetstoreClient.Models.PhotoMetadata model,
-        bool? value
-    );
+    private static extern void SetIsPrimary(global::PetstoreClient.Models.PhotoMetadata model, bool? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_TakenAt")]
-    private static extern void SetTakenAt(
-        global::PetstoreClient.Models.PhotoMetadata model,
-        global::System.DateTimeOffset? value
-    );
+    private static extern void SetTakenAt(global::PetstoreClient.Models.PhotoMetadata model, global::System.DateTimeOffset? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Location")]
-    private static extern void SetLocation(
-        global::PetstoreClient.Models.PhotoMetadata model,
-        global::PetstoreClient.Models.PhotoMetadataLocation value
-    );
+    private static extern void SetLocation(global::PetstoreClient.Models.PhotoMetadata model, global::PetstoreClient.Models.PhotoMetadataLocation value);
 
     private static void ShapePhotoMetadata(JsonTypeInfo typeInfo)
     {
@@ -5717,20 +3475,10 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "caption" => (model, value) =>
-                    SetCaption((global::PetstoreClient.Models.PhotoMetadata)model, (string)value!),
-                "isPrimary" => (model, value) =>
-                    SetIsPrimary((global::PetstoreClient.Models.PhotoMetadata)model, (bool?)value!),
-                "takenAt" => (model, value) =>
-                    SetTakenAt(
-                        (global::PetstoreClient.Models.PhotoMetadata)model,
-                        (global::System.DateTimeOffset?)value!
-                    ),
-                "location" => (model, value) =>
-                    SetLocation(
-                        (global::PetstoreClient.Models.PhotoMetadata)model,
-                        (global::PetstoreClient.Models.PhotoMetadataLocation)value!
-                    ),
+                "caption" => (model, value) => SetCaption((global::PetstoreClient.Models.PhotoMetadata)model, (string)value!),
+                "isPrimary" => (model, value) => SetIsPrimary((global::PetstoreClient.Models.PhotoMetadata)model, (bool?)value!),
+                "takenAt" => (model, value) => SetTakenAt((global::PetstoreClient.Models.PhotoMetadata)model, (global::System.DateTimeOffset?)value!),
+                "location" => (model, value) => SetLocation((global::PetstoreClient.Models.PhotoMetadata)model, (global::PetstoreClient.Models.PhotoMetadataLocation)value!),
                 _ => property.Set,
             };
         }
@@ -5740,16 +3488,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PhotoMetadataLocation NewPhotoMetadataLocation();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Lat")]
-    private static extern void SetLat(
-        global::PetstoreClient.Models.PhotoMetadataLocation model,
-        double? value
-    );
+    private static extern void SetLat(global::PetstoreClient.Models.PhotoMetadataLocation model, double? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Lng")]
-    private static extern void SetLng(
-        global::PetstoreClient.Models.PhotoMetadataLocation model,
-        double? value
-    );
+    private static extern void SetLng(global::PetstoreClient.Models.PhotoMetadataLocation model, double? value);
 
     private static void ShapePhotoMetadataLocation(JsonTypeInfo typeInfo)
     {
@@ -5758,16 +3500,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "lat" => (model, value) =>
-                    SetLat(
-                        (global::PetstoreClient.Models.PhotoMetadataLocation)model,
-                        (double?)value!
-                    ),
-                "lng" => (model, value) =>
-                    SetLng(
-                        (global::PetstoreClient.Models.PhotoMetadataLocation)model,
-                        (double?)value!
-                    ),
+                "lat" => (model, value) => SetLat((global::PetstoreClient.Models.PhotoMetadataLocation)model, (double?)value!),
+                "lng" => (model, value) => SetLng((global::PetstoreClient.Models.PhotoMetadataLocation)model, (double?)value!),
                 _ => property.Set,
             };
         }
@@ -5777,13 +3511,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PlanShelvesRequest NewPlanShelvesRequest();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Slots")]
-    private static extern void SetSlots(
-        global::PetstoreClient.Models.PlanShelvesRequest model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::PetstoreClient.Models.ShelfSlot
-        > value
-    );
+    private static extern void SetSlots(global::PetstoreClient.Models.PlanShelvesRequest model, global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.ShelfSlot> value);
 
     private static void ShapePlanShelvesRequest(JsonTypeInfo typeInfo)
     {
@@ -5792,15 +3520,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "slots" => (model, value) =>
-                    SetSlots(
-                        (global::PetstoreClient.Models.PlanShelvesRequest)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::PetstoreClient.Models.ShelfSlot
-                        >)
-                            value!
-                    ),
+                "slots" => (model, value) => SetSlots((global::PetstoreClient.Models.PlanShelvesRequest)model, (global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.ShelfSlot>)value!),
                 _ => property.Set,
             };
         }
@@ -5819,8 +3539,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "name" => (model, value) =>
-                    SetName((global::PetstoreClient.Models.Platform)model, (string)value!),
+                "name" => (model, value) => SetName((global::PetstoreClient.Models.Platform)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -5830,19 +3549,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PortExposure NewPortExposure();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ExposedPorts")]
-    private static extern void SetExposedPorts(
-        global::PetstoreClient.Models.PortExposure model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::System.Collections.Generic.Dictionary<string, object>
-        > value
-    );
+    private static extern void SetExposedPorts(global::PetstoreClient.Models.PortExposure model, global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.Dictionary<string, object>> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Marker")]
-    private static extern void SetMarker(
-        global::PetstoreClient.Models.PortExposure model,
-        object value
-    );
+    private static extern void SetMarker(global::PetstoreClient.Models.PortExposure model, object value);
 
     private static void ShapePortExposure(JsonTypeInfo typeInfo)
     {
@@ -5851,17 +3561,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "exposedPorts" => (model, value) =>
-                    SetExposedPorts(
-                        (global::PetstoreClient.Models.PortExposure)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::System.Collections.Generic.Dictionary<string, object>
-                        >)
-                            value!
-                    ),
-                "marker" => (model, value) =>
-                    SetMarker((global::PetstoreClient.Models.PortExposure)model, (object)value!),
+                "exposedPorts" => (model, value) => SetExposedPorts((global::PetstoreClient.Models.PortExposure)model, (global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.Dictionary<string, object>>)value!),
+                "marker" => (model, value) => SetMarker((global::PetstoreClient.Models.PortExposure)model, (object)value!),
                 _ => property.Set,
             };
         }
@@ -5871,10 +3572,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PostNoteRequest NewPostNoteRequest();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Text")]
-    private static extern void SetText(
-        global::PetstoreClient.Models.PostNoteRequest model,
-        string value
-    );
+    private static extern void SetText(global::PetstoreClient.Models.PostNoteRequest model, string value);
 
     private static void ShapePostNoteRequest(JsonTypeInfo typeInfo)
     {
@@ -5883,8 +3581,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "text" => (model, value) =>
-                    SetText((global::PetstoreClient.Models.PostNoteRequest)model, (string)value!),
+                "text" => (model, value) => SetText((global::PetstoreClient.Models.PostNoteRequest)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -5894,10 +3591,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.PriceBounds NewPriceBounds();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Amount")]
-    private static extern void SetAmount(
-        global::PetstoreClient.Models.PriceBounds model,
-        decimal value
-    );
+    private static extern void SetAmount(global::PetstoreClient.Models.PriceBounds model, decimal value);
 
     private static void ShapePriceBounds(JsonTypeInfo typeInfo)
     {
@@ -5906,8 +3600,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "amount" => (model, value) =>
-                    SetAmount((global::PetstoreClient.Models.PriceBounds)model, (decimal)value!),
+                "amount" => (model, value) => SetAmount((global::PetstoreClient.Models.PriceBounds)model, (decimal)value!),
                 _ => property.Set,
             };
         }
@@ -5917,16 +3610,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ProjectNotFound NewProjectNotFound();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Code")]
-    private static extern void SetCode(
-        global::PetstoreClient.Models.ProjectNotFound model,
-        int? value
-    );
+    private static extern void SetCode(global::PetstoreClient.Models.ProjectNotFound model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Message")]
-    private static extern void SetMessage(
-        global::PetstoreClient.Models.ProjectNotFound model,
-        string value
-    );
+    private static extern void SetMessage(global::PetstoreClient.Models.ProjectNotFound model, string value);
 
     private static void ShapeProjectNotFound(JsonTypeInfo typeInfo)
     {
@@ -5935,13 +3622,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "code" => (model, value) =>
-                    SetCode((global::PetstoreClient.Models.ProjectNotFound)model, (int?)value!),
-                "message" => (model, value) =>
-                    SetMessage(
-                        (global::PetstoreClient.Models.ProjectNotFound)model,
-                        (string)value!
-                    ),
+                "code" => (model, value) => SetCode((global::PetstoreClient.Models.ProjectNotFound)model, (int?)value!),
+                "message" => (model, value) => SetMessage((global::PetstoreClient.Models.ProjectNotFound)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -5954,19 +3636,10 @@ internal static class ModelShapes
     private static extern void SetRate(global::PetstoreClient.Models.Quota model, decimal? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_History")]
-    private static extern void SetHistory(
-        global::PetstoreClient.Models.Quota model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Quota> value
-    );
+    private static extern void SetHistory(global::PetstoreClient.Models.Quota model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Quota> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Roles")]
-    private static extern void SetRoles(
-        global::PetstoreClient.Models.Quota model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::PetstoreClient.Models.QuotaRolesValue
-        > value
-    );
+    private static extern void SetRoles(global::PetstoreClient.Models.Quota model, global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.QuotaRolesValue> value);
 
     private static void ShapeQuota(JsonTypeInfo typeInfo)
     {
@@ -5975,23 +3648,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "rate" => (model, value) =>
-                    SetRate((global::PetstoreClient.Models.Quota)model, (decimal?)value!),
-                "history" => (model, value) =>
-                    SetHistory(
-                        (global::PetstoreClient.Models.Quota)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Quota>)
-                            value!
-                    ),
-                "roles" => (model, value) =>
-                    SetRoles(
-                        (global::PetstoreClient.Models.Quota)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::PetstoreClient.Models.QuotaRolesValue
-                        >)
-                            value!
-                    ),
+                "rate" => (model, value) => SetRate((global::PetstoreClient.Models.Quota)model, (decimal?)value!),
+                "history" => (model, value) => SetHistory((global::PetstoreClient.Models.Quota)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Quota>)value!),
+                "roles" => (model, value) => SetRoles((global::PetstoreClient.Models.Quota)model, (global::System.Collections.Generic.Dictionary<string, global::PetstoreClient.Models.QuotaRolesValue>)value!),
                 _ => property.Set,
             };
         }
@@ -6013,10 +3672,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "min" => (model, value) =>
-                    SetMin((global::PetstoreClient.Models.Range)model, (string)value!),
-                "max" => (model, value) =>
-                    SetMax((global::PetstoreClient.Models.Range)model, (string)value!),
+                "min" => (model, value) => SetMin((global::PetstoreClient.Models.Range)model, (string)value!),
+                "max" => (model, value) => SetMax((global::PetstoreClient.Models.Range)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6026,28 +3683,16 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Reading NewReading();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Level")]
-    private static extern void SetLevel(
-        global::PetstoreClient.Models.Reading model,
-        global::PetstoreClient.Models.ReadingLevel value
-    );
+    private static extern void SetLevel(global::PetstoreClient.Models.Reading model, global::PetstoreClient.Models.ReadingLevel value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Shape")]
-    private static extern void SetShape(
-        global::PetstoreClient.Models.Reading model,
-        global::PetstoreClient.Models.ReadingShape value
-    );
+    private static extern void SetShape(global::PetstoreClient.Models.Reading model, global::PetstoreClient.Models.ReadingShape value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_InlineLevel")]
-    private static extern void SetInlineLevel(
-        global::PetstoreClient.Models.Reading model,
-        global::PetstoreClient.Models.ReadingInlineLevel value
-    );
+    private static extern void SetInlineLevel(global::PetstoreClient.Models.Reading model, global::PetstoreClient.Models.ReadingInlineLevel value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Nothing")]
-    private static extern void SetNothing(
-        global::PetstoreClient.Models.Reading model,
-        object value
-    );
+    private static extern void SetNothing(global::PetstoreClient.Models.Reading model, object value);
 
     private static void ShapeReading(JsonTypeInfo typeInfo)
     {
@@ -6056,23 +3701,10 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "level" => (model, value) =>
-                    SetLevel(
-                        (global::PetstoreClient.Models.Reading)model,
-                        (global::PetstoreClient.Models.ReadingLevel)value!
-                    ),
-                "shape" => (model, value) =>
-                    SetShape(
-                        (global::PetstoreClient.Models.Reading)model,
-                        (global::PetstoreClient.Models.ReadingShape)value!
-                    ),
-                "inlineLevel" => (model, value) =>
-                    SetInlineLevel(
-                        (global::PetstoreClient.Models.Reading)model,
-                        (global::PetstoreClient.Models.ReadingInlineLevel)value!
-                    ),
-                "nothing" => (model, value) =>
-                    SetNothing((global::PetstoreClient.Models.Reading)model, (object)value!),
+                "level" => (model, value) => SetLevel((global::PetstoreClient.Models.Reading)model, (global::PetstoreClient.Models.ReadingLevel)value!),
+                "shape" => (model, value) => SetShape((global::PetstoreClient.Models.Reading)model, (global::PetstoreClient.Models.ReadingShape)value!),
+                "inlineLevel" => (model, value) => SetInlineLevel((global::PetstoreClient.Models.Reading)model, (global::PetstoreClient.Models.ReadingInlineLevel)value!),
+                "nothing" => (model, value) => SetNothing((global::PetstoreClient.Models.Reading)model, (object)value!),
                 _ => property.Set,
             };
         }
@@ -6082,10 +3714,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.RegisterPetWebhookRequest NewRegisterPetWebhookRequest();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Url")]
-    private static extern void SetUrl(
-        global::PetstoreClient.Models.RegisterPetWebhookRequest model,
-        global::System.Uri value
-    );
+    private static extern void SetUrl(global::PetstoreClient.Models.RegisterPetWebhookRequest model, global::System.Uri value);
 
     private static void ShapeRegisterPetWebhookRequest(JsonTypeInfo typeInfo)
     {
@@ -6094,11 +3723,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "Url" => (model, value) =>
-                    SetUrl(
-                        (global::PetstoreClient.Models.RegisterPetWebhookRequest)model,
-                        (global::System.Uri)value!
-                    ),
+                "Url" => (model, value) => SetUrl((global::PetstoreClient.Models.RegisterPetWebhookRequest)model, (global::System.Uri)value!),
                 _ => property.Set,
             };
         }
@@ -6108,22 +3733,13 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.RejectedAdoption NewRejectedAdoption();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Outcome")]
-    private static extern void SetOutcome(
-        global::PetstoreClient.Models.RejectedAdoption model,
-        string value
-    );
+    private static extern void SetOutcome(global::PetstoreClient.Models.RejectedAdoption model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AdoptionId")]
-    private static extern void SetAdoptionId(
-        global::PetstoreClient.Models.RejectedAdoption model,
-        global::System.Guid value
-    );
+    private static extern void SetAdoptionId(global::PetstoreClient.Models.RejectedAdoption model, global::System.Guid value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Reason")]
-    private static extern void SetReason(
-        global::PetstoreClient.Models.RejectedAdoption model,
-        string value
-    );
+    private static extern void SetReason(global::PetstoreClient.Models.RejectedAdoption model, string value);
 
     private static void ShapeRejectedAdoption(JsonTypeInfo typeInfo)
     {
@@ -6132,21 +3748,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "outcome" => (model, value) =>
-                    SetOutcome(
-                        (global::PetstoreClient.Models.RejectedAdoption)model,
-                        (string)value!
-                    ),
-                "adoptionId" => (model, value) =>
-                    SetAdoptionId(
-                        (global::PetstoreClient.Models.RejectedAdoption)model,
-                        (global::System.Guid)value!
-                    ),
-                "reason" => (model, value) =>
-                    SetReason(
-                        (global::PetstoreClient.Models.RejectedAdoption)model,
-                        (string)value!
-                    ),
+                "outcome" => (model, value) => SetOutcome((global::PetstoreClient.Models.RejectedAdoption)model, (string)value!),
+                "adoptionId" => (model, value) => SetAdoptionId((global::PetstoreClient.Models.RejectedAdoption)model, (global::System.Guid)value!),
+                "reason" => (model, value) => SetReason((global::PetstoreClient.Models.RejectedAdoption)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6156,16 +3760,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.RejectedRequest NewRejectedRequest();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Code")]
-    private static extern void SetCode(
-        global::PetstoreClient.Models.RejectedRequest model,
-        int? value
-    );
+    private static extern void SetCode(global::PetstoreClient.Models.RejectedRequest model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Message")]
-    private static extern void SetMessage(
-        global::PetstoreClient.Models.RejectedRequest model,
-        string value
-    );
+    private static extern void SetMessage(global::PetstoreClient.Models.RejectedRequest model, string value);
 
     private static void ShapeRejectedRequest(JsonTypeInfo typeInfo)
     {
@@ -6174,13 +3772,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "code" => (model, value) =>
-                    SetCode((global::PetstoreClient.Models.RejectedRequest)model, (int?)value!),
-                "message" => (model, value) =>
-                    SetMessage(
-                        (global::PetstoreClient.Models.RejectedRequest)model,
-                        (string)value!
-                    ),
+                "code" => (model, value) => SetCode((global::PetstoreClient.Models.RejectedRequest)model, (int?)value!),
+                "message" => (model, value) => SetMessage((global::PetstoreClient.Models.RejectedRequest)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6190,10 +3783,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.RequiredNullable NewRequiredNullable();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Note")]
-    private static extern void SetNote(
-        global::PetstoreClient.Models.RequiredNullable model,
-        string value
-    );
+    private static extern void SetNote(global::PetstoreClient.Models.RequiredNullable model, string value);
 
     private static void ShapeRequiredNullable(JsonTypeInfo typeInfo)
     {
@@ -6202,8 +3792,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "note" => (model, value) =>
-                    SetNote((global::PetstoreClient.Models.RequiredNullable)model, (string)value!),
+                "note" => (model, value) => SetNote((global::PetstoreClient.Models.RequiredNullable)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6213,16 +3802,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Reservation NewReservation();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ReservationId")]
-    private static extern void SetReservationId(
-        global::PetstoreClient.Models.Reservation model,
-        long value
-    );
+    private static extern void SetReservationId(global::PetstoreClient.Models.Reservation model, long value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Quantity")]
-    private static extern void SetQuantity(
-        global::PetstoreClient.Models.Reservation model,
-        int value
-    );
+    private static extern void SetQuantity(global::PetstoreClient.Models.Reservation model, int value);
 
     private static void ShapeReservation(JsonTypeInfo typeInfo)
     {
@@ -6231,13 +3814,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "reservationId" => (model, value) =>
-                    SetReservationId(
-                        (global::PetstoreClient.Models.Reservation)model,
-                        (long)value!
-                    ),
-                "quantity" => (model, value) =>
-                    SetQuantity((global::PetstoreClient.Models.Reservation)model, (int)value!),
+                "reservationId" => (model, value) => SetReservationId((global::PetstoreClient.Models.Reservation)model, (long)value!),
+                "quantity" => (model, value) => SetQuantity((global::PetstoreClient.Models.Reservation)model, (int)value!),
                 _ => property.Set,
             };
         }
@@ -6247,22 +3825,13 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ReservationReceipt NewReservationReceipt();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ReceiptCode")]
-    private static extern void SetReceiptCode(
-        global::PetstoreClient.Models.ReservationReceipt model,
-        string value
-    );
+    private static extern void SetReceiptCode(global::PetstoreClient.Models.ReservationReceipt model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ExpiresAt")]
-    private static extern void SetExpiresAt(
-        global::PetstoreClient.Models.ReservationReceipt model,
-        global::System.DateTimeOffset value
-    );
+    private static extern void SetExpiresAt(global::PetstoreClient.Models.ReservationReceipt model, global::System.DateTimeOffset value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Treatment")]
-    private static extern void SetTreatment(
-        global::PetstoreClient.Models.ReservationReceipt model,
-        global::PetstoreClient.Models.TreatmentChoice value
-    );
+    private static extern void SetTreatment(global::PetstoreClient.Models.ReservationReceipt model, global::PetstoreClient.Models.TreatmentChoice value);
 
     private static void ShapeReservationReceipt(JsonTypeInfo typeInfo)
     {
@@ -6271,21 +3840,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "receiptCode" => (model, value) =>
-                    SetReceiptCode(
-                        (global::PetstoreClient.Models.ReservationReceipt)model,
-                        (string)value!
-                    ),
-                "expiresAt" => (model, value) =>
-                    SetExpiresAt(
-                        (global::PetstoreClient.Models.ReservationReceipt)model,
-                        (global::System.DateTimeOffset)value!
-                    ),
-                "treatment" => (model, value) =>
-                    SetTreatment(
-                        (global::PetstoreClient.Models.ReservationReceipt)model,
-                        (global::PetstoreClient.Models.TreatmentChoice)value!
-                    ),
+                "receiptCode" => (model, value) => SetReceiptCode((global::PetstoreClient.Models.ReservationReceipt)model, (string)value!),
+                "expiresAt" => (model, value) => SetExpiresAt((global::PetstoreClient.Models.ReservationReceipt)model, (global::System.DateTimeOffset)value!),
+                "treatment" => (model, value) => SetTreatment((global::PetstoreClient.Models.ReservationReceipt)model, (global::PetstoreClient.Models.TreatmentChoice)value!),
                 _ => property.Set,
             };
         }
@@ -6295,10 +3852,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ReservedWordFields NewReservedWordFields();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Default")]
-    private static extern void SetDefault(
-        global::PetstoreClient.Models.ReservedWordFields model,
-        string value
-    );
+    private static extern void SetDefault(global::PetstoreClient.Models.ReservedWordFields model, string value);
 
     private static void ShapeReservedWordFields(JsonTypeInfo typeInfo)
     {
@@ -6307,11 +3861,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "default" => (model, value) =>
-                    SetDefault(
-                        (global::PetstoreClient.Models.ReservedWordFields)model,
-                        (string)value!
-                    ),
+                "default" => (model, value) => SetDefault((global::PetstoreClient.Models.ReservedWordFields)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6321,16 +3871,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ReservedWordRequired NewReservedWordRequired();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Type")]
-    private static extern void SetType(
-        global::PetstoreClient.Models.ReservedWordRequired model,
-        string value
-    );
+    private static extern void SetType(global::PetstoreClient.Models.ReservedWordRequired model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Event")]
-    private static extern void SetEvent(
-        global::PetstoreClient.Models.ReservedWordRequired model,
-        string value
-    );
+    private static extern void SetEvent(global::PetstoreClient.Models.ReservedWordRequired model, string value);
 
     private static void ShapeReservedWordRequired(JsonTypeInfo typeInfo)
     {
@@ -6339,16 +3883,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "type" => (model, value) =>
-                    SetType(
-                        (global::PetstoreClient.Models.ReservedWordRequired)model,
-                        (string)value!
-                    ),
-                "event" => (model, value) =>
-                    SetEvent(
-                        (global::PetstoreClient.Models.ReservedWordRequired)model,
-                        (string)value!
-                    ),
+                "type" => (model, value) => SetType((global::PetstoreClient.Models.ReservedWordRequired)model, (string)value!),
+                "event" => (model, value) => SetEvent((global::PetstoreClient.Models.ReservedWordRequired)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6358,10 +3894,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ResponseTooLarge NewResponseTooLarge();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Reason")]
-    private static extern void SetReason(
-        global::PetstoreClient.Models.ResponseTooLarge model,
-        string value
-    );
+    private static extern void SetReason(global::PetstoreClient.Models.ResponseTooLarge model, string value);
 
     private static void ShapeResponseTooLarge(JsonTypeInfo typeInfo)
     {
@@ -6370,11 +3903,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "reason" => (model, value) =>
-                    SetReason(
-                        (global::PetstoreClient.Models.ResponseTooLarge)model,
-                        (string)value!
-                    ),
+                "reason" => (model, value) => SetReason((global::PetstoreClient.Models.ResponseTooLarge)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6393,8 +3922,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "ok" => (model, value) =>
-                    SetOk((global::PetstoreClient.Models.Result)model, (bool?)value!),
+                "ok" => (model, value) => SetOk((global::PetstoreClient.Models.Result)model, (bool?)value!),
                 _ => property.Set,
             };
         }
@@ -6407,13 +3935,7 @@ internal static class ModelShapes
     private static extern void SetLabel(global::PetstoreClient.Models.Roster model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AdditionalPropertiesWire")]
-    private static extern void SetAdditionalPropertiesWire(
-        global::PetstoreClient.Models.Roster model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::System.Text.Json.JsonElement
-        > value
-    );
+    private static extern void SetAdditionalPropertiesWire(global::PetstoreClient.Models.Roster model, global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement> value);
 
     private static void ShapeRoster(JsonTypeInfo typeInfo)
     {
@@ -6422,17 +3944,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                _ when property.IsExtensionData => (model, value) =>
-                    SetAdditionalPropertiesWire(
-                        (global::PetstoreClient.Models.Roster)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::System.Text.Json.JsonElement
-                        >)
-                            value!
-                    ),
-                "label" => (model, value) =>
-                    SetLabel((global::PetstoreClient.Models.Roster)model, (string)value!),
+                _ when property.IsExtensionData => (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Roster)model, (global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement>)value!),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.Roster)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6441,9 +3954,7 @@ internal static class ModelShapes
             false,
             model => ((global::PetstoreClient.Models.Roster)model).AdditionalProperties!,
             model => ((global::PetstoreClient.Models.Roster)model).AdditionalPropertiesWire,
-            (model, value) =>
-                SetAdditionalPropertiesWire((global::PetstoreClient.Models.Roster)model, value)
-        );
+            (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Roster)model, value));
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
@@ -6459,8 +3970,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "path" => (model, value) =>
-                    SetPath((global::PetstoreClient.Models.Runtime)model, (string)value!),
+                "path" => (model, value) => SetPath((global::PetstoreClient.Models.Runtime)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6473,13 +3983,7 @@ internal static class ModelShapes
     private static extern void SetSite(global::PetstoreClient.Models.Sensors model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AdditionalPropertiesWire")]
-    private static extern void SetAdditionalPropertiesWire(
-        global::PetstoreClient.Models.Sensors model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::System.Text.Json.JsonElement
-        > value
-    );
+    private static extern void SetAdditionalPropertiesWire(global::PetstoreClient.Models.Sensors model, global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement> value);
 
     private static void ShapeSensors(JsonTypeInfo typeInfo)
     {
@@ -6488,17 +3992,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                _ when property.IsExtensionData => (model, value) =>
-                    SetAdditionalPropertiesWire(
-                        (global::PetstoreClient.Models.Sensors)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::System.Text.Json.JsonElement
-                        >)
-                            value!
-                    ),
-                "site" => (model, value) =>
-                    SetSite((global::PetstoreClient.Models.Sensors)model, (string)value!),
+                _ when property.IsExtensionData => (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Sensors)model, (global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement>)value!),
+                "site" => (model, value) => SetSite((global::PetstoreClient.Models.Sensors)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6507,25 +4002,17 @@ internal static class ModelShapes
             false,
             model => ((global::PetstoreClient.Models.Sensors)model).AdditionalProperties!,
             model => ((global::PetstoreClient.Models.Sensors)model).AdditionalPropertiesWire,
-            (model, value) =>
-                SetAdditionalPropertiesWire((global::PetstoreClient.Models.Sensors)model, value)
-        );
+            (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Sensors)model, value));
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
     private static extern global::PetstoreClient.Models.SetPetAvatarRequest NewSetPetAvatarRequest();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Data")]
-    private static extern void SetData(
-        global::PetstoreClient.Models.SetPetAvatarRequest model,
-        byte[] value
-    );
+    private static extern void SetData(global::PetstoreClient.Models.SetPetAvatarRequest model, byte[] value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_MimeType")]
-    private static extern void SetMimeType(
-        global::PetstoreClient.Models.SetPetAvatarRequest model,
-        string value
-    );
+    private static extern void SetMimeType(global::PetstoreClient.Models.SetPetAvatarRequest model, string value);
 
     private static void ShapeSetPetAvatarRequest(JsonTypeInfo typeInfo)
     {
@@ -6534,16 +4021,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "data" => (model, value) =>
-                    SetData(
-                        (global::PetstoreClient.Models.SetPetAvatarRequest)model,
-                        (byte[])value!
-                    ),
-                "mimeType" => (model, value) =>
-                    SetMimeType(
-                        (global::PetstoreClient.Models.SetPetAvatarRequest)model,
-                        (string)value!
-                    ),
+                "data" => (model, value) => SetData((global::PetstoreClient.Models.SetPetAvatarRequest)model, (byte[])value!),
+                "mimeType" => (model, value) => SetMimeType((global::PetstoreClient.Models.SetPetAvatarRequest)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6553,82 +4032,43 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.SetPetPreferencesRequest NewSetPetPreferencesRequest();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Nickname")]
-    private static extern void SetNickname(
-        global::PetstoreClient.Models.SetPetPreferencesRequest model,
-        string value
-    );
+    private static extern void SetNickname(global::PetstoreClient.Models.SetPetPreferencesRequest model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Tags")]
-    private static extern void SetTags(
-        global::PetstoreClient.Models.SetPetPreferencesRequest model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetTags(global::PetstoreClient.Models.SetPetPreferencesRequest model, global::System.Collections.Generic.List<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Note")]
-    private static extern void SetNote(
-        global::PetstoreClient.Models.SetPetPreferencesRequest model,
-        string value
-    );
+    private static extern void SetNote(global::PetstoreClient.Models.SetPetPreferencesRequest model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_RenewalDate")]
-    private static extern void SetRenewalDate(
-        global::PetstoreClient.Models.SetPetPreferencesRequest model,
-        global::System.DateOnly? value
-    );
+    private static extern void SetRenewalDate(global::PetstoreClient.Models.SetPetPreferencesRequest model, global::System.DateOnly? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Reminder")]
-    private static extern void SetReminder(
-        global::PetstoreClient.Models.SetPetPreferencesRequest model,
-        global::System.DateTimeOffset? value
-    );
+    private static extern void SetReminder(global::PetstoreClient.Models.SetPetPreferencesRequest model, global::System.DateTimeOffset? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_IntervalDays")]
-    private static extern void SetIntervalDays(
-        global::PetstoreClient.Models.SetPetPreferencesRequest model,
-        int? value
-    );
+    private static extern void SetIntervalDays(global::PetstoreClient.Models.SetPetPreferencesRequest model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Ratio")]
-    private static extern void SetRatio(
-        global::PetstoreClient.Models.SetPetPreferencesRequest model,
-        double? value
-    );
+    private static extern void SetRatio(global::PetstoreClient.Models.SetPetPreferencesRequest model, double? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Urgent")]
-    private static extern void SetUrgent(
-        global::PetstoreClient.Models.SetPetPreferencesRequest model,
-        bool? value
-    );
+    private static extern void SetUrgent(global::PetstoreClient.Models.SetPetPreferencesRequest model, bool? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Snooze")]
-    private static extern void SetSnooze(
-        global::PetstoreClient.Models.SetPetPreferencesRequest model,
-        global::System.TimeSpan? value
-    );
+    private static extern void SetSnooze(global::PetstoreClient.Models.SetPetPreferencesRequest model, global::System.TimeSpan? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Route")]
-    private static extern void SetRoute(
-        global::PetstoreClient.Models.SetPetPreferencesRequest model,
-        string value
-    );
+    private static extern void SetRoute(global::PetstoreClient.Models.SetPetPreferencesRequest model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Aliases")]
-    private static extern void SetAliases(
-        global::PetstoreClient.Models.SetPetPreferencesRequest model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetAliases(global::PetstoreClient.Models.SetPetPreferencesRequest model, global::System.Collections.Generic.List<string> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Limits")]
-    private static extern void SetLimits(
-        global::PetstoreClient.Models.SetPetPreferencesRequest model,
-        global::System.Collections.Generic.Dictionary<string, int> value
-    );
+    private static extern void SetLimits(global::PetstoreClient.Models.SetPetPreferencesRequest model, global::System.Collections.Generic.Dictionary<string, int> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Labels")]
-    private static extern void SetLabels(
-        global::PetstoreClient.Models.SetPetPreferencesRequest model,
-        global::System.Collections.Generic.List<string> value
-    );
+    private static extern void SetLabels(global::PetstoreClient.Models.SetPetPreferencesRequest model, global::System.Collections.Generic.List<string> value);
 
     private static void ShapeSetPetPreferencesRequest(JsonTypeInfo typeInfo)
     {
@@ -6637,81 +4077,26 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "nickname" => (model, value) =>
-                    SetNickname(
-                        (global::PetstoreClient.Models.SetPetPreferencesRequest)model,
-                        (string)value!
-                    ),
-                "tags" => (model, value) =>
-                    SetTags(
-                        (global::PetstoreClient.Models.SetPetPreferencesRequest)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
-                "note" => (model, value) =>
-                    SetNote(
-                        (global::PetstoreClient.Models.SetPetPreferencesRequest)model,
-                        (string)value!
-                    ),
-                "renewalDate" => (model, value) =>
-                    SetRenewalDate(
-                        (global::PetstoreClient.Models.SetPetPreferencesRequest)model,
-                        (global::System.DateOnly?)value!
-                    ),
-                "reminder" => (model, value) =>
-                    SetReminder(
-                        (global::PetstoreClient.Models.SetPetPreferencesRequest)model,
-                        (global::System.DateTimeOffset?)value!
-                    ),
-                "intervalDays" => (model, value) =>
-                    SetIntervalDays(
-                        (global::PetstoreClient.Models.SetPetPreferencesRequest)model,
-                        (int?)value!
-                    ),
-                "ratio" => (model, value) =>
-                    SetRatio(
-                        (global::PetstoreClient.Models.SetPetPreferencesRequest)model,
-                        (double?)value!
-                    ),
-                "urgent" => (model, value) =>
-                    SetUrgent(
-                        (global::PetstoreClient.Models.SetPetPreferencesRequest)model,
-                        (bool?)value!
-                    ),
-                "snooze" => (model, value) =>
-                    SetSnooze(
-                        (global::PetstoreClient.Models.SetPetPreferencesRequest)model,
-                        (global::System.TimeSpan?)value!
-                    ),
-                "route" => (model, value) =>
-                    SetRoute(
-                        (global::PetstoreClient.Models.SetPetPreferencesRequest)model,
-                        (string)value!
-                    ),
-                "aliases" => (model, value) =>
-                    SetAliases(
-                        (global::PetstoreClient.Models.SetPetPreferencesRequest)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
-                "limits" => (model, value) =>
-                    SetLimits(
-                        (global::PetstoreClient.Models.SetPetPreferencesRequest)model,
-                        (global::System.Collections.Generic.Dictionary<string, int>)value!
-                    ),
-                "labels" => (model, value) =>
-                    SetLabels(
-                        (global::PetstoreClient.Models.SetPetPreferencesRequest)model,
-                        (global::System.Collections.Generic.List<string>)value!
-                    ),
+                "nickname" => (model, value) => SetNickname((global::PetstoreClient.Models.SetPetPreferencesRequest)model, (string)value!),
+                "tags" => (model, value) => SetTags((global::PetstoreClient.Models.SetPetPreferencesRequest)model, (global::System.Collections.Generic.List<string>)value!),
+                "note" => (model, value) => SetNote((global::PetstoreClient.Models.SetPetPreferencesRequest)model, (string)value!),
+                "renewalDate" => (model, value) => SetRenewalDate((global::PetstoreClient.Models.SetPetPreferencesRequest)model, (global::System.DateOnly?)value!),
+                "reminder" => (model, value) => SetReminder((global::PetstoreClient.Models.SetPetPreferencesRequest)model, (global::System.DateTimeOffset?)value!),
+                "intervalDays" => (model, value) => SetIntervalDays((global::PetstoreClient.Models.SetPetPreferencesRequest)model, (int?)value!),
+                "ratio" => (model, value) => SetRatio((global::PetstoreClient.Models.SetPetPreferencesRequest)model, (double?)value!),
+                "urgent" => (model, value) => SetUrgent((global::PetstoreClient.Models.SetPetPreferencesRequest)model, (bool?)value!),
+                "snooze" => (model, value) => SetSnooze((global::PetstoreClient.Models.SetPetPreferencesRequest)model, (global::System.TimeSpan?)value!),
+                "route" => (model, value) => SetRoute((global::PetstoreClient.Models.SetPetPreferencesRequest)model, (string)value!),
+                "aliases" => (model, value) => SetAliases((global::PetstoreClient.Models.SetPetPreferencesRequest)model, (global::System.Collections.Generic.List<string>)value!),
+                "limits" => (model, value) => SetLimits((global::PetstoreClient.Models.SetPetPreferencesRequest)model, (global::System.Collections.Generic.Dictionary<string, int>)value!),
+                "labels" => (model, value) => SetLabels((global::PetstoreClient.Models.SetPetPreferencesRequest)model, (global::System.Collections.Generic.List<string>)value!),
                 _ => property.Set,
             };
         }
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ShapeType")]
-    private static extern void SetShapeType(
-        global::PetstoreClient.Models.Shape model,
-        string value
-    );
+    private static extern void SetShapeType(global::PetstoreClient.Models.Shape model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Label")]
     private static extern void SetLabel(global::PetstoreClient.Models.Shape model, string value);
@@ -6720,16 +4105,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ShelfCounts NewShelfCounts();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Counts")]
-    private static extern void SetCounts(
-        global::PetstoreClient.Models.ShelfCounts model,
-        global::System.Collections.Generic.List<long> value
-    );
+    private static extern void SetCounts(global::PetstoreClient.Models.ShelfCounts model, global::System.Collections.Generic.List<long> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ByBin")]
-    private static extern void SetByBin(
-        global::PetstoreClient.Models.ShelfCounts model,
-        global::System.Collections.Generic.Dictionary<string, long> value
-    );
+    private static extern void SetByBin(global::PetstoreClient.Models.ShelfCounts model, global::System.Collections.Generic.Dictionary<string, long> value);
 
     private static void ShapeShelfCounts(JsonTypeInfo typeInfo)
     {
@@ -6738,16 +4117,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "counts" => (model, value) =>
-                    SetCounts(
-                        (global::PetstoreClient.Models.ShelfCounts)model,
-                        (global::System.Collections.Generic.List<long>)value!
-                    ),
-                "byBin" => (model, value) =>
-                    SetByBin(
-                        (global::PetstoreClient.Models.ShelfCounts)model,
-                        (global::System.Collections.Generic.Dictionary<string, long>)value!
-                    ),
+                "counts" => (model, value) => SetCounts((global::PetstoreClient.Models.ShelfCounts)model, (global::System.Collections.Generic.List<long>)value!),
+                "byBin" => (model, value) => SetByBin((global::PetstoreClient.Models.ShelfCounts)model, (global::System.Collections.Generic.Dictionary<string, long>)value!),
                 _ => property.Set,
             };
         }
@@ -6757,10 +4128,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ShelfLabel NewShelfLabel();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Text")]
-    private static extern void SetText(
-        global::PetstoreClient.Models.ShelfLabel model,
-        string value
-    );
+    private static extern void SetText(global::PetstoreClient.Models.ShelfLabel model, string value);
 
     private static void ShapeShelfLabel(JsonTypeInfo typeInfo)
     {
@@ -6769,8 +4137,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "text" => (model, value) =>
-                    SetText((global::PetstoreClient.Models.ShelfLabel)model, (string)value!),
+                "text" => (model, value) => SetText((global::PetstoreClient.Models.ShelfLabel)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6780,10 +4147,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.ShelfSlot NewShelfSlot();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Aisle")]
-    private static extern void SetAisle(
-        global::PetstoreClient.Models.ShelfSlot model,
-        string value
-    );
+    private static extern void SetAisle(global::PetstoreClient.Models.ShelfSlot model, string value);
 
     private static void ShapeShelfSlot(JsonTypeInfo typeInfo)
     {
@@ -6792,8 +4156,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "aisle" => (model, value) =>
-                    SetAisle((global::PetstoreClient.Models.ShelfSlot)model, (string)value!),
+                "aisle" => (model, value) => SetAisle((global::PetstoreClient.Models.ShelfSlot)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6812,12 +4175,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "tonnage" => (model, value) =>
-                    SetTonnage((global::PetstoreClient.Models.Ship)model, (int)value!),
-                "vesselType" => (model, value) =>
-                    SetVesselType((global::PetstoreClient.Models.Vessel)model, (string)value!),
-                "registration" => (model, value) =>
-                    SetRegistration((global::PetstoreClient.Models.Vessel)model, (string)value!),
+                "tonnage" => (model, value) => SetTonnage((global::PetstoreClient.Models.Ship)model, (int)value!),
+                "vesselType" => (model, value) => SetVesselType((global::PetstoreClient.Models.Vessel)model, (string)value!),
+                "registration" => (model, value) => SetRegistration((global::PetstoreClient.Models.Vessel)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6830,16 +4190,10 @@ internal static class ModelShapes
     private static extern void SetKind(global::PetstoreClient.Models.Shipment model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_CustomsCode")]
-    private static extern void SetCustomsCode(
-        global::PetstoreClient.Models.Shipment model,
-        string value
-    );
+    private static extern void SetCustomsCode(global::PetstoreClient.Models.Shipment model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Postcode")]
-    private static extern void SetPostcode(
-        global::PetstoreClient.Models.Shipment model,
-        string value
-    );
+    private static extern void SetPostcode(global::PetstoreClient.Models.Shipment model, string value);
 
     private static void ShapeShipment(JsonTypeInfo typeInfo)
     {
@@ -6848,12 +4202,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "kind" => (model, value) =>
-                    SetKind((global::PetstoreClient.Models.Shipment)model, (string)value!),
-                "customsCode" => (model, value) =>
-                    SetCustomsCode((global::PetstoreClient.Models.Shipment)model, (string)value!),
-                "postcode" => (model, value) =>
-                    SetPostcode((global::PetstoreClient.Models.Shipment)model, (string)value!),
+                "kind" => (model, value) => SetKind((global::PetstoreClient.Models.Shipment)model, (string)value!),
+                "customsCode" => (model, value) => SetCustomsCode((global::PetstoreClient.Models.Shipment)model, (string)value!),
+                "postcode" => (model, value) => SetPostcode((global::PetstoreClient.Models.Shipment)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6863,10 +4214,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Slot NewSlot();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Choice")]
-    private static extern void SetChoice(
-        global::PetstoreClient.Models.Slot model,
-        global::PetstoreClient.Models.SlotChoice2 value
-    );
+    private static extern void SetChoice(global::PetstoreClient.Models.Slot model, global::PetstoreClient.Models.SlotChoice2 value);
 
     private static void ShapeSlot(JsonTypeInfo typeInfo)
     {
@@ -6875,11 +4223,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "choice" => (model, value) =>
-                    SetChoice(
-                        (global::PetstoreClient.Models.Slot)model,
-                        (global::PetstoreClient.Models.SlotChoice2)value!
-                    ),
+                "choice" => (model, value) => SetChoice((global::PetstoreClient.Models.Slot)model, (global::PetstoreClient.Models.SlotChoice2)value!),
                 _ => property.Set,
             };
         }
@@ -6892,13 +4236,7 @@ internal static class ModelShapes
     private static extern void SetLabel(global::PetstoreClient.Models.Sparse model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AdditionalPropertiesWire")]
-    private static extern void SetAdditionalPropertiesWire(
-        global::PetstoreClient.Models.Sparse model,
-        global::System.Collections.Generic.Dictionary<
-            string,
-            global::System.Text.Json.JsonElement
-        > value
-    );
+    private static extern void SetAdditionalPropertiesWire(global::PetstoreClient.Models.Sparse model, global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement> value);
 
     private static void ShapeSparse(JsonTypeInfo typeInfo)
     {
@@ -6907,17 +4245,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                _ when property.IsExtensionData => (model, value) =>
-                    SetAdditionalPropertiesWire(
-                        (global::PetstoreClient.Models.Sparse)model,
-                        (global::System.Collections.Generic.Dictionary<
-                            string,
-                            global::System.Text.Json.JsonElement
-                        >)
-                            value!
-                    ),
-                "label" => (model, value) =>
-                    SetLabel((global::PetstoreClient.Models.Sparse)model, (string)value!),
+                _ when property.IsExtensionData => (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Sparse)model, (global::System.Collections.Generic.Dictionary<string, global::System.Text.Json.JsonElement>)value!),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.Sparse)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6926,9 +4255,7 @@ internal static class ModelShapes
             true,
             model => ((global::PetstoreClient.Models.Sparse)model).AdditionalProperties!,
             model => ((global::PetstoreClient.Models.Sparse)model).AdditionalPropertiesWire,
-            (model, value) =>
-                SetAdditionalPropertiesWire((global::PetstoreClient.Models.Sparse)model, value)
-        );
+            (model, value) => SetAdditionalPropertiesWire((global::PetstoreClient.Models.Sparse)model, value));
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
@@ -6944,12 +4271,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "side" => (model, value) =>
-                    SetSide((global::PetstoreClient.Models.Square)model, (double)value!),
-                "shapeType" => (model, value) =>
-                    SetShapeType((global::PetstoreClient.Models.Shape)model, (string)value!),
-                "label" => (model, value) =>
-                    SetLabel((global::PetstoreClient.Models.Shape)model, (string)value!),
+                "side" => (model, value) => SetSide((global::PetstoreClient.Models.Square)model, (double)value!),
+                "shapeType" => (model, value) => SetShapeType((global::PetstoreClient.Models.Shape)model, (string)value!),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.Shape)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6968,8 +4292,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "id" => (model, value) =>
-                    SetId((global::PetstoreClient.Models.StampBase)model, (string)value!),
+                "id" => (model, value) => SetId((global::PetstoreClient.Models.StampBase)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -6979,16 +4302,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.StampedRecord NewStampedRecord();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Id")]
-    private static extern void SetId(
-        global::PetstoreClient.Models.StampedRecord model,
-        string value
-    );
+    private static extern void SetId(global::PetstoreClient.Models.StampedRecord model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Object")]
-    private static extern void SetObject(
-        global::PetstoreClient.Models.StampedRecord model,
-        global::PetstoreClient.Models.StampedRecord.ObjectEnum value
-    );
+    private static extern void SetObject(global::PetstoreClient.Models.StampedRecord model, global::PetstoreClient.Models.StampedRecord.ObjectEnum value);
 
     private static void ShapeStampedRecord(JsonTypeInfo typeInfo)
     {
@@ -6997,13 +4314,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "id" => (model, value) =>
-                    SetId((global::PetstoreClient.Models.StampedRecord)model, (string)value!),
-                "object" => (model, value) =>
-                    SetObject(
-                        (global::PetstoreClient.Models.StampedRecord)model,
-                        (global::PetstoreClient.Models.StampedRecord.ObjectEnum)value!
-                    ),
+                "id" => (model, value) => SetId((global::PetstoreClient.Models.StampedRecord)model, (string)value!),
+                "object" => (model, value) => SetObject((global::PetstoreClient.Models.StampedRecord)model, (global::PetstoreClient.Models.StampedRecord.ObjectEnum)value!),
                 _ => property.Set,
             };
         }
@@ -7013,16 +4325,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.StateConflict NewStateConflict();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Code")]
-    private static extern void SetCode(
-        global::PetstoreClient.Models.StateConflict model,
-        int? value
-    );
+    private static extern void SetCode(global::PetstoreClient.Models.StateConflict model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Message")]
-    private static extern void SetMessage(
-        global::PetstoreClient.Models.StateConflict model,
-        string value
-    );
+    private static extern void SetMessage(global::PetstoreClient.Models.StateConflict model, string value);
 
     private static void ShapeStateConflict(JsonTypeInfo typeInfo)
     {
@@ -7031,10 +4337,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "code" => (model, value) =>
-                    SetCode((global::PetstoreClient.Models.StateConflict)model, (int?)value!),
-                "message" => (model, value) =>
-                    SetMessage((global::PetstoreClient.Models.StateConflict)model, (string)value!),
+                "code" => (model, value) => SetCode((global::PetstoreClient.Models.StateConflict)model, (int?)value!),
+                "message" => (model, value) => SetMessage((global::PetstoreClient.Models.StateConflict)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7044,22 +4348,13 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.StockItem NewStockItem();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Priority")]
-    private static extern void SetPriority(
-        global::PetstoreClient.Models.StockItem model,
-        global::PetstoreClient.Models.Priority value
-    );
+    private static extern void SetPriority(global::PetstoreClient.Models.StockItem model, global::PetstoreClient.Models.Priority value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Availability")]
-    private static extern void SetAvailability(
-        global::PetstoreClient.Models.StockItem model,
-        global::PetstoreClient.Models.Availability? value
-    );
+    private static extern void SetAvailability(global::PetstoreClient.Models.StockItem model, global::PetstoreClient.Models.Availability? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Matrix")]
-    private static extern void SetMatrix(
-        global::PetstoreClient.Models.StockItem model,
-        global::System.Collections.Generic.List<global::System.Collections.Generic.List<int>> value
-    );
+    private static extern void SetMatrix(global::PetstoreClient.Models.StockItem model, global::System.Collections.Generic.List<global::System.Collections.Generic.List<int>> value);
 
     private static void ShapeStockItem(JsonTypeInfo typeInfo)
     {
@@ -7068,22 +4363,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "priority" => (model, value) =>
-                    SetPriority(
-                        (global::PetstoreClient.Models.StockItem)model,
-                        (global::PetstoreClient.Models.Priority)value!
-                    ),
-                "availability" => (model, value) =>
-                    SetAvailability(
-                        (global::PetstoreClient.Models.StockItem)model,
-                        (global::PetstoreClient.Models.Availability?)value!
-                    ),
-                "matrix" => (model, value) =>
-                    SetMatrix(
-                        (global::PetstoreClient.Models.StockItem)model,
-                        (global::System.Collections.Generic.List<global::System.Collections.Generic.List<int>>)
-                            value!
-                    ),
+                "priority" => (model, value) => SetPriority((global::PetstoreClient.Models.StockItem)model, (global::PetstoreClient.Models.Priority)value!),
+                "availability" => (model, value) => SetAvailability((global::PetstoreClient.Models.StockItem)model, (global::PetstoreClient.Models.Availability?)value!),
+                "matrix" => (model, value) => SetMatrix((global::PetstoreClient.Models.StockItem)model, (global::System.Collections.Generic.List<global::System.Collections.Generic.List<int>>)value!),
                 _ => property.Set,
             };
         }
@@ -7105,10 +4387,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "id" => (model, value) =>
-                    SetId((global::PetstoreClient.Models.StrictTag)model, (long?)value!),
-                "name" => (model, value) =>
-                    SetName((global::PetstoreClient.Models.StrictTag)model, (string)value!),
+                "id" => (model, value) => SetId((global::PetstoreClient.Models.StrictTag)model, (long?)value!),
+                "name" => (model, value) => SetName((global::PetstoreClient.Models.StrictTag)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7118,16 +4398,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.SubmitTicket NewSubmitTicket();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Subject")]
-    private static extern void SetSubject(
-        global::PetstoreClient.Models.SubmitTicket model,
-        string value
-    );
+    private static extern void SetSubject(global::PetstoreClient.Models.SubmitTicket model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ReplyChannels")]
-    private static extern void SetReplyChannels(
-        global::PetstoreClient.Models.SubmitTicket model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum> value
-    );
+    private static extern void SetReplyChannels(global::PetstoreClient.Models.SubmitTicket model, global::System.Collections.Generic.List<global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum> value);
 
     private static void ShapeSubmitTicket(JsonTypeInfo typeInfo)
     {
@@ -7136,14 +4410,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "subject" => (model, value) =>
-                    SetSubject((global::PetstoreClient.Models.SubmitTicket)model, (string)value!),
-                "reply_channels" => (model, value) =>
-                    SetReplyChannels(
-                        (global::PetstoreClient.Models.SubmitTicket)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum>)
-                            value!
-                    ),
+                "subject" => (model, value) => SetSubject((global::PetstoreClient.Models.SubmitTicket)model, (string)value!),
+                "reply_channels" => (model, value) => SetReplyChannels((global::PetstoreClient.Models.SubmitTicket)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum>)value!),
                 _ => property.Set,
             };
         }
@@ -7153,10 +4421,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.SubmitTicketOptionsModel NewSubmitTicketOptionsModel();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Urgent")]
-    private static extern void SetUrgent(
-        global::PetstoreClient.Models.SubmitTicketOptionsModel model,
-        bool? value
-    );
+    private static extern void SetUrgent(global::PetstoreClient.Models.SubmitTicketOptionsModel model, bool? value);
 
     private static void ShapeSubmitTicketOptionsModel(JsonTypeInfo typeInfo)
     {
@@ -7165,11 +4430,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "urgent" => (model, value) =>
-                    SetUrgent(
-                        (global::PetstoreClient.Models.SubmitTicketOptionsModel)model,
-                        (bool?)value!
-                    ),
+                "urgent" => (model, value) => SetUrgent((global::PetstoreClient.Models.SubmitTicketOptionsModel)model, (bool?)value!),
                 _ => property.Set,
             };
         }
@@ -7179,34 +4440,19 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Subscription NewSubscription();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Tier")]
-    private static extern void SetTier(
-        global::PetstoreClient.Models.Subscription model,
-        global::PetstoreClient.Models.Tier? value
-    );
+    private static extern void SetTier(global::PetstoreClient.Models.Subscription model, global::PetstoreClient.Models.Tier? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Rank")]
-    private static extern void SetRank(
-        global::PetstoreClient.Models.Subscription model,
-        global::PetstoreClient.Models.Rank value
-    );
+    private static extern void SetRank(global::PetstoreClient.Models.Subscription model, global::PetstoreClient.Models.Rank value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Stage")]
-    private static extern void SetStage(
-        global::PetstoreClient.Models.Subscription model,
-        global::PetstoreClient.Models.Stage? value
-    );
+    private static extern void SetStage(global::PetstoreClient.Models.Subscription model, global::PetstoreClient.Models.Stage? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Bucket")]
-    private static extern void SetBucket(
-        global::PetstoreClient.Models.Subscription model,
-        global::PetstoreClient.Models.Bucket? value
-    );
+    private static extern void SetBucket(global::PetstoreClient.Models.Subscription model, global::PetstoreClient.Models.Bucket? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Interval")]
-    private static extern void SetInterval(
-        global::PetstoreClient.Models.Subscription model,
-        global::PetstoreClient.Models.Subscription.IntervalEnum? value
-    );
+    private static extern void SetInterval(global::PetstoreClient.Models.Subscription model, global::PetstoreClient.Models.Subscription.IntervalEnum? value);
 
     private static void ShapeSubscription(JsonTypeInfo typeInfo)
     {
@@ -7215,31 +4461,11 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "tier" => (model, value) =>
-                    SetTier(
-                        (global::PetstoreClient.Models.Subscription)model,
-                        (global::PetstoreClient.Models.Tier?)value!
-                    ),
-                "rank" => (model, value) =>
-                    SetRank(
-                        (global::PetstoreClient.Models.Subscription)model,
-                        (global::PetstoreClient.Models.Rank)value!
-                    ),
-                "stage" => (model, value) =>
-                    SetStage(
-                        (global::PetstoreClient.Models.Subscription)model,
-                        (global::PetstoreClient.Models.Stage?)value!
-                    ),
-                "bucket" => (model, value) =>
-                    SetBucket(
-                        (global::PetstoreClient.Models.Subscription)model,
-                        (global::PetstoreClient.Models.Bucket?)value!
-                    ),
-                "interval" => (model, value) =>
-                    SetInterval(
-                        (global::PetstoreClient.Models.Subscription)model,
-                        (global::PetstoreClient.Models.Subscription.IntervalEnum?)value!
-                    ),
+                "tier" => (model, value) => SetTier((global::PetstoreClient.Models.Subscription)model, (global::PetstoreClient.Models.Tier?)value!),
+                "rank" => (model, value) => SetRank((global::PetstoreClient.Models.Subscription)model, (global::PetstoreClient.Models.Rank)value!),
+                "stage" => (model, value) => SetStage((global::PetstoreClient.Models.Subscription)model, (global::PetstoreClient.Models.Stage?)value!),
+                "bucket" => (model, value) => SetBucket((global::PetstoreClient.Models.Subscription)model, (global::PetstoreClient.Models.Bucket?)value!),
+                "interval" => (model, value) => SetInterval((global::PetstoreClient.Models.Subscription)model, (global::PetstoreClient.Models.Subscription.IntervalEnum?)value!),
                 _ => property.Set,
             };
         }
@@ -7249,16 +4475,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Surgery NewSurgery();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_ProcedureName")]
-    private static extern void SetProcedureName(
-        global::PetstoreClient.Models.Surgery model,
-        string value
-    );
+    private static extern void SetProcedureName(global::PetstoreClient.Models.Surgery model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_DurationMinutes")]
-    private static extern void SetDurationMinutes(
-        global::PetstoreClient.Models.Surgery model,
-        int? value
-    );
+    private static extern void SetDurationMinutes(global::PetstoreClient.Models.Surgery model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Notes")]
     private static extern void SetNotes(global::PetstoreClient.Models.Surgery model, string value);
@@ -7270,12 +4490,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "procedureName" => (model, value) =>
-                    SetProcedureName((global::PetstoreClient.Models.Surgery)model, (string)value!),
-                "durationMinutes" => (model, value) =>
-                    SetDurationMinutes((global::PetstoreClient.Models.Surgery)model, (int?)value!),
-                "notes" => (model, value) =>
-                    SetNotes((global::PetstoreClient.Models.Surgery)model, (string)value!),
+                "procedureName" => (model, value) => SetProcedureName((global::PetstoreClient.Models.Surgery)model, (string)value!),
+                "durationMinutes" => (model, value) => SetDurationMinutes((global::PetstoreClient.Models.Surgery)model, (int?)value!),
+                "notes" => (model, value) => SetNotes((global::PetstoreClient.Models.Surgery)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7297,10 +4514,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "id" => (model, value) =>
-                    SetId((global::PetstoreClient.Models.Tag)model, (long?)value!),
-                "name" => (model, value) =>
-                    SetName((global::PetstoreClient.Models.Tag)model, (string)value!),
+                "id" => (model, value) => SetId((global::PetstoreClient.Models.Tag)model, (long?)value!),
+                "name" => (model, value) => SetName((global::PetstoreClient.Models.Tag)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7310,10 +4525,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Tagged NewTagged();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Modes")]
-    private static extern void SetModes(
-        global::PetstoreClient.Models.Tagged model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.Tagged.ModesEnum> value
-    );
+    private static extern void SetModes(global::PetstoreClient.Models.Tagged model, global::System.Collections.Generic.List<global::PetstoreClient.Models.Tagged.ModesEnum> value);
 
     private static void ShapeTagged(JsonTypeInfo typeInfo)
     {
@@ -7322,12 +4534,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "modes" => (model, value) =>
-                    SetModes(
-                        (global::PetstoreClient.Models.Tagged)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.Tagged.ModesEnum>)
-                            value!
-                    ),
+                "modes" => (model, value) => SetModes((global::PetstoreClient.Models.Tagged)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.Tagged.ModesEnum>)value!),
                 _ => property.Set,
             };
         }
@@ -7346,8 +4553,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "title" => (model, value) =>
-                    SetTitle((global::PetstoreClient.Models.Task)model, (string)value!),
+                "title" => (model, value) => SetTitle((global::PetstoreClient.Models.Task)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7357,10 +4563,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.TextChoice NewTextChoice();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Text")]
-    private static extern void SetText(
-        global::PetstoreClient.Models.TextChoice model,
-        string value
-    );
+    private static extern void SetText(global::PetstoreClient.Models.TextChoice model, string value);
 
     private static void ShapeTextChoice(JsonTypeInfo typeInfo)
     {
@@ -7369,8 +4572,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "text" => (model, value) =>
-                    SetText((global::PetstoreClient.Models.TextChoice)model, (string)value!),
+                "text" => (model, value) => SetText((global::PetstoreClient.Models.TextChoice)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7380,10 +4582,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.TextEntry NewTextEntry();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Type")]
-    private static extern void SetType(
-        global::PetstoreClient.Models.TextEntry model,
-        global::PetstoreClient.Models.TextEntry.TypeEnum value
-    );
+    private static extern void SetType(global::PetstoreClient.Models.TextEntry model, global::PetstoreClient.Models.TextEntry.TypeEnum value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Text")]
     private static extern void SetText(global::PetstoreClient.Models.TextEntry model, string value);
@@ -7395,13 +4594,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "type" => (model, value) =>
-                    SetType(
-                        (global::PetstoreClient.Models.TextEntry)model,
-                        (global::PetstoreClient.Models.TextEntry.TypeEnum)value!
-                    ),
-                "text" => (model, value) =>
-                    SetText((global::PetstoreClient.Models.TextEntry)model, (string)value!),
+                "type" => (model, value) => SetType((global::PetstoreClient.Models.TextEntry)model, (global::PetstoreClient.Models.TextEntry.TypeEnum)value!),
+                "text" => (model, value) => SetText((global::PetstoreClient.Models.TextEntry)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7420,8 +4614,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "topic" => (model, value) =>
-                    SetTopic((global::PetstoreClient.Models.Thread)model, (string)value!),
+                "topic" => (model, value) => SetTopic((global::PetstoreClient.Models.Thread)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7431,16 +4624,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.TicketKeyProof NewTicketKeyProof();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Method")]
-    private static extern void SetMethod(
-        global::PetstoreClient.Models.TicketKeyProof model,
-        string value
-    );
+    private static extern void SetMethod(global::PetstoreClient.Models.TicketKeyProof model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Signature")]
-    private static extern void SetSignature(
-        global::PetstoreClient.Models.TicketKeyProof model,
-        string value
-    );
+    private static extern void SetSignature(global::PetstoreClient.Models.TicketKeyProof model, string value);
 
     private static void ShapeTicketKeyProof(JsonTypeInfo typeInfo)
     {
@@ -7449,13 +4636,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "method" => (model, value) =>
-                    SetMethod((global::PetstoreClient.Models.TicketKeyProof)model, (string)value!),
-                "signature" => (model, value) =>
-                    SetSignature(
-                        (global::PetstoreClient.Models.TicketKeyProof)model,
-                        (string)value!
-                    ),
+                "method" => (model, value) => SetMethod((global::PetstoreClient.Models.TicketKeyProof)model, (string)value!),
+                "signature" => (model, value) => SetSignature((global::PetstoreClient.Models.TicketKeyProof)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7465,28 +4647,16 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.TicketSettings NewTicketSettings();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Options")]
-    private static extern void SetOptions(
-        global::PetstoreClient.Models.TicketSettings model,
-        global::PetstoreClient.Models.SubmitTicketOptionsModel value
-    );
+    private static extern void SetOptions(global::PetstoreClient.Models.TicketSettings model, global::PetstoreClient.Models.SubmitTicketOptionsModel value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Server")]
-    private static extern void SetServer(
-        global::PetstoreClient.Models.TicketSettings model,
-        global::PetstoreClient.Models.GetStagingPetInfoServerModel value
-    );
+    private static extern void SetServer(global::PetstoreClient.Models.TicketSettings model, global::PetstoreClient.Models.GetStagingPetInfoServerModel value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Pace")]
-    private static extern void SetPace(
-        global::PetstoreClient.Models.TicketSettings model,
-        global::PetstoreClient.Models.TicketSettingsPace value
-    );
+    private static extern void SetPace(global::PetstoreClient.Models.TicketSettings model, global::PetstoreClient.Models.TicketSettingsPace value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Proof")]
-    private static extern void SetProof(
-        global::PetstoreClient.Models.TicketSettings model,
-        global::PetstoreClient.Models.TicketProof value
-    );
+    private static extern void SetProof(global::PetstoreClient.Models.TicketSettings model, global::PetstoreClient.Models.TicketProof value);
 
     private static void ShapeTicketSettings(JsonTypeInfo typeInfo)
     {
@@ -7495,26 +4665,10 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "options" => (model, value) =>
-                    SetOptions(
-                        (global::PetstoreClient.Models.TicketSettings)model,
-                        (global::PetstoreClient.Models.SubmitTicketOptionsModel)value!
-                    ),
-                "server" => (model, value) =>
-                    SetServer(
-                        (global::PetstoreClient.Models.TicketSettings)model,
-                        (global::PetstoreClient.Models.GetStagingPetInfoServerModel)value!
-                    ),
-                "pace" => (model, value) =>
-                    SetPace(
-                        (global::PetstoreClient.Models.TicketSettings)model,
-                        (global::PetstoreClient.Models.TicketSettingsPace)value!
-                    ),
-                "proof" => (model, value) =>
-                    SetProof(
-                        (global::PetstoreClient.Models.TicketSettings)model,
-                        (global::PetstoreClient.Models.TicketProof)value!
-                    ),
+                "options" => (model, value) => SetOptions((global::PetstoreClient.Models.TicketSettings)model, (global::PetstoreClient.Models.SubmitTicketOptionsModel)value!),
+                "server" => (model, value) => SetServer((global::PetstoreClient.Models.TicketSettings)model, (global::PetstoreClient.Models.GetStagingPetInfoServerModel)value!),
+                "pace" => (model, value) => SetPace((global::PetstoreClient.Models.TicketSettings)model, (global::PetstoreClient.Models.TicketSettingsPace)value!),
+                "proof" => (model, value) => SetProof((global::PetstoreClient.Models.TicketSettings)model, (global::PetstoreClient.Models.TicketProof)value!),
                 _ => property.Set,
             };
         }
@@ -7524,10 +4678,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Token NewToken();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_TokenValue")]
-    private static extern void SetTokenValue(
-        global::PetstoreClient.Models.Token model,
-        string value
-    );
+    private static extern void SetTokenValue(global::PetstoreClient.Models.Token model, string value);
 
     private static void ShapeToken(JsonTypeInfo typeInfo)
     {
@@ -7536,8 +4687,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "token" => (model, value) =>
-                    SetTokenValue((global::PetstoreClient.Models.Token)model, (string)value!),
+                "token" => (model, value) => SetTokenValue((global::PetstoreClient.Models.Token)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7547,16 +4697,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.TracingConfiguration2 NewTracingConfiguration2();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_WorkflowName")]
-    private static extern void SetWorkflowName(
-        global::PetstoreClient.Models.TracingConfiguration2 model,
-        string value
-    );
+    private static extern void SetWorkflowName(global::PetstoreClient.Models.TracingConfiguration2 model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_TeamKey")]
-    private static extern void SetTeamKey(
-        global::PetstoreClient.Models.TracingConfiguration2 model,
-        string value
-    );
+    private static extern void SetTeamKey(global::PetstoreClient.Models.TracingConfiguration2 model, string value);
 
     private static void ShapeTracingConfiguration2(JsonTypeInfo typeInfo)
     {
@@ -7565,16 +4709,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "workflowName" => (model, value) =>
-                    SetWorkflowName(
-                        (global::PetstoreClient.Models.TracingConfiguration2)model,
-                        (string)value!
-                    ),
-                "teamKey" => (model, value) =>
-                    SetTeamKey(
-                        (global::PetstoreClient.Models.TracingConfiguration2)model,
-                        (string)value!
-                    ),
+                "workflowName" => (model, value) => SetWorkflowName((global::PetstoreClient.Models.TracingConfiguration2)model, (string)value!),
+                "teamKey" => (model, value) => SetTeamKey((global::PetstoreClient.Models.TracingConfiguration2)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7584,22 +4720,13 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.TrackEntry NewTrackEntry();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_LegacyCode")]
-    private static extern void SetLegacyCode(
-        global::PetstoreClient.Models.TrackEntry model,
-        string value
-    );
+    private static extern void SetLegacyCode(global::PetstoreClient.Models.TrackEntry model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Type")]
-    private static extern void SetType(
-        global::PetstoreClient.Models.TrackEntry model,
-        global::PetstoreClient.Models.TrackEntry.TypeEnum value
-    );
+    private static extern void SetType(global::PetstoreClient.Models.TrackEntry model, global::PetstoreClient.Models.TrackEntry.TypeEnum value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Medium")]
-    private static extern void SetMedium(
-        global::PetstoreClient.Models.TrackEntry model,
-        global::PetstoreClient.Models.TrackEntry.MediumEnum? value
-    );
+    private static extern void SetMedium(global::PetstoreClient.Models.TrackEntry model, global::PetstoreClient.Models.TrackEntry.MediumEnum? value);
 
     private static void ShapeTrackEntry(JsonTypeInfo typeInfo)
     {
@@ -7608,18 +4735,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "legacyCode" => (model, value) =>
-                    SetLegacyCode((global::PetstoreClient.Models.TrackEntry)model, (string)value!),
-                "type" => (model, value) =>
-                    SetType(
-                        (global::PetstoreClient.Models.TrackEntry)model,
-                        (global::PetstoreClient.Models.TrackEntry.TypeEnum)value!
-                    ),
-                "medium" => (model, value) =>
-                    SetMedium(
-                        (global::PetstoreClient.Models.TrackEntry)model,
-                        (global::PetstoreClient.Models.TrackEntry.MediumEnum?)value!
-                    ),
+                "legacyCode" => (model, value) => SetLegacyCode((global::PetstoreClient.Models.TrackEntry)model, (string)value!),
+                "type" => (model, value) => SetType((global::PetstoreClient.Models.TrackEntry)model, (global::PetstoreClient.Models.TrackEntry.TypeEnum)value!),
+                "medium" => (model, value) => SetMedium((global::PetstoreClient.Models.TrackEntry)model, (global::PetstoreClient.Models.TrackEntry.MediumEnum?)value!),
                 _ => property.Set,
             };
         }
@@ -7632,10 +4750,7 @@ internal static class ModelShapes
     private static extern void SetValue(global::PetstoreClient.Models.TreeNode model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Child")]
-    private static extern void SetChild(
-        global::PetstoreClient.Models.TreeNode model,
-        global::PetstoreClient.Models.TreeNode value
-    );
+    private static extern void SetChild(global::PetstoreClient.Models.TreeNode model, global::PetstoreClient.Models.TreeNode value);
 
     private static void ShapeTreeNode(JsonTypeInfo typeInfo)
     {
@@ -7644,13 +4759,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "value" => (model, value) =>
-                    SetValue((global::PetstoreClient.Models.TreeNode)model, (string)value!),
-                "child" => (model, value) =>
-                    SetChild(
-                        (global::PetstoreClient.Models.TreeNode)model,
-                        (global::PetstoreClient.Models.TreeNode)value!
-                    ),
+                "value" => (model, value) => SetValue((global::PetstoreClient.Models.TreeNode)model, (string)value!),
+                "child" => (model, value) => SetChild((global::PetstoreClient.Models.TreeNode)model, (global::PetstoreClient.Models.TreeNode)value!),
                 _ => property.Set,
             };
         }
@@ -7669,12 +4779,9 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "payloadKg" => (model, value) =>
-                    SetPayloadKg((global::PetstoreClient.Models.Truck)model, (int?)value!),
-                "vehicleType" => (model, value) =>
-                    SetVehicleType((global::PetstoreClient.Models.Vehicle)model, (string)value!),
-                "plate" => (model, value) =>
-                    SetPlate((global::PetstoreClient.Models.Vehicle)model, (string)value!),
+                "payloadKg" => (model, value) => SetPayloadKg((global::PetstoreClient.Models.Truck)model, (int?)value!),
+                "vehicleType" => (model, value) => SetVehicleType((global::PetstoreClient.Models.Vehicle)model, (string)value!),
+                "plate" => (model, value) => SetPlate((global::PetstoreClient.Models.Vehicle)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7684,16 +4791,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.UnexpectedFailure NewUnexpectedFailure();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Code")]
-    private static extern void SetCode(
-        global::PetstoreClient.Models.UnexpectedFailure model,
-        int? value
-    );
+    private static extern void SetCode(global::PetstoreClient.Models.UnexpectedFailure model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Message")]
-    private static extern void SetMessage(
-        global::PetstoreClient.Models.UnexpectedFailure model,
-        string value
-    );
+    private static extern void SetMessage(global::PetstoreClient.Models.UnexpectedFailure model, string value);
 
     private static void ShapeUnexpectedFailure(JsonTypeInfo typeInfo)
     {
@@ -7702,13 +4803,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "code" => (model, value) =>
-                    SetCode((global::PetstoreClient.Models.UnexpectedFailure)model, (int?)value!),
-                "message" => (model, value) =>
-                    SetMessage(
-                        (global::PetstoreClient.Models.UnexpectedFailure)model,
-                        (string)value!
-                    ),
+                "code" => (model, value) => SetCode((global::PetstoreClient.Models.UnexpectedFailure)model, (int?)value!),
+                "message" => (model, value) => SetMessage((global::PetstoreClient.Models.UnexpectedFailure)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7718,16 +4814,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.UniqueRanking NewUniqueRanking();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Measurements")]
-    private static extern void SetMeasurements(
-        global::PetstoreClient.Models.UniqueRanking model,
-        global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.Measurement> value
-    );
+    private static extern void SetMeasurements(global::PetstoreClient.Models.UniqueRanking model, global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.Measurement> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Labels")]
-    private static extern void SetLabels(
-        global::PetstoreClient.Models.UniqueRanking model,
-        global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.Label> value
-    );
+    private static extern void SetLabels(global::PetstoreClient.Models.UniqueRanking model, global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.Label> value);
 
     private static void ShapeUniqueRanking(JsonTypeInfo typeInfo)
     {
@@ -7736,18 +4826,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "measurements" => (model, value) =>
-                    SetMeasurements(
-                        (global::PetstoreClient.Models.UniqueRanking)model,
-                        (global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.Measurement>)
-                            value!
-                    ),
-                "labels" => (model, value) =>
-                    SetLabels(
-                        (global::PetstoreClient.Models.UniqueRanking)model,
-                        (global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.Label>)
-                            value!
-                    ),
+                "measurements" => (model, value) => SetMeasurements((global::PetstoreClient.Models.UniqueRanking)model, (global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.Measurement>)value!),
+                "labels" => (model, value) => SetLabels((global::PetstoreClient.Models.UniqueRanking)model, (global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.Label>)value!),
                 _ => property.Set,
             };
         }
@@ -7757,10 +4837,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.UniqueRosters NewUniqueRosters();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Rosters")]
-    private static extern void SetRosters(
-        global::PetstoreClient.Models.UniqueRosters model,
-        global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.CrewRoster> value
-    );
+    private static extern void SetRosters(global::PetstoreClient.Models.UniqueRosters model, global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.CrewRoster> value);
 
     private static void ShapeUniqueRosters(JsonTypeInfo typeInfo)
     {
@@ -7769,12 +4846,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "rosters" => (model, value) =>
-                    SetRosters(
-                        (global::PetstoreClient.Models.UniqueRosters)model,
-                        (global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.CrewRoster>)
-                            value!
-                    ),
+                "rosters" => (model, value) => SetRosters((global::PetstoreClient.Models.UniqueRosters)model, (global::System.Collections.Generic.HashSet<global::PetstoreClient.Models.CrewRoster>)value!),
                 _ => property.Set,
             };
         }
@@ -7784,10 +4856,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.UploadPetCertificateRequest NewUploadPetCertificateRequest();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_File")]
-    private static extern void SetFile(
-        global::PetstoreClient.Models.UploadPetCertificateRequest model,
-        System.IO.Stream value
-    );
+    private static extern void SetFile(global::PetstoreClient.Models.UploadPetCertificateRequest model, System.IO.Stream value);
 
     private static void ShapeUploadPetCertificateRequest(JsonTypeInfo typeInfo)
     {
@@ -7796,11 +4865,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "file" => (model, value) =>
-                    SetFile(
-                        (global::PetstoreClient.Models.UploadPetCertificateRequest)model,
-                        (System.IO.Stream)value!
-                    ),
+                "file" => (model, value) => SetFile((global::PetstoreClient.Models.UploadPetCertificateRequest)model, (System.IO.Stream)value!),
                 _ => property.Set,
             };
         }
@@ -7810,46 +4875,25 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.UploadPetDocumentRequest NewUploadPetDocumentRequest();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_File")]
-    private static extern void SetFile(
-        global::PetstoreClient.Models.UploadPetDocumentRequest model,
-        System.IO.Stream value
-    );
+    private static extern void SetFile(global::PetstoreClient.Models.UploadPetDocumentRequest model, System.IO.Stream value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_DocumentType")]
-    private static extern void SetDocumentType(
-        global::PetstoreClient.Models.UploadPetDocumentRequest model,
-        global::PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum? value
-    );
+    private static extern void SetDocumentType(global::PetstoreClient.Models.UploadPetDocumentRequest model, global::PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Notes")]
-    private static extern void SetNotes(
-        global::PetstoreClient.Models.UploadPetDocumentRequest model,
-        string value
-    );
+    private static extern void SetNotes(global::PetstoreClient.Models.UploadPetDocumentRequest model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_IsPrimary")]
-    private static extern void SetIsPrimary(
-        global::PetstoreClient.Models.UploadPetDocumentRequest model,
-        bool? value
-    );
+    private static extern void SetIsPrimary(global::PetstoreClient.Models.UploadPetDocumentRequest model, bool? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_PageCount")]
-    private static extern void SetPageCount(
-        global::PetstoreClient.Models.UploadPetDocumentRequest model,
-        long? value
-    );
+    private static extern void SetPageCount(global::PetstoreClient.Models.UploadPetDocumentRequest model, long? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_TakenAt")]
-    private static extern void SetTakenAt(
-        global::PetstoreClient.Models.UploadPetDocumentRequest model,
-        global::System.DateTimeOffset? value
-    );
+    private static extern void SetTakenAt(global::PetstoreClient.Models.UploadPetDocumentRequest model, global::System.DateTimeOffset? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Swatch")]
-    private static extern void SetSwatch(
-        global::PetstoreClient.Models.UploadPetDocumentRequest model,
-        global::PetstoreClient.Models.Swatch? value
-    );
+    private static extern void SetSwatch(global::PetstoreClient.Models.UploadPetDocumentRequest model, global::PetstoreClient.Models.Swatch? value);
 
     private static void ShapeUploadPetDocumentRequest(JsonTypeInfo typeInfo)
     {
@@ -7858,42 +4902,13 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "file" => (model, value) =>
-                    SetFile(
-                        (global::PetstoreClient.Models.UploadPetDocumentRequest)model,
-                        (System.IO.Stream)value!
-                    ),
-                "documentType" => (model, value) =>
-                    SetDocumentType(
-                        (global::PetstoreClient.Models.UploadPetDocumentRequest)model,
-                        (global::PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum?)
-                            value!
-                    ),
-                "notes" => (model, value) =>
-                    SetNotes(
-                        (global::PetstoreClient.Models.UploadPetDocumentRequest)model,
-                        (string)value!
-                    ),
-                "isPrimary" => (model, value) =>
-                    SetIsPrimary(
-                        (global::PetstoreClient.Models.UploadPetDocumentRequest)model,
-                        (bool?)value!
-                    ),
-                "pageCount" => (model, value) =>
-                    SetPageCount(
-                        (global::PetstoreClient.Models.UploadPetDocumentRequest)model,
-                        (long?)value!
-                    ),
-                "takenAt" => (model, value) =>
-                    SetTakenAt(
-                        (global::PetstoreClient.Models.UploadPetDocumentRequest)model,
-                        (global::System.DateTimeOffset?)value!
-                    ),
-                "swatch" => (model, value) =>
-                    SetSwatch(
-                        (global::PetstoreClient.Models.UploadPetDocumentRequest)model,
-                        (global::PetstoreClient.Models.Swatch?)value!
-                    ),
+                "file" => (model, value) => SetFile((global::PetstoreClient.Models.UploadPetDocumentRequest)model, (System.IO.Stream)value!),
+                "documentType" => (model, value) => SetDocumentType((global::PetstoreClient.Models.UploadPetDocumentRequest)model, (global::PetstoreClient.Models.UploadPetDocumentRequest.DocumentTypeEnum?)value!),
+                "notes" => (model, value) => SetNotes((global::PetstoreClient.Models.UploadPetDocumentRequest)model, (string)value!),
+                "isPrimary" => (model, value) => SetIsPrimary((global::PetstoreClient.Models.UploadPetDocumentRequest)model, (bool?)value!),
+                "pageCount" => (model, value) => SetPageCount((global::PetstoreClient.Models.UploadPetDocumentRequest)model, (long?)value!),
+                "takenAt" => (model, value) => SetTakenAt((global::PetstoreClient.Models.UploadPetDocumentRequest)model, (global::System.DateTimeOffset?)value!),
+                "swatch" => (model, value) => SetSwatch((global::PetstoreClient.Models.UploadPetDocumentRequest)model, (global::PetstoreClient.Models.Swatch?)value!),
                 _ => property.Set,
             };
         }
@@ -7903,16 +4918,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.UpstreamFailure NewUpstreamFailure();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Code")]
-    private static extern void SetCode(
-        global::PetstoreClient.Models.UpstreamFailure model,
-        int? value
-    );
+    private static extern void SetCode(global::PetstoreClient.Models.UpstreamFailure model, int? value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Message")]
-    private static extern void SetMessage(
-        global::PetstoreClient.Models.UpstreamFailure model,
-        string value
-    );
+    private static extern void SetMessage(global::PetstoreClient.Models.UpstreamFailure model, string value);
 
     private static void ShapeUpstreamFailure(JsonTypeInfo typeInfo)
     {
@@ -7921,47 +4930,30 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "code" => (model, value) =>
-                    SetCode((global::PetstoreClient.Models.UpstreamFailure)model, (int?)value!),
-                "message" => (model, value) =>
-                    SetMessage(
-                        (global::PetstoreClient.Models.UpstreamFailure)model,
-                        (string)value!
-                    ),
+                "code" => (model, value) => SetCode((global::PetstoreClient.Models.UpstreamFailure)model, (int?)value!),
+                "message" => (model, value) => SetMessage((global::PetstoreClient.Models.UpstreamFailure)model, (string)value!),
                 _ => property.Set,
             };
         }
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_VehicleType")]
-    private static extern void SetVehicleType(
-        global::PetstoreClient.Models.Vehicle model,
-        string value
-    );
+    private static extern void SetVehicleType(global::PetstoreClient.Models.Vehicle model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Plate")]
     private static extern void SetPlate(global::PetstoreClient.Models.Vehicle model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_VesselType")]
-    private static extern void SetVesselType(
-        global::PetstoreClient.Models.Vessel model,
-        string value
-    );
+    private static extern void SetVesselType(global::PetstoreClient.Models.Vessel model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Registration")]
-    private static extern void SetRegistration(
-        global::PetstoreClient.Models.Vessel model,
-        string value
-    );
+    private static extern void SetRegistration(global::PetstoreClient.Models.Vessel model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
     private static extern global::PetstoreClient.Models.WarehouseStockEntryCafe NewWarehouseStockEntryCafe();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Label")]
-    private static extern void SetLabel(
-        global::PetstoreClient.Models.WarehouseStockEntryCafe model,
-        string value
-    );
+    private static extern void SetLabel(global::PetstoreClient.Models.WarehouseStockEntryCafe model, string value);
 
     private static void ShapeWarehouseStockEntryCafe(JsonTypeInfo typeInfo)
     {
@@ -7970,11 +4962,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "label" => (model, value) =>
-                    SetLabel(
-                        (global::PetstoreClient.Models.WarehouseStockEntryCafe)model,
-                        (string)value!
-                    ),
+                "label" => (model, value) => SetLabel((global::PetstoreClient.Models.WarehouseStockEntryCafe)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -7984,10 +4972,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.WeeklyRestriction NewWeeklyRestriction();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_StartDayOfWeek")]
-    private static extern void SetStartDayOfWeek(
-        global::PetstoreClient.Models.WeeklyRestriction model,
-        long? value
-    );
+    private static extern void SetStartDayOfWeek(global::PetstoreClient.Models.WeeklyRestriction model, long? value);
 
     private static void ShapeWeeklyRestriction(JsonTypeInfo typeInfo)
     {
@@ -7996,11 +4981,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "start_day_of_week" => (model, value) =>
-                    SetStartDayOfWeek(
-                        (global::PetstoreClient.Models.WeeklyRestriction)model,
-                        (long?)value!
-                    ),
+                "start_day_of_week" => (model, value) => SetStartDayOfWeek((global::PetstoreClient.Models.WeeklyRestriction)model, (long?)value!),
                 _ => property.Set,
             };
         }
@@ -8010,10 +4991,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.WetFood NewWetFood();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_FoodType")]
-    private static extern void SetFoodType(
-        global::PetstoreClient.Models.WetFood model,
-        string value
-    );
+    private static extern void SetFoodType(global::PetstoreClient.Models.WetFood model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_VolumeMl")]
     private static extern void SetVolumeMl(global::PetstoreClient.Models.WetFood model, int value);
@@ -8025,10 +5003,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "foodType" => (model, value) =>
-                    SetFoodType((global::PetstoreClient.Models.WetFood)model, (string)value!),
-                "volumeMl" => (model, value) =>
-                    SetVolumeMl((global::PetstoreClient.Models.WetFood)model, (int)value!),
+                "foodType" => (model, value) => SetFoodType((global::PetstoreClient.Models.WetFood)model, (string)value!),
+                "volumeMl" => (model, value) => SetVolumeMl((global::PetstoreClient.Models.WetFood)model, (int)value!),
                 _ => property.Set,
             };
         }
@@ -8038,28 +5014,16 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.WireNameShapes NewWireNameShapes();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Parent")]
-    private static extern void SetParent(
-        global::PetstoreClient.Models.WireNameShapes model,
-        string value
-    );
+    private static extern void SetParent(global::PetstoreClient.Models.WireNameShapes model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Type")]
-    private static extern void SetType(
-        global::PetstoreClient.Models.WireNameShapes model,
-        string value
-    );
+    private static extern void SetType(global::PetstoreClient.Models.WireNameShapes model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_AB")]
-    private static extern void SetAB(
-        global::PetstoreClient.Models.WireNameShapes model,
-        string value
-    );
+    private static extern void SetAB(global::PetstoreClient.Models.WireNameShapes model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Code")]
-    private static extern void SetCode(
-        global::PetstoreClient.Models.WireNameShapes model,
-        string value
-    );
+    private static extern void SetCode(global::PetstoreClient.Models.WireNameShapes model, string value);
 
     private static void ShapeWireNameShapes(JsonTypeInfo typeInfo)
     {
@@ -8068,14 +5032,10 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "$parent" => (model, value) =>
-                    SetParent((global::PetstoreClient.Models.WireNameShapes)model, (string)value!),
-                "@type" => (model, value) =>
-                    SetType((global::PetstoreClient.Models.WireNameShapes)model, (string)value!),
-                "a.b" => (model, value) =>
-                    SetAB((global::PetstoreClient.Models.WireNameShapes)model, (string)value!),
-                "code" => (model, value) =>
-                    SetCode((global::PetstoreClient.Models.WireNameShapes)model, (string)value!),
+                "$parent" => (model, value) => SetParent((global::PetstoreClient.Models.WireNameShapes)model, (string)value!),
+                "@type" => (model, value) => SetType((global::PetstoreClient.Models.WireNameShapes)model, (string)value!),
+                "a.b" => (model, value) => SetAB((global::PetstoreClient.Models.WireNameShapes)model, (string)value!),
+                "code" => (model, value) => SetCode((global::PetstoreClient.Models.WireNameShapes)model, (string)value!),
                 _ => property.Set,
             };
         }
@@ -8085,88 +5045,46 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Workspace NewWorkspace();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Accept")]
-    private static extern void SetAccept(
-        global::PetstoreClient.Models.Workspace model,
-        string value
-    );
+    private static extern void SetAccept(global::PetstoreClient.Models.Workspace model, string value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Attachment")]
-    private static extern void SetAttachment(
-        global::PetstoreClient.Models.Workspace model,
-        global::PetstoreClient.Models.File value
-    );
+    private static extern void SetAttachment(global::PetstoreClient.Models.Workspace model, global::PetstoreClient.Models.File value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Worker")]
-    private static extern void SetWorker(
-        global::PetstoreClient.Models.Workspace model,
-        global::PetstoreClient.Models.Thread value
-    );
+    private static extern void SetWorker(global::PetstoreClient.Models.Workspace model, global::PetstoreClient.Models.Thread value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Stage")]
-    private static extern void SetStage(
-        global::PetstoreClient.Models.Workspace model,
-        global::PetstoreClient.Models.Environment value
-    );
+    private static extern void SetStage(global::PetstoreClient.Models.Workspace model, global::PetstoreClient.Models.Environment value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Fallback")]
-    private static extern void SetFallback(
-        global::PetstoreClient.Models.Workspace model,
-        global::PetstoreClient.Models.ModelDefault value
-    );
+    private static extern void SetFallback(global::PetstoreClient.Models.Workspace model, global::PetstoreClient.Models.ModelDefault value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Channels")]
-    private static extern void SetChannels(
-        global::PetstoreClient.Models.Workspace model,
-        global::PetstoreClient.Models.WorkspaceChannels value
-    );
+    private static extern void SetChannels(global::PetstoreClient.Models.Workspace model, global::PetstoreClient.Models.WorkspaceChannels value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Span")]
-    private static extern void SetSpan(
-        global::PetstoreClient.Models.Workspace model,
-        global::PetstoreClient.Models.Range value
-    );
+    private static extern void SetSpan(global::PetstoreClient.Models.Workspace model, global::PetstoreClient.Models.Range value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Route")]
-    private static extern void SetRoute(
-        global::PetstoreClient.Models.Workspace model,
-        global::PetstoreClient.Models.Network value
-    );
+    private static extern void SetRoute(global::PetstoreClient.Models.Workspace model, global::PetstoreClient.Models.Network value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Parcels")]
-    private static extern void SetParcels(
-        global::PetstoreClient.Models.Workspace model,
-        global::PetstoreClient.Models.ParcelList value
-    );
+    private static extern void SetParcels(global::PetstoreClient.Models.Workspace model, global::PetstoreClient.Models.ParcelList value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Seal")]
-    private static extern void SetSeal(
-        global::PetstoreClient.Models.Workspace model,
-        global::PetstoreClient.Models.ParcelSeal value
-    );
+    private static extern void SetSeal(global::PetstoreClient.Models.Workspace model, global::PetstoreClient.Models.ParcelSeal value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Engine")]
-    private static extern void SetEngine(
-        global::PetstoreClient.Models.Workspace model,
-        global::PetstoreClient.Models.Runtime value
-    );
+    private static extern void SetEngine(global::PetstoreClient.Models.Workspace model, global::PetstoreClient.Models.Runtime value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Host")]
-    private static extern void SetHost(
-        global::PetstoreClient.Models.Workspace model,
-        global::PetstoreClient.Models.Platform value
-    );
+    private static extern void SetHost(global::PetstoreClient.Models.Workspace model, global::PetstoreClient.Models.Platform value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_IPAM")]
-    private static extern void SetIPAM(
-        global::PetstoreClient.Models.Workspace model,
-        global::PetstoreClient.Models.IPAM value
-    );
+    private static extern void SetIPAM(global::PetstoreClient.Models.Workspace model, global::PetstoreClient.Models.IPAM value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Outcome")]
-    private static extern void SetOutcome(
-        global::PetstoreClient.Models.Workspace model,
-        global::PetstoreClient.Models.Workspace.OutcomeEnum? value
-    );
+    private static extern void SetOutcome(global::PetstoreClient.Models.Workspace model, global::PetstoreClient.Models.Workspace.OutcomeEnum? value);
 
     private static void ShapeWorkspace(JsonTypeInfo typeInfo)
     {
@@ -8175,73 +5093,20 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "accept" => (model, value) =>
-                    SetAccept((global::PetstoreClient.Models.Workspace)model, (string)value!),
-                "attachment" => (model, value) =>
-                    SetAttachment(
-                        (global::PetstoreClient.Models.Workspace)model,
-                        (global::PetstoreClient.Models.File)value!
-                    ),
-                "worker" => (model, value) =>
-                    SetWorker(
-                        (global::PetstoreClient.Models.Workspace)model,
-                        (global::PetstoreClient.Models.Thread)value!
-                    ),
-                "stage" => (model, value) =>
-                    SetStage(
-                        (global::PetstoreClient.Models.Workspace)model,
-                        (global::PetstoreClient.Models.Environment)value!
-                    ),
-                "fallback" => (model, value) =>
-                    SetFallback(
-                        (global::PetstoreClient.Models.Workspace)model,
-                        (global::PetstoreClient.Models.ModelDefault)value!
-                    ),
-                "channels" => (model, value) =>
-                    SetChannels(
-                        (global::PetstoreClient.Models.Workspace)model,
-                        (global::PetstoreClient.Models.WorkspaceChannels)value!
-                    ),
-                "span" => (model, value) =>
-                    SetSpan(
-                        (global::PetstoreClient.Models.Workspace)model,
-                        (global::PetstoreClient.Models.Range)value!
-                    ),
-                "route" => (model, value) =>
-                    SetRoute(
-                        (global::PetstoreClient.Models.Workspace)model,
-                        (global::PetstoreClient.Models.Network)value!
-                    ),
-                "parcels" => (model, value) =>
-                    SetParcels(
-                        (global::PetstoreClient.Models.Workspace)model,
-                        (global::PetstoreClient.Models.ParcelList)value!
-                    ),
-                "seal" => (model, value) =>
-                    SetSeal(
-                        (global::PetstoreClient.Models.Workspace)model,
-                        (global::PetstoreClient.Models.ParcelSeal)value!
-                    ),
-                "engine" => (model, value) =>
-                    SetEngine(
-                        (global::PetstoreClient.Models.Workspace)model,
-                        (global::PetstoreClient.Models.Runtime)value!
-                    ),
-                "host" => (model, value) =>
-                    SetHost(
-                        (global::PetstoreClient.Models.Workspace)model,
-                        (global::PetstoreClient.Models.Platform)value!
-                    ),
-                "IPAM" => (model, value) =>
-                    SetIPAM(
-                        (global::PetstoreClient.Models.Workspace)model,
-                        (global::PetstoreClient.Models.IPAM)value!
-                    ),
-                "outcome" => (model, value) =>
-                    SetOutcome(
-                        (global::PetstoreClient.Models.Workspace)model,
-                        (global::PetstoreClient.Models.Workspace.OutcomeEnum?)value!
-                    ),
+                "accept" => (model, value) => SetAccept((global::PetstoreClient.Models.Workspace)model, (string)value!),
+                "attachment" => (model, value) => SetAttachment((global::PetstoreClient.Models.Workspace)model, (global::PetstoreClient.Models.File)value!),
+                "worker" => (model, value) => SetWorker((global::PetstoreClient.Models.Workspace)model, (global::PetstoreClient.Models.Thread)value!),
+                "stage" => (model, value) => SetStage((global::PetstoreClient.Models.Workspace)model, (global::PetstoreClient.Models.Environment)value!),
+                "fallback" => (model, value) => SetFallback((global::PetstoreClient.Models.Workspace)model, (global::PetstoreClient.Models.ModelDefault)value!),
+                "channels" => (model, value) => SetChannels((global::PetstoreClient.Models.Workspace)model, (global::PetstoreClient.Models.WorkspaceChannels)value!),
+                "span" => (model, value) => SetSpan((global::PetstoreClient.Models.Workspace)model, (global::PetstoreClient.Models.Range)value!),
+                "route" => (model, value) => SetRoute((global::PetstoreClient.Models.Workspace)model, (global::PetstoreClient.Models.Network)value!),
+                "parcels" => (model, value) => SetParcels((global::PetstoreClient.Models.Workspace)model, (global::PetstoreClient.Models.ParcelList)value!),
+                "seal" => (model, value) => SetSeal((global::PetstoreClient.Models.Workspace)model, (global::PetstoreClient.Models.ParcelSeal)value!),
+                "engine" => (model, value) => SetEngine((global::PetstoreClient.Models.Workspace)model, (global::PetstoreClient.Models.Runtime)value!),
+                "host" => (model, value) => SetHost((global::PetstoreClient.Models.Workspace)model, (global::PetstoreClient.Models.Platform)value!),
+                "IPAM" => (model, value) => SetIPAM((global::PetstoreClient.Models.Workspace)model, (global::PetstoreClient.Models.IPAM)value!),
+                "outcome" => (model, value) => SetOutcome((global::PetstoreClient.Models.Workspace)model, (global::PetstoreClient.Models.Workspace.OutcomeEnum?)value!),
                 _ => property.Set,
             };
         }
@@ -8251,10 +5116,7 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.Wrapper NewWrapper();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Inner")]
-    private static extern void SetInner(
-        global::PetstoreClient.Models.Wrapper model,
-        global::PetstoreClient.Models.WrapperInner value
-    );
+    private static extern void SetInner(global::PetstoreClient.Models.Wrapper model, global::PetstoreClient.Models.WrapperInner value);
 
     private static void ShapeWrapper(JsonTypeInfo typeInfo)
     {
@@ -8263,11 +5125,7 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "inner" => (model, value) =>
-                    SetInner(
-                        (global::PetstoreClient.Models.Wrapper)model,
-                        (global::PetstoreClient.Models.WrapperInner)value!
-                    ),
+                "inner" => (model, value) => SetInner((global::PetstoreClient.Models.Wrapper)model, (global::PetstoreClient.Models.WrapperInner)value!),
                 _ => property.Set,
             };
         }
@@ -8277,16 +5135,10 @@ internal static class ModelShapes
     private static extern global::PetstoreClient.Models.WrapperInner NewWrapperInner();
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Modes")]
-    private static extern void SetModes(
-        global::PetstoreClient.Models.WrapperInner model,
-        global::System.Collections.Generic.List<global::PetstoreClient.Models.WrapperInner.ModesEnum> value
-    );
+    private static extern void SetModes(global::PetstoreClient.Models.WrapperInner model, global::System.Collections.Generic.List<global::PetstoreClient.Models.WrapperInner.ModesEnum> value);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Extra")]
-    private static extern void SetExtra(
-        global::PetstoreClient.Models.WrapperInner model,
-        string value
-    );
+    private static extern void SetExtra(global::PetstoreClient.Models.WrapperInner model, string value);
 
     private static void ShapeWrapperInner(JsonTypeInfo typeInfo)
     {
@@ -8295,14 +5147,8 @@ internal static class ModelShapes
         {
             property.Set = property.Name switch
             {
-                "modes" => (model, value) =>
-                    SetModes(
-                        (global::PetstoreClient.Models.WrapperInner)model,
-                        (global::System.Collections.Generic.List<global::PetstoreClient.Models.WrapperInner.ModesEnum>)
-                            value!
-                    ),
-                "extra" => (model, value) =>
-                    SetExtra((global::PetstoreClient.Models.WrapperInner)model, (string)value!),
+                "modes" => (model, value) => SetModes((global::PetstoreClient.Models.WrapperInner)model, (global::System.Collections.Generic.List<global::PetstoreClient.Models.WrapperInner.ModesEnum>)value!),
+                "extra" => (model, value) => SetExtra((global::PetstoreClient.Models.WrapperInner)model, (string)value!),
                 _ => property.Set,
             };
         }

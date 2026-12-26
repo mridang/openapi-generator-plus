@@ -24,7 +24,10 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public SubmitTicket() { }
+    public SubmitTicket()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
     public SubmitTicket(string subject)
     {
         this.Subject = subject;
+
     }
 
     [JsonConverter(typeof(ReplyChannelsEnumConverter))]
@@ -54,41 +58,25 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
     /// </summary>
     internal sealed class ReplyChannelsEnumConverter : JsonConverter<ReplyChannelsEnum>
     {
-        public override ReplyChannelsEnum Read(
-            ref global::System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override ReplyChannelsEnum Read(ref global::System.Text.Json.Utf8JsonReader reader, Type typeToConvert, global::System.Text.Json.JsonSerializerOptions options)
         {
             string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
             return value switch
             {
                 "text" => ReplyChannelsEnum.Text,
                 "audio" => ReplyChannelsEnum.Audio,
-                _ => throw new global::System.Text.Json.JsonException(
-                    $"Unexpected value '{value}' for enum ReplyChannelsEnum"
-                ),
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ReplyChannelsEnum")
             };
         }
 
-        public override void Write(
-            global::System.Text.Json.Utf8JsonWriter writer,
-            ReplyChannelsEnum value,
-            global::System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(global::System.Text.Json.Utf8JsonWriter writer, ReplyChannelsEnum value, global::System.Text.Json.JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value switch
-                {
-                    ReplyChannelsEnum.Text => "text",
-                    ReplyChannelsEnum.Audio => "audio",
-                    _ => throw new global::System.Text.Json.JsonException(
-                        $"Unexpected value '{value}' for enum ReplyChannelsEnum"
-                    ),
-                },
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+            {
+                ReplyChannelsEnum.Text => "text",
+                ReplyChannelsEnum.Audio => "audio",
+                _ => throw new global::System.Text.Json.JsonException($"Unexpected value '{value}' for enum ReplyChannelsEnum")
+            }, options);
         }
     }
 
@@ -104,9 +92,8 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
     private readonly string _subject = null!;
 
     [JsonPropertyName("reply_channels")]
-    public List<ReplyChannelsEnum>? ReplyChannels { get; init; } =
-    [global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum.Audio];
-
+    public List<ReplyChannelsEnum>? ReplyChannels { get; init; } = [global::PetstoreClient.Models.SubmitTicket.ReplyChannelsEnum.Audio];
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -117,10 +104,7 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
     {
         if (_subject is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "subject",
-                "Required property 'subject' on SubmitTicket was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("subject", "Required property 'subject' on SubmitTicket was null");
         }
     }
 
@@ -130,14 +114,9 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
     public virtual bool Equals(SubmitTicket? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string>.Default.Equals(this.Subject, other.Subject)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.ReplyChannels,
-                        other.ReplyChannels
-                    )
-            );
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.ReplyChannels, other.ReplyChannels));
     }
 
     public override int GetHashCode()
@@ -153,10 +132,8 @@ public record SubmitTicket : global::System.Text.Json.Serialization.IJsonOnDeser
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Subject=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Subject));
-        sb.Append(", ReplyChannels=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ReplyChannels));
+        sb.Append("Subject=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Subject));
+        sb.Append(", ReplyChannels=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.ReplyChannels));
         sb.Append('}');
         return sb.ToString();
     }

@@ -54,8 +54,9 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
     <!-- The ILogger interface of LoggingCallHook. NuGet has no optional dependency; the package
-         holds abstractions only, and nothing is logged until that hook is set. -->
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
+         holds abstractions only, and nothing is logged until that hook is set. The major version
+         is that of the target framework: a newer one replaces assemblies of the framework. -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
 {{#csGitHubRepositories}}
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0">
       <PrivateAssets>all</PrivateAssets>

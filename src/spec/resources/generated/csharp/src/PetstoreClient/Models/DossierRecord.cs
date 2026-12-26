@@ -24,7 +24,10 @@ public record DossierRecord
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public DossierRecord() { }
+    public DossierRecord()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -37,6 +40,7 @@ public record DossierRecord
     public DossierRecord(decimal window)
     {
         this.Window = window;
+
     }
 
     [JsonPropertyName("value")]
@@ -56,26 +60,18 @@ public record DossierRecord
 
     [JsonPropertyName("steps")]
     public List<DossierStep>? Steps { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(DossierRecord? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<decimal?>.Default.Equals(this.Value, other.Value)
                     && EqualityComparer<decimal>.Default.Equals(this.Window, other.Window)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Annotations,
-                        other.Annotations
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Steps,
-                        other.Steps
-                    )
-            );
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Annotations, other.Annotations)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Steps, other.Steps));
     }
 
     public override int GetHashCode()
@@ -94,10 +90,8 @@ public record DossierRecord
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Value=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Value));
-        sb.Append(", Window=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Window));
-        sb.Append(", Annotations=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Annotations));
+        sb.Append(", Window=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Window));
+        sb.Append(", Annotations=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Annotations));
         sb.Append(", Steps=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Steps));
         sb.Append('}');
         return sb.ToString();

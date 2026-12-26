@@ -14,9 +14,7 @@ using System.Text.Json.Serialization;
 namespace PetstoreClient.Models;
 
 [JsonConverter(typeof(TitledMembersConverter))]
-public class TitledMembers(object value)
-    : IEquatable<TitledMembers>,
-        global::PetstoreClient.IOneOfWrapper
+public class TitledMembers(object value) : IEquatable<TitledMembers>, global::PetstoreClient.IOneOfWrapper
 {
     /// <summary>The wrapped variant. The wrapper is immutable: to change it, build another one.</summary>
     public object? ActualInstance { get; } = value;
@@ -75,7 +73,9 @@ public class TitledMembers(object value)
     /// <param name="onTagged">Called with the held <c>Tagged</c>.</param>
     /// <returns>What the called function returned.</returns>
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
-    public TResult Match<TResult>(Func<Note, TResult> onNote, Func<Tagged, TResult> onTagged)
+    public TResult Match<TResult>(
+        Func<Note, TResult> onNote,
+        Func<Tagged, TResult> onTagged)
     {
         ArgumentNullException.ThrowIfNull(onNote);
         ArgumentNullException.ThrowIfNull(onTagged);
@@ -91,19 +91,17 @@ public class TitledMembers(object value)
     }
 
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
-        false || ActualInstance is Note || ActualInstance is Tagged;
+        false
+        || ActualInstance is Note
+        || ActualInstance is Tagged
+        ;
 
     /// <summary>Value equality on the wrapped variant.</summary>
     public bool Equals(TitledMembers? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    ActualInstance,
-                    other.ActualInstance
-                )
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(ActualInstance, other.ActualInstance));
     }
 
     public override bool Equals(object? obj)
@@ -118,29 +116,15 @@ public class TitledMembers(object value)
 
     internal sealed class TitledMembersConverter : JsonConverter<TitledMembers>
     {
-        public override TitledMembers? Read(
-            ref Utf8JsonReader reader,
-            Type typeToConvert,
-            JsonSerializerOptions options
-        )
+        public override TitledMembers? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             /* Variants are tried in schema declaration order (composedSchemas
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
-            try
-            {
-                return new TitledMembers(
-                    global::PetstoreClient.ObjectSerializer.ReadJson<Note>(raw, options)!
-                );
-            }
+            try { return new TitledMembers(global::PetstoreClient.ObjectSerializer.ReadJson<Note>(raw, options)!); }
             catch (JsonException) { }
-            try
-            {
-                return new TitledMembers(
-                    global::PetstoreClient.ObjectSerializer.ReadJson<Tagged>(raw, options)!
-                );
-            }
+            try { return new TitledMembers(global::PetstoreClient.ObjectSerializer.ReadJson<Tagged>(raw, options)!); }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
              * store a raw value (or, like Dart, an empty object). The 7-SDK
@@ -148,27 +132,17 @@ public class TitledMembers(object value)
              * surfaces oneOf no-match as a deserialize error so data-shape
              * bugs fail loudly instead of producing type-confused data. */
             throw new JsonException(
-                $"JSON did not match any schema in the TitledMembers union: {raw}"
-            );
+                $"JSON did not match any schema in the TitledMembers union: {raw}");
         }
 
-        public override void Write(
-            Utf8JsonWriter writer,
-            TitledMembers value,
-            JsonSerializerOptions options
-        )
+        public override void Write(Utf8JsonWriter writer, TitledMembers value, JsonSerializerOptions options)
         {
             if (!((global::PetstoreClient.IOneOfWrapper)value).HoldsVariant)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TitledMembers union"
-                );
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the TitledMembers union");
             }
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value.ActualInstance,
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.ActualInstance, options);
         }
     }
 }

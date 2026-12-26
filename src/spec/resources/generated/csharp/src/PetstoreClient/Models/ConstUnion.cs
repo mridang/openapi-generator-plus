@@ -18,11 +18,7 @@ public abstract record ConstUnion
 {
     internal sealed class ConstUnionConverter : JsonConverter<ConstUnion>
     {
-        public override ConstUnion? Read(
-            ref Utf8JsonReader reader,
-            Type typeToConvert,
-            JsonSerializerOptions options
-        )
+        public override ConstUnion? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
@@ -31,46 +27,28 @@ public abstract record ConstUnion
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
                     throw new JsonException(
-                        "Missing discriminator property 'object' in ConstUnion"
-                    );
+                        "Missing discriminator property 'object' in ConstUnion");
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
                     throw new JsonException(
-                        $"Discriminator property 'object' of ConstUnion must be a string, got {disc.ValueKind}"
-                    );
+                        $"Discriminator property 'object' of ConstUnion must be a string, got {disc.ValueKind}");
                 }
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
-                    "thread_item" => global::PetstoreClient.DecodePath.Read<ConstChildA>(
-                        raw,
-                        options
-                    ),
-                    "other_item" => global::PetstoreClient.DecodePath.Read<ConstChildB>(
-                        raw,
-                        options
-                    ),
+                    "thread_item" => global::PetstoreClient.DecodePath.Read<ConstChildA>(raw, options),
+                    "other_item" => global::PetstoreClient.DecodePath.Read<ConstChildB>(raw, options),
                     _ => throw new JsonException(
-                        $"Unknown discriminator value '{discValue}' for ConstUnion"
-                    ),
+                        $"Unknown discriminator value '{discValue}' for ConstUnion")
                 };
             }
             throw new JsonException("Missing discriminator property 'object' in ConstUnion");
         }
 
-        public override void Write(
-            Utf8JsonWriter writer,
-            ConstUnion value,
-            JsonSerializerOptions options
-        )
+        public override void Write(Utf8JsonWriter writer, ConstUnion value, JsonSerializerOptions options)
         {
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value,
-                value.GetType(),
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value, value.GetType(), options);
         }
     }
 
@@ -86,8 +64,7 @@ public abstract record ConstUnion
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<ConstChildA, TResult> onConstChildA,
-        Func<ConstChildB, TResult> onConstChildB
-    )
+        Func<ConstChildB, TResult> onConstChildB)
     {
         ArgumentNullException.ThrowIfNull(onConstChildA);
         ArgumentNullException.ThrowIfNull(onConstChildB);

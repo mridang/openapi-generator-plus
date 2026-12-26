@@ -23,17 +23,13 @@ public abstract class BaseAuthenticator : IAuthenticator
     public abstract Dictionary<string, string> GetAuthHeaders();
 
     /// <inheritdoc/>
-    public virtual global::System.Threading.Tasks.Task<
-        Dictionary<string, string>
-    > GetAuthHeadersAsync()
+    public virtual global::System.Threading.Tasks.Task<Dictionary<string, string>> GetAuthHeadersAsync()
     {
         return GetAuthHeadersAsync(CancellationToken.None);
     }
 
     /// <inheritdoc/>
-    public virtual global::System.Threading.Tasks.Task<
-        Dictionary<string, string>
-    > GetAuthHeadersAsync(CancellationToken cancellationToken)
+    public virtual global::System.Threading.Tasks.Task<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         return global::System.Threading.Tasks.Task.FromResult(GetAuthHeaders());
     }
@@ -67,14 +63,11 @@ public abstract class BaseAuthenticator : IAuthenticator
         {
             return explicitValue;
         }
-        string? fromEnvironment = global::System.Environment.GetEnvironmentVariable(
-            environmentVariable
-        );
+        string? fromEnvironment = global::System.Environment.GetEnvironmentVariable(environmentVariable);
         if (string.IsNullOrEmpty(fromEnvironment))
         {
             throw new InvalidOperationException(
-                $"No credential: pass it as an argument or set the {environmentVariable} environment variable"
-            );
+                $"No credential: pass it as an argument or set the {environmentVariable} environment variable");
         }
         return fromEnvironment;
     }
@@ -99,8 +92,7 @@ public abstract class BaseAuthenticator : IAuthenticator
         if (!Uri.TryCreate(text, UriKind.Absolute, out Uri? parsed))
         {
             throw new InvalidOperationException(
-                $"The {environmentVariable} environment variable is not an absolute URI"
-            );
+                $"The {environmentVariable} environment variable is not an absolute URI");
         }
         return parsed;
     }

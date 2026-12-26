@@ -14,21 +14,20 @@ namespace PetstoreClient.Models;
 
 public record ParcelListParcelsItem
 {
+    
     [JsonPropertyName("id")]
     public string? Id { get; init; }
 
     [JsonPropertyName("weight")]
     public long? Weight { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(ParcelListParcelsItem? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.Id, other.Id)
-                    && EqualityComparer<long?>.Default.Equals(this.Weight, other.Weight)
-            );
+                    && EqualityComparer<long?>.Default.Equals(this.Weight, other.Weight));
     }
 
     public override int GetHashCode()
@@ -45,8 +44,7 @@ public record ParcelListParcelsItem
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Id=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Id));
-        sb.Append(", Weight=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Weight));
+        sb.Append(", Weight=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Weight));
         sb.Append('}');
         return sb.ToString();
     }

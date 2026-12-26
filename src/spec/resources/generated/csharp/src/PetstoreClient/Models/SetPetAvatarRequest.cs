@@ -24,7 +24,10 @@ public record SetPetAvatarRequest : global::System.Text.Json.Serialization.IJson
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public SetPetAvatarRequest() { }
+    public SetPetAvatarRequest()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -38,6 +41,7 @@ public record SetPetAvatarRequest : global::System.Text.Json.Serialization.IJson
     {
         this.Data = data;
         this.MimeType = mimeType;
+
     }
 
     /// <summary>
@@ -63,7 +67,7 @@ public record SetPetAvatarRequest : global::System.Text.Json.Serialization.IJson
     }
 
     private readonly string _mimeType = null!;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -74,17 +78,11 @@ public record SetPetAvatarRequest : global::System.Text.Json.Serialization.IJson
     {
         if (_data is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "data",
-                "Required property 'data' on SetPetAvatarRequest was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("data", "Required property 'data' on SetPetAvatarRequest was null");
         }
         if (_mimeType is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "mimeType",
-                "Required property 'mimeType' on SetPetAvatarRequest was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("mimeType", "Required property 'mimeType' on SetPetAvatarRequest was null");
         }
     }
 
@@ -94,11 +92,9 @@ public record SetPetAvatarRequest : global::System.Text.Json.Serialization.IJson
     public virtual bool Equals(SetPetAvatarRequest? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Data, other.Data)
-                    && EqualityComparer<string>.Default.Equals(this.MimeType, other.MimeType)
-            );
+                    && EqualityComparer<string>.Default.Equals(this.MimeType, other.MimeType));
     }
 
     public override int GetHashCode()
@@ -115,8 +111,7 @@ public record SetPetAvatarRequest : global::System.Text.Json.Serialization.IJson
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Data=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Data));
-        sb.Append(", MimeType=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.MimeType));
+        sb.Append(", MimeType=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.MimeType));
         sb.Append('}');
         return sb.ToString();
     }

@@ -38,11 +38,7 @@ public enum Stage
 /// </summary>
 internal sealed class StageConverter : JsonConverter<Stage>
 {
-    public override Stage Read(
-        ref Utf8JsonReader reader,
-        Type typeToConvert,
-        JsonSerializerOptions options
-    )
+    public override Stage Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
@@ -50,22 +46,18 @@ internal sealed class StageConverter : JsonConverter<Stage>
             "paused" => Stage.OnHold,
             "active" => Stage.Active,
             "live" => Stage.Active2,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum Stage"),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Stage")
         };
     }
 
     public override void Write(Utf8JsonWriter writer, Stage value, JsonSerializerOptions options)
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(
-            writer,
-            value switch
-            {
-                Stage.OnHold => "paused",
-                Stage.Active => "active",
-                Stage.Active2 => "live",
-                _ => throw new JsonException($"Unexpected value '{value}' for enum Stage"),
-            },
-            options
-        );
+        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+        {
+            Stage.OnHold => "paused",
+            Stage.Active => "active",
+            Stage.Active2 => "live",
+            _ => throw new JsonException($"Unexpected value '{value}' for enum Stage")
+        }, options);
     }
 }

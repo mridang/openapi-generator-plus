@@ -30,36 +30,24 @@ public enum PetFoodType
 /// </summary>
 internal sealed class PetFoodTypeConverter : JsonConverter<PetFoodType>
 {
-    public override PetFoodType Read(
-        ref Utf8JsonReader reader,
-        Type typeToConvert,
-        JsonSerializerOptions options
-    )
+    public override PetFoodType Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         string? value = global::PetstoreClient.DecodePath.Read<string>(ref reader, options);
         return value switch
         {
             "dry" => PetFoodType.Dry,
             "wet" => PetFoodType.Wet,
-            _ => throw new JsonException($"Unexpected value '{value}' for enum PetFoodType"),
+            _ => throw new JsonException($"Unexpected value '{value}' for enum PetFoodType")
         };
     }
 
-    public override void Write(
-        Utf8JsonWriter writer,
-        PetFoodType value,
-        JsonSerializerOptions options
-    )
+    public override void Write(Utf8JsonWriter writer, PetFoodType value, JsonSerializerOptions options)
     {
-        global::PetstoreClient.ObjectSerializer.WriteJson(
-            writer,
-            value switch
-            {
-                PetFoodType.Dry => "dry",
-                PetFoodType.Wet => "wet",
-                _ => throw new JsonException($"Unexpected value '{value}' for enum PetFoodType"),
-            },
-            options
-        );
+        global::PetstoreClient.ObjectSerializer.WriteJson(writer, value switch
+        {
+            PetFoodType.Dry => "dry",
+            PetFoodType.Wet => "wet",
+            _ => throw new JsonException($"Unexpected value '{value}' for enum PetFoodType")
+        }, options);
     }
 }

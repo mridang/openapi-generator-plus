@@ -75,8 +75,7 @@ public class SlotChoice(object value) : IEquatable<SlotChoice>, global::Petstore
     /// <exception cref="InvalidOperationException">This union holds no declared variant.</exception>
     public TResult Match<TResult>(
         Func<TextChoice, TResult> onTextChoice,
-        Func<NumberChoice, TResult> onNumberChoice
-    )
+        Func<NumberChoice, TResult> onNumberChoice)
     {
         ArgumentNullException.ThrowIfNull(onTextChoice);
         ArgumentNullException.ThrowIfNull(onNumberChoice);
@@ -92,19 +91,17 @@ public class SlotChoice(object value) : IEquatable<SlotChoice>, global::Petstore
     }
 
     bool global::PetstoreClient.IOneOfWrapper.HoldsVariant =>
-        false || ActualInstance is TextChoice || ActualInstance is NumberChoice;
+        false
+        || ActualInstance is TextChoice
+        || ActualInstance is NumberChoice
+        ;
 
     /// <summary>Value equality on the wrapped variant.</summary>
     public bool Equals(SlotChoice? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    ActualInstance,
-                    other.ActualInstance
-                )
-            );
+            && (ReferenceEquals(this, other)
+                || global::PetstoreClient.ObjectSerializer.StructuralEquals(ActualInstance, other.ActualInstance));
     }
 
     public override bool Equals(object? obj)
@@ -119,29 +116,15 @@ public class SlotChoice(object value) : IEquatable<SlotChoice>, global::Petstore
 
     internal sealed class SlotChoiceConverter : JsonConverter<SlotChoice>
     {
-        public override SlotChoice? Read(
-            ref Utf8JsonReader reader,
-            Type typeToConvert,
-            JsonSerializerOptions options
-        )
+        public override SlotChoice? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
             /* Variants are tried in schema declaration order (composedSchemas
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
-            try
-            {
-                return new SlotChoice(
-                    global::PetstoreClient.ObjectSerializer.ReadJson<TextChoice>(raw, options)!
-                );
-            }
+            try { return new SlotChoice(global::PetstoreClient.ObjectSerializer.ReadJson<TextChoice>(raw, options)!); }
             catch (JsonException) { }
-            try
-            {
-                return new SlotChoice(
-                    global::PetstoreClient.ObjectSerializer.ReadJson<NumberChoice>(raw, options)!
-                );
-            }
+            try { return new SlotChoice(global::PetstoreClient.ObjectSerializer.ReadJson<NumberChoice>(raw, options)!); }
             catch (JsonException) { }
             /* No schema in the union matched — throw rather than silently
              * store a raw value (or, like Dart, an empty object). The 7-SDK
@@ -149,27 +132,17 @@ public class SlotChoice(object value) : IEquatable<SlotChoice>, global::Petstore
              * surfaces oneOf no-match as a deserialize error so data-shape
              * bugs fail loudly instead of producing type-confused data. */
             throw new JsonException(
-                $"JSON did not match any schema in the SlotChoice union: {raw}"
-            );
+                $"JSON did not match any schema in the SlotChoice union: {raw}");
         }
 
-        public override void Write(
-            Utf8JsonWriter writer,
-            SlotChoice value,
-            JsonSerializerOptions options
-        )
+        public override void Write(Utf8JsonWriter writer, SlotChoice value, JsonSerializerOptions options)
         {
             if (!((global::PetstoreClient.IOneOfWrapper)value).HoldsVariant)
             {
                 throw new JsonException(
-                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the SlotChoice union"
-                );
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the SlotChoice union");
             }
-            global::PetstoreClient.ObjectSerializer.WriteJson(
-                writer,
-                value.ActualInstance,
-                options
-            );
+            global::PetstoreClient.ObjectSerializer.WriteJson(writer, value.ActualInstance, options);
         }
     }
 }

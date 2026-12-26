@@ -14,17 +14,16 @@ namespace PetstoreClient.Models;
 
 public record Token
 {
+    
     [JsonPropertyName("token")]
     public string? TokenValue { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Token? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
-                || EqualityComparer<string?>.Default.Equals(this.TokenValue, other.TokenValue)
-            );
+            && (ReferenceEquals(this, other)
+                || EqualityComparer<string?>.Default.Equals(this.TokenValue, other.TokenValue));
     }
 
     public override int GetHashCode()
@@ -39,8 +38,7 @@ public record Token
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("TokenValue=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.TokenValue));
+        sb.Append("TokenValue=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.TokenValue));
         sb.Append('}');
         return sb.ToString();
     }

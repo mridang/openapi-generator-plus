@@ -14,6 +14,7 @@ namespace PetstoreClient.Models;
 
 public record PhotoMetadata
 {
+    
     [JsonPropertyName("caption")]
     public string? Caption { get; init; }
 
@@ -25,21 +26,16 @@ public record PhotoMetadata
 
     [JsonPropertyName("location")]
     public PhotoMetadataLocation? Location { get; init; }
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(PhotoMetadata? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<string?>.Default.Equals(this.Caption, other.Caption)
                     && EqualityComparer<bool?>.Default.Equals(this.IsPrimary, other.IsPrimary)
                     && EqualityComparer<DateTimeOffset?>.Default.Equals(this.TakenAt, other.TakenAt)
-                    && EqualityComparer<PhotoMetadataLocation?>.Default.Equals(
-                        this.Location,
-                        other.Location
-                    )
-            );
+                    && EqualityComparer<PhotoMetadataLocation?>.Default.Equals(this.Location, other.Location));
     }
 
     public override int GetHashCode()
@@ -57,14 +53,10 @@ public record PhotoMetadata
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Caption=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Caption));
-        sb.Append(", IsPrimary=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.IsPrimary));
-        sb.Append(", TakenAt=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.TakenAt));
-        sb.Append(", Location=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Location));
+        sb.Append("Caption=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Caption));
+        sb.Append(", IsPrimary=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.IsPrimary));
+        sb.Append(", TakenAt=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.TakenAt));
+        sb.Append(", Location=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Location));
         sb.Append('}');
         return sb.ToString();
     }

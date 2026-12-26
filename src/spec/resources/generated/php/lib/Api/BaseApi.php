@@ -1800,7 +1800,8 @@ class BaseApi
      * @param \Throwable|null            $error      the error the caller receives, or null on success
      * @param ClockInterface             $clock      the clock the call started on, which measures its duration
      * @param int                        $startedAt  the start of the call, in microseconds on $clock
-     * @param int|null                   $requestBodySize the size of the encoded body in bytes, or null
+     * @param int|null                   $requestBodySize
+     *                                               the size of the encoded body in bytes, or null
      */
     private function finishCall(
         ?CallObserver $observer,

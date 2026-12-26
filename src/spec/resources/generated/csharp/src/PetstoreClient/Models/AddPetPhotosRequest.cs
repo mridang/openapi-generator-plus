@@ -24,7 +24,10 @@ public record AddPetPhotosRequest : global::System.Text.Json.Serialization.IJson
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [global::System.Text.Json.Serialization.JsonConstructor]
-    public AddPetPhotosRequest() { }
+    public AddPetPhotosRequest()
+    {
+
+    }
 
     /// <summary>
     /// Convenience constructor accepting every required property.
@@ -38,6 +41,7 @@ public record AddPetPhotosRequest : global::System.Text.Json.Serialization.IJson
     {
         this.Files = files;
         this.Metadata = metadata;
+
     }
 
     [JsonRequired]
@@ -59,7 +63,7 @@ public record AddPetPhotosRequest : global::System.Text.Json.Serialization.IJson
     }
 
     private readonly PhotoMetadata _metadata = null!;
-
+    
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -70,17 +74,11 @@ public record AddPetPhotosRequest : global::System.Text.Json.Serialization.IJson
     {
         if (_files is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "files",
-                "Required property 'files' on AddPetPhotosRequest was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("files", "Required property 'files' on AddPetPhotosRequest was null");
         }
         if (_metadata is null)
         {
-            throw global::PetstoreClient.DecodePath.Refuse(
-                "metadata",
-                "Required property 'metadata' on AddPetPhotosRequest was null"
-            );
+            throw global::PetstoreClient.DecodePath.Refuse("metadata", "Required property 'metadata' on AddPetPhotosRequest was null");
         }
     }
 
@@ -90,11 +88,9 @@ public record AddPetPhotosRequest : global::System.Text.Json.Serialization.IJson
     public virtual bool Equals(AddPetPhotosRequest? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Files, other.Files)
-                    && EqualityComparer<PhotoMetadata>.Default.Equals(this.Metadata, other.Metadata)
-            );
+                    && EqualityComparer<PhotoMetadata>.Default.Equals(this.Metadata, other.Metadata));
     }
 
     public override int GetHashCode()
@@ -111,8 +107,7 @@ public record AddPetPhotosRequest : global::System.Text.Json.Serialization.IJson
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Files=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Files));
-        sb.Append(", Metadata=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Metadata));
+        sb.Append(", Metadata=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Metadata));
         sb.Append('}');
         return sb.ToString();
     }

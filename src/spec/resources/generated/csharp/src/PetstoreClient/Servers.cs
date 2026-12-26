@@ -34,18 +34,14 @@ public static class Servers
     ///
     /// Relative URL (no variables)
     /// </summary>
-    public static readonly ServerConfiguration Server0 = new(
-        "/api/v3",
-        "Relative URL (no variables)",
-        []
-    );
+    public static readonly ServerConfiguration Server0 = new("/api/v3", "Relative URL (no variables)", []);
 
     /// <summary>
     /// Server 1: https://{environment}.example.com/api/{version}
     ///
     /// Main API server with variables
-    /// # A line that starts with a hash mark, which a comment reads as a marker.
-    /// A line that closes */ early, and one that holds """ triple quotes.
+/// # A line that starts with a hash mark, which a comment reads as a marker.
+/// A line that closes */ early, and one that holds """ triple quotes.
     /// </summary>
     public static readonly ServerConfiguration Server1 = new(
         "https://{environment}.example.com/api/{version}",
@@ -55,9 +51,11 @@ public static class Servers
             ["environment"] = new ServerVariable(
                 "api",
                 "API environment\n# A line that starts with a hash mark, which a comment reads as a marker.\nA line that closes */ early, and one that holds \"\"\" triple quotes.",
-                ["api", "staging", "sandbox"]
-            ),
-            ["version"] = new ServerVariable("v3", "API version", ["v2", "v3"]),
+                ["api", "staging", "sandbox"]),
+            ["version"] = new ServerVariable(
+                "v3",
+                "API version",
+                ["v2", "v3"]),
         }
     );
 
@@ -71,7 +69,10 @@ public static class Servers
         "Bob's \"sandbox\" & co: $5 #{x} a*/b",
         new Dictionary<string, ServerVariable>
         {
-            ["tenant"] = new ServerVariable("o'neil", "Tenant's \"id\"", ["o'neil", "a&b"]),
+            ["tenant"] = new ServerVariable(
+                "o'neil",
+                "Tenant's \"id\"",
+                ["o'neil", "a&b"]),
         }
     );
 
