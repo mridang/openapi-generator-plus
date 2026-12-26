@@ -7161,7 +7161,7 @@ describe("BaseApi challenge callback", () => {
     ]);
   });
 
-  // bhv: challenge002
+  // bhv: langnode874
   test("a header of the refused credentials that the new ones do not have is not sent again", async () => {
     const server = serving((received) =>
       accepting(received, "new", 401, STEP_UP),
@@ -7197,7 +7197,7 @@ describe("BaseApi challenge callback", () => {
     expect(server.requests).toHaveLength(1);
   });
 
-  // bhv: challenge003
+  // bhv: langnode870
   test("a callback that uses the client it answers for gets the error of the API", async () => {
     const server = serving((received) =>
       accepting(received, "new", 401, STEP_UP),
@@ -7273,7 +7273,7 @@ describe("BaseApi challenge callback", () => {
     expect(server.requests).toHaveLength(1);
   });
 
-  // bhv: challenge006
+  // bhv: langnode875
   test("a call that carries its own Authorization header is left alone", async () => {
     const server = serving((received) =>
       accepting(received, "new", 401, STEP_UP),
@@ -7331,7 +7331,7 @@ describe("BaseApi challenge callback", () => {
     expect(server.requests).toHaveLength(2 * calls);
   });
 
-  // bhv: challenge007
+  // bhv: langnode876
   test("a call that is cancelled while it waits for the callback stops alone", async () => {
     /* One call starts the run and one waits for it; either may be the one that is cancelled. */
     for (const cancelled of [0, 1]) {
@@ -7361,7 +7361,7 @@ describe("BaseApi challenge callback", () => {
     }
   });
 
-  // bhv: challenge007
+  // bhv: langnode871
   test("a cancelled run is no outcome and a failed one is shared", async () => {
     for (const { name, expected } of [
       { name: "AbortError", expected: 2 },
@@ -7435,7 +7435,7 @@ describe("BaseApi challenge callback", () => {
     expect(server.sent("/items/7")).toEqual(["Bearer t1", "Bearer t2"]);
   });
 
-  // bhv: challenge009
+  // bhv: langnode872
   test("a view for the scopes of an operation shares the callback and given credentials get the transport", async () => {
     const server = serving((received) =>
       received.path === "/token"
@@ -7850,7 +7850,7 @@ describe("BaseApi challenge callback", () => {
     ).toEqual([undefined, "Digest", "Digest", "Bearer new"]);
   });
 
-  // bhv: challenge022
+  // bhv: langnode873
   test("a given Digest authenticator answers the challenge it remembers on the replay", async () => {
     let refusing = false;
     const server = serving((received) => {

@@ -3771,7 +3771,7 @@ data: b
       _(server.requests.length).must_equal 1
     end
 
-    # bhv: challenge003
+    # bhv: langruby870
     it 'a callback that uses the client it answers for gets the error of the API' do
       server, url = challenging { |request| accepting(request, 'new', 401, step_up) }
       authenticator = bearer(url, 'old')

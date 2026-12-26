@@ -5901,7 +5901,7 @@ class BaseApiTest {
         }
 
         @Test
-        @Tag("challenge007")
+        @Tag("langkotlin871")
         @DisplayName("a cancelled run of the callback answers nothing for the calls that wait for it")
         fun aCancelledRunOfTheCallbackAnswersNothingForTheCallsThatWaitForIt() =
             ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
@@ -5937,7 +5937,7 @@ class BaseApiTest {
             }
 
         @Test
-        @Tag("challenge007")
+        @Tag("langkotlin877")
         @DisplayName("a timeout inside the callback is its error and the calls that wait for it share it")
         fun aTimeoutInsideTheCallbackIsItsErrorAndTheCallsThatWaitForItShareIt() =
             ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
@@ -5964,7 +5964,7 @@ class BaseApiTest {
             }
 
         @Test
-        @Tag("challenge007")
+        @Tag("langkotlin870")
         @DisplayName("a callback that uses the client it answers for gets the error of the API")
         fun aCallbackThatUsesTheClientItAnswersForGetsTheErrorOfTheAPI() =
             ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
@@ -6341,7 +6341,7 @@ class BaseApiTest {
             }
 
         @Test
-        @Tag("challenge022")
+        @Tag("langkotlin874")
         @DisplayName("the answer that a Digest authenticator sent up front is gone when the new credentials use another header")
         fun theAnswerThatADigestAuthenticatorSentUpFrontIsGoneWhenTheNewCredentialsUseAnotherHeader() =
             ChallengingServer {
@@ -6367,7 +6367,7 @@ class BaseApiTest {
             }
 
         @Test
-        @Tag("challenge022")
+        @Tag("langkotlin873")
         @DisplayName("a Digest authenticator the callback gives answers the nonce it remembers and a retry repeats the answer")
         fun aDigestAuthenticatorTheCallbackGivesAnswersTheNonceItRemembersAndARetryRepeatsTheAnswer() {
             val busy =

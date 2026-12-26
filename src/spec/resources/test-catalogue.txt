@@ -945,6 +945,12 @@ langelixir128 | An additional property named like an unset declared property is 
 langelixir129 | An absent or null property of a PATCH body is left out of a query parameter.
 langelixir130 | A generic OAuth 2 authenticator requires its credentials and reads no environment variable.
 langelixir860 | The replay after a 401 is part of the call: it has the retries that the first send left.
+langelixir870 | A challenge callback that uses the client it answers for gets the error of the API instead of waiting for itself
+langelixir871 | A cancelled run of the challenge callback is no outcome for the calls that wait for it
+langelixir872 | A view of an authenticator for the scopes of an operation shares the challenge callback, and given credentials get the transport of the client
+langelixir878 | Cancelling a call stops the requests of its challenge callback, and a later call runs the callback again
+langelixir879 | A retry that should_retry forces for a 403 goes before the challenge callback
+langelixir880 | A challenge callback that returns something other than an authenticator is refused by name
 langgo001 | Multipart model part uses wire keys.
 langgo002 | A multipart file part takes the field name as its filename and its content type from that name's extension, application/octet-stream when it has none.
 langgo003 | Upload field accepts an io reader.
@@ -1236,6 +1242,11 @@ langkotlin860 | The replay after a 401 is part of the call: it runs in the time 
 langkotlin861 | Several credential cookies are written in the order of the security requirement, and an empty Cookie header counts as absent.
 langkotlin862 | A nested multipart part keeps the property order, and ends with its closing delimiter and a blank line.
 langkotlin062 | The artifact ships shrinker rules for every member the serializer reads by name
+langkotlin870 | A challenge callback that uses the client it answers for gets the error of the API instead of waiting for itself
+langkotlin871 | A cancelled run of the challenge callback is no outcome for the calls that wait for it
+langkotlin873 | A Digest authenticator that the challenge callback gives answers the nonce it remembers on the replay
+langkotlin874 | A header of the refused credentials that the new credentials do not have is not sent again
+langkotlin877 | A timeout inside the challenge callback is its error, and the calls that wait for it share it
 langnode001 | An HTTP date in Retry-After is read as the seconds left until that moment
 langnode002 | An error constructor accepts an optional cause
 langnode003 | Reading an error's message property returns the rendered text
@@ -1441,6 +1452,13 @@ langnode212 | A declared list header reads every line of a repeated header.
 langnode213 | A plain number query parameter is an exact Decimal.
 langnode214 | A null in an object literal body is written where the model writes it.
 langnode862 | A nested multipart part keeps the property order, and ends with its closing delimiter and a blank line.
+langnode870 | A challenge callback that uses the client it answers for gets the error of the API instead of waiting for itself
+langnode871 | A cancelled run of the challenge callback is no outcome for the calls that wait for it
+langnode872 | A view of an authenticator for the scopes of an operation shares the challenge callback, and given credentials get the transport of the client
+langnode873 | A Digest authenticator that the challenge callback gives answers the nonce it remembers on the replay
+langnode874 | A header of the refused credentials that the new credentials do not have is not sent again
+langnode875 | A call that carries its own Authorization header is left alone when it is challenged
+langnode876 | A call that is cancelled while it waits for the challenge callback stops alone
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.
@@ -1781,6 +1799,8 @@ langpython257 | The async transport is off by default and chosen with the transp
 langpython258 | Choosing the async transport without httpx names the extra to install.
 langpython259 | Two readers of one stream of the async transport take turns.
 langpython260 | A blocking read of an async transport body works on a thread and is refused on the loop.
+langpython870 | A challenge callback that uses the client it answers for gets the error of the API instead of waiting for itself
+langpython871 | A cancelled run of the challenge callback is no outcome for the calls that wait for it
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values
@@ -1891,6 +1911,7 @@ langruby117 | Cancelling the client-level cancellation token ends the wait of a 
 langruby118 | A binary return type gets a JSON string, array or scalar body as the bytes that arrived.
 langruby121 | A declared list header reads every line of a repeated header and keeps empty items.
 langruby862 | A nested multipart part keeps the property order, and ends with its closing delimiter and a blank line.
+langruby870 | A challenge callback that uses the client it answers for gets the error of the API instead of waiting for itself
 langrust001 | A body that is already serialized JSON text is sent without being serialized a second time
 langrust002 | Inserting a header replaces an existing header whose name differs only in letter case
 langrust003 | A date-time accepts every accepted ISO-8601 variant on input while only the canonical form is written

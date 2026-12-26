@@ -3930,7 +3930,7 @@ class TestChallengeCallback:
         assert len(runs) == 1
         assert len(server.requests) == 2 * calls
 
-    @pytest.mark.bhv("challenge007")
+    @pytest.mark.bhv("langpython871")
     async def test_a_cancelled_call_leaves_the_run_to_the_others_and_a_cancelled_run_is_no_outcome(
         self, challenging: Any
     ) -> None:
@@ -4353,7 +4353,7 @@ class TestChallengeCallback:
 
     @_both_transports
     @pytest.mark.parametrize('on_loop_of_the_call', [False, True])
-    @pytest.mark.bhv("challenge003")
+    @pytest.mark.bhv("langpython870")
     async def test_a_callback_that_uses_the_client_it_answers_for_gets_the_error_of_the_api(
         self, challenging: Any, on_loop: bool, on_loop_of_the_call: bool
     ) -> None:

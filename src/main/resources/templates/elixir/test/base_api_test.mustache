@@ -6321,7 +6321,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert length(ChallengingServer.requests(server)) == 2 * calls
   end
 
-  @tag bhv: "challenge007"
+  @tag bhv: "langelixir871"
   test "a run of the callback that ends with its process answers nothing for the calls that wait for it" do
     server = refusing_all_but("new", 401, [@step_up])
     test = self()
@@ -6359,7 +6359,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert length(ChallengingServer.requests(server)) == 4
   end
 
-  @tag bhv: "challenge007"
+  @tag bhv: "langelixir878"
   test "cancelling the call stops the requests of its callback and a later call runs the callback again" do
     server = refusing_all_but("new", 401, [@step_up])
     token = {{moduleName}}.CancellationToken.new()
@@ -6399,7 +6399,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert callback_runs() == 0
   end
 
-  @tag bhv: "challenge008"
+  @tag bhv: "langelixir879"
   test "a retry that should_retry forces for a 403 goes before the callback" do
     server = refusing_all_but("new", 403, [@more_scope])
     state = challenged_state(server, answering_with(server.url, "new"))
@@ -6437,7 +6437,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert ChallengingServer.sent(server, "/items/7") == ["Bearer t1", "Bearer t2"]
   end
 
-  @tag bhv: "challenge009"
+  @tag bhv: "langelixir872"
   test "a view for the scopes of an operation shares the callback and given credentials get the transport" do
     server =
       ChallengingServer.start(fn
@@ -6498,7 +6498,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert_received :refused_stream_closed
   end
 
-  @tag bhv: "challenge011"
+  @tag bhv: "langelixir880"
   test "a callback that returns no authenticator is refused by name" do
     server = refusing_all_but("new", 401, [@step_up])
 
@@ -6868,7 +6868,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert_raise RuntimeError, "the user said no", fn -> get_item(state) end
   end
 
-  @tag bhv: "challenge026"
+  @tag bhv: "langelixir870"
   test "a callback that uses the client it answers for gets the error of the API" do
     server = refusing_all_but("new", 401, [@step_up])
 
