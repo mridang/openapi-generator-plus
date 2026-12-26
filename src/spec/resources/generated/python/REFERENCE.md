@@ -199,9 +199,8 @@ Record a treatment for a pet
 ```python file
 from petstore_client.client import Client
 from petstore_client.models import PetTreatment
-from typing import Union
 
-async def call(client: Client, pet_treatment: Union[PetTreatment, PetTreatmentDict]) -> None:
+async def call(client: Client, pet_treatment: PetTreatment) -> None:
     await client.pet.add_pet_treatment(1, pet_treatment)
 ```
 

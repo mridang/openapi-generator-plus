@@ -305,7 +305,7 @@ from petstore_client.errors import (
 )
 from petstore_client.models import Adoption
 
-async def create_adoption_or_report(client: Client, adoption: Union[Adoption, AdoptionDict], options: Optional[CreateAdoptionOptions] = None) -> None:
+async def create_adoption_or_report(client: Client, adoption: Adoption, options: Optional[CreateAdoptionOptions] = None) -> None:
     try:
         result = await client.adoptions.create_adoption(adoption=adoption, options=options)
         print(result)

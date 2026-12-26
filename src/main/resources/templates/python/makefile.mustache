@@ -66,6 +66,16 @@ docs: install
 		'napoleon_use_ivar = True' \
 		'' \
 		"html_theme = 'furo'" \
+		'' \
+		'# The keys of a TypedDict are wire names, not attributes, so the dict' \
+		'# forms of the models are left out; each mirrors the model beside it.' \
+		'from typing import is_typeddict' \
+		'' \
+		'def skip_dict_forms(app, what, name, obj, skip, options):' \
+		'    return True if is_typeddict(obj) else None' \
+		'' \
+		'def setup(app):' \
+		"    app.connect('autodoc-skip-member', skip_dict_forms)" \
 		> .out/docs-src/conf.py
 	printf '%s\n' \
 		'{{packageName}}' \

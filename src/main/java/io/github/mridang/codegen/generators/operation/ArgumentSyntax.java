@@ -15,7 +15,8 @@ import java.util.Map;
  * <p>A slot is {@code path}, {@code body}, {@code options} or {@code server}, with a trailing
  * {@code ?} for an argument the caller may leave out, or {@code *} for any slot. The pattern of the
  * most specific slot wins: {@code body?}, then {@code body}, then {@code *?}, then {@code *}. A pattern
- * may contain {@code %{name}} and {@code %{type}}.
+ * may contain {@code %{name}}, {@code %{type}} and {@code %{accepted}}, the type a signature accepts where
+ * that is wider than the type of the argument.
  */
 public final class ArgumentSyntax {
 
@@ -26,12 +27,17 @@ public final class ArgumentSyntax {
      *
      * @param form the name a template reads the form by
      * @param slot the slot the pattern is for
-     * @param pattern the text, with {@code %{name}} and {@code %{type}}
+     * @param pattern the text, with {@code %{name}}, {@code %{type}} and {@code %{accepted}}
      * @return this syntax
      */
     public ArgumentSyntax form(String form, String slot, String pattern) {
         forms.computeIfAbsent(form, key -> new HashMap<>()).put(slot, OptionalBlock.oneLine(form, pattern));
         return this;
+    }
+
+    /** Every declared form of an argument whose signature accepts its own type. */
+    Map<String, String> write(String kind, boolean optional, String name, String type) {
+        return write(kind, optional, name, type, type);
     }
 
     /**
@@ -41,13 +47,15 @@ public final class ArgumentSyntax {
      * @param optional whether the caller may leave it out
      * @param name the argument's name
      * @param type the argument's type as the language prints it
+     * @param accepted the type a signature accepts, which is {@code type} unless the language widens it
      * @return the text of each form, by form name
      */
-    Map<String, String> write(String kind, boolean optional, String name, String type) {
+    Map<String, String> write(String kind, boolean optional, String name, String type, String accepted) {
         final Map<String, String> written = new HashMap<>();
         forms.forEach((form, patterns) -> written.put(form, pattern(form, patterns, kind, optional)
                 .replace("%{name}", name)
-                .replace("%{type}", type)));
+                .replace("%{type}", type)
+                .replace("%{accepted}", accepted)));
         return written;
     }
 

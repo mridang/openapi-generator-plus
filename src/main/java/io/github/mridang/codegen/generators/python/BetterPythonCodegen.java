@@ -249,9 +249,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 }
                 /* The types the signatures print, after every pass that rewrites them. */
                 final List<String> signatureTypes = new ArrayList<>();
-                marked.forEach(op -> signatureTypes.addAll(signatureTypes(op).stream()
-                        .map(type -> declaredType(op, type))
-                        .toList()));
+                marked.forEach(op -> signatureTypes.addAll(signatureTypes(op)));
                 planImportsOf(signatureTypes).libraryLines().stream()
                         .filter(line -> !API_HEADER_IMPORTS.contains(line))
                         .forEach(scalarImports::add);
@@ -297,8 +295,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /**
      * Lets an argument of the operation that takes a model also take its dict form (D1124): the
-     * signature types are widened, and the call converts the value before it reads it. The type the
-     * argument had is kept under {@code modelType}.
+     * signature accepts the wider type, and the call converts the value before it reads it. The
+     * argument keeps its type, which the examples and the reference page are written with.
      */
     @SuppressWarnings("unchecked")
     private void acceptDictForms(final CodegenOperation op, final Set<String> imports) {
@@ -314,7 +312,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
             for (final Object element : (List<?>) list) {
                 if (!(element instanceof Map) || !"body".equals(((Map<?, ?>) element).get("kind"))
-                        || ((Map<?, ?>) element).containsKey("modelType")) {
+                        || ((Map<?, ?>) element).containsKey("acceptedType")) {
                     continue;
                 }
                 final Map<String, Object> argument = (Map<String, Object>) element;
@@ -324,8 +322,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 }
                 final String widened = dictTypes.widen(type.toString(), false, used);
                 if (!widened.equals(type.toString())) {
-                    argument.put("modelType", type);
-                    argument.put("dataType", widened);
+                    argument.put("acceptedType", widened);
                     final String name = String.valueOf(argument.get("paramName"));
                     conversions.put(name, name + " = as_model(" + type + ", " + name + ")");
                 }
@@ -336,22 +333,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             imports.addAll(dictImports(used));
             imports.add("from " + packageName + ".object_serializer import as_model");
         }
-    }
-
-    /** The type an argument had before its dict form was added to it. */
-    @SuppressWarnings("unchecked")
-    private static String declaredType(final CodegenOperation op, final String printed) {
-        final Object decorators = op.vendorExtensions.get("op");
-        if (decorators instanceof Map
-                && ((Map<String, Object>) decorators).get("signatureArgs") instanceof List<?> arguments) {
-            for (final Object element : arguments) {
-                if (element instanceof Map<?, ?> argument && Objects.equals(printed, argument.get("dataType"))
-                        && argument.get("modelType") != null) {
-                    return String.valueOf(argument.get("modelType"));
-                }
-            }
-        }
-        return printed;
     }
 
     /** The import lines a file needs for the widened types that name the dicts of these models. */
@@ -543,7 +524,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             if (Boolean.TRUE.equals(arg.get("nullable"))) {
                 continue;
             }
-            final String dataType = (String) arg.getOrDefault("modelType", arg.get("dataType"));
+            final String dataType = (String) arg.get("dataType");
             final String name = (String) arg.get("paramName");
             parameters.add(name + ": " + dataType);
             arguments.add(name);
@@ -1664,8 +1645,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected ArgumentSyntax argumentSyntax() {
         return new ArgumentSyntax()
-                .form("parameter", "*", "%{name}: %{type}")
-                .form("parameter", "*?", "%{name}: Optional[%{type}] = None")
+                .form("parameter", "*", "%{name}: %{accepted}")
+                .form("parameter", "*?", "%{name}: Optional[%{accepted}] = None")
                 .form("parameter", "server", "%{name}: Optional['%{type}'] = None")
                 .form("forward", "*", "%{name}=%{name}")
                 .form("forward", "path", "%{name}")

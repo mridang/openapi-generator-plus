@@ -573,7 +573,7 @@ class TestPetApi:
         assert "2ndPage=3" in captured["path"]
         assert "n2nd" not in captured["path"]
 
-    @pytest.mark.bhv("langpython261")
+    @pytest.mark.bhv("langpython267")
     async def test_add_pet_given_the_dict_form_sends_the_body_of_the_model_and_returns_a_model(
         self,
     ) -> None:
