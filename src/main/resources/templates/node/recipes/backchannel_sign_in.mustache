@@ -1,0 +1,56 @@
+function backchannelSignIn(
+  host: string,
+  backchannelUrl: string,
+  tokenUrl: string,
+  clientId: string,
+  clientSecret: string,
+  loginHint: string
+): ChallengeCallback {
+  return async (challenge, call, authServer) => {
+    // Any other challenge keeps its error.
+    if (challenge.error !== 'insufficient_user_authentication') {
+      return null;
+    }
+
+    // Ask the authorization server to contact the user.
+    const request: Record<string, string> = {
+      client_id: clientId,
+      client_secret: clientSecret,
+      login_hint: loginHint,
+      scope: 'openid',
+      binding_message: `Approve ${call.operationId}`
+    };
+    if (challenge.acrValues !== null) {
+      request.acr_values = challenge.acrValues;
+    }
+    const started = await authServer.postForm(backchannelUrl, request);
+
+    // Poll the token endpoint until the user has answered.
+    const poll = {
+      grant_type: 'urn:openid:params:grant-type:ciba',
+      auth_req_id: String(started.auth_req_id),
+      client_id: clientId,
+      client_secret: clientSecret
+    };
+    let interval = typeof started.interval === 'number' ? started.interval : 5;
+    while (true) {
+      await call.clock.sleep(interval * 1000);
+      try {
+        const token = await authServer.postForm(tokenUrl, poll);
+        return new BearerAuthenticator(host, String(token.access_token));
+      } catch (refusal) {
+        const code = refusal instanceof OAuth2ServerException ? refusal.code : null;
+        if (code === 'slow_down') {
+          // The server asks for five more seconds between two polls.
+          interval += 5;
+        } else if (code === 'expired_token') {
+          // The user did not answer in time, so the caller gets the error of the API.
+          return null;
+        } else if (code !== 'authorization_pending') {
+          // Any other refusal, such as access_denied, reaches the caller.
+          throw refusal;
+        }
+      }
+    }
+  };
+}

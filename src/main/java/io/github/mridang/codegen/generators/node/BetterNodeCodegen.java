@@ -1966,6 +1966,17 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return "src/auth/oauth";
     }
 
+    /** The client sits beside the token manager that shares it. */
+    @Override
+    protected String getAuthServerClientTemplate() {
+        return "auth/oauth/auth_server_client.mustache";
+    }
+
+    @Override
+    protected String getAuthServerClientDir() {
+        return getOAuthDir();
+    }
+
     @Override
     protected String toAuthFilename(String stem) {
         return stem.replace('_', '-') + ".ts";
