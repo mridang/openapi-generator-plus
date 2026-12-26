@@ -4412,7 +4412,9 @@ func TestBaseApi_StartIsCalledOncePerCallWithTheOperationIdMethodAndURLWithoutIt
 		t.Errorf("expected the info to carry the client clock, got none")
 	}
 	got.Clock = nil
-	if got != want {
+	/* What the specification says about the operation is asserted on its own. */
+	got.Tags, got.Summary, got.Deprecated, got.Security, got.Extensions = nil, "", false, nil, nil
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("expected %+v, got %+v", want, got)
 	}
 	if hook.infos[1].OperationID != "getPetById" || hook.infos[1].URLTemplate != "/pet/{petId}" || hook.infos[1].URL != server.URL+"/pet/7" {

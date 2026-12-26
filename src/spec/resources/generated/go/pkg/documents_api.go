@@ -41,20 +41,42 @@ func NewDocumentsApi(apiClient ApiClient, config *Configuration, authenticator A
 // on it instead of the struct to substitute a fake in your own tests.
 type DocumentsApiInterface interface {
 	// The SearchDocuments operation.
+	//
+	//   - Tags: documents
 	SearchDocuments(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*DocumentShapes, error)
 	// The SearchDocuments operation with its status code, headers and body.
+	//
+	//   - Tags: documents
 	SearchDocumentsWithHTTPInfo(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*ApiResult[DocumentShapes], error)
 	// The SearchDocuments operation as a finished request that is not sent.
+	//
+	//   - Tags: documents
 	SearchDocumentsAsRequest(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SearchDocuments operation with its response body as an unread stream.
+	//
+	//   - Tags: documents
 	SearchDocumentsWithStreamingResponse(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*ByteStream, error)
 }
 
 var _ DocumentsApiInterface = (*DocumentsApi)(nil)
 
+// metadataDocumentsApiSearchDocuments is what the specification says about SearchDocuments.
+var metadataDocumentsApiSearchDocuments = operationMetadata{
+	OperationID: "searchDocuments",
+	Method:      "GET",
+	URLTemplate: "/search/documents",
+	Tags:        []string{"documents"},
+	Summary:     "",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: documents
 //
 // GET /search/documents
 func (a *DocumentsApi) SearchDocuments(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*DocumentShapes, error) {
@@ -72,6 +94,8 @@ func (a *DocumentsApi) SearchDocuments(ctx context.Context, options *opts.Search
 }
 
 // SearchDocumentsWithHTTPInfo The SearchDocuments operation, with its status code, headers and body.
+//
+//   - Tags: documents
 func (a *DocumentsApi) SearchDocumentsWithHTTPInfo(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (_ *ApiResult[DocumentShapes], callErr error) {
 	params, err := a.searchDocumentsParams(ctx, options, callOptions)
 	if err != nil {
@@ -180,8 +204,7 @@ func (a *DocumentsApi) searchDocumentsParams(ctx context.Context, options *opts.
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "searchDocuments",
-		urlTemplate:  "/search/documents",
+		metadata:     metadataDocumentsApiSearchDocuments,
 		order:        []string{"contentTypes"},
 		method:       "GET",
 		path:         path,
@@ -200,6 +223,8 @@ func (a *DocumentsApi) searchDocumentsParams(ctx context.Context, options *opts.
 // SearchDocumentsAsRequest builds the request of SearchDocuments and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: documents
 func (a *DocumentsApi) SearchDocumentsAsRequest(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.searchDocumentsParams(ctx, options, callOptions)
 	if err != nil {
@@ -211,6 +236,8 @@ func (a *DocumentsApi) SearchDocumentsAsRequest(ctx context.Context, options *op
 // SearchDocumentsWithStreamingResponse performs the SearchDocuments operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: documents
 func (a *DocumentsApi) SearchDocumentsWithStreamingResponse(ctx context.Context, options *opts.SearchDocumentsOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.searchDocumentsParams(ctx, options, callOptions)
 	if err != nil {

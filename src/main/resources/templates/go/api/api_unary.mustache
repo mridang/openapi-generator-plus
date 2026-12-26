@@ -25,6 +25,7 @@ func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendo
 {{#vendorExtensions.go.externalDocs}}
 // See {{{url}}} {{{line}}}
 {{/vendorExtensions.go.externalDocs}}
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: {{{vendorExtensions.decided.opDeprecationDoc}}}

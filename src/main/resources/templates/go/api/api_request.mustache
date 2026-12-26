@@ -5,8 +5,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.go.paramsName}}(ctx contex
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "{{{vendorExtensions.decided.opIdLiteral}}}",
-		urlTemplate:  "{{{vendorExtensions.decided.opUrlTemplate}}}",
+		metadata:     metadata{{operations.classname}}{{operationId}},
 		order:        []string{ {{#queryParams}}"{{{vendorExtensions.wireLiteral}}}", {{/queryParams}}{{#formParams}}"{{{vendorExtensions.wireLiteral}}}", {{/formParams}}},
 		method:       "{{httpMethod}}",
 		path:         path,
@@ -41,6 +40,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.go.paramsName}}(ctx contex
 // {{vendorExtensions.op.asRequestName}} builds the request of {{operationId}} and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: {{{vendorExtensions.decided.opDeprecationDoc}}}

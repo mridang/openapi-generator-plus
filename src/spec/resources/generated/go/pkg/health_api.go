@@ -41,24 +41,52 @@ func NewHealthApi(apiClient ApiClient, config *Configuration, authenticator Auth
 // on it instead of the struct to substitute a fake in your own tests.
 type HealthApiInterface interface {
 	// The PingHealth operation.
+	//
+	//   - Tags: health
 	PingHealth(ctx context.Context, callOptions ...RequestOption) (string, error)
 	// The PingHealth operation with its status code, headers and body.
+	//
+	//   - Tags: health
 	PingHealthWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[string], error)
 	// The PingHealth operation as a finished request that is not sent.
+	//
+	//   - Tags: health
 	PingHealthAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The PingHealth operation with its response body as an unread stream.
+	//
+	//   - Tags: health
 	PingHealthWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The ProbeHealth operation.
+	//
+	//   - Tags: health
 	ProbeHealth(ctx context.Context, probe ProbeHealthProbeParameter, callOptions ...RequestOption) (string, error)
 	// The ProbeHealth operation with its status code, headers and body.
+	//
+	//   - Tags: health
 	ProbeHealthWithHTTPInfo(ctx context.Context, probe ProbeHealthProbeParameter, callOptions ...RequestOption) (*ApiResult[string], error)
 	// The ProbeHealth operation as a finished request that is not sent.
+	//
+	//   - Tags: health
 	ProbeHealthAsRequest(ctx context.Context, probe ProbeHealthProbeParameter, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ProbeHealth operation with its response body as an unread stream.
+	//
+	//   - Tags: health
 	ProbeHealthWithStreamingResponse(ctx context.Context, probe ProbeHealthProbeParameter, callOptions ...RequestOption) (*ByteStream, error)
 }
 
 var _ HealthApiInterface = (*HealthApi)(nil)
+
+// metadataHealthApiPingHealth is what the specification says about PingHealth.
+var metadataHealthApiPingHealth = operationMetadata{
+	OperationID: "pingHealth",
+	Method:      "GET",
+	URLTemplate: "/health/ping",
+	Tags:        []string{"health"},
+	Summary:     "Reports that the service is up, with a body that names no model",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
 
 // PingHealth Reports that the service is up, with a body that names no model
 //
@@ -67,6 +95,8 @@ var _ HealthApiInterface = (*HealthApi)(nil)
 //
 // Response 200 example: Example
 // pong
+//
+//   - Tags: health
 //
 // GET /health/ping
 func (a *HealthApi) PingHealth(ctx context.Context, callOptions ...RequestOption) (string, error) {
@@ -85,6 +115,8 @@ func (a *HealthApi) PingHealth(ctx context.Context, callOptions ...RequestOption
 }
 
 // PingHealthWithHTTPInfo Reports that the service is up, with a body that names no model, with its status code, headers and body.
+//
+//   - Tags: health
 func (a *HealthApi) PingHealthWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[string], callErr error) {
 	params, err := a.pingHealthParams(ctx, callOptions)
 	if err != nil {
@@ -184,8 +216,7 @@ func (a *HealthApi) pingHealthParams(ctx context.Context, callOptions []RequestO
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "pingHealth",
-		urlTemplate:  "/health/ping",
+		metadata:     metadataHealthApiPingHealth,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -204,6 +235,8 @@ func (a *HealthApi) pingHealthParams(ctx context.Context, callOptions []RequestO
 // PingHealthAsRequest builds the request of PingHealth and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: health
 func (a *HealthApi) PingHealthAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.pingHealthParams(ctx, callOptions)
 	if err != nil {
@@ -215,6 +248,8 @@ func (a *HealthApi) PingHealthAsRequest(ctx context.Context, callOptions ...Requ
 // PingHealthWithStreamingResponse performs the PingHealth operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: health
 func (a *HealthApi) PingHealthWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.pingHealthParams(ctx, callOptions)
 	if err != nil {
@@ -230,6 +265,18 @@ func (a *HealthApi) PingHealthWithStreamingResponse(ctx context.Context, callOpt
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataHealthApiProbeHealth is what the specification says about ProbeHealth.
+var metadataHealthApiProbeHealth = operationMetadata{
+	OperationID: "probeHealth",
+	Method:      "GET",
+	URLTemplate: "/health/probe/{probe}",
+	Tags:        []string{"health"},
+	Summary:     "Probes one component, whose path parameter is an inline union with no schema name",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // ProbeHealth Probes one component, whose path parameter is an inline union with no schema name
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
@@ -237,6 +284,8 @@ func (a *HealthApi) PingHealthWithStreamingResponse(ctx context.Context, callOpt
 //
 // Response 200 example: Example
 // ok
+//
+//   - Tags: health
 //
 // GET /health/probe/{probe}
 func (a *HealthApi) ProbeHealth(ctx context.Context, probe ProbeHealthProbeParameter, callOptions ...RequestOption) (string, error) {
@@ -255,6 +304,8 @@ func (a *HealthApi) ProbeHealth(ctx context.Context, probe ProbeHealthProbeParam
 }
 
 // ProbeHealthWithHTTPInfo Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
+//
+//   - Tags: health
 func (a *HealthApi) ProbeHealthWithHTTPInfo(ctx context.Context, probe ProbeHealthProbeParameter, callOptions ...RequestOption) (_ *ApiResult[string], callErr error) {
 	params, err := a.probeHealthParams(ctx, probe, callOptions)
 	if err != nil {
@@ -368,8 +419,7 @@ func (a *HealthApi) probeHealthParams(ctx context.Context, probe ProbeHealthProb
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "probeHealth",
-		urlTemplate:  "/health/probe/{probe}",
+		metadata:     metadataHealthApiProbeHealth,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -388,6 +438,8 @@ func (a *HealthApi) probeHealthParams(ctx context.Context, probe ProbeHealthProb
 // ProbeHealthAsRequest builds the request of ProbeHealth and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: health
 func (a *HealthApi) ProbeHealthAsRequest(ctx context.Context, probe ProbeHealthProbeParameter, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.probeHealthParams(ctx, probe, callOptions)
 	if err != nil {
@@ -399,6 +451,8 @@ func (a *HealthApi) ProbeHealthAsRequest(ctx context.Context, probe ProbeHealthP
 // ProbeHealthWithStreamingResponse performs the ProbeHealth operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: health
 func (a *HealthApi) ProbeHealthWithStreamingResponse(ctx context.Context, probe ProbeHealthProbeParameter, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.probeHealthParams(ctx, probe, callOptions)
 	if err != nil {

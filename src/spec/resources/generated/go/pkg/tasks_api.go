@@ -40,19 +40,41 @@ func NewTasksApi(apiClient ApiClient, config *Configuration, authenticator Authe
 // on it instead of the struct to substitute a fake in your own tests.
 type TasksApiInterface interface {
 	// The GetCurrentTask operation.
+	//
+	//   - Tags: tasks
 	GetCurrentTask(ctx context.Context, callOptions ...RequestOption) (*Task, error)
 	// The GetCurrentTask operation with its status code, headers and body.
+	//
+	//   - Tags: tasks
 	GetCurrentTaskWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[Task], error)
 	// The GetCurrentTask operation as a finished request that is not sent.
+	//
+	//   - Tags: tasks
 	GetCurrentTaskAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetCurrentTask operation with its response body as an unread stream.
+	//
+	//   - Tags: tasks
 	GetCurrentTaskWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 }
 
 var _ TasksApiInterface = (*TasksApi)(nil)
 
+// metadataTasksApiGetCurrentTask is what the specification says about GetCurrentTask.
+var metadataTasksApiGetCurrentTask = operationMetadata{
+	OperationID: "getCurrentTask",
+	Method:      "GET",
+	URLTemplate: "/tasks/current",
+	Tags:        []string{"tasks"},
+	Summary:     "",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: tasks
 //
 // GET /tasks/current
 func (a *TasksApi) GetCurrentTask(ctx context.Context, callOptions ...RequestOption) (*Task, error) {
@@ -70,6 +92,8 @@ func (a *TasksApi) GetCurrentTask(ctx context.Context, callOptions ...RequestOpt
 }
 
 // GetCurrentTaskWithHTTPInfo The GetCurrentTask operation, with its status code, headers and body.
+//
+//   - Tags: tasks
 func (a *TasksApi) GetCurrentTaskWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[Task], callErr error) {
 	params, err := a.getCurrentTaskParams(ctx, callOptions)
 	if err != nil {
@@ -169,8 +193,7 @@ func (a *TasksApi) getCurrentTaskParams(ctx context.Context, callOptions []Reque
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getCurrentTask",
-		urlTemplate:  "/tasks/current",
+		metadata:     metadataTasksApiGetCurrentTask,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -189,6 +212,8 @@ func (a *TasksApi) getCurrentTaskParams(ctx context.Context, callOptions []Reque
 // GetCurrentTaskAsRequest builds the request of GetCurrentTask and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: tasks
 func (a *TasksApi) GetCurrentTaskAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getCurrentTaskParams(ctx, callOptions)
 	if err != nil {
@@ -200,6 +225,8 @@ func (a *TasksApi) GetCurrentTaskAsRequest(ctx context.Context, callOptions ...R
 // GetCurrentTaskWithStreamingResponse performs the GetCurrentTask operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: tasks
 func (a *TasksApi) GetCurrentTaskWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getCurrentTaskParams(ctx, callOptions)
 	if err != nil {
