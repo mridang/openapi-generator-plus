@@ -1992,6 +1992,20 @@ internal class ObjectSerializer(
             is JsonArray -> element.map { fromJsonElement(it) }
         }
 
+        /** The untyped value of a JSON value: a map, a list, a string, a number, a boolean or null. */
+        internal fun untypedOf(element: JsonElement): Any? =
+            when (element) {
+                is JsonNull -> null
+                is JsonPrimitive ->
+                    if (element.isString) {
+                        element.content
+                    } else {
+                        element.booleanOrNull ?: element.longOrNull ?: element.doubleOrNull ?: element.content
+                    }
+                is JsonObject -> element.mapValues { untypedOf(it.value) }
+                is JsonArray -> element.map { untypedOf(it) }
+            }
+
         // The contextual (de)serializers for OpenAPI formats (date-time, date,
         // decimal, uuid, uri, duration, free-form Any). Exposed @PublishedApi
         // internal so a strict decoder over a @Contextual field can reuse it.
