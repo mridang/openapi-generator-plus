@@ -11,7 +11,7 @@ import asyncio
 import contextvars
 import threading
 from concurrent.futures import CancelledError, Future
-from typing import Callable, Dict, NamedTuple, Optional
+from typing import Callable, Dict, NamedTuple, Optional, Tuple
 
 from ..call_hook import CallInfo
 from .auth_server_client import AuthServerClient
@@ -43,6 +43,13 @@ class _Answer(NamedTuple):
         if self.failure is not None:
             raise self.failure
         return self.given
+
+
+# The runs whose callback the current code belongs to. A run has a context of its own, which the
+# tasks and the worker threads that its callback starts inherit.
+_own_runs: "contextvars.ContextVar[Tuple[Future[_Answer], ...]]" = (
+    contextvars.ContextVar("own_challenge_runs", default=())
+)
 
 
 class ChallengeResponder:
@@ -99,7 +106,6 @@ class ChallengeResponder:
         challenge: AuthenticationChallenge,
         call: CallInfo,
         auth_server: AuthServerClient,
-        owner: Authenticator,
         runs_when_sent: int,
     ) -> bool:
         """Run the callback for a challenge, or take the answer of the run that ended while the
@@ -112,7 +118,6 @@ class ChallengeResponder:
             challenge: The challenge of the refused call.
             call: The refused call.
             auth_server: The client handed to the callback.
-            owner: The authenticator the callback is set on.
             runs_when_sent: What :attr:`runs` was before the call was sent.
 
         Returns:
@@ -134,12 +139,14 @@ class ChallengeResponder:
                     return earlier.outcome()
                 callback = self._callback
                 running = self._running
+                # Without a callback nothing is worth the wait. A call that the running callback
+                # makes itself, with the client it answers for, must not wait for its own end.
+                if callback is None or (
+                    running is not None and running in _own_runs.get()
+                ):
+                    return False
                 if running is None:
-                    if callback is None:
-                        return False
-                    running = self._start(
-                        callback, challenge, call, auth_server, owner, asked
-                    )
+                    running = self._start(callback, challenge, call, auth_server, asked)
                     started = True
             answer = await asyncio.wrap_future(running)
             if started:
@@ -151,7 +158,6 @@ class ChallengeResponder:
         challenge: AuthenticationChallenge,
         call: CallInfo,
         auth_server: AuthServerClient,
-        owner: Authenticator,
         asked: _Asked,
     ) -> "Future[_Answer]":
         """Start a run on a new thread. Called with ``_lock`` held."""
@@ -159,6 +165,7 @@ class ChallengeResponder:
         # A call that stops waiting must not cancel the run the others wait for.
         ended.set_running_or_notify_cancel()
         context = contextvars.copy_context()
+        context.run(_own_runs.set, (*_own_runs.get(), ended))
         version = self._version
 
         def ask() -> Optional[Authenticator]:
@@ -166,7 +173,7 @@ class ChallengeResponder:
 
         threading.Thread(
             target=self._run,
-            args=(ask, owner, asked, version, ended),
+            args=(ask, asked, version, ended),
             name="challenge-callback",
             daemon=True,
         ).start()
@@ -176,7 +183,6 @@ class ChallengeResponder:
     def _run(
         self,
         ask: Callable[[], Optional[Authenticator]],
-        owner: Authenticator,
         asked: _Asked,
         version: int,
         ended: "Future[_Answer]",
@@ -193,10 +199,18 @@ class ChallengeResponder:
         )
         with self._lock:
             self._running = None
-            answer = _Answer(self._runs + 1, given is not None, failure)
-            if version == self._version and not cancelled:
+            # A run whose callback was replaced meanwhile gives nothing.
+            current = version == self._version
+            answer = _Answer(self._runs + 1, given is not None and current, failure)
+            if current and not cancelled:
                 if given is not None:
-                    self._given = None if given is owner else given
+                    # The authenticator itself, or a view of it, shares this state. It means that
+                    # its own credentials are good again.
+                    self._given = (
+                        None
+                        if getattr(given, "_challenge_responder", None) is self
+                        else given
+                    )
                 # A server that names a new scope on every call must not make this grow.
                 if len(self._answers) >= 16:
                     self._answers.clear()

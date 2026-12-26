@@ -481,9 +481,6 @@ class _Challenged:
     configured: Authenticator
     """The authenticator of the call, which may be the composite of several."""
 
-    owner: Authenticator
-    """The authenticator the callback is set on."""
-
     responder: ChallengeResponder
     given: Optional[Authenticator]
     """The credentials of the callback that the call was sent with, if any."""
@@ -1768,7 +1765,6 @@ class BaseApi:
                 challenge,
                 self._call_info(prepared),
                 AuthServerClient(self._api_client),
-                challenged.owner,
                 challenged.runs,
             )
         if given:
@@ -2190,7 +2186,7 @@ def _challenged_of(configured: Optional[Authenticator]) -> Optional[_Challenged]
         )
         if responder is not None and responder.is_active:
             runs = responder.runs
-            return _Challenged(configured, part, responder, responder.given, runs)
+            return _Challenged(configured, responder, responder.given, runs)
     return None
 
 
