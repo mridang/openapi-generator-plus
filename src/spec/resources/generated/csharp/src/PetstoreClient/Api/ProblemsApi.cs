@@ -33,6 +33,84 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
     private static readonly string[] TakeLockAccepts = ["application/json"];
 
+    private static readonly PetstoreClient.OperationMetadata GetFallbackMetadata = new(
+        "getFallback",
+        "GET",
+        "/fallbacks/{fallbackId}"
+    )
+    {
+        Tags = ["problems"],
+        Summary = "Read a fallback, declaring a default response",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetMemberMetadata = new(
+        "getMember",
+        "GET",
+        "/members/{memberId}"
+    )
+    {
+        Tags = ["problems"],
+        Summary = "Read a member, declaring a 404 with a different schema",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetProjectMetadata = new(
+        "getProject",
+        "GET",
+        "/projects/{projectId}"
+    )
+    {
+        Tags = ["problems"],
+        Summary = "Read a project, declaring a 404 with its own schema",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetRangeMetadata = new(
+        "getRange",
+        "GET",
+        "/ranges/{rangeId}"
+    )
+    {
+        Tags = ["problems"],
+        Summary = "Read a range, declaring one schema for every 4XX status",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetUpstreamMetadata = new(
+        "getUpstream",
+        "GET",
+        "/upstreams/{upstreamId}"
+    )
+    {
+        Tags = ["problems"],
+        Summary = "Read an upstream, declaring one schema for every 5XX status",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata TakeLockMetadata = new(
+        "takeLock",
+        "PUT",
+        "/locks/{lockId}"
+    )
+    {
+        Tags = ["problems"],
+        Summary = "Take a lock, declaring one schema under two statuses",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
     /// <summary>Initializes a new instance of <see cref="ProblemsApi"/> with defaults.</summary>
     public ProblemsApi()
         : base() { }
@@ -58,6 +136,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
     /// <summary>
     /// Read a fallback, declaring a default response
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <param name="fallbackId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -65,6 +144,14 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="UnexpectedFailureException">Thrown on HTTP default with a <see cref="UnexpectedFailure"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "getFallback",
+        "GET",
+        "/fallbacks/{fallbackId}",
+        Tags = ["problems"],
+        Summary = "Read a fallback, declaring a default response",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Result> GetFallbackAsync(
         string fallbackId,
         GetFallbackOptions? options = null,
@@ -103,6 +190,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
     /// <summary>
     /// Read a fallback, declaring a default response, with its status code, headers and body.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <param name="fallbackId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -110,6 +198,14 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="UnexpectedFailureException">Thrown on HTTP default with a <see cref="UnexpectedFailure"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "getFallback",
+        "GET",
+        "/fallbacks/{fallbackId}",
+        Tags = ["problems"],
+        Summary = "Read a fallback, declaring a default response",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Result>
     > GetFallbackWithHttpInfoAsync(
@@ -166,8 +262,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "ProblemsApi.GetFallback",
-                OperationId = "getFallback",
-                UrlTemplate = "/fallbacks/{fallbackId}",
+                Metadata = GetFallbackMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -188,8 +283,17 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// Builds the request of <c>GetFallback</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getFallback",
+        "GET",
+        "/fallbacks/{fallbackId}",
+        Tags = ["problems"],
+        Summary = "Read a fallback, declaring a default response",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetFallbackAsRequestAsync(
         string fallbackId,
         GetFallbackOptions? options = null,
@@ -207,9 +311,18 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <summary>
     /// Performs the <c>GetFallback</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getFallback",
+        "GET",
+        "/fallbacks/{fallbackId}",
+        Tags = ["problems"],
+        Summary = "Read a fallback, declaring a default response",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetFallbackWithStreamingResponseAsync(
         string fallbackId,
         GetFallbackOptions? options = null,
@@ -226,6 +339,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
     /// <summary>
     /// Read a member, declaring a 404 with a different schema
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <param name="memberId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -233,6 +347,14 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="MemberNotFoundException">Thrown on HTTP 404 with a <see cref="MemberNotFound"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "getMember",
+        "GET",
+        "/members/{memberId}",
+        Tags = ["problems"],
+        Summary = "Read a member, declaring a 404 with a different schema",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Result> GetMemberAsync(
         string memberId,
         GetMemberOptions? options = null,
@@ -271,6 +393,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
     /// <summary>
     /// Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <param name="memberId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -278,6 +401,14 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="MemberNotFoundException">Thrown on HTTP 404 with a <see cref="MemberNotFound"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "getMember",
+        "GET",
+        "/members/{memberId}",
+        Tags = ["problems"],
+        Summary = "Read a member, declaring a 404 with a different schema",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ApiResult<Result>> GetMemberWithHttpInfoAsync(
         string memberId,
         GetMemberOptions? options = null,
@@ -332,8 +463,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "ProblemsApi.GetMember",
-                OperationId = "getMember",
-                UrlTemplate = "/members/{memberId}",
+                Metadata = GetMemberMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -354,8 +484,17 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// Builds the request of <c>GetMember</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getMember",
+        "GET",
+        "/members/{memberId}",
+        Tags = ["problems"],
+        Summary = "Read a member, declaring a 404 with a different schema",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetMemberAsRequestAsync(
         string memberId,
         GetMemberOptions? options = null,
@@ -369,9 +508,18 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <summary>
     /// Performs the <c>GetMember</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getMember",
+        "GET",
+        "/members/{memberId}",
+        Tags = ["problems"],
+        Summary = "Read a member, declaring a 404 with a different schema",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetMemberWithStreamingResponseAsync(
         string memberId,
         GetMemberOptions? options = null,
@@ -388,6 +536,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
     /// <summary>
     /// Read a project, declaring a 404 with its own schema
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <param name="projectId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -395,6 +544,14 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="ProjectNotFoundException">Thrown on HTTP 404 with a <see cref="ProjectNotFound"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "getProject",
+        "GET",
+        "/projects/{projectId}",
+        Tags = ["problems"],
+        Summary = "Read a project, declaring a 404 with its own schema",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Result> GetProjectAsync(
         string projectId,
         GetProjectOptions? options = null,
@@ -433,6 +590,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
     /// <summary>
     /// Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <param name="projectId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -440,6 +598,14 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="ProjectNotFoundException">Thrown on HTTP 404 with a <see cref="ProjectNotFound"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "getProject",
+        "GET",
+        "/projects/{projectId}",
+        Tags = ["problems"],
+        Summary = "Read a project, declaring a 404 with its own schema",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ApiResult<Result>> GetProjectWithHttpInfoAsync(
         string projectId,
         GetProjectOptions? options = null,
@@ -494,8 +660,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "ProblemsApi.GetProject",
-                OperationId = "getProject",
-                UrlTemplate = "/projects/{projectId}",
+                Metadata = GetProjectMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -516,8 +681,17 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// Builds the request of <c>GetProject</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getProject",
+        "GET",
+        "/projects/{projectId}",
+        Tags = ["problems"],
+        Summary = "Read a project, declaring a 404 with its own schema",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetProjectAsRequestAsync(
         string projectId,
         GetProjectOptions? options = null,
@@ -531,9 +705,18 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <summary>
     /// Performs the <c>GetProject</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getProject",
+        "GET",
+        "/projects/{projectId}",
+        Tags = ["problems"],
+        Summary = "Read a project, declaring a 404 with its own schema",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetProjectWithStreamingResponseAsync(
         string projectId,
         GetProjectOptions? options = null,
@@ -550,6 +733,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
     /// <summary>
     /// Read a range, declaring one schema for every 4XX status
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <param name="rangeId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -557,6 +741,14 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="RejectedRequestException">Thrown on HTTP 4XX with a <see cref="RejectedRequest"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "getRange",
+        "GET",
+        "/ranges/{rangeId}",
+        Tags = ["problems"],
+        Summary = "Read a range, declaring one schema for every 4XX status",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Result> GetRangeAsync(
         string rangeId,
         GetRangeOptions? options = null,
@@ -595,6 +787,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
     /// <summary>
     /// Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <param name="rangeId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -602,6 +795,14 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="RejectedRequestException">Thrown on HTTP 4XX with a <see cref="RejectedRequest"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "getRange",
+        "GET",
+        "/ranges/{rangeId}",
+        Tags = ["problems"],
+        Summary = "Read a range, declaring one schema for every 4XX status",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ApiResult<Result>> GetRangeWithHttpInfoAsync(
         string rangeId,
         GetRangeOptions? options = null,
@@ -656,8 +857,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "ProblemsApi.GetRange",
-                OperationId = "getRange",
-                UrlTemplate = "/ranges/{rangeId}",
+                Metadata = GetRangeMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -678,8 +878,17 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// Builds the request of <c>GetRange</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getRange",
+        "GET",
+        "/ranges/{rangeId}",
+        Tags = ["problems"],
+        Summary = "Read a range, declaring one schema for every 4XX status",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetRangeAsRequestAsync(
         string rangeId,
         GetRangeOptions? options = null,
@@ -693,9 +902,18 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <summary>
     /// Performs the <c>GetRange</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getRange",
+        "GET",
+        "/ranges/{rangeId}",
+        Tags = ["problems"],
+        Summary = "Read a range, declaring one schema for every 4XX status",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetRangeWithStreamingResponseAsync(
         string rangeId,
         GetRangeOptions? options = null,
@@ -712,6 +930,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
     /// <summary>
     /// Read an upstream, declaring one schema for every 5XX status
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <param name="upstreamId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -719,6 +938,14 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="UpstreamFailureException">Thrown on HTTP 5XX with a <see cref="UpstreamFailure"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "getUpstream",
+        "GET",
+        "/upstreams/{upstreamId}",
+        Tags = ["problems"],
+        Summary = "Read an upstream, declaring one schema for every 5XX status",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Result> GetUpstreamAsync(
         string upstreamId,
         GetUpstreamOptions? options = null,
@@ -757,6 +984,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
     /// <summary>
     /// Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <param name="upstreamId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -764,6 +992,14 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="UpstreamFailureException">Thrown on HTTP 5XX with a <see cref="UpstreamFailure"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "getUpstream",
+        "GET",
+        "/upstreams/{upstreamId}",
+        Tags = ["problems"],
+        Summary = "Read an upstream, declaring one schema for every 5XX status",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Result>
     > GetUpstreamWithHttpInfoAsync(
@@ -820,8 +1056,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "ProblemsApi.GetUpstream",
-                OperationId = "getUpstream",
-                UrlTemplate = "/upstreams/{upstreamId}",
+                Metadata = GetUpstreamMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -842,8 +1077,17 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// Builds the request of <c>GetUpstream</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getUpstream",
+        "GET",
+        "/upstreams/{upstreamId}",
+        Tags = ["problems"],
+        Summary = "Read an upstream, declaring one schema for every 5XX status",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetUpstreamAsRequestAsync(
         string upstreamId,
         GetUpstreamOptions? options = null,
@@ -861,9 +1105,18 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <summary>
     /// Performs the <c>GetUpstream</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getUpstream",
+        "GET",
+        "/upstreams/{upstreamId}",
+        Tags = ["problems"],
+        Summary = "Read an upstream, declaring one schema for every 5XX status",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetUpstreamWithStreamingResponseAsync(
         string upstreamId,
         GetUpstreamOptions? options = null,
@@ -880,6 +1133,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
     /// <summary>
     /// Take a lock, declaring one schema under two statuses
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <param name="lockId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -888,6 +1142,14 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="StateConflictException">Thrown on HTTP 409 with a <see cref="StateConflict"/> body.</exception>
     /// <exception cref="StateConflictException">Thrown on HTTP 423 with a <see cref="StateConflict"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "takeLock",
+        "PUT",
+        "/locks/{lockId}",
+        Tags = ["problems"],
+        Summary = "Take a lock, declaring one schema under two statuses",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Result> TakeLockAsync(
         string lockId,
         TakeLockOptions? options = null,
@@ -926,6 +1188,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
 
     /// <summary>
     /// Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <param name="lockId"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -934,6 +1197,14 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="StateConflictException">Thrown on HTTP 409 with a <see cref="StateConflict"/> body.</exception>
     /// <exception cref="StateConflictException">Thrown on HTTP 423 with a <see cref="StateConflict"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "takeLock",
+        "PUT",
+        "/locks/{lockId}",
+        Tags = ["problems"],
+        Summary = "Take a lock, declaring one schema under two statuses",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ApiResult<Result>> TakeLockWithHttpInfoAsync(
         string lockId,
         TakeLockOptions? options = null,
@@ -988,8 +1259,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "ProblemsApi.TakeLock",
-                OperationId = "takeLock",
-                UrlTemplate = "/locks/{lockId}",
+                Metadata = TakeLockMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1011,8 +1281,17 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// Builds the request of <c>TakeLock</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "takeLock",
+        "PUT",
+        "/locks/{lockId}",
+        Tags = ["problems"],
+        Summary = "Take a lock, declaring one schema under two statuses",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> TakeLockAsRequestAsync(
         string lockId,
         TakeLockOptions? options = null,
@@ -1026,9 +1305,18 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <summary>
     /// Performs the <c>TakeLock</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: problems</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "takeLock",
+        "PUT",
+        "/locks/{lockId}",
+        Tags = ["problems"],
+        Summary = "Take a lock, declaring one schema under two statuses",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> TakeLockWithStreamingResponseAsync(
         string lockId,
         TakeLockOptions? options = null,

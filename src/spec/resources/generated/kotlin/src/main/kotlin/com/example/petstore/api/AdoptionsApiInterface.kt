@@ -32,85 +32,168 @@ import kotlin.uuid.Uuid
  * default values of the parameters live here, so an override does not restate them.
  */
 interface AdoptionsApiInterface {
-    /** The `createAdoption` operation. */
+    /**
+     * The `createAdoption` operation.
+     *
+     * - Tags: adoptions, pet
+     * - Security: adoptionAuth (adoptions:write)
+     */
     suspend fun createAdoption(
         adoption: Adoption,
         options: CreateAdoptionOptions? = null,
     ): Adoption
 
-    /** The `createAdoption` operation with its status code, headers and body. */
+    /**
+     * The `createAdoption` operation with its status code, headers and body.
+     *
+     * - Tags: adoptions, pet
+     * - Security: adoptionAuth (adoptions:write)
+     */
     suspend fun createAdoptionWithHttpInfo(
         adoption: Adoption,
         options: CreateAdoptionOptions? = null,
     ): ApiResult<Adoption>
 
-    /** The request that `createAdoption` would send first, built and not sent. */
+    /**
+     * The request that `createAdoption` would send first, built and not sent.
+     *
+     * - Tags: adoptions, pet
+     * - Security: adoptionAuth (adoptions:write)
+     */
     suspend fun createAdoptionAsRequest(
         adoption: Adoption,
         options: CreateAdoptionOptions? = null,
     ): BuiltRequest
 
-    /** The `createAdoption` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `createAdoption` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: adoptions, pet
+     * - Security: adoptionAuth (adoptions:write)
+     */
     suspend fun createAdoptionWithStreamingResponse(
         adoption: Adoption,
         options: CreateAdoptionOptions? = null,
     ): ByteStream
 
-    /** The `findPetsByStatus` operation. */
+    /**
+     * The `findPetsByStatus` operation.
+     *
+     * - Tags: pet, adoptions
+     * - Deprecated: yes
+     * - Security: petStoreBasic or petStoreBearer
+     * - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+     */
     @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
     suspend fun findPetsByStatus(options: FindPetsByStatusOptions? = null): List<Pet>
 
-    /** The `findPetsByStatus` operation with its status code, headers and body. */
+    /**
+     * The `findPetsByStatus` operation with its status code, headers and body.
+     *
+     * - Tags: pet, adoptions
+     * - Deprecated: yes
+     * - Security: petStoreBasic or petStoreBearer
+     * - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+     */
     @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
     suspend fun findPetsByStatusWithHttpInfo(options: FindPetsByStatusOptions? = null): ApiResult<List<Pet>>
 
-    /** The request that `findPetsByStatus` would send first, built and not sent. */
+    /**
+     * The request that `findPetsByStatus` would send first, built and not sent.
+     *
+     * - Tags: pet, adoptions
+     * - Deprecated: yes
+     * - Security: petStoreBasic or petStoreBearer
+     * - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+     */
     @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
     suspend fun findPetsByStatusAsRequest(options: FindPetsByStatusOptions? = null): BuiltRequest
 
-    /** The `findPetsByStatus` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `findPetsByStatus` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: pet, adoptions
+     * - Deprecated: yes
+     * - Security: petStoreBasic or petStoreBearer
+     * - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+     */
     @Deprecated("This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.")
     suspend fun findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions? = null): ByteStream
 
-    /** The `getAdoption` operation. */
+    /**
+     * The `getAdoption` operation.
+     *
+     * - Tags: adoptions
+     * - Security: adoptionClientAuth (adoptions:read)
+     */
     suspend fun getAdoption(
         adoptionId: Uuid,
         options: GetAdoptionOptions? = null,
     ): AdoptionResult
 
-    /** The `getAdoption` operation with its status code, headers and body. */
+    /**
+     * The `getAdoption` operation with its status code, headers and body.
+     *
+     * - Tags: adoptions
+     * - Security: adoptionClientAuth (adoptions:read)
+     */
     suspend fun getAdoptionWithHttpInfo(
         adoptionId: Uuid,
         options: GetAdoptionOptions? = null,
     ): ApiResult<AdoptionResult>
 
-    /** The request that `getAdoption` would send first, built and not sent. */
+    /**
+     * The request that `getAdoption` would send first, built and not sent.
+     *
+     * - Tags: adoptions
+     * - Security: adoptionClientAuth (adoptions:read)
+     */
     suspend fun getAdoptionAsRequest(
         adoptionId: Uuid,
         options: GetAdoptionOptions? = null,
     ): BuiltRequest
 
-    /** The `getAdoption` operation with its body unread, returned as soon as the headers arrive; close it when you are done. */
+    /**
+     * The `getAdoption` operation with its body unread, returned as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: adoptions
+     * - Security: adoptionClientAuth (adoptions:read)
+     */
     suspend fun getAdoptionWithStreamingResponse(
         adoptionId: Uuid,
         options: GetAdoptionOptions? = null,
     ): ByteStream
 
-    /** The `uploadAdoptionContract` operation. */
+    /**
+     * The `uploadAdoptionContract` operation.
+     *
+     * - Tags: adoptions
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun uploadAdoptionContract(
         adoptionId: Uuid,
         body: BodySource,
         options: UploadAdoptionContractOptions? = null,
     ): Unit
 
-    /** The `uploadAdoptionContract` operation with its status code, headers and body. */
+    /**
+     * The `uploadAdoptionContract` operation with its status code, headers and body.
+     *
+     * - Tags: adoptions
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun uploadAdoptionContractWithHttpInfo(
         adoptionId: Uuid,
         body: BodySource,
         options: UploadAdoptionContractOptions? = null,
     ): ApiResult<Unit>
 
-    /** The request that `uploadAdoptionContract` would send first, built and not sent. */
+    /**
+     * The request that `uploadAdoptionContract` would send first, built and not sent.
+     *
+     * - Tags: adoptions
+     * - Security: petStoreBasic or petStoreBearer
+     */
     suspend fun uploadAdoptionContractAsRequest(
         adoptionId: Uuid,
         body: BodySource,

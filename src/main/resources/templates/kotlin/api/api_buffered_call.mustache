@@ -1,6 +1,7 @@
 
     /**
      * {{{summary}}}
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.kt.notes}}
      * {{{.}}}
 {{/vendorExtensions.kt.notes}}
@@ -56,6 +57,7 @@
 {{#vendorExtensions.kt.deprecatedAnnotations}}
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}
+{{>api/operation_annotation}}
     override suspend fun {{operationId}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): {{{vendorExtensions.decided.callReturnOrUnit}}} {
         {{{vendorExtensions.kt.returnPrefix}}}{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}
             {{argument.paramName}},{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selectsArguments}}
@@ -74,6 +76,7 @@
 
     /**
      * {{{vendorExtensions.decided.opHttpInfoSummaryDoc}}}
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.kt.externalDocs}}
      * @see <a href="{{{url}}}">{{{line}}}</a>
 {{/vendorExtensions.kt.externalDocs}}
@@ -81,6 +84,7 @@
 {{#vendorExtensions.kt.deprecatedAnnotations}}
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}
+{{>api/operation_annotation}}
 {{#vendorExtensions.kt.urlPaged}}
     override suspend fun {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): ApiResult<{{{vendorExtensions.decided.callReturnOrUnit}}}> =
         {{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.kt.signature}}{{argument.paramName}}, {{/vendorExtensions.kt.signature}}null{{{vendorExtensions.kt.contentTypeCallArgument}}})

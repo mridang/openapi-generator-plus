@@ -134,9 +134,21 @@ class StoreApi :
 
     /**
      * Audit the shelves, answering with the slots or with a task that was accepted
+     *
+     * - Tags: store
      * @return AuditShelvesResponse
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "auditShelves",
+        method = "GET",
+        urlTemplate = "/store/shelf-audit",
+        tags = ["store"],
+        summary = "Audit the shelves, answering with the slots or with a task that was accepted",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun auditShelves(options: AuditShelvesOptions?): AuditShelvesResponse =
         auditShelvesWithHttpInfo(
             options,
@@ -151,7 +163,19 @@ class StoreApi :
 
     /**
      * Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "auditShelves",
+        method = "GET",
+        urlTemplate = "/store/shelf-audit",
+        tags = ["store"],
+        summary = "Audit the shelves, answering with the slots or with a task that was accepted",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun auditShelvesWithHttpInfo(options: AuditShelvesOptions?): ApiResult<AuditShelvesResponse> =
         invokeForResult<AuditShelvesResponse>(
             auditShelvesDescribed(options),
@@ -166,7 +190,21 @@ class StoreApi :
             },
         )
 
-    /** Builds the request of [auditShelves] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [auditShelves] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "auditShelves",
+        method = "GET",
+        urlTemplate = "/store/shelf-audit",
+        tags = ["store"],
+        summary = "Audit the shelves, answering with the slots or with a task that was accepted",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun auditShelvesAsRequest(options: AuditShelvesOptions?): BuiltRequest = buildRequest(auditShelvesDescribed(options))
 
     // Checks the arguments of auditShelves and describes its call, for every method that sends or builds it.
@@ -192,18 +230,43 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.auditShelves",
-            operationId = "auditShelves",
-            urlTemplate = "/store/shelf-audit",
+            metadata = AUDIT_SHELVES_METADATA,
         )
     }
 
-    /** Same as [auditShelves] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [auditShelves] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "auditShelves",
+        method = "GET",
+        urlTemplate = "/store/shelf-audit",
+        tags = ["store"],
+        summary = "Audit the shelves, answering with the slots or with a task that was accepted",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun auditShelvesWithStreamingResponse(options: AuditShelvesOptions?): ByteStream = openStream(auditShelvesDescribed(options))
 
     /**
      * Checks the ticket audit log
+     *
+     * - Tags: store
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "AUDIT_r153",
+        method = "GET",
+        urlTemplate = "/store/tickets/audits",
+        tags = ["store"],
+        summary = "Checks the ticket audit log",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun auditr153(options: AUDITR153Options?) {
         auditr153WithHttpInfo(
             options,
@@ -212,13 +275,39 @@ class StoreApi :
 
     /**
      * Checks the ticket audit log, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "AUDIT_r153",
+        method = "GET",
+        urlTemplate = "/store/tickets/audits",
+        tags = ["store"],
+        summary = "Checks the ticket audit log",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun auditr153WithHttpInfo(options: AUDITR153Options?): ApiResult<Unit> =
         invokeForResult<Unit>(
             auditr153Described(options),
         )
 
-    /** Builds the request of [auditr153] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [auditr153] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "AUDIT_r153",
+        method = "GET",
+        urlTemplate = "/store/tickets/audits",
+        tags = ["store"],
+        summary = "Checks the ticket audit log",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun auditr153AsRequest(options: AUDITR153Options?): BuiltRequest = buildRequest(auditr153Described(options))
 
     // Checks the arguments of auditr153 and describes its call, for every method that sends or builds it.
@@ -244,16 +333,27 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.auditr153",
-            operationId = "AUDIT_r153",
-            urlTemplate = "/store/tickets/audits",
+            metadata = AUDITR153_METADATA,
         )
     }
 
     /**
      * Count the shelves, answering with the counts or with a task that was accepted
+     *
+     * - Tags: store
      * @return CountShelvesResponse
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "countShelves",
+        method = "GET",
+        urlTemplate = "/store/shelf-count",
+        tags = ["store"],
+        summary = "Count the shelves, answering with the counts or with a task that was accepted",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun countShelves(options: CountShelvesOptions?): CountShelvesResponse =
         countShelvesWithHttpInfo(
             options,
@@ -268,7 +368,19 @@ class StoreApi :
 
     /**
      * Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "countShelves",
+        method = "GET",
+        urlTemplate = "/store/shelf-count",
+        tags = ["store"],
+        summary = "Count the shelves, answering with the counts or with a task that was accepted",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun countShelvesWithHttpInfo(options: CountShelvesOptions?): ApiResult<CountShelvesResponse> =
         invokeForResult<CountShelvesResponse>(
             countShelvesDescribed(options),
@@ -283,7 +395,21 @@ class StoreApi :
             },
         )
 
-    /** Builds the request of [countShelves] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [countShelves] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "countShelves",
+        method = "GET",
+        urlTemplate = "/store/shelf-count",
+        tags = ["store"],
+        summary = "Count the shelves, answering with the counts or with a task that was accepted",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun countShelvesAsRequest(options: CountShelvesOptions?): BuiltRequest = buildRequest(countShelvesDescribed(options))
 
     // Checks the arguments of countShelves and describes its call, for every method that sends or builds it.
@@ -309,20 +435,49 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.countShelves",
-            operationId = "countShelves",
-            urlTemplate = "/store/shelf-count",
+            metadata = COUNT_SHELVES_METADATA,
         )
     }
 
-    /** Same as [countShelves] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [countShelves] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "countShelves",
+        method = "GET",
+        urlTemplate = "/store/shelf-count",
+        tags = ["store"],
+        summary = "Count the shelves, answering with the counts or with a task that was accepted",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun countShelvesWithStreamingResponse(options: CountShelvesOptions?): ByteStream = openStream(countShelvesDescribed(options))
 
     /**
      * Create an account
+     *
+     * - Tags: store
+     * - Extensions: x-fern-retries={"disabled":true}
      * @param account  (required)
      * @return Account
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "createAccount",
+        method = "POST",
+        urlTemplate = "/store/account",
+        tags = ["store"],
+        summary = "Create an account",
+        deprecated = false,
+        security = [],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-fern-retries", "{\"disabled\":true}"),
+        ],
+    )
     override suspend fun createAccount(
         account: Account,
         options: CreateAccountOptions?,
@@ -341,7 +496,23 @@ class StoreApi :
 
     /**
      * Create an account, with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Extensions: x-fern-retries={"disabled":true}
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "createAccount",
+        method = "POST",
+        urlTemplate = "/store/account",
+        tags = ["store"],
+        summary = "Create an account",
+        deprecated = false,
+        security = [],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-fern-retries", "{\"disabled\":true}"),
+        ],
+    )
     override suspend fun createAccountWithHttpInfo(
         account: Account,
         options: CreateAccountOptions?,
@@ -350,7 +521,25 @@ class StoreApi :
             createAccountDescribed(account, options),
         )
 
-    /** Builds the request of [createAccount] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [createAccount] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     * - Extensions: x-fern-retries={"disabled":true}
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "createAccount",
+        method = "POST",
+        urlTemplate = "/store/account",
+        tags = ["store"],
+        summary = "Create an account",
+        deprecated = false,
+        security = [],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-fern-retries", "{\"disabled\":true}"),
+        ],
+    )
     override suspend fun createAccountAsRequest(
         account: Account,
         options: CreateAccountOptions?,
@@ -385,12 +574,29 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.createAccount",
-            operationId = "createAccount",
-            urlTemplate = "/store/account",
+            metadata = CREATE_ACCOUNT_METADATA,
         )
     }
 
-    /** Same as [createAccount] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [createAccount] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     * - Extensions: x-fern-retries={"disabled":true}
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "createAccount",
+        method = "POST",
+        urlTemplate = "/store/account",
+        tags = ["store"],
+        summary = "Create an account",
+        deprecated = false,
+        security = [],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-fern-retries", "{\"disabled\":true}"),
+        ],
+    )
     override suspend fun createAccountWithStreamingResponse(
         account: Account,
         options: CreateAccountOptions?,
@@ -398,11 +604,38 @@ class StoreApi :
 
     /**
      * Delete purchase order by ID
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
      * @param orderId ID of the order to delete (required)
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "deleteOrder",
+        method = "DELETE",
+        urlTemplate = "/store/order/{orderId}",
+        tags = ["store"],
+        summary = "Delete purchase order by ID",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun deleteOrder(
         orderId: Long,
         options: DeleteOrderOptions?,
@@ -415,7 +648,34 @@ class StoreApi :
 
     /**
      * Delete purchase order by ID, with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "deleteOrder",
+        method = "DELETE",
+        urlTemplate = "/store/order/{orderId}",
+        tags = ["store"],
+        summary = "Delete purchase order by ID",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun deleteOrderWithHttpInfo(
         orderId: Long,
         options: DeleteOrderOptions?,
@@ -424,7 +684,36 @@ class StoreApi :
             deleteOrderDescribed(orderId, options),
         )
 
-    /** Builds the request of [deleteOrder] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [deleteOrder] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "deleteOrder",
+        method = "DELETE",
+        urlTemplate = "/store/order/{orderId}",
+        tags = ["store"],
+        summary = "Delete purchase order by ID",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun deleteOrderAsRequest(
         orderId: Long,
         options: DeleteOrderOptions?,
@@ -464,17 +753,28 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.deleteOrder",
-            operationId = "deleteOrder",
-            urlTemplate = "/store/order/{orderId}",
+            metadata = DELETE_ORDER_METADATA,
         )
     }
 
     /**
      * Exports every order as JSON Lines, with an item schema beside the array schema
+     *
+     * - Tags: store
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "exportOrderLines",
+        method = "GET",
+        urlTemplate = "/store/orders/lines",
+        tags = ["store"],
+        summary = "Exports every order as JSON Lines, with an item schema beside the array schema",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun exportOrderLinesStream(
         options: ExportOrderLinesOptions?,
         streamOptions: StreamOptions?,
@@ -485,7 +785,21 @@ class StoreApi :
             streamOptions = streamOptions,
         )
 
-    /** Builds the request of [exportOrderLinesStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [exportOrderLinesStream] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "exportOrderLines",
+        method = "GET",
+        urlTemplate = "/store/orders/lines",
+        tags = ["store"],
+        summary = "Exports every order as JSON Lines, with an item schema beside the array schema",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun exportOrderLinesStreamAsRequest(
         options: ExportOrderLinesOptions?,
         streamOptions: StreamOptions?,
@@ -513,17 +827,28 @@ class StoreApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
-            operationId = "exportOrderLines",
-            urlTemplate = "/store/orders/lines",
+            metadata = EXPORT_ORDER_LINES_METADATA,
         )
     }
 
     /**
      * Exports every order as a multipart/mixed body, one order per part
+     *
+     * - Tags: store
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "exportOrderParts",
+        method = "GET",
+        urlTemplate = "/store/orders/parts",
+        tags = ["store"],
+        summary = "Exports every order as a multipart/mixed body, one order per part",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun exportOrderPartsStream(
         options: ExportOrderPartsOptions?,
         streamOptions: StreamOptions?,
@@ -534,7 +859,21 @@ class StoreApi :
             streamOptions = streamOptions,
         )
 
-    /** Builds the request of [exportOrderPartsStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [exportOrderPartsStream] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "exportOrderParts",
+        method = "GET",
+        urlTemplate = "/store/orders/parts",
+        tags = ["store"],
+        summary = "Exports every order as a multipart/mixed body, one order per part",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun exportOrderPartsStreamAsRequest(
         options: ExportOrderPartsOptions?,
         streamOptions: StreamOptions?,
@@ -562,17 +901,28 @@ class StoreApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
-            operationId = "exportOrderParts",
-            urlTemplate = "/store/orders/parts",
+            metadata = EXPORT_ORDER_PARTS_METADATA,
         )
     }
 
     /**
      * Exports every order as JSON Lines
+     *
+     * - Tags: store
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "exportOrders",
+        method = "GET",
+        urlTemplate = "/store/orders/export",
+        tags = ["store"],
+        summary = "Exports every order as JSON Lines",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun exportOrdersStream(
         options: ExportOrdersOptions?,
         streamOptions: StreamOptions?,
@@ -583,7 +933,21 @@ class StoreApi :
             streamOptions = streamOptions,
         )
 
-    /** Builds the request of [exportOrdersStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [exportOrdersStream] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "exportOrders",
+        method = "GET",
+        urlTemplate = "/store/orders/export",
+        tags = ["store"],
+        summary = "Exports every order as JSON Lines",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun exportOrdersStreamAsRequest(
         options: ExportOrdersOptions?,
         streamOptions: StreamOptions?,
@@ -611,17 +975,28 @@ class StoreApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
-            operationId = "exportOrders",
-            urlTemplate = "/store/orders/export",
+            metadata = EXPORT_ORDERS_METADATA,
         )
     }
 
     /**
      * Exports every order as a JSON text sequence
+     *
+     * - Tags: store
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "exportOrdersSequence",
+        method = "GET",
+        urlTemplate = "/store/orders/sequence",
+        tags = ["store"],
+        summary = "Exports every order as a JSON text sequence",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun exportOrdersSequenceStream(
         options: ExportOrdersSequenceOptions?,
         streamOptions: StreamOptions?,
@@ -633,7 +1008,21 @@ class StoreApi :
             streamOptions = streamOptions,
         )
 
-    /** Builds the request of [exportOrdersSequenceStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [exportOrdersSequenceStream] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "exportOrdersSequence",
+        method = "GET",
+        urlTemplate = "/store/orders/sequence",
+        tags = ["store"],
+        summary = "Exports every order as a JSON text sequence",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun exportOrdersSequenceStreamAsRequest(
         options: ExportOrdersSequenceOptions?,
         streamOptions: StreamOptions?,
@@ -661,16 +1050,27 @@ class StoreApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
-            operationId = "exportOrdersSequence",
-            urlTemplate = "/store/orders/sequence",
+            metadata = EXPORT_ORDERS_SEQUENCE_METADATA,
         )
     }
 
     /**
      * Export the shelves, answering with the file or with the receipt of an export that was accepted
+     *
+     * - Tags: store
      * @return ExportShelvesResponse
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "exportShelves",
+        method = "GET",
+        urlTemplate = "/store/shelf-export",
+        tags = ["store"],
+        summary = "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun exportShelves(options: ExportShelvesOptions?): ExportShelvesResponse =
         exportShelvesWithHttpInfo(
             options,
@@ -685,7 +1085,19 @@ class StoreApi :
 
     /**
      * Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "exportShelves",
+        method = "GET",
+        urlTemplate = "/store/shelf-export",
+        tags = ["store"],
+        summary = "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun exportShelvesWithHttpInfo(options: ExportShelvesOptions?): ApiResult<ExportShelvesResponse> =
         invokeForResult<ExportShelvesResponse>(
             exportShelvesDescribed(options),
@@ -700,7 +1112,21 @@ class StoreApi :
             },
         )
 
-    /** Builds the request of [exportShelves] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [exportShelves] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "exportShelves",
+        method = "GET",
+        urlTemplate = "/store/shelf-export",
+        tags = ["store"],
+        summary = "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun exportShelvesAsRequest(options: ExportShelvesOptions?): BuiltRequest = buildRequest(exportShelvesDescribed(options))
 
     // Checks the arguments of exportShelves and describes its call, for every method that sends or builds it.
@@ -726,19 +1152,44 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.exportShelves",
-            operationId = "exportShelves",
-            urlTemplate = "/store/shelf-export",
+            metadata = EXPORT_SHELVES_METADATA,
         )
     }
 
-    /** Same as [exportShelves] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [exportShelves] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "exportShelves",
+        method = "GET",
+        urlTemplate = "/store/shelf-export",
+        tags = ["store"],
+        summary = "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun exportShelvesWithStreamingResponse(options: ExportShelvesOptions?): ByteStream = openStream(exportShelvesDescribed(options))
 
     /**
      * Returns the latest order change, or streams the changes as server-sent events
+     *
+     * - Tags: store
      * @return Order
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "followOrders",
+        method = "GET",
+        urlTemplate = "/store/orders/feed",
+        tags = ["store"],
+        summary = "Returns the latest order change, or streams the changes as server-sent events",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun followOrders(options: FollowOrdersOptions?): Order =
         followOrdersWithHttpInfo(
             options,
@@ -753,13 +1204,39 @@ class StoreApi :
 
     /**
      * Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "followOrders",
+        method = "GET",
+        urlTemplate = "/store/orders/feed",
+        tags = ["store"],
+        summary = "Returns the latest order change, or streams the changes as server-sent events",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun followOrdersWithHttpInfo(options: FollowOrdersOptions?): ApiResult<Order> =
         invokeForResult<Order>(
             followOrdersDescribed(options),
         )
 
-    /** Builds the request of [followOrders] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [followOrders] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "followOrders",
+        method = "GET",
+        urlTemplate = "/store/orders/feed",
+        tags = ["store"],
+        summary = "Returns the latest order change, or streams the changes as server-sent events",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun followOrdersAsRequest(options: FollowOrdersOptions?): BuiltRequest = buildRequest(followOrdersDescribed(options))
 
     // Checks the arguments of followOrders and describes its call, for every method that sends or builds it.
@@ -785,20 +1262,45 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.followOrders",
-            operationId = "followOrders",
-            urlTemplate = "/store/orders/feed",
+            metadata = FOLLOW_ORDERS_METADATA,
         )
     }
 
-    /** Same as [followOrders] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [followOrders] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "followOrders",
+        method = "GET",
+        urlTemplate = "/store/orders/feed",
+        tags = ["store"],
+        summary = "Returns the latest order change, or streams the changes as server-sent events",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun followOrdersWithStreamingResponse(options: FollowOrdersOptions?): ByteStream = openStream(followOrdersDescribed(options))
 
     /**
      * Returns the latest order change, or streams the changes as server-sent events
+     *
+     * - Tags: store
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "followOrders",
+        method = "GET",
+        urlTemplate = "/store/orders/feed",
+        tags = ["store"],
+        summary = "Returns the latest order change, or streams the changes as server-sent events",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun followOrdersStream(
         options: FollowOrdersOptions?,
         streamOptions: StreamOptions?,
@@ -810,7 +1312,21 @@ class StoreApi :
             streamOptions = streamOptions,
         )
 
-    /** Builds the request of [followOrdersStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [followOrdersStream] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "followOrders",
+        method = "GET",
+        urlTemplate = "/store/orders/feed",
+        tags = ["store"],
+        summary = "Returns the latest order change, or streams the changes as server-sent events",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun followOrdersStreamAsRequest(
         options: FollowOrdersOptions?,
         streamOptions: StreamOptions?,
@@ -838,17 +1354,38 @@ class StoreApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
-            operationId = "followOrders",
-            urlTemplate = "/store/orders/feed",
+            metadata = FOLLOW_ORDERS_METADATA,
         )
     }
 
     /**
      * Read the audit trail, which needs a bearer token and an API key together
+     *
+     * - Tags: store
+     * - Security: petStoreBearer and apiKeyHeader
      * One security requirement that names two schemes, so a request carries both credentials.
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getAuditTrail",
+        method = "GET",
+        urlTemplate = "/store/audit",
+        tags = ["store"],
+        summary = "Read the audit trail, which needs a bearer token and an API key together",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []), com.example.petstore.OperationDetails
+                            .Requirement("apiKeyHeader", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getAuditTrail(options: GetAuditTrailOptions?): ApiResponse =
         getAuditTrailWithHttpInfo(
             options,
@@ -863,13 +1400,59 @@ class StoreApi :
 
     /**
      * Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Security: petStoreBearer and apiKeyHeader
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getAuditTrail",
+        method = "GET",
+        urlTemplate = "/store/audit",
+        tags = ["store"],
+        summary = "Read the audit trail, which needs a bearer token and an API key together",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []), com.example.petstore.OperationDetails
+                            .Requirement("apiKeyHeader", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getAuditTrailWithHttpInfo(options: GetAuditTrailOptions?): ApiResult<ApiResponse> =
         invokeForResult<ApiResponse>(
             getAuditTrailDescribed(options),
         )
 
-    /** Builds the request of [getAuditTrail] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getAuditTrail] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     * - Security: petStoreBearer and apiKeyHeader
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getAuditTrail",
+        method = "GET",
+        urlTemplate = "/store/audit",
+        tags = ["store"],
+        summary = "Read the audit trail, which needs a bearer token and an API key together",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []), com.example.petstore.OperationDetails
+                            .Requirement("apiKeyHeader", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getAuditTrailAsRequest(options: GetAuditTrailOptions?): BuiltRequest = buildRequest(getAuditTrailDescribed(options))
 
     // Checks the arguments of getAuditTrail and describes its call, for every method that sends or builds it.
@@ -895,21 +1478,56 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getAuditTrail",
-            operationId = "getAuditTrail",
-            urlTemplate = "/store/audit",
+            metadata = GET_AUDIT_TRAIL_METADATA,
         )
     }
 
-    /** Same as [getAuditTrail] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getAuditTrail] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     * - Security: petStoreBearer and apiKeyHeader
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getAuditTrail",
+        method = "GET",
+        urlTemplate = "/store/audit",
+        tags = ["store"],
+        summary = "Read the audit trail, which needs a bearer token and an API key together",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []), com.example.petstore.OperationDetails
+                            .Requirement("apiKeyHeader", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getAuditTrailWithStreamingResponse(options: GetAuditTrailOptions?): ByteStream = openStream(getAuditTrailDescribed(options))
 
     /**
      * Echoes a swatch supplied via path, query and header parameters.
+     *
+     * - Tags: store
      * @param pathSwatch  (required)
      * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Category
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getBySwatch",
+        method = "GET",
+        urlTemplate = "/store/by-swatch/{pathSwatch}",
+        tags = ["store"],
+        summary = "Echoes a swatch supplied via path, query and header parameters.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getBySwatch(
         pathSwatch: Swatch,
         options: GetBySwatchOptions?,
@@ -928,7 +1546,19 @@ class StoreApi :
 
     /**
      * Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getBySwatch",
+        method = "GET",
+        urlTemplate = "/store/by-swatch/{pathSwatch}",
+        tags = ["store"],
+        summary = "Echoes a swatch supplied via path, query and header parameters.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getBySwatchWithHttpInfo(
         pathSwatch: Swatch,
         options: GetBySwatchOptions?,
@@ -937,7 +1567,21 @@ class StoreApi :
             getBySwatchDescribed(pathSwatch, options),
         )
 
-    /** Builds the request of [getBySwatch] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getBySwatch] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getBySwatch",
+        method = "GET",
+        urlTemplate = "/store/by-swatch/{pathSwatch}",
+        tags = ["store"],
+        summary = "Echoes a swatch supplied via path, query and header parameters.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getBySwatchAsRequest(
         pathSwatch: Swatch,
         options: GetBySwatchOptions?,
@@ -983,12 +1627,25 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getBySwatch",
-            operationId = "getBySwatch",
-            urlTemplate = "/store/by-swatch/{pathSwatch}",
+            metadata = GET_BY_SWATCH_METADATA,
         )
     }
 
-    /** Same as [getBySwatch] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getBySwatch] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getBySwatch",
+        method = "GET",
+        urlTemplate = "/store/by-swatch/{pathSwatch}",
+        tags = ["store"],
+        summary = "Echoes a swatch supplied via path, query and header parameters.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getBySwatchWithStreamingResponse(
         pathSwatch: Swatch,
         options: GetBySwatchOptions?,
@@ -996,9 +1653,21 @@ class StoreApi :
 
     /**
      * Returns a model exercising schema defaults on deserialize.
+     *
+     * - Tags: store
      * @return Defaults
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getDefaults",
+        method = "GET",
+        urlTemplate = "/store/defaults",
+        tags = ["store"],
+        summary = "Returns a model exercising schema defaults on deserialize.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getDefaults(options: GetDefaultsOptions?): Defaults =
         getDefaultsWithHttpInfo(
             options,
@@ -1013,13 +1682,39 @@ class StoreApi :
 
     /**
      * Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getDefaults",
+        method = "GET",
+        urlTemplate = "/store/defaults",
+        tags = ["store"],
+        summary = "Returns a model exercising schema defaults on deserialize.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getDefaultsWithHttpInfo(options: GetDefaultsOptions?): ApiResult<Defaults> =
         invokeForResult<Defaults>(
             getDefaultsDescribed(options),
         )
 
-    /** Builds the request of [getDefaults] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getDefaults] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getDefaults",
+        method = "GET",
+        urlTemplate = "/store/defaults",
+        tags = ["store"],
+        summary = "Returns a model exercising schema defaults on deserialize.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getDefaultsAsRequest(options: GetDefaultsOptions?): BuiltRequest = buildRequest(getDefaultsDescribed(options))
 
     // Checks the arguments of getDefaults and describes its call, for every method that sends or builds it.
@@ -1045,19 +1740,44 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getDefaults",
-            operationId = "getDefaults",
-            urlTemplate = "/store/defaults",
+            metadata = GET_DEFAULTS_METADATA,
         )
     }
 
-    /** Same as [getDefaults] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getDefaults] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getDefaults",
+        method = "GET",
+        urlTemplate = "/store/defaults",
+        tags = ["store"],
+        summary = "Returns a model exercising schema defaults on deserialize.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getDefaultsWithStreamingResponse(options: GetDefaultsOptions?): ByteStream = openStream(getDefaultsDescribed(options))
 
     /**
      * Returns a department (mutual-recursion codegen fixture).
+     *
+     * - Tags: store
      * @return Department
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getDepartment",
+        method = "GET",
+        urlTemplate = "/store/department",
+        tags = ["store"],
+        summary = "Returns a department (mutual-recursion codegen fixture).",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getDepartment(options: GetDepartmentOptions?): Department =
         getDepartmentWithHttpInfo(
             options,
@@ -1072,13 +1792,39 @@ class StoreApi :
 
     /**
      * Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getDepartment",
+        method = "GET",
+        urlTemplate = "/store/department",
+        tags = ["store"],
+        summary = "Returns a department (mutual-recursion codegen fixture).",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getDepartmentWithHttpInfo(options: GetDepartmentOptions?): ApiResult<Department> =
         invokeForResult<Department>(
             getDepartmentDescribed(options),
         )
 
-    /** Builds the request of [getDepartment] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getDepartment] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getDepartment",
+        method = "GET",
+        urlTemplate = "/store/department",
+        tags = ["store"],
+        summary = "Returns a department (mutual-recursion codegen fixture).",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getDepartmentAsRequest(options: GetDepartmentOptions?): BuiltRequest = buildRequest(getDepartmentDescribed(options))
 
     // Checks the arguments of getDepartment and describes its call, for every method that sends or builds it.
@@ -1104,19 +1850,44 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getDepartment",
-            operationId = "getDepartment",
-            urlTemplate = "/store/department",
+            metadata = GET_DEPARTMENT_METADATA,
         )
     }
 
-    /** Same as [getDepartment] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getDepartment] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getDepartment",
+        method = "GET",
+        urlTemplate = "/store/department",
+        tags = ["store"],
+        summary = "Returns a department (mutual-recursion codegen fixture).",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getDepartmentWithStreamingResponse(options: GetDepartmentOptions?): ByteStream = openStream(getDepartmentDescribed(options))
 
     /**
      * Returns categories grouped into an array of string-keyed maps.
+     *
+     * - Tags: store
      * @return List<Map<String, Category>>
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getGroupedCategories",
+        method = "GET",
+        urlTemplate = "/store/grouped-categories",
+        tags = ["store"],
+        summary = "Returns categories grouped into an array of string-keyed maps.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getGroupedCategories(options: GetGroupedCategoriesOptions?): List<Map<String, Category>> =
         getGroupedCategoriesWithHttpInfo(
             options,
@@ -1131,13 +1902,39 @@ class StoreApi :
 
     /**
      * Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getGroupedCategories",
+        method = "GET",
+        urlTemplate = "/store/grouped-categories",
+        tags = ["store"],
+        summary = "Returns categories grouped into an array of string-keyed maps.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getGroupedCategoriesWithHttpInfo(options: GetGroupedCategoriesOptions?): ApiResult<List<Map<String, Category>>> =
         invokeForResult<List<Map<String, Category>>>(
             getGroupedCategoriesDescribed(options),
         )
 
-    /** Builds the request of [getGroupedCategories] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getGroupedCategories] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getGroupedCategories",
+        method = "GET",
+        urlTemplate = "/store/grouped-categories",
+        tags = ["store"],
+        summary = "Returns categories grouped into an array of string-keyed maps.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getGroupedCategoriesAsRequest(options: GetGroupedCategoriesOptions?): BuiltRequest = buildRequest(getGroupedCategoriesDescribed(options))
 
     // Checks the arguments of getGroupedCategories and describes its call, for every method that sends or builds it.
@@ -1163,19 +1960,44 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getGroupedCategories",
-            operationId = "getGroupedCategories",
-            urlTemplate = "/store/grouped-categories",
+            metadata = GET_GROUPED_CATEGORIES_METADATA,
         )
     }
 
-    /** Same as [getGroupedCategories] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getGroupedCategories] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getGroupedCategories",
+        method = "GET",
+        urlTemplate = "/store/grouped-categories",
+        tags = ["store"],
+        summary = "Returns categories grouped into an array of string-keyed maps.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getGroupedCategoriesWithStreamingResponse(options: GetGroupedCategoriesOptions?): ByteStream = openStream(getGroupedCategoriesDescribed(options))
 
     /**
      * Returns pet inventories by status
+     *
+     * - Tags: store
      * @return Map<String, Int>
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getInventory",
+        method = "GET",
+        urlTemplate = "/store/inventory",
+        tags = ["store"],
+        summary = "Returns pet inventories by status",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getInventory(options: GetInventoryOptions?): Map<String, Int> =
         getInventoryWithHttpInfo(
             options,
@@ -1190,13 +2012,39 @@ class StoreApi :
 
     /**
      * Returns pet inventories by status, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getInventory",
+        method = "GET",
+        urlTemplate = "/store/inventory",
+        tags = ["store"],
+        summary = "Returns pet inventories by status",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getInventoryWithHttpInfo(options: GetInventoryOptions?): ApiResult<Map<String, Int>> =
         invokeForResult<Map<String, Int>>(
             getInventoryDescribed(options),
         )
 
-    /** Builds the request of [getInventory] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getInventory] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getInventory",
+        method = "GET",
+        urlTemplate = "/store/inventory",
+        tags = ["store"],
+        summary = "Returns pet inventories by status",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getInventoryAsRequest(options: GetInventoryOptions?): BuiltRequest = buildRequest(getInventoryDescribed(options))
 
     // Checks the arguments of getInventory and describes its call, for every method that sends or builds it.
@@ -1222,16 +2070,32 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getInventory",
-            operationId = "getInventory",
-            urlTemplate = "/store/inventory",
+            metadata = GET_INVENTORY_METADATA,
         )
     }
 
-    /** Same as [getInventory] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getInventory] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getInventory",
+        method = "GET",
+        urlTemplate = "/store/inventory",
+        tags = ["store"],
+        summary = "Returns pet inventories by status",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getInventoryWithStreamingResponse(options: GetInventoryOptions?): ByteStream = openStream(getInventoryDescribed(options))
 
     /**
      * Read a ledger entry, whose path parameter is named like a local of the generated method
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
      * The query parameter has the wire name of a path parameter, and the path parameter is named path.
      * @param accountId  (required)
      * @param pathParam  (required)
@@ -1239,6 +2103,30 @@ class StoreApi :
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getLedgerEntry",
+        method = "GET",
+        urlTemplate = "/store/ledgers/{accountId}/{path}",
+        tags = ["store"],
+        summary = "Read a ledger entry, whose path parameter is named like a local of the generated method",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getLedgerEntry(
         accountId: String,
         pathParam: String,
@@ -1259,7 +2147,34 @@ class StoreApi :
 
     /**
      * Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getLedgerEntry",
+        method = "GET",
+        urlTemplate = "/store/ledgers/{accountId}/{path}",
+        tags = ["store"],
+        summary = "Read a ledger entry, whose path parameter is named like a local of the generated method",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getLedgerEntryWithHttpInfo(
         accountId: String,
         pathParam: String,
@@ -1269,7 +2184,36 @@ class StoreApi :
             getLedgerEntryDescribed(accountId, pathParam, options),
         )
 
-    /** Builds the request of [getLedgerEntry] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getLedgerEntry] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getLedgerEntry",
+        method = "GET",
+        urlTemplate = "/store/ledgers/{accountId}/{path}",
+        tags = ["store"],
+        summary = "Read a ledger entry, whose path parameter is named like a local of the generated method",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getLedgerEntryAsRequest(
         accountId: String,
         pathParam: String,
@@ -1326,12 +2270,40 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getLedgerEntry",
-            operationId = "getLedgerEntry",
-            urlTemplate = "/store/ledgers/{accountId}/{path}",
+            metadata = GET_LEDGER_ENTRY_METADATA,
         )
     }
 
-    /** Same as [getLedgerEntry] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getLedgerEntry] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getLedgerEntry",
+        method = "GET",
+        urlTemplate = "/store/ledgers/{accountId}/{path}",
+        tags = ["store"],
+        summary = "Read a ledger entry, whose path parameter is named like a local of the generated method",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getLedgerEntryWithStreamingResponse(
         accountId: String,
         pathParam: String,
@@ -1340,9 +2312,21 @@ class StoreApi :
 
     /**
      * Returns a matrix as an array of integer arrays.
+     *
+     * - Tags: store
      * @return List<List<Int>>
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMatrix",
+        method = "GET",
+        urlTemplate = "/store/matrix",
+        tags = ["store"],
+        summary = "Returns a matrix as an array of integer arrays.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getMatrix(options: GetMatrixOptions?): List<List<Int>> =
         getMatrixWithHttpInfo(
             options,
@@ -1357,13 +2341,39 @@ class StoreApi :
 
     /**
      * Returns a matrix as an array of integer arrays, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMatrix",
+        method = "GET",
+        urlTemplate = "/store/matrix",
+        tags = ["store"],
+        summary = "Returns a matrix as an array of integer arrays.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getMatrixWithHttpInfo(options: GetMatrixOptions?): ApiResult<List<List<Int>>> =
         invokeForResult<List<List<Int>>>(
             getMatrixDescribed(options),
         )
 
-    /** Builds the request of [getMatrix] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getMatrix] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMatrix",
+        method = "GET",
+        urlTemplate = "/store/matrix",
+        tags = ["store"],
+        summary = "Returns a matrix as an array of integer arrays.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getMatrixAsRequest(options: GetMatrixOptions?): BuiltRequest = buildRequest(getMatrixDescribed(options))
 
     // Checks the arguments of getMatrix and describes its call, for every method that sends or builds it.
@@ -1389,16 +2399,31 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getMatrix",
-            operationId = "getMatrix",
-            urlTemplate = "/store/matrix",
+            metadata = GET_MATRIX_METADATA,
         )
     }
 
-    /** Same as [getMatrix] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getMatrix] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMatrix",
+        method = "GET",
+        urlTemplate = "/store/matrix",
+        tags = ["store"],
+        summary = "Returns a matrix as an array of integer arrays.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getMatrixWithStreamingResponse(options: GetMatrixOptions?): ByteStream = openStream(getMatrixDescribed(options))
 
     /**
      * Reads a memo from the server its path declares
+     *
+     * - Tags: store
      *
      * Response 200 example: A short memo
      * `{"memoId":"m1","text":"Restock on Friday"}`
@@ -1412,6 +2437,19 @@ class StoreApi :
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      * @throws com.example.petstore.errors.ServerException on HTTP 5XX
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMemo",
+        method = "GET",
+        urlTemplate = "/store/memos/{memoId}",
+        tags = ["store"],
+        summary = "Reads a memo from the server its path declares",
+        deprecated = false,
+        security = [],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-audience", "\"internal-tools\""),
+        ],
+    )
     override suspend fun getMemo(
         memoId: String,
         server: GetMemoServer?,
@@ -1432,7 +2470,22 @@ class StoreApi :
 
     /**
      * Reads a memo from the server its path declares, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMemo",
+        method = "GET",
+        urlTemplate = "/store/memos/{memoId}",
+        tags = ["store"],
+        summary = "Reads a memo from the server its path declares",
+        deprecated = false,
+        security = [],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-audience", "\"internal-tools\""),
+        ],
+    )
     override suspend fun getMemoWithHttpInfo(
         memoId: String,
         server: GetMemoServer?,
@@ -1442,7 +2495,24 @@ class StoreApi :
             getMemoDescribed(memoId, server, options),
         )
 
-    /** Builds the request of [getMemo] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getMemo] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMemo",
+        method = "GET",
+        urlTemplate = "/store/memos/{memoId}",
+        tags = ["store"],
+        summary = "Reads a memo from the server its path declares",
+        deprecated = false,
+        security = [],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-audience", "\"internal-tools\""),
+        ],
+    )
     override suspend fun getMemoAsRequest(
         memoId: String,
         server: GetMemoServer?,
@@ -1493,12 +2563,28 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getMemo",
-            operationId = "getMemo",
-            urlTemplate = "/store/memos/{memoId}",
+            metadata = GET_MEMO_METADATA,
         )
     }
 
-    /** Same as [getMemo] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getMemo] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getMemo",
+        method = "GET",
+        urlTemplate = "/store/memos/{memoId}",
+        tags = ["store"],
+        summary = "Reads a memo from the server its path declares",
+        deprecated = false,
+        security = [],
+        extensions = [
+            com.example.petstore.OperationDetails
+                .Extension("x-audience", "\"internal-tools\""),
+        ],
+    )
     override suspend fun getMemoWithStreamingResponse(
         memoId: String,
         server: GetMemoServer?,
@@ -1507,9 +2593,21 @@ class StoreApi :
 
     /**
      * Reads one exact decimal as the whole response body.
+     *
+     * - Tags: store
      * @return BigDecimal
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getNativeAmount",
+        method = "GET",
+        urlTemplate = "/store/native-values/amount",
+        tags = ["store"],
+        summary = "Reads one exact decimal as the whole response body.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getNativeAmount(options: GetNativeAmountOptions?): BigDecimal =
         getNativeAmountWithHttpInfo(
             options,
@@ -1524,13 +2622,39 @@ class StoreApi :
 
     /**
      * Reads one exact decimal as the whole response body, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getNativeAmount",
+        method = "GET",
+        urlTemplate = "/store/native-values/amount",
+        tags = ["store"],
+        summary = "Reads one exact decimal as the whole response body.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getNativeAmountWithHttpInfo(options: GetNativeAmountOptions?): ApiResult<BigDecimal> =
         invokeForResult<BigDecimal>(
             getNativeAmountDescribed(options),
         )
 
-    /** Builds the request of [getNativeAmount] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getNativeAmount] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getNativeAmount",
+        method = "GET",
+        urlTemplate = "/store/native-values/amount",
+        tags = ["store"],
+        summary = "Reads one exact decimal as the whole response body.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getNativeAmountAsRequest(options: GetNativeAmountOptions?): BuiltRequest = buildRequest(getNativeAmountDescribed(options))
 
     // Checks the arguments of getNativeAmount and describes its call, for every method that sends or builds it.
@@ -1556,20 +2680,45 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getNativeAmount",
-            operationId = "getNativeAmount",
-            urlTemplate = "/store/native-values/amount",
+            metadata = GET_NATIVE_AMOUNT_METADATA,
         )
     }
 
-    /** Same as [getNativeAmount] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getNativeAmount] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getNativeAmount",
+        method = "GET",
+        urlTemplate = "/store/native-values/amount",
+        tags = ["store"],
+        summary = "Reads one exact decimal as the whole response body.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getNativeAmountWithStreamingResponse(options: GetNativeAmountOptions?): ByteStream = openStream(getNativeAmountDescribed(options))
 
     /**
      * Reads values of the formats the SDKs type natively.
+     *
+     * - Tags: store
      * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return NativeValues
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getNativeValues",
+        method = "GET",
+        urlTemplate = "/store/native-values",
+        tags = ["store"],
+        summary = "Reads values of the formats the SDKs type natively.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getNativeValues(options: GetNativeValuesOptions?): NativeValues =
         getNativeValuesWithHttpInfo(
             options,
@@ -1584,13 +2733,39 @@ class StoreApi :
 
     /**
      * Reads values of the formats the SDKs type natively, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getNativeValues",
+        method = "GET",
+        urlTemplate = "/store/native-values",
+        tags = ["store"],
+        summary = "Reads values of the formats the SDKs type natively.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getNativeValuesWithHttpInfo(options: GetNativeValuesOptions?): ApiResult<NativeValues> =
         invokeForResult<NativeValues>(
             getNativeValuesDescribed(options),
         )
 
-    /** Builds the request of [getNativeValues] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getNativeValues] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getNativeValues",
+        method = "GET",
+        urlTemplate = "/store/native-values",
+        tags = ["store"],
+        summary = "Reads values of the formats the SDKs type natively.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getNativeValuesAsRequest(options: GetNativeValuesOptions?): BuiltRequest = buildRequest(getNativeValuesDescribed(options))
 
     // Checks the arguments of getNativeValues and describes its call, for every method that sends or builds it.
@@ -1634,22 +2809,62 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getNativeValues",
-            operationId = "getNativeValues",
-            urlTemplate = "/store/native-values",
+            metadata = GET_NATIVE_VALUES_METADATA,
         )
     }
 
-    /** Same as [getNativeValues] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getNativeValues] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getNativeValues",
+        method = "GET",
+        urlTemplate = "/store/native-values",
+        tags = ["store"],
+        summary = "Reads values of the formats the SDKs type natively.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getNativeValuesWithStreamingResponse(options: GetNativeValuesOptions?): ByteStream = openStream(getNativeValuesDescribed(options))
 
     /**
      * Find purchase order by ID
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
      * @param orderId ID of order to return (required)
      * @return Order
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getOrderById",
+        method = "GET",
+        urlTemplate = "/store/order/{orderId}",
+        tags = ["store"],
+        summary = "Find purchase order by ID",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getOrderById(
         orderId: Long,
         options: GetOrderByIdOptions?,
@@ -1668,7 +2883,34 @@ class StoreApi :
 
     /**
      * Find purchase order by ID, with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getOrderById",
+        method = "GET",
+        urlTemplate = "/store/order/{orderId}",
+        tags = ["store"],
+        summary = "Find purchase order by ID",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getOrderByIdWithHttpInfo(
         orderId: Long,
         options: GetOrderByIdOptions?,
@@ -1677,7 +2919,36 @@ class StoreApi :
             getOrderByIdDescribed(orderId, options),
         )
 
-    /** Builds the request of [getOrderById] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getOrderById] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getOrderById",
+        method = "GET",
+        urlTemplate = "/store/order/{orderId}",
+        tags = ["store"],
+        summary = "Find purchase order by ID",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getOrderByIdAsRequest(
         orderId: Long,
         options: GetOrderByIdOptions?,
@@ -1717,12 +2988,40 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getOrderById",
-            operationId = "getOrderById",
-            urlTemplate = "/store/order/{orderId}",
+            metadata = GET_ORDER_BY_ID_METADATA,
         )
     }
 
-    /** Same as [getOrderById] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getOrderById] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getOrderById",
+        method = "GET",
+        urlTemplate = "/store/order/{orderId}",
+        tags = ["store"],
+        summary = "Find purchase order by ID",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun getOrderByIdWithStreamingResponse(
         orderId: Long,
         options: GetOrderByIdOptions?,
@@ -1730,11 +3029,23 @@ class StoreApi :
 
     /**
      * Find purchase order by tracking id
+     *
+     * - Tags: store
      * @param trackingId  (required)
      * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Order
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getOrderByTrackingId",
+        method = "GET",
+        urlTemplate = "/store/order/by-tracking/{trackingId}",
+        tags = ["store"],
+        summary = "Find purchase order by tracking id",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getOrderByTrackingId(
         trackingId: Uuid,
         options: GetOrderByTrackingIdOptions,
@@ -1753,7 +3064,19 @@ class StoreApi :
 
     /**
      * Find purchase order by tracking id, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getOrderByTrackingId",
+        method = "GET",
+        urlTemplate = "/store/order/by-tracking/{trackingId}",
+        tags = ["store"],
+        summary = "Find purchase order by tracking id",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getOrderByTrackingIdWithHttpInfo(
         trackingId: Uuid,
         options: GetOrderByTrackingIdOptions,
@@ -1762,7 +3085,21 @@ class StoreApi :
             getOrderByTrackingIdDescribed(trackingId, options),
         )
 
-    /** Builds the request of [getOrderByTrackingId] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getOrderByTrackingId] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getOrderByTrackingId",
+        method = "GET",
+        urlTemplate = "/store/order/by-tracking/{trackingId}",
+        tags = ["store"],
+        summary = "Find purchase order by tracking id",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getOrderByTrackingIdAsRequest(
         trackingId: Uuid,
         options: GetOrderByTrackingIdOptions,
@@ -1810,12 +3147,25 @@ class StoreApi :
             requestUrl = options.requestUrl,
             shouldRetry = options.shouldRetry,
             operation = "StoreApi.getOrderByTrackingId",
-            operationId = "getOrderByTrackingId",
-            urlTemplate = "/store/order/by-tracking/{trackingId}",
+            metadata = GET_ORDER_BY_TRACKING_ID_METADATA,
         )
     }
 
-    /** Same as [getOrderByTrackingId] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getOrderByTrackingId] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getOrderByTrackingId",
+        method = "GET",
+        urlTemplate = "/store/order/by-tracking/{trackingId}",
+        tags = ["store"],
+        summary = "Find purchase order by tracking id",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getOrderByTrackingIdWithStreamingResponse(
         trackingId: Uuid,
         options: GetOrderByTrackingIdOptions,
@@ -1823,10 +3173,22 @@ class StoreApi :
 
     /**
      * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
+     *
+     * - Tags: store
      * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return StockItem
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getStockItem",
+        method = "GET",
+        urlTemplate = "/store/stock-item",
+        tags = ["store"],
+        summary = "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getStockItem(options: GetStockItemOptions?): StockItem =
         getStockItemWithHttpInfo(
             options,
@@ -1841,13 +3203,39 @@ class StoreApi :
 
     /**
      * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getStockItem",
+        method = "GET",
+        urlTemplate = "/store/stock-item",
+        tags = ["store"],
+        summary = "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getStockItemWithHttpInfo(options: GetStockItemOptions?): ApiResult<StockItem> =
         invokeForResult<StockItem>(
             getStockItemDescribed(options),
         )
 
-    /** Builds the request of [getStockItem] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getStockItem] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getStockItem",
+        method = "GET",
+        urlTemplate = "/store/stock-item",
+        tags = ["store"],
+        summary = "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getStockItemAsRequest(options: GetStockItemOptions?): BuiltRequest = buildRequest(getStockItemDescribed(options))
 
     // Checks the arguments of getStockItem and describes its call, for every method that sends or builds it.
@@ -1876,19 +3264,44 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getStockItem",
-            operationId = "getStockItem",
-            urlTemplate = "/store/stock-item",
+            metadata = GET_STOCK_ITEM_METADATA,
         )
     }
 
-    /** Same as [getStockItem] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getStockItem] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getStockItem",
+        method = "GET",
+        urlTemplate = "/store/stock-item",
+        tags = ["store"],
+        summary = "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getStockItemWithStreamingResponse(options: GetStockItemOptions?): ByteStream = openStream(getStockItemDescribed(options))
 
     /**
      * Returns a bare enum (value-type response codegen fixture).
+     *
+     * - Tags: store
      * @return Swatch
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getSwatch",
+        method = "GET",
+        urlTemplate = "/store/swatch",
+        tags = ["store"],
+        summary = "Returns a bare enum (value-type response codegen fixture).",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getSwatch(options: GetSwatchOptions?): Swatch =
         getSwatchWithHttpInfo(
             options,
@@ -1903,13 +3316,39 @@ class StoreApi :
 
     /**
      * Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getSwatch",
+        method = "GET",
+        urlTemplate = "/store/swatch",
+        tags = ["store"],
+        summary = "Returns a bare enum (value-type response codegen fixture).",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getSwatchWithHttpInfo(options: GetSwatchOptions?): ApiResult<Swatch> =
         invokeForResult<Swatch>(
             getSwatchDescribed(options),
         )
 
-    /** Builds the request of [getSwatch] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getSwatch] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getSwatch",
+        method = "GET",
+        urlTemplate = "/store/swatch",
+        tags = ["store"],
+        summary = "Returns a bare enum (value-type response codegen fixture).",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getSwatchAsRequest(options: GetSwatchOptions?): BuiltRequest = buildRequest(getSwatchDescribed(options))
 
     // Checks the arguments of getSwatch and describes its call, for every method that sends or builds it.
@@ -1935,19 +3374,44 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getSwatch",
-            operationId = "getSwatch",
-            urlTemplate = "/store/swatch",
+            metadata = GET_SWATCH_METADATA,
         )
     }
 
-    /** Same as [getSwatch] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getSwatch] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getSwatch",
+        method = "GET",
+        urlTemplate = "/store/swatch",
+        tags = ["store"],
+        summary = "Returns a bare enum (value-type response codegen fixture).",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getSwatchWithStreamingResponse(options: GetSwatchOptions?): ByteStream = openStream(getSwatchDescribed(options))
 
     /**
      * Returns swatches grouped as an array of string-keyed enum maps.
+     *
+     * - Tags: store
      * @return List<Map<String, Swatch>>
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getSwatchGroups",
+        method = "GET",
+        urlTemplate = "/store/swatch-groups",
+        tags = ["store"],
+        summary = "Returns swatches grouped as an array of string-keyed enum maps.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getSwatchGroups(options: GetSwatchGroupsOptions?): List<Map<String, Swatch>> =
         getSwatchGroupsWithHttpInfo(
             options,
@@ -1962,13 +3426,39 @@ class StoreApi :
 
     /**
      * Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getSwatchGroups",
+        method = "GET",
+        urlTemplate = "/store/swatch-groups",
+        tags = ["store"],
+        summary = "Returns swatches grouped as an array of string-keyed enum maps.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getSwatchGroupsWithHttpInfo(options: GetSwatchGroupsOptions?): ApiResult<List<Map<String, Swatch>>> =
         invokeForResult<List<Map<String, Swatch>>>(
             getSwatchGroupsDescribed(options),
         )
 
-    /** Builds the request of [getSwatchGroups] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getSwatchGroups] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getSwatchGroups",
+        method = "GET",
+        urlTemplate = "/store/swatch-groups",
+        tags = ["store"],
+        summary = "Returns swatches grouped as an array of string-keyed enum maps.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getSwatchGroupsAsRequest(options: GetSwatchGroupsOptions?): BuiltRequest = buildRequest(getSwatchGroupsDescribed(options))
 
     // Checks the arguments of getSwatchGroups and describes its call, for every method that sends or builds it.
@@ -1994,19 +3484,44 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getSwatchGroups",
-            operationId = "getSwatchGroups",
-            urlTemplate = "/store/swatch-groups",
+            metadata = GET_SWATCH_GROUPS_METADATA,
         )
     }
 
-    /** Same as [getSwatchGroups] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getSwatchGroups] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getSwatchGroups",
+        method = "GET",
+        urlTemplate = "/store/swatch-groups",
+        tags = ["store"],
+        summary = "Returns swatches grouped as an array of string-keyed enum maps.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getSwatchGroupsWithStreamingResponse(options: GetSwatchGroupsOptions?): ByteStream = openStream(getSwatchGroupsDescribed(options))
 
     /**
      * Returns timestamps grouped as an array of string-keyed maps.
+     *
+     * - Tags: store
      * @return List<Map<String, OffsetDateTime>>
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getTimestampGroups",
+        method = "GET",
+        urlTemplate = "/store/timestamp-groups",
+        tags = ["store"],
+        summary = "Returns timestamps grouped as an array of string-keyed maps.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getTimestampGroups(options: GetTimestampGroupsOptions?): List<Map<String, OffsetDateTime>> =
         getTimestampGroupsWithHttpInfo(
             options,
@@ -2021,13 +3536,39 @@ class StoreApi :
 
     /**
      * Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getTimestampGroups",
+        method = "GET",
+        urlTemplate = "/store/timestamp-groups",
+        tags = ["store"],
+        summary = "Returns timestamps grouped as an array of string-keyed maps.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getTimestampGroupsWithHttpInfo(options: GetTimestampGroupsOptions?): ApiResult<List<Map<String, OffsetDateTime>>> =
         invokeForResult<List<Map<String, OffsetDateTime>>>(
             getTimestampGroupsDescribed(options),
         )
 
-    /** Builds the request of [getTimestampGroups] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getTimestampGroups] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getTimestampGroups",
+        method = "GET",
+        urlTemplate = "/store/timestamp-groups",
+        tags = ["store"],
+        summary = "Returns timestamps grouped as an array of string-keyed maps.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getTimestampGroupsAsRequest(options: GetTimestampGroupsOptions?): BuiltRequest = buildRequest(getTimestampGroupsDescribed(options))
 
     // Checks the arguments of getTimestampGroups and describes its call, for every method that sends or builds it.
@@ -2053,19 +3594,44 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getTimestampGroups",
-            operationId = "getTimestampGroups",
-            urlTemplate = "/store/timestamp-groups",
+            metadata = GET_TIMESTAMP_GROUPS_METADATA,
         )
     }
 
-    /** Same as [getTimestampGroups] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getTimestampGroups] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getTimestampGroups",
+        method = "GET",
+        urlTemplate = "/store/timestamp-groups",
+        tags = ["store"],
+        summary = "Returns timestamps grouped as an array of string-keyed maps.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getTimestampGroupsWithStreamingResponse(options: GetTimestampGroupsOptions?): ByteStream = openStream(getTimestampGroupsDescribed(options))
 
     /**
      * Returns a self-referential tree (recursive-type codegen fixture)
+     *
+     * - Tags: store
      * @return TreeNode
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getTree",
+        method = "GET",
+        urlTemplate = "/store/tree",
+        tags = ["store"],
+        summary = "Returns a self-referential tree (recursive-type codegen fixture)",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getTree(options: GetTreeOptions?): TreeNode =
         getTreeWithHttpInfo(
             options,
@@ -2080,13 +3646,39 @@ class StoreApi :
 
     /**
      * Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getTree",
+        method = "GET",
+        urlTemplate = "/store/tree",
+        tags = ["store"],
+        summary = "Returns a self-referential tree (recursive-type codegen fixture)",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getTreeWithHttpInfo(options: GetTreeOptions?): ApiResult<TreeNode> =
         invokeForResult<TreeNode>(
             getTreeDescribed(options),
         )
 
-    /** Builds the request of [getTree] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getTree] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getTree",
+        method = "GET",
+        urlTemplate = "/store/tree",
+        tags = ["store"],
+        summary = "Returns a self-referential tree (recursive-type codegen fixture)",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getTreeAsRequest(options: GetTreeOptions?): BuiltRequest = buildRequest(getTreeDescribed(options))
 
     // Checks the arguments of getTree and describes its call, for every method that sends or builds it.
@@ -2112,16 +3704,31 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.getTree",
-            operationId = "getTree",
-            urlTemplate = "/store/tree",
+            metadata = GET_TREE_METADATA,
         )
     }
 
-    /** Same as [getTree] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getTree] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getTree",
+        method = "GET",
+        urlTemplate = "/store/tree",
+        tags = ["store"],
+        summary = "Returns a self-referential tree (recursive-type codegen fixture)",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getTreeWithStreamingResponse(options: GetTreeOptions?): ByteStream = openStream(getTreeDescribed(options))
 
     /**
      * Reads a workspace
+     *
+     * - Tags: store
      *
      * Response 200 example: Example
      * `{"accept":"* / *"}`
@@ -2130,6 +3737,16 @@ class StoreApi :
      * @return Workspace
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getWorkspace",
+        method = "GET",
+        urlTemplate = "/store/workspaces/{quote}",
+        tags = ["store"],
+        summary = "Reads a workspace",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getWorkspace(
         quote: String,
         options: GetWorkspaceOptions,
@@ -2148,7 +3765,19 @@ class StoreApi :
 
     /**
      * Reads a workspace, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "getWorkspace",
+        method = "GET",
+        urlTemplate = "/store/workspaces/{quote}",
+        tags = ["store"],
+        summary = "Reads a workspace",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getWorkspaceWithHttpInfo(
         quote: String,
         options: GetWorkspaceOptions,
@@ -2157,7 +3786,21 @@ class StoreApi :
             getWorkspaceDescribed(quote, options),
         )
 
-    /** Builds the request of [getWorkspace] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [getWorkspace] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getWorkspace",
+        method = "GET",
+        urlTemplate = "/store/workspaces/{quote}",
+        tags = ["store"],
+        summary = "Reads a workspace",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getWorkspaceAsRequest(
         quote: String,
         options: GetWorkspaceOptions,
@@ -2207,12 +3850,25 @@ class StoreApi :
             requestUrl = options.requestUrl,
             shouldRetry = options.shouldRetry,
             operation = "StoreApi.getWorkspace",
-            operationId = "getWorkspace",
-            urlTemplate = "/store/workspaces/{quote}",
+            metadata = GET_WORKSPACE_METADATA,
         )
     }
 
-    /** Same as [getWorkspace] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [getWorkspace] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "getWorkspace",
+        method = "GET",
+        urlTemplate = "/store/workspaces/{quote}",
+        tags = ["store"],
+        summary = "Reads a workspace",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun getWorkspaceWithStreamingResponse(
         quote: String,
         options: GetWorkspaceOptions,
@@ -2220,11 +3876,23 @@ class StoreApi :
 
     /**
      * Checks that a memo exists with a HEAD request
+     *
+     * - Tags: store
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "headMemo",
+        method = "HEAD",
+        urlTemplate = "/store/memos/{memoId}/revisions",
+        tags = ["store"],
+        summary = "Checks that a memo exists with a HEAD request",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun headMemo(
         memoId: String,
         options: HeadMemoOptions?,
@@ -2237,7 +3905,19 @@ class StoreApi :
 
     /**
      * Checks that a memo exists with a HEAD request, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "headMemo",
+        method = "HEAD",
+        urlTemplate = "/store/memos/{memoId}/revisions",
+        tags = ["store"],
+        summary = "Checks that a memo exists with a HEAD request",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun headMemoWithHttpInfo(
         memoId: String,
         options: HeadMemoOptions?,
@@ -2246,7 +3926,21 @@ class StoreApi :
             headMemoDescribed(memoId, options),
         )
 
-    /** Builds the request of [headMemo] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [headMemo] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "headMemo",
+        method = "HEAD",
+        urlTemplate = "/store/memos/{memoId}/revisions",
+        tags = ["store"],
+        summary = "Checks that a memo exists with a HEAD request",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun headMemoAsRequest(
         memoId: String,
         options: HeadMemoOptions?,
@@ -2289,16 +3983,27 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.headMemo",
-            operationId = "headMemo",
-            urlTemplate = "/store/memos/{memoId}/revisions",
+            metadata = HEAD_MEMO_METADATA,
         )
     }
 
     /**
      * Reads a list of exact decimals as the whole response body.
+     *
+     * - Tags: store
      * @return List<BigDecimal>
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "listNativeAmounts",
+        method = "GET",
+        urlTemplate = "/store/native-values/amounts",
+        tags = ["store"],
+        summary = "Reads a list of exact decimals as the whole response body.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun listNativeAmounts(options: ListNativeAmountsOptions?): List<BigDecimal> =
         listNativeAmountsWithHttpInfo(
             options,
@@ -2313,13 +4018,39 @@ class StoreApi :
 
     /**
      * Reads a list of exact decimals as the whole response body, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "listNativeAmounts",
+        method = "GET",
+        urlTemplate = "/store/native-values/amounts",
+        tags = ["store"],
+        summary = "Reads a list of exact decimals as the whole response body.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun listNativeAmountsWithHttpInfo(options: ListNativeAmountsOptions?): ApiResult<List<BigDecimal>> =
         invokeForResult<List<BigDecimal>>(
             listNativeAmountsDescribed(options),
         )
 
-    /** Builds the request of [listNativeAmounts] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [listNativeAmounts] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "listNativeAmounts",
+        method = "GET",
+        urlTemplate = "/store/native-values/amounts",
+        tags = ["store"],
+        summary = "Reads a list of exact decimals as the whole response body.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun listNativeAmountsAsRequest(options: ListNativeAmountsOptions?): BuiltRequest = buildRequest(listNativeAmountsDescribed(options))
 
     // Checks the arguments of listNativeAmounts and describes its call, for every method that sends or builds it.
@@ -2345,20 +4076,45 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.listNativeAmounts",
-            operationId = "listNativeAmounts",
-            urlTemplate = "/store/native-values/amounts",
+            metadata = LIST_NATIVE_AMOUNTS_METADATA,
         )
     }
 
-    /** Same as [listNativeAmounts] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [listNativeAmounts] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "listNativeAmounts",
+        method = "GET",
+        urlTemplate = "/store/native-values/amounts",
+        tags = ["store"],
+        summary = "Reads a list of exact decimals as the whole response body.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun listNativeAmountsWithStreamingResponse(options: ListNativeAmountsOptions?): ByteStream = openStream(listNativeAmountsDescribed(options))
 
     /**
      * Looks an account up by a password-formatted query and header value
+     *
+     * - Tags: store
      * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return Account
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "lookupAccount",
+        method = "GET",
+        urlTemplate = "/store/account/lookup",
+        tags = ["store"],
+        summary = "Looks an account up by a password-formatted query and header value",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun lookupAccount(options: LookupAccountOptions): Account =
         lookupAccountWithHttpInfo(
             options,
@@ -2373,13 +4129,39 @@ class StoreApi :
 
     /**
      * Looks an account up by a password-formatted query and header value, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "lookupAccount",
+        method = "GET",
+        urlTemplate = "/store/account/lookup",
+        tags = ["store"],
+        summary = "Looks an account up by a password-formatted query and header value",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun lookupAccountWithHttpInfo(options: LookupAccountOptions): ApiResult<Account> =
         invokeForResult<Account>(
             lookupAccountDescribed(options),
         )
 
-    /** Builds the request of [lookupAccount] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [lookupAccount] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "lookupAccount",
+        method = "GET",
+        urlTemplate = "/store/account/lookup",
+        tags = ["store"],
+        summary = "Looks an account up by a password-formatted query and header value",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun lookupAccountAsRequest(options: LookupAccountOptions): BuiltRequest = buildRequest(lookupAccountDescribed(options))
 
     // Checks the arguments of lookupAccount and describes its call, for every method that sends or builds it.
@@ -2412,21 +4194,46 @@ class StoreApi :
             requestUrl = options.requestUrl,
             shouldRetry = options.shouldRetry,
             operation = "StoreApi.lookupAccount",
-            operationId = "lookupAccount",
-            urlTemplate = "/store/account/lookup",
+            metadata = LOOKUP_ACCOUNT_METADATA,
         )
     }
 
-    /** Same as [lookupAccount] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [lookupAccount] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "lookupAccount",
+        method = "GET",
+        urlTemplate = "/store/account/lookup",
+        tags = ["store"],
+        summary = "Looks an account up by a password-formatted query and header value",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun lookupAccountWithStreamingResponse(options: LookupAccountOptions): ByteStream = openStream(lookupAccountDescribed(options))
 
     /**
      * Lists the methods a memo accepts with an OPTIONS request
+     *
+     * - Tags: store
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "optionsMemo",
+        method = "OPTIONS",
+        urlTemplate = "/store/memos/{memoId}/revisions",
+        tags = ["store"],
+        summary = "Lists the methods a memo accepts with an OPTIONS request",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun optionsMemo(
         memoId: String,
         options: OptionsMemoOptions?,
@@ -2439,7 +4246,19 @@ class StoreApi :
 
     /**
      * Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "optionsMemo",
+        method = "OPTIONS",
+        urlTemplate = "/store/memos/{memoId}/revisions",
+        tags = ["store"],
+        summary = "Lists the methods a memo accepts with an OPTIONS request",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun optionsMemoWithHttpInfo(
         memoId: String,
         options: OptionsMemoOptions?,
@@ -2448,7 +4267,21 @@ class StoreApi :
             optionsMemoDescribed(memoId, options),
         )
 
-    /** Builds the request of [optionsMemo] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [optionsMemo] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "optionsMemo",
+        method = "OPTIONS",
+        urlTemplate = "/store/memos/{memoId}/revisions",
+        tags = ["store"],
+        summary = "Lists the methods a memo accepts with an OPTIONS request",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun optionsMemoAsRequest(
         memoId: String,
         options: OptionsMemoOptions?,
@@ -2491,13 +4324,14 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.optionsMemo",
-            operationId = "optionsMemo",
-            urlTemplate = "/store/memos/{memoId}/revisions",
+            metadata = OPTIONS_MEMO_METADATA,
         )
     }
 
     /**
      * Changes a memo with a PATCH request
+     *
+     * - Tags: store
      * Revisions of one memo, read and changed with the less common HTTP methods.
      *
      * Request body example: A short memo
@@ -2514,6 +4348,16 @@ class StoreApi :
      * @return Memo
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "patchMemo",
+        method = "PATCH",
+        urlTemplate = "/store/memos/{memoId}/revisions",
+        tags = ["store"],
+        summary = "Changes a memo with a PATCH request",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun patchMemo(
         memoId: String,
         memo: Memo,
@@ -2534,7 +4378,19 @@ class StoreApi :
 
     /**
      * Changes a memo with a PATCH request, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "patchMemo",
+        method = "PATCH",
+        urlTemplate = "/store/memos/{memoId}/revisions",
+        tags = ["store"],
+        summary = "Changes a memo with a PATCH request",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun patchMemoWithHttpInfo(
         memoId: String,
         memo: Memo,
@@ -2544,7 +4400,21 @@ class StoreApi :
             patchMemoDescribed(memoId, memo, options),
         )
 
-    /** Builds the request of [patchMemo] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [patchMemo] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "patchMemo",
+        method = "PATCH",
+        urlTemplate = "/store/memos/{memoId}/revisions",
+        tags = ["store"],
+        summary = "Changes a memo with a PATCH request",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun patchMemoAsRequest(
         memoId: String,
         memo: Memo,
@@ -2592,12 +4462,25 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.patchMemo",
-            operationId = "patchMemo",
-            urlTemplate = "/store/memos/{memoId}/revisions",
+            metadata = PATCH_MEMO_METADATA,
         )
     }
 
-    /** Same as [patchMemo] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [patchMemo] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "patchMemo",
+        method = "PATCH",
+        urlTemplate = "/store/memos/{memoId}/revisions",
+        tags = ["store"],
+        summary = "Changes a memo with a PATCH request",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun patchMemoWithStreamingResponse(
         memoId: String,
         memo: Memo,
@@ -2606,11 +4489,38 @@ class StoreApi :
 
     /**
      * Place an order for a pet
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
      * @param order  (optional)
      * @return Order
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "placeOrder",
+        method = "POST",
+        urlTemplate = "/store/order",
+        tags = ["store"],
+        summary = "Place an order for a pet",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun placeOrder(
         order: Order?,
         options: PlaceOrderOptions?,
@@ -2629,7 +4539,34 @@ class StoreApi :
 
     /**
      * Place an order for a pet, with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "placeOrder",
+        method = "POST",
+        urlTemplate = "/store/order",
+        tags = ["store"],
+        summary = "Place an order for a pet",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun placeOrderWithHttpInfo(
         order: Order?,
         options: PlaceOrderOptions?,
@@ -2638,7 +4575,36 @@ class StoreApi :
             placeOrderDescribed(order, options),
         )
 
-    /** Builds the request of [placeOrder] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [placeOrder] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "placeOrder",
+        method = "POST",
+        urlTemplate = "/store/order",
+        tags = ["store"],
+        summary = "Place an order for a pet",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun placeOrderAsRequest(
         order: Order?,
         options: PlaceOrderOptions?,
@@ -2670,12 +4636,40 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.placeOrder",
-            operationId = "placeOrder",
-            urlTemplate = "/store/order",
+            metadata = PLACE_ORDER_METADATA,
         )
     }
 
-    /** Same as [placeOrder] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [placeOrder] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "placeOrder",
+        method = "POST",
+        urlTemplate = "/store/order",
+        tags = ["store"],
+        summary = "Place an order for a pet",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun placeOrderWithStreamingResponse(
         order: Order?,
         options: PlaceOrderOptions?,
@@ -2683,10 +4677,22 @@ class StoreApi :
 
     /**
      * Plan the shelves
+     *
+     * - Tags: store
      * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return ModelFile2
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "planShelves",
+        method = "POST",
+        urlTemplate = "/store/shelf-plan",
+        tags = ["store"],
+        summary = "Plan the shelves",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun planShelves(options: PlanShelvesOptions): ModelFile2 =
         planShelvesWithHttpInfo(
             options,
@@ -2701,13 +4707,39 @@ class StoreApi :
 
     /**
      * Plan the shelves, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "planShelves",
+        method = "POST",
+        urlTemplate = "/store/shelf-plan",
+        tags = ["store"],
+        summary = "Plan the shelves",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun planShelvesWithHttpInfo(options: PlanShelvesOptions): ApiResult<ModelFile2> =
         invokeForResult<ModelFile2>(
             planShelvesDescribed(options),
         )
 
-    /** Builds the request of [planShelves] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [planShelves] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "planShelves",
+        method = "POST",
+        urlTemplate = "/store/shelf-plan",
+        tags = ["store"],
+        summary = "Plan the shelves",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun planShelvesAsRequest(options: PlanShelvesOptions): BuiltRequest = buildRequest(planShelvesDescribed(options))
 
     // Checks the arguments of planShelves and describes its call, for every method that sends or builds it.
@@ -2742,21 +4774,46 @@ class StoreApi :
             requestUrl = options.requestUrl,
             shouldRetry = options.shouldRetry,
             operation = "StoreApi.planShelves",
-            operationId = "planShelves",
-            urlTemplate = "/store/shelf-plan",
+            metadata = PLAN_SHELVES_METADATA,
         )
     }
 
-    /** Same as [planShelves] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [planShelves] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "planShelves",
+        method = "POST",
+        urlTemplate = "/store/shelf-plan",
+        tags = ["store"],
+        summary = "Plan the shelves",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun planShelvesWithStreamingResponse(options: PlanShelvesOptions): ByteStream = openStream(planShelvesDescribed(options))
 
     /**
      * Reserve stock, answering with the existing or a new reservation
+     *
+     * - Tags: store
      * Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
      * @return ReserveStockResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "reserveStock",
+        method = "POST",
+        urlTemplate = "/store/reservation",
+        tags = ["store"],
+        summary = "Reserve stock, answering with the existing or a new reservation",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun reserveStock(options: ReserveStockOptions?): ReserveStockResponse =
         reserveStockWithHttpInfo(
             options,
@@ -2771,7 +4828,19 @@ class StoreApi :
 
     /**
      * Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "reserveStock",
+        method = "POST",
+        urlTemplate = "/store/reservation",
+        tags = ["store"],
+        summary = "Reserve stock, answering with the existing or a new reservation",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun reserveStockWithHttpInfo(options: ReserveStockOptions?): ApiResult<ReserveStockResponse> =
         invokeForResult<ReserveStockResponse>(
             reserveStockDescribed(options),
@@ -2786,7 +4855,21 @@ class StoreApi :
             },
         )
 
-    /** Builds the request of [reserveStock] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [reserveStock] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "reserveStock",
+        method = "POST",
+        urlTemplate = "/store/reservation",
+        tags = ["store"],
+        summary = "Reserve stock, answering with the existing or a new reservation",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun reserveStockAsRequest(options: ReserveStockOptions?): BuiltRequest = buildRequest(reserveStockDescribed(options))
 
     // Checks the arguments of reserveStock and describes its call, for every method that sends or builds it.
@@ -2812,20 +4895,45 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.reserveStock",
-            operationId = "reserveStock",
-            urlTemplate = "/store/reservation",
+            metadata = RESERVE_STOCK_METADATA,
         )
     }
 
-    /** Same as [reserveStock] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [reserveStock] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "reserveStock",
+        method = "POST",
+        urlTemplate = "/store/reservation",
+        tags = ["store"],
+        summary = "Reserve stock, answering with the existing or a new reservation",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun reserveStockWithStreamingResponse(options: ReserveStockOptions?): ByteStream = openStream(reserveStockDescribed(options))
 
     /**
      * Searches the store; exercises content-encoded, Set and time-of-day parameters.
+     *
+     * - Tags: store
      * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return List<Order>
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "searchStore",
+        method = "GET",
+        urlTemplate = "/store/search",
+        tags = ["store"],
+        summary = "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun searchStore(options: SearchStoreOptions?): List<Order> =
         searchStoreWithHttpInfo(
             options,
@@ -2840,13 +4948,39 @@ class StoreApi :
 
     /**
      * Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "searchStore",
+        method = "GET",
+        urlTemplate = "/store/search",
+        tags = ["store"],
+        summary = "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun searchStoreWithHttpInfo(options: SearchStoreOptions?): ApiResult<List<Order>> =
         invokeForResult<List<Order>>(
             searchStoreDescribed(options),
         )
 
-    /** Builds the request of [searchStore] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [searchStore] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "searchStore",
+        method = "GET",
+        urlTemplate = "/store/search",
+        tags = ["store"],
+        summary = "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun searchStoreAsRequest(options: SearchStoreOptions?): BuiltRequest = buildRequest(searchStoreDescribed(options))
 
     // Checks the arguments of searchStore and describes its call, for every method that sends or builds it.
@@ -2884,19 +5018,59 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.searchStore",
-            operationId = "searchStore",
-            urlTemplate = "/store/search",
+            metadata = SEARCH_STORE_METADATA,
         )
     }
 
-    /** Same as [searchStore] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [searchStore] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "searchStore",
+        method = "GET",
+        urlTemplate = "/store/search",
+        tags = ["store"],
+        summary = "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun searchStoreWithStreamingResponse(options: SearchStoreOptions?): ByteStream = openStream(searchStoreDescribed(options))
 
     /**
      * Submit an allowance whose schema uses every validation keyword
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
      * @param allowance  (required)
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "submitAllowance",
+        method = "POST",
+        urlTemplate = "/store/allowance",
+        tags = ["store"],
+        summary = "Submit an allowance whose schema uses every validation keyword",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun submitAllowance(
         allowance: Allowance,
         options: SubmitAllowanceOptions?,
@@ -2909,7 +5083,34 @@ class StoreApi :
 
     /**
      * Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "submitAllowance",
+        method = "POST",
+        urlTemplate = "/store/allowance",
+        tags = ["store"],
+        summary = "Submit an allowance whose schema uses every validation keyword",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun submitAllowanceWithHttpInfo(
         allowance: Allowance,
         options: SubmitAllowanceOptions?,
@@ -2918,7 +5119,36 @@ class StoreApi :
             submitAllowanceDescribed(allowance, options),
         )
 
-    /** Builds the request of [submitAllowance] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [submitAllowance] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     * - Security: petStoreBasic or petStoreBearer
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "submitAllowance",
+        method = "POST",
+        urlTemplate = "/store/allowance",
+        tags = ["store"],
+        summary = "Submit an allowance whose schema uses every validation keyword",
+        deprecated = false,
+        security = [
+            com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBasic", []),
+                    ],
+                ), com.example.petstore.OperationDetails
+                .Alternative(
+                    [
+                        com.example.petstore.OperationDetails
+                            .Requirement("petStoreBearer", []),
+                    ],
+                ),
+        ],
+        extensions = [],
+    )
     override suspend fun submitAllowanceAsRequest(
         allowance: Allowance,
         options: SubmitAllowanceOptions?,
@@ -2953,13 +5183,14 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.submitAllowance",
-            operationId = "submitAllowance",
-            urlTemplate = "/store/allowance",
+            metadata = SUBMIT_ALLOWANCE_METADATA,
         )
     }
 
     /**
      * Submits a support ticket
+     *
+     * - Tags: store
      *
      * Request body example: A ticket that refers to an external schema URL.
      * The first line of the description and its second line.
@@ -2972,6 +5203,16 @@ class StoreApi :
      * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a `NotImplemented` body
      * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a `ResponseTooLarge` body
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "submitTicket",
+        method = "POST",
+        urlTemplate = "/store/tickets",
+        tags = ["store"],
+        summary = "Submits a support ticket",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun submitTicket(
         submitTicket: SubmitTicket,
         options: SubmitTicketOptions?,
@@ -2990,7 +5231,19 @@ class StoreApi :
 
     /**
      * Submits a support ticket, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "submitTicket",
+        method = "POST",
+        urlTemplate = "/store/tickets",
+        tags = ["store"],
+        summary = "Submits a support ticket",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun submitTicketWithHttpInfo(
         submitTicket: SubmitTicket,
         options: SubmitTicketOptions?,
@@ -2999,7 +5252,21 @@ class StoreApi :
             submitTicketDescribed(submitTicket, options),
         )
 
-    /** Builds the request of [submitTicket] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [submitTicket] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "submitTicket",
+        method = "POST",
+        urlTemplate = "/store/tickets",
+        tags = ["store"],
+        summary = "Submits a support ticket",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun submitTicketAsRequest(
         submitTicket: SubmitTicket,
         options: SubmitTicketOptions?,
@@ -3055,12 +5322,25 @@ class StoreApi :
                         },
                 ),
             operation = "StoreApi.submitTicket",
-            operationId = "submitTicket",
-            urlTemplate = "/store/tickets",
+            metadata = SUBMIT_TICKET_METADATA,
         )
     }
 
-    /** Same as [submitTicket] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [submitTicket] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "submitTicket",
+        method = "POST",
+        urlTemplate = "/store/tickets",
+        tags = ["store"],
+        summary = "Submits a support ticket",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun submitTicketWithStreamingResponse(
         submitTicket: SubmitTicket,
         options: SubmitTicketOptions?,
@@ -3068,8 +5348,20 @@ class StoreApi :
 
     /**
      * Submits the last ticket again
+     *
+     * - Tags: store
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "SubmitTicket",
+        method = "POST",
+        urlTemplate = "/store/tickets/resubmissions",
+        tags = ["store"],
+        summary = "Submits the last ticket again",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun submitTicket_0(options: SubmitTicket0Options?) {
         submitTicket_0WithHttpInfo(
             options,
@@ -3078,13 +5370,39 @@ class StoreApi :
 
     /**
      * Submits the last ticket again, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "SubmitTicket",
+        method = "POST",
+        urlTemplate = "/store/tickets/resubmissions",
+        tags = ["store"],
+        summary = "Submits the last ticket again",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun submitTicket_0WithHttpInfo(options: SubmitTicket0Options?): ApiResult<Unit> =
         invokeForResult<Unit>(
             submitTicket_0Described(options),
         )
 
-    /** Builds the request of [submitTicket_0] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [submitTicket_0] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "SubmitTicket",
+        method = "POST",
+        urlTemplate = "/store/tickets/resubmissions",
+        tags = ["store"],
+        summary = "Submits the last ticket again",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun submitTicket_0AsRequest(options: SubmitTicket0Options?): BuiltRequest = buildRequest(submitTicket_0Described(options))
 
     // Checks the arguments of submitTicket_0 and describes its call, for every method that sends or builds it.
@@ -3110,17 +5428,28 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.submitTicket_0",
-            operationId = "SubmitTicket",
-            urlTemplate = "/store/tickets/resubmissions",
+            metadata = SUBMIT_TICKET_0_METADATA,
         )
     }
 
     /**
      * Reads the settings of a ticket
+     *
+     * - Tags: store
      * @param ticketCode  (required)
      * @return TicketSettings
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "tickets/settings",
+        method = "GET",
+        urlTemplate = "/store/tickets/settings/{ticketCode}",
+        tags = ["store"],
+        summary = "Reads the settings of a ticket",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun ticketsSettings(
         ticketCode: String,
         options: TicketsSettingsOptions?,
@@ -3139,7 +5468,19 @@ class StoreApi :
 
     /**
      * Reads the settings of a ticket, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "tickets/settings",
+        method = "GET",
+        urlTemplate = "/store/tickets/settings/{ticketCode}",
+        tags = ["store"],
+        summary = "Reads the settings of a ticket",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun ticketsSettingsWithHttpInfo(
         ticketCode: String,
         options: TicketsSettingsOptions?,
@@ -3148,7 +5489,21 @@ class StoreApi :
             ticketsSettingsDescribed(ticketCode, options),
         )
 
-    /** Builds the request of [ticketsSettings] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [ticketsSettings] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "tickets/settings",
+        method = "GET",
+        urlTemplate = "/store/tickets/settings/{ticketCode}",
+        tags = ["store"],
+        summary = "Reads the settings of a ticket",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun ticketsSettingsAsRequest(
         ticketCode: String,
         options: TicketsSettingsOptions?,
@@ -3191,12 +5546,25 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.ticketsSettings",
-            operationId = "tickets/settings",
-            urlTemplate = "/store/tickets/settings/{ticketCode}",
+            metadata = TICKETS_SETTINGS_METADATA,
         )
     }
 
-    /** Same as [ticketsSettings] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [ticketsSettings] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "tickets/settings",
+        method = "GET",
+        urlTemplate = "/store/tickets/settings/{ticketCode}",
+        tags = ["store"],
+        summary = "Reads the settings of a ticket",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun ticketsSettingsWithStreamingResponse(
         ticketCode: String,
         options: TicketsSettingsOptions?,
@@ -3204,11 +5572,23 @@ class StoreApi :
 
     /**
      * Echoes a memo request with a TRACE request
+     *
+     * - Tags: store
      * Revisions of one memo, read and changed with the less common HTTP methods.
      * @param memoId The memo whose revisions are read or changed (required)
      * Example — Example: `m1`
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "traceMemo",
+        method = "TRACE",
+        urlTemplate = "/store/memos/{memoId}/revisions",
+        tags = ["store"],
+        summary = "Echoes a memo request with a TRACE request",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun traceMemo(
         memoId: String,
         options: TraceMemoOptions?,
@@ -3221,7 +5601,19 @@ class StoreApi :
 
     /**
      * Echoes a memo request with a TRACE request, with its status code, headers and body.
+     *
+     * - Tags: store
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "traceMemo",
+        method = "TRACE",
+        urlTemplate = "/store/memos/{memoId}/revisions",
+        tags = ["store"],
+        summary = "Echoes a memo request with a TRACE request",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun traceMemoWithHttpInfo(
         memoId: String,
         options: TraceMemoOptions?,
@@ -3230,7 +5622,21 @@ class StoreApi :
             traceMemoDescribed(memoId, options),
         )
 
-    /** Builds the request of [traceMemo] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [traceMemo] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "traceMemo",
+        method = "TRACE",
+        urlTemplate = "/store/memos/{memoId}/revisions",
+        tags = ["store"],
+        summary = "Echoes a memo request with a TRACE request",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun traceMemoAsRequest(
         memoId: String,
         options: TraceMemoOptions?,
@@ -3273,17 +5679,28 @@ class StoreApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "StoreApi.traceMemo",
-            operationId = "traceMemo",
-            urlTemplate = "/store/memos/{memoId}/revisions",
+            metadata = TRACE_MEMO_METADATA,
         )
     }
 
     /**
      * Streams plain text notices as server-sent events
+     *
+     * - Tags: store
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "watchNotices",
+        method = "GET",
+        urlTemplate = "/store/notices",
+        tags = ["store"],
+        summary = "Streams plain text notices as server-sent events",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun watchNoticesStream(
         options: WatchNoticesOptions?,
         streamOptions: StreamOptions?,
@@ -3295,7 +5712,21 @@ class StoreApi :
             streamOptions = streamOptions,
         )
 
-    /** Builds the request of [watchNoticesStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [watchNoticesStream] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "watchNotices",
+        method = "GET",
+        urlTemplate = "/store/notices",
+        tags = ["store"],
+        summary = "Streams plain text notices as server-sent events",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun watchNoticesStreamAsRequest(
         options: WatchNoticesOptions?,
         streamOptions: StreamOptions?,
@@ -3323,17 +5754,28 @@ class StoreApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
-            operationId = "watchNotices",
-            urlTemplate = "/store/notices",
+            metadata = WATCH_NOTICES_METADATA,
         )
     }
 
     /**
      * Streams order changes as server-sent events whose data is JSON
+     *
+     * - Tags: store
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "watchOrderEnvelopes",
+        method = "GET",
+        urlTemplate = "/store/orders/envelopes",
+        tags = ["store"],
+        summary = "Streams order changes as server-sent events whose data is JSON",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun watchOrderEnvelopesStream(
         options: WatchOrderEnvelopesOptions?,
         streamOptions: StreamOptions?,
@@ -3345,7 +5787,21 @@ class StoreApi :
             streamOptions = streamOptions,
         )
 
-    /** Builds the request of [watchOrderEnvelopesStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [watchOrderEnvelopesStream] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "watchOrderEnvelopes",
+        method = "GET",
+        urlTemplate = "/store/orders/envelopes",
+        tags = ["store"],
+        summary = "Streams order changes as server-sent events whose data is JSON",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun watchOrderEnvelopesStreamAsRequest(
         options: WatchOrderEnvelopesOptions?,
         streamOptions: StreamOptions?,
@@ -3373,18 +5829,29 @@ class StoreApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
-            operationId = "watchOrderEnvelopes",
-            urlTemplate = "/store/orders/envelopes",
+            metadata = WATCH_ORDER_ENVELOPES_METADATA,
         )
     }
 
     /**
      * Streams order changes as server-sent events
+     *
+     * - Tags: store
      * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "watchOrders",
+        method = "GET",
+        urlTemplate = "/store/orders/events",
+        tags = ["store"],
+        summary = "Streams order changes as server-sent events",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun watchOrdersStream(
         options: WatchOrdersOptions?,
         streamOptions: StreamOptions?,
@@ -3396,7 +5863,21 @@ class StoreApi :
             streamOptions = streamOptions,
         )
 
-    /** Builds the request of [watchOrdersStream] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [watchOrdersStream] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: store
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "watchOrders",
+        method = "GET",
+        urlTemplate = "/store/orders/events",
+        tags = ["store"],
+        summary = "Streams order changes as server-sent events",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun watchOrdersStreamAsRequest(
         options: WatchOrdersOptions?,
         streamOptions: StreamOptions?,
@@ -3427,8 +5908,527 @@ class StoreApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
-            operationId = "watchOrders",
-            urlTemplate = "/store/orders/events",
+            metadata = WATCH_ORDERS_METADATA,
         )
+    }
+
+    private companion object {
+        private val AUDIT_SHELVES_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "auditShelves",
+                method = "GET",
+                urlTemplate = "/store/shelf-audit",
+                tags = listOf("store"),
+                summary = "Audit the shelves, answering with the slots or with a task that was accepted",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val AUDITR153_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "AUDIT_r153",
+                method = "GET",
+                urlTemplate = "/store/tickets/audits",
+                tags = listOf("store"),
+                summary = "Checks the ticket audit log",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val COUNT_SHELVES_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "countShelves",
+                method = "GET",
+                urlTemplate = "/store/shelf-count",
+                tags = listOf("store"),
+                summary = "Count the shelves, answering with the counts or with a task that was accepted",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val CREATE_ACCOUNT_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "createAccount",
+                method = "POST",
+                urlTemplate = "/store/account",
+                tags = listOf("store"),
+                summary = "Create an account",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf("x-fern-retries" to "{\"disabled\":true}"),
+            )
+        private val DELETE_ORDER_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "deleteOrder",
+                method = "DELETE",
+                urlTemplate = "/store/order/{orderId}",
+                tags = listOf("store"),
+                summary = "Delete purchase order by ID",
+                deprecated = false,
+                security = listOf(listOf(com.example.petstore.SecurityRequirement("petStoreBasic", listOf())), listOf(com.example.petstore.SecurityRequirement("petStoreBearer", listOf()))),
+                extensions = mapOf(),
+            )
+        private val EXPORT_ORDER_LINES_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "exportOrderLines",
+                method = "GET",
+                urlTemplate = "/store/orders/lines",
+                tags = listOf("store"),
+                summary = "Exports every order as JSON Lines, with an item schema beside the array schema",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val EXPORT_ORDER_PARTS_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "exportOrderParts",
+                method = "GET",
+                urlTemplate = "/store/orders/parts",
+                tags = listOf("store"),
+                summary = "Exports every order as a multipart/mixed body, one order per part",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val EXPORT_ORDERS_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "exportOrders",
+                method = "GET",
+                urlTemplate = "/store/orders/export",
+                tags = listOf("store"),
+                summary = "Exports every order as JSON Lines",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val EXPORT_ORDERS_SEQUENCE_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "exportOrdersSequence",
+                method = "GET",
+                urlTemplate = "/store/orders/sequence",
+                tags = listOf("store"),
+                summary = "Exports every order as a JSON text sequence",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val EXPORT_SHELVES_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "exportShelves",
+                method = "GET",
+                urlTemplate = "/store/shelf-export",
+                tags = listOf("store"),
+                summary = "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val FOLLOW_ORDERS_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "followOrders",
+                method = "GET",
+                urlTemplate = "/store/orders/feed",
+                tags = listOf("store"),
+                summary = "Returns the latest order change, or streams the changes as server-sent events",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_AUDIT_TRAIL_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getAuditTrail",
+                method = "GET",
+                urlTemplate = "/store/audit",
+                tags = listOf("store"),
+                summary = "Read the audit trail, which needs a bearer token and an API key together",
+                deprecated = false,
+                security = listOf(listOf(com.example.petstore.SecurityRequirement("petStoreBearer", listOf()), com.example.petstore.SecurityRequirement("apiKeyHeader", listOf()))),
+                extensions = mapOf(),
+            )
+        private val GET_BY_SWATCH_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getBySwatch",
+                method = "GET",
+                urlTemplate = "/store/by-swatch/{pathSwatch}",
+                tags = listOf("store"),
+                summary = "Echoes a swatch supplied via path, query and header parameters.",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_DEFAULTS_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getDefaults",
+                method = "GET",
+                urlTemplate = "/store/defaults",
+                tags = listOf("store"),
+                summary = "Returns a model exercising schema defaults on deserialize.",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_DEPARTMENT_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getDepartment",
+                method = "GET",
+                urlTemplate = "/store/department",
+                tags = listOf("store"),
+                summary = "Returns a department (mutual-recursion codegen fixture).",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_GROUPED_CATEGORIES_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getGroupedCategories",
+                method = "GET",
+                urlTemplate = "/store/grouped-categories",
+                tags = listOf("store"),
+                summary = "Returns categories grouped into an array of string-keyed maps.",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_INVENTORY_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getInventory",
+                method = "GET",
+                urlTemplate = "/store/inventory",
+                tags = listOf("store"),
+                summary = "Returns pet inventories by status",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_LEDGER_ENTRY_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getLedgerEntry",
+                method = "GET",
+                urlTemplate = "/store/ledgers/{accountId}/{path}",
+                tags = listOf("store"),
+                summary = "Read a ledger entry, whose path parameter is named like a local of the generated method",
+                deprecated = false,
+                security = listOf(listOf(com.example.petstore.SecurityRequirement("petStoreBasic", listOf())), listOf(com.example.petstore.SecurityRequirement("petStoreBearer", listOf()))),
+                extensions = mapOf(),
+            )
+        private val GET_MATRIX_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getMatrix",
+                method = "GET",
+                urlTemplate = "/store/matrix",
+                tags = listOf("store"),
+                summary = "Returns a matrix as an array of integer arrays.",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_MEMO_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getMemo",
+                method = "GET",
+                urlTemplate = "/store/memos/{memoId}",
+                tags = listOf("store"),
+                summary = "Reads a memo from the server its path declares",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf("x-audience" to "\"internal-tools\""),
+            )
+        private val GET_NATIVE_AMOUNT_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getNativeAmount",
+                method = "GET",
+                urlTemplate = "/store/native-values/amount",
+                tags = listOf("store"),
+                summary = "Reads one exact decimal as the whole response body.",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_NATIVE_VALUES_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getNativeValues",
+                method = "GET",
+                urlTemplate = "/store/native-values",
+                tags = listOf("store"),
+                summary = "Reads values of the formats the SDKs type natively.",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_ORDER_BY_ID_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getOrderById",
+                method = "GET",
+                urlTemplate = "/store/order/{orderId}",
+                tags = listOf("store"),
+                summary = "Find purchase order by ID",
+                deprecated = false,
+                security = listOf(listOf(com.example.petstore.SecurityRequirement("petStoreBasic", listOf())), listOf(com.example.petstore.SecurityRequirement("petStoreBearer", listOf()))),
+                extensions = mapOf(),
+            )
+        private val GET_ORDER_BY_TRACKING_ID_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getOrderByTrackingId",
+                method = "GET",
+                urlTemplate = "/store/order/by-tracking/{trackingId}",
+                tags = listOf("store"),
+                summary = "Find purchase order by tracking id",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_STOCK_ITEM_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getStockItem",
+                method = "GET",
+                urlTemplate = "/store/stock-item",
+                tags = listOf("store"),
+                summary = "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_SWATCH_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getSwatch",
+                method = "GET",
+                urlTemplate = "/store/swatch",
+                tags = listOf("store"),
+                summary = "Returns a bare enum (value-type response codegen fixture).",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_SWATCH_GROUPS_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getSwatchGroups",
+                method = "GET",
+                urlTemplate = "/store/swatch-groups",
+                tags = listOf("store"),
+                summary = "Returns swatches grouped as an array of string-keyed enum maps.",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_TIMESTAMP_GROUPS_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getTimestampGroups",
+                method = "GET",
+                urlTemplate = "/store/timestamp-groups",
+                tags = listOf("store"),
+                summary = "Returns timestamps grouped as an array of string-keyed maps.",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_TREE_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getTree",
+                method = "GET",
+                urlTemplate = "/store/tree",
+                tags = listOf("store"),
+                summary = "Returns a self-referential tree (recursive-type codegen fixture)",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val GET_WORKSPACE_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "getWorkspace",
+                method = "GET",
+                urlTemplate = "/store/workspaces/{quote}",
+                tags = listOf("store"),
+                summary = "Reads a workspace",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val HEAD_MEMO_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "headMemo",
+                method = "HEAD",
+                urlTemplate = "/store/memos/{memoId}/revisions",
+                tags = listOf("store"),
+                summary = "Checks that a memo exists with a HEAD request",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val LIST_NATIVE_AMOUNTS_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "listNativeAmounts",
+                method = "GET",
+                urlTemplate = "/store/native-values/amounts",
+                tags = listOf("store"),
+                summary = "Reads a list of exact decimals as the whole response body.",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val LOOKUP_ACCOUNT_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "lookupAccount",
+                method = "GET",
+                urlTemplate = "/store/account/lookup",
+                tags = listOf("store"),
+                summary = "Looks an account up by a password-formatted query and header value",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val OPTIONS_MEMO_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "optionsMemo",
+                method = "OPTIONS",
+                urlTemplate = "/store/memos/{memoId}/revisions",
+                tags = listOf("store"),
+                summary = "Lists the methods a memo accepts with an OPTIONS request",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val PATCH_MEMO_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "patchMemo",
+                method = "PATCH",
+                urlTemplate = "/store/memos/{memoId}/revisions",
+                tags = listOf("store"),
+                summary = "Changes a memo with a PATCH request",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val PLACE_ORDER_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "placeOrder",
+                method = "POST",
+                urlTemplate = "/store/order",
+                tags = listOf("store"),
+                summary = "Place an order for a pet",
+                deprecated = false,
+                security = listOf(listOf(com.example.petstore.SecurityRequirement("petStoreBasic", listOf())), listOf(com.example.petstore.SecurityRequirement("petStoreBearer", listOf()))),
+                extensions = mapOf(),
+            )
+        private val PLAN_SHELVES_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "planShelves",
+                method = "POST",
+                urlTemplate = "/store/shelf-plan",
+                tags = listOf("store"),
+                summary = "Plan the shelves",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val RESERVE_STOCK_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "reserveStock",
+                method = "POST",
+                urlTemplate = "/store/reservation",
+                tags = listOf("store"),
+                summary = "Reserve stock, answering with the existing or a new reservation",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val SEARCH_STORE_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "searchStore",
+                method = "GET",
+                urlTemplate = "/store/search",
+                tags = listOf("store"),
+                summary = "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val SUBMIT_ALLOWANCE_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "submitAllowance",
+                method = "POST",
+                urlTemplate = "/store/allowance",
+                tags = listOf("store"),
+                summary = "Submit an allowance whose schema uses every validation keyword",
+                deprecated = false,
+                security = listOf(listOf(com.example.petstore.SecurityRequirement("petStoreBasic", listOf())), listOf(com.example.petstore.SecurityRequirement("petStoreBearer", listOf()))),
+                extensions = mapOf(),
+            )
+        private val SUBMIT_TICKET_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "submitTicket",
+                method = "POST",
+                urlTemplate = "/store/tickets",
+                tags = listOf("store"),
+                summary = "Submits a support ticket",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val SUBMIT_TICKET_0_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "SubmitTicket",
+                method = "POST",
+                urlTemplate = "/store/tickets/resubmissions",
+                tags = listOf("store"),
+                summary = "Submits the last ticket again",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val TICKETS_SETTINGS_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "tickets/settings",
+                method = "GET",
+                urlTemplate = "/store/tickets/settings/{ticketCode}",
+                tags = listOf("store"),
+                summary = "Reads the settings of a ticket",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val TRACE_MEMO_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "traceMemo",
+                method = "TRACE",
+                urlTemplate = "/store/memos/{memoId}/revisions",
+                tags = listOf("store"),
+                summary = "Echoes a memo request with a TRACE request",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val WATCH_NOTICES_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "watchNotices",
+                method = "GET",
+                urlTemplate = "/store/notices",
+                tags = listOf("store"),
+                summary = "Streams plain text notices as server-sent events",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val WATCH_ORDER_ENVELOPES_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "watchOrderEnvelopes",
+                method = "GET",
+                urlTemplate = "/store/orders/envelopes",
+                tags = listOf("store"),
+                summary = "Streams order changes as server-sent events whose data is JSON",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val WATCH_ORDERS_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "watchOrders",
+                method = "GET",
+                urlTemplate = "/store/orders/events",
+                tags = listOf("store"),
+                summary = "Streams order changes as server-sent events",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
     }
 }

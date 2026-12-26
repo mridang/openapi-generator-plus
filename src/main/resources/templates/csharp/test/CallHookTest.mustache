@@ -147,7 +147,7 @@ public class CallHookTest
             ["traceparent"] = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
         };
         ICallObserver? observer = new LoggingCallHook(logger).Start(
-            Info with { Url = "http://localhost/items/7?key=hidden-value" }, headers);
+            Info with { Url = "http://localhost/items/7?key=hidden-value", Tags = ["items"] }, headers);
         var response = new Dictionary<string, string>
         {
             ["Content-Type"] = "application/json; charset=utf-8",

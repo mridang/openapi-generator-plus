@@ -123,6 +123,652 @@ public class StoreApi : BaseApi, IStoreApi
 
     private static readonly string[] WatchOrdersAccepts = ["text/event-stream"];
 
+    private static readonly PetstoreClient.OperationMetadata AUDITR153Metadata = new(
+        "AUDIT_r153",
+        "GET",
+        "/store/tickets/audits"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Checks the ticket audit log",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata AuditShelvesMetadata = new(
+        "auditShelves",
+        "GET",
+        "/store/shelf-audit"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Audit the shelves, answering with the slots or with a task that was accepted",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata CountShelvesMetadata = new(
+        "countShelves",
+        "GET",
+        "/store/shelf-count"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Count the shelves, answering with the counts or with a task that was accepted",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata CreateAccountMetadata = new(
+        "createAccount",
+        "POST",
+        "/store/account"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Create an account",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string>
+        {
+            ["x-fern-retries"] = "{\"disabled\":true}",
+        }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata DeleteOrderMetadata = new(
+        "deleteOrder",
+        "DELETE",
+        "/store/order/{orderId}"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Delete purchase order by ID",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ExportOrderLinesMetadata = new(
+        "exportOrderLines",
+        "GET",
+        "/store/orders/lines"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Exports every order as JSON Lines, with an item schema beside the array schema",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ExportOrderPartsMetadata = new(
+        "exportOrderParts",
+        "GET",
+        "/store/orders/parts"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Exports every order as a multipart/mixed body, one order per part",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ExportOrdersMetadata = new(
+        "exportOrders",
+        "GET",
+        "/store/orders/export"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Exports every order as JSON Lines",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ExportOrdersSequenceMetadata = new(
+        "exportOrdersSequence",
+        "GET",
+        "/store/orders/sequence"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Exports every order as a JSON text sequence",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ExportShelvesMetadata = new(
+        "exportShelves",
+        "GET",
+        "/store/shelf-export"
+    )
+    {
+        Tags = ["store"],
+        Summary =
+            "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata FollowOrdersMetadata = new(
+        "followOrders",
+        "GET",
+        "/store/orders/feed"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Returns the latest order change, or streams the changes as server-sent events",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetAuditTrailMetadata = new(
+        "getAuditTrail",
+        "GET",
+        "/store/audit"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Read the audit trail, which needs a bearer token and an API key together",
+        Deprecated = false,
+        Security =
+        [
+            [
+                new PetstoreClient.SecurityRequirement("petStoreBearer", []),
+                new PetstoreClient.SecurityRequirement("apiKeyHeader", []),
+            ],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetBySwatchMetadata = new(
+        "getBySwatch",
+        "GET",
+        "/store/by-swatch/{pathSwatch}"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Echoes a swatch supplied via path, query and header parameters.",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetDefaultsMetadata = new(
+        "getDefaults",
+        "GET",
+        "/store/defaults"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Returns a model exercising schema defaults on deserialize.",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetDepartmentMetadata = new(
+        "getDepartment",
+        "GET",
+        "/store/department"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Returns a department (mutual-recursion codegen fixture).",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetGroupedCategoriesMetadata = new(
+        "getGroupedCategories",
+        "GET",
+        "/store/grouped-categories"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Returns categories grouped into an array of string-keyed maps.",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetInventoryMetadata = new(
+        "getInventory",
+        "GET",
+        "/store/inventory"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Returns pet inventories by status",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetLedgerEntryMetadata = new(
+        "getLedgerEntry",
+        "GET",
+        "/store/ledgers/{accountId}/{path}"
+    )
+    {
+        Tags = ["store"],
+        Summary =
+            "Read a ledger entry, whose path parameter is named like a local of the generated method",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetMatrixMetadata = new(
+        "getMatrix",
+        "GET",
+        "/store/matrix"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Returns a matrix as an array of integer arrays.",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetMemoMetadata = new(
+        "getMemo",
+        "GET",
+        "/store/memos/{memoId}"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Reads a memo from the server its path declares",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string>
+        {
+            ["x-audience"] = "\"internal-tools\"",
+        }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetNativeAmountMetadata = new(
+        "getNativeAmount",
+        "GET",
+        "/store/native-values/amount"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Reads one exact decimal as the whole response body.",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetNativeValuesMetadata = new(
+        "getNativeValues",
+        "GET",
+        "/store/native-values"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Reads values of the formats the SDKs type natively.",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetOrderByIdMetadata = new(
+        "getOrderById",
+        "GET",
+        "/store/order/{orderId}"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Find purchase order by ID",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetOrderByTrackingIdMetadata = new(
+        "getOrderByTrackingId",
+        "GET",
+        "/store/order/by-tracking/{trackingId}"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Find purchase order by tracking id",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetStockItemMetadata = new(
+        "getStockItem",
+        "GET",
+        "/store/stock-item"
+    )
+    {
+        Tags = ["store"],
+        Summary =
+            "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetSwatchMetadata = new(
+        "getSwatch",
+        "GET",
+        "/store/swatch"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Returns a bare enum (value-type response codegen fixture).",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetSwatchGroupsMetadata = new(
+        "getSwatchGroups",
+        "GET",
+        "/store/swatch-groups"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Returns swatches grouped as an array of string-keyed enum maps.",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetTimestampGroupsMetadata = new(
+        "getTimestampGroups",
+        "GET",
+        "/store/timestamp-groups"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Returns timestamps grouped as an array of string-keyed maps.",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetTreeMetadata = new(
+        "getTree",
+        "GET",
+        "/store/tree"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Returns a self-referential tree (recursive-type codegen fixture)",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetWorkspaceMetadata = new(
+        "getWorkspace",
+        "GET",
+        "/store/workspaces/{quote}"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Reads a workspace",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata HeadMemoMetadata = new(
+        "headMemo",
+        "HEAD",
+        "/store/memos/{memoId}/revisions"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Checks that a memo exists with a HEAD request",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ListNativeAmountsMetadata = new(
+        "listNativeAmounts",
+        "GET",
+        "/store/native-values/amounts"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Reads a list of exact decimals as the whole response body.",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata LookupAccountMetadata = new(
+        "lookupAccount",
+        "GET",
+        "/store/account/lookup"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Looks an account up by a password-formatted query and header value",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata OptionsMemoMetadata = new(
+        "optionsMemo",
+        "OPTIONS",
+        "/store/memos/{memoId}/revisions"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Lists the methods a memo accepts with an OPTIONS request",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata PatchMemoMetadata = new(
+        "patchMemo",
+        "PATCH",
+        "/store/memos/{memoId}/revisions"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Changes a memo with a PATCH request",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata PlaceOrderMetadata = new(
+        "placeOrder",
+        "POST",
+        "/store/order"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Place an order for a pet",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata PlanShelvesMetadata = new(
+        "planShelves",
+        "POST",
+        "/store/shelf-plan"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Plan the shelves",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ReserveStockMetadata = new(
+        "reserveStock",
+        "POST",
+        "/store/reservation"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Reserve stock, answering with the existing or a new reservation",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata SearchStoreMetadata = new(
+        "searchStore",
+        "GET",
+        "/store/search"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata SubmitAllowanceMetadata = new(
+        "submitAllowance",
+        "POST",
+        "/store/allowance"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Submit an allowance whose schema uses every validation keyword",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata SubmitTicketMetadata = new(
+        "submitTicket",
+        "POST",
+        "/store/tickets"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Submits a support ticket",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata SubmitTicket0Metadata = new(
+        "SubmitTicket",
+        "POST",
+        "/store/tickets/resubmissions"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Submits the last ticket again",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata TicketsSettingsMetadata = new(
+        "tickets/settings",
+        "GET",
+        "/store/tickets/settings/{ticketCode}"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Reads the settings of a ticket",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata TraceMemoMetadata = new(
+        "traceMemo",
+        "TRACE",
+        "/store/memos/{memoId}/revisions"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Echoes a memo request with a TRACE request",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata WatchNoticesMetadata = new(
+        "watchNotices",
+        "GET",
+        "/store/notices"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Streams plain text notices as server-sent events",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata WatchOrderEnvelopesMetadata = new(
+        "watchOrderEnvelopes",
+        "GET",
+        "/store/orders/envelopes"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Streams order changes as server-sent events whose data is JSON",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata WatchOrdersMetadata = new(
+        "watchOrders",
+        "GET",
+        "/store/orders/events"
+    )
+    {
+        Tags = ["store"],
+        Summary = "Streams order changes as server-sent events",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
     /// <summary>Initializes a new instance of <see cref="StoreApi"/> with defaults.</summary>
     public StoreApi()
         : base() { }
@@ -148,10 +794,19 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Checks the ticket audit log
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "AUDIT_r153",
+        "GET",
+        "/store/tickets/audits",
+        Tags = ["store"],
+        Summary = "Checks the ticket audit log",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task AUDITR153Async(
         AUDITR153Options? options = null,
         CancellationToken cancellationToken = default
@@ -166,11 +821,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Checks the ticket audit log, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "AUDIT_r153",
+        "GET",
+        "/store/tickets/audits",
+        Tags = ["store"],
+        Summary = "Checks the ticket audit log",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ApiResult<object?>> AUDITR153WithHttpInfoAsync(
         AUDITR153Options? options = null,
         CancellationToken cancellationToken = default
@@ -203,8 +867,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.AUDITR153",
-                OperationId = "AUDIT_r153",
-                UrlTemplate = "/store/tickets/audits",
+                Metadata = AUDITR153Metadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -221,8 +884,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>AUDITR153</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "AUDIT_r153",
+        "GET",
+        "/store/tickets/audits",
+        Tags = ["store"],
+        Summary = "Checks the ticket audit log",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> AUDITR153AsRequestAsync(
         AUDITR153Options? options = null,
         CancellationToken cancellationToken = default
@@ -234,11 +906,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Audit the shelves, answering with the slots or with a task that was accepted
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[AuditShelvesResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "auditShelves",
+        "GET",
+        "/store/shelf-audit",
+        Tags = ["store"],
+        Summary = "Audit the shelves, answering with the slots or with a task that was accepted",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<AuditShelvesResponse> AuditShelvesAsync(
         AuditShelvesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -273,11 +954,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "auditShelves",
+        "GET",
+        "/store/shelf-audit",
+        Tags = ["store"],
+        Summary = "Audit the shelves, answering with the slots or with a task that was accepted",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<AuditShelvesResponse>
     > AuditShelvesWithHttpInfoAsync(
@@ -343,8 +1033,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.AuditShelves",
-                OperationId = "auditShelves",
-                UrlTemplate = "/store/shelf-audit",
+                Metadata = AuditShelvesMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -361,8 +1050,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>AuditShelves</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "auditShelves",
+        "GET",
+        "/store/shelf-audit",
+        Tags = ["store"],
+        Summary = "Audit the shelves, answering with the slots or with a task that was accepted",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> AuditShelvesAsRequestAsync(
         AuditShelvesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -375,9 +1073,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>AuditShelves</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "auditShelves",
+        "GET",
+        "/store/shelf-audit",
+        Tags = ["store"],
+        Summary = "Audit the shelves, answering with the slots or with a task that was accepted",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> AuditShelvesWithStreamingResponseAsync(
         AuditShelvesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -393,11 +1100,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Count the shelves, answering with the counts or with a task that was accepted
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[CountShelvesResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "countShelves",
+        "GET",
+        "/store/shelf-count",
+        Tags = ["store"],
+        Summary = "Count the shelves, answering with the counts or with a task that was accepted",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<CountShelvesResponse> CountShelvesAsync(
         CountShelvesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -432,11 +1148,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "countShelves",
+        "GET",
+        "/store/shelf-count",
+        Tags = ["store"],
+        Summary = "Count the shelves, answering with the counts or with a task that was accepted",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<CountShelvesResponse>
     > CountShelvesWithHttpInfoAsync(
@@ -502,8 +1227,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.CountShelves",
-                OperationId = "countShelves",
-                UrlTemplate = "/store/shelf-count",
+                Metadata = CountShelvesMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -520,8 +1244,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>CountShelves</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "countShelves",
+        "GET",
+        "/store/shelf-count",
+        Tags = ["store"],
+        Summary = "Count the shelves, answering with the counts or with a task that was accepted",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> CountShelvesAsRequestAsync(
         CountShelvesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -534,9 +1267,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>CountShelves</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "countShelves",
+        "GET",
+        "/store/shelf-count",
+        Tags = ["store"],
+        Summary = "Count the shelves, answering with the counts or with a task that was accepted",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> CountShelvesWithStreamingResponseAsync(
         CountShelvesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -552,12 +1294,23 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Create an account
+    /// <para>Tags: store</para>
+    /// <para>Extensions: x-fern-retries={"disabled":true}</para>
     /// </summary>
     /// <param name="account"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Account]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "createAccount",
+        "POST",
+        "/store/account",
+        Tags = ["store"],
+        Summary = "Create an account",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationExtension("x-fern-retries", "{\"disabled\":true}")]
     public async global::System.Threading.Tasks.Task<Account> CreateAccountAsync(
         Account account,
         CreateAccountOptions? options = null,
@@ -593,12 +1346,23 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Create an account, with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Extensions: x-fern-retries={"disabled":true}</para>
     /// </summary>
     /// <param name="account"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "createAccount",
+        "POST",
+        "/store/account",
+        Tags = ["store"],
+        Summary = "Create an account",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationExtension("x-fern-retries", "{\"disabled\":true}")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Account>
     > CreateAccountWithHttpInfoAsync(
@@ -634,8 +1398,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.CreateAccount",
-                OperationId = "createAccount",
-                UrlTemplate = "/store/account",
+                Metadata = CreateAccountMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -652,8 +1415,19 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>CreateAccount</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
+    /// <para>Extensions: x-fern-retries={"disabled":true}</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "createAccount",
+        "POST",
+        "/store/account",
+        Tags = ["store"],
+        Summary = "Create an account",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationExtension("x-fern-retries", "{\"disabled\":true}")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> CreateAccountAsRequestAsync(
         Account account,
         CreateAccountOptions? options = null,
@@ -667,9 +1441,20 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>CreateAccount</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
+    /// <para>Extensions: x-fern-retries={"disabled":true}</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "createAccount",
+        "POST",
+        "/store/account",
+        Tags = ["store"],
+        Summary = "Create an account",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationExtension("x-fern-retries", "{\"disabled\":true}")]
     public async global::System.Threading.Tasks.Task<ByteStream> CreateAccountWithStreamingResponseAsync(
         Account account,
         CreateAccountOptions? options = null,
@@ -686,6 +1471,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Delete purchase order by ID
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="orderId">ID of the order to delete (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -693,6 +1480,16 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "deleteOrder",
+        "DELETE",
+        "/store/order/{orderId}",
+        Tags = ["store"],
+        Summary = "Delete purchase order by ID",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task DeleteOrderAsync(
         long orderId,
         DeleteOrderOptions? options = null,
@@ -709,6 +1506,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Delete purchase order by ID, with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="orderId">ID of the order to delete (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -717,6 +1516,16 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "deleteOrder",
+        "DELETE",
+        "/store/order/{orderId}",
+        Tags = ["store"],
+        Summary = "Delete purchase order by ID",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > DeleteOrderWithHttpInfoAsync(
@@ -766,8 +1575,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "StoreApi.DeleteOrder",
-                OperationId = "deleteOrder",
-                UrlTemplate = "/store/order/{orderId}",
+                Metadata = DeleteOrderMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -784,8 +1592,20 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>DeleteOrder</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "deleteOrder",
+        "DELETE",
+        "/store/order/{orderId}",
+        Tags = ["store"],
+        Summary = "Delete purchase order by ID",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> DeleteOrderAsRequestAsync(
         long orderId,
         DeleteOrderOptions? options = null,
@@ -798,12 +1618,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Exports every order as JSON Lines, with an item schema beside the array schema
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "exportOrderLines",
+        "GET",
+        "/store/orders/lines",
+        Tags = ["store"],
+        Summary = "Exports every order as JSON Lines, with an item schema beside the array schema",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         JsonLinesStream<Order>
     > ExportOrderLinesStreamAsync(
@@ -839,8 +1668,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.ExportOrderLines",
-                OperationId = "exportOrderLines",
-                UrlTemplate = "/store/orders/lines",
+                Metadata = ExportOrderLinesMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -857,8 +1685,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>ExportOrderLines</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "exportOrderLines",
+        "GET",
+        "/store/orders/lines",
+        Tags = ["store"],
+        Summary = "Exports every order as JSON Lines, with an item schema beside the array schema",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ExportOrderLinesStreamAsRequestAsync(
         ExportOrderLinesOptions? options = null,
         StreamOptions? streamOptions = null,
@@ -875,12 +1712,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Exports every order as a multipart/mixed body, one order per part
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "exportOrderParts",
+        "GET",
+        "/store/orders/parts",
+        Tags = ["store"],
+        Summary = "Exports every order as a multipart/mixed body, one order per part",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         JsonLinesStream<Order>
     > ExportOrderPartsStreamAsync(
@@ -916,8 +1762,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.ExportOrderParts",
-                OperationId = "exportOrderParts",
-                UrlTemplate = "/store/orders/parts",
+                Metadata = ExportOrderPartsMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -934,8 +1779,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>ExportOrderParts</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "exportOrderParts",
+        "GET",
+        "/store/orders/parts",
+        Tags = ["store"],
+        Summary = "Exports every order as a multipart/mixed body, one order per part",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ExportOrderPartsStreamAsRequestAsync(
         ExportOrderPartsOptions? options = null,
         StreamOptions? streamOptions = null,
@@ -952,12 +1806,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Exports every order as JSON Lines
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "exportOrders",
+        "GET",
+        "/store/orders/export",
+        Tags = ["store"],
+        Summary = "Exports every order as JSON Lines",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         JsonLinesStream<Order>
     > ExportOrdersStreamAsync(
@@ -993,8 +1856,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.ExportOrders",
-                OperationId = "exportOrders",
-                UrlTemplate = "/store/orders/export",
+                Metadata = ExportOrdersMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1011,8 +1873,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>ExportOrders</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "exportOrders",
+        "GET",
+        "/store/orders/export",
+        Tags = ["store"],
+        Summary = "Exports every order as JSON Lines",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ExportOrdersStreamAsRequestAsync(
         ExportOrdersOptions? options = null,
         StreamOptions? streamOptions = null,
@@ -1025,12 +1896,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Exports every order as a JSON text sequence
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "exportOrdersSequence",
+        "GET",
+        "/store/orders/sequence",
+        Tags = ["store"],
+        Summary = "Exports every order as a JSON text sequence",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         JsonLinesStream<Order>
     > ExportOrdersSequenceStreamAsync(
@@ -1067,8 +1947,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.ExportOrdersSequence",
-                OperationId = "exportOrdersSequence",
-                UrlTemplate = "/store/orders/sequence",
+                Metadata = ExportOrdersSequenceMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1085,8 +1964,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>ExportOrdersSequence</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "exportOrdersSequence",
+        "GET",
+        "/store/orders/sequence",
+        Tags = ["store"],
+        Summary = "Exports every order as a JSON text sequence",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ExportOrdersSequenceStreamAsRequestAsync(
         ExportOrdersSequenceOptions? options = null,
         StreamOptions? streamOptions = null,
@@ -1103,11 +1991,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Export the shelves, answering with the file or with the receipt of an export that was accepted
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ExportShelvesResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "exportShelves",
+        "GET",
+        "/store/shelf-export",
+        Tags = ["store"],
+        Summary = "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ExportShelvesResponse> ExportShelvesAsync(
         ExportShelvesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1142,11 +2039,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "exportShelves",
+        "GET",
+        "/store/shelf-export",
+        Tags = ["store"],
+        Summary = "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ExportShelvesResponse>
     > ExportShelvesWithHttpInfoAsync(
@@ -1212,8 +2118,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.ExportShelves",
-                OperationId = "exportShelves",
-                UrlTemplate = "/store/shelf-export",
+                Metadata = ExportShelvesMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1230,8 +2135,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>ExportShelves</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "exportShelves",
+        "GET",
+        "/store/shelf-export",
+        Tags = ["store"],
+        Summary = "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ExportShelvesAsRequestAsync(
         ExportShelvesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1244,9 +2158,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>ExportShelves</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "exportShelves",
+        "GET",
+        "/store/shelf-export",
+        Tags = ["store"],
+        Summary = "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> ExportShelvesWithStreamingResponseAsync(
         ExportShelvesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1262,11 +2185,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns the latest order change, or streams the changes as server-sent events
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "followOrders",
+        "GET",
+        "/store/orders/feed",
+        Tags = ["store"],
+        Summary = "Returns the latest order change, or streams the changes as server-sent events",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Order> FollowOrdersAsync(
         FollowOrdersOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1303,11 +2235,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "followOrders",
+        "GET",
+        "/store/orders/feed",
+        Tags = ["store"],
+        Summary = "Returns the latest order change, or streams the changes as server-sent events",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Order>
     > FollowOrdersWithHttpInfoAsync(
@@ -1342,8 +2283,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.FollowOrders",
-                OperationId = "followOrders",
-                UrlTemplate = "/store/orders/feed",
+                Metadata = FollowOrdersMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1360,8 +2300,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>FollowOrders</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "followOrders",
+        "GET",
+        "/store/orders/feed",
+        Tags = ["store"],
+        Summary = "Returns the latest order change, or streams the changes as server-sent events",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> FollowOrdersAsRequestAsync(
         FollowOrdersOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1374,9 +2323,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>FollowOrders</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "followOrders",
+        "GET",
+        "/store/orders/feed",
+        Tags = ["store"],
+        Summary = "Returns the latest order change, or streams the changes as server-sent events",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> FollowOrdersWithStreamingResponseAsync(
         FollowOrdersOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1392,12 +2350,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns the latest order change, or streams the changes as server-sent events
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "followOrders",
+        "GET",
+        "/store/orders/feed",
+        Tags = ["store"],
+        Summary = "Returns the latest order change, or streams the changes as server-sent events",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<SseStream<Order>> FollowOrdersStreamAsync(
         FollowOrdersOptions? options = null,
         StreamOptions? streamOptions = null,
@@ -1432,8 +2399,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.FollowOrders",
-                OperationId = "followOrders",
-                UrlTemplate = "/store/orders/feed",
+                Metadata = FollowOrdersMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1450,8 +2416,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>FollowOrders</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "followOrders",
+        "GET",
+        "/store/orders/feed",
+        Tags = ["store"],
+        Summary = "Returns the latest order change, or streams the changes as server-sent events",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> FollowOrdersStreamAsRequestAsync(
         FollowOrdersOptions? options = null,
         StreamOptions? streamOptions = null,
@@ -1468,12 +2443,24 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Read the audit trail, which needs a bearer token and an API key together
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBearer and apiKeyHeader</para>
     /// </summary>
     /// <remarks>One security requirement that names two schemes, so a request carries both credentials.</remarks>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getAuditTrail",
+        "GET",
+        "/store/audit",
+        Tags = ["store"],
+        Summary = "Read the audit trail, which needs a bearer token and an API key together",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationSecurity(0, "apiKeyHeader")]
     public async global::System.Threading.Tasks.Task<ApiResponse> GetAuditTrailAsync(
         GetAuditTrailOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1508,12 +2495,24 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBearer and apiKeyHeader</para>
     /// </summary>
     /// <remarks>One security requirement that names two schemes, so a request carries both credentials.</remarks>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getAuditTrail",
+        "GET",
+        "/store/audit",
+        Tags = ["store"],
+        Summary = "Read the audit trail, which needs a bearer token and an API key together",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationSecurity(0, "apiKeyHeader")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ApiResponse>
     > GetAuditTrailWithHttpInfoAsync(
@@ -1550,8 +2549,7 @@ public class StoreApi : BaseApi, IStoreApi
                     new List<string> { "petStoreBearer", "apiKeyHeader" }
                 ),
                 OperationName = "StoreApi.GetAuditTrail",
-                OperationId = "getAuditTrail",
-                UrlTemplate = "/store/audit",
+                Metadata = GetAuditTrailMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1568,8 +2566,20 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetAuditTrail</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBearer and apiKeyHeader</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getAuditTrail",
+        "GET",
+        "/store/audit",
+        Tags = ["store"],
+        Summary = "Read the audit trail, which needs a bearer token and an API key together",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationSecurity(0, "apiKeyHeader")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetAuditTrailAsRequestAsync(
         GetAuditTrailOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1582,9 +2592,21 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetAuditTrail</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBearer and apiKeyHeader</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getAuditTrail",
+        "GET",
+        "/store/audit",
+        Tags = ["store"],
+        Summary = "Read the audit trail, which needs a bearer token and an API key together",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationSecurity(0, "apiKeyHeader")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetAuditTrailWithStreamingResponseAsync(
         GetAuditTrailOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1600,12 +2622,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Echoes a swatch supplied via path, query and header parameters.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="pathSwatch"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Category]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getBySwatch",
+        "GET",
+        "/store/by-swatch/{pathSwatch}",
+        Tags = ["store"],
+        Summary = "Echoes a swatch supplied via path, query and header parameters.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Category> GetBySwatchAsync(
         Swatch pathSwatch,
         GetBySwatchOptions? options = null,
@@ -1641,12 +2672,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="pathSwatch"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getBySwatch",
+        "GET",
+        "/store/by-swatch/{pathSwatch}",
+        Tags = ["store"],
+        Summary = "Echoes a swatch supplied via path, query and header parameters.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Category>
     > GetBySwatchWithHttpInfoAsync(
@@ -1724,8 +2764,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetBySwatch",
-                OperationId = "getBySwatch",
-                UrlTemplate = "/store/by-swatch/{pathSwatch}",
+                Metadata = GetBySwatchMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1742,8 +2781,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetBySwatch</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getBySwatch",
+        "GET",
+        "/store/by-swatch/{pathSwatch}",
+        Tags = ["store"],
+        Summary = "Echoes a swatch supplied via path, query and header parameters.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetBySwatchAsRequestAsync(
         Swatch pathSwatch,
         GetBySwatchOptions? options = null,
@@ -1761,9 +2809,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetBySwatch</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getBySwatch",
+        "GET",
+        "/store/by-swatch/{pathSwatch}",
+        Tags = ["store"],
+        Summary = "Echoes a swatch supplied via path, query and header parameters.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetBySwatchWithStreamingResponseAsync(
         Swatch pathSwatch,
         GetBySwatchOptions? options = null,
@@ -1780,11 +2837,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns a model exercising schema defaults on deserialize.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Defaults]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getDefaults",
+        "GET",
+        "/store/defaults",
+        Tags = ["store"],
+        Summary = "Returns a model exercising schema defaults on deserialize.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Defaults> GetDefaultsAsync(
         GetDefaultsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1819,11 +2885,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getDefaults",
+        "GET",
+        "/store/defaults",
+        Tags = ["store"],
+        Summary = "Returns a model exercising schema defaults on deserialize.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Defaults>
     > GetDefaultsWithHttpInfoAsync(
@@ -1858,8 +2933,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetDefaults",
-                OperationId = "getDefaults",
-                UrlTemplate = "/store/defaults",
+                Metadata = GetDefaultsMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1876,8 +2950,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetDefaults</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getDefaults",
+        "GET",
+        "/store/defaults",
+        Tags = ["store"],
+        Summary = "Returns a model exercising schema defaults on deserialize.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetDefaultsAsRequestAsync(
         GetDefaultsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1890,9 +2973,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetDefaults</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getDefaults",
+        "GET",
+        "/store/defaults",
+        Tags = ["store"],
+        Summary = "Returns a model exercising schema defaults on deserialize.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetDefaultsWithStreamingResponseAsync(
         GetDefaultsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1908,11 +3000,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns a department (mutual-recursion codegen fixture).
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Department]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getDepartment",
+        "GET",
+        "/store/department",
+        Tags = ["store"],
+        Summary = "Returns a department (mutual-recursion codegen fixture).",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Department> GetDepartmentAsync(
         GetDepartmentOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1947,11 +3048,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getDepartment",
+        "GET",
+        "/store/department",
+        Tags = ["store"],
+        Summary = "Returns a department (mutual-recursion codegen fixture).",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Department>
     > GetDepartmentWithHttpInfoAsync(
@@ -1986,8 +3096,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetDepartment",
-                OperationId = "getDepartment",
-                UrlTemplate = "/store/department",
+                Metadata = GetDepartmentMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -2004,8 +3113,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetDepartment</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getDepartment",
+        "GET",
+        "/store/department",
+        Tags = ["store"],
+        Summary = "Returns a department (mutual-recursion codegen fixture).",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetDepartmentAsRequestAsync(
         GetDepartmentOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2018,9 +3136,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetDepartment</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getDepartment",
+        "GET",
+        "/store/department",
+        Tags = ["store"],
+        Summary = "Returns a department (mutual-recursion codegen fixture).",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetDepartmentWithStreamingResponseAsync(
         GetDepartmentOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2036,11 +3163,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns categories grouped into an array of string-keyed maps.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, Category>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getGroupedCategories",
+        "GET",
+        "/store/grouped-categories",
+        Tags = ["store"],
+        Summary = "Returns categories grouped into an array of string-keyed maps.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         List<Dictionary<string, Category>>
     > GetGroupedCategoriesAsync(
@@ -2077,11 +3213,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getGroupedCategories",
+        "GET",
+        "/store/grouped-categories",
+        Tags = ["store"],
+        Summary = "Returns categories grouped into an array of string-keyed maps.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<List<Dictionary<string, Category>>>
     > GetGroupedCategoriesWithHttpInfoAsync(
@@ -2116,8 +3261,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetGroupedCategories",
-                OperationId = "getGroupedCategories",
-                UrlTemplate = "/store/grouped-categories",
+                Metadata = GetGroupedCategoriesMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -2134,8 +3278,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetGroupedCategories</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getGroupedCategories",
+        "GET",
+        "/store/grouped-categories",
+        Tags = ["store"],
+        Summary = "Returns categories grouped into an array of string-keyed maps.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetGroupedCategoriesAsRequestAsync(
         GetGroupedCategoriesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2148,9 +3301,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetGroupedCategories</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getGroupedCategories",
+        "GET",
+        "/store/grouped-categories",
+        Tags = ["store"],
+        Summary = "Returns categories grouped into an array of string-keyed maps.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetGroupedCategoriesWithStreamingResponseAsync(
         GetGroupedCategoriesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2166,11 +3328,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns pet inventories by status
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Dictionary<string, int>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getInventory",
+        "GET",
+        "/store/inventory",
+        Tags = ["store"],
+        Summary = "Returns pet inventories by status",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Dictionary<string, int>> GetInventoryAsync(
         GetInventoryOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2205,11 +3376,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns pet inventories by status, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getInventory",
+        "GET",
+        "/store/inventory",
+        Tags = ["store"],
+        Summary = "Returns pet inventories by status",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Dictionary<string, int>>
     > GetInventoryWithHttpInfoAsync(
@@ -2244,8 +3424,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetInventory",
-                OperationId = "getInventory",
-                UrlTemplate = "/store/inventory",
+                Metadata = GetInventoryMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -2262,8 +3441,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetInventory</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getInventory",
+        "GET",
+        "/store/inventory",
+        Tags = ["store"],
+        Summary = "Returns pet inventories by status",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetInventoryAsRequestAsync(
         GetInventoryOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2276,9 +3464,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetInventory</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getInventory",
+        "GET",
+        "/store/inventory",
+        Tags = ["store"],
+        Summary = "Returns pet inventories by status",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetInventoryWithStreamingResponseAsync(
         GetInventoryOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2294,6 +3491,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Read a ledger entry, whose path parameter is named like a local of the generated method
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>The query parameter has the wire name of a path parameter, and the path parameter is named path.</remarks>
     /// <param name="accountId"> (required)</param>
@@ -2302,6 +3501,16 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getLedgerEntry",
+        "GET",
+        "/store/ledgers/{accountId}/{path}",
+        Tags = ["store"],
+        Summary = "Read a ledger entry, whose path parameter is named like a local of the generated method",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResponse> GetLedgerEntryAsync(
         string accountId,
         string pathParam,
@@ -2338,6 +3547,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>The query parameter has the wire name of a path parameter, and the path parameter is named path.</remarks>
     /// <param name="accountId"> (required)</param>
@@ -2346,6 +3557,16 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getLedgerEntry",
+        "GET",
+        "/store/ledgers/{accountId}/{path}",
+        Tags = ["store"],
+        Summary = "Read a ledger entry, whose path parameter is named like a local of the generated method",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ApiResponse>
     > GetLedgerEntryWithHttpInfoAsync(
@@ -2443,8 +3664,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "StoreApi.GetLedgerEntry",
-                OperationId = "getLedgerEntry",
-                UrlTemplate = "/store/ledgers/{accountId}/{path}",
+                Metadata = GetLedgerEntryMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -2461,8 +3681,20 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetLedgerEntry</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getLedgerEntry",
+        "GET",
+        "/store/ledgers/{accountId}/{path}",
+        Tags = ["store"],
+        Summary = "Read a ledger entry, whose path parameter is named like a local of the generated method",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetLedgerEntryAsRequestAsync(
         string accountId,
         string pathParam,
@@ -2481,9 +3713,21 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetLedgerEntry</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getLedgerEntry",
+        "GET",
+        "/store/ledgers/{accountId}/{path}",
+        Tags = ["store"],
+        Summary = "Read a ledger entry, whose path parameter is named like a local of the generated method",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetLedgerEntryWithStreamingResponseAsync(
         string accountId,
         string pathParam,
@@ -2501,11 +3745,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns a matrix as an array of integer arrays.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<List<int>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getMatrix",
+        "GET",
+        "/store/matrix",
+        Tags = ["store"],
+        Summary = "Returns a matrix as an array of integer arrays.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<List<List<int>>> GetMatrixAsync(
         GetMatrixOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2540,11 +3793,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns a matrix as an array of integer arrays, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getMatrix",
+        "GET",
+        "/store/matrix",
+        Tags = ["store"],
+        Summary = "Returns a matrix as an array of integer arrays.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<List<List<int>>>
     > GetMatrixWithHttpInfoAsync(
@@ -2579,8 +3841,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetMatrix",
-                OperationId = "getMatrix",
-                UrlTemplate = "/store/matrix",
+                Metadata = GetMatrixMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -2597,8 +3858,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetMatrix</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getMatrix",
+        "GET",
+        "/store/matrix",
+        Tags = ["store"],
+        Summary = "Returns a matrix as an array of integer arrays.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetMatrixAsRequestAsync(
         GetMatrixOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2611,9 +3881,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetMatrix</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getMatrix",
+        "GET",
+        "/store/matrix",
+        Tags = ["store"],
+        Summary = "Returns a matrix as an array of integer arrays.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetMatrixWithStreamingResponseAsync(
         GetMatrixOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2629,6 +3908,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reads a memo from the server its path declares
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="memoId">The memo to address (required)</param>
     /// <example>Example: m1</example>
@@ -2646,6 +3926,15 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
     /// <exception cref="ServerException">Thrown on HTTP 5XX.</exception>
+    [PetstoreClient.OperationDetails(
+        "getMemo",
+        "GET",
+        "/store/memos/{memoId}",
+        Tags = ["store"],
+        Summary = "Reads a memo from the server its path declares",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationExtension("x-audience", "\"internal-tools\"")]
     public async global::System.Threading.Tasks.Task<Memo> GetMemoAsync(
         string memoId,
         GetMemoServer? server = null,
@@ -2686,6 +3975,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reads a memo from the server its path declares, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="memoId">The memo to address (required)</param>
     /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
@@ -2702,6 +3992,15 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
     /// <exception cref="ServerException">Thrown on HTTP 5XX.</exception>
+    [PetstoreClient.OperationDetails(
+        "getMemo",
+        "GET",
+        "/store/memos/{memoId}",
+        Tags = ["store"],
+        Summary = "Reads a memo from the server its path declares",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationExtension("x-audience", "\"internal-tools\"")]
     public async global::System.Threading.Tasks.Task<ApiResult<Memo>> GetMemoWithHttpInfoAsync(
         string memoId,
         GetMemoServer? server = null,
@@ -2772,8 +4071,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetMemo",
-                OperationId = "getMemo",
-                UrlTemplate = "/store/memos/{memoId}",
+                Metadata = GetMemoMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -2790,8 +4088,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetMemo</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getMemo",
+        "GET",
+        "/store/memos/{memoId}",
+        Tags = ["store"],
+        Summary = "Reads a memo from the server its path declares",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationExtension("x-audience", "\"internal-tools\"")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetMemoAsRequestAsync(
         string memoId,
         GetMemoServer? server = null,
@@ -2810,9 +4118,19 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetMemo</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getMemo",
+        "GET",
+        "/store/memos/{memoId}",
+        Tags = ["store"],
+        Summary = "Reads a memo from the server its path declares",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationExtension("x-audience", "\"internal-tools\"")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetMemoWithStreamingResponseAsync(
         string memoId,
         GetMemoServer? server = null,
@@ -2830,11 +4148,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reads one exact decimal as the whole response body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[decimal]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getNativeAmount",
+        "GET",
+        "/store/native-values/amount",
+        Tags = ["store"],
+        Summary = "Reads one exact decimal as the whole response body.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<decimal> GetNativeAmountAsync(
         GetNativeAmountOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2869,11 +4196,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reads one exact decimal as the whole response body, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getNativeAmount",
+        "GET",
+        "/store/native-values/amount",
+        Tags = ["store"],
+        Summary = "Reads one exact decimal as the whole response body.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<decimal>
     > GetNativeAmountWithHttpInfoAsync(
@@ -2908,8 +4244,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetNativeAmount",
-                OperationId = "getNativeAmount",
-                UrlTemplate = "/store/native-values/amount",
+                Metadata = GetNativeAmountMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -2926,8 +4261,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetNativeAmount</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getNativeAmount",
+        "GET",
+        "/store/native-values/amount",
+        Tags = ["store"],
+        Summary = "Reads one exact decimal as the whole response body.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetNativeAmountAsRequestAsync(
         GetNativeAmountOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2940,9 +4284,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetNativeAmount</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getNativeAmount",
+        "GET",
+        "/store/native-values/amount",
+        Tags = ["store"],
+        Summary = "Reads one exact decimal as the whole response body.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetNativeAmountWithStreamingResponseAsync(
         GetNativeAmountOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2958,11 +4311,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reads values of the formats the SDKs type natively.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[NativeValues]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getNativeValues",
+        "GET",
+        "/store/native-values",
+        Tags = ["store"],
+        Summary = "Reads values of the formats the SDKs type natively.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<NativeValues> GetNativeValuesAsync(
         GetNativeValuesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2997,11 +4359,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reads values of the formats the SDKs type natively, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getNativeValues",
+        "GET",
+        "/store/native-values",
+        Tags = ["store"],
+        Summary = "Reads values of the formats the SDKs type natively.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<NativeValues>
     > GetNativeValuesWithHttpInfoAsync(
@@ -3124,8 +4495,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetNativeValues",
-                OperationId = "getNativeValues",
-                UrlTemplate = "/store/native-values",
+                Metadata = GetNativeValuesMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -3142,8 +4512,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetNativeValues</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getNativeValues",
+        "GET",
+        "/store/native-values",
+        Tags = ["store"],
+        Summary = "Reads values of the formats the SDKs type natively.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetNativeValuesAsRequestAsync(
         GetNativeValuesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -3156,9 +4535,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetNativeValues</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getNativeValues",
+        "GET",
+        "/store/native-values",
+        Tags = ["store"],
+        Summary = "Reads values of the formats the SDKs type natively.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetNativeValuesWithStreamingResponseAsync(
         GetNativeValuesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -3174,6 +4562,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Find purchase order by ID
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="orderId">ID of order to return (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -3182,6 +4572,16 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getOrderById",
+        "GET",
+        "/store/order/{orderId}",
+        Tags = ["store"],
+        Summary = "Find purchase order by ID",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<Order> GetOrderByIdAsync(
         long orderId,
         GetOrderByIdOptions? options = null,
@@ -3220,6 +4620,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Find purchase order by ID, with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="orderId">ID of order to return (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -3228,6 +4630,16 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getOrderById",
+        "GET",
+        "/store/order/{orderId}",
+        Tags = ["store"],
+        Summary = "Find purchase order by ID",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Order>
     > GetOrderByIdWithHttpInfoAsync(
@@ -3277,8 +4689,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "StoreApi.GetOrderById",
-                OperationId = "getOrderById",
-                UrlTemplate = "/store/order/{orderId}",
+                Metadata = GetOrderByIdMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -3295,8 +4706,20 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetOrderById</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getOrderById",
+        "GET",
+        "/store/order/{orderId}",
+        Tags = ["store"],
+        Summary = "Find purchase order by ID",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetOrderByIdAsRequestAsync(
         long orderId,
         GetOrderByIdOptions? options = null,
@@ -3310,9 +4733,21 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetOrderById</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getOrderById",
+        "GET",
+        "/store/order/{orderId}",
+        Tags = ["store"],
+        Summary = "Find purchase order by ID",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetOrderByIdWithStreamingResponseAsync(
         long orderId,
         GetOrderByIdOptions? options = null,
@@ -3329,12 +4764,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Find purchase order by tracking id
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="trackingId"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getOrderByTrackingId",
+        "GET",
+        "/store/order/by-tracking/{trackingId}",
+        Tags = ["store"],
+        Summary = "Find purchase order by tracking id",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Order> GetOrderByTrackingIdAsync(
         Guid trackingId,
         GetOrderByTrackingIdOptions options,
@@ -3370,12 +4814,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Find purchase order by tracking id, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="trackingId"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getOrderByTrackingId",
+        "GET",
+        "/store/order/by-tracking/{trackingId}",
+        Tags = ["store"],
+        Summary = "Find purchase order by tracking id",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Order>
     > GetOrderByTrackingIdWithHttpInfoAsync(
@@ -3484,8 +4937,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetOrderByTrackingId",
-                OperationId = "getOrderByTrackingId",
-                UrlTemplate = "/store/order/by-tracking/{trackingId}",
+                Metadata = GetOrderByTrackingIdMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -3502,8 +4954,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetOrderByTrackingId</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getOrderByTrackingId",
+        "GET",
+        "/store/order/by-tracking/{trackingId}",
+        Tags = ["store"],
+        Summary = "Find purchase order by tracking id",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetOrderByTrackingIdAsRequestAsync(
         Guid trackingId,
         GetOrderByTrackingIdOptions options,
@@ -3521,9 +4982,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetOrderByTrackingId</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getOrderByTrackingId",
+        "GET",
+        "/store/order/by-tracking/{trackingId}",
+        Tags = ["store"],
+        Summary = "Find purchase order by tracking id",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetOrderByTrackingIdWithStreamingResponseAsync(
         Guid trackingId,
         GetOrderByTrackingIdOptions options,
@@ -3540,11 +5010,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[StockItem]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getStockItem",
+        "GET",
+        "/store/stock-item",
+        Tags = ["store"],
+        Summary = "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<StockItem> GetStockItemAsync(
         GetStockItemOptions? options = null,
         CancellationToken cancellationToken = default
@@ -3579,11 +5058,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getStockItem",
+        "GET",
+        "/store/stock-item",
+        Tags = ["store"],
+        Summary = "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<StockItem>
     > GetStockItemWithHttpInfoAsync(
@@ -3633,8 +5121,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetStockItem",
-                OperationId = "getStockItem",
-                UrlTemplate = "/store/stock-item",
+                Metadata = GetStockItemMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -3651,8 +5138,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetStockItem</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getStockItem",
+        "GET",
+        "/store/stock-item",
+        Tags = ["store"],
+        Summary = "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetStockItemAsRequestAsync(
         GetStockItemOptions? options = null,
         CancellationToken cancellationToken = default
@@ -3665,9 +5161,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetStockItem</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getStockItem",
+        "GET",
+        "/store/stock-item",
+        Tags = ["store"],
+        Summary = "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetStockItemWithStreamingResponseAsync(
         GetStockItemOptions? options = null,
         CancellationToken cancellationToken = default
@@ -3683,11 +5188,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns a bare enum (value-type response codegen fixture).
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Swatch]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getSwatch",
+        "GET",
+        "/store/swatch",
+        Tags = ["store"],
+        Summary = "Returns a bare enum (value-type response codegen fixture).",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Swatch> GetSwatchAsync(
         GetSwatchOptions? options = null,
         CancellationToken cancellationToken = default
@@ -3724,11 +5238,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getSwatch",
+        "GET",
+        "/store/swatch",
+        Tags = ["store"],
+        Summary = "Returns a bare enum (value-type response codegen fixture).",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ApiResult<Swatch>> GetSwatchWithHttpInfoAsync(
         GetSwatchOptions? options = null,
         CancellationToken cancellationToken = default
@@ -3761,8 +5284,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetSwatch",
-                OperationId = "getSwatch",
-                UrlTemplate = "/store/swatch",
+                Metadata = GetSwatchMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -3779,8 +5301,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetSwatch</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getSwatch",
+        "GET",
+        "/store/swatch",
+        Tags = ["store"],
+        Summary = "Returns a bare enum (value-type response codegen fixture).",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetSwatchAsRequestAsync(
         GetSwatchOptions? options = null,
         CancellationToken cancellationToken = default
@@ -3793,9 +5324,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetSwatch</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getSwatch",
+        "GET",
+        "/store/swatch",
+        Tags = ["store"],
+        Summary = "Returns a bare enum (value-type response codegen fixture).",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetSwatchWithStreamingResponseAsync(
         GetSwatchOptions? options = null,
         CancellationToken cancellationToken = default
@@ -3811,11 +5351,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns swatches grouped as an array of string-keyed enum maps.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, Swatch>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getSwatchGroups",
+        "GET",
+        "/store/swatch-groups",
+        Tags = ["store"],
+        Summary = "Returns swatches grouped as an array of string-keyed enum maps.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         List<Dictionary<string, Swatch>>
     > GetSwatchGroupsAsync(
@@ -3852,11 +5401,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getSwatchGroups",
+        "GET",
+        "/store/swatch-groups",
+        Tags = ["store"],
+        Summary = "Returns swatches grouped as an array of string-keyed enum maps.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<List<Dictionary<string, Swatch>>>
     > GetSwatchGroupsWithHttpInfoAsync(
@@ -3891,8 +5449,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetSwatchGroups",
-                OperationId = "getSwatchGroups",
-                UrlTemplate = "/store/swatch-groups",
+                Metadata = GetSwatchGroupsMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -3909,8 +5466,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetSwatchGroups</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getSwatchGroups",
+        "GET",
+        "/store/swatch-groups",
+        Tags = ["store"],
+        Summary = "Returns swatches grouped as an array of string-keyed enum maps.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetSwatchGroupsAsRequestAsync(
         GetSwatchGroupsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -3923,9 +5489,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetSwatchGroups</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getSwatchGroups",
+        "GET",
+        "/store/swatch-groups",
+        Tags = ["store"],
+        Summary = "Returns swatches grouped as an array of string-keyed enum maps.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetSwatchGroupsWithStreamingResponseAsync(
         GetSwatchGroupsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -3941,11 +5516,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns timestamps grouped as an array of string-keyed maps.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, DateTimeOffset>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getTimestampGroups",
+        "GET",
+        "/store/timestamp-groups",
+        Tags = ["store"],
+        Summary = "Returns timestamps grouped as an array of string-keyed maps.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         List<Dictionary<string, DateTimeOffset>>
     > GetTimestampGroupsAsync(
@@ -3985,11 +5569,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getTimestampGroups",
+        "GET",
+        "/store/timestamp-groups",
+        Tags = ["store"],
+        Summary = "Returns timestamps grouped as an array of string-keyed maps.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<List<Dictionary<string, DateTimeOffset>>>
     > GetTimestampGroupsWithHttpInfoAsync(
@@ -4024,8 +5617,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetTimestampGroups",
-                OperationId = "getTimestampGroups",
-                UrlTemplate = "/store/timestamp-groups",
+                Metadata = GetTimestampGroupsMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -4042,8 +5634,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetTimestampGroups</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getTimestampGroups",
+        "GET",
+        "/store/timestamp-groups",
+        Tags = ["store"],
+        Summary = "Returns timestamps grouped as an array of string-keyed maps.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetTimestampGroupsAsRequestAsync(
         GetTimestampGroupsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -4056,9 +5657,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetTimestampGroups</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getTimestampGroups",
+        "GET",
+        "/store/timestamp-groups",
+        Tags = ["store"],
+        Summary = "Returns timestamps grouped as an array of string-keyed maps.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetTimestampGroupsWithStreamingResponseAsync(
         GetTimestampGroupsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -4074,11 +5684,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns a self-referential tree (recursive-type codegen fixture)
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[TreeNode]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getTree",
+        "GET",
+        "/store/tree",
+        Tags = ["store"],
+        Summary = "Returns a self-referential tree (recursive-type codegen fixture)",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<TreeNode> GetTreeAsync(
         GetTreeOptions? options = null,
         CancellationToken cancellationToken = default
@@ -4115,11 +5734,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getTree",
+        "GET",
+        "/store/tree",
+        Tags = ["store"],
+        Summary = "Returns a self-referential tree (recursive-type codegen fixture)",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ApiResult<TreeNode>> GetTreeWithHttpInfoAsync(
         GetTreeOptions? options = null,
         CancellationToken cancellationToken = default
@@ -4152,8 +5780,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetTree",
-                OperationId = "getTree",
-                UrlTemplate = "/store/tree",
+                Metadata = GetTreeMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -4170,8 +5797,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetTree</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getTree",
+        "GET",
+        "/store/tree",
+        Tags = ["store"],
+        Summary = "Returns a self-referential tree (recursive-type codegen fixture)",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetTreeAsRequestAsync(
         GetTreeOptions? options = null,
         CancellationToken cancellationToken = default
@@ -4184,9 +5820,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetTree</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getTree",
+        "GET",
+        "/store/tree",
+        Tags = ["store"],
+        Summary = "Returns a self-referential tree (recursive-type codegen fixture)",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetTreeWithStreamingResponseAsync(
         GetTreeOptions? options = null,
         CancellationToken cancellationToken = default
@@ -4202,6 +5847,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reads a workspace
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="quote"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -4213,6 +5859,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// </example>
     /// <returns><![CDATA[Workspace]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getWorkspace",
+        "GET",
+        "/store/workspaces/{quote}",
+        Tags = ["store"],
+        Summary = "Reads a workspace",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Workspace> GetWorkspaceAsync(
         string quote,
         GetWorkspaceOptions options,
@@ -4248,6 +5902,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reads a workspace, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="quote"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -4259,6 +5914,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// </example>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getWorkspace",
+        "GET",
+        "/store/workspaces/{quote}",
+        Tags = ["store"],
+        Summary = "Reads a workspace",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Workspace>
     > GetWorkspaceWithHttpInfoAsync(
@@ -4353,8 +6016,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.GetWorkspace",
-                OperationId = "getWorkspace",
-                UrlTemplate = "/store/workspaces/{quote}",
+                Metadata = GetWorkspaceMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -4371,8 +6033,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>GetWorkspace</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getWorkspace",
+        "GET",
+        "/store/workspaces/{quote}",
+        Tags = ["store"],
+        Summary = "Reads a workspace",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetWorkspaceAsRequestAsync(
         string quote,
         GetWorkspaceOptions options,
@@ -4386,9 +6057,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>GetWorkspace</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getWorkspace",
+        "GET",
+        "/store/workspaces/{quote}",
+        Tags = ["store"],
+        Summary = "Reads a workspace",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetWorkspaceWithStreamingResponseAsync(
         string quote,
         GetWorkspaceOptions options,
@@ -4405,6 +6085,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Checks that a memo exists with a HEAD request
+    /// <para>Tags: store</para>
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
@@ -4412,6 +6093,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "headMemo",
+        "HEAD",
+        "/store/memos/{memoId}/revisions",
+        Tags = ["store"],
+        Summary = "Checks that a memo exists with a HEAD request",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task HeadMemoAsync(
         string memoId,
         HeadMemoOptions? options = null,
@@ -4428,6 +6117,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Checks that a memo exists with a HEAD request, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
@@ -4435,6 +6125,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "headMemo",
+        "HEAD",
+        "/store/memos/{memoId}/revisions",
+        Tags = ["store"],
+        Summary = "Checks that a memo exists with a HEAD request",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ApiResult<object?>> HeadMemoWithHttpInfoAsync(
         string memoId,
         HeadMemoOptions? options = null,
@@ -4489,8 +6187,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.HeadMemo",
-                OperationId = "headMemo",
-                UrlTemplate = "/store/memos/{memoId}/revisions",
+                Metadata = HeadMemoMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -4507,8 +6204,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>HeadMemo</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "headMemo",
+        "HEAD",
+        "/store/memos/{memoId}/revisions",
+        Tags = ["store"],
+        Summary = "Checks that a memo exists with a HEAD request",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> HeadMemoAsRequestAsync(
         string memoId,
         HeadMemoOptions? options = null,
@@ -4521,11 +6227,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reads a list of exact decimals as the whole response body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<decimal>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listNativeAmounts",
+        "GET",
+        "/store/native-values/amounts",
+        Tags = ["store"],
+        Summary = "Reads a list of exact decimals as the whole response body.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<List<decimal>> ListNativeAmountsAsync(
         ListNativeAmountsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -4560,11 +6275,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reads a list of exact decimals as the whole response body, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listNativeAmounts",
+        "GET",
+        "/store/native-values/amounts",
+        Tags = ["store"],
+        Summary = "Reads a list of exact decimals as the whole response body.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<List<decimal>>
     > ListNativeAmountsWithHttpInfoAsync(
@@ -4599,8 +6323,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.ListNativeAmounts",
-                OperationId = "listNativeAmounts",
-                UrlTemplate = "/store/native-values/amounts",
+                Metadata = ListNativeAmountsMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -4617,8 +6340,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>ListNativeAmounts</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "listNativeAmounts",
+        "GET",
+        "/store/native-values/amounts",
+        Tags = ["store"],
+        Summary = "Reads a list of exact decimals as the whole response body.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ListNativeAmountsAsRequestAsync(
         ListNativeAmountsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -4631,9 +6363,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>ListNativeAmounts</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listNativeAmounts",
+        "GET",
+        "/store/native-values/amounts",
+        Tags = ["store"],
+        Summary = "Reads a list of exact decimals as the whole response body.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> ListNativeAmountsWithStreamingResponseAsync(
         ListNativeAmountsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -4649,11 +6390,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Looks an account up by a password-formatted query and header value
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Account]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "lookupAccount",
+        "GET",
+        "/store/account/lookup",
+        Tags = ["store"],
+        Summary = "Looks an account up by a password-formatted query and header value",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Account> LookupAccountAsync(
         LookupAccountOptions options,
         CancellationToken cancellationToken = default
@@ -4688,11 +6438,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Looks an account up by a password-formatted query and header value, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "lookupAccount",
+        "GET",
+        "/store/account/lookup",
+        Tags = ["store"],
+        Summary = "Looks an account up by a password-formatted query and header value",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Account>
     > LookupAccountWithHttpInfoAsync(
@@ -4771,8 +6530,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.LookupAccount",
-                OperationId = "lookupAccount",
-                UrlTemplate = "/store/account/lookup",
+                Metadata = LookupAccountMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -4789,8 +6547,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>LookupAccount</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "lookupAccount",
+        "GET",
+        "/store/account/lookup",
+        Tags = ["store"],
+        Summary = "Looks an account up by a password-formatted query and header value",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> LookupAccountAsRequestAsync(
         LookupAccountOptions options,
         CancellationToken cancellationToken = default
@@ -4803,9 +6570,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>LookupAccount</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "lookupAccount",
+        "GET",
+        "/store/account/lookup",
+        Tags = ["store"],
+        Summary = "Looks an account up by a password-formatted query and header value",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> LookupAccountWithStreamingResponseAsync(
         LookupAccountOptions options,
         CancellationToken cancellationToken = default
@@ -4821,6 +6597,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Lists the methods a memo accepts with an OPTIONS request
+    /// <para>Tags: store</para>
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
@@ -4828,6 +6605,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "optionsMemo",
+        "OPTIONS",
+        "/store/memos/{memoId}/revisions",
+        Tags = ["store"],
+        Summary = "Lists the methods a memo accepts with an OPTIONS request",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task OptionsMemoAsync(
         string memoId,
         OptionsMemoOptions? options = null,
@@ -4844,6 +6629,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
@@ -4851,6 +6637,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "optionsMemo",
+        "OPTIONS",
+        "/store/memos/{memoId}/revisions",
+        Tags = ["store"],
+        Summary = "Lists the methods a memo accepts with an OPTIONS request",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > OptionsMemoWithHttpInfoAsync(
@@ -4907,8 +6701,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.OptionsMemo",
-                OperationId = "optionsMemo",
-                UrlTemplate = "/store/memos/{memoId}/revisions",
+                Metadata = OptionsMemoMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -4925,8 +6718,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>OptionsMemo</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "optionsMemo",
+        "OPTIONS",
+        "/store/memos/{memoId}/revisions",
+        Tags = ["store"],
+        Summary = "Lists the methods a memo accepts with an OPTIONS request",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> OptionsMemoAsRequestAsync(
         string memoId,
         OptionsMemoOptions? options = null,
@@ -4939,6 +6741,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Changes a memo with a PATCH request
+    /// <para>Tags: store</para>
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
@@ -4965,6 +6768,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// </example>
     /// <returns><![CDATA[Memo]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "patchMemo",
+        "PATCH",
+        "/store/memos/{memoId}/revisions",
+        Tags = ["store"],
+        Summary = "Changes a memo with a PATCH request",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<Memo> PatchMemoAsync(
         string memoId,
         Memo memo,
@@ -5005,6 +6816,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Changes a memo with a PATCH request, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
@@ -5030,6 +6842,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// </example>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "patchMemo",
+        "PATCH",
+        "/store/memos/{memoId}/revisions",
+        Tags = ["store"],
+        Summary = "Changes a memo with a PATCH request",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ApiResult<Memo>> PatchMemoWithHttpInfoAsync(
         string memoId,
         Memo memo,
@@ -5085,8 +6905,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.PatchMemo",
-                OperationId = "patchMemo",
-                UrlTemplate = "/store/memos/{memoId}/revisions",
+                Metadata = PatchMemoMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -5103,8 +6922,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>PatchMemo</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "patchMemo",
+        "PATCH",
+        "/store/memos/{memoId}/revisions",
+        Tags = ["store"],
+        Summary = "Changes a memo with a PATCH request",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> PatchMemoAsRequestAsync(
         string memoId,
         Memo memo,
@@ -5123,9 +6951,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>PatchMemo</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "patchMemo",
+        "PATCH",
+        "/store/memos/{memoId}/revisions",
+        Tags = ["store"],
+        Summary = "Changes a memo with a PATCH request",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> PatchMemoWithStreamingResponseAsync(
         string memoId,
         Memo memo,
@@ -5143,6 +6980,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Place an order for a pet
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="order"> (optional)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -5150,6 +6989,16 @@ public class StoreApi : BaseApi, IStoreApi
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
+    [PetstoreClient.OperationDetails(
+        "placeOrder",
+        "POST",
+        "/store/order",
+        Tags = ["store"],
+        Summary = "Place an order for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<Order> PlaceOrderAsync(
         Order? order = null,
         PlaceOrderOptions? options = null,
@@ -5188,6 +7037,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Place an order for a pet, with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="order"> (optional)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -5195,6 +7046,16 @@ public class StoreApi : BaseApi, IStoreApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
+    [PetstoreClient.OperationDetails(
+        "placeOrder",
+        "POST",
+        "/store/order",
+        Tags = ["store"],
+        Summary = "Place an order for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResult<Order>> PlaceOrderWithHttpInfoAsync(
         Order? order = null,
         PlaceOrderOptions? options = null,
@@ -5228,8 +7089,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "StoreApi.PlaceOrder",
-                OperationId = "placeOrder",
-                UrlTemplate = "/store/order",
+                Metadata = PlaceOrderMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -5246,8 +7106,20 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>PlaceOrder</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "placeOrder",
+        "POST",
+        "/store/order",
+        Tags = ["store"],
+        Summary = "Place an order for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> PlaceOrderAsRequestAsync(
         Order? order = null,
         PlaceOrderOptions? options = null,
@@ -5261,9 +7133,21 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>PlaceOrder</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "placeOrder",
+        "POST",
+        "/store/order",
+        Tags = ["store"],
+        Summary = "Place an order for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> PlaceOrderWithStreamingResponseAsync(
         Order? order = null,
         PlaceOrderOptions? options = null,
@@ -5280,11 +7164,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Plan the shelves
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[File2]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "planShelves",
+        "POST",
+        "/store/shelf-plan",
+        Tags = ["store"],
+        Summary = "Plan the shelves",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<File2> PlanShelvesAsync(
         PlanShelvesOptions options,
         CancellationToken cancellationToken = default
@@ -5321,11 +7214,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Plan the shelves, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "planShelves",
+        "POST",
+        "/store/shelf-plan",
+        Tags = ["store"],
+        Summary = "Plan the shelves",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ApiResult<File2>> PlanShelvesWithHttpInfoAsync(
         PlanShelvesOptions options,
         CancellationToken cancellationToken = default
@@ -5383,8 +7285,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/x-www-form-urlencoded",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.PlanShelves",
-                OperationId = "planShelves",
-                UrlTemplate = "/store/shelf-plan",
+                Metadata = PlanShelvesMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -5401,8 +7302,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>PlanShelves</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "planShelves",
+        "POST",
+        "/store/shelf-plan",
+        Tags = ["store"],
+        Summary = "Plan the shelves",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> PlanShelvesAsRequestAsync(
         PlanShelvesOptions options,
         CancellationToken cancellationToken = default
@@ -5415,9 +7325,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>PlanShelves</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "planShelves",
+        "POST",
+        "/store/shelf-plan",
+        Tags = ["store"],
+        Summary = "Plan the shelves",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> PlanShelvesWithStreamingResponseAsync(
         PlanShelvesOptions options,
         CancellationToken cancellationToken = default
@@ -5433,6 +7352,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reserve stock, answering with the existing or a new reservation
+    /// <para>Tags: store</para>
     /// </summary>
     /// <remarks>Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.</remarks>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -5440,6 +7360,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <returns><![CDATA[ReserveStockResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
+    [PetstoreClient.OperationDetails(
+        "reserveStock",
+        "POST",
+        "/store/reservation",
+        Tags = ["store"],
+        Summary = "Reserve stock, answering with the existing or a new reservation",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ReserveStockResponse> ReserveStockAsync(
         ReserveStockOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5474,6 +7402,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <remarks>Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.</remarks>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -5481,6 +7410,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
+    [PetstoreClient.OperationDetails(
+        "reserveStock",
+        "POST",
+        "/store/reservation",
+        Tags = ["store"],
+        Summary = "Reserve stock, answering with the existing or a new reservation",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ReserveStockResponse>
     > ReserveStockWithHttpInfoAsync(
@@ -5546,8 +7483,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.ReserveStock",
-                OperationId = "reserveStock",
-                UrlTemplate = "/store/reservation",
+                Metadata = ReserveStockMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -5564,8 +7500,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>ReserveStock</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "reserveStock",
+        "POST",
+        "/store/reservation",
+        Tags = ["store"],
+        Summary = "Reserve stock, answering with the existing or a new reservation",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ReserveStockAsRequestAsync(
         ReserveStockOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5578,9 +7523,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>ReserveStock</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "reserveStock",
+        "POST",
+        "/store/reservation",
+        Tags = ["store"],
+        Summary = "Reserve stock, answering with the existing or a new reservation",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> ReserveStockWithStreamingResponseAsync(
         ReserveStockOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5596,11 +7550,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Order>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "searchStore",
+        "GET",
+        "/store/search",
+        Tags = ["store"],
+        Summary = "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<List<Order>> SearchStoreAsync(
         SearchStoreOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5635,11 +7598,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "searchStore",
+        "GET",
+        "/store/search",
+        Tags = ["store"],
+        Summary = "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<List<Order>>
     > SearchStoreWithHttpInfoAsync(
@@ -5715,8 +7687,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.SearchStore",
-                OperationId = "searchStore",
-                UrlTemplate = "/store/search",
+                Metadata = SearchStoreMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -5733,8 +7704,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>SearchStore</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "searchStore",
+        "GET",
+        "/store/search",
+        Tags = ["store"],
+        Summary = "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> SearchStoreAsRequestAsync(
         SearchStoreOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5747,9 +7727,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>SearchStore</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "searchStore",
+        "GET",
+        "/store/search",
+        Tags = ["store"],
+        Summary = "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> SearchStoreWithStreamingResponseAsync(
         SearchStoreOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5765,11 +7754,23 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Submit an allowance whose schema uses every validation keyword
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="allowance"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "submitAllowance",
+        "POST",
+        "/store/allowance",
+        Tags = ["store"],
+        Summary = "Submit an allowance whose schema uses every validation keyword",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task SubmitAllowanceAsync(
         Allowance allowance,
         SubmitAllowanceOptions? options = null,
@@ -5783,12 +7784,24 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="allowance"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "submitAllowance",
+        "POST",
+        "/store/allowance",
+        Tags = ["store"],
+        Summary = "Submit an allowance whose schema uses every validation keyword",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > SubmitAllowanceWithHttpInfoAsync(
@@ -5827,8 +7840,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "StoreApi.SubmitAllowance",
-                OperationId = "submitAllowance",
-                UrlTemplate = "/store/allowance",
+                Metadata = SubmitAllowanceMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -5845,8 +7857,20 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>SubmitAllowance</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "submitAllowance",
+        "POST",
+        "/store/allowance",
+        Tags = ["store"],
+        Summary = "Submit an allowance whose schema uses every validation keyword",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> SubmitAllowanceAsRequestAsync(
         Allowance allowance,
         SubmitAllowanceOptions? options = null,
@@ -5863,6 +7887,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Submits a support ticket
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="submitTicket"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -5878,6 +7903,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="AccessRefusalException">Thrown on HTTP 403 with a <see cref="AccessRefusal"/> body.</exception>
     /// <exception cref="NotImplementedModelException">Thrown on HTTP 501 with a <see cref="NotImplemented"/> body.</exception>
     /// <exception cref="ResponseTooLargeModelException">Thrown on HTTP 503 with a <see cref="ResponseTooLarge"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "submitTicket",
+        "POST",
+        "/store/tickets",
+        Tags = ["store"],
+        Summary = "Submits a support ticket",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<SubmitTicket> SubmitTicketAsync(
         SubmitTicket submitTicket,
         SubmitTicketOptions? options = null,
@@ -5913,6 +7946,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Submits a support ticket, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="submitTicket"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -5928,6 +7962,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="AccessRefusalException">Thrown on HTTP 403 with a <see cref="AccessRefusal"/> body.</exception>
     /// <exception cref="NotImplementedModelException">Thrown on HTTP 501 with a <see cref="NotImplemented"/> body.</exception>
     /// <exception cref="ResponseTooLargeModelException">Thrown on HTTP 503 with a <see cref="ResponseTooLarge"/> body.</exception>
+    [PetstoreClient.OperationDetails(
+        "submitTicket",
+        "POST",
+        "/store/tickets",
+        Tags = ["store"],
+        Summary = "Submits a support ticket",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<SubmitTicket>
     > SubmitTicketWithHttpInfoAsync(
@@ -5979,8 +8021,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.SubmitTicket",
-                OperationId = "submitTicket",
-                UrlTemplate = "/store/tickets",
+                Metadata = SubmitTicketMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -6003,8 +8044,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>SubmitTicket</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "submitTicket",
+        "POST",
+        "/store/tickets",
+        Tags = ["store"],
+        Summary = "Submits a support ticket",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> SubmitTicketAsRequestAsync(
         SubmitTicket submitTicket,
         SubmitTicketOptions? options = null,
@@ -6022,9 +8072,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>SubmitTicket</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "submitTicket",
+        "POST",
+        "/store/tickets",
+        Tags = ["store"],
+        Summary = "Submits a support ticket",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> SubmitTicketWithStreamingResponseAsync(
         SubmitTicket submitTicket,
         SubmitTicketOptions? options = null,
@@ -6041,10 +8100,19 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Submits the last ticket again
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "SubmitTicket",
+        "POST",
+        "/store/tickets/resubmissions",
+        Tags = ["store"],
+        Summary = "Submits the last ticket again",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task SubmitTicket_0Async(
         SubmitTicket0Options? options = null,
         CancellationToken cancellationToken = default
@@ -6057,11 +8125,20 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Submits the last ticket again, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "SubmitTicket",
+        "POST",
+        "/store/tickets/resubmissions",
+        Tags = ["store"],
+        Summary = "Submits the last ticket again",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > SubmitTicket_0WithHttpInfoAsync(
@@ -6096,8 +8173,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.SubmitTicket_0",
-                OperationId = "SubmitTicket",
-                UrlTemplate = "/store/tickets/resubmissions",
+                Metadata = SubmitTicket0Metadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -6114,8 +8190,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>SubmitTicket_0</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "SubmitTicket",
+        "POST",
+        "/store/tickets/resubmissions",
+        Tags = ["store"],
+        Summary = "Submits the last ticket again",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> SubmitTicket_0AsRequestAsync(
         SubmitTicket0Options? options = null,
         CancellationToken cancellationToken = default
@@ -6127,12 +8212,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reads the settings of a ticket
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="ticketCode"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[TicketSettings]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "tickets/settings",
+        "GET",
+        "/store/tickets/settings/{ticketCode}",
+        Tags = ["store"],
+        Summary = "Reads the settings of a ticket",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<TicketSettings> TicketsSettingsAsync(
         string ticketCode,
         TicketsSettingsOptions? options = null,
@@ -6168,12 +8262,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Reads the settings of a ticket, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="ticketCode"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "tickets/settings",
+        "GET",
+        "/store/tickets/settings/{ticketCode}",
+        Tags = ["store"],
+        Summary = "Reads the settings of a ticket",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<TicketSettings>
     > TicketsSettingsWithHttpInfoAsync(
@@ -6230,8 +8333,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.TicketsSettings",
-                OperationId = "tickets/settings",
-                UrlTemplate = "/store/tickets/settings/{ticketCode}",
+                Metadata = TicketsSettingsMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -6248,8 +8350,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>TicketsSettings</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "tickets/settings",
+        "GET",
+        "/store/tickets/settings/{ticketCode}",
+        Tags = ["store"],
+        Summary = "Reads the settings of a ticket",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> TicketsSettingsAsRequestAsync(
         string ticketCode,
         TicketsSettingsOptions? options = null,
@@ -6267,9 +8378,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// <summary>
     /// Performs the <c>TicketsSettings</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "tickets/settings",
+        "GET",
+        "/store/tickets/settings/{ticketCode}",
+        Tags = ["store"],
+        Summary = "Reads the settings of a ticket",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> TicketsSettingsWithStreamingResponseAsync(
         string ticketCode,
         TicketsSettingsOptions? options = null,
@@ -6286,6 +8406,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Echoes a memo request with a TRACE request
+    /// <para>Tags: store</para>
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
@@ -6293,6 +8414,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "traceMemo",
+        "TRACE",
+        "/store/memos/{memoId}/revisions",
+        Tags = ["store"],
+        Summary = "Echoes a memo request with a TRACE request",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task TraceMemoAsync(
         string memoId,
         TraceMemoOptions? options = null,
@@ -6309,6 +8438,7 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Echoes a memo request with a TRACE request, with its status code, headers and body.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <remarks>Revisions of one memo, read and changed with the less common HTTP methods.</remarks>
     /// <param name="memoId">The memo whose revisions are read or changed (required)</param>
@@ -6316,6 +8446,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "traceMemo",
+        "TRACE",
+        "/store/memos/{memoId}/revisions",
+        Tags = ["store"],
+        Summary = "Echoes a memo request with a TRACE request",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ApiResult<object?>> TraceMemoWithHttpInfoAsync(
         string memoId,
         TraceMemoOptions? options = null,
@@ -6370,8 +8508,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.TraceMemo",
-                OperationId = "traceMemo",
-                UrlTemplate = "/store/memos/{memoId}/revisions",
+                Metadata = TraceMemoMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -6388,8 +8525,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>TraceMemo</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "traceMemo",
+        "TRACE",
+        "/store/memos/{memoId}/revisions",
+        Tags = ["store"],
+        Summary = "Echoes a memo request with a TRACE request",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> TraceMemoAsRequestAsync(
         string memoId,
         TraceMemoOptions? options = null,
@@ -6402,12 +8548,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Streams plain text notices as server-sent events
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "watchNotices",
+        "GET",
+        "/store/notices",
+        Tags = ["store"],
+        Summary = "Streams plain text notices as server-sent events",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<SseStream<string>> WatchNoticesStreamAsync(
         WatchNoticesOptions? options = null,
         StreamOptions? streamOptions = null,
@@ -6443,8 +8598,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.WatchNotices",
-                OperationId = "watchNotices",
-                UrlTemplate = "/store/notices",
+                Metadata = WatchNoticesMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -6461,8 +8615,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>WatchNotices</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "watchNotices",
+        "GET",
+        "/store/notices",
+        Tags = ["store"],
+        Summary = "Streams plain text notices as server-sent events",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> WatchNoticesStreamAsRequestAsync(
         WatchNoticesOptions? options = null,
         StreamOptions? streamOptions = null,
@@ -6475,12 +8638,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Streams order changes as server-sent events whose data is JSON
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "watchOrderEnvelopes",
+        "GET",
+        "/store/orders/envelopes",
+        Tags = ["store"],
+        Summary = "Streams order changes as server-sent events whose data is JSON",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         SseStream<Order>
     > WatchOrderEnvelopesStreamAsync(
@@ -6517,8 +8689,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.WatchOrderEnvelopes",
-                OperationId = "watchOrderEnvelopes",
-                UrlTemplate = "/store/orders/envelopes",
+                Metadata = WatchOrderEnvelopesMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -6535,8 +8706,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>WatchOrderEnvelopes</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "watchOrderEnvelopes",
+        "GET",
+        "/store/orders/envelopes",
+        Tags = ["store"],
+        Summary = "Streams order changes as server-sent events whose data is JSON",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> WatchOrderEnvelopesStreamAsRequestAsync(
         WatchOrderEnvelopesOptions? options = null,
         StreamOptions? streamOptions = null,
@@ -6553,12 +8733,21 @@ public class StoreApi : BaseApi, IStoreApi
 
     /// <summary>
     /// Streams order changes as server-sent events
+    /// <para>Tags: store</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "watchOrders",
+        "GET",
+        "/store/orders/events",
+        Tags = ["store"],
+        Summary = "Streams order changes as server-sent events",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<SseStream<Order>> WatchOrdersStreamAsync(
         WatchOrdersOptions? options = null,
         StreamOptions? streamOptions = null,
@@ -6608,8 +8797,7 @@ public class StoreApi : BaseApi, IStoreApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "StoreApi.WatchOrders",
-                OperationId = "watchOrders",
-                UrlTemplate = "/store/orders/events",
+                Metadata = WatchOrdersMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -6626,8 +8814,17 @@ public class StoreApi : BaseApi, IStoreApi
     /// Builds the request of <c>WatchOrders</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: store</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "watchOrders",
+        "GET",
+        "/store/orders/events",
+        Tags = ["store"],
+        Summary = "Streams order changes as server-sent events",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> WatchOrdersStreamAsRequestAsync(
         WatchOrdersOptions? options = null,
         StreamOptions? streamOptions = null,

@@ -22,6 +22,19 @@ public class TasksApi : BaseApi, ITasksApi
 {
     private static readonly string[] GetCurrentTaskAccepts = ["application/json"];
 
+    private static readonly PetstoreClient.OperationMetadata GetCurrentTaskMetadata = new(
+        "getCurrentTask",
+        "GET",
+        "/tasks/current"
+    )
+    {
+        Tags = ["tasks"],
+        Summary = "",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
     /// <summary>Initializes a new instance of <see cref="TasksApi"/> with defaults.</summary>
     public TasksApi()
         : base() { }
@@ -47,11 +60,20 @@ public class TasksApi : BaseApi, ITasksApi
 
     /// <summary>
     ///
+    /// <para>Tags: tasks</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[global::PetstoreClient.Models.Task]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getCurrentTask",
+        "GET",
+        "/tasks/current",
+        Tags = ["tasks"],
+        Summary = "",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<global::PetstoreClient.Models.Task> GetCurrentTaskAsync(
         GetCurrentTaskOptions? options = null,
         CancellationToken cancellationToken = default
@@ -86,11 +108,20 @@ public class TasksApi : BaseApi, ITasksApi
 
     /// <summary>
     /// The GetCurrentTask operation, with its status code, headers and body.
+    /// <para>Tags: tasks</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getCurrentTask",
+        "GET",
+        "/tasks/current",
+        Tags = ["tasks"],
+        Summary = "",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<global::PetstoreClient.Models.Task>
     > GetCurrentTaskWithHttpInfoAsync(
@@ -125,8 +156,7 @@ public class TasksApi : BaseApi, ITasksApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "TasksApi.GetCurrentTask",
-                OperationId = "getCurrentTask",
-                UrlTemplate = "/tasks/current",
+                Metadata = GetCurrentTaskMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -143,8 +173,17 @@ public class TasksApi : BaseApi, ITasksApi
     /// Builds the request of <c>GetCurrentTask</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: tasks</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getCurrentTask",
+        "GET",
+        "/tasks/current",
+        Tags = ["tasks"],
+        Summary = "",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetCurrentTaskAsRequestAsync(
         GetCurrentTaskOptions? options = null,
         CancellationToken cancellationToken = default
@@ -157,9 +196,18 @@ public class TasksApi : BaseApi, ITasksApi
     /// <summary>
     /// Performs the <c>GetCurrentTask</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: tasks</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getCurrentTask",
+        "GET",
+        "/tasks/current",
+        Tags = ["tasks"],
+        Summary = "",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> GetCurrentTaskWithStreamingResponseAsync(
         GetCurrentTaskOptions? options = null,
         CancellationToken cancellationToken = default

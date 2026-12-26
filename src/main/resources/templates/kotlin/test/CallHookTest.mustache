@@ -136,7 +136,7 @@ class CallHookTest {
             )
         LoggingCallHook
             .create(logger)
-            .start(info.copy(url = "http://localhost/items/7?key=hidden-value"), headers)
+            .start(info.copy(url = "http://localhost/items/7?key=hidden-value", tags = listOf("items")), headers)
             .finish(
                 CallOutcome(
                     404,

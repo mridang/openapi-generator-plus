@@ -27,6 +27,79 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
 
     private static readonly string[] GetAdoptionAccepts = ["application/json"];
 
+    private static readonly PetstoreClient.OperationMetadata CreateAdoptionMetadata = new(
+        "createAdoption",
+        "POST",
+        "/adoptions"
+    )
+    {
+        Tags = ["adoptions", "pet"],
+        Summary = "Create an adoption request",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("adoptionAuth", ["adoptions:write"])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata FindPetsByStatusMetadata = new(
+        "findPetsByStatus",
+        "GET",
+        "/pet/findByStatus"
+    )
+    {
+        Tags = ["pet", "adoptions"],
+        Summary = "Finds Pets by status",
+        Deprecated = true,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string>
+        {
+            ["x-speakeasy-deprecation-message"] =
+                "\"Listing by status moved to the paged catalog\"",
+            ["x-speakeasy-deprecation-replacement"] = "\"listPetCatalog\"",
+            ["x-ms-deprecation"] =
+                "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}",
+        }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetAdoptionMetadata = new(
+        "getAdoption",
+        "GET",
+        "/adoptions/{adoptionId}"
+    )
+    {
+        Tags = ["adoptions"],
+        Summary = "Fetch the decision on an adoption",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("adoptionClientAuth", ["adoptions:read"])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata UploadAdoptionContractMetadata = new(
+        "uploadAdoptionContract",
+        "PUT",
+        "/adoptions/{adoptionId}/contract"
+    )
+    {
+        Tags = ["adoptions"],
+        Summary = "Upload the signed adoption contract",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
     /// <summary>Initializes a new instance of <see cref="AdoptionsApi"/> with defaults.</summary>
     public AdoptionsApi()
         : base() { }
@@ -52,6 +125,8 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
 
     /// <summary>
     /// Create an adoption request
+    /// <para>Tags: adoptions, pet</para>
+    /// <para>Security: adoptionAuth (adoptions:write)</para>
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
     /// <param name="adoption"> (required)</param>
@@ -59,6 +134,15 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Adoption]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "createAdoption",
+        "POST",
+        "/adoptions",
+        Tags = ["adoptions", "pet"],
+        Summary = "Create an adoption request",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adoptionAuth", "adoptions:write")]
     public async global::System.Threading.Tasks.Task<Adoption> CreateAdoptionAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
@@ -94,6 +178,8 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
 
     /// <summary>
     /// Create an adoption request, with its status code, headers and body.
+    /// <para>Tags: adoptions, pet</para>
+    /// <para>Security: adoptionAuth (adoptions:write)</para>
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
     /// <param name="adoption"> (required)</param>
@@ -101,6 +187,15 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "createAdoption",
+        "POST",
+        "/adoptions",
+        Tags = ["adoptions", "pet"],
+        Summary = "Create an adoption request",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adoptionAuth", "adoptions:write")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Adoption>
     > CreateAdoptionWithHttpInfoAsync(
@@ -139,8 +234,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                     "adoptionAuth"
                 ),
                 OperationName = "AdoptionsApi.CreateAdoption",
-                OperationId = "createAdoption",
-                UrlTemplate = "/adoptions",
+                Metadata = CreateAdoptionMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -157,8 +251,19 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// Builds the request of <c>CreateAdoption</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: adoptions, pet</para>
+    /// <para>Security: adoptionAuth (adoptions:write)</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "createAdoption",
+        "POST",
+        "/adoptions",
+        Tags = ["adoptions", "pet"],
+        Summary = "Create an adoption request",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adoptionAuth", "adoptions:write")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> CreateAdoptionAsRequestAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
@@ -176,9 +281,20 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <summary>
     /// Performs the <c>CreateAdoption</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: adoptions, pet</para>
+    /// <para>Security: adoptionAuth (adoptions:write)</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "createAdoption",
+        "POST",
+        "/adoptions",
+        Tags = ["adoptions", "pet"],
+        Summary = "Create an adoption request",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adoptionAuth", "adoptions:write")]
     public async global::System.Threading.Tasks.Task<ByteStream> CreateAdoptionWithStreamingResponseAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
@@ -195,6 +311,10 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
 
     /// <summary>
     /// Finds Pets by status
+    /// <para>Tags: pet, adoptions</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -204,6 +324,25 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     [Obsolete(
         "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    [PetstoreClient.OperationDetails(
+        "findPetsByStatus",
+        "GET",
+        "/pet/findByStatus",
+        Tags = ["pet", "adoptions"],
+        Summary = "Finds Pets by status",
+        Deprecated = true
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-speakeasy-deprecation-message",
+        "\"Listing by status moved to the paged catalog\""
+    )]
+    [PetstoreClient.OperationExtension("x-speakeasy-deprecation-replacement", "\"listPetCatalog\"")]
+    [PetstoreClient.OperationExtension(
+        "x-ms-deprecation",
+        "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"
     )]
     public async global::System.Threading.Tasks.Task<List<Pet>> FindPetsByStatusAsync(
         FindPetsByStatusOptions? options = null,
@@ -239,6 +378,10 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
 
     /// <summary>
     /// Finds Pets by status, with its status code, headers and body.
+    /// <para>Tags: pet, adoptions</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -248,6 +391,25 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     [Obsolete(
         "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    [PetstoreClient.OperationDetails(
+        "findPetsByStatus",
+        "GET",
+        "/pet/findByStatus",
+        Tags = ["pet", "adoptions"],
+        Summary = "Finds Pets by status",
+        Deprecated = true
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-speakeasy-deprecation-message",
+        "\"Listing by status moved to the paged catalog\""
+    )]
+    [PetstoreClient.OperationExtension("x-speakeasy-deprecation-replacement", "\"listPetCatalog\"")]
+    [PetstoreClient.OperationExtension(
+        "x-ms-deprecation",
+        "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"
     )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<List<Pet>>
@@ -352,8 +514,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "AdoptionsApi.FindPetsByStatus",
-                OperationId = "findPetsByStatus",
-                UrlTemplate = "/pet/findByStatus",
+                Metadata = FindPetsByStatusMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -370,10 +531,33 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// Builds the request of <c>FindPetsByStatus</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet, adoptions</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</para>
     /// </summary>
     /// <returns>The finished request.</returns>
     [Obsolete(
         "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    [PetstoreClient.OperationDetails(
+        "findPetsByStatus",
+        "GET",
+        "/pet/findByStatus",
+        Tags = ["pet", "adoptions"],
+        Summary = "Finds Pets by status",
+        Deprecated = true
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-speakeasy-deprecation-message",
+        "\"Listing by status moved to the paged catalog\""
+    )]
+    [PetstoreClient.OperationExtension("x-speakeasy-deprecation-replacement", "\"listPetCatalog\"")]
+    [PetstoreClient.OperationExtension(
+        "x-ms-deprecation",
+        "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"
     )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> FindPetsByStatusAsRequestAsync(
         FindPetsByStatusOptions? options = null,
@@ -387,11 +571,34 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <summary>
     /// Performs the <c>FindPetsByStatus</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet, adoptions</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     [Obsolete(
         "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    [PetstoreClient.OperationDetails(
+        "findPetsByStatus",
+        "GET",
+        "/pet/findByStatus",
+        Tags = ["pet", "adoptions"],
+        Summary = "Finds Pets by status",
+        Deprecated = true
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-speakeasy-deprecation-message",
+        "\"Listing by status moved to the paged catalog\""
+    )]
+    [PetstoreClient.OperationExtension("x-speakeasy-deprecation-replacement", "\"listPetCatalog\"")]
+    [PetstoreClient.OperationExtension(
+        "x-ms-deprecation",
+        "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"
     )]
     public async global::System.Threading.Tasks.Task<ByteStream> FindPetsByStatusWithStreamingResponseAsync(
         FindPetsByStatusOptions? options = null,
@@ -408,6 +615,8 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
 
     /// <summary>
     /// Fetch the decision on an adoption
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: adoptionClientAuth (adoptions:read)</para>
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.</para>
     /// <param name="adoptionId"> (required)</param>
@@ -416,6 +625,15 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <returns><![CDATA[AdoptionResult]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getAdoption",
+        "GET",
+        "/adoptions/{adoptionId}",
+        Tags = ["adoptions"],
+        Summary = "Fetch the decision on an adoption",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adoptionClientAuth", "adoptions:read")]
     public async global::System.Threading.Tasks.Task<AdoptionResult> GetAdoptionAsync(
         Guid adoptionId,
         GetAdoptionOptions? options = null,
@@ -451,6 +669,8 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
 
     /// <summary>
     /// Fetch the decision on an adoption, with its status code, headers and body.
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: adoptionClientAuth (adoptions:read)</para>
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.</para>
     /// <param name="adoptionId"> (required)</param>
@@ -459,6 +679,15 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getAdoption",
+        "GET",
+        "/adoptions/{adoptionId}",
+        Tags = ["adoptions"],
+        Summary = "Fetch the decision on an adoption",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adoptionClientAuth", "adoptions:read")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<AdoptionResult>
     > GetAdoptionWithHttpInfoAsync(
@@ -544,8 +773,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                     "adoptionClientAuth"
                 ),
                 OperationName = "AdoptionsApi.GetAdoption",
-                OperationId = "getAdoption",
-                UrlTemplate = "/adoptions/{adoptionId}",
+                Metadata = GetAdoptionMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -562,8 +790,19 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// Builds the request of <c>GetAdoption</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: adoptionClientAuth (adoptions:read)</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getAdoption",
+        "GET",
+        "/adoptions/{adoptionId}",
+        Tags = ["adoptions"],
+        Summary = "Fetch the decision on an adoption",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adoptionClientAuth", "adoptions:read")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetAdoptionAsRequestAsync(
         Guid adoptionId,
         GetAdoptionOptions? options = null,
@@ -581,9 +820,20 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <summary>
     /// Performs the <c>GetAdoption</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: adoptionClientAuth (adoptions:read)</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getAdoption",
+        "GET",
+        "/adoptions/{adoptionId}",
+        Tags = ["adoptions"],
+        Summary = "Fetch the decision on an adoption",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adoptionClientAuth", "adoptions:read")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetAdoptionWithStreamingResponseAsync(
         Guid adoptionId,
         GetAdoptionOptions? options = null,
@@ -600,6 +850,8 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
 
     /// <summary>
     /// Upload the signed adoption contract
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="adoptionId"> (required)</param>
     /// <param name="body"> (required)</param>
@@ -607,6 +859,16 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "uploadAdoptionContract",
+        "PUT",
+        "/adoptions/{adoptionId}/contract",
+        Tags = ["adoptions"],
+        Summary = "Upload the signed adoption contract",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task UploadAdoptionContractAsync(
         Guid adoptionId,
         BodySource body,
@@ -621,6 +883,8 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
 
     /// <summary>
     /// Upload the signed adoption contract, with its status code, headers and body.
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="adoptionId"> (required)</param>
     /// <param name="body"> (required)</param>
@@ -629,6 +893,16 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "uploadAdoptionContract",
+        "PUT",
+        "/adoptions/{adoptionId}/contract",
+        Tags = ["adoptions"],
+        Summary = "Upload the signed adoption contract",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > UploadAdoptionContractWithHttpInfoAsync(
@@ -684,8 +958,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 RawBody = true,
                 OperationName = "AdoptionsApi.UploadAdoptionContract",
-                OperationId = "uploadAdoptionContract",
-                UrlTemplate = "/adoptions/{adoptionId}/contract",
+                Metadata = UploadAdoptionContractMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -702,8 +975,20 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// Builds the request of <c>UploadAdoptionContract</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: adoptions</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "uploadAdoptionContract",
+        "PUT",
+        "/adoptions/{adoptionId}/contract",
+        Tags = ["adoptions"],
+        Summary = "Upload the signed adoption contract",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> UploadAdoptionContractAsRequestAsync(
         Guid adoptionId,
         BodySource body,

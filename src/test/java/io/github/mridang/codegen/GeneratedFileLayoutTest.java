@@ -279,6 +279,11 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "php", "callhookchain", "PHP chains hooks in one class, as it does for authenticators");
     allow(ALLOWED_EXTRA, "csharp", "modeljsoncontext", "the context the source generator of System.Text.Json reads (D470)");
     allow(ALLOWED_EXTRA, "csharp", "modelshapes", "how the source-generated decoder builds a model with init properties (D471)");
+    allow(ALLOWED_EXTRA, "csharp", "operationmetadata", "the metadata of an operation (D1140) in its own file, one public type per C# file");
+    allow(ALLOWED_EXTRA, "csharp", "securityrequirement", "one scheme of a security alternative (D1140), one public type per C# file");
+    allow(ALLOWED_EXTRA, "csharp", "operationdetailsattribute", "the attribute that carries the metadata of an operation (D1140)");
+    allow(ALLOWED_EXTRA, "csharp", "operationsecurityattribute", "one scheme of one security alternative (D1140): attribute arguments cannot nest objects");
+    allow(ALLOWED_EXTRA, "csharp", "operationextensionattribute", "one vendor extension (D1140): attribute arguments cannot nest objects");
     allow(ALLOWED_EXTRA, "csharp", "chainedcallhook", "C# chains hooks in one class behind ICallHook.Chain");
     for (String language : Arrays.asList("csharp", "java", "kotlin", "node", "php", "python", "rust")) {
       allow(
@@ -305,6 +310,9 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "java", "operationmetadata", "the metadata of an operation (D1140) in its own file, one public type per Java file");
     allow(ALLOWED_EXTRA, "java", "securityrequirement", "one scheme of a security alternative (D1140), one public type per Java file");
     allow(ALLOWED_EXTRA, "java", "operationdetails", "the annotation that carries the metadata of an operation (D1140)");
+    allow(ALLOWED_EXTRA, "kotlin", "operationmetadata", "the metadata of an operation (D1140) in its own file, one public type per file as in Java");
+    allow(ALLOWED_EXTRA, "kotlin", "securityrequirement", "one scheme of a security alternative (D1140), one public type per file as in Java");
+    allow(ALLOWED_EXTRA, "kotlin", "operationdetails", "the annotation that carries the metadata of an operation (D1140)");
     allow(ALLOWED_EXTRA, "java", "retryinfo", "the description of a retry (D451) in its own file, one public type per Java file");
     allow(ALLOWED_EXTRA, "ruby", "retryinfo", "the description of a retry (D451) in its own file, one constant per Ruby file");
     allow(ALLOWED_EXTRA, "csharp", "retryinfo", "the description of a retry (D451) in its own file, one public type per C# file");

@@ -32,7 +32,10 @@ interface {{apiInterfaceName}} {
 {{#operation}}
 {{#vendorExtensions.kt.streamOnly}}
 
-    /** The `{{operationId}}` operation as a stream; it has no buffered form. */
+    /**
+     * The `{{operationId}}` operation as a stream; it has no buffered form.
+{{>api/operation_metadata_doc}}
+     */
 {{#vendorExtensions.kt.deprecatedAnnotations}}
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}

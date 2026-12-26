@@ -12,6 +12,9 @@ collection defaultAttributes
 collection requirements
 collection security
 collection vendorExtensions.javaOp.metadataDocLines
+collection vendorExtensions.cs.metadataTexts
+collection vendorExtensions.cs.securityAttributes
+collection vendorExtensions.kt.metadataDocLines
 collection vendorExtensions.op.metadata
 collection vendorExtensions.op.metadataDeclarations
 collection elixirView.appsTestsDirectories
