@@ -12,6 +12,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import '../environment.dart';
+import 'authentication_challenge.dart';
 import 'base_authenticator.dart';
 
 /// DigestAuthenticator provides HTTP Digest authentication (RFC 7616).
@@ -170,8 +171,9 @@ class DigestAuthenticator extends BaseAuthenticator {
   /// authenticator can answer, resetting the nonce count. Returns whether a
   /// challenge was accepted.
   bool acceptChallenge(String wwwAuthenticate) {
-    for (final (scheme, params) in _parseChallenges(wwwAuthenticate)) {
-      if (scheme.toLowerCase() != 'digest' || !_acceptable(params)) {
+    for (final offered in AuthenticationChallenge.parse(wwwAuthenticate)) {
+      final params = offered.parameters;
+      if (offered.scheme.toLowerCase() != 'digest' || !_acceptable(params)) {
         continue;
       }
       _challenge = _Challenge(
@@ -205,63 +207,6 @@ class DigestAuthenticator extends BaseAuthenticator {
 
   static String _quoted(String value) =>
       '"${value.replaceAllMapped(RegExp(r'[\\"]'), (m) => '\\${m[0]}')}"';
-
-  static final RegExp _token = RegExp(r"[!#$%&'*+\-.^_`|~0-9A-Za-z]+");
-
-  /* The challenges of a header value as (scheme, params) pairs, in order;
-   * parameter names are lower-cased and quoted values unescaped. */
-  static List<(String, Map<String, String>)> _parseChallenges(String text) {
-    final challenges = <(String, Map<String, String>)>[];
-    var i = 0;
-    while (i < text.length) {
-      final char = text[i];
-      if (char == ' ' || char == '\t' || char == ',') {
-        i++;
-        continue;
-      }
-      final token = _token.matchAsPrefix(text, i);
-      if (token == null) {
-        i++;
-        continue;
-      }
-      i = token.end;
-      var j = i;
-      while (j < text.length && (text[j] == ' ' || text[j] == '\t')) {
-        j++;
-      }
-      if (j >= text.length || text[j] != '=') {
-        challenges.add((token[0]!, <String, String>{}));
-        continue;
-      }
-      j++;
-      while (j < text.length && (text[j] == ' ' || text[j] == '\t')) {
-        j++;
-      }
-      final value = StringBuffer();
-      if (j < text.length && text[j] == '"') {
-        j++;
-        while (j < text.length && text[j] != '"') {
-          if (text[j] == r'\' && j + 1 < text.length) {
-            j++;
-          }
-          value.write(text[j]);
-          j++;
-        }
-        j++;
-      } else {
-        final bare = _token.matchAsPrefix(text, j);
-        if (bare != null) {
-          value.write(bare[0]);
-          j = bare.end;
-        }
-      }
-      if (challenges.isNotEmpty) {
-        challenges.last.$2[token[0]!.toLowerCase()] = value.toString();
-      }
-      i = j;
-    }
-    return challenges;
-  }
 
   static String _randomCnonce() {
     final random = Random.secure();

@@ -20,8 +20,10 @@ export 'src/api_stream_response.dart';
 export 'src/auth/api_key_authenticator.dart';
 export 'src/auth/api_key_location.dart';
 {{/dartApiKeyAuth}}
+export 'src/auth/auth_server_client.dart' show AuthServerClient;
+export 'src/auth/authentication_challenge.dart';
 export 'src/auth/authenticator.dart' hide NoAuthAuthenticator, noAuth;
-export 'src/auth/base_authenticator.dart';
+export 'src/auth/base_authenticator.dart' show BaseAuthenticator;
 {{#dartBasicAuth}}
 export 'src/auth/basic_authenticator.dart';
 {{/dartBasicAuth}}
@@ -29,6 +31,7 @@ export 'src/auth/bearer_authenticator.dart';
 {{#dartDigest}}
 export 'src/auth/digest_authenticator.dart';
 {{/dartDigest}}
+export 'src/auth/challenge_responder.dart' show ChallengeCallback;
 export 'src/auth/http_aware_authenticator.dart';
 {{#dartClientAuthMethod}}
 export 'src/auth/oauth/client_auth_method.dart' show ClientAuthMethod;
