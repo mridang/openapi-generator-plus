@@ -1524,6 +1524,10 @@ PetstoreClient.DeviceAuthDeviceAuthorizationAuthenticator: conforms to Swift.Sen
 PetstoreClient.DeviceAuthDeviceAuthorizationAuthenticator: conforms to Swift.SendableMetatype
 PetstoreClient.DeviceAuthDeviceAuthorizationAuthenticator: convenience init(host: String, clientId: String? = nil) throws
 PetstoreClient.DeviceAuthDeviceAuthorizationAuthenticator: inherits from PetstoreClient.OAuth2DeviceAuthorizationAuthenticator
+PetstoreClient.DeviceAuthorization: conforms to Swift.Copyable
+PetstoreClient.DeviceAuthorization: conforms to Swift.CustomDebugStringConvertible
+PetstoreClient.DeviceAuthorization: conforms to Swift.CustomReflectable
+PetstoreClient.DeviceAuthorization: conforms to Swift.CustomStringConvertible
 PetstoreClient.DeviceAuthorization: conforms to Swift.Equatable
 PetstoreClient.DeviceAuthorization: conforms to Swift.Sendable
 PetstoreClient.DeviceAuthorization: conforms to Swift.SendableMetatype
@@ -1534,6 +1538,9 @@ PetstoreClient.DeviceAuthorization: let interval: Int
 PetstoreClient.DeviceAuthorization: let userCode: String
 PetstoreClient.DeviceAuthorization: let verificationURI: String
 PetstoreClient.DeviceAuthorization: let verificationURIComplete: String?
+PetstoreClient.DeviceAuthorization: var customMirror: Mirror { get }
+PetstoreClient.DeviceAuthorization: var debugDescription: String { get }
+PetstoreClient.DeviceAuthorization: var description: String { get }
 PetstoreClient.DigestAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.DigestAuthenticator: conforms to Swift.Copyable
 PetstoreClient.DigestAuthenticator: conforms to Swift.CustomDebugStringConvertible
@@ -3735,8 +3742,9 @@ PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func exchangeCode(_: String
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func invalidateAccessToken()
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func invalidateRefusedToken(_: String)
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func restoreToken(_: OAuth2Token)
-PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func revokeToken(revocationURL: String) async throws
+PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func revokeToken(revocationURL: String? = nil) async throws
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func setApiClient(_: any ApiClient)
+PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func setRevocationURL(_: String)
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func setTokenListener(_: TokenListener?)
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: func setTokenParams(_: [String: String])
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: inherits from PetstoreClient.BaseAuthenticator
@@ -3768,8 +3776,9 @@ PetstoreClient.OAuth2ClientCredentialsAuthenticator: conforms to Swift.SendableM
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: func invalidateAccessToken()
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: func invalidateRefusedToken(_: String)
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: func restoreToken(_: OAuth2Token)
-PetstoreClient.OAuth2ClientCredentialsAuthenticator: func revokeToken(revocationURL: String) async throws
+PetstoreClient.OAuth2ClientCredentialsAuthenticator: func revokeToken(revocationURL: String? = nil) async throws
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: func setApiClient(_: any ApiClient)
+PetstoreClient.OAuth2ClientCredentialsAuthenticator: func setRevocationURL(_: String)
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: func setTokenListener(_: TokenListener?)
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: func setTokenParams(_: [String: String])
 PetstoreClient.OAuth2ClientCredentialsAuthenticator: func withScopes(_: [String]) -> any Authenticator
@@ -3794,8 +3803,9 @@ PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func invalidateRefusedTok
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func pollForToken(_: DeviceAuthorization) async throws
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func requestDeviceAuthorization() async throws -> DeviceAuthorization
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func restoreToken(_: OAuth2Token)
-PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func revokeToken(revocationURL: String) async throws
+PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func revokeToken(revocationURL: String? = nil) async throws
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func setApiClient(_: any ApiClient)
+PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func setRevocationURL(_: String)
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func setTokenListener(_: TokenListener?)
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: func setTokenParams(_: [String: String])
 PetstoreClient.OAuth2DeviceAuthorizationAuthenticator: inherits from PetstoreClient.BaseAuthenticator
@@ -3834,8 +3844,9 @@ PetstoreClient.OAuth2PasswordAuthenticator: conforms to Swift.SendableMetatype
 PetstoreClient.OAuth2PasswordAuthenticator: func invalidateAccessToken()
 PetstoreClient.OAuth2PasswordAuthenticator: func invalidateRefusedToken(_: String)
 PetstoreClient.OAuth2PasswordAuthenticator: func restoreToken(_: OAuth2Token)
-PetstoreClient.OAuth2PasswordAuthenticator: func revokeToken(revocationURL: String) async throws
+PetstoreClient.OAuth2PasswordAuthenticator: func revokeToken(revocationURL: String? = nil) async throws
 PetstoreClient.OAuth2PasswordAuthenticator: func setApiClient(_: any ApiClient)
+PetstoreClient.OAuth2PasswordAuthenticator: func setRevocationURL(_: String)
 PetstoreClient.OAuth2PasswordAuthenticator: func setTokenListener(_: TokenListener?)
 PetstoreClient.OAuth2PasswordAuthenticator: func setTokenParams(_: [String: String])
 PetstoreClient.OAuth2PasswordAuthenticator: func withScopes(_: [String]) -> any Authenticator
@@ -3887,9 +3898,10 @@ PetstoreClient.OAuth2TokenManager: func getAccessToken(tokenURL: String, params:
 PetstoreClient.OAuth2TokenManager: func invalidateAccessToken()
 PetstoreClient.OAuth2TokenManager: func invalidateRefusedToken(_: String)
 PetstoreClient.OAuth2TokenManager: func restoreToken(_: OAuth2Token)
-PetstoreClient.OAuth2TokenManager: func revokeToken(revocationURL: String, params: [String: String] = [:], extraHeaders: [String: String] = [:]) async throws
+PetstoreClient.OAuth2TokenManager: func revokeToken(revocationURL: String? = nil, params: [String: String] = [:], extraHeaders: [String: String] = [:]) async throws
 PetstoreClient.OAuth2TokenManager: func setAccessToken(_: String)
 PetstoreClient.OAuth2TokenManager: func setApiClient(_: any ApiClient)
+PetstoreClient.OAuth2TokenManager: func setRevocationURL(_: String)
 PetstoreClient.OAuth2TokenManager: func setTokenListener(_: TokenListener?)
 PetstoreClient.OAuth2TokenManager: func setTokenParams(_: [String: String])
 PetstoreClient.OAuth2TokenManager: func stop()
@@ -3913,8 +3925,9 @@ PetstoreClient.OpenIdConnectAuthenticator: func exchangeCode(_: String) async th
 PetstoreClient.OpenIdConnectAuthenticator: func invalidateAccessToken()
 PetstoreClient.OpenIdConnectAuthenticator: func invalidateRefusedToken(_: String)
 PetstoreClient.OpenIdConnectAuthenticator: func restoreToken(_: OAuth2Token)
-PetstoreClient.OpenIdConnectAuthenticator: func revokeToken(revocationURL: String) async throws
+PetstoreClient.OpenIdConnectAuthenticator: func revokeToken(revocationURL: String? = nil) async throws
 PetstoreClient.OpenIdConnectAuthenticator: func setApiClient(_: any ApiClient)
+PetstoreClient.OpenIdConnectAuthenticator: func setRevocationURL(_: String)
 PetstoreClient.OpenIdConnectAuthenticator: func setTokenListener(_: TokenListener?)
 PetstoreClient.OpenIdConnectAuthenticator: func setTokenParams(_: [String: String])
 PetstoreClient.OpenIdConnectAuthenticator: inherits from PetstoreClient.BaseAuthenticator

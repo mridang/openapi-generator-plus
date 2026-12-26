@@ -1730,8 +1730,9 @@ OAuth2AuthorizationCodeAuthenticator.getQueryParams(): Record<string, string>
 OAuth2AuthorizationCodeAuthenticator.invalidateAccessToken(): void
 OAuth2AuthorizationCodeAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OAuth2AuthorizationCodeAuthenticator.restoreToken(token: OAuth2Token): void
-OAuth2AuthorizationCodeAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
+OAuth2AuthorizationCodeAuthenticator.revokeToken(revocationUrl?: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2AuthorizationCodeAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2AuthorizationCodeAuthenticator.setRevocationUrl(url: string): void
 OAuth2AuthorizationCodeAuthenticator.setTokenListener(listener: TokenListener | null): void
 OAuth2AuthorizationCodeAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2AuthorizationCodeAuthenticator.toJSON(): Record<string, string>
@@ -1744,8 +1745,9 @@ OAuth2ClientCredentialsAuthenticator.getQueryParams(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.invalidateAccessToken(): void
 OAuth2ClientCredentialsAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OAuth2ClientCredentialsAuthenticator.restoreToken(token: OAuth2Token): void
-OAuth2ClientCredentialsAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
+OAuth2ClientCredentialsAuthenticator.revokeToken(revocationUrl?: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2ClientCredentialsAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2ClientCredentialsAuthenticator.setRevocationUrl(url: string): void
 OAuth2ClientCredentialsAuthenticator.setTokenListener(listener: TokenListener | null): void
 OAuth2ClientCredentialsAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2ClientCredentialsAuthenticator.toJSON(): Record<string, string>
@@ -1761,8 +1763,9 @@ OAuth2DeviceAuthorizationAuthenticator.invalidateRefusedToken(refusedToken: stri
 OAuth2DeviceAuthorizationAuthenticator.pollForToken(authorization: DeviceAuthorization, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2DeviceAuthorizationAuthenticator.requestDeviceAuthorization(): Promise<DeviceAuthorization>
 OAuth2DeviceAuthorizationAuthenticator.restoreToken(token: OAuth2Token): void
-OAuth2DeviceAuthorizationAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
+OAuth2DeviceAuthorizationAuthenticator.revokeToken(revocationUrl?: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2DeviceAuthorizationAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2DeviceAuthorizationAuthenticator.setRevocationUrl(url: string): void
 OAuth2DeviceAuthorizationAuthenticator.setTokenListener(listener: TokenListener | null): void
 OAuth2DeviceAuthorizationAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2DeviceAuthorizationAuthenticator.toJSON(): Record<string, string>
@@ -1785,8 +1788,9 @@ OAuth2PasswordAuthenticator.getQueryParams(): Record<string, string>
 OAuth2PasswordAuthenticator.invalidateAccessToken(): void
 OAuth2PasswordAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OAuth2PasswordAuthenticator.restoreToken(token: OAuth2Token): void
-OAuth2PasswordAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
+OAuth2PasswordAuthenticator.revokeToken(revocationUrl?: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2PasswordAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2PasswordAuthenticator.setRevocationUrl(url: string): void
 OAuth2PasswordAuthenticator.setTokenListener(listener: TokenListener | null): void
 OAuth2PasswordAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2PasswordAuthenticator.toJSON(): Record<string, string>
@@ -1815,8 +1819,9 @@ OpenIdConnectAuthenticator.invalidateAccessToken(): void
 OpenIdConnectAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OpenIdConnectAuthenticator.protected now(): number
 OpenIdConnectAuthenticator.restoreToken(token: OAuth2Token): void
-OpenIdConnectAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
+OpenIdConnectAuthenticator.revokeToken(revocationUrl?: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OpenIdConnectAuthenticator.setApiClient(apiClient: ApiClient): void
+OpenIdConnectAuthenticator.setRevocationUrl(url: string): void
 OpenIdConnectAuthenticator.setTokenListener(listener: TokenListener | null): void
 OpenIdConnectAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OpenIdConnectAuthenticator.toJSON(): Record<string, string>
