@@ -102,7 +102,7 @@ class _Observer:
                 logging.DEBUG,
                 '{{callLog.finishedMessage}}',
                 {
-                    **self._described(),
+                    **self._described(','.join(self._info.tags) or None),
                     '{{callLog.status}}': outcome.status_code or None,
                     '{{callLog.duration}}': outcome.duration.total_seconds(),
                     '{{callLog.attempts}}': self._attempts,
@@ -125,9 +125,10 @@ class _Observer:
                 },
             )
 
-    def _described(self) -> Dict[str, object]:
+    def _described(self, tags: Optional[str] = None) -> Dict[str, object]:
         return {
             '{{callLog.operation}}': self._info.operation_id,
+            '{{callLog.tags}}': tags,
             '{{callLog.method}}': self._info.method,
             '{{callLog.host}}': self._info.server_address,
             '{{callLog.template}}': self._info.url_template,

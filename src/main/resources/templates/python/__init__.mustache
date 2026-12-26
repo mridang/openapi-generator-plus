@@ -23,6 +23,8 @@ __all__ = [
     'CallHook',
     'CallObserver',
     'CallInfo',
+    'OperationMetadata',
+    'SecurityRequirement',
     'CallOutcome',
     'RetryInfo',
     'RetryObserver',
@@ -98,6 +100,8 @@ from {{packageName}}.call_hook import CallOutcome as CallOutcome
 from {{packageName}}.call_hook import RetryInfo as RetryInfo
 from {{packageName}}.call_hook import RetryObserver as RetryObserver
 from {{packageName}}.call_hook import chain as chain
+from {{packageName}}.operation_metadata import OperationMetadata as OperationMetadata
+from {{packageName}}.operation_metadata import SecurityRequirement as SecurityRequirement
 from {{packageName}}.logging_call_hook import LoggingCallHook as LoggingCallHook
 from {{packageName}}.transport_options import TransportOptions as TransportOptions
 from {{packageName}}.server_configuration import ServerConfiguration as ServerConfiguration

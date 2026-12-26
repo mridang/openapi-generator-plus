@@ -19,6 +19,7 @@ from petstore_client.call_hook import CallHook, CallInfo
 from petstore_client.clock import SystemClock
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
+from petstore_client.operation_metadata import OperationMetadata
 from petstore_client.errors import (
     NetworkException,
     NetworkTimeoutException,
@@ -115,8 +116,7 @@ class _Api(BaseApi):
                 ["application/json"],
                 "application/json",
                 extra.pop("return_type", None),
-                operation_id="getItem",
-                url_template="/items/{id}",
+                metadata=OperationMetadata("getItem", "GET", "/items/{id}"),
             )
         )
 

@@ -1,9 +1,11 @@
 
+{{>api/operation_annotation}}
     async def {{vendorExtensions.op.streamMethodName}}(
         self,
 {{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
     ) -> {{{returnType}}}:
         """{{{vendorExtensions.decided.opSummaryDoc}}}
+{{>api/operation_doc_metadata}}
 {{#vendorExtensions.py.notes}}
         {{{.}}}
 {{/vendorExtensions.py.notes}}
