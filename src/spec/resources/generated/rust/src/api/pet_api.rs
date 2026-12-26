@@ -223,6 +223,1097 @@ impl GetStagingPetInfoServer for GetStagingPetInfoServerStagingServer {
     }
 }
 
+/// What the specification says about the `add_pet` operation.
+const ADD_PET_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "addPet",
+        method: "POST",
+        url_template: "/pet",
+        tags: &["pet"],
+        summary: "Add a new pet to the store",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "apiKeyHeader",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `add_pet_label` operation.
+const ADD_PET_LABEL_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "addPetLabel",
+        method: "POST",
+        url_template: "/pet/{petId}/label",
+        tags: &["pet"],
+        summary: "Add a label to a pet",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `add_pet_label_form` operation.
+const ADD_PET_LABEL_FORM_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "addPetLabel_form",
+        method: "POST",
+        url_template: "/pet/{petId}/label",
+        tags: &["pet"],
+        summary: "Add a label to a pet",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `add_pet_photos` operation.
+const ADD_PET_PHOTOS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "addPetPhotos",
+        method: "POST",
+        url_template: "/pet/{petId}/photos",
+        tags: &["pet"],
+        summary: "Add photos to the pet's gallery",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `add_pet_treatment` operation.
+const ADD_PET_TREATMENT_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "addPetTreatment",
+        method: "POST",
+        url_template: "/pet/{petId}/treatment",
+        tags: &["pet"],
+        summary: "Record a treatment for a pet",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "petstore_auth",
+            scopes: &["write:pets"],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `append_pet_note` operation.
+const APPEND_PET_NOTE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "appendPetNote",
+        method: "POST",
+        url_template: "/pet/{petId}/notes/append",
+        tags: &["pet"],
+        summary: "Appends a note to a pet, where every option is optional and the body is a form",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `attach_pet_files` operation.
+const ATTACH_PET_FILES_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "attachPetFiles",
+        method: "POST",
+        url_template: "/pet/{petId}/attachments",
+        tags: &["pet"],
+        summary: "Attach files in a multipart/mixed request",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `attach_pet_image` operation.
+const ATTACH_PET_IMAGE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "attachPetImage",
+        method: "POST",
+        url_template: "/pet/{petId}/images",
+        tags: &["pet"],
+        summary: "Upload an image whose content type the caller chooses",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `create_adoption` operation.
+const CREATE_ADOPTION_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "createAdoption",
+        method: "POST",
+        url_template: "/adoptions",
+        tags: &["adoptions", "pet"],
+        summary: "Create an adoption request",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "adoptionAuth",
+            scopes: &["adoptions:write"],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `delete_pet` operation.
+const DELETE_PET_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "deletePet",
+        method: "DELETE",
+        url_template: "/pet/{petId}",
+        tags: &["pet"],
+        summary: "Deletes a pet",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "adminBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "machineAuth",
+                scopes: &["pets:write"],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `download_pet_document` operation.
+const DOWNLOAD_PET_DOCUMENT_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "downloadPetDocument",
+        method: "GET",
+        url_template: "/pet/{petId}/documents/{documentId}",
+        tags: &["pet"],
+        summary: "Download a vet document",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `find_pets_born_on` operation.
+const FIND_PETS_BORN_ON_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "findPetsBornOn",
+        method: "GET",
+        url_template: "/pet/born-on/{bornOn}",
+        tags: &["pet"],
+        summary: "List pets born on a given date",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `find_pets_by_status` operation.
+const FIND_PETS_BY_STATUS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "findPetsByStatus",
+        method: "GET",
+        url_template: "/pet/findByStatus",
+        tags: &["pet", "adoptions"],
+        summary: "Finds Pets by status",
+        deprecated: true,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[
+            (
+                "x-speakeasy-deprecation-message",
+                "\"Listing by status moved to the paged catalog\"",
+            ),
+            ("x-speakeasy-deprecation-replacement", "\"listPetCatalog\""),
+            (
+                "x-ms-deprecation",
+                "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}",
+            ),
+        ],
+    };
+
+/// What the specification says about the `get_external_pet_info` operation.
+const GET_EXTERNAL_PET_INFO_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getExternalPetInfo",
+        method: "GET",
+        url_template: "/pet/{petId}/external",
+        tags: &["pet"],
+        summary: "Get external pet info",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_multi_server_pet_info` operation.
+const GET_MULTI_SERVER_PET_INFO_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getMultiServerPetInfo",
+        method: "GET",
+        url_template: "/pet/{petId}/multi",
+        tags: &["pet"],
+        summary: "Get multi-server pet info",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_pet_avatar` operation.
+const GET_PET_AVATAR_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getPetAvatar",
+        method: "GET",
+        url_template: "/pet/{petId}/avatar",
+        tags: &["pet"],
+        summary: "Get the pet's profile photo",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_pet_avatar_thumbnail` operation.
+const GET_PET_AVATAR_THUMBNAIL_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getPetAvatarThumbnail",
+        method: "GET",
+        url_template: "/pet/{petId}/avatar/thumbnail",
+        tags: &["pet"],
+        summary: "Get the pet's avatar thumbnail as base64",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_pet_by_id` operation.
+const GET_PET_BY_ID_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getPetById",
+        method: "GET",
+        url_template: "/pet/{petId}",
+        tags: &["pet"],
+        summary: "Find pet by ID",
+        deprecated: true,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_pet_by_name` operation.
+const GET_PET_BY_NAME_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getPetByName",
+        method: "GET",
+        url_template: "/pet/byName/{name}",
+        tags: &["pet"],
+        summary: "Look up a pet by name (simple string path param + required query)",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_pet_by_note` operation.
+const GET_PET_BY_NOTE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getPetByNote",
+        method: "GET",
+        url_template: "/pet/byNote",
+        tags: &["pet"],
+        summary: "Look up a pet by note (required query parameters whose value may be null)",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_pet_passport` operation.
+const GET_PET_PASSPORT_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getPetPassport",
+        method: "GET",
+        url_template: "/pet/{petId}/passport",
+        tags: &["pet"],
+        summary: "Get the pet's passport",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[("x-fern-availability", "\"beta\"")],
+    };
+
+/// What the specification says about the `get_pet_photo` operation.
+const GET_PET_PHOTO_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getPetPhoto",
+        method: "GET",
+        url_template: "/pet/{petId}/photos/{photoId}",
+        tags: &["pet"],
+        summary: "Get a photo or its metadata",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_pet_photo_jpeg` operation.
+const GET_PET_PHOTO_JPEG_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getPetPhoto_jpeg",
+        method: "GET",
+        url_template: "/pet/{petId}/photos/{photoId}",
+        tags: &["pet"],
+        summary: "Get a photo or its metadata",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_pet_photo_png` operation.
+const GET_PET_PHOTO_PNG_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getPetPhoto_png",
+        method: "GET",
+        url_template: "/pet/{petId}/photos/{photoId}",
+        tags: &["pet"],
+        summary: "Get a photo or its metadata",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_pet_summary` operation.
+const GET_PET_SUMMARY_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getPetSummary",
+        method: "GET",
+        url_template: "/pet/{petId}/summary/{asOf}",
+        tags: &["pet"],
+        summary: "Get a <plain> \"text\" summary & it's short",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_pet_tag` operation.
+const GET_PET_TAG_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getPetTag",
+        method: "GET",
+        url_template: "/pet/{petId}/tag/{tagName}",
+        tags: &["pet"],
+        summary: "Get a tag for a pet",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_staging_pet_info` operation.
+const GET_STAGING_PET_INFO_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getStagingPetInfo",
+        method: "GET",
+        url_template: "/pet/{petId}/staging",
+        tags: &["pet"],
+        summary: "Get staging pet info",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `list_pet_archive` operation.
+const LIST_PET_ARCHIVE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "listPetArchive",
+        method: "GET",
+        url_template: "/pet/archive",
+        tags: &["pet"],
+        summary: "Lists archived pets; it looks paged, and the generator option says it is not",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "petStoreBearer",
+            scopes: &[],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `list_pet_catalog` operation.
+const LIST_PET_CATALOG_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "listPetCatalog",
+        method: "GET",
+        url_template: "/pet/catalog",
+        tags: &["pet"],
+        summary: "Lists the pet catalog one page at a time with a next-cursor token",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "petStoreBearer",
+            scopes: &[],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `list_pet_events` operation.
+const LIST_PET_EVENTS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "listPetEvents",
+        method: "GET",
+        url_template: "/pet/events",
+        tags: &["pet"],
+        summary: "Lists pet events; only the generator option says it is paged",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "petStoreBearer",
+            scopes: &[],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `list_pet_feed` operation.
+const LIST_PET_FEED_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "listPetFeed",
+        method: "GET",
+        url_template: "/pet/feed",
+        tags: &["pet"],
+        summary: "Lists the pet feed one page at a time with a Link header",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "petStoreBearer",
+            scopes: &[],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `list_pet_matches` operation.
+const LIST_PET_MATCHES_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "listPetMatches",
+        method: "GET",
+        url_template: "/pet/matches",
+        tags: &["pet"],
+        summary: "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "petStoreBearer",
+            scopes: &[],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `list_pet_next_url` operation.
+const LIST_PET_NEXT_URL_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "listPetNextUrl",
+        method: "GET",
+        url_template: "/pet/next",
+        tags: &["pet"],
+        summary: "Lists pets with the URL of the next page in the body",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "petStoreBearer",
+            scopes: &[],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `list_pet_notes` operation.
+const LIST_PET_NOTES_METADATA: crate::operation_metadata::OperationMetadata = crate::operation_metadata::OperationMetadata {
+    operation_id: "listPetNotes",
+    method: "GET",
+    url_template: "/pet/notes",
+    tags: &["pet"],
+    summary: "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+    deprecated: false,
+    security: &[&[crate::operation_metadata::SecurityRequirement { scheme: "petStoreBearer", scopes: &[] }]],
+    extensions: &[("x-fern-pagination", "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")],
+};
+
+/// What the specification says about the `list_pet_offsets` operation.
+const LIST_PET_OFFSETS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "listPetOffsets",
+        method: "GET",
+        url_template: "/pet/offsets",
+        tags: &["pet"],
+        summary: "Lists pets by offset and limit; the list ends on an empty page",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "petStoreBearer",
+            scopes: &[],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `list_pet_page_numbers` operation.
+const LIST_PET_PAGE_NUMBERS_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "listPetPageNumbers",
+        method: "GET",
+        url_template: "/pet/pages",
+        tags: &["pet"],
+        summary: "Lists pets one numbered page at a time; the list ends on an empty page",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "petStoreBearer",
+            scopes: &[],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `list_pets_after` operation.
+const LIST_PETS_AFTER_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "listPetsAfter",
+        method: "GET",
+        url_template: "/pet/after",
+        tags: &["pet"],
+        summary:
+            "Lists pets after the id of the last one; the has_more flag says when the list ends",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "petStoreBearer",
+            scopes: &[],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `post_note` operation.
+const POST_NOTE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "postNote",
+        method: "POST",
+        url_template: "/notes",
+        tags: &["pet"],
+        summary: "Post a note in either JSON or XML",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `post_note_xml` operation.
+const POST_NOTE_XML_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "postNote_xml",
+        method: "POST",
+        url_template: "/notes",
+        tags: &["pet"],
+        summary: "Post a note in either JSON or XML",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `read_pet_as_machine` operation.
+const READ_PET_AS_MACHINE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "readPetAsMachine",
+        method: "GET",
+        url_template: "/pet/{petId}/machine-read",
+        tags: &["pet"],
+        summary: "Reads a pet as a machine client",
+        deprecated: false,
+        security: &[&[crate::operation_metadata::SecurityRequirement {
+            scheme: "machineAuth",
+            scopes: &["pets:read"],
+        }]],
+        extensions: &[],
+    };
+
+/// What the specification says about the `record_pet_catalog_entry` operation.
+const RECORD_PET_CATALOG_ENTRY_METADATA: crate::operation_metadata::OperationMetadata = crate::operation_metadata::OperationMetadata {
+    operation_id: "recordPetCatalogEntry",
+    method: "POST",
+    url_template: "/pet/{petId}/catalog-entries",
+    tags: &["pet"],
+    summary: "Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified",
+    deprecated: false,
+    security: &[&[crate::operation_metadata::SecurityRequirement { scheme: "petStoreBasic", scopes: &[] }], &[crate::operation_metadata::SecurityRequirement { scheme: "petStoreBearer", scopes: &[] }]],
+    extensions: &[],
+};
+
+/// What the specification says about the `register_pet_webhook` operation.
+const REGISTER_PET_WEBHOOK_METADATA: crate::operation_metadata::OperationMetadata = crate::operation_metadata::OperationMetadata {
+    operation_id: "registerPetWebhook",
+    method: "POST",
+    url_template: "/pet/{petId}/webhooks",
+    tags: &["pet"],
+    summary: "Registers a callback for a pet, with a uri query parameter and a required uri form field",
+    deprecated: false,
+    security: &[&[crate::operation_metadata::SecurityRequirement { scheme: "petStoreBasic", scopes: &[] }], &[crate::operation_metadata::SecurityRequirement { scheme: "petStoreBearer", scopes: &[] }]],
+    extensions: &[],
+};
+
+/// What the specification says about the `schedule_pet_reminder` operation.
+const SCHEDULE_PET_REMINDER_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "schedulePetReminder",
+        method: "POST",
+        url_template: "/pet/{petId}/reminder",
+        tags: &["pet"],
+        summary: "Schedule a reminder for a pet",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `search_pets_by_owner` operation.
+const SEARCH_PETS_BY_OWNER_METADATA: crate::operation_metadata::OperationMetadata = crate::operation_metadata::OperationMetadata {
+    operation_id: "searchPetsByOwner",
+    method: "GET",
+    url_template: "/pet/search",
+    tags: &["pet"],
+    summary: "Searches pets by owner; a required query sits beside optional array filters, and the list is paged",
+    deprecated: false,
+    security: &[&[crate::operation_metadata::SecurityRequirement { scheme: "petStoreBearer", scopes: &[] }]],
+    extensions: &[("x-fern-pagination", "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")],
+};
+
+/// What the specification says about the `set_pet_avatar` operation.
+const SET_PET_AVATAR_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "setPetAvatar",
+        method: "PUT",
+        url_template: "/pet/{petId}/avatar",
+        tags: &["pet"],
+        summary: "Set the pet's profile photo",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `set_pet_avatar_jpeg` operation.
+const SET_PET_AVATAR_JPEG_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "setPetAvatar_jpeg",
+        method: "PUT",
+        url_template: "/pet/{petId}/avatar",
+        tags: &["pet"],
+        summary: "Set the pet's profile photo",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `set_pet_avatar_png` operation.
+const SET_PET_AVATAR_PNG_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "setPetAvatar_png",
+        method: "PUT",
+        url_template: "/pet/{petId}/avatar",
+        tags: &["pet"],
+        summary: "Set the pet's profile photo",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `set_pet_avatar_thumbnail` operation.
+const SET_PET_AVATAR_THUMBNAIL_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "setPetAvatarThumbnail",
+        method: "PUT",
+        url_template: "/pet/{petId}/avatar/thumbnail",
+        tags: &["pet"],
+        summary: "Set the pet's avatar thumbnail as base64",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `set_pet_preferences` operation.
+const SET_PET_PREFERENCES_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "setPetPreferences",
+        method: "POST",
+        url_template: "/pet/{petId}/preferences",
+        tags: &["pet"],
+        summary: "Update a pet's notification preferences",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `update_pet` operation.
+const UPDATE_PET_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "updatePet",
+        method: "PUT",
+        url_template: "/pet/{petId}",
+        tags: &["pet"],
+        summary: "Update an existing pet",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `update_pet_profile` operation.
+const UPDATE_PET_PROFILE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "updatePetProfile",
+        method: "PATCH",
+        url_template: "/pet/{petId}/profile",
+        tags: &["pet"],
+        summary: "Update a part of a pet's profile",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `upload_pet_certificate` operation.
+const UPLOAD_PET_CERTIFICATE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "uploadPetCertificate",
+        method: "POST",
+        url_template: "/pet/{petId}/certificate",
+        tags: &["pet"],
+        summary: "Upload the pet's adoption certificate",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `upload_pet_document` operation.
+const UPLOAD_PET_DOCUMENT_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "uploadPetDocument",
+        method: "POST",
+        url_template: "/pet/{petId}/documents",
+        tags: &["pet"],
+        summary: "Attach a vet document or health record",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `upload_pet_document_octet` operation.
+const UPLOAD_PET_DOCUMENT_OCTET_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "uploadPetDocument_octet",
+        method: "POST",
+        url_template: "/pet/{petId}/documents",
+        tags: &["pet"],
+        summary: "Attach a vet document or health record",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
+/// What the specification says about the `upload_pet_scan` operation.
+const UPLOAD_PET_SCAN_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "uploadPetScan",
+        method: "PUT",
+        url_template: "/pet/{petId}/scan",
+        tags: &["pet"],
+        summary: "Upload a scan of the pet's paperwork",
+        deprecated: false,
+        security: &[
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBasic",
+                scopes: &[],
+            }],
+            &[crate::operation_metadata::SecurityRequirement {
+                scheme: "petStoreBearer",
+                scopes: &[],
+            }],
+        ],
+        extensions: &[],
+    };
+
 /// PetApi provides methods for the Pet API group.
 /// Everything about your Pets
 /// (globs like /pets/* and /pets/**/ and an id of #{petId})
@@ -286,6 +1377,9 @@ impl PetApi {
     /// Add a new pet to the store
     /// * `pet`: Create a new pet in the store (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: apiKeyHeader or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -314,6 +1408,9 @@ impl PetApi {
     }
 
     /// Add a new pet to the store, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: apiKeyHeader or petStoreBearer
     pub async fn add_pet_with_http_info(
         &self,
         pet: Pet,
@@ -330,6 +1427,9 @@ impl PetApi {
     /// Builds the request of add_pet and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: apiKeyHeader or petStoreBearer
     pub async fn add_pet_as_request(
         &self,
         pet: Pet,
@@ -342,6 +1442,9 @@ impl PetApi {
     /// Performs the add_pet operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: apiKeyHeader or petStoreBearer
     pub async fn add_pet_with_streaming_response(
         &self,
         pet: Pet,
@@ -387,10 +1490,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.add_pet",
-            method: "POST",
+            method: ADD_PET_METADATA.method,
             path,
-            operation_id: "addPet",
-            url_template: "/pet",
+            operation_id: ADD_PET_METADATA.operation_id,
+            url_template: ADD_PET_METADATA.url_template,
+            metadata: &ADD_PET_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -428,6 +1532,9 @@ impl PetApi {
     /// Add a label to a pet
     /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -446,6 +1553,9 @@ impl PetApi {
     }
 
     /// Add a label to a pet, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn add_pet_label_with_http_info(
         &self,
         pet_id: i64,
@@ -463,6 +1573,9 @@ impl PetApi {
     /// Builds the request of add_pet_label and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn add_pet_label_as_request(
         &self,
         pet_id: i64,
@@ -526,10 +1639,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.add_pet_label",
-            method: "POST",
+            method: ADD_PET_LABEL_METADATA.method,
             path,
-            operation_id: "addPetLabel",
-            url_template: "/pet/{petId}/label",
+            operation_id: ADD_PET_LABEL_METADATA.operation_id,
+            url_template: ADD_PET_LABEL_METADATA.url_template,
+            metadata: &ADD_PET_LABEL_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -568,6 +1682,9 @@ impl PetApi {
     /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
     /// * `label`: The label text. (required)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -585,6 +1702,9 @@ impl PetApi {
     }
 
     /// Add a label to a pet, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn add_pet_label_form_with_http_info(
         &self,
         pet_id: i64,
@@ -601,6 +1721,9 @@ impl PetApi {
     /// Builds the request of add_pet_label_form and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn add_pet_label_form_as_request(
         &self,
         pet_id: i64,
@@ -679,10 +1802,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.add_pet_label_form",
-            method: "POST",
+            method: ADD_PET_LABEL_FORM_METADATA.method,
             path,
-            operation_id: "addPetLabel_form",
-            url_template: "/pet/{petId}/label",
+            operation_id: ADD_PET_LABEL_FORM_METADATA.operation_id,
+            url_template: ADD_PET_LABEL_FORM_METADATA.url_template,
+            metadata: &ADD_PET_LABEL_FORM_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -720,6 +1844,9 @@ impl PetApi {
     /// Add photos to the pet's gallery
     /// Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -748,6 +1875,9 @@ impl PetApi {
     }
 
     /// Add photos to the pet's gallery, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn add_pet_photos_with_http_info(
         &self,
         pet_id: i64,
@@ -764,6 +1894,9 @@ impl PetApi {
     /// Builds the request of add_pet_photos and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn add_pet_photos_as_request(
         &self,
         pet_id: i64,
@@ -776,6 +1909,9 @@ impl PetApi {
     /// Performs the add_pet_photos operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn add_pet_photos_with_streaming_response(
         &self,
         pet_id: i64,
@@ -884,10 +2020,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.add_pet_photos",
-            method: "POST",
+            method: ADD_PET_PHOTOS_METADATA.method,
             path,
-            operation_id: "addPetPhotos",
-            url_template: "/pet/{petId}/photos",
+            operation_id: ADD_PET_PHOTOS_METADATA.operation_id,
+            url_template: ADD_PET_PHOTOS_METADATA.url_template,
+            metadata: &ADD_PET_PHOTOS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -926,6 +2063,9 @@ impl PetApi {
 
     /// Record a treatment for a pet
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petstore_auth (write:pets)
     pub async fn add_pet_treatment(
         &self,
         pet_id: i64,
@@ -953,6 +2093,9 @@ impl PetApi {
     }
 
     /// Record a treatment for a pet, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petstore_auth (write:pets)
     pub async fn add_pet_treatment_with_http_info(
         &self,
         pet_id: i64,
@@ -970,6 +2113,9 @@ impl PetApi {
     /// Builds the request of add_pet_treatment and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petstore_auth (write:pets)
     pub async fn add_pet_treatment_as_request(
         &self,
         pet_id: i64,
@@ -983,6 +2129,9 @@ impl PetApi {
     /// Performs the add_pet_treatment operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petstore_auth (write:pets)
     pub async fn add_pet_treatment_with_streaming_response(
         &self,
         pet_id: i64,
@@ -1043,10 +2192,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.add_pet_treatment",
-            method: "POST",
+            method: ADD_PET_TREATMENT_METADATA.method,
             path,
-            operation_id: "addPetTreatment",
-            url_template: "/pet/{petId}/treatment",
+            operation_id: ADD_PET_TREATMENT_METADATA.operation_id,
+            url_template: ADD_PET_TREATMENT_METADATA.url_template,
+            metadata: &ADD_PET_TREATMENT_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1076,6 +2226,9 @@ impl PetApi {
 
     /// Appends a note to a pet, where every option is optional and the body is a form
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn append_pet_note(
         &self,
         pet_id: i64,
@@ -1087,6 +2240,9 @@ impl PetApi {
     }
 
     /// Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn append_pet_note_with_http_info(
         &self,
         pet_id: i64,
@@ -1103,6 +2259,9 @@ impl PetApi {
     /// Builds the request of append_pet_note and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn append_pet_note_as_request(
         &self,
         pet_id: i64,
@@ -1179,10 +2338,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.append_pet_note",
-            method: "POST",
+            method: APPEND_PET_NOTE_METADATA.method,
             path,
-            operation_id: "appendPetNote",
-            url_template: "/pet/{petId}/notes/append",
+            operation_id: APPEND_PET_NOTE_METADATA.operation_id,
+            url_template: APPEND_PET_NOTE_METADATA.url_template,
+            metadata: &APPEND_PET_NOTE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1211,6 +2371,9 @@ impl PetApi {
     /// Attach files in a multipart/mixed request
     /// Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn attach_pet_files(
         &self,
         pet_id: i64,
@@ -1237,6 +2400,9 @@ impl PetApi {
     }
 
     /// Attach files in a multipart/mixed request, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn attach_pet_files_with_http_info(
         &self,
         pet_id: i64,
@@ -1253,6 +2419,9 @@ impl PetApi {
     /// Builds the request of attach_pet_files and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn attach_pet_files_as_request(
         &self,
         pet_id: i64,
@@ -1265,6 +2434,9 @@ impl PetApi {
     /// Performs the attach_pet_files operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn attach_pet_files_with_streaming_response(
         &self,
         pet_id: i64,
@@ -1367,10 +2539,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.attach_pet_files",
-            method: "POST",
+            method: ATTACH_PET_FILES_METADATA.method,
             path,
-            operation_id: "attachPetFiles",
-            url_template: "/pet/{petId}/attachments",
+            operation_id: ATTACH_PET_FILES_METADATA.operation_id,
+            url_template: ATTACH_PET_FILES_METADATA.url_template,
+            metadata: &ATTACH_PET_FILES_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1401,6 +2574,9 @@ impl PetApi {
     /// Upload an image whose content type the caller chooses
     /// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn attach_pet_image(
         &self,
         pet_id: i64,
@@ -1427,6 +2603,9 @@ impl PetApi {
     }
 
     /// Upload an image whose content type the caller chooses, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn attach_pet_image_with_http_info(
         &self,
         pet_id: i64,
@@ -1443,6 +2622,9 @@ impl PetApi {
     /// Builds the request of attach_pet_image and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn attach_pet_image_as_request(
         &self,
         pet_id: i64,
@@ -1455,6 +2637,9 @@ impl PetApi {
     /// Performs the attach_pet_image operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn attach_pet_image_with_streaming_response(
         &self,
         pet_id: i64,
@@ -1572,10 +2757,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.attach_pet_image",
-            method: "POST",
+            method: ATTACH_PET_IMAGE_METADATA.method,
             path,
-            operation_id: "attachPetImage",
-            url_template: "/pet/{petId}/images",
+            operation_id: ATTACH_PET_IMAGE_METADATA.operation_id,
+            url_template: ATTACH_PET_IMAGE_METADATA.url_template,
+            metadata: &ATTACH_PET_IMAGE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1606,6 +2792,9 @@ impl PetApi {
     /// Create an adoption request
     /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     pub async fn create_adoption(
         &self,
         adoption: Adoption,
@@ -1632,6 +2821,9 @@ impl PetApi {
     }
 
     /// Create an adoption request, with its status code, headers and body.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     pub async fn create_adoption_with_http_info(
         &self,
         adoption: Adoption,
@@ -1648,6 +2840,9 @@ impl PetApi {
     /// Builds the request of create_adoption and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     pub async fn create_adoption_as_request(
         &self,
         adoption: Adoption,
@@ -1660,6 +2855,9 @@ impl PetApi {
     /// Performs the create_adoption operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     pub async fn create_adoption_with_streaming_response(
         &self,
         adoption: Adoption,
@@ -1706,10 +2904,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.create_adoption",
-            method: "POST",
+            method: CREATE_ADOPTION_METADATA.method,
             path,
-            operation_id: "createAdoption",
-            url_template: "/adoptions",
+            operation_id: CREATE_ADOPTION_METADATA.operation_id,
+            url_template: CREATE_ADOPTION_METADATA.url_template,
+            metadata: &CREATE_ADOPTION_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1742,6 +2941,9 @@ impl PetApi {
     /// * `pet_id`: Pet id to delete (required)
     /// * `api_key`: Session cookie used for authentication (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: adminBasic or machineAuth (pets:write)
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -1757,6 +2959,9 @@ impl PetApi {
     }
 
     /// Deletes a pet, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: adminBasic or machineAuth (pets:write)
     pub async fn delete_pet_with_http_info(
         &self,
         pet_id: i64,
@@ -1773,6 +2978,9 @@ impl PetApi {
     /// Builds the request of delete_pet and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: adminBasic or machineAuth (pets:write)
     pub async fn delete_pet_as_request(
         &self,
         pet_id: i64,
@@ -1875,10 +3083,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.delete_pet",
-            method: "DELETE",
+            method: DELETE_PET_METADATA.method,
             path,
-            operation_id: "deletePet",
-            url_template: "/pet/{petId}",
+            operation_id: DELETE_PET_METADATA.operation_id,
+            url_template: DELETE_PET_METADATA.url_template,
+            metadata: &DELETE_PET_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1916,6 +3125,9 @@ impl PetApi {
     /// Download a vet document
     /// Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -1947,6 +3159,9 @@ impl PetApi {
     }
 
     /// Download a vet document, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn download_pet_document_with_http_info(
         &self,
         pet_id: i64,
@@ -1964,6 +3179,9 @@ impl PetApi {
     /// Builds the request of download_pet_document and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn download_pet_document_as_request(
         &self,
         pet_id: i64,
@@ -2048,10 +3266,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.download_pet_document",
-            method: "GET",
+            method: DOWNLOAD_PET_DOCUMENT_METADATA.method,
             path,
-            operation_id: "downloadPetDocument",
-            url_template: "/pet/{petId}/documents/{documentId}",
+            operation_id: DOWNLOAD_PET_DOCUMENT_METADATA.operation_id,
+            url_template: DOWNLOAD_PET_DOCUMENT_METADATA.url_template,
+            metadata: &DOWNLOAD_PET_DOCUMENT_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -2091,6 +3310,9 @@ impl PetApi {
     /// List pets born on a given date
     /// * `born_on`: Date of birth to match (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn find_pets_born_on(
         &self,
         born_on: chrono::NaiveDate,
@@ -2117,6 +3339,9 @@ impl PetApi {
     }
 
     /// List pets born on a given date, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn find_pets_born_on_with_http_info(
         &self,
         born_on: chrono::NaiveDate,
@@ -2133,6 +3358,9 @@ impl PetApi {
     /// Builds the request of find_pets_born_on and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn find_pets_born_on_as_request(
         &self,
         born_on: chrono::NaiveDate,
@@ -2145,6 +3373,9 @@ impl PetApi {
     /// Performs the find_pets_born_on operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn find_pets_born_on_with_streaming_response(
         &self,
         born_on: chrono::NaiveDate,
@@ -2208,10 +3439,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.find_pets_born_on",
-            method: "GET",
+            method: FIND_PETS_BORN_ON_METADATA.method,
             path,
-            operation_id: "findPetsBornOn",
-            url_template: "/pet/born-on/{bornOn}",
+            operation_id: FIND_PETS_BORN_ON_METADATA.operation_id,
+            url_template: FIND_PETS_BORN_ON_METADATA.url_template,
+            metadata: &FIND_PETS_BORN_ON_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -2246,6 +3478,11 @@ impl PetApi {
     /// * `born_after`: Only return pets born on or after this date (optional)
     /// * `report_date`: Reference date for the report (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2277,6 +3514,11 @@ impl PetApi {
 
     /// Finds Pets by status, with its status code, headers and body.
     /// See <https://example.com/docs/filtering> Find out more about filtering
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -2295,6 +3537,11 @@ impl PetApi {
     /// Builds the request of find_pets_by_status and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -2309,6 +3556,11 @@ impl PetApi {
     /// Performs the find_pets_by_status operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -2456,10 +3708,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.find_pets_by_status",
-            method: "GET",
+            method: FIND_PETS_BY_STATUS_METADATA.method,
             path,
-            operation_id: "findPetsByStatus",
-            url_template: "/pet/findByStatus",
+            operation_id: FIND_PETS_BY_STATUS_METADATA.operation_id,
+            url_template: FIND_PETS_BY_STATUS_METADATA.url_template,
+            metadata: &FIND_PETS_BY_STATUS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -2499,6 +3752,9 @@ impl PetApi {
     /// Get external pet info
     /// * `server`: The server to send the request to, or `None` for the default.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_external_pet_info(
         &self,
         pet_id: i64,
@@ -2526,6 +3782,9 @@ impl PetApi {
     }
 
     /// Get external pet info, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_external_pet_info_with_http_info(
         &self,
         pet_id: i64,
@@ -2543,6 +3802,9 @@ impl PetApi {
     /// Builds the request of get_external_pet_info and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_external_pet_info_as_request(
         &self,
         pet_id: i64,
@@ -2556,6 +3818,9 @@ impl PetApi {
     /// Performs the get_external_pet_info operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_external_pet_info_with_streaming_response(
         &self,
         pet_id: i64,
@@ -2627,10 +3892,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_external_pet_info",
-            method: "GET",
+            method: GET_EXTERNAL_PET_INFO_METADATA.method,
             path,
-            operation_id: "getExternalPetInfo",
-            url_template: "/pet/{petId}/external",
+            operation_id: GET_EXTERNAL_PET_INFO_METADATA.operation_id,
+            url_template: GET_EXTERNAL_PET_INFO_METADATA.url_template,
+            metadata: &GET_EXTERNAL_PET_INFO_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -2659,6 +3925,9 @@ impl PetApi {
     /// Get multi-server pet info
     /// * `server`: The server to send the request to, or `None` for the default.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_multi_server_pet_info(
         &self,
         pet_id: i64,
@@ -2687,6 +3956,9 @@ impl PetApi {
     }
 
     /// Get multi-server pet info, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_multi_server_pet_info_with_http_info(
         &self,
         pet_id: i64,
@@ -2704,6 +3976,9 @@ impl PetApi {
     /// Builds the request of get_multi_server_pet_info and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_multi_server_pet_info_as_request(
         &self,
         pet_id: i64,
@@ -2717,6 +3992,9 @@ impl PetApi {
     /// Performs the get_multi_server_pet_info operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_multi_server_pet_info_with_streaming_response(
         &self,
         pet_id: i64,
@@ -2789,10 +4067,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_multi_server_pet_info",
-            method: "GET",
+            method: GET_MULTI_SERVER_PET_INFO_METADATA.method,
             path,
-            operation_id: "getMultiServerPetInfo",
-            url_template: "/pet/{petId}/multi",
+            operation_id: GET_MULTI_SERVER_PET_INFO_METADATA.operation_id,
+            url_template: GET_MULTI_SERVER_PET_INFO_METADATA.url_template,
+            metadata: &GET_MULTI_SERVER_PET_INFO_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -2821,6 +4100,9 @@ impl PetApi {
     /// Get the pet's profile photo
     /// Returns the raw image bytes of the pet's current avatar.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2849,6 +4131,9 @@ impl PetApi {
     }
 
     /// Get the pet's profile photo, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_avatar_with_http_info(
         &self,
         pet_id: i64,
@@ -2865,6 +4150,9 @@ impl PetApi {
     /// Builds the request of get_pet_avatar and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_avatar_as_request(
         &self,
         pet_id: i64,
@@ -2925,10 +4213,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_avatar",
-            method: "GET",
+            method: GET_PET_AVATAR_METADATA.method,
             path,
-            operation_id: "getPetAvatar",
-            url_template: "/pet/{petId}/avatar",
+            operation_id: GET_PET_AVATAR_METADATA.operation_id,
+            url_template: GET_PET_AVATAR_METADATA.url_template,
+            metadata: &GET_PET_AVATAR_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -2968,6 +4257,9 @@ impl PetApi {
     /// Get the pet's avatar thumbnail as base64
     /// Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -2999,6 +4291,9 @@ impl PetApi {
     }
 
     /// Get the pet's avatar thumbnail as base64, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_avatar_thumbnail_with_http_info(
         &self,
         pet_id: i64,
@@ -3015,6 +4310,9 @@ impl PetApi {
     /// Builds the request of get_pet_avatar_thumbnail and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_avatar_thumbnail_as_request(
         &self,
         pet_id: i64,
@@ -3027,6 +4325,9 @@ impl PetApi {
     /// Performs the get_pet_avatar_thumbnail operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_avatar_thumbnail_with_streaming_response(
         &self,
         pet_id: i64,
@@ -3090,10 +4391,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_avatar_thumbnail",
-            method: "GET",
+            method: GET_PET_AVATAR_THUMBNAIL_METADATA.method,
             path,
-            operation_id: "getPetAvatarThumbnail",
-            url_template: "/pet/{petId}/avatar/thumbnail",
+            operation_id: GET_PET_AVATAR_THUMBNAIL_METADATA.operation_id,
+            url_template: GET_PET_AVATAR_THUMBNAIL_METADATA.url_template,
+            metadata: &GET_PET_AVATAR_THUMBNAIL_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -3135,6 +4437,10 @@ impl PetApi {
     /// * `pet_id`: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
     /// * `server`: The server to send the request to, or `None` for the default.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3183,6 +4489,10 @@ impl PetApi {
     }
 
     /// Find pet by ID, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
     #[deprecated(note = "This operation is deprecated.")]
     pub async fn get_pet_by_id_with_http_info(
         &self,
@@ -3201,6 +4511,10 @@ impl PetApi {
     /// Builds the request of get_pet_by_id and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
     #[deprecated(note = "This operation is deprecated.")]
     pub async fn get_pet_by_id_as_request(
         &self,
@@ -3215,6 +4529,10 @@ impl PetApi {
     /// Performs the get_pet_by_id operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
     #[deprecated(note = "This operation is deprecated.")]
     pub async fn get_pet_by_id_with_streaming_response(
         &self,
@@ -3287,10 +4605,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_by_id",
-            method: "GET",
+            method: GET_PET_BY_ID_METADATA.method,
             path,
-            operation_id: "getPetById",
-            url_template: "/pet/{petId}",
+            operation_id: GET_PET_BY_ID_METADATA.operation_id,
+            url_template: GET_PET_BY_ID_METADATA.url_template,
+            metadata: &GET_PET_BY_ID_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -3339,6 +4658,9 @@ impl PetApi {
 
     /// Look up a pet by name (simple string path param + required query)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_by_name(
         &self,
         name: String,
@@ -3363,6 +4685,9 @@ impl PetApi {
     }
 
     /// Look up a pet by name (simple string path param + required query), with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_by_name_with_http_info(
         &self,
         name: String,
@@ -3379,6 +4704,9 @@ impl PetApi {
     /// Builds the request of get_pet_by_name and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_by_name_as_request(
         &self,
         name: String,
@@ -3391,6 +4719,9 @@ impl PetApi {
     /// Performs the get_pet_by_name operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_by_name_with_streaming_response(
         &self,
         name: String,
@@ -3553,10 +4884,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_by_name",
-            method: "GET",
+            method: GET_PET_BY_NAME_METADATA.method,
             path,
-            operation_id: "getPetByName",
-            url_template: "/pet/byName/{name}",
+            operation_id: GET_PET_BY_NAME_METADATA.operation_id,
+            url_template: GET_PET_BY_NAME_METADATA.url_template,
+            metadata: &GET_PET_BY_NAME_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -3584,6 +4916,9 @@ impl PetApi {
 
     /// Look up a pet by note (required query parameters whose value may be null)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_by_note(
         &self,
         options: Option<&GetPetByNoteOptions>,
@@ -3607,6 +4942,9 @@ impl PetApi {
     }
 
     /// Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_by_note_with_http_info(
         &self,
         options: Option<&GetPetByNoteOptions>,
@@ -3622,6 +4960,9 @@ impl PetApi {
     /// Builds the request of get_pet_by_note and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_by_note_as_request(
         &self,
         options: Option<&GetPetByNoteOptions>,
@@ -3633,6 +4974,9 @@ impl PetApi {
     /// Performs the get_pet_by_note operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_by_note_with_streaming_response(
         &self,
         options: Option<&GetPetByNoteOptions>,
@@ -3765,10 +5109,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_by_note",
-            method: "GET",
+            method: GET_PET_BY_NOTE_METADATA.method,
             path,
-            operation_id: "getPetByNote",
-            url_template: "/pet/byNote",
+            operation_id: GET_PET_BY_NOTE_METADATA.operation_id,
+            url_template: GET_PET_BY_NOTE_METADATA.url_template,
+            metadata: &GET_PET_BY_NOTE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -3797,6 +5142,10 @@ impl PetApi {
     /// Get the pet's passport
     /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-fern-availability="beta"
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3827,6 +5176,10 @@ impl PetApi {
     }
 
     /// Get the pet's passport, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-fern-availability="beta"
     pub async fn get_pet_passport_with_http_info(
         &self,
         pet_id: i64,
@@ -3843,6 +5196,10 @@ impl PetApi {
     /// Builds the request of get_pet_passport and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-fern-availability="beta"
     pub async fn get_pet_passport_as_request(
         &self,
         pet_id: i64,
@@ -3855,6 +5212,10 @@ impl PetApi {
     /// Performs the get_pet_passport operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-fern-availability="beta"
     pub async fn get_pet_passport_with_streaming_response(
         &self,
         pet_id: i64,
@@ -3918,10 +5279,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_passport",
-            method: "GET",
+            method: GET_PET_PASSPORT_METADATA.method,
             path,
-            operation_id: "getPetPassport",
-            url_template: "/pet/{petId}/passport",
+            operation_id: GET_PET_PASSPORT_METADATA.operation_id,
+            url_template: GET_PET_PASSPORT_METADATA.url_template,
+            metadata: &GET_PET_PASSPORT_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -3961,6 +5323,9 @@ impl PetApi {
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3992,6 +5357,9 @@ impl PetApi {
     }
 
     /// Get a photo or its metadata, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_photo_with_http_info(
         &self,
         pet_id: i64,
@@ -4009,6 +5377,9 @@ impl PetApi {
     /// Builds the request of get_pet_photo and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_photo_as_request(
         &self,
         pet_id: i64,
@@ -4090,10 +5461,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_photo",
-            method: "GET",
+            method: GET_PET_PHOTO_METADATA.method,
             path,
-            operation_id: "getPetPhoto",
-            url_template: "/pet/{petId}/photos/{photoId}",
+            operation_id: GET_PET_PHOTO_METADATA.operation_id,
+            url_template: GET_PET_PHOTO_METADATA.url_template,
+            metadata: &GET_PET_PHOTO_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -4133,6 +5505,9 @@ impl PetApi {
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -4164,6 +5539,9 @@ impl PetApi {
     }
 
     /// Get a photo or its metadata, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_photo_jpeg_with_http_info(
         &self,
         pet_id: i64,
@@ -4181,6 +5559,9 @@ impl PetApi {
     /// Builds the request of get_pet_photo_jpeg and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_photo_jpeg_as_request(
         &self,
         pet_id: i64,
@@ -4262,10 +5643,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_photo_jpeg",
-            method: "GET",
+            method: GET_PET_PHOTO_JPEG_METADATA.method,
             path,
-            operation_id: "getPetPhoto_jpeg",
-            url_template: "/pet/{petId}/photos/{photoId}",
+            operation_id: GET_PET_PHOTO_JPEG_METADATA.operation_id,
+            url_template: GET_PET_PHOTO_JPEG_METADATA.url_template,
+            metadata: &GET_PET_PHOTO_JPEG_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -4305,6 +5687,9 @@ impl PetApi {
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -4336,6 +5721,9 @@ impl PetApi {
     }
 
     /// Get a photo or its metadata, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_photo_png_with_http_info(
         &self,
         pet_id: i64,
@@ -4353,6 +5741,9 @@ impl PetApi {
     /// Builds the request of get_pet_photo_png and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_photo_png_as_request(
         &self,
         pet_id: i64,
@@ -4434,10 +5825,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_photo_png",
-            method: "GET",
+            method: GET_PET_PHOTO_PNG_METADATA.method,
             path,
-            operation_id: "getPetPhoto_png",
-            url_template: "/pet/{petId}/photos/{photoId}",
+            operation_id: GET_PET_PHOTO_PNG_METADATA.operation_id,
+            url_template: GET_PET_PHOTO_PNG_METADATA.url_template,
+            metadata: &GET_PET_PHOTO_PNG_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -4480,6 +5872,9 @@ impl PetApi {
     /// * `session`: Session token: "a\<b\>" & it's required (required)
     /// * `days`: Extra dates to summarise (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -4516,6 +5911,9 @@ impl PetApi {
     }
 
     /// Get a \<plain\> "text" summary & it's short, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_summary_with_http_info(
         &self,
         pet_id: i64,
@@ -4533,6 +5931,9 @@ impl PetApi {
     /// Builds the request of get_pet_summary and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_summary_as_request(
         &self,
         pet_id: i64,
@@ -4546,6 +5947,9 @@ impl PetApi {
     /// Performs the get_pet_summary operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_summary_with_streaming_response(
         &self,
         pet_id: i64,
@@ -4705,10 +6109,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_summary",
-            method: "GET",
+            method: GET_PET_SUMMARY_METADATA.method,
             path,
-            operation_id: "getPetSummary",
-            url_template: "/pet/{petId}/summary/{asOf}",
+            operation_id: GET_PET_SUMMARY_METADATA.operation_id,
+            url_template: GET_PET_SUMMARY_METADATA.url_template,
+            metadata: &GET_PET_SUMMARY_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -4750,6 +6155,9 @@ impl PetApi {
     /// * `criteria`: Object-valued query parameter, form style exploded (the OAS default for query) (optional)
     /// * `fingerprint`: Opaque bytes, base64 on the wire (OAS format byte) (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_tag(
         &self,
         pet_id: i64,
@@ -4777,6 +6185,9 @@ impl PetApi {
     }
 
     /// Get a tag for a pet, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_tag_with_http_info(
         &self,
         pet_id: i64,
@@ -4794,6 +6205,9 @@ impl PetApi {
     /// Builds the request of get_pet_tag and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_tag_as_request(
         &self,
         pet_id: i64,
@@ -4807,6 +6221,9 @@ impl PetApi {
     /// Performs the get_pet_tag operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_tag_with_streaming_response(
         &self,
         pet_id: i64,
@@ -5105,10 +6522,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_pet_tag",
-            method: "GET",
+            method: GET_PET_TAG_METADATA.method,
             path,
-            operation_id: "getPetTag",
-            url_template: "/pet/{petId}/tag/{tagName}",
+            operation_id: GET_PET_TAG_METADATA.operation_id,
+            url_template: GET_PET_TAG_METADATA.url_template,
+            metadata: &GET_PET_TAG_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -5137,6 +6555,9 @@ impl PetApi {
     /// Get staging pet info
     /// * `server`: The server to send the request to, or `None` for the default.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_staging_pet_info(
         &self,
         pet_id: i64,
@@ -5164,6 +6585,9 @@ impl PetApi {
     }
 
     /// Get staging pet info, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_staging_pet_info_with_http_info(
         &self,
         pet_id: i64,
@@ -5181,6 +6605,9 @@ impl PetApi {
     /// Builds the request of get_staging_pet_info and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_staging_pet_info_as_request(
         &self,
         pet_id: i64,
@@ -5194,6 +6621,9 @@ impl PetApi {
     /// Performs the get_staging_pet_info operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_staging_pet_info_with_streaming_response(
         &self,
         pet_id: i64,
@@ -5265,10 +6695,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.get_staging_pet_info",
-            method: "GET",
+            method: GET_STAGING_PET_INFO_METADATA.method,
             path,
-            operation_id: "getStagingPetInfo",
-            url_template: "/pet/{petId}/staging",
+            operation_id: GET_STAGING_PET_INFO_METADATA.operation_id,
+            url_template: GET_STAGING_PET_INFO_METADATA.url_template,
+            metadata: &GET_STAGING_PET_INFO_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -5296,6 +6727,9 @@ impl PetApi {
 
     /// Lists archived pets; it looks paged, and the generator option says it is not
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_archive(
         &self,
         options: Option<&ListPetArchiveOptions>,
@@ -5319,6 +6753,9 @@ impl PetApi {
     }
 
     /// Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_archive_with_http_info(
         &self,
         options: Option<&ListPetArchiveOptions>,
@@ -5334,6 +6771,9 @@ impl PetApi {
     /// Builds the request of list_pet_archive and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_archive_as_request(
         &self,
         options: Option<&ListPetArchiveOptions>,
@@ -5345,6 +6785,9 @@ impl PetApi {
     /// Performs the list_pet_archive operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_archive_with_streaming_response(
         &self,
         options: Option<&ListPetArchiveOptions>,
@@ -5411,10 +6854,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_archive",
-            method: "GET",
+            method: LIST_PET_ARCHIVE_METADATA.method,
             path,
-            operation_id: "listPetArchive",
-            url_template: "/pet/archive",
+            operation_id: LIST_PET_ARCHIVE_METADATA.operation_id,
+            url_template: LIST_PET_ARCHIVE_METADATA.url_template,
+            metadata: &LIST_PET_ARCHIVE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -5447,6 +6891,9 @@ impl PetApi {
     /// * `limit`: The number of pets on a page (optional)
     /// * `cursor`: Where to continue, as returned in next_cursor of the previous page (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_catalog(
         &self,
         options: Option<&ListPetCatalogOptions>,
@@ -5470,6 +6917,9 @@ impl PetApi {
     }
 
     /// Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_catalog_with_http_info(
         &self,
         options: Option<&ListPetCatalogOptions>,
@@ -5485,6 +6935,9 @@ impl PetApi {
     /// Builds the request of list_pet_catalog and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_catalog_as_request(
         &self,
         options: Option<&ListPetCatalogOptions>,
@@ -5496,6 +6949,9 @@ impl PetApi {
     /// Performs the list_pet_catalog operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_catalog_with_streaming_response(
         &self,
         options: Option<&ListPetCatalogOptions>,
@@ -5610,10 +7066,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_catalog",
-            method: "GET",
+            method: LIST_PET_CATALOG_METADATA.method,
             path,
-            operation_id: "listPetCatalog",
-            url_template: "/pet/catalog",
+            operation_id: LIST_PET_CATALOG_METADATA.operation_id,
+            url_template: LIST_PET_CATALOG_METADATA.url_template,
+            metadata: &LIST_PET_CATALOG_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -5649,6 +7106,9 @@ impl PetApi {
     /// with the same options on each page.
     /// The `cursor` of the options is where the list starts, and
     /// the page after each one is requested with the `next_cursor` it returned.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub fn list_pet_catalog_pages(
         &self,
         options: Option<&ListPetCatalogOptions>,
@@ -5691,6 +7151,9 @@ impl PetApi {
 
     /// Lists pet events; only the generator option says it is paged
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_events(
         &self,
         options: Option<&ListPetEventsOptions>,
@@ -5714,6 +7177,9 @@ impl PetApi {
     }
 
     /// Lists pet events; only the generator option says it is paged, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_events_with_http_info(
         &self,
         options: Option<&ListPetEventsOptions>,
@@ -5729,6 +7195,9 @@ impl PetApi {
     /// Builds the request of list_pet_events and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_events_as_request(
         &self,
         options: Option<&ListPetEventsOptions>,
@@ -5740,6 +7209,9 @@ impl PetApi {
     /// Performs the list_pet_events operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_events_with_streaming_response(
         &self,
         options: Option<&ListPetEventsOptions>,
@@ -5806,10 +7278,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_events",
-            method: "GET",
+            method: LIST_PET_EVENTS_METADATA.method,
             path,
-            operation_id: "listPetEvents",
-            url_template: "/pet/events",
+            operation_id: LIST_PET_EVENTS_METADATA.operation_id,
+            url_template: LIST_PET_EVENTS_METADATA.url_template,
+            metadata: &LIST_PET_EVENTS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -5845,6 +7318,9 @@ impl PetApi {
     /// with the same options on each page.
     /// The `since` of the options is where the list starts, and
     /// the page after each one is requested with the `upto` it returned.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub fn list_pet_events_pages(
         &self,
         options: Option<&ListPetEventsOptions>,
@@ -5888,6 +7364,9 @@ impl PetApi {
     /// Lists the pet feed one page at a time with a Link header
     /// * `limit`: The number of pets on a page (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_feed(
         &self,
         options: Option<&ListPetFeedOptions>,
@@ -5911,6 +7390,9 @@ impl PetApi {
     }
 
     /// Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_feed_with_http_info(
         &self,
         options: Option<&ListPetFeedOptions>,
@@ -5926,6 +7408,9 @@ impl PetApi {
     /// Builds the request of list_pet_feed and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_feed_as_request(
         &self,
         options: Option<&ListPetFeedOptions>,
@@ -5937,6 +7422,9 @@ impl PetApi {
     /// Performs the list_pet_feed operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_feed_with_streaming_response(
         &self,
         options: Option<&ListPetFeedOptions>,
@@ -6003,10 +7491,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_feed",
-            method: "GET",
+            method: LIST_PET_FEED_METADATA.method,
             path,
-            operation_id: "listPetFeed",
-            url_template: "/pet/feed",
+            operation_id: LIST_PET_FEED_METADATA.operation_id,
+            url_template: LIST_PET_FEED_METADATA.url_template,
+            metadata: &LIST_PET_FEED_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -6042,6 +7531,9 @@ impl PetApi {
     /// with the same options on each page.
     /// The page after each one is the `rel="next"` link of its `Link` header,
     /// followed only within the origin of the client.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub fn list_pet_feed_pages(
         &self,
         options: Option<&ListPetFeedOptions>,
@@ -6076,6 +7568,9 @@ impl PetApi {
 
     /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_matches(
         &self,
         options: Option<&ListPetMatchesOptions>,
@@ -6099,6 +7594,9 @@ impl PetApi {
     }
 
     /// Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_matches_with_http_info(
         &self,
         options: Option<&ListPetMatchesOptions>,
@@ -6114,6 +7612,9 @@ impl PetApi {
     /// Builds the request of list_pet_matches and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_matches_as_request(
         &self,
         options: Option<&ListPetMatchesOptions>,
@@ -6125,6 +7626,9 @@ impl PetApi {
     /// Performs the list_pet_matches operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_matches_with_streaming_response(
         &self,
         options: Option<&ListPetMatchesOptions>,
@@ -6191,10 +7695,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_matches",
-            method: "GET",
+            method: LIST_PET_MATCHES_METADATA.method,
             path,
-            operation_id: "listPetMatches",
-            url_template: "/pet/matches",
+            operation_id: LIST_PET_MATCHES_METADATA.operation_id,
+            url_template: LIST_PET_MATCHES_METADATA.url_template,
+            metadata: &LIST_PET_MATCHES_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -6225,6 +7730,9 @@ impl PetApi {
     /// Lists pets with the URL of the next page in the body
     /// * `limit`: The number of pets on a page (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_next_url(
         &self,
         options: Option<&ListPetNextUrlOptions>,
@@ -6248,6 +7756,9 @@ impl PetApi {
     }
 
     /// Lists pets with the URL of the next page in the body, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_next_url_with_http_info(
         &self,
         options: Option<&ListPetNextUrlOptions>,
@@ -6263,6 +7774,9 @@ impl PetApi {
     /// Builds the request of list_pet_next_url and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_next_url_as_request(
         &self,
         options: Option<&ListPetNextUrlOptions>,
@@ -6274,6 +7788,9 @@ impl PetApi {
     /// Performs the list_pet_next_url operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_next_url_with_streaming_response(
         &self,
         options: Option<&ListPetNextUrlOptions>,
@@ -6340,10 +7857,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_next_url",
-            method: "GET",
+            method: LIST_PET_NEXT_URL_METADATA.method,
             path,
-            operation_id: "listPetNextUrl",
-            url_template: "/pet/next",
+            operation_id: LIST_PET_NEXT_URL_METADATA.operation_id,
+            url_template: LIST_PET_NEXT_URL_METADATA.url_template,
+            metadata: &LIST_PET_NEXT_URL_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -6378,6 +7896,9 @@ impl PetApi {
     /// ordinary call of [`list_pet_next_url_with_http_info`](Self::list_pet_next_url_with_http_info),
     /// with the same options on each page.
     /// The page after each one is the URL that its body names, followed only within the origin of the client.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub fn list_pet_next_url_pages(
         &self,
         options: Option<&ListPetNextUrlOptions>,
@@ -6414,6 +7935,10 @@ impl PetApi {
 
     /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
     pub async fn list_pet_notes(
         &self,
         options: Option<&ListPetNotesOptions>,
@@ -6437,6 +7962,10 @@ impl PetApi {
     }
 
     /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
     pub async fn list_pet_notes_with_http_info(
         &self,
         options: Option<&ListPetNotesOptions>,
@@ -6452,6 +7981,10 @@ impl PetApi {
     /// Builds the request of list_pet_notes and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
     pub async fn list_pet_notes_as_request(
         &self,
         options: Option<&ListPetNotesOptions>,
@@ -6463,6 +7996,10 @@ impl PetApi {
     /// Performs the list_pet_notes operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
     pub async fn list_pet_notes_with_streaming_response(
         &self,
         options: Option<&ListPetNotesOptions>,
@@ -6528,10 +8065,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_notes",
-            method: "GET",
+            method: LIST_PET_NOTES_METADATA.method,
             path,
-            operation_id: "listPetNotes",
-            url_template: "/pet/notes",
+            operation_id: LIST_PET_NOTES_METADATA.operation_id,
+            url_template: LIST_PET_NOTES_METADATA.url_template,
+            metadata: &LIST_PET_NOTES_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -6567,6 +8105,10 @@ impl PetApi {
     /// with the same options on each page.
     /// The `pos` of the options is where the list starts, and
     /// the page after each one is requested with the `following` it returned.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
     pub fn list_pet_notes_pages(
         &self,
         options: Option<&ListPetNotesOptions>,
@@ -6611,6 +8153,9 @@ impl PetApi {
     /// * `offset`: The offset of the first pet on the page (optional)
     /// * `limit`: The number of pets on a page (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_offsets(
         &self,
         options: Option<&ListPetOffsetsOptions>,
@@ -6634,6 +8179,9 @@ impl PetApi {
     }
 
     /// Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_offsets_with_http_info(
         &self,
         options: Option<&ListPetOffsetsOptions>,
@@ -6649,6 +8197,9 @@ impl PetApi {
     /// Builds the request of list_pet_offsets and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_offsets_as_request(
         &self,
         options: Option<&ListPetOffsetsOptions>,
@@ -6660,6 +8211,9 @@ impl PetApi {
     /// Performs the list_pet_offsets operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_offsets_with_streaming_response(
         &self,
         options: Option<&ListPetOffsetsOptions>,
@@ -6750,10 +8304,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_offsets",
-            method: "GET",
+            method: LIST_PET_OFFSETS_METADATA.method,
             path,
-            operation_id: "listPetOffsets",
-            url_template: "/pet/offsets",
+            operation_id: LIST_PET_OFFSETS_METADATA.operation_id,
+            url_template: LIST_PET_OFFSETS_METADATA.url_template,
+            metadata: &LIST_PET_OFFSETS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -6789,6 +8344,9 @@ impl PetApi {
     /// with the same options on each page.
     /// The `offset` of the options is the offset where the list starts,
     /// and the offset of each next page is the offset plus the items received. The list ends on an empty page or when `has_more` is false.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub fn list_pet_offsets_pages(
         &self,
         options: Option<&ListPetOffsetsOptions>,
@@ -6833,6 +8391,9 @@ impl PetApi {
     /// * `page`: The number of the page, from 1 (optional)
     /// * `per_page`: The number of pets on a page (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_page_numbers(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
@@ -6856,6 +8417,9 @@ impl PetApi {
     }
 
     /// Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_page_numbers_with_http_info(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
@@ -6871,6 +8435,9 @@ impl PetApi {
     /// Builds the request of list_pet_page_numbers and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_page_numbers_as_request(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
@@ -6882,6 +8449,9 @@ impl PetApi {
     /// Performs the list_pet_page_numbers operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pet_page_numbers_with_streaming_response(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
@@ -6972,10 +8542,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pet_page_numbers",
-            method: "GET",
+            method: LIST_PET_PAGE_NUMBERS_METADATA.method,
             path,
-            operation_id: "listPetPageNumbers",
-            url_template: "/pet/pages",
+            operation_id: LIST_PET_PAGE_NUMBERS_METADATA.operation_id,
+            url_template: LIST_PET_PAGE_NUMBERS_METADATA.url_template,
+            metadata: &LIST_PET_PAGE_NUMBERS_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -7011,6 +8582,9 @@ impl PetApi {
     /// with the same options on each page.
     /// The `page` of the options is the page where the list starts,
     /// and the page after each one is the page after the one just read. The list ends on an empty page or when `has_more` is false.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub fn list_pet_page_numbers_pages(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
@@ -7055,6 +8629,9 @@ impl PetApi {
     /// * `starting_after`: The id of the last pet of the previous page (optional)
     /// * `limit`: The number of pets on a page (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pets_after(
         &self,
         options: Option<&ListPetsAfterOptions>,
@@ -7078,6 +8655,9 @@ impl PetApi {
     }
 
     /// Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pets_after_with_http_info(
         &self,
         options: Option<&ListPetsAfterOptions>,
@@ -7093,6 +8673,9 @@ impl PetApi {
     /// Builds the request of list_pets_after and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pets_after_as_request(
         &self,
         options: Option<&ListPetsAfterOptions>,
@@ -7104,6 +8687,9 @@ impl PetApi {
     /// Performs the list_pets_after operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub async fn list_pets_after_with_streaming_response(
         &self,
         options: Option<&ListPetsAfterOptions>,
@@ -7197,10 +8783,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.list_pets_after",
-            method: "GET",
+            method: LIST_PETS_AFTER_METADATA.method,
             path,
-            operation_id: "listPetsAfter",
-            url_template: "/pet/after",
+            operation_id: LIST_PETS_AFTER_METADATA.operation_id,
+            url_template: LIST_PETS_AFTER_METADATA.url_template,
+            metadata: &LIST_PETS_AFTER_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -7237,6 +8824,9 @@ impl PetApi {
     /// The `starting_after` of the options is where the list starts, and
     /// the page after each one is requested with the `last_id` it returned.
     /// The list ends when `has_more` is false.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     pub fn list_pets_after_pages(
         &self,
         options: Option<&ListPetsAfterOptions>,
@@ -7279,6 +8869,8 @@ impl PetApi {
 
     /// Post a note in either JSON or XML
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
     pub async fn post_note(
         &self,
         post_note_request: PostNoteRequest,
@@ -7292,6 +8884,8 @@ impl PetApi {
     }
 
     /// Post a note in either JSON or XML, with its status code, headers and body.
+    ///
+    /// - Tags: pet
     pub async fn post_note_with_http_info(
         &self,
         post_note_request: PostNoteRequest,
@@ -7308,6 +8902,8 @@ impl PetApi {
     /// Builds the request of post_note and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
     pub async fn post_note_as_request(
         &self,
         post_note_request: PostNoteRequest,
@@ -7343,10 +8939,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.post_note",
-            method: "POST",
+            method: POST_NOTE_METADATA.method,
             path,
-            operation_id: "postNote",
-            url_template: "/notes",
+            operation_id: POST_NOTE_METADATA.operation_id,
+            url_template: POST_NOTE_METADATA.url_template,
+            metadata: &POST_NOTE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -7377,6 +8974,8 @@ impl PetApi {
 
     /// Post a note in either JSON or XML
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
     pub async fn post_note_xml(
         &self,
         post_note_request: PostNoteRequest,
@@ -7390,6 +8989,8 @@ impl PetApi {
     }
 
     /// Post a note in either JSON or XML, with its status code, headers and body.
+    ///
+    /// - Tags: pet
     pub async fn post_note_xml_with_http_info(
         &self,
         post_note_request: PostNoteRequest,
@@ -7406,6 +9007,8 @@ impl PetApi {
     /// Builds the request of post_note_xml and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
     pub async fn post_note_xml_as_request(
         &self,
         post_note_request: PostNoteRequest,
@@ -7441,10 +9044,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.post_note_xml",
-            method: "POST",
+            method: POST_NOTE_XML_METADATA.method,
             path,
-            operation_id: "postNote_xml",
-            url_template: "/notes",
+            operation_id: POST_NOTE_XML_METADATA.operation_id,
+            url_template: POST_NOTE_XML_METADATA.url_template,
+            metadata: &POST_NOTE_XML_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -7477,6 +9081,9 @@ impl PetApi {
     /// Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
     /// Requires the OAuth scopes `pets:read` of `machineAuth`.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: machineAuth (pets:read)
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7507,6 +9114,9 @@ impl PetApi {
     }
 
     /// Reads a pet as a machine client, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: machineAuth (pets:read)
     pub async fn read_pet_as_machine_with_http_info(
         &self,
         pet_id: i64,
@@ -7523,6 +9133,9 @@ impl PetApi {
     /// Builds the request of read_pet_as_machine and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: machineAuth (pets:read)
     pub async fn read_pet_as_machine_as_request(
         &self,
         pet_id: i64,
@@ -7535,6 +9148,9 @@ impl PetApi {
     /// Performs the read_pet_as_machine operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: machineAuth (pets:read)
     pub async fn read_pet_as_machine_with_streaming_response(
         &self,
         pet_id: i64,
@@ -7599,10 +9215,11 @@ impl PetApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.read_pet_as_machine",
-            method: "GET",
+            method: READ_PET_AS_MACHINE_METADATA.method,
             path,
-            operation_id: "readPetAsMachine",
-            url_template: "/pet/{petId}/machine-read",
+            operation_id: READ_PET_AS_MACHINE_METADATA.operation_id,
+            url_template: READ_PET_AS_MACHINE_METADATA.url_template,
+            metadata: &READ_PET_AS_MACHINE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -7639,6 +9256,9 @@ impl PetApi {
 
     /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn record_pet_catalog_entry(
         &self,
         pet_id: i64,
@@ -7656,6 +9276,9 @@ impl PetApi {
     }
 
     /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn record_pet_catalog_entry_with_http_info(
         &self,
         pet_id: i64,
@@ -7680,6 +9303,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of record_pet_catalog_entry and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn record_pet_catalog_entry_as_request(
         &self,
         pet_id: i64,
@@ -7750,10 +9376,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.record_pet_catalog_entry",
-            method: "POST",
+            method: RECORD_PET_CATALOG_ENTRY_METADATA.method,
             path,
-            operation_id: "recordPetCatalogEntry",
-            url_template: "/pet/{petId}/catalog-entries",
+            operation_id: RECORD_PET_CATALOG_ENTRY_METADATA.operation_id,
+            url_template: RECORD_PET_CATALOG_ENTRY_METADATA.url_template,
+            metadata: &RECORD_PET_CATALOG_ENTRY_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -7781,6 +9408,9 @@ self.record_pet_catalog_entry_prepared_call(
 
     /// Registers a callback for a pet, with a uri query parameter and a required uri form field
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn register_pet_webhook(
         &self,
         pet_id: i64,
@@ -7794,6 +9424,9 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn register_pet_webhook_with_http_info(
         &self,
         pet_id: i64,
@@ -7810,6 +9443,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of register_pet_webhook and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn register_pet_webhook_as_request(
         &self,
         pet_id: i64,
@@ -7944,10 +9580,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.register_pet_webhook",
-            method: "POST",
+            method: REGISTER_PET_WEBHOOK_METADATA.method,
             path,
-            operation_id: "registerPetWebhook",
-            url_template: "/pet/{petId}/webhooks",
+            operation_id: REGISTER_PET_WEBHOOK_METADATA.operation_id,
+            url_template: REGISTER_PET_WEBHOOK_METADATA.url_template,
+            metadata: &REGISTER_PET_WEBHOOK_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -7975,6 +9612,9 @@ self.record_pet_catalog_entry_prepared_call(
 
     /// Schedule a reminder for a pet
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -7993,6 +9633,9 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Schedule a reminder for a pet, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn schedule_pet_reminder_with_http_info(
         &self,
         pet_id: i64,
@@ -8010,6 +9653,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of schedule_pet_reminder and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn schedule_pet_reminder_as_request(
         &self,
         pet_id: i64,
@@ -8144,10 +9790,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.schedule_pet_reminder",
-            method: "POST",
+            method: SCHEDULE_PET_REMINDER_METADATA.method,
             path,
-            operation_id: "schedulePetReminder",
-            url_template: "/pet/{petId}/reminder",
+            operation_id: SCHEDULE_PET_REMINDER_METADATA.operation_id,
+            url_template: SCHEDULE_PET_REMINDER_METADATA.url_template,
+            metadata: &SCHEDULE_PET_REMINDER_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -8188,6 +9835,10 @@ self.record_pet_catalog_entry_prepared_call(
     /// * `ids`: Pet ids to match. (optional)
     /// * `owners`: Tag objects the pets must match. (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
     pub async fn search_pets_by_owner(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
@@ -8211,6 +9862,10 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
     pub async fn search_pets_by_owner_with_http_info(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
@@ -8226,6 +9881,10 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of search_pets_by_owner and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
     pub async fn search_pets_by_owner_as_request(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
@@ -8237,6 +9896,10 @@ self.record_pet_catalog_entry_prepared_call(
     /// Performs the search_pets_by_owner operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
     pub async fn search_pets_by_owner_with_streaming_response(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
@@ -8384,10 +10047,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.search_pets_by_owner",
-            method: "GET",
+            method: SEARCH_PETS_BY_OWNER_METADATA.method,
             path,
-            operation_id: "searchPetsByOwner",
-            url_template: "/pet/search",
+            operation_id: SEARCH_PETS_BY_OWNER_METADATA.operation_id,
+            url_template: SEARCH_PETS_BY_OWNER_METADATA.url_template,
+            metadata: &SEARCH_PETS_BY_OWNER_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -8423,6 +10087,10 @@ self.record_pet_catalog_entry_prepared_call(
     /// with the same options on each page.
     /// The `cursor` of the options is where the list starts, and
     /// the page after each one is requested with the `following` it returned.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
     pub fn search_pets_by_owner_pages(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
@@ -8464,6 +10132,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8482,6 +10153,9 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Set the pet's profile photo, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_avatar_with_http_info(
         &self,
         pet_id: i64,
@@ -8500,6 +10174,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of set_pet_avatar and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_avatar_as_request(
         &self,
         pet_id: i64,
@@ -8565,10 +10242,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.set_pet_avatar",
-            method: "PUT",
+            method: SET_PET_AVATAR_METADATA.method,
             path,
-            operation_id: "setPetAvatar",
-            url_template: "/pet/{petId}/avatar",
+            operation_id: SET_PET_AVATAR_METADATA.operation_id,
+            url_template: SET_PET_AVATAR_METADATA.url_template,
+            metadata: &SET_PET_AVATAR_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -8606,6 +10284,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8624,6 +10305,9 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Set the pet's profile photo, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_avatar_jpeg_with_http_info(
         &self,
         pet_id: i64,
@@ -8641,6 +10325,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of set_pet_avatar_jpeg and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_avatar_jpeg_as_request(
         &self,
         pet_id: i64,
@@ -8711,10 +10398,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.set_pet_avatar_jpeg",
-            method: "PUT",
+            method: SET_PET_AVATAR_JPEG_METADATA.method,
             path,
-            operation_id: "setPetAvatar_jpeg",
-            url_template: "/pet/{petId}/avatar",
+            operation_id: SET_PET_AVATAR_JPEG_METADATA.operation_id,
+            url_template: SET_PET_AVATAR_JPEG_METADATA.url_template,
+            metadata: &SET_PET_AVATAR_JPEG_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -8752,6 +10440,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8770,6 +10461,9 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Set the pet's profile photo, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_avatar_png_with_http_info(
         &self,
         pet_id: i64,
@@ -8787,6 +10481,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of set_pet_avatar_png and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_avatar_png_as_request(
         &self,
         pet_id: i64,
@@ -8857,10 +10554,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.set_pet_avatar_png",
-            method: "PUT",
+            method: SET_PET_AVATAR_PNG_METADATA.method,
             path,
-            operation_id: "setPetAvatar_png",
-            url_template: "/pet/{petId}/avatar",
+            operation_id: SET_PET_AVATAR_PNG_METADATA.operation_id,
+            url_template: SET_PET_AVATAR_PNG_METADATA.url_template,
+            metadata: &SET_PET_AVATAR_PNG_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -8898,6 +10596,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Set the pet's avatar thumbnail as base64
     /// Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -8920,6 +10621,9 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Set the pet's avatar thumbnail as base64, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_avatar_thumbnail_with_http_info(
         &self,
         pet_id: i64,
@@ -8942,6 +10646,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of set_pet_avatar_thumbnail and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_avatar_thumbnail_as_request(
         &self,
         pet_id: i64,
@@ -9012,10 +10719,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.set_pet_avatar_thumbnail",
-            method: "PUT",
+            method: SET_PET_AVATAR_THUMBNAIL_METADATA.method,
             path,
-            operation_id: "setPetAvatarThumbnail",
-            url_template: "/pet/{petId}/avatar/thumbnail",
+            operation_id: SET_PET_AVATAR_THUMBNAIL_METADATA.operation_id,
+            url_template: SET_PET_AVATAR_THUMBNAIL_METADATA.url_template,
+            metadata: &SET_PET_AVATAR_THUMBNAIL_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -9053,6 +10761,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Update a pet's notification preferences
     /// Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -9083,6 +10794,9 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Update a pet's notification preferences, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_preferences_with_http_info(
         &self,
         pet_id: i64,
@@ -9099,6 +10813,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of set_pet_preferences and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_preferences_as_request(
         &self,
         pet_id: i64,
@@ -9111,6 +10828,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Performs the set_pet_preferences operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_preferences_with_streaming_response(
         &self,
         pet_id: i64,
@@ -9247,10 +10967,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.set_pet_preferences",
-            method: "POST",
+            method: SET_PET_PREFERENCES_METADATA.method,
             path,
-            operation_id: "setPetPreferences",
-            url_template: "/pet/{petId}/preferences",
+            operation_id: SET_PET_PREFERENCES_METADATA.operation_id,
+            url_template: SET_PET_PREFERENCES_METADATA.url_template,
+            metadata: &SET_PET_PREFERENCES_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -9291,6 +11012,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// * `pet_id`: ID of pet to update (required)
     /// * `pet`: Pet object that needs to be updated (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -9321,6 +11045,9 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Update an existing pet, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn update_pet_with_http_info(
         &self,
         pet_id: i64,
@@ -9338,6 +11065,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of update_pet and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn update_pet_as_request(
         &self,
         pet_id: i64,
@@ -9351,6 +11081,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Performs the update_pet operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn update_pet_with_streaming_response(
         &self,
         pet_id: i64,
@@ -9417,10 +11150,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.update_pet",
-            method: "PUT",
+            method: UPDATE_PET_METADATA.method,
             path,
-            operation_id: "updatePet",
-            url_template: "/pet/{petId}",
+            operation_id: UPDATE_PET_METADATA.operation_id,
+            url_template: UPDATE_PET_METADATA.url_template,
+            metadata: &UPDATE_PET_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -9471,6 +11205,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// A property that is left out keeps its value, and a property that is null is cleared.
     /// * `pet_id`: ID of the pet to update (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn update_pet_profile(
         &self,
         pet_id: i64,
@@ -9485,6 +11222,9 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Update a part of a pet's profile, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn update_pet_profile_with_http_info(
         &self,
         pet_id: i64,
@@ -9503,6 +11243,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of update_pet_profile and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn update_pet_profile_as_request(
         &self,
         pet_id: i64,
@@ -9567,10 +11310,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.update_pet_profile",
-            method: "PATCH",
+            method: UPDATE_PET_PROFILE_METADATA.method,
             path,
-            operation_id: "updatePetProfile",
-            url_template: "/pet/{petId}/profile",
+            operation_id: UPDATE_PET_PROFILE_METADATA.operation_id,
+            url_template: UPDATE_PET_PROFILE_METADATA.url_template,
+            metadata: &UPDATE_PET_PROFILE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -9599,6 +11343,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Upload the pet's adoption certificate
     /// Attaches a single adoption certificate document. No metadata fields are required alongside the file.
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -9629,6 +11376,9 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Upload the pet's adoption certificate, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_certificate_with_http_info(
         &self,
         pet_id: i64,
@@ -9645,6 +11395,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of upload_pet_certificate and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_certificate_as_request(
         &self,
         pet_id: i64,
@@ -9657,6 +11410,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Performs the upload_pet_certificate operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_certificate_with_streaming_response(
         &self,
         pet_id: i64,
@@ -9742,10 +11498,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.upload_pet_certificate",
-            method: "POST",
+            method: UPLOAD_PET_CERTIFICATE_METADATA.method,
             path,
-            operation_id: "uploadPetCertificate",
-            url_template: "/pet/{petId}/certificate",
+            operation_id: UPLOAD_PET_CERTIFICATE_METADATA.operation_id,
+            url_template: UPLOAD_PET_CERTIFICATE_METADATA.url_template,
+            metadata: &UPLOAD_PET_CERTIFICATE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -9785,6 +11542,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Attach a vet document or health record
     /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -9815,6 +11575,9 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Attach a vet document or health record, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_document_with_http_info(
         &self,
         pet_id: i64,
@@ -9831,6 +11594,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of upload_pet_document and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_document_as_request(
         &self,
         pet_id: i64,
@@ -9843,6 +11609,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Performs the upload_pet_document operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_document_with_streaming_response(
         &self,
         pet_id: i64,
@@ -9964,10 +11733,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.upload_pet_document",
-            method: "POST",
+            method: UPLOAD_PET_DOCUMENT_METADATA.method,
             path,
-            operation_id: "uploadPetDocument",
-            url_template: "/pet/{petId}/documents",
+            operation_id: UPLOAD_PET_DOCUMENT_METADATA.operation_id,
+            url_template: UPLOAD_PET_DOCUMENT_METADATA.url_template,
+            metadata: &UPLOAD_PET_DOCUMENT_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -10007,6 +11777,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Attach a vet document or health record
     /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -10039,6 +11812,9 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Attach a vet document or health record, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_document_octet_with_http_info(
         &self,
         pet_id: i64,
@@ -10056,6 +11832,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of upload_pet_document_octet and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_document_octet_as_request(
         &self,
         pet_id: i64,
@@ -10069,6 +11848,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Performs the upload_pet_document_octet operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_document_octet_with_streaming_response(
         &self,
         pet_id: i64,
@@ -10142,10 +11924,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.upload_pet_document_octet",
-            method: "POST",
+            method: UPLOAD_PET_DOCUMENT_OCTET_METADATA.method,
             path,
-            operation_id: "uploadPetDocument_octet",
-            url_template: "/pet/{petId}/documents",
+            operation_id: UPLOAD_PET_DOCUMENT_OCTET_METADATA.operation_id,
+            url_template: UPLOAD_PET_DOCUMENT_OCTET_METADATA.url_template,
+            metadata: &UPLOAD_PET_DOCUMENT_OCTET_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -10189,6 +11972,9 @@ self.record_pet_catalog_entry_prepared_call(
     ///   `image/*`; `None` sends the first declared one. Only the header changes:
     ///   the caller supplies a body the server accepts for the chosen type.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -10222,6 +12008,9 @@ self.record_pet_catalog_entry_prepared_call(
     }
 
     /// Upload a scan of the pet's paperwork, with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_scan_with_http_info(
         &self,
         pet_id: i64,
@@ -10242,6 +12031,9 @@ self.record_pet_catalog_entry_prepared_call(
     /// Builds the request of upload_pet_scan and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_scan_as_request(
         &self,
         pet_id: i64,
@@ -10348,10 +12140,11 @@ self.record_pet_catalog_entry_prepared_call(
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "PetApi.upload_pet_scan",
-            method: "PUT",
+            method: UPLOAD_PET_SCAN_METADATA.method,
             path,
-            operation_id: "uploadPetScan",
-            url_template: "/pet/{petId}/scan",
+            operation_id: UPLOAD_PET_SCAN_METADATA.operation_id,
+            url_template: UPLOAD_PET_SCAN_METADATA.url_template,
+            metadata: &UPLOAD_PET_SCAN_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -10395,30 +12188,45 @@ self.record_pet_catalog_entry_prepared_call(
 /// per-operation server traits are not.
 pub trait PetApiTrait {
     /// The `add_pet` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: apiKeyHeader or petStoreBearer
     fn add_pet(
         &self,
         pet: Pet,
         options: Option<&AddPetOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
     /// The `add_pet` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: apiKeyHeader or petStoreBearer
     fn add_pet_with_http_info(
         &self,
         pet: Pet,
         options: Option<&AddPetOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
     /// The request of the `add_pet` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: apiKeyHeader or petStoreBearer
     fn add_pet_as_request(
         &self,
         pet: Pet,
         options: Option<&AddPetOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `add_pet` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: apiKeyHeader or petStoreBearer
     fn add_pet_with_streaming_response(
         &self,
         pet: Pet,
         options: Option<&AddPetOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `add_pet_label` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn add_pet_label(
         &self,
         pet_id: i64,
@@ -10426,6 +12234,9 @@ pub trait PetApiTrait {
         options: Option<&AddPetLabelOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `add_pet_label` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn add_pet_label_with_http_info(
         &self,
         pet_id: i64,
@@ -10433,6 +12244,9 @@ pub trait PetApiTrait {
         options: Option<&AddPetLabelOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `add_pet_label` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn add_pet_label_as_request(
         &self,
         pet_id: i64,
@@ -10440,48 +12254,72 @@ pub trait PetApiTrait {
         options: Option<&AddPetLabelOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `add_pet_label_form` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn add_pet_label_form(
         &self,
         pet_id: i64,
         options: Option<&AddPetLabelFormOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `add_pet_label_form` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn add_pet_label_form_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&AddPetLabelFormOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `add_pet_label_form` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn add_pet_label_form_as_request(
         &self,
         pet_id: i64,
         options: Option<&AddPetLabelFormOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `add_pet_photos` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn add_pet_photos(
         &self,
         pet_id: i64,
         options: Option<&AddPetPhotosOptions>,
     ) -> impl Future<Output = Result<Vec<Photo>, crate::Error>>;
     /// The `add_pet_photos` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn add_pet_photos_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&AddPetPhotosOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Photo>>, crate::Error>>;
     /// The request of the `add_pet_photos` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn add_pet_photos_as_request(
         &self,
         pet_id: i64,
         options: Option<&AddPetPhotosOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `add_pet_photos` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn add_pet_photos_with_streaming_response(
         &self,
         pet_id: i64,
         options: Option<&AddPetPhotosOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `add_pet_treatment` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petstore_auth (write:pets)
     fn add_pet_treatment(
         &self,
         pet_id: i64,
@@ -10489,6 +12327,9 @@ pub trait PetApiTrait {
         options: Option<&AddPetTreatmentOptions>,
     ) -> impl Future<Output = Result<PetTreatment, crate::Error>>;
     /// The `add_pet_treatment` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petstore_auth (write:pets)
     fn add_pet_treatment_with_http_info(
         &self,
         pet_id: i64,
@@ -10496,6 +12337,9 @@ pub trait PetApiTrait {
         options: Option<&AddPetTreatmentOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetTreatment>, crate::Error>>;
     /// The request of the `add_pet_treatment` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petstore_auth (write:pets)
     fn add_pet_treatment_as_request(
         &self,
         pet_id: i64,
@@ -10503,6 +12347,9 @@ pub trait PetApiTrait {
         options: Option<&AddPetTreatmentOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `add_pet_treatment` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petstore_auth (write:pets)
     fn add_pet_treatment_with_streaming_response(
         &self,
         pet_id: i64,
@@ -10510,114 +12357,171 @@ pub trait PetApiTrait {
         options: Option<&AddPetTreatmentOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `append_pet_note` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn append_pet_note(
         &self,
         pet_id: i64,
         options: Option<&AppendPetNoteOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `append_pet_note` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn append_pet_note_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&AppendPetNoteOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `append_pet_note` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn append_pet_note_as_request(
         &self,
         pet_id: i64,
         options: Option<&AppendPetNoteOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `attach_pet_files` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn attach_pet_files(
         &self,
         pet_id: i64,
         options: Option<&AttachPetFilesOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
     /// The `attach_pet_files` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn attach_pet_files_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&AttachPetFilesOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
     /// The request of the `attach_pet_files` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn attach_pet_files_as_request(
         &self,
         pet_id: i64,
         options: Option<&AttachPetFilesOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `attach_pet_files` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn attach_pet_files_with_streaming_response(
         &self,
         pet_id: i64,
         options: Option<&AttachPetFilesOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `attach_pet_image` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn attach_pet_image(
         &self,
         pet_id: i64,
         options: Option<&AttachPetImageOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
     /// The `attach_pet_image` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn attach_pet_image_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&AttachPetImageOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
     /// The request of the `attach_pet_image` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn attach_pet_image_as_request(
         &self,
         pet_id: i64,
         options: Option<&AttachPetImageOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `attach_pet_image` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn attach_pet_image_with_streaming_response(
         &self,
         pet_id: i64,
         options: Option<&AttachPetImageOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `create_adoption` operation.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     fn create_adoption(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<Adoption, crate::Error>>;
     /// The `create_adoption` operation with its status code, headers and body.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     fn create_adoption_with_http_info(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>>;
     /// The request of the `create_adoption` operation, built and not sent.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     fn create_adoption_as_request(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `create_adoption` operation with its body unread and undecoded.
+    ///
+    /// - Tags: adoptions, pet
+    /// - Security: adoptionAuth (adoptions:write)
     fn create_adoption_with_streaming_response(
         &self,
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `delete_pet` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: adminBasic or machineAuth (pets:write)
     fn delete_pet(
         &self,
         pet_id: i64,
         options: Option<&DeletePetOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `delete_pet` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: adminBasic or machineAuth (pets:write)
     fn delete_pet_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&DeletePetOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `delete_pet` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: adminBasic or machineAuth (pets:write)
     fn delete_pet_as_request(
         &self,
         pet_id: i64,
         options: Option<&DeletePetOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `download_pet_document` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn download_pet_document(
         &self,
         pet_id: i64,
@@ -10625,6 +12529,9 @@ pub trait PetApiTrait {
         options: Option<&DownloadPetDocumentOptions>,
     ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
     /// The `download_pet_document` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn download_pet_document_with_http_info(
         &self,
         pet_id: i64,
@@ -10632,6 +12539,9 @@ pub trait PetApiTrait {
         options: Option<&DownloadPetDocumentOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
     /// The request of the `download_pet_document` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn download_pet_document_as_request(
         &self,
         pet_id: i64,
@@ -10639,30 +12549,47 @@ pub trait PetApiTrait {
         options: Option<&DownloadPetDocumentOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `find_pets_born_on` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn find_pets_born_on(
         &self,
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
     /// The `find_pets_born_on` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn find_pets_born_on_with_http_info(
         &self,
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
     /// The request of the `find_pets_born_on` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn find_pets_born_on_as_request(
         &self,
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `find_pets_born_on` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn find_pets_born_on_with_streaming_response(
         &self,
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `find_pets_by_status` operation.
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -10671,6 +12598,11 @@ pub trait PetApiTrait {
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
     /// The `find_pets_by_status` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -10679,6 +12611,11 @@ pub trait PetApiTrait {
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
     /// The request of the `find_pets_by_status` operation, built and not sent.
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -10687,6 +12624,11 @@ pub trait PetApiTrait {
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `find_pets_by_status` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet, adoptions
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -10695,6 +12637,9 @@ pub trait PetApiTrait {
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_external_pet_info` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_external_pet_info(
         &self,
         pet_id: i64,
@@ -10702,6 +12647,9 @@ pub trait PetApiTrait {
         options: Option<&GetExternalPetInfoOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
     /// The `get_external_pet_info` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_external_pet_info_with_http_info(
         &self,
         pet_id: i64,
@@ -10709,6 +12657,9 @@ pub trait PetApiTrait {
         options: Option<&GetExternalPetInfoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
     /// The request of the `get_external_pet_info` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_external_pet_info_as_request(
         &self,
         pet_id: i64,
@@ -10716,6 +12667,9 @@ pub trait PetApiTrait {
         options: Option<&GetExternalPetInfoOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_external_pet_info` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_external_pet_info_with_streaming_response(
         &self,
         pet_id: i64,
@@ -10723,6 +12677,9 @@ pub trait PetApiTrait {
         options: Option<&GetExternalPetInfoOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_multi_server_pet_info` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_multi_server_pet_info(
         &self,
         pet_id: i64,
@@ -10730,6 +12687,9 @@ pub trait PetApiTrait {
         options: Option<&GetMultiServerPetInfoOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
     /// The `get_multi_server_pet_info` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_multi_server_pet_info_with_http_info(
         &self,
         pet_id: i64,
@@ -10737,6 +12697,9 @@ pub trait PetApiTrait {
         options: Option<&GetMultiServerPetInfoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
     /// The request of the `get_multi_server_pet_info` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_multi_server_pet_info_as_request(
         &self,
         pet_id: i64,
@@ -10744,6 +12707,9 @@ pub trait PetApiTrait {
         options: Option<&GetMultiServerPetInfoOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_multi_server_pet_info` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_multi_server_pet_info_with_streaming_response(
         &self,
         pet_id: i64,
@@ -10751,48 +12717,73 @@ pub trait PetApiTrait {
         options: Option<&GetMultiServerPetInfoOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_avatar` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_avatar(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarOptions>,
     ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
     /// The `get_pet_avatar` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_avatar_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
     /// The request of the `get_pet_avatar` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_avatar_as_request(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_avatar_thumbnail` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_avatar_thumbnail(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<Vec<u8>, crate::Error>>;
     /// The `get_pet_avatar_thumbnail` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_avatar_thumbnail_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<u8>>, crate::Error>>;
     /// The request of the `get_pet_avatar_thumbnail` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_avatar_thumbnail_as_request(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_avatar_thumbnail` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_avatar_thumbnail_with_streaming_response(
         &self,
         pet_id: i64,
         options: Option<&GetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_by_id` operation.
+    ///
+    /// - Tags: pet
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
     #[deprecated(note = "This operation is deprecated.")]
     fn get_pet_by_id(
         &self,
@@ -10801,6 +12792,10 @@ pub trait PetApiTrait {
         options: Option<&GetPetByIdOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
     /// The `get_pet_by_id` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
     #[deprecated(note = "This operation is deprecated.")]
     fn get_pet_by_id_with_http_info(
         &self,
@@ -10809,6 +12804,10 @@ pub trait PetApiTrait {
         options: Option<&GetPetByIdOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
     /// The request of the `get_pet_by_id` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
     #[deprecated(note = "This operation is deprecated.")]
     fn get_pet_by_id_as_request(
         &self,
@@ -10817,6 +12816,10 @@ pub trait PetApiTrait {
         options: Option<&GetPetByIdOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_by_id` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
     #[deprecated(note = "This operation is deprecated.")]
     fn get_pet_by_id_with_streaming_response(
         &self,
@@ -10825,74 +12828,117 @@ pub trait PetApiTrait {
         options: Option<&GetPetByIdOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_by_name` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_by_name(
         &self,
         name: String,
         options: Option<&GetPetByNameOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
     /// The `get_pet_by_name` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_by_name_with_http_info(
         &self,
         name: String,
         options: Option<&GetPetByNameOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
     /// The request of the `get_pet_by_name` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_by_name_as_request(
         &self,
         name: String,
         options: Option<&GetPetByNameOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_by_name` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_by_name_with_streaming_response(
         &self,
         name: String,
         options: Option<&GetPetByNameOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_by_note` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_by_note(
         &self,
         options: Option<&GetPetByNoteOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
     /// The `get_pet_by_note` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_by_note_with_http_info(
         &self,
         options: Option<&GetPetByNoteOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
     /// The request of the `get_pet_by_note` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_by_note_as_request(
         &self,
         options: Option<&GetPetByNoteOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_by_note` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_by_note_with_streaming_response(
         &self,
         options: Option<&GetPetByNoteOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_passport` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-fern-availability="beta"
     fn get_pet_passport(
         &self,
         pet_id: i64,
         options: Option<&GetPetPassportOptions>,
     ) -> impl Future<Output = Result<PetPassport, crate::Error>>;
     /// The `get_pet_passport` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-fern-availability="beta"
     fn get_pet_passport_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&GetPetPassportOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetPassport>, crate::Error>>;
     /// The request of the `get_pet_passport` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-fern-availability="beta"
     fn get_pet_passport_as_request(
         &self,
         pet_id: i64,
         options: Option<&GetPetPassportOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_passport` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
+    /// - Extensions: x-fern-availability="beta"
     fn get_pet_passport_with_streaming_response(
         &self,
         pet_id: i64,
         options: Option<&GetPetPassportOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_photo` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_photo(
         &self,
         pet_id: i64,
@@ -10900,6 +12946,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetPhotoOptions>,
     ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
     /// The `get_pet_photo` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_photo_with_http_info(
         &self,
         pet_id: i64,
@@ -10907,6 +12956,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetPhotoOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
     /// The request of the `get_pet_photo` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_photo_as_request(
         &self,
         pet_id: i64,
@@ -10914,6 +12966,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetPhotoOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_photo_jpeg` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_photo_jpeg(
         &self,
         pet_id: i64,
@@ -10921,6 +12976,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetPhotoJpegOptions>,
     ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
     /// The `get_pet_photo_jpeg` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_photo_jpeg_with_http_info(
         &self,
         pet_id: i64,
@@ -10928,6 +12986,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetPhotoJpegOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
     /// The request of the `get_pet_photo_jpeg` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_photo_jpeg_as_request(
         &self,
         pet_id: i64,
@@ -10935,6 +12996,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetPhotoJpegOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_photo_png` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_photo_png(
         &self,
         pet_id: i64,
@@ -10942,6 +13006,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetPhotoPngOptions>,
     ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
     /// The `get_pet_photo_png` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_photo_png_with_http_info(
         &self,
         pet_id: i64,
@@ -10949,6 +13016,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetPhotoPngOptions>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
     /// The request of the `get_pet_photo_png` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_photo_png_as_request(
         &self,
         pet_id: i64,
@@ -10956,6 +13026,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetPhotoPngOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_summary` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_summary(
         &self,
         pet_id: i64,
@@ -10963,6 +13036,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetSummaryOptions>,
     ) -> impl Future<Output = Result<String, crate::Error>>;
     /// The `get_pet_summary` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_summary_with_http_info(
         &self,
         pet_id: i64,
@@ -10970,6 +13046,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetSummaryOptions>,
     ) -> impl Future<Output = Result<ApiResult<String>, crate::Error>>;
     /// The request of the `get_pet_summary` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_summary_as_request(
         &self,
         pet_id: i64,
@@ -10977,6 +13056,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetSummaryOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_summary` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_summary_with_streaming_response(
         &self,
         pet_id: i64,
@@ -10984,6 +13066,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetSummaryOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_pet_tag` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_tag(
         &self,
         pet_id: i64,
@@ -10991,6 +13076,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetTagOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
     /// The `get_pet_tag` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_tag_with_http_info(
         &self,
         pet_id: i64,
@@ -10998,6 +13086,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetTagOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
     /// The request of the `get_pet_tag` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_tag_as_request(
         &self,
         pet_id: i64,
@@ -11005,6 +13096,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetTagOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_pet_tag` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_pet_tag_with_streaming_response(
         &self,
         pet_id: i64,
@@ -11012,6 +13106,9 @@ pub trait PetApiTrait {
         options: Option<&GetPetTagOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_staging_pet_info` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_staging_pet_info(
         &self,
         pet_id: i64,
@@ -11019,6 +13116,9 @@ pub trait PetApiTrait {
         options: Option<&GetStagingPetInfoOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
     /// The `get_staging_pet_info` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_staging_pet_info_with_http_info(
         &self,
         pet_id: i64,
@@ -11026,6 +13126,9 @@ pub trait PetApiTrait {
         options: Option<&GetStagingPetInfoOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
     /// The request of the `get_staging_pet_info` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_staging_pet_info_as_request(
         &self,
         pet_id: i64,
@@ -11033,6 +13136,9 @@ pub trait PetApiTrait {
         options: Option<&GetStagingPetInfoOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_staging_pet_info` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn get_staging_pet_info_with_streaming_response(
         &self,
         pet_id: i64,
@@ -11040,306 +13146,482 @@ pub trait PetApiTrait {
         options: Option<&GetStagingPetInfoOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_archive` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_archive(
         &self,
         options: Option<&ListPetArchiveOptions>,
     ) -> impl Future<Output = Result<PetArchivePage, crate::Error>>;
     /// The `list_pet_archive` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_archive_with_http_info(
         &self,
         options: Option<&ListPetArchiveOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetArchivePage>, crate::Error>>;
     /// The request of the `list_pet_archive` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_archive_as_request(
         &self,
         options: Option<&ListPetArchiveOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `list_pet_archive` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_archive_with_streaming_response(
         &self,
         options: Option<&ListPetArchiveOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_catalog` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_catalog(
         &self,
         options: Option<&ListPetCatalogOptions>,
     ) -> impl Future<Output = Result<PetCatalogPage, crate::Error>>;
     /// The `list_pet_catalog` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_catalog_with_http_info(
         &self,
         options: Option<&ListPetCatalogOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetCatalogPage>, crate::Error>>;
     /// The items of the `list_pet_catalog` operation, read page by page.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_catalog_pages(
         &self,
         options: Option<&ListPetCatalogOptions>,
     ) -> Paginator<Pet, String, PetCatalogPage>;
     /// The request of the `list_pet_catalog` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_catalog_as_request(
         &self,
         options: Option<&ListPetCatalogOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `list_pet_catalog` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_catalog_with_streaming_response(
         &self,
         options: Option<&ListPetCatalogOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_events` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_events(
         &self,
         options: Option<&ListPetEventsOptions>,
     ) -> impl Future<Output = Result<PetEventPage, crate::Error>>;
     /// The `list_pet_events` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_events_with_http_info(
         &self,
         options: Option<&ListPetEventsOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetEventPage>, crate::Error>>;
     /// The items of the `list_pet_events` operation, read page by page.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_events_pages(
         &self,
         options: Option<&ListPetEventsOptions>,
     ) -> Paginator<String, String, PetEventPage>;
     /// The request of the `list_pet_events` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_events_as_request(
         &self,
         options: Option<&ListPetEventsOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `list_pet_events` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_events_with_streaming_response(
         &self,
         options: Option<&ListPetEventsOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_feed` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_feed(
         &self,
         options: Option<&ListPetFeedOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
     /// The `list_pet_feed` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_feed_with_http_info(
         &self,
         options: Option<&ListPetFeedOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
     /// The items of the `list_pet_feed` operation, read page by page.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_feed_pages(
         &self,
         options: Option<&ListPetFeedOptions>,
     ) -> Paginator<Pet, (), Vec<Pet>>;
     /// The request of the `list_pet_feed` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_feed_as_request(
         &self,
         options: Option<&ListPetFeedOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `list_pet_feed` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_feed_with_streaming_response(
         &self,
         options: Option<&ListPetFeedOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_matches` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_matches(
         &self,
         options: Option<&ListPetMatchesOptions>,
     ) -> impl Future<Output = Result<PetMatchPage, crate::Error>>;
     /// The `list_pet_matches` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_matches_with_http_info(
         &self,
         options: Option<&ListPetMatchesOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetMatchPage>, crate::Error>>;
     /// The request of the `list_pet_matches` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_matches_as_request(
         &self,
         options: Option<&ListPetMatchesOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `list_pet_matches` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_matches_with_streaming_response(
         &self,
         options: Option<&ListPetMatchesOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_next_url` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_next_url(
         &self,
         options: Option<&ListPetNextUrlOptions>,
     ) -> impl Future<Output = Result<PetNextUrlPage, crate::Error>>;
     /// The `list_pet_next_url` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_next_url_with_http_info(
         &self,
         options: Option<&ListPetNextUrlOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetNextUrlPage>, crate::Error>>;
     /// The items of the `list_pet_next_url` operation, read page by page.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_next_url_pages(
         &self,
         options: Option<&ListPetNextUrlOptions>,
     ) -> Paginator<Pet, (), PetNextUrlPage>;
     /// The request of the `list_pet_next_url` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_next_url_as_request(
         &self,
         options: Option<&ListPetNextUrlOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `list_pet_next_url` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_next_url_with_streaming_response(
         &self,
         options: Option<&ListPetNextUrlOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_notes` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
     fn list_pet_notes(
         &self,
         options: Option<&ListPetNotesOptions>,
     ) -> impl Future<Output = Result<PetNotePage, crate::Error>>;
     /// The `list_pet_notes` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
     fn list_pet_notes_with_http_info(
         &self,
         options: Option<&ListPetNotesOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetNotePage>, crate::Error>>;
     /// The items of the `list_pet_notes` operation, read page by page.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
     fn list_pet_notes_pages(
         &self,
         options: Option<&ListPetNotesOptions>,
     ) -> Paginator<String, String, PetNotePage>;
     /// The request of the `list_pet_notes` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
     fn list_pet_notes_as_request(
         &self,
         options: Option<&ListPetNotesOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `list_pet_notes` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
     fn list_pet_notes_with_streaming_response(
         &self,
         options: Option<&ListPetNotesOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_offsets` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_offsets(
         &self,
         options: Option<&ListPetOffsetsOptions>,
     ) -> impl Future<Output = Result<PetOffsetPage, crate::Error>>;
     /// The `list_pet_offsets` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_offsets_with_http_info(
         &self,
         options: Option<&ListPetOffsetsOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetOffsetPage>, crate::Error>>;
     /// The items of the `list_pet_offsets` operation, read page by page.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_offsets_pages(
         &self,
         options: Option<&ListPetOffsetsOptions>,
     ) -> Paginator<Pet, i32, PetOffsetPage>;
     /// The request of the `list_pet_offsets` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_offsets_as_request(
         &self,
         options: Option<&ListPetOffsetsOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `list_pet_offsets` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_offsets_with_streaming_response(
         &self,
         options: Option<&ListPetOffsetsOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pet_page_numbers` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_page_numbers(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
     ) -> impl Future<Output = Result<PetPageNumberPage, crate::Error>>;
     /// The `list_pet_page_numbers` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_page_numbers_with_http_info(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetPageNumberPage>, crate::Error>>;
     /// The items of the `list_pet_page_numbers` operation, read page by page.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_page_numbers_pages(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
     ) -> Paginator<Pet, i32, PetPageNumberPage>;
     /// The request of the `list_pet_page_numbers` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_page_numbers_as_request(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `list_pet_page_numbers` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pet_page_numbers_with_streaming_response(
         &self,
         options: Option<&ListPetPageNumbersOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `list_pets_after` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pets_after(
         &self,
         options: Option<&ListPetsAfterOptions>,
     ) -> impl Future<Output = Result<PetAfterPage, crate::Error>>;
     /// The `list_pets_after` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pets_after_with_http_info(
         &self,
         options: Option<&ListPetsAfterOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetAfterPage>, crate::Error>>;
     /// The items of the `list_pets_after` operation, read page by page.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pets_after_pages(
         &self,
         options: Option<&ListPetsAfterOptions>,
     ) -> Paginator<Pet, String, PetAfterPage>;
     /// The request of the `list_pets_after` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pets_after_as_request(
         &self,
         options: Option<&ListPetsAfterOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `list_pets_after` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
     fn list_pets_after_with_streaming_response(
         &self,
         options: Option<&ListPetsAfterOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `post_note` operation.
+    ///
+    /// - Tags: pet
     fn post_note(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `post_note` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
     fn post_note_with_http_info(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `post_note` operation, built and not sent.
+    ///
+    /// - Tags: pet
     fn post_note_as_request(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `post_note_xml` operation.
+    ///
+    /// - Tags: pet
     fn post_note_xml(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteXmlOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `post_note_xml` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
     fn post_note_xml_with_http_info(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteXmlOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `post_note_xml` operation, built and not sent.
+    ///
+    /// - Tags: pet
     fn post_note_xml_as_request(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteXmlOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `read_pet_as_machine` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: machineAuth (pets:read)
     fn read_pet_as_machine(
         &self,
         pet_id: i64,
         options: Option<&ReadPetAsMachineOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
     /// The `read_pet_as_machine` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: machineAuth (pets:read)
     fn read_pet_as_machine_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&ReadPetAsMachineOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
     /// The request of the `read_pet_as_machine` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: machineAuth (pets:read)
     fn read_pet_as_machine_as_request(
         &self,
         pet_id: i64,
         options: Option<&ReadPetAsMachineOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `read_pet_as_machine` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: machineAuth (pets:read)
     fn read_pet_as_machine_with_streaming_response(
         &self,
         pet_id: i64,
         options: Option<&ReadPetAsMachineOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `record_pet_catalog_entry` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn record_pet_catalog_entry(
         &self,
         pet_id: i64,
@@ -11347,6 +13629,9 @@ pub trait PetApiTrait {
         options: Option<&RecordPetCatalogEntryOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `record_pet_catalog_entry` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn record_pet_catalog_entry_with_http_info(
         &self,
         pet_id: i64,
@@ -11354,6 +13639,9 @@ pub trait PetApiTrait {
         options: Option<&RecordPetCatalogEntryOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `record_pet_catalog_entry` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn record_pet_catalog_entry_as_request(
         &self,
         pet_id: i64,
@@ -11361,24 +13649,36 @@ pub trait PetApiTrait {
         options: Option<&RecordPetCatalogEntryOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `register_pet_webhook` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn register_pet_webhook(
         &self,
         pet_id: i64,
         options: Option<&RegisterPetWebhookOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `register_pet_webhook` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn register_pet_webhook_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&RegisterPetWebhookOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `register_pet_webhook` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn register_pet_webhook_as_request(
         &self,
         pet_id: i64,
         options: Option<&RegisterPetWebhookOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `schedule_pet_reminder` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn schedule_pet_reminder(
         &self,
         pet_id: i64,
@@ -11386,6 +13686,9 @@ pub trait PetApiTrait {
         options: Option<&SchedulePetReminderOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `schedule_pet_reminder` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn schedule_pet_reminder_with_http_info(
         &self,
         pet_id: i64,
@@ -11393,6 +13696,9 @@ pub trait PetApiTrait {
         options: Option<&SchedulePetReminderOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `schedule_pet_reminder` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn schedule_pet_reminder_as_request(
         &self,
         pet_id: i64,
@@ -11400,31 +13706,54 @@ pub trait PetApiTrait {
         options: Option<&SchedulePetReminderOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `search_pets_by_owner` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
     fn search_pets_by_owner(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
     ) -> impl Future<Output = Result<PetNotePage, crate::Error>>;
     /// The `search_pets_by_owner` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
     fn search_pets_by_owner_with_http_info(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetNotePage>, crate::Error>>;
     /// The items of the `search_pets_by_owner` operation, read page by page.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
     fn search_pets_by_owner_pages(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
     ) -> Paginator<String, String, PetNotePage>;
     /// The request of the `search_pets_by_owner` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
     fn search_pets_by_owner_as_request(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `search_pets_by_owner` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBearer
+    /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
     fn search_pets_by_owner_with_streaming_response(
         &self,
         options: Option<&SearchPetsByOwnerOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `set_pet_avatar` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_avatar(
         &self,
         pet_id: i64,
@@ -11432,6 +13761,9 @@ pub trait PetApiTrait {
         options: Option<&SetPetAvatarOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `set_pet_avatar` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_avatar_with_http_info(
         &self,
         pet_id: i64,
@@ -11439,6 +13771,9 @@ pub trait PetApiTrait {
         options: Option<&SetPetAvatarOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `set_pet_avatar` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_avatar_as_request(
         &self,
         pet_id: i64,
@@ -11446,6 +13781,9 @@ pub trait PetApiTrait {
         options: Option<&SetPetAvatarOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `set_pet_avatar_jpeg` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_avatar_jpeg(
         &self,
         pet_id: i64,
@@ -11453,6 +13791,9 @@ pub trait PetApiTrait {
         options: Option<&SetPetAvatarJpegOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `set_pet_avatar_jpeg` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_avatar_jpeg_with_http_info(
         &self,
         pet_id: i64,
@@ -11460,6 +13801,9 @@ pub trait PetApiTrait {
         options: Option<&SetPetAvatarJpegOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `set_pet_avatar_jpeg` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_avatar_jpeg_as_request(
         &self,
         pet_id: i64,
@@ -11467,6 +13811,9 @@ pub trait PetApiTrait {
         options: Option<&SetPetAvatarJpegOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `set_pet_avatar_png` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_avatar_png(
         &self,
         pet_id: i64,
@@ -11474,6 +13821,9 @@ pub trait PetApiTrait {
         options: Option<&SetPetAvatarPngOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `set_pet_avatar_png` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_avatar_png_with_http_info(
         &self,
         pet_id: i64,
@@ -11481,6 +13831,9 @@ pub trait PetApiTrait {
         options: Option<&SetPetAvatarPngOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `set_pet_avatar_png` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_avatar_png_as_request(
         &self,
         pet_id: i64,
@@ -11488,6 +13841,9 @@ pub trait PetApiTrait {
         options: Option<&SetPetAvatarPngOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `set_pet_avatar_thumbnail` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_avatar_thumbnail(
         &self,
         pet_id: i64,
@@ -11495,6 +13851,9 @@ pub trait PetApiTrait {
         options: Option<&SetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `set_pet_avatar_thumbnail` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_avatar_thumbnail_with_http_info(
         &self,
         pet_id: i64,
@@ -11502,6 +13861,9 @@ pub trait PetApiTrait {
         options: Option<&SetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `set_pet_avatar_thumbnail` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_avatar_thumbnail_as_request(
         &self,
         pet_id: i64,
@@ -11509,30 +13871,45 @@ pub trait PetApiTrait {
         options: Option<&SetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `set_pet_preferences` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_preferences(
         &self,
         pet_id: i64,
         options: Option<&SetPetPreferencesOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
     /// The `set_pet_preferences` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_preferences_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&SetPetPreferencesOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
     /// The request of the `set_pet_preferences` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_preferences_as_request(
         &self,
         pet_id: i64,
         options: Option<&SetPetPreferencesOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `set_pet_preferences` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn set_pet_preferences_with_streaming_response(
         &self,
         pet_id: i64,
         options: Option<&SetPetPreferencesOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `update_pet` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn update_pet(
         &self,
         pet_id: i64,
@@ -11540,6 +13917,9 @@ pub trait PetApiTrait {
         options: Option<&UpdatePetOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
     /// The `update_pet` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn update_pet_with_http_info(
         &self,
         pet_id: i64,
@@ -11547,6 +13927,9 @@ pub trait PetApiTrait {
         options: Option<&UpdatePetOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
     /// The request of the `update_pet` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn update_pet_as_request(
         &self,
         pet_id: i64,
@@ -11554,6 +13937,9 @@ pub trait PetApiTrait {
         options: Option<&UpdatePetOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `update_pet` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn update_pet_with_streaming_response(
         &self,
         pet_id: i64,
@@ -11561,6 +13947,9 @@ pub trait PetApiTrait {
         options: Option<&UpdatePetOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `update_pet_profile` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn update_pet_profile(
         &self,
         pet_id: i64,
@@ -11568,6 +13957,9 @@ pub trait PetApiTrait {
         options: Option<&UpdatePetProfileOptions>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `update_pet_profile` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn update_pet_profile_with_http_info(
         &self,
         pet_id: i64,
@@ -11575,6 +13967,9 @@ pub trait PetApiTrait {
         options: Option<&UpdatePetProfileOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `update_pet_profile` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn update_pet_profile_as_request(
         &self,
         pet_id: i64,
@@ -11582,54 +13977,81 @@ pub trait PetApiTrait {
         options: Option<&UpdatePetProfileOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `upload_pet_certificate` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_certificate(
         &self,
         pet_id: i64,
         options: Option<&UploadPetCertificateOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
     /// The `upload_pet_certificate` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_certificate_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&UploadPetCertificateOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
     /// The request of the `upload_pet_certificate` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_certificate_as_request(
         &self,
         pet_id: i64,
         options: Option<&UploadPetCertificateOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `upload_pet_certificate` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_certificate_with_streaming_response(
         &self,
         pet_id: i64,
         options: Option<&UploadPetCertificateOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `upload_pet_document` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_document(
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
     /// The `upload_pet_document` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_document_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
     /// The request of the `upload_pet_document` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_document_as_request(
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `upload_pet_document` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_document_with_streaming_response(
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `upload_pet_document_octet` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_document_octet(
         &self,
         pet_id: i64,
@@ -11637,6 +14059,9 @@ pub trait PetApiTrait {
         options: Option<&UploadPetDocumentOctetOptions>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
     /// The `upload_pet_document_octet` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_document_octet_with_http_info(
         &self,
         pet_id: i64,
@@ -11644,6 +14069,9 @@ pub trait PetApiTrait {
         options: Option<&UploadPetDocumentOctetOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
     /// The request of the `upload_pet_document_octet` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_document_octet_as_request(
         &self,
         pet_id: i64,
@@ -11651,6 +14079,9 @@ pub trait PetApiTrait {
         options: Option<&UploadPetDocumentOctetOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `upload_pet_document_octet` operation with its body unread and undecoded.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_document_octet_with_streaming_response(
         &self,
         pet_id: i64,
@@ -11658,6 +14089,9 @@ pub trait PetApiTrait {
         options: Option<&UploadPetDocumentOctetOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `upload_pet_scan` operation.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_scan(
         &self,
         pet_id: i64,
@@ -11667,6 +14101,9 @@ pub trait PetApiTrait {
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ByteStream, crate::Error>>;
     /// The `upload_pet_scan` operation with its status code, headers and body.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_scan_with_http_info(
         &self,
         pet_id: i64,
@@ -11676,6 +14113,9 @@ pub trait PetApiTrait {
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<ByteStream>, crate::Error>>;
     /// The request of the `upload_pet_scan` operation, built and not sent.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     fn upload_pet_scan_as_request(
         &self,
         pet_id: i64,

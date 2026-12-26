@@ -683,6 +683,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             filePlan.add("header_selector.mustache", packagePath, "header_selector.py");
             filePlan.add("trace_context_util.mustache", packagePath, "trace_context_util.py");
             filePlan.add("call_hook.mustache", packagePath, "call_hook.py");
+            filePlan.add("operation_metadata.mustache", packagePath, "operation_metadata.py");
             filePlan.add("opentelemetry_call_hook.mustache", packagePath, "opentelemetry_call_hook.py");
             filePlan.add("logging_call_hook.mustache", packagePath, "logging_call_hook.py");
             filePlan.add("_httpx_api_client.mustache", packagePath, "_httpx_api_client.py");

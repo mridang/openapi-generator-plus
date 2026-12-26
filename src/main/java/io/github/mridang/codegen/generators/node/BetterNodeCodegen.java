@@ -259,6 +259,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add("header_selector.mustache", "src", "header-selector.ts");
             filePlan.add("trace_context_util.mustache", "src", "trace-context-util.ts");
             filePlan.add("call_hook.mustache", "src", "call-hook.ts");
+            filePlan.add("operation_metadata.mustache", "src", "operation-metadata.ts");
             filePlan.add("constraint_validator.mustache", "src", "constraint-validator.ts");
             filePlan.add("opentelemetry_call_hook.mustache", "src", "opentelemetry-call-hook.ts");
             filePlan.add("logging_call_hook.mustache", "src", "logging-call-hook.ts");

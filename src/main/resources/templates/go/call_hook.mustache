@@ -17,8 +17,9 @@ import (
 // operation id exactly as written in the spec), Method (upper case), URLTemplate
 // (the spec path template without the server base path), URL (without its query
 // string and fragment), ServerAddress (the lower-case host, without port and
-// without the brackets of an IPv6 literal) and Clock (the clock the client was
-// built with, the system clock when the caller gave none).
+// without the brackets of an IPv6 literal), Clock (the clock the client was
+// built with, the system clock when the caller gave none) and what the spec says
+// about the operation: Tags, Summary, Deprecated, Security and Extensions.
 type CallInfo = callinfo.CallInfo
 
 // CallOutcome says how a call ended. It is handed to CallObserver.Finish.
@@ -267,7 +268,7 @@ func (s *callState) end(failure *error) {
 }
 
 // newCallInfo describes a call for the hook; clk is the clock of the client.
-func newCallInfo(operationID, method, urlTemplate, requestURL string, clk clock.Clock) CallInfo {
+func newCallInfo(metadata operationMetadata, method, requestURL string, clk clock.Clock) CallInfo {
 	if cut := strings.IndexAny(requestURL, "?#"); cut >= 0 {
 		requestURL = requestURL[:cut]
 	}
@@ -275,12 +276,18 @@ func newCallInfo(operationID, method, urlTemplate, requestURL string, clk clock.
 	if parsed, err := url.Parse(requestURL); err == nil {
 		address = strings.ToLower(parsed.Hostname())
 	}
+	metadata = metadata.clone()
 	return CallInfo{
-		OperationID:   operationID,
+		OperationID:   metadata.OperationID,
 		Method:        strings.ToUpper(method),
-		URLTemplate:   urlTemplate,
+		URLTemplate:   metadata.URLTemplate,
 		URL:           requestURL,
 		ServerAddress: address,
 		Clock:         clk,
+		Tags:          metadata.Tags,
+		Summary:       metadata.Summary,
+		Deprecated:    metadata.Deprecated,
+		Security:      metadata.Security,
+		Extensions:    metadata.Extensions,
 	}
 }

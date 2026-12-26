@@ -33,6 +33,7 @@ from {{modelPackage}}.allowance_badge import AllowanceBadge
 from {{modelPackage}}.allowance_tier import AllowanceTier
 from {{modelPackage}}.pet import Pet
 from {{packageName}}.call_hook import CallHook, CallInfo, CallObserver, CallOutcome, RetryInfo, chain
+from {{packageName}}.operation_metadata import OperationMetadata, SecurityRequirement
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.default_api_client import DefaultApiClient
 from {{packageName}}.transport_options import TransportOptions
@@ -3781,7 +3782,7 @@ def _challenge_api(
 def _item_call(auth: Optional[Authenticator] = None, timeout: Optional[int] = None) -> _ApiCall:
     return _ApiCall(
         'GET', '/items/7', {}, {}, None, ['application/json'], 'application/json', 'object', auth,
-        operation_id='getItem', url_template='/items/{id}', request_options=_RequestCall(timeout=timeout),
+        metadata=OperationMetadata('getItem', 'GET', '/items/{id}'), request_options=_RequestCall(timeout=timeout),
     )
 
 
@@ -4568,6 +4569,15 @@ class TestCallHook:
                 url=server.url + '/pet/findByStatus',
                 server_address='127.0.0.1',
                 clock=fake_clock,
+                tags=('pet', 'adoptions'),
+                summary='Finds Pets by status',
+                deprecated=True,
+                security=((SecurityRequirement('petStoreBasic'),), (SecurityRequirement('petStoreBearer'),)),
+                extensions={
+                    'x-speakeasy-deprecation-message': '"Listing by status moved to the paged catalog"',
+                    'x-speakeasy-deprecation-replacement': '"listPetCatalog"',
+                    'x-ms-deprecation': '{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}',
+                },
             )
         ]
         assert hook.infos[0].clock is fake_clock

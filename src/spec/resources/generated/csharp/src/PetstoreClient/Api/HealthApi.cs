@@ -25,6 +25,33 @@ public class HealthApi : BaseApi, IHealthApi
 
     private static readonly string[] ProbeHealthAccepts = ["text/plain"];
 
+    private static readonly PetstoreClient.OperationMetadata PingHealthMetadata = new(
+        "pingHealth",
+        "GET",
+        "/health/ping"
+    )
+    {
+        Tags = ["health"],
+        Summary = "Reports that the service is up, with a body that names no model",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ProbeHealthMetadata = new(
+        "probeHealth",
+        "GET",
+        "/health/probe/{probe}"
+    )
+    {
+        Tags = ["health"],
+        Summary =
+            "Probes one component, whose path parameter is an inline union with no schema name",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
     /// <summary>Initializes a new instance of <see cref="HealthApi"/> with defaults.</summary>
     public HealthApi()
         : base() { }
@@ -50,6 +77,7 @@ public class HealthApi : BaseApi, IHealthApi
 
     /// <summary>
     /// Reports that the service is up, with a body that names no model
+    /// <para>Tags: health</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -60,6 +88,14 @@ public class HealthApi : BaseApi, IHealthApi
     /// </example>
     /// <returns><![CDATA[string]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "pingHealth",
+        "GET",
+        "/health/ping",
+        Tags = ["health"],
+        Summary = "Reports that the service is up, with a body that names no model",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<string> PingHealthAsync(
         PingHealthOptions? options = null,
         CancellationToken cancellationToken = default
@@ -96,6 +132,7 @@ public class HealthApi : BaseApi, IHealthApi
 
     /// <summary>
     /// Reports that the service is up, with a body that names no model, with its status code, headers and body.
+    /// <para>Tags: health</para>
     /// </summary>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -106,6 +143,14 @@ public class HealthApi : BaseApi, IHealthApi
     /// </example>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "pingHealth",
+        "GET",
+        "/health/ping",
+        Tags = ["health"],
+        Summary = "Reports that the service is up, with a body that names no model",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ApiResult<string>> PingHealthWithHttpInfoAsync(
         PingHealthOptions? options = null,
         CancellationToken cancellationToken = default
@@ -138,8 +183,7 @@ public class HealthApi : BaseApi, IHealthApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "HealthApi.PingHealth",
-                OperationId = "pingHealth",
-                UrlTemplate = "/health/ping",
+                Metadata = PingHealthMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -156,8 +200,17 @@ public class HealthApi : BaseApi, IHealthApi
     /// Builds the request of <c>PingHealth</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: health</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "pingHealth",
+        "GET",
+        "/health/ping",
+        Tags = ["health"],
+        Summary = "Reports that the service is up, with a body that names no model",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> PingHealthAsRequestAsync(
         PingHealthOptions? options = null,
         CancellationToken cancellationToken = default
@@ -170,9 +223,18 @@ public class HealthApi : BaseApi, IHealthApi
     /// <summary>
     /// Performs the <c>PingHealth</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: health</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "pingHealth",
+        "GET",
+        "/health/ping",
+        Tags = ["health"],
+        Summary = "Reports that the service is up, with a body that names no model",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> PingHealthWithStreamingResponseAsync(
         PingHealthOptions? options = null,
         CancellationToken cancellationToken = default
@@ -188,6 +250,7 @@ public class HealthApi : BaseApi, IHealthApi
 
     /// <summary>
     /// Probes one component, whose path parameter is an inline union with no schema name
+    /// <para>Tags: health</para>
     /// </summary>
     /// <param name="probe"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -199,6 +262,14 @@ public class HealthApi : BaseApi, IHealthApi
     /// </example>
     /// <returns><![CDATA[string]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "probeHealth",
+        "GET",
+        "/health/probe/{probe}",
+        Tags = ["health"],
+        Summary = "Probes one component, whose path parameter is an inline union with no schema name",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<string> ProbeHealthAsync(
         ProbeHealthProbeParameter probe,
         ProbeHealthOptions? options = null,
@@ -237,6 +308,7 @@ public class HealthApi : BaseApi, IHealthApi
 
     /// <summary>
     /// Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
+    /// <para>Tags: health</para>
     /// </summary>
     /// <param name="probe"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -248,6 +320,14 @@ public class HealthApi : BaseApi, IHealthApi
     /// </example>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "probeHealth",
+        "GET",
+        "/health/probe/{probe}",
+        Tags = ["health"],
+        Summary = "Probes one component, whose path parameter is an inline union with no schema name",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<string>
     > ProbeHealthWithHttpInfoAsync(
@@ -301,8 +381,7 @@ public class HealthApi : BaseApi, IHealthApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "HealthApi.ProbeHealth",
-                OperationId = "probeHealth",
-                UrlTemplate = "/health/probe/{probe}",
+                Metadata = ProbeHealthMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -319,8 +398,17 @@ public class HealthApi : BaseApi, IHealthApi
     /// Builds the request of <c>ProbeHealth</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: health</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "probeHealth",
+        "GET",
+        "/health/probe/{probe}",
+        Tags = ["health"],
+        Summary = "Probes one component, whose path parameter is an inline union with no schema name",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ProbeHealthAsRequestAsync(
         ProbeHealthProbeParameter probe,
         ProbeHealthOptions? options = null,
@@ -334,9 +422,18 @@ public class HealthApi : BaseApi, IHealthApi
     /// <summary>
     /// Performs the <c>ProbeHealth</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: health</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "probeHealth",
+        "GET",
+        "/health/probe/{probe}",
+        Tags = ["health"],
+        Summary = "Probes one component, whose path parameter is an inline union with no schema name",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> ProbeHealthWithStreamingResponseAsync(
         ProbeHealthProbeParameter probe,
         ProbeHealthOptions? options = null,

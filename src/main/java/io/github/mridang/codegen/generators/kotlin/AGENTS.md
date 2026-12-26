@@ -530,6 +530,10 @@ Test: `BaseApiTest$ChallengeCallbacks` (`challenge001` to `challenge026`).
 - `KotlinExamplesSpec` writes every fence to `src/spec/kotlin/fences/<file>_<nn>/Fence.kt` in its own package `fences.<file>_<nn>`, so top-level names never clash, and builds them with `gradle compileTestKotlinJvm` (the working copy is restored before every command batch, so the files never reach the golden). A `file` fence is the file after the package clause; a `statements` fence has its `import` lines hoisted and the rest placed in a plain `fun fence()`, which is not `suspend`, so a statements fence that calls an operation opens its own `runBlocking`. Warnings are not errors there (unused locals in statement fences warn), matching the deferred `allWarningsAsErrors`.
 - The Gradle dependency line is tagged `kts`, which renders as Kotlin but is not compiled, since `implementation(...)` exists only in a build script. A fence that calls an operation is a function taking the client and the operation's own arguments (`signatureArgsNoServer`) as typed parameters; the models fence copies one property with `copy` instead of building a model with `TODO()`. Behaviours `examples001` to `examples006` are in `test/MetadataTest.mustache`, under `{{#generateExamples}}`.
 
+## Operation metadata (D1140)
+
+Each API class holds one `OperationMetadata` per operation id in its private companion and passes it to `DescribedCall`; the raw and protected entry points build one with no tags, security or extensions. `CallInfo` takes the values as trailing parameters with defaults behind `@JvmOverloads`. Every method with a body carries `@OperationDetails` (common source set, `RUNTIME`), read with `java.lang.reflect.Method.getAnnotation`, so no `kotlin-reflect` is needed; abstract interface methods carry the documentation only.
+
 ## Streaming: binary responses (capability 1 of #114, D118 to D122)
 
 ### The transport returns an unread body

@@ -31,6 +31,9 @@ public interface {{apiInterfaceName}} {
 
     /**
      * {{{vendorExtensions.decided.opSummaryDoc}}}
+{{#vendorExtensions.javaOp.metadataDocLines}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.metadataDocLines}}
      *
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}
@@ -47,6 +50,9 @@ public interface {{apiInterfaceName}} {
 
     /**
      * {{{vendorExtensions.decided.opSummaryDoc}}}
+{{#vendorExtensions.javaOp.metadataDocLines}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.metadataDocLines}}
      *
      * <p>Convenience overload that keeps every stream setting at its default.
      *

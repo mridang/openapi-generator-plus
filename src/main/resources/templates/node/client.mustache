@@ -7,6 +7,7 @@ import { BaseApi, presentQuery } from './api/base-api{{importFileExtension}}';
 import { isHttpAwareAuthenticator } from './auth/http-aware-authenticator{{importFileExtension}}';
 import { BearerAuthenticator } from './auth/bearer-authenticator{{importFileExtension}}';
 import type { CallHook } from './call-hook{{importFileExtension}}';
+import { operationMetadata } from './operation-metadata{{importFileExtension}}';
 import type { CredentialProvider } from './auth/credentials{{importFileExtension}}';
 import { Configuration } from './configuration{{importFileExtension}}';
 import { DefaultApiClient } from '#transport';
@@ -133,8 +134,11 @@ class UndocumentedApi extends BaseApi {
       '{{{undocumented.hookOperationId}}}',
       { ...options, headers: { ...headers, ...options?.headers } },
       undefined,
-      '{{{undocumented.hookOperationId}}}',
-      path
+      operationMetadata({
+        operationId: '{{{undocumented.hookOperationId}}}',
+        method: method.toUpperCase(),
+        urlTemplate: path
+      })
     );
     if (result.rawBody.trim() === '' || !this.headerSelector.isJsonMime((result.headers.get('content-type') ?? '').trim())) {
       return result;

@@ -10,6 +10,7 @@
 import type { ResponseHeaders } from "./response-headers.js";
 import { Temporal } from "temporal-polyfill";
 import type { Clock } from "./clock.js";
+import type { SecurityRequirement } from "./operation-metadata.js";
 
 /**
  * What a call hook is told about the call it wraps.
@@ -27,6 +28,16 @@ export interface CallInfo {
   readonly serverAddress: string;
   /** The clock the client was built with. */
   readonly clock: Clock;
+  /** The tags of the operation, in document order; the SDK always sets them. */
+  readonly tags?: readonly string[];
+  /** The summary of the operation, empty when it has none. */
+  readonly summary?: string;
+  /** Whether the operation is deprecated. */
+  readonly deprecated?: boolean;
+  /** The security alternatives, each the schemes that are needed together. */
+  readonly security?: readonly (readonly SecurityRequirement[])[];
+  /** The vendor extensions of the operation, each value as JSON text. */
+  readonly extensions?: Readonly<Record<string, string>>;
 }
 
 /**

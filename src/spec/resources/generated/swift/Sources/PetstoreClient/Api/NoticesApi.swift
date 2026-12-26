@@ -21,6 +21,17 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
       schemeAuthenticators: schemeAuthenticators)
   }
 
+  /* What the specification says about acknowledgeNotice. */
+  private static let acknowledgeNoticeMetadata = OperationMetadata(
+    operationId: "acknowledgeNotice",
+    method: "POST",
+    urlTemplate: "/notices/acknowledgement",
+    tags: ["notices"],
+    summary: "Acknowledge a notice",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Acknowledge a notice
   ///
   /// - Parameters:
@@ -30,6 +41,8 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
   /// ```json
   /// {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
   /// ```
+  ///
+  /// - Tags: notices
   public func acknowledgeNotice(options: AcknowledgeNoticeOptions? = nil) async throws
     -> NoticeAcknowledgement
   {
@@ -46,6 +59,8 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
   }
 
   /// Acknowledge a notice, with its status code, headers and body.
+  ///
+  /// - Tags: notices
   public func acknowledgeNoticeWithHTTPInfo(options: AcknowledgeNoticeOptions? = nil) async throws
     -> ApiResult<NoticeAcknowledgement>
   {
@@ -77,7 +92,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
     let requestBody: Any? = formBody
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.acknowledgeNoticeMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -87,8 +102,9 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
         returnType: "NoticeAcknowledgement",
         auth: BaseApi.noAuthSentinel,
         operation: "NoticesApi.acknowledgeNotice",
-        operationId: "acknowledgeNotice",
-        urlTemplate: "/notices/acknowledgement",
+        operationId: Self.acknowledgeNoticeMetadata.operationId,
+        urlTemplate: Self.acknowledgeNoticeMetadata.urlTemplate,
+        metadata: Self.acknowledgeNoticeMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -103,6 +119,8 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
   /// Builds the request of acknowledgeNotice and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: notices
   public func acknowledgeNoticeAsRequest(options: AcknowledgeNoticeOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -112,11 +130,24 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
   /// Performs the acknowledgeNotice operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: notices
   public func acknowledgeNoticeWithStreamingResponse(options: AcknowledgeNoticeOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(acknowledgeNoticeParams(options: options))
   }
+
+  /* What the specification says about attachNoticeImage. */
+  private static let attachNoticeImageMetadata = OperationMetadata(
+    operationId: "attachNoticeImage",
+    method: "PUT",
+    urlTemplate: "/notices/attachment",
+    tags: ["notices"],
+    summary: "Attach an image to the notice board",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Attach an image to the notice board
   ///
@@ -124,6 +155,8 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
   ///   - body: The request body.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - requestContentType: Optional request Content-Type, chosen from the declared types (image/*). Defaults to the first declared type (application/octet-stream) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
+  ///
+  /// - Tags: notices
   public func attachNoticeImage(
     body: BodySource, options: AttachNoticeImageOptions? = nil, requestContentType: String? = nil
   ) async throws {
@@ -133,6 +166,8 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
   }
 
   /// Attach an image to the notice board, with its status code, headers and body.
+  ///
+  /// - Tags: notices
   public func attachNoticeImageWithHTTPInfo(
     body: BodySource, options: AttachNoticeImageOptions? = nil, requestContentType: String? = nil
   ) async throws -> ApiResult<Void> {
@@ -185,7 +220,7 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
     let requestBody: Any? = body
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "PUT",
+        method: Self.attachNoticeImageMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -195,8 +230,9 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
         returnType: "",
         auth: BaseApi.noAuthSentinel,
         operation: "NoticesApi.attachNoticeImage",
-        operationId: "attachNoticeImage",
-        urlTemplate: "/notices/attachment",
+        operationId: Self.attachNoticeImageMetadata.operationId,
+        urlTemplate: Self.attachNoticeImageMetadata.urlTemplate,
+        metadata: Self.attachNoticeImageMetadata,
         rawBody: true,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
@@ -212,6 +248,8 @@ public final class NoticesApi: BaseApi, NoticesApiProtocol, @unchecked Sendable 
   /// Builds the request of attachNoticeImage and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: notices
   public func attachNoticeImageAsRequest(
     body: BodySource, options: AttachNoticeImageOptions? = nil, requestContentType: String? = nil
   ) async throws -> BuiltRequest {

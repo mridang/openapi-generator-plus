@@ -3050,4 +3050,73 @@ defmodule {{moduleName}}.Api.PetApiTest do
       {{moduleName}}.Api.PetApi.get_pet_by_id_with_streaming_response!(api, 7)
     end
   end
+
+  defmodule RefusingHook do
+    @behaviour {{moduleName}}.CallHook
+
+    @impl true
+    def start(info, headers) do
+      if "adoptions" in info.tags, do: raise("refused")
+      {headers, nil}
+    end
+
+    @impl true
+    def finish(_state, _outcome), do: :ok
+  end
+
+  # What a call hook is told of find_pets_by_status, whose reply the transport makes up.
+  defp find_pets_by_status_info do
+    {:ok, name} = StubResponseApiClient.start(200, "[]", "application/json")
+    config = {{moduleName}}.Configuration.new(base_url: "http://localhost", call_hook: {HookSpy, self()})
+
+    assert {:ok, []} = {{moduleName}}.Api.PetApi.find_pets_by_status({{moduleName}}.Api.PetApi.new(StubResponseApiClient, config))
+    Agent.stop(name)
+
+    assert_received {:call_info, info}
+    info
+  end
+
+  @tag bhv: "opmeta001"
+  test "the call hook is told the tags, summary, deprecation, security and extensions of the operation" do
+    info = find_pets_by_status_info()
+
+    assert info.operation_id == "findPetsByStatus"
+    assert info.tags == ["pet", "adoptions"]
+    assert info.summary == "Finds Pets by status"
+    assert info.deprecated
+
+    assert info.security == [
+             [%{{moduleName}}.SecurityRequirement{scheme: "petStoreBasic", scopes: []}],
+             [%{{moduleName}}.SecurityRequirement{scheme: "petStoreBearer", scopes: []}]
+           ]
+
+    assert Enum.sort(Map.keys(info.extensions)) == ["x-ms-deprecation", "x-speakeasy-deprecation-message", "x-speakeasy-deprecation-replacement"]
+    assert info.extensions["x-ms-deprecation"] == ~s({"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"})
+  end
+
+  @tag bhv: "opmeta002"
+  test "the annotation of an operation method holds what the call hook is told" do
+    info = find_pets_by_status_info()
+
+    [metadata] =
+      for {:operation_metadata, values} <- {{moduleName}}.Api.PetApi.__info__(:attributes),
+          metadata <- values,
+          metadata.operation_id == "findPetsByStatus" do
+        metadata
+      end
+
+    fields = [:operation_id, :method, :url_template, :tags, :summary, :deprecated, :security, :extensions]
+    assert Map.take(metadata, fields) == Map.take(info, fields)
+  end
+
+  @tag bhv: "opmeta003"
+  test "a call hook refuses an operation by its tag and nothing is sent" do
+    {:ok, name} = StubResponseApiClient.start(200, "[]", "application/json")
+    config = {{moduleName}}.Configuration.new(base_url: "http://localhost", call_hook: RefusingHook)
+    api = {{moduleName}}.Api.PetApi.new(StubResponseApiClient, config)
+
+    assert_raise RuntimeError, "refused", fn -> {{moduleName}}.Api.PetApi.find_pets_by_status(api) end
+    assert StubResponseApiClient.captured(name) == nil
+    Agent.stop(name)
+  end
 end

@@ -589,3 +589,16 @@ loop referenceGroups
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+template php/api/operation_annotation.mustache
+template php/api/operation_constant.mustache
+template php/api/operation_doc_metadata.mustache
+template php/operation_details.mustache
+template php/operation_metadata.mustache
+template php/security_requirement.mustache
+loop vendorExtensions.op.metadata
+loop vendorExtensions.op.metadataDeclarations
+loop vendorExtensions.phpView.metadataDocLines
+loop security
+loop requirements
+loop scopes
+loop extensions

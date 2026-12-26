@@ -492,3 +492,12 @@ loop summaries
 loop vendorExtensions.rust.serverDocs
 loop vendorExtensions.rust.readOnlyNotes
 loop vendorExtensions.rust.writeOnlyNotes
+template rust/api/operation_metadata.mustache
+template rust/api/operation_metadata_doc.mustache
+template rust/operation_metadata.mustache
+loop vendorExtensions.rust.metadataDocLines
+loop vendorExtensions.op.metadata
+loop tags
+loop security
+loop requirements
+loop extensions

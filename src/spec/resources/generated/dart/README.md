@@ -593,6 +593,36 @@ Client tracedClient() => Client.withToken(
 
 The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications. In Dart it is the method `retry(info)` of `RetryObserver`, a `CallObserver` your observer implements instead; `info` is a `RetryInfo` with `attempt`, `delay`, `statusCode` and `error`.
 
+### Operation metadata
+
+Every operation carries what the specification says about it: the operation id, the HTTP method, the path template, the tags, the summary, the deprecated flag, the security requirements (the schemes and scopes of each alternative) and the vendor extensions (`x-...`), each value as JSON text.
+
+- **Call hook.** The call information that a hook is told holds these values: `operationId`, `method`, `urlTemplate`, `tags`, `summary`, `deprecated`, `security` and `extensions`.
+- **Documentation.** The documentation comment of every operation method shows its tags, deprecation, security and extensions.
+- **Annotation.** Dart cannot carry an annotation on a method, so the metadata is in the call information and the documentation only.
+
+To refuse the calls of operations with a tag such as `unsafe`, add a hook that throws when the call starts. Nothing is sent, and the caller receives the error.
+
+```dart file
+import 'package:petstore_client/petstore_client.dart';
+
+class RefuseUnsafeHook implements CallHook {
+  @override
+  CallObserver? start(CallInfo info, Map<String, String> headers) {
+    if (info.tags.contains('unsafe')) {
+      throw StateError('${info.operationId} is tagged unsafe');
+    }
+    return null;
+  }
+}
+
+Client refusingClient() => Client.withToken(
+  host: 'https://api.example.com',
+  accessToken: 'your-token',
+  callHook: RefuseUnsafeHook(),
+);
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.

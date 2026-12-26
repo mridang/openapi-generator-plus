@@ -16,6 +16,10 @@ from petstore_client.byte_stream import ByteStream
 
 from ..api_client import ApiClient
 from ..api_result import ApiResult
+from ..operation_metadata import (
+    OperationMetadata,
+    operation_details as _operation_details,
+)
 from ..configuration import Configuration
 from ..built_request import BuiltRequest
 from .base_api import BaseApi, _ApiCall
@@ -35,28 +39,36 @@ class TasksApiProtocol(Protocol):
         self,
         options: Optional[GetCurrentTaskOptions] = None,
     ) -> Task:
-        """The ``get_current_task`` operation."""
+        """The ``get_current_task`` operation.
+        Tags: tasks
+        """
         ...
 
     async def get_current_task_with_http_info(
         self,
         options: Optional[GetCurrentTaskOptions] = None,
     ) -> "ApiResult[Task]":
-        """The ``get_current_task`` operation with its status code, headers and body."""
+        """The ``get_current_task`` operation with its status code, headers and body.
+        Tags: tasks
+        """
         ...
 
     async def get_current_task_as_request(
         self,
         options: Optional[GetCurrentTaskOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``get_current_task`` operation, not sent."""
+        """The finished request of the ``get_current_task`` operation, not sent.
+        Tags: tasks
+        """
         ...
 
     async def get_current_task_with_streaming_response(
         self,
         options: Optional[GetCurrentTaskOptions] = None,
     ) -> ByteStream:
-        """The ``get_current_task`` operation with its unread response body."""
+        """The ``get_current_task`` operation with its unread response body.
+        Tags: tasks
+        """
         ...
 
 
@@ -72,11 +84,24 @@ class TasksApi(BaseApi):
     ):
         super().__init__(api_client, config, authenticator, scheme_authenticators)
 
+    _get_current_task_operation = OperationMetadata(
+        operation_id="getCurrentTask",
+        method="GET",
+        url_template="/tasks/current",
+        tags=["tasks"],
+        summary="",
+        deprecated=False,
+        security=[],
+        extensions={},
+    )
+
+    @_operation_details(_get_current_task_operation)
     async def get_current_task(
         self,
         options: Optional[GetCurrentTaskOptions] = None,
     ) -> Task:
         """
+        Tags: tasks
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: Task
         :raises ApiException: if fails to make API call
@@ -98,11 +123,13 @@ class TasksApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_current_task_operation)
     async def get_current_task_with_http_info(
         self,
         options: Optional[GetCurrentTaskOptions] = None,
     ) -> "ApiResult[Task]":
         """The get_current_task operation, with its status code, headers and body.
+        Tags: tasks
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -132,16 +159,17 @@ class TasksApi(BaseApi):
             "Task",
             auth=NO_AUTH,
             operation_name="get_current_task",
-            operation_id="getCurrentTask",
-            url_template="/tasks/current",
+            metadata=self._get_current_task_operation,
             request_options=options,
         )
 
+    @_operation_details(_get_current_task_operation)
     async def get_current_task_as_request(
         self,
         options: Optional[GetCurrentTaskOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``get_current_task`` and return it without sending it.
+        Tags: tasks
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -154,11 +182,13 @@ class TasksApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_get_current_task_operation)
     async def get_current_task_with_streaming_response(
         self,
         options: Optional[GetCurrentTaskOptions] = None,
     ) -> ByteStream:
         """Perform the ``get_current_task`` operation and return once the response headers arrive.
+        Tags: tasks
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.

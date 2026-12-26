@@ -1,0 +1,15 @@
+{{#vendorExtensions.swiftView.when.declaresMetadata}}
+
+    /* What the specification says about {{operationId}}. */
+    private static let {{vendorExtensions.swiftView.metadataConstant}} = OperationMetadata(
+{{#vendorExtensions.op.metadata}}
+        operationId: "{{{operationId}}}",
+        method: "{{{method}}}",
+        urlTemplate: "{{{urlTemplate}}}",
+        tags: [{{#tags}}{{{lead}}}"{{{value}}}"{{/tags}}],
+        summary: "{{{summary}}}",
+        deprecated: {{deprecated}},
+        security: [{{#security}}{{{lead}}}[{{#requirements}}{{{lead}}}SecurityRequirement(scheme: "{{{scheme}}}", scopes: [{{#scopes}}{{{lead}}}"{{{value}}}"{{/scopes}}]){{/requirements}}]{{/security}}],
+        extensions: [{{#vendorExtensions.swiftView.emptyExtensionMarks}}{{{.}}}{{/vendorExtensions.swiftView.emptyExtensionMarks}}{{#extensions}}{{{lead}}}"{{{name}}}": "{{{value}}}"{{/extensions}}])
+{{/vendorExtensions.op.metadata}}
+{{/vendorExtensions.swiftView.when.declaresMetadata}}

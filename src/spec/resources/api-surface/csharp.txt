@@ -2412,7 +2412,11 @@ PetstoreClient.ByteStream: public override void Flush()
 PetstoreClient.ByteStream: public override void SetLength(long value)
 PetstoreClient.ByteStream: public override void Write(byte[] buffer, int offset, int count)
 PetstoreClient.CallInfo: public .ctor(string OperationId, string Method, string UrlTemplate, string Url, string ServerAddress, System.TimeProvider Clock)
+PetstoreClient.CallInfo: public System.Collections.Generic.IReadOnlyDictionary<string, string> Extensions { get; init; }
+PetstoreClient.CallInfo: public System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<PetstoreClient.SecurityRequirement>> Security { get; init; }
+PetstoreClient.CallInfo: public System.Collections.Generic.IReadOnlyList<string> Tags { get; init; }
 PetstoreClient.CallInfo: public System.TimeProvider Clock { get; init; }
+PetstoreClient.CallInfo: public bool Deprecated { get; init; }
 PetstoreClient.CallInfo: public bool Equals(PetstoreClient.CallInfo? other)
 PetstoreClient.CallInfo: public override bool Equals(object? obj)
 PetstoreClient.CallInfo: public override int GetHashCode()
@@ -2422,6 +2426,7 @@ PetstoreClient.CallInfo: public static bool op_Inequality(PetstoreClient.CallInf
 PetstoreClient.CallInfo: public string Method { get; init; }
 PetstoreClient.CallInfo: public string OperationId { get; init; }
 PetstoreClient.CallInfo: public string ServerAddress { get; init; }
+PetstoreClient.CallInfo: public string Summary { get; init; }
 PetstoreClient.CallInfo: public string Url { get; init; }
 PetstoreClient.CallInfo: public string UrlTemplate { get; init; }
 PetstoreClient.CallInfo: public void Deconstruct(out string OperationId, out string Method, out string UrlTemplate, out string Url, out string ServerAddress, out System.TimeProvider Clock)
@@ -5963,6 +5968,21 @@ PetstoreClient.OpenTelemetryCallHook: public .ctor(System.Diagnostics.Metrics.IM
 PetstoreClient.OpenTelemetryCallHook: public .ctor(System.Diagnostics.Metrics.IMeterFactory? meterFactory, System.Diagnostics.DistributedContextPropagator? propagator)
 PetstoreClient.OpenTelemetryCallHook: public PetstoreClient.ICallObserver? Start(PetstoreClient.CallInfo info, System.Collections.Generic.IDictionary<string, string> headers)
 PetstoreClient.OpenTelemetryCallHook: public void Dispose()
+PetstoreClient.OperationDetailsAttribute: public .ctor(string operationId, string method, string urlTemplate)
+PetstoreClient.OperationDetailsAttribute: public bool Deprecated { get; init; }
+PetstoreClient.OperationDetailsAttribute: public string Method { get; }
+PetstoreClient.OperationDetailsAttribute: public string OperationId { get; }
+PetstoreClient.OperationDetailsAttribute: public string Summary { get; init; }
+PetstoreClient.OperationDetailsAttribute: public string UrlTemplate { get; }
+PetstoreClient.OperationDetailsAttribute: public string[] Tags { get; init; }
+PetstoreClient.OperationExtensionAttribute: public .ctor(string name, string value)
+PetstoreClient.OperationExtensionAttribute: public string Name { get; }
+PetstoreClient.OperationExtensionAttribute: public string Value { get; }
+PetstoreClient.OperationSecurityAttribute: public .ctor(int alternative)
+PetstoreClient.OperationSecurityAttribute: public .ctor(int alternative, string scheme, params string[] scopes)
+PetstoreClient.OperationSecurityAttribute: public int Alternative { get; }
+PetstoreClient.OperationSecurityAttribute: public string? Scheme { get; }
+PetstoreClient.OperationSecurityAttribute: public string[] Scopes { get; }
 PetstoreClient.Page<T, TCursor>: public .ctor(System.Collections.Generic.IEnumerable<T?> items, TCursor? nextCursor, PetstoreClient.IApiResult result)
 PetstoreClient.Page<T, TCursor>: public PetstoreClient.IApiResult Result { get; }
 PetstoreClient.Page<T, TCursor>: public System.Collections.Generic.IReadOnlyList<T?> Items { get; }
@@ -6015,6 +6035,16 @@ PetstoreClient.SecretString: public override string ToString()
 PetstoreClient.SecretString: public static PetstoreClient.SecretString FromString(string value)
 PetstoreClient.SecretString: public static PetstoreClient.SecretString op_Implicit(string value)
 PetstoreClient.SecretString: public string Expose()
+PetstoreClient.SecurityRequirement: public .ctor(string Scheme, System.Collections.Generic.IReadOnlyList<string> Scopes)
+PetstoreClient.SecurityRequirement: public System.Collections.Generic.IReadOnlyList<string> Scopes { get; init; }
+PetstoreClient.SecurityRequirement: public bool Equals(PetstoreClient.SecurityRequirement? other)
+PetstoreClient.SecurityRequirement: public override bool Equals(object? obj)
+PetstoreClient.SecurityRequirement: public override int GetHashCode()
+PetstoreClient.SecurityRequirement: public override string ToString()
+PetstoreClient.SecurityRequirement: public static bool op_Equality(PetstoreClient.SecurityRequirement? left, PetstoreClient.SecurityRequirement? right)
+PetstoreClient.SecurityRequirement: public static bool op_Inequality(PetstoreClient.SecurityRequirement? left, PetstoreClient.SecurityRequirement? right)
+PetstoreClient.SecurityRequirement: public string Scheme { get; init; }
+PetstoreClient.SecurityRequirement: public void Deconstruct(out string Scheme, out System.Collections.Generic.IReadOnlyList<string> Scopes)
 PetstoreClient.ServerConfiguration: public .ctor(string urlTemplate, string? description = null, System.Collections.Generic.Dictionary<string, PetstoreClient.ServerVariable>? variables = null, string? name = null)
 PetstoreClient.ServerConfiguration: public System.Collections.Generic.IReadOnlyDictionary<string, PetstoreClient.ServerVariable> Variables { get; }
 PetstoreClient.ServerConfiguration: public string GetUrl()
@@ -6656,6 +6686,9 @@ public sealed class PetstoreClient.Errors.OAuth2TokenException : PetstoreClient.
 public sealed class PetstoreClient.JsonLinesStream<T> : System.Collections.Generic.IAsyncEnumerable<T>, System.IAsyncDisposable, System.IDisposable
 public sealed class PetstoreClient.LoggingCallHook : PetstoreClient.ICallHook
 public sealed class PetstoreClient.OpenTelemetryCallHook : PetstoreClient.ICallHook, System.IDisposable
+public sealed class PetstoreClient.OperationDetailsAttribute : System.Attribute
+public sealed class PetstoreClient.OperationExtensionAttribute : System.Attribute
+public sealed class PetstoreClient.OperationSecurityAttribute : System.Attribute
 public sealed class PetstoreClient.Page<T, TCursor>
 public sealed class PetstoreClient.Paginator<T, TCursor> : System.Collections.Generic.IAsyncEnumerable<T>
 public sealed class PetstoreClient.RequestOptions
@@ -6673,6 +6706,7 @@ public sealed record PetstoreClient.BuiltRequest : System.IEquatable<PetstoreCli
 public sealed record PetstoreClient.CallInfo : System.IEquatable<PetstoreClient.CallInfo>
 public sealed record PetstoreClient.CallOutcome : System.IEquatable<PetstoreClient.CallOutcome>
 public sealed record PetstoreClient.RetryInfo : System.IEquatable<PetstoreClient.RetryInfo>
+public sealed record PetstoreClient.SecurityRequirement : System.IEquatable<PetstoreClient.SecurityRequirement>
 public sealed record PetstoreClient.ServerSentEvent<T> : System.IEquatable<PetstoreClient.ServerSentEvent<T>>
 public sealed record PetstoreClient.ServerVariable : System.IEquatable<PetstoreClient.ServerVariable>
 public static class PetstoreClient.Servers

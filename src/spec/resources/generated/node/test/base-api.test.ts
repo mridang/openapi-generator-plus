@@ -19,6 +19,10 @@ import {
 } from "../src/server-configuration.js";
 import type { Authenticator } from "../src/auth/authenticator.js";
 import { NO_AUTH } from "../src/auth/authenticator.js";
+import {
+  operationMetadata,
+  type OperationMetadata,
+} from "../src/operation-metadata.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import * as http from "node:http";
 import * as net from "node:net";
@@ -129,6 +133,12 @@ class CapturingApiClient implements ApiClient {
   }
 }
 
+const getItem = operationMetadata({
+  operationId: "getItem",
+  method: "GET",
+  urlTemplate: "/items/{id}",
+});
+
 class TestableApi extends BaseApi {
   constructor(
     apiClient?: ApiClient,
@@ -222,8 +232,7 @@ class TestableApi extends BaseApi {
     returnType: ((json: unknown) => T) | null,
     auth?: Authenticator | null,
     requestOptions?: RequestOptions,
-    operationId?: string,
-    urlTemplate?: string,
+    metadata?: OperationMetadata,
   ): Promise<ApiResult<T>> {
     return this.invokeApiForResult(
       method,
@@ -240,8 +249,7 @@ class TestableApi extends BaseApi {
       "",
       requestOptions,
       undefined,
-      operationId,
-      urlTemplate,
+      metadata,
     );
   }
 
@@ -4238,8 +4246,7 @@ describe("BaseApi call hook", () => {
       returnType,
       undefined,
       options,
-      "getItem",
-      "/items/{id}",
+      getItem,
     );
 
   // bhv: hooks001
@@ -4275,8 +4282,7 @@ describe("BaseApi call hook", () => {
       null,
       undefined,
       undefined,
-      "getItem",
-      "/items/{id}",
+      getItem,
     );
 
     expect(seen.infos).toMatchObject([
@@ -5660,8 +5666,11 @@ describe("BaseApi binary streams", () => {
         "downloadOperation",
         undefined,
         undefined,
-        "download_operation",
-        path,
+        operationMetadata({
+          operationId: "download_operation",
+          method: "GET",
+          urlTemplate: path,
+        }),
       );
     }
   }
@@ -5975,8 +5984,11 @@ describe("BaseApi event streams", () => {
         streamOptions,
         undefined,
         "watchEvents",
-        "watch_events",
-        "/items/events",
+        operationMetadata({
+          operationId: "watch_events",
+          method: "GET",
+          urlTemplate: "/items/events",
+        }),
       );
     }
   }
@@ -7017,8 +7029,11 @@ describe("BaseApi challenge callback", () => {
       (json) => json,
       auth,
       options,
-      "echo_operation",
-      "/items/{id}",
+      operationMetadata({
+        operationId: "echo_operation",
+        method: "GET",
+        urlTemplate: "/items/{id}",
+      }),
     );
   }
 

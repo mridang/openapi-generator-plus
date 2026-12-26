@@ -1,0 +1,22 @@
+# frozen_string_literal: true
+
+{{>api_info}}
+
+module {{moduleName}}
+  # One security scheme that an alternative of the security requirements of an
+  # operation names, with the scopes it asks for. It is a frozen value.
+  #
+  # @!attribute [r] scheme
+  #   @return [String]
+  # @!attribute [r] scopes
+  #   @return [Array<String>]
+  SecurityRequirement = Data.define(:scheme, :scopes)
+
+  # The scopes are copied, so that the value cannot be changed.
+  class SecurityRequirement
+    def initialize(scheme:, scopes:)
+      scopes = scopes.dup.freeze
+      super
+    end
+  end
+end

@@ -644,14 +644,19 @@ ByteStream::final int statusCode
 CallHook chainCallHooks(List<CallHook> hooks)
 CallHook::CallHook()
 CallHook::CallObserver? start(CallInfo info, Map<String, String> headers)
-CallInfo::CallInfo({required String operationId, required String method, required String urlTemplate, required String url, required String serverAddress, required Clock clock})
-CallInfo::CallInfo.of({required String operationId, required String method, required String urlTemplate, required String target, required Clock clock})
+CallInfo::CallInfo({required String operationId, required String method, required String urlTemplate, required String url, required String serverAddress, required Clock clock, List<String> tags = const [], String summary = '', bool deprecated = false, List<List<SecurityRequirement>> security = const [], Map<String, String> extensions = const {}})
+CallInfo::CallInfo.of({required String operationId, required String method, required String urlTemplate, required String target, required Clock clock, OperationMetadata? metadata})
 CallInfo::final Clock clock
+CallInfo::final List<List<SecurityRequirement>> security
+CallInfo::final List<String> tags
+CallInfo::final Map<String, String> extensions
 CallInfo::final String method
 CallInfo::final String operationId
 CallInfo::final String serverAddress
+CallInfo::final String summary
 CallInfo::final String url
 CallInfo::final String urlTemplate
+CallInfo::final bool deprecated
 CallObserver::CallObserver()
 CallObserver::void finish(CallOutcome outcome)
 CallOutcome::CallOutcome({required int statusCode, required ResponseHeaders? headers, required Object? error, Duration duration = Duration.zero, int? requestBodySize})
@@ -2752,6 +2757,15 @@ OpenIdConnectAuthenticator::void restoreToken(OAuth2Token token)
 OpenIdConnectAuthenticator::void setApiClient(ApiClient client)
 OpenIdConnectAuthenticator::void setTokenListener(FutureOr<void> Function(OAuth2Token)? listener)
 OpenIdConnectAuthenticator::void setTokenParams(Map<String, String> params)
+OperationMetadata::OperationMetadata({required String operationId, required String method, required String urlTemplate, List<String> tags = const [], String summary = '', bool deprecated = false, List<List<SecurityRequirement>> security = const [], Map<String, String> extensions = const {}})
+OperationMetadata::final List<List<SecurityRequirement>> security
+OperationMetadata::final List<String> tags
+OperationMetadata::final Map<String, String> extensions
+OperationMetadata::final String method
+OperationMetadata::final String operationId
+OperationMetadata::final String summary
+OperationMetadata::final String urlTemplate
+OperationMetadata::final bool deprecated
 OptionsMemoOptions::OptionsMemoOptions({int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, bool Function(RetryInfo, bool)? shouldRetry, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 OptionsMemoOptions::final CancellationToken? cancellationToken
 OptionsMemoOptions::final List<String>? omitHeaders
@@ -4241,6 +4255,9 @@ SecretString::String toJson()
 SecretString::String toString()
 SecretString::bool ==(Object other)
 SecretString::int get hashCode
+SecurityRequirement::SecurityRequirement({required String scheme, required List<String> scopes})
+SecurityRequirement::final List<String> scopes
+SecurityRequirement::final String scheme
 Sensors::Map<String, dynamic> toJson()
 Sensors::Map<String, int> get additionalProperties
 Sensors::Sensors copyWith({Object? site = copyUnset, Map<String, int>? additionalProperties})
@@ -5979,6 +5996,7 @@ class OAuth2ServerException extends OpenAPIException
 class OAuth2TokenException extends OpenAPIException
 class OAuth2TokenManager
 class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating
+class OperationMetadata
 class OptionsMemoOptions
 class OptionsMemoResponseHeaders
 class Order
@@ -6076,6 +6094,7 @@ class SchedulePetReminderOptions
 class SearchDocumentsOptions
 class SearchPetsByOwnerOptions
 class SearchStoreOptions
+class SecurityRequirement
 class Sensors
 class SerializationException extends OpenAPIException
 class ServerConfiguration

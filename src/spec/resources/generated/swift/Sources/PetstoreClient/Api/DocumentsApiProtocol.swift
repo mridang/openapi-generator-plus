@@ -16,14 +16,22 @@ import Foundation
 /// operation; the forms that leave out the optional parameters are provided by the extension below.
 public protocol DocumentsApiProtocol: Sendable {
   /// The `searchDocuments` operation.
+  ///
+  /// - Tags: documents
   func searchDocuments(options: SearchDocumentsOptions?) async throws -> DocumentShapes
   /// The `searchDocuments` operation with its status code, headers and body.
+  ///
+  /// - Tags: documents
   func searchDocumentsWithHTTPInfo(options: SearchDocumentsOptions?) async throws -> ApiResult<
     DocumentShapes
   >
   /// The request of the `searchDocuments` operation, built and not sent.
+  ///
+  /// - Tags: documents
   func searchDocumentsAsRequest(options: SearchDocumentsOptions?) async throws -> BuiltRequest
   /// The `searchDocuments` operation with its body unread and undecoded.
+  ///
+  /// - Tags: documents
   func searchDocumentsWithStreamingResponse(options: SearchDocumentsOptions?) async throws
     -> ByteStream
 }
@@ -31,21 +39,29 @@ public protocol DocumentsApiProtocol: Sendable {
 extension DocumentsApiProtocol {
 
   /// The `searchDocuments` operation with every optional parameter left out.
+  ///
+  /// - Tags: documents
   public func searchDocuments() async throws -> DocumentShapes {
     try await self.searchDocuments(options: nil)
   }
 
   /// The `searchDocumentsWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: documents
   public func searchDocumentsWithHTTPInfo() async throws -> ApiResult<DocumentShapes> {
     try await self.searchDocumentsWithHTTPInfo(options: nil)
   }
 
   /// The `searchDocumentsAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: documents
   public func searchDocumentsAsRequest() async throws -> BuiltRequest {
     try await self.searchDocumentsAsRequest(options: nil)
   }
 
   /// The `searchDocumentsWithStreamingResponse` operation with every optional parameter left out.
+  ///
+  /// - Tags: documents
   public func searchDocumentsWithStreamingResponse() async throws -> ByteStream {
     try await self.searchDocumentsWithStreamingResponse(options: nil)
   }

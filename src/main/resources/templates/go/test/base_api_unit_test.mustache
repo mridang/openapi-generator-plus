@@ -1740,7 +1740,7 @@ func challengedAPI(t *testing.T, server *challengingServer, authenticator Authen
 func itemParams() invokeApiParams {
 	return invokeApiParams{
 		method: "GET", path: "/items/7", accepts: []string{"application/json"},
-		operationID: "echo_operation", urlTemplate: "/items/{id}",
+		metadata: operationMetadata{OperationID: "echo_operation", URLTemplate: "/items/{id}"},
 	}
 }
 

@@ -60,6 +60,7 @@ from ..default_api_client import (
     _without_headers,
 )
 from ..call_hook import CallInfo, CallObserver, CallOutcome, RetryInfo, RetryObserver
+from ..operation_metadata import OperationMetadata
 from ..configuration import Configuration
 from .._constraint_validator import validate_request_body
 from ..object_serializer import ObjectSerializer
@@ -440,11 +441,9 @@ class _ApiCall:
     """The factories of the error schemas the operation declares, by declared status
     (``'404'``, ``'4XX'``, ``'default'``), or ``None`` when it declares none."""
 
-    operation_id: str = ""
-    """The operation id exactly as written in the spec, handed to the call hook."""
-
-    url_template: str = ""
-    """The spec path template of the operation, handed to the call hook."""
+    metadata: Optional[OperationMetadata] = None
+    """What the spec says about the operation, handed to the call hook, or ``None`` for a
+    call with no more than its name."""
 
     max_retries: Optional[int] = None
     """The retry count that wins over the one of ``request_options``: ``0`` for an operation
@@ -1020,10 +1019,13 @@ class BaseApi:
         """What a call hook and a challenge callback are told of a call."""
         call = prepared.call
         split_url = urlsplit(prepared.url)
+        metadata = call.metadata or OperationMetadata(
+            call.operation_name, call.method.upper(), ""
+        )
         return CallInfo(
-            operation_id=call.operation_id or call.operation_name,
+            operation_id=metadata.operation_id,
             method=call.method.upper(),
-            url_template=call.url_template,
+            url_template=metadata.url_template,
             # No query string, fragment or credentials.
             url=urlunsplit(
                 (
@@ -1036,6 +1038,11 @@ class BaseApi:
             ),
             server_address=(split_url.hostname or "").lower(),
             clock=clock_of(self._api_client),
+            tags=metadata.tags,
+            summary=metadata.summary,
+            deprecated=metadata.deprecated,
+            security=metadata.security,
+            extensions=metadata.extensions,
         )
 
     def _current_credentials(self, configured: Authenticator) -> Authenticator:
@@ -1525,8 +1532,7 @@ class BaseApi:
                 auth=None if allowed else NO_AUTH,
                 raw_body=True,
                 operation_name="request",
-                operation_id="request",
-                url_template=path,
+                metadata=OperationMetadata("request", verb, path),
                 request_options=call,
             )
         )

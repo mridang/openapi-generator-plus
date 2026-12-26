@@ -1149,14 +1149,29 @@ public abstract class BaseApi
     private CallInfo CallInfoOf(ApiOperationCall call, string url)
     {
         string callUrl = RequestPathOf(url);
+        string method = call.Method.ToUpperInvariant();
+        OperationMetadata described =
+            call.Metadata
+            ?? new(
+                call.OperationId ?? call.OperationName ?? string.Empty,
+                method,
+                call.UrlTemplate ?? call.Path
+            );
         return new CallInfo(
-            call.OperationId ?? call.OperationName ?? string.Empty,
-            call.Method.ToUpperInvariant(),
-            call.UrlTemplate ?? call.Path,
+            described.OperationId,
+            method,
+            described.UrlTemplate,
             callUrl,
             ServerAddressOf(callUrl),
             ApiClient.TimeProvider
-        );
+        )
+        {
+            Tags = described.Tags,
+            Summary = described.Summary,
+            Deprecated = described.Deprecated,
+            Security = described.Security,
+            Extensions = described.Extensions,
+        };
     }
 
     /// <summary>What <c>InvokeCallAsync</c> does with the request of a call.</summary>
@@ -2925,6 +2940,9 @@ internal sealed class ApiOperationCall
 
     /// <summary>The spec path template of the operation, for the call hook.</summary>
     public string? UrlTemplate { get; init; }
+
+    /// <summary>What the specification says about the operation, for the call hook; null for a call no operation describes.</summary>
+    public OperationMetadata? Metadata { get; init; }
 
     /// <summary>The end-to-end timeout in milliseconds, or null for the transport's.</summary>
     public int? Timeout { get; init; }

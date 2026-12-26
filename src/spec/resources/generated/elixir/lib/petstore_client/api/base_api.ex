@@ -1307,7 +1307,7 @@ defmodule PetstoreClient.Api.BaseApi do
     {operation_id, url_template} = Keyword.get(call, :operation, {"", ""})
     bare_url = url |> String.split(["?", "#"], parts: 2) |> hd()
 
-    %PetstoreClient.CallInfo{
+    info = %PetstoreClient.CallInfo{
       operation_id: operation_id,
       method: method |> Atom.to_string() |> String.upcase(),
       url_template: url_template,
@@ -1315,6 +1315,15 @@ defmodule PetstoreClient.Api.BaseApi do
       server_address: server_address(bare_url),
       clock: PetstoreClient.Clock.for_client(state.api_client)
     }
+
+    described(info, Keyword.get(call, :metadata))
+  end
+
+  # A request that no operation describes keeps the empty values of the struct.
+  defp described(info, nil), do: info
+
+  defp described(info, metadata) do
+    struct!(info, Map.take(metadata, [:tags, :summary, :deprecated, :security, :extensions]))
   end
 
   # The time from the start of the call to now, on the client's clock. The start

@@ -7,6 +7,20 @@ require 'stringio'
 require 'base64'
 require 'date'
 
+# A call hook that refuses the operations carrying a tag.
+class RefusingTagHook
+  def initialize(tag, refusal)
+    @tag = tag
+    @refusal = refusal
+  end
+
+  def start(info, _headers)
+    raise @refusal if info.tags.include?(@tag)
+
+    nil
+  end
+end
+
 # An ApiClient that records the URL, headers and body it is handed and answers
 # 200 with a minimal pet (or the given body), so the request an operation
 # builds can be inspected without a server.
@@ -2341,5 +2355,42 @@ describe {{moduleName}}::Api::PetApi do
         _(server.requests.length).must_equal 1
       end
     end
+  end
+
+  # What a call hook is told of find_pets_by_status, whose reply the transport makes up.
+  def find_pets_by_status_info
+    hook = RecordingCallHook.new
+    config = {{moduleName}}::Configuration.builder.base_url('http://localhost').call_hook(hook).build
+    {{moduleName}}::Api::PetApi.new(RecordingPetClient.new(body: '[]'), config).find_pets_by_status
+    hook.infos.fetch(0)
+  end
+
+  # bhv: opmeta001
+  it 'the call hook is told the tags, summary, deprecation, security and extensions of the operation' do
+    info = find_pets_by_status_info
+
+    _(info.operation_id).must_equal 'findPetsByStatus'
+    _(info.tags).must_equal %w[pet adoptions]
+    _(info.summary).must_equal 'Finds Pets by status'
+    _(info.deprecated).must_equal true
+    _(info.security).must_equal [
+      [{{moduleName}}::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])],
+      [{{moduleName}}::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]
+    ]
+    _(info.extensions.keys).must_equal %w[x-speakeasy-deprecation-message x-speakeasy-deprecation-replacement x-ms-deprecation]
+    _(info.extensions['x-ms-deprecation']).must_equal '{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}'
+  end
+
+  # bhv: opmeta003
+  it 'a call hook refuses an operation by its tag and nothing is sent' do
+    refusal = RuntimeError.new('refused')
+    client = RecordingPetClient.new(body: '[]')
+    hook = RefusingTagHook.new('adoptions', refusal)
+    config = {{moduleName}}::Configuration.builder.base_url('http://localhost').call_hook(hook).build
+
+    caught = _ { {{moduleName}}::Api::PetApi.new(client, config).find_pets_by_status }.must_raise RuntimeError
+
+    _(caught).must_be_same_as refusal
+    _(client.calls).must_equal 0
   end
 end

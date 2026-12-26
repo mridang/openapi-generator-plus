@@ -177,6 +177,9 @@ public class BaseApi: @unchecked Sendable {
     var operationId: String = ""
     /// The spec path template of the operation, handed to the ``CallHook``.
     var urlTemplate: String = ""
+    /// What the specification says about the operation; nil for a request that
+    /// no operation describes.
+    var metadata: OperationMetadata? = nil
     /// True when the operation's body parameter is `format: binary`: the
     /// caller's bytes are sent unchanged under whichever declared
     /// Content-Type was selected, never re-encoded as JSON.
@@ -313,7 +316,7 @@ public class BaseApi: @unchecked Sendable {
   private func callInfo(_ params: InvokeAPIParams, url: String) -> CallInfo {
     return CallInfo(
       operationId: params.operationId, method: params.method, urlTemplate: params.urlTemplate,
-      target: url, clock: apiClient.clock)
+      target: url, clock: apiClient.clock, metadata: params.metadata)
   }
 
   /// Sends one prepared request through the client. The SDK's own transport

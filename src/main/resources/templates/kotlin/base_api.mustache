@@ -320,7 +320,8 @@ abstract class BaseApi {
             DescribedCall(
                 method, path, queryParams, headerParams, body, accepts.toList(), contentType, auth,
                 callTimeout, callMaxRetries, callHeaders, callRawQuery, callRawBody, shouldRetry = callShouldRetry,
-                errorSchemas = errorSchemas, operationId = operationId, urlTemplate = urlTemplate,
+                errorSchemas = errorSchemas,
+                metadata = {{invokerPackage}}.OperationMetadata(operationId.orEmpty(), method.uppercase(), urlTemplate.orEmpty()),
             ),
             tracker,
             BufferedCall(apiClient),
@@ -348,8 +349,7 @@ abstract class BaseApi {
      * @property shouldRetry decides for this call whether a failed attempt is sent again, or null for the SDK's own rule
      * @property errorSchemas the operation's error factories by declared status
      * @property operation the operation name (Class.operationId) used in error text
-     * @property operationId the operation id exactly as written in the spec, told to the call hook
-     * @property urlTemplate the spec path template of the operation, told to the call hook
+     * @property metadata what the spec says about the operation, told to the call hook
      */
     internal data class DescribedCall(
         val method: String,
@@ -370,8 +370,7 @@ abstract class BaseApi {
         val shouldRetry: (({{invokerPackage}}.RetryInfo, Boolean) -> Boolean)? = null,
         val errorSchemas: Map<String, {{invokerPackage}}.errors.ErrorFactory>? = null,
         val operation: String = "",
-        val operationId: String? = null,
-        val urlTemplate: String? = null,
+        val metadata: {{invokerPackage}}.OperationMetadata = {{invokerPackage}}.OperationMetadata("", method, ""),
     ) {
         /** Whether the caller gave this call an `Authorization` header, which is then never replaced. */
         val ownAuthorization: Boolean
@@ -390,7 +389,7 @@ abstract class BaseApi {
             }
 
         /** Names the call and nothing else, because the other values can hold a credential. */
-        override fun toString(): String = "DescribedCall($method ${urlTemplate.orEmpty()})"
+        override fun toString(): String = "DescribedCall($method ${metadata.urlTemplate})"
     }
 
     /**
@@ -1259,6 +1258,7 @@ abstract class BaseApi {
 
     /** What a call hook and a challenge callback are told of a call. */
     private fun callInfoOf(request: OutgoingRequest): CallInfo {
+        val metadata = request.call.metadata
         val stripped = request.url.substringBefore('#').substringBefore('?')
         val host =
             try {
@@ -1267,12 +1267,17 @@ abstract class BaseApi {
                 ""
             }
         return CallInfo(
-            request.call.operationId.orEmpty(),
+            metadata.operationId,
             request.call.method.uppercase(),
-            request.call.urlTemplate.orEmpty(),
+            metadata.urlTemplate,
             stripped,
             host.removePrefix("[").removeSuffix("]").lowercase(),
             apiClient.clock,
+            metadata.tags,
+            metadata.summary,
+            metadata.deprecated,
+            metadata.security,
+            metadata.extensions,
         )
     }
 
@@ -1437,8 +1442,7 @@ abstract class BaseApi {
                     headers = headers,
                     omitHeaders = options?.omitHeaders,
                     shouldRetry = options?.shouldRetry,
-                    operationId = "{{{undocumented.hookOperationId}}}",
-                    urlTemplate = path,
+                    metadata = {{invokerPackage}}.OperationMetadata("{{{undocumented.hookOperationId}}}", upperMethod, path),
                 ),
                 tracker,
             )
@@ -1706,7 +1710,7 @@ abstract class BaseApi {
                 DescribedCall(
                     method, path, queryParams, headerParams, body, accepts.toList(), contentType, auth,
                     callTimeout, callMaxRetries, callHeaders, callRawQuery, callRawBody, shouldRetry = callShouldRetry,
-                    errorSchemas = errorSchemas, operationId = operationId, urlTemplate = urlTemplate,
+                    errorSchemas = errorSchemas, metadata = {{invokerPackage}}.OperationMetadata(operationId.orEmpty(), method.uppercase(), urlTemplate.orEmpty()),
                 ),
                 idleTimeout,
             )
@@ -1767,7 +1771,7 @@ abstract class BaseApi {
             DescribedCall(
                 method, path, queryParams, headerParams, body, accepts.toList(), contentType, auth,
                 callTimeout, callMaxRetries, callHeaders, callRawQuery, callRawBody, shouldRetry = callShouldRetry,
-                errorSchemas = errorSchemas, operationId = operationId, urlTemplate = urlTemplate,
+                errorSchemas = errorSchemas, metadata = {{invokerPackage}}.OperationMetadata(operationId.orEmpty(), method.uppercase(), urlTemplate.orEmpty()),
             ),
             decoder,
             streamOptions,
@@ -1830,7 +1834,7 @@ abstract class BaseApi {
             DescribedCall(
                 method, path, queryParams, headerParams, body, accepts.toList(), contentType, auth,
                 callTimeout, callMaxRetries, callHeaders, callRawQuery, callRawBody, shouldRetry = callShouldRetry,
-                errorSchemas = errorSchemas, operationId = operationId, urlTemplate = urlTemplate,
+                errorSchemas = errorSchemas, metadata = {{invokerPackage}}.OperationMetadata(operationId.orEmpty(), method.uppercase(), urlTemplate.orEmpty()),
             ),
             decoder,
             terminator,

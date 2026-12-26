@@ -1,29 +1,43 @@
 {{#vendorExtensions.kt.serverOverrides}}
 
-    /** Same as [{{operationId}}] but sends the request to the default server. */
+    /**
+     * Same as [{{operationId}}] but sends the request to the default server.
+{{>api/operation_metadata_doc}}
+     */
 {{#vendorExtensions.kt.deprecatedAnnotations}}
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}
+{{>api/operation_annotation}}
     suspend fun {{operationId}}({{#vendorExtensions.kt.signatureNoServer}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signatureNoServer}}{{{vendorExtensions.kt.requestContentParameter}}}): {{{vendorExtensions.decided.callReturnOrUnit}}} {
         {{{vendorExtensions.kt.returnPrefix}}}{{operationId}}({{#vendorExtensions.kt.signatureNoServer}}{{separator}}{{argument.paramName}} = {{argument.paramName}}{{/vendorExtensions.kt.signatureNoServer}}, server = null{{{vendorExtensions.kt.requestContentNamed}}})
     }
 
-    /** Same as [{{vendorExtensions.op.httpInfoName}}] but sends the request to the default server. */
+    /**
+     * Same as [{{vendorExtensions.op.httpInfoName}}] but sends the request to the default server.
+{{>api/operation_metadata_doc}}
+     */
 {{#vendorExtensions.kt.deprecatedAnnotations}}
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}
+{{>api/operation_annotation}}
     suspend fun {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signatureNoServer}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signatureNoServer}}{{{vendorExtensions.kt.requestContentParameter}}}): ApiResult<{{{vendorExtensions.decided.callReturnOrUnit}}}> {
         return {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signatureNoServer}}{{separator}}{{argument.paramName}} = {{argument.paramName}}{{/vendorExtensions.kt.signatureNoServer}}, server = null{{{vendorExtensions.kt.requestContentNamed}}})
     }
 {{/vendorExtensions.kt.serverOverrides}}
 
-    /** The `{{operationId}}` operation. */
+    /**
+     * The `{{operationId}}` operation.
+{{>api/operation_metadata_doc}}
+     */
 {{#vendorExtensions.kt.deprecatedAnnotations}}
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}
     suspend fun {{operationId}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{typeOwner}}{{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullDefault}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.requestContentParameter}}}): {{{vendorExtensions.decided.callReturnOrUnit}}}
 
-    /** The `{{operationId}}` operation with its status code, headers and body. */
+    /**
+     * The `{{operationId}}` operation with its status code, headers and body.
+{{>api/operation_metadata_doc}}
+     */
 {{#vendorExtensions.kt.deprecatedAnnotations}}
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}

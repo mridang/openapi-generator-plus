@@ -518,6 +518,54 @@ end
 
 The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications. In Elixir it is the optional callback `retry(state, info)` of the `CallHook` behaviour; `info` is a `RetryInfo` with `attempt`, `delay` (a `Duration`), `status_code` and `error`.
 
+### Operation metadata
+
+Every operation carries what the specification says about it: the operation id, the HTTP method, the path template, the tags, the summary, the deprecated flag, the security requirements (the schemes and scopes of each alternative) and the vendor extensions (`x-...`), each value as JSON text.
+
+- **Call hook.** The call information that a hook is told holds these values: `operation_id`, `method`, `url_template`, `tags`, `summary`, `deprecated`, `security` and `extensions`.
+- **Documentation.** The documentation comment of every operation method shows its tags, deprecation, security and extensions.
+- **Annotation.** Every operation method carries `@operation_metadata` with the same values, readable with reflection.
+
+To refuse the calls of operations with a tag such as `unsafe`, add a hook that raises when the call starts. Nothing is sent, and the caller receives the error.
+
+```elixir file
+defmodule RefuseUnsafeHook do
+  @behaviour PetstoreClient.CallHook
+
+  @impl true
+  def start(info, headers) do
+    if "unsafe" in info.tags do
+      raise "#{info.operation_id} is tagged unsafe"
+    end
+
+    {headers, nil}
+  end
+
+  @impl true
+  def finish(_state, _outcome), do: :ok
+end
+
+defmodule RefuseUnsafeClient do
+  def build do
+    PetstoreClient.Client.with_token("https://api.example.com", "token", nil, call_hook: RefuseUnsafeHook)
+  end
+end
+```
+
+To read the annotation:
+
+```elixir file
+defmodule OperationTags do
+  def print do
+    attributes = PetstoreClient.Api.AdoptionsApi.__info__(:attributes)
+
+    for {:operation_metadata, values} <- attributes, metadata <- values do
+      IO.puts(metadata.operation_id <> " " <> Enum.join(metadata.tags, ","))
+    end
+  end
+end
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.

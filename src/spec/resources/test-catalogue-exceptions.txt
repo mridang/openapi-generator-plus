@@ -363,3 +363,8 @@ swift | unions972 | A Swift union is built only from one of its declared variant
 go | retries975 | The shouldRetry function returns only a bool, so it has no error to report; a panic is never turned into a result by the SDK
 rust | retries975 | The should_retry closure returns only a bool, so it has no error to report; a panic is never turned into a result by the SDK
 swift | retries975 | The shouldRetry closure is not throwing, so the compiler refuses one that reports an error
+go | opmeta002 | Go cannot carry an annotation on a method, so the metadata is in the call information and the documentation only (D1140).
+rust | opmeta002 | Rust cannot carry an annotation on a method, so the metadata is in the call information and the documentation only (D1140).
+swift | opmeta002 | Swift cannot carry an annotation on a method, so the metadata is in the call information and the documentation only (D1140).
+dart | opmeta002 | Dart cannot carry an annotation on a method, so the metadata is in the call information and the documentation only (D1140).
+ruby | opmeta002 | Ruby cannot carry an annotation on a method, so the metadata is in the call information and the documentation only (D1140).

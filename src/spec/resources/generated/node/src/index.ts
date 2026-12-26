@@ -74,6 +74,11 @@ export type {
 export type { Clock } from "./clock.js";
 export { systemClock } from "./clock.js";
 export { chain } from "./call-hook.js";
+export { operationMetadataOf } from "./operation-metadata.js";
+export type {
+  OperationMetadata,
+  SecurityRequirement,
+} from "./operation-metadata.js";
 export { createLoggingCallHook } from "./logging-call-hook.js";
 export type { CallLogFields, CallLogger } from "./logging-call-hook.js";
 

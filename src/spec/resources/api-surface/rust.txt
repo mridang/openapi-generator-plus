@@ -3,6 +3,7 @@
 #[non_exhaustive] struct petstore::CallInfo
 #[non_exhaustive] struct petstore::CallOutcome<'a>
 #[non_exhaustive] struct petstore::RetryInfo<'a>
+#[non_exhaustive] struct petstore::SecurityRequirement
 #[non_exhaustive] struct petstore::auth::AuthenticationChallenge
 async fn petstore::ApiStreamResponse::read_bounded(self, usize) -> petstore::ApiHttpResponse
 async fn petstore::BodySource::open(&self) -> Result<(petstore::body_source::BodyChunks, Option<u64>)>
@@ -576,9 +577,14 @@ field petstore::BuiltRequest::headers: HashMap<String, String>
 field petstore::BuiltRequest::method: String
 field petstore::BuiltRequest::url: String
 field petstore::CallInfo::clock: Arc<dyn petstore::Clock>
+field petstore::CallInfo::deprecated: bool
+field petstore::CallInfo::extensions: &'static [(&'static str, &'static str)]
 field petstore::CallInfo::method: String
 field petstore::CallInfo::operation_id: String
+field petstore::CallInfo::security: &'static [&'static [petstore::SecurityRequirement]]
 field petstore::CallInfo::server_address: String
+field petstore::CallInfo::summary: &'static str
+field petstore::CallInfo::tags: &'static [&'static str]
 field petstore::CallInfo::url: String
 field petstore::CallInfo::url_template: String
 field petstore::CallOutcome::duration: chrono::TimeDelta
@@ -604,6 +610,8 @@ field petstore::RetryInfo::attempt: u32
 field petstore::RetryInfo::delay: chrono::TimeDelta
 field petstore::RetryInfo::error: Option<&'a dyn Error + 'static>
 field petstore::RetryInfo::status_code: u16
+field petstore::SecurityRequirement::scheme: &'static str
+field petstore::SecurityRequirement::scopes: &'static [&'static str]
 field petstore::ServerSentEvent::data: T
 field petstore::ServerSentEvent::event: String
 field petstore::ServerSentEvent::id: Option<String>
@@ -5086,6 +5094,7 @@ impl Clone for petstore::LoggingCallHook
 impl Clone for petstore::RequestOptions
 impl Clone for petstore::ResponseHeaders
 impl Clone for petstore::SecretString
+impl Clone for petstore::SecurityRequirement
 impl Clone for petstore::ServerConfiguration
 impl Clone for petstore::ServerVariable
 impl Clone for petstore::ShouldRetry
@@ -5576,6 +5585,7 @@ impl Clone for petstore::models::Wrapper
 impl Clone for petstore::models::WrapperInner
 impl Clone for petstore::models::WrapperInnerModesEnum
 impl Copy for petstore::CallCancelled
+impl Copy for petstore::SecurityRequirement
 impl Copy for petstore::SystemClock
 impl Copy for petstore::api_client::PartEncoding
 impl Copy for petstore::auth::ApiKeyLocation
@@ -5601,6 +5611,7 @@ impl Debug for petstore::LoggingCallHook
 impl Debug for petstore::RequestOptions
 impl Debug for petstore::ResponseHeaders
 impl Debug for petstore::SecretString
+impl Debug for petstore::SecurityRequirement
 impl Debug for petstore::ServerConfiguration
 impl Debug for petstore::ServerVariable
 impl Debug for petstore::ShouldRetry
@@ -6626,6 +6637,7 @@ impl Eq for petstore::CallCancelled
 impl Eq for petstore::CallInfo
 impl Eq for petstore::ResponseHeaders
 impl Eq for petstore::SecretString
+impl Eq for petstore::SecurityRequirement
 impl Eq for petstore::StreamOptions
 impl Eq for petstore::auth::ApiKeyLocation
 impl Eq for petstore::auth::AuthenticationChallenge
@@ -7189,6 +7201,7 @@ impl PartialEq for petstore::CallInfo
 impl PartialEq for petstore::JsonValue
 impl PartialEq for petstore::ResponseHeaders
 impl PartialEq for petstore::SecretString
+impl PartialEq for petstore::SecurityRequirement
 impl PartialEq for petstore::ServerVariable
 impl PartialEq for petstore::StreamOptions
 impl PartialEq for petstore::api::options::GetMemo404ResponseHeaders
@@ -7498,6 +7511,7 @@ impl PartialOrd for petstore::date_time::DateTime
 impl StructuralPartialEq for petstore::CallCancelled
 impl StructuralPartialEq for petstore::JsonValue
 impl StructuralPartialEq for petstore::ResponseHeaders
+impl StructuralPartialEq for petstore::SecurityRequirement
 impl StructuralPartialEq for petstore::ServerVariable
 impl StructuralPartialEq for petstore::StreamOptions
 impl StructuralPartialEq for petstore::api::options::GetMemo404ResponseHeaders
@@ -7804,6 +7818,7 @@ impl StructuralPartialEq for petstore::models::Wrapper
 impl StructuralPartialEq for petstore::models::WrapperInner
 impl StructuralPartialEq for petstore::models::WrapperInnerModesEnum
 impl TrivialClone for petstore::CallCancelled
+impl TrivialClone for petstore::SecurityRequirement
 impl TrivialClone for petstore::SystemClock
 impl TrivialClone for petstore::api_client::PartEncoding
 impl TrivialClone for petstore::auth::ApiKeyLocation
@@ -8658,6 +8673,7 @@ mod petstore::oauth2_server_exception
 mod petstore::oauth2_token_exception
 mod petstore::open_api_exception
 mod petstore::open_telemetry_call_hook
+mod petstore::operation_metadata
 mod petstore::pagination_exception
 mod petstore::paginator
 mod petstore::payload_too_large_exception

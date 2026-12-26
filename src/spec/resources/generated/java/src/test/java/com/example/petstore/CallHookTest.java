@@ -234,7 +234,13 @@ class CallHookTest {
             "GET",
             "/items/{id}",
             "http://localhost/items/7?key=hidden-value",
-            "localhost");
+            "localhost",
+            new SystemClock(),
+            List.of("items"),
+            "",
+            false,
+            List.of(),
+            Map.of());
     Map<String, String> headers =
         new HashMap<>(
             Map.of(
@@ -264,7 +270,7 @@ class CallHookTest {
 
     assertEquals(List.of(Level.DEBUG), logger.events.stream().map(LoggingEvent::getLevel).toList());
     assertEquals(
-        "operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id",
+        "operation.name,operation.tags,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id",
         String.join(",", logger.records().get(0).keySet()));
   }
 

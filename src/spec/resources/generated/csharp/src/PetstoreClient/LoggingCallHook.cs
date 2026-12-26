@@ -111,7 +111,7 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
             {
                 return;
             }
-            Record record = Described("HTTP call will be retried");
+            Record record = Described("HTTP call will be retried", string.Empty);
             record.Add(new("retry.reason", ReasonOf(info)));
             record.Add(new("retry.attempt", info.Attempt));
             record.Add(new("retry.delay", info.Delay.TotalSeconds));
@@ -128,7 +128,7 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
             ResponseHeaders? headers = outcome.Headers;
             if (logger.IsEnabled(LogLevel.Debug))
             {
-                Record record = Described("HTTP call finished");
+                Record record = Described("HTTP call finished", string.Join(',', call.Tags));
                 record.AddIfPresent(
                     "http.response.status_code",
                     outcome.StatusCode > 0 ? outcome.StatusCode : null
@@ -167,14 +167,15 @@ public sealed class LoggingCallHook(ILogger logger) : ICallHook
         private void Write(LogLevel level, EventId id, Record record) =>
             logger.Log(level, id, record, null, static (state, _) => state.ToString());
 
-        private Record Described(string message) =>
-            new(message)
-            {
-                new("operation.name", call.OperationId),
-                new("http.request.method", call.Method),
-                new("server.address", call.ServerAddress),
-                new("url.template", call.UrlTemplate),
-            };
+        private Record Described(string message, string tags)
+        {
+            Record record = new(message) { new("operation.name", call.OperationId) };
+            record.AddIfPresent("operation.tags", tags.Length > 0 ? tags : null);
+            record.Add(new("http.request.method", call.Method));
+            record.Add(new("server.address", call.ServerAddress));
+            record.Add(new("url.template", call.UrlTemplate));
+            return record;
+        }
 
         private static long? SizeOf(string? contentLength) =>
             long.TryParse(

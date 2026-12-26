@@ -23,6 +23,8 @@ use PetstoreClient\BuiltRequest;
 use PetstoreClient\ByteStream;
 use PetstoreClient\Paginator;
 use PetstoreClient\Configuration;
+use PetstoreClient\OperationDetails;
+use PetstoreClient\OperationMetadata;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\ValueSerializer;
 use PetstoreClient\Auth\NoAuth;
@@ -93,8 +95,23 @@ use PetstoreClient\Api\Options\UploadPetScanOptions;
  */
 class PetApi extends BaseApi implements PetApiInterface
 {
+    /** What the specification says about addPet. */
+    private const array ADD_PET_OPERATION = [
+        'operationId' => 'addPet',
+        'method' => 'POST',
+        'urlTemplate' => '/pet',
+        'tags' => ['pet'],
+        'summary' => 'Add a new pet to the store',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'apiKeyHeader', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Add a new pet to the store
+     * Tags: pet
+     * Security: apiKeyHeader or petStoreBearer
      * @param \PetstoreClient\Models\Pet $pet Create a new pet in the store (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -104,6 +121,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
+    #[OperationDetails(self::ADD_PET_OPERATION)]
     public function addPet(\PetstoreClient\Models\Pet $pet, ?AddPetOptions $options = null): \PetstoreClient\Models\Pet
     {
         $apiResult = $this->addPetWithHttpInfo($pet, $options);
@@ -127,6 +145,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Add a new pet to the store, with its status code, headers and body.
+     * Tags: pet
+     * Security: apiKeyHeader or petStoreBearer
      *
      * @param \PetstoreClient\Models\Pet $pet Create a new pet in the store (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -138,6 +158,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
+    #[OperationDetails(self::ADD_PET_OPERATION)]
     public function addPetWithHttpInfo(\PetstoreClient\Models\Pet $pet, ?AddPetOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\Pet> $result */
@@ -193,8 +214,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid input'),
             ],
-            'operationId' => 'addPet',
-            'urlTemplate' => '/pet',
+            'metadata' => OperationMetadata::fromArray(self::ADD_PET_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -206,6 +226,8 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of addPet and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: apiKeyHeader or petStoreBearer
      *
      * @param \PetstoreClient\Models\Pet $pet Create a new pet in the store (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -213,6 +235,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::ADD_PET_OPERATION)]
     public function addPetAsRequest(\PetstoreClient\Models\Pet $pet, ?AddPetOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfAddPet($pet, $options));
@@ -221,6 +244,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs addPet and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: apiKeyHeader or petStoreBearer
      *
      * @param \PetstoreClient\Models\Pet $pet Create a new pet in the store (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -230,6 +255,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
+    #[OperationDetails(self::ADD_PET_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function addPetWithStreamingResponse(\PetstoreClient\Models\Pet $pet, ?AddPetOptions $options = null): ByteStream
     {
@@ -239,8 +265,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about addPetLabel. */
+    private const array ADD_PET_LABEL_OPERATION = [
+        'operationId' => 'addPetLabel',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/label',
+        'tags' => ['pet'],
+        'summary' => 'Add a label to a pet',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Add a label to a pet
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetLabelOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -250,6 +291,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::ADD_PET_LABEL_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function addPetLabel(int $petId, \PetstoreClient\Models\PetLabel $petLabel, ?AddPetLabelOptions $options = null): void
     {
@@ -258,6 +300,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Add a label to a pet, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetLabelOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -268,6 +312,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::ADD_PET_LABEL_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function addPetLabelWithHttpInfo(int $petId, \PetstoreClient\Models\PetLabel $petLabel, ?AddPetLabelOptions $options = null): ApiResult
     {
@@ -335,8 +380,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'addPetLabel',
-            'urlTemplate' => '/pet/{petId}/label',
+            'metadata' => OperationMetadata::fromArray(self::ADD_PET_LABEL_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -348,20 +392,38 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of addPetLabel and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetLabelOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::ADD_PET_LABEL_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function addPetLabelAsRequest(int $petId, \PetstoreClient\Models\PetLabel $petLabel, ?AddPetLabelOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfAddPetLabel($petId, $petLabel, $options));
     }
 
+    /** What the specification says about addPetLabel_form. */
+    private const array ADD_PET_LABEL_FORM_OPERATION = [
+        'operationId' => 'addPetLabel_form',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/label',
+        'tags' => ['pet'],
+        'summary' => 'Add a label to a pet',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Add a label to a pet
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetLabelFormOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -371,6 +433,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::ADD_PET_LABEL_FORM_OPERATION)]
     public function addPetLabelForm(int $petId, AddPetLabelFormOptions $options): void
     {
         $this->addPetLabelFormWithHttpInfo($petId, $options);
@@ -378,6 +441,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Add a label to a pet, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetLabelFormOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -388,6 +453,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::ADD_PET_LABEL_FORM_OPERATION)]
     public function addPetLabelFormWithHttpInfo(int $petId, AddPetLabelFormOptions $options): ApiResult
     {
         /** @var ApiResult<null> $result */
@@ -460,8 +526,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'addPetLabel_form',
-            'urlTemplate' => '/pet/{petId}/label',
+            'metadata' => OperationMetadata::fromArray(self::ADD_PET_LABEL_FORM_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options->requestUrl,
@@ -473,19 +538,37 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of addPetLabelForm and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetLabelFormOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::ADD_PET_LABEL_FORM_OPERATION)]
     public function addPetLabelFormAsRequest(int $petId, AddPetLabelFormOptions $options): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfAddPetLabelForm($petId, $options));
     }
 
+    /** What the specification says about addPetPhotos. */
+    private const array ADD_PET_PHOTOS_OPERATION = [
+        'operationId' => 'addPetPhotos',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/photos',
+        'tags' => ['pet'],
+        'summary' => 'Add photos to the pet\'s gallery',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Add photos to the pet's gallery
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -497,6 +580,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::ADD_PET_PHOTOS_OPERATION)]
     public function addPetPhotos(int $petId, AddPetPhotosOptions $options): \Ds\Vector
     {
         $apiResult = $this->addPetPhotosWithHttpInfo($petId, $options);
@@ -520,6 +604,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Add photos to the pet's gallery, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetPhotosOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -530,6 +616,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::ADD_PET_PHOTOS_OPERATION)]
     public function addPetPhotosWithHttpInfo(int $petId, AddPetPhotosOptions $options): ApiResult
     {
         /** @var ApiResult<\Ds\Vector<\PetstoreClient\Models\Photo>> $result */
@@ -602,8 +689,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'addPetPhotos',
-            'urlTemplate' => '/pet/{petId}/photos',
+            'metadata' => OperationMetadata::fromArray(self::ADD_PET_PHOTOS_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options->requestUrl,
@@ -615,12 +701,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of addPetPhotos and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetPhotosOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::ADD_PET_PHOTOS_OPERATION)]
     public function addPetPhotosAsRequest(int $petId, AddPetPhotosOptions $options): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfAddPetPhotos($petId, $options));
@@ -629,6 +718,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs addPetPhotos and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetPhotosOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -637,6 +728,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::ADD_PET_PHOTOS_OPERATION)]
     public function addPetPhotosWithStreamingResponse(int $petId, AddPetPhotosOptions $options): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -646,8 +738,22 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about addPetTreatment. */
+    private const array ADD_PET_TREATMENT_OPERATION = [
+        'operationId' => 'addPetTreatment',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/treatment',
+        'tags' => ['pet'],
+        'summary' => 'Record a treatment for a pet',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'petstore_auth', 'scopes' => ['write:pets']]]],
+        'extensions' => [],
+    ];
+
     /**
      * Record a treatment for a pet
+     * Tags: pet
+     * Security: petstore_auth (write:pets)
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetTreatmentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -655,6 +761,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ADD_PET_TREATMENT_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function addPetTreatment(int $petId, \PetstoreClient\Models\PetTreatment $petTreatment, ?AddPetTreatmentOptions $options = null): \PetstoreClient\Models\PetTreatment
     {
@@ -679,6 +786,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Record a treatment for a pet, with its status code, headers and body.
+     * Tags: pet
+     * Security: petstore_auth (write:pets)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetTreatmentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -688,6 +797,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ADD_PET_TREATMENT_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function addPetTreatmentWithHttpInfo(int $petId, \PetstoreClient\Models\PetTreatment $petTreatment, ?AddPetTreatmentOptions $options = null): ApiResult
     {
@@ -752,8 +862,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petstore_auth' => ['write:pets']]],
             'errorSchemas' => [],
-            'operationId' => 'addPetTreatment',
-            'urlTemplate' => '/pet/{petId}/treatment',
+            'metadata' => OperationMetadata::fromArray(self::ADD_PET_TREATMENT_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -765,12 +874,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of addPetTreatment and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petstore_auth (write:pets)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetTreatmentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::ADD_PET_TREATMENT_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function addPetTreatmentAsRequest(int $petId, \PetstoreClient\Models\PetTreatment $petTreatment, ?AddPetTreatmentOptions $options = null): BuiltRequest
     {
@@ -780,6 +892,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs addPetTreatment and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petstore_auth (write:pets)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AddPetTreatmentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -787,6 +901,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ADD_PET_TREATMENT_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function addPetTreatmentWithStreamingResponse(int $petId, \PetstoreClient\Models\PetTreatment $petTreatment, ?AddPetTreatmentOptions $options = null): ByteStream
     {
@@ -797,8 +912,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about appendPetNote. */
+    private const array APPEND_PET_NOTE_OPERATION = [
+        'operationId' => 'appendPetNote',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/notes/append',
+        'tags' => ['pet'],
+        'summary' => 'Appends a note to a pet, where every option is optional and the body is a form',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Appends a note to a pet, where every option is optional and the body is a form
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AppendPetNoteOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -806,6 +936,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::APPEND_PET_NOTE_OPERATION)]
     public function appendPetNote(int $petId, ?AppendPetNoteOptions $options = null): void
     {
         $this->appendPetNoteWithHttpInfo($petId, $options);
@@ -814,6 +945,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AppendPetNoteOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -823,6 +956,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::APPEND_PET_NOTE_OPERATION)]
     public function appendPetNoteWithHttpInfo(int $petId, ?AppendPetNoteOptions $options = null): ApiResult
     {
         /** @var ApiResult<null> $result */
@@ -891,8 +1025,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'appendPetNote',
-            'urlTemplate' => '/pet/{petId}/notes/append',
+            'metadata' => OperationMetadata::fromArray(self::APPEND_PET_NOTE_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -904,19 +1037,37 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of appendPetNote and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AppendPetNoteOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::APPEND_PET_NOTE_OPERATION)]
     public function appendPetNoteAsRequest(int $petId, ?AppendPetNoteOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfAppendPetNote($petId, $options));
     }
 
+    /** What the specification says about attachPetFiles. */
+    private const array ATTACH_PET_FILES_OPERATION = [
+        'operationId' => 'attachPetFiles',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/attachments',
+        'tags' => ['pet'],
+        'summary' => 'Attach files in a multipart/mixed request',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Attach files in a multipart/mixed request
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AttachPetFilesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -925,6 +1076,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ATTACH_PET_FILES_OPERATION)]
     public function attachPetFiles(int $petId, AttachPetFilesOptions $options): \PetstoreClient\Models\ApiResponse
     {
         $apiResult = $this->attachPetFilesWithHttpInfo($petId, $options);
@@ -948,6 +1100,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Attach files in a multipart/mixed request, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AttachPetFilesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -957,6 +1111,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ATTACH_PET_FILES_OPERATION)]
     public function attachPetFilesWithHttpInfo(int $petId, AttachPetFilesOptions $options): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\ApiResponse> $result */
@@ -1028,8 +1183,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'attachPetFiles',
-            'urlTemplate' => '/pet/{petId}/attachments',
+            'metadata' => OperationMetadata::fromArray(self::ATTACH_PET_FILES_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options->requestUrl,
@@ -1041,12 +1195,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of attachPetFiles and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AttachPetFilesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::ATTACH_PET_FILES_OPERATION)]
     public function attachPetFilesAsRequest(int $petId, AttachPetFilesOptions $options): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfAttachPetFiles($petId, $options));
@@ -1055,6 +1212,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs attachPetFiles and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AttachPetFilesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1062,6 +1221,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ATTACH_PET_FILES_OPERATION)]
     public function attachPetFilesWithStreamingResponse(int $petId, AttachPetFilesOptions $options): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -1071,8 +1231,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about attachPetImage. */
+    private const array ATTACH_PET_IMAGE_OPERATION = [
+        'operationId' => 'attachPetImage',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/images',
+        'tags' => ['pet'],
+        'summary' => 'Upload an image whose content type the caller chooses',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Upload an image whose content type the caller chooses
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1082,6 +1257,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ATTACH_PET_IMAGE_OPERATION)]
     public function attachPetImage(int $petId, AttachPetImageOptions $options): \PetstoreClient\Models\ApiResponse
     {
         $apiResult = $this->attachPetImageWithHttpInfo($petId, $options);
@@ -1105,6 +1281,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Upload an image whose content type the caller chooses, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AttachPetImageOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1114,6 +1292,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ATTACH_PET_IMAGE_OPERATION)]
     public function attachPetImageWithHttpInfo(int $petId, AttachPetImageOptions $options): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\ApiResponse> $result */
@@ -1190,8 +1369,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'attachPetImage',
-            'urlTemplate' => '/pet/{petId}/images',
+            'metadata' => OperationMetadata::fromArray(self::ATTACH_PET_IMAGE_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options->requestUrl,
@@ -1203,12 +1381,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of attachPetImage and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AttachPetImageOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::ATTACH_PET_IMAGE_OPERATION)]
     public function attachPetImageAsRequest(int $petId, AttachPetImageOptions $options): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfAttachPetImage($petId, $options));
@@ -1217,6 +1398,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs attachPetImage and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param AttachPetImageOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1224,6 +1407,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::ATTACH_PET_IMAGE_OPERATION)]
     public function attachPetImageWithStreamingResponse(int $petId, AttachPetImageOptions $options): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -1233,8 +1417,22 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about createAdoption. */
+    private const array CREATE_ADOPTION_OPERATION = [
+        'operationId' => 'createAdoption',
+        'method' => 'POST',
+        'urlTemplate' => '/adoptions',
+        'tags' => ['adoptions', 'pet'],
+        'summary' => 'Create an adoption request',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'adoptionAuth', 'scopes' => ['adoptions:write']]]],
+        'extensions' => [],
+    ];
+
     /**
      * Create an adoption request
+     * Tags: adoptions, pet
+     * Security: adoptionAuth (adoptions:write)
      * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1243,6 +1441,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::CREATE_ADOPTION_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function createAdoption(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): \PetstoreClient\Models\Adoption
     {
@@ -1267,6 +1466,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Create an adoption request, with its status code, headers and body.
+     * Tags: adoptions, pet
+     * Security: adoptionAuth (adoptions:write)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1276,6 +1477,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::CREATE_ADOPTION_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function createAdoptionWithHttpInfo(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): ApiResult
     {
@@ -1329,8 +1531,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['adoptionAuth' => ['adoptions:write']]],
             'errorSchemas' => [],
-            'operationId' => 'createAdoption',
-            'urlTemplate' => '/adoptions',
+            'metadata' => OperationMetadata::fromArray(self::CREATE_ADOPTION_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -1342,12 +1543,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of createAdoption and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: adoptions, pet
+     * Security: adoptionAuth (adoptions:write)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::CREATE_ADOPTION_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function createAdoptionAsRequest(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): BuiltRequest
     {
@@ -1357,6 +1561,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs createAdoption and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: adoptions, pet
+     * Security: adoptionAuth (adoptions:write)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param CreateAdoptionOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1364,6 +1570,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::CREATE_ADOPTION_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function createAdoptionWithStreamingResponse(\PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options = null): ByteStream
     {
@@ -1374,8 +1581,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about deletePet. */
+    private const array DELETE_PET_OPERATION = [
+        'operationId' => 'deletePet',
+        'method' => 'DELETE',
+        'urlTemplate' => '/pet/{petId}',
+        'tags' => ['pet'],
+        'summary' => 'Deletes a pet',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'adminBasic', 'scopes' => []]], [['scheme' => 'machineAuth', 'scopes' => ['pets:write']]]],
+        'extensions' => [],
+    ];
+
     /**
      * Deletes a pet
+     * Tags: pet
+     * Security: adminBasic or machineAuth (pets:write)
      * Requires the OAuth scopes `pets:write` of `machineAuth`.
      * @param int $petId Pet id to delete (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1386,6 +1608,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
+    #[OperationDetails(self::DELETE_PET_OPERATION)]
     public function deletePet(int $petId, ?DeletePetOptions $options = null): void
     {
         $this->deletePetWithHttpInfo($petId, $options);
@@ -1393,6 +1616,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Deletes a pet, with its status code, headers and body.
+     * Tags: pet
+     * Security: adminBasic or machineAuth (pets:write)
      *
      * @param int $petId Pet id to delete (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1404,6 +1629,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
+    #[OperationDetails(self::DELETE_PET_OPERATION)]
     public function deletePetWithHttpInfo(int $petId, ?DeletePetOptions $options = null): ApiResult
     {
         /** @var ApiResult<null> $result */
@@ -1489,8 +1715,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid pet value'),
             ],
-            'operationId' => 'deletePet',
-            'urlTemplate' => '/pet/{petId}',
+            'metadata' => OperationMetadata::fromArray(self::DELETE_PET_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -1502,6 +1727,8 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of deletePet and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: adminBasic or machineAuth (pets:write)
      *
      * @param int $petId Pet id to delete (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1509,13 +1736,29 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::DELETE_PET_OPERATION)]
     public function deletePetAsRequest(int $petId, ?DeletePetOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfDeletePet($petId, $options));
     }
 
+    /** What the specification says about downloadPetDocument. */
+    private const array DOWNLOAD_PET_DOCUMENT_OPERATION = [
+        'operationId' => 'downloadPetDocument',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}/documents/{documentId}',
+        'tags' => ['pet'],
+        'summary' => 'Download a vet document',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Download a vet document
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1526,6 +1769,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::DOWNLOAD_PET_DOCUMENT_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function downloadPetDocument(int $petId, int $documentId, ?DownloadPetDocumentOptions $options = null): ByteStream
     {
@@ -1550,6 +1794,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Download a vet document, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param DownloadPetDocumentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1560,6 +1806,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::DOWNLOAD_PET_DOCUMENT_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function downloadPetDocumentWithHttpInfo(int $petId, int $documentId, ?DownloadPetDocumentOptions $options = null): ApiResult
     {
@@ -1637,8 +1884,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Document not found'),
             ],
-            'operationId' => 'downloadPetDocument',
-            'urlTemplate' => '/pet/{petId}/documents/{documentId}',
+            'metadata' => OperationMetadata::fromArray(self::DOWNLOAD_PET_DOCUMENT_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -1650,20 +1896,38 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of downloadPetDocument and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param DownloadPetDocumentOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::DOWNLOAD_PET_DOCUMENT_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function downloadPetDocumentAsRequest(int $petId, int $documentId, ?DownloadPetDocumentOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfDownloadPetDocument($petId, $documentId, $options));
     }
 
+    /** What the specification says about findPetsBornOn. */
+    private const array FIND_PETS_BORN_ON_OPERATION = [
+        'operationId' => 'findPetsBornOn',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/born-on/{bornOn}',
+        'tags' => ['pet'],
+        'summary' => 'List pets born on a given date',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * List pets born on a given date
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * @param \DateTime $bornOn Date of birth to match (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FindPetsBornOnOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1673,6 +1937,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::FIND_PETS_BORN_ON_OPERATION)]
     public function findPetsBornOn(\DateTime $bornOn, ?FindPetsBornOnOptions $options = null): \Ds\Vector
     {
         $apiResult = $this->findPetsBornOnWithHttpInfo($bornOn, $options);
@@ -1696,6 +1961,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * List pets born on a given date, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param \DateTime $bornOn Date of birth to match (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1706,6 +1973,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::FIND_PETS_BORN_ON_OPERATION)]
     public function findPetsBornOnWithHttpInfo(\DateTime $bornOn, ?FindPetsBornOnOptions $options = null): ApiResult
     {
         /** @var ApiResult<\Ds\Vector<\PetstoreClient\Models\Pet>> $result */
@@ -1769,8 +2037,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'findPetsBornOn',
-            'urlTemplate' => '/pet/born-on/{bornOn}',
+            'metadata' => OperationMetadata::fromArray(self::FIND_PETS_BORN_ON_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -1782,6 +2049,8 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of findPetsBornOn and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param \DateTime $bornOn Date of birth to match (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1789,6 +2058,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::FIND_PETS_BORN_ON_OPERATION)]
     public function findPetsBornOnAsRequest(\DateTime $bornOn, ?FindPetsBornOnOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfFindPetsBornOn($bornOn, $options));
@@ -1797,6 +2067,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs findPetsBornOn and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param \DateTime $bornOn Date of birth to match (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -1805,6 +2077,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::FIND_PETS_BORN_ON_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function findPetsBornOnWithStreamingResponse(\DateTime $bornOn, ?FindPetsBornOnOptions $options = null): ByteStream
     {
@@ -1815,8 +2088,27 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about findPetsByStatus. */
+    private const array FIND_PETS_BY_STATUS_OPERATION = [
+        'operationId' => 'findPetsByStatus',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/findByStatus',
+        'tags' => ['pet', 'adoptions'],
+        'summary' => 'Finds Pets by status',
+        'deprecated' => true,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'extensions' => ['x-speakeasy-deprecation-message' => '"Listing by status moved to the paged catalog"', 'x-speakeasy-deprecation-replacement' => '"listPetCatalog"', 'x-ms-deprecation' => '{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}'],
+    ];
+
     /**
      * Finds Pets by status
+     * Tags: pet, adoptions
+     * Deprecated: yes
+     * Security: petStoreBasic or petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return \Ds\Vector<\PetstoreClient\Models\Pet>
@@ -1829,6 +2121,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
      * @see https://example.com/docs/filtering Find out more about filtering
      */
+    #[OperationDetails(self::FIND_PETS_BY_STATUS_OPERATION)]
     public function findPetsByStatus(?FindPetsByStatusOptions $options = null): \Ds\Vector
     {
         $apiResult = $this->findPetsByStatusWithHttpInfo($options);
@@ -1852,6 +2145,11 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Finds Pets by status, with its status code, headers and body.
+     * Tags: pet, adoptions
+     * Deprecated: yes
+     * Security: petStoreBasic or petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1865,6 +2163,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
      * @see https://example.com/docs/filtering Find out more about filtering
      */
+    #[OperationDetails(self::FIND_PETS_BY_STATUS_OPERATION)]
     public function findPetsByStatusWithHttpInfo(?FindPetsByStatusOptions $options = null): ApiResult
     {
         /** @var ApiResult<\Ds\Vector<\PetstoreClient\Models\Pet>> $result */
@@ -1967,8 +2266,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid status value'),
             ],
-            'operationId' => 'findPetsByStatus',
-            'urlTemplate' => '/pet/findByStatus',
+            'metadata' => OperationMetadata::fromArray(self::FIND_PETS_BY_STATUS_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -1980,6 +2278,11 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of findPetsByStatus and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet, adoptions
+     * Deprecated: yes
+     * Security: petStoreBasic or petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1988,6 +2291,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
      */
+    #[OperationDetails(self::FIND_PETS_BY_STATUS_OPERATION)]
     public function findPetsByStatusAsRequest(?FindPetsByStatusOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfFindPetsByStatus($options));
@@ -1996,6 +2300,11 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs findPetsByStatus and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet, adoptions
+     * Deprecated: yes
+     * Security: petStoreBasic or petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param FindPetsByStatusOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2006,6 +2315,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @deprecated This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
      */
+    #[OperationDetails(self::FIND_PETS_BY_STATUS_OPERATION)]
     public function findPetsByStatusWithStreamingResponse(?FindPetsByStatusOptions $options = null): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfFindPetsByStatus($options)))->data;
@@ -2014,8 +2324,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about getExternalPetInfo. */
+    private const array GET_EXTERNAL_PET_INFO_OPERATION = [
+        'operationId' => 'getExternalPetInfo',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}/external',
+        'tags' => ['pet'],
+        'summary' => 'Get external pet info',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Get external pet info
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * @param GetExternalPetInfoServer|null $server The server to send the request to, or null for the default.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetExternalPetInfoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2024,6 +2349,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_EXTERNAL_PET_INFO_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getExternalPetInfo(int $petId, ?GetExternalPetInfoServer $server = null, ?GetExternalPetInfoOptions $options = null): \PetstoreClient\Models\Pet
     {
@@ -2048,6 +2374,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Get external pet info, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param GetExternalPetInfoServer|null $server The server to send the request to, or null for the default.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2058,6 +2386,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_EXTERNAL_PET_INFO_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getExternalPetInfoWithHttpInfo(int $petId, ?GetExternalPetInfoServer $server = null, ?GetExternalPetInfoOptions $options = null): ApiResult
     {
@@ -2129,8 +2458,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'getExternalPetInfo',
-            'urlTemplate' => '/pet/{petId}/external',
+            'metadata' => OperationMetadata::fromArray(self::GET_EXTERNAL_PET_INFO_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -2142,6 +2470,8 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getExternalPetInfo and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param GetExternalPetInfoServer|null $server The server to send the request to, or null for the default.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2149,6 +2479,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_EXTERNAL_PET_INFO_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getExternalPetInfoAsRequest(int $petId, ?GetExternalPetInfoServer $server = null, ?GetExternalPetInfoOptions $options = null): BuiltRequest
     {
@@ -2158,6 +2489,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs getExternalPetInfo and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param GetExternalPetInfoServer|null $server The server to send the request to, or null for the default.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2166,6 +2499,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_EXTERNAL_PET_INFO_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getExternalPetInfoWithStreamingResponse(int $petId, ?GetExternalPetInfoServer $server = null, ?GetExternalPetInfoOptions $options = null): ByteStream
     {
@@ -2176,8 +2510,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about getMultiServerPetInfo. */
+    private const array GET_MULTI_SERVER_PET_INFO_OPERATION = [
+        'operationId' => 'getMultiServerPetInfo',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}/multi',
+        'tags' => ['pet'],
+        'summary' => 'Get multi-server pet info',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Get multi-server pet info
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * @param GetMultiServerPetInfoServer|null $server The server to send the request to, or null for the default.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetMultiServerPetInfoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2186,6 +2535,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_MULTI_SERVER_PET_INFO_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getMultiServerPetInfo(int $petId, ?GetMultiServerPetInfoServer $server = null, ?GetMultiServerPetInfoOptions $options = null): \PetstoreClient\Models\Pet
     {
@@ -2210,6 +2560,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Get multi-server pet info, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param GetMultiServerPetInfoServer|null $server The server to send the request to, or null for the default.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2220,6 +2572,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_MULTI_SERVER_PET_INFO_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getMultiServerPetInfoWithHttpInfo(int $petId, ?GetMultiServerPetInfoServer $server = null, ?GetMultiServerPetInfoOptions $options = null): ApiResult
     {
@@ -2291,8 +2644,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'getMultiServerPetInfo',
-            'urlTemplate' => '/pet/{petId}/multi',
+            'metadata' => OperationMetadata::fromArray(self::GET_MULTI_SERVER_PET_INFO_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -2304,6 +2656,8 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getMultiServerPetInfo and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param GetMultiServerPetInfoServer|null $server The server to send the request to, or null for the default.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2311,6 +2665,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_MULTI_SERVER_PET_INFO_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getMultiServerPetInfoAsRequest(int $petId, ?GetMultiServerPetInfoServer $server = null, ?GetMultiServerPetInfoOptions $options = null): BuiltRequest
     {
@@ -2320,6 +2675,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs getMultiServerPetInfo and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param GetMultiServerPetInfoServer|null $server The server to send the request to, or null for the default.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2328,6 +2685,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_MULTI_SERVER_PET_INFO_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getMultiServerPetInfoWithStreamingResponse(int $petId, ?GetMultiServerPetInfoServer $server = null, ?GetMultiServerPetInfoOptions $options = null): ByteStream
     {
@@ -2338,8 +2696,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about getPetAvatar. */
+    private const array GET_PET_AVATAR_OPERATION = [
+        'operationId' => 'getPetAvatar',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}/avatar',
+        'tags' => ['pet'],
+        'summary' => 'Get the pet\'s profile photo',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Get the pet's profile photo
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * Returns the raw image bytes of the pet's current avatar.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetAvatarOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2349,6 +2722,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_AVATAR_OPERATION)]
     public function getPetAvatar(int $petId, ?GetPetAvatarOptions $options = null): ByteStream
     {
         $apiResult = $this->getPetAvatarWithHttpInfo($petId, $options);
@@ -2372,6 +2746,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Get the pet's profile photo, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetAvatarOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2382,6 +2758,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_AVATAR_OPERATION)]
     public function getPetAvatarWithHttpInfo(int $petId, ?GetPetAvatarOptions $options = null): ApiResult
     {
         /** @var ApiResult<ByteStream> $result */
@@ -2446,8 +2823,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'getPetAvatar',
-            'urlTemplate' => '/pet/{petId}/avatar',
+            'metadata' => OperationMetadata::fromArray(self::GET_PET_AVATAR_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -2459,19 +2835,37 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getPetAvatar and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetAvatarOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_PET_AVATAR_OPERATION)]
     public function getPetAvatarAsRequest(int $petId, ?GetPetAvatarOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetPetAvatar($petId, $options));
     }
 
+    /** What the specification says about getPetAvatarThumbnail. */
+    private const array GET_PET_AVATAR_THUMBNAIL_OPERATION = [
+        'operationId' => 'getPetAvatarThumbnail',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}/avatar/thumbnail',
+        'tags' => ['pet'],
+        'summary' => 'Get the pet\'s avatar thumbnail as base64',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Get the pet's avatar thumbnail as base64
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -2482,6 +2876,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_AVATAR_THUMBNAIL_OPERATION)]
     public function getPetAvatarThumbnail(int $petId, ?GetPetAvatarThumbnailOptions $options = null): string
     {
         $apiResult = $this->getPetAvatarThumbnailWithHttpInfo($petId, $options);
@@ -2505,6 +2900,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Get the pet's avatar thumbnail as base64, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetAvatarThumbnailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2515,6 +2912,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_AVATAR_THUMBNAIL_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetAvatarThumbnailWithHttpInfo(int $petId, ?GetPetAvatarThumbnailOptions $options = null): ApiResult
     {
@@ -2581,8 +2979,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'getPetAvatarThumbnail',
-            'urlTemplate' => '/pet/{petId}/avatar/thumbnail',
+            'metadata' => OperationMetadata::fromArray(self::GET_PET_AVATAR_THUMBNAIL_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -2594,12 +2991,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getPetAvatarThumbnail and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetAvatarThumbnailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_PET_AVATAR_THUMBNAIL_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetAvatarThumbnailAsRequest(int $petId, ?GetPetAvatarThumbnailOptions $options = null): BuiltRequest
     {
@@ -2609,6 +3009,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs getPetAvatarThumbnail and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetAvatarThumbnailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2617,6 +3019,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_AVATAR_THUMBNAIL_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetAvatarThumbnailWithStreamingResponse(int $petId, ?GetPetAvatarThumbnailOptions $options = null): ByteStream
     {
@@ -2627,8 +3030,24 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about getPetById. */
+    private const array GET_PET_BY_ID_OPERATION = [
+        'operationId' => 'getPetById',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}',
+        'tags' => ['pet'],
+        'summary' => 'Find pet by ID',
+        'deprecated' => true,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Find pet by ID
+     * Tags: pet
+     * Deprecated: yes
+     * Security: petStoreBasic or petStoreBearer
      * Returns a single pet
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes. (required)
@@ -2647,6 +3066,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      * @deprecated This operation is deprecated.
      */
+    #[OperationDetails(self::GET_PET_BY_ID_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetById(int $petId, ?GetPetByIdServer $server = null, ?GetPetByIdOptions $options = null): \PetstoreClient\Models\Pet
     {
@@ -2671,6 +3091,9 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Find pet by ID, with its status code, headers and body.
+     * Tags: pet
+     * Deprecated: yes
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes. (required)
@@ -2686,6 +3109,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      * @deprecated This operation is deprecated.
      */
+    #[OperationDetails(self::GET_PET_BY_ID_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetByIdWithHttpInfo(int $petId, ?GetPetByIdServer $server = null, ?GetPetByIdOptions $options = null): ApiResult
     {
@@ -2763,8 +3187,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid ID supplied'),
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'getPetById',
-            'urlTemplate' => '/pet/{petId}',
+            'metadata' => OperationMetadata::fromArray(self::GET_PET_BY_ID_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -2776,6 +3199,9 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getPetById and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Deprecated: yes
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes. (required)
@@ -2786,6 +3212,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @deprecated This operation is deprecated.
      */
+    #[OperationDetails(self::GET_PET_BY_ID_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetByIdAsRequest(int $petId, ?GetPetByIdServer $server = null, ?GetPetByIdOptions $options = null): BuiltRequest
     {
@@ -2795,6 +3222,9 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs getPetById and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Deprecated: yes
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes. (required)
@@ -2808,6 +3238,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      * @deprecated This operation is deprecated.
      */
+    #[OperationDetails(self::GET_PET_BY_ID_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetByIdWithStreamingResponse(int $petId, ?GetPetByIdServer $server = null, ?GetPetByIdOptions $options = null): ByteStream
     {
@@ -2818,8 +3249,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about getPetByName. */
+    private const array GET_PET_BY_NAME_OPERATION = [
+        'operationId' => 'getPetByName',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/byName/{name}',
+        'tags' => ['pet'],
+        'summary' => 'Look up a pet by name (simple string path param + required query)',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Look up a pet by name (simple string path param + required query)
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetByNameOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -2827,6 +3273,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_PET_BY_NAME_OPERATION)]
     public function getPetByName(string $name, GetPetByNameOptions $options): \PetstoreClient\Models\Pet
     {
         $apiResult = $this->getPetByNameWithHttpInfo($name, $options);
@@ -2850,6 +3297,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Look up a pet by name (simple string path param + required query), with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetByNameOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2859,6 +3308,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_PET_BY_NAME_OPERATION)]
     public function getPetByNameWithHttpInfo(string $name, GetPetByNameOptions $options): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\Pet> $result */
@@ -2952,8 +3402,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'getPetByName',
-            'urlTemplate' => '/pet/byName/{name}',
+            'metadata' => OperationMetadata::fromArray(self::GET_PET_BY_NAME_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options->requestUrl,
@@ -2965,12 +3414,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getPetByName and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetByNameOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_PET_BY_NAME_OPERATION)]
     public function getPetByNameAsRequest(string $name, GetPetByNameOptions $options): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetPetByName($name, $options));
@@ -2979,6 +3431,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs getPetByName and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetByNameOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2986,6 +3440,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_PET_BY_NAME_OPERATION)]
     public function getPetByNameWithStreamingResponse(string $name, GetPetByNameOptions $options): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -2995,8 +3450,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about getPetByNote. */
+    private const array GET_PET_BY_NOTE_OPERATION = [
+        'operationId' => 'getPetByNote',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/byNote',
+        'tags' => ['pet'],
+        'summary' => 'Look up a pet by note (required query parameters whose value may be null)',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Look up a pet by note (required query parameters whose value may be null)
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetByNoteOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -3004,6 +3474,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_PET_BY_NOTE_OPERATION)]
     public function getPetByNote(GetPetByNoteOptions $options): \PetstoreClient\Models\Pet
     {
         $apiResult = $this->getPetByNoteWithHttpInfo($options);
@@ -3028,6 +3499,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetByNoteOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3037,6 +3510,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_PET_BY_NOTE_OPERATION)]
     public function getPetByNoteWithHttpInfo(GetPetByNoteOptions $options): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\Pet> $result */
@@ -3110,8 +3584,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'getPetByNote',
-            'urlTemplate' => '/pet/byNote',
+            'metadata' => OperationMetadata::fromArray(self::GET_PET_BY_NOTE_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options->requestUrl,
@@ -3123,12 +3596,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getPetByNote and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetByNoteOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_PET_BY_NOTE_OPERATION)]
     public function getPetByNoteAsRequest(GetPetByNoteOptions $options): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetPetByNote($options));
@@ -3137,6 +3613,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs getPetByNote and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetByNoteOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3144,6 +3622,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_PET_BY_NOTE_OPERATION)]
     public function getPetByNoteWithStreamingResponse(GetPetByNoteOptions $options): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfGetPetByNote($options)))->data;
@@ -3152,8 +3631,24 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about getPetPassport. */
+    private const array GET_PET_PASSPORT_OPERATION = [
+        'operationId' => 'getPetPassport',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}/passport',
+        'tags' => ['pet'],
+        'summary' => 'Get the pet\'s passport',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => ['x-fern-availability' => '"beta"'],
+    ];
+
     /**
      * Get the pet's passport
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
+     * Extensions: x-fern-availability="beta"
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -3164,6 +3659,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_PASSPORT_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetPassport(int $petId, ?GetPetPassportOptions $options = null): \PetstoreClient\Models\PetPassport
     {
@@ -3188,6 +3684,9 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Get the pet's passport, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
+     * Extensions: x-fern-availability="beta"
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetPassportOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3198,6 +3697,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_PASSPORT_OPERATION)]
     public function getPetPassportWithHttpInfo(int $petId, ?GetPetPassportOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\PetPassport> $result */
@@ -3263,8 +3763,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'getPetPassport',
-            'urlTemplate' => '/pet/{petId}/passport',
+            'metadata' => OperationMetadata::fromArray(self::GET_PET_PASSPORT_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -3276,12 +3775,16 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getPetPassport and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
+     * Extensions: x-fern-availability="beta"
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetPassportOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_PET_PASSPORT_OPERATION)]
     public function getPetPassportAsRequest(int $petId, ?GetPetPassportOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetPetPassport($petId, $options));
@@ -3290,6 +3793,9 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs getPetPassport and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
+     * Extensions: x-fern-availability="beta"
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetPassportOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3298,6 +3804,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_PASSPORT_OPERATION)]
     public function getPetPassportWithStreamingResponse(int $petId, ?GetPetPassportOptions $options = null): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -3307,8 +3814,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about getPetPhoto. */
+    private const array GET_PET_PHOTO_OPERATION = [
+        'operationId' => 'getPetPhoto',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}/photos/{photoId}',
+        'tags' => ['pet'],
+        'summary' => 'Get a photo or its metadata',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Get a photo or its metadata
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetPhotoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3318,6 +3840,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_PHOTO_OPERATION)]
     public function getPetPhoto(int $petId, int $photoId, ?GetPetPhotoOptions $options = null): ByteStream
     {
         $apiResult = $this->getPetPhotoWithHttpInfo($petId, $photoId, $options);
@@ -3341,6 +3864,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Get a photo or its metadata, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetPhotoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3351,6 +3876,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_PHOTO_OPERATION)]
     public function getPetPhotoWithHttpInfo(int $petId, int $photoId, ?GetPetPhotoOptions $options = null): ApiResult
     {
         /** @var ApiResult<ByteStream> $result */
@@ -3426,8 +3952,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Photo not found'),
             ],
-            'operationId' => 'getPetPhoto',
-            'urlTemplate' => '/pet/{petId}/photos/{photoId}',
+            'metadata' => OperationMetadata::fromArray(self::GET_PET_PHOTO_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -3439,19 +3964,37 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getPetPhoto and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetPhotoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_PET_PHOTO_OPERATION)]
     public function getPetPhotoAsRequest(int $petId, int $photoId, ?GetPetPhotoOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetPetPhoto($petId, $photoId, $options));
     }
 
+    /** What the specification says about getPetPhoto_jpeg. */
+    private const array GET_PET_PHOTO_JPEG_OPERATION = [
+        'operationId' => 'getPetPhoto_jpeg',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}/photos/{photoId}',
+        'tags' => ['pet'],
+        'summary' => 'Get a photo or its metadata',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Get a photo or its metadata
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetPhotoJpegOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3461,6 +4004,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_PHOTO_JPEG_OPERATION)]
     public function getPetPhotoJpeg(int $petId, int $photoId, ?GetPetPhotoJpegOptions $options = null): ByteStream
     {
         $apiResult = $this->getPetPhotoJpegWithHttpInfo($petId, $photoId, $options);
@@ -3484,6 +4028,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Get a photo or its metadata, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetPhotoJpegOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3494,6 +4040,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_PHOTO_JPEG_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetPhotoJpegWithHttpInfo(int $petId, int $photoId, ?GetPetPhotoJpegOptions $options = null): ApiResult
     {
@@ -3570,8 +4117,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Photo not found'),
             ],
-            'operationId' => 'getPetPhoto_jpeg',
-            'urlTemplate' => '/pet/{petId}/photos/{photoId}',
+            'metadata' => OperationMetadata::fromArray(self::GET_PET_PHOTO_JPEG_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -3583,20 +4129,38 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getPetPhotoJpeg and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetPhotoJpegOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_PET_PHOTO_JPEG_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetPhotoJpegAsRequest(int $petId, int $photoId, ?GetPetPhotoJpegOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetPetPhotoJpeg($petId, $photoId, $options));
     }
 
+    /** What the specification says about getPetPhoto_png. */
+    private const array GET_PET_PHOTO_PNG_OPERATION = [
+        'operationId' => 'getPetPhoto_png',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}/photos/{photoId}',
+        'tags' => ['pet'],
+        'summary' => 'Get a photo or its metadata',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Get a photo or its metadata
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetPhotoPngOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3606,6 +4170,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_PHOTO_PNG_OPERATION)]
     public function getPetPhotoPng(int $petId, int $photoId, ?GetPetPhotoPngOptions $options = null): ByteStream
     {
         $apiResult = $this->getPetPhotoPngWithHttpInfo($petId, $photoId, $options);
@@ -3629,6 +4194,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Get a photo or its metadata, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetPhotoPngOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3639,6 +4206,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_PHOTO_PNG_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetPhotoPngWithHttpInfo(int $petId, int $photoId, ?GetPetPhotoPngOptions $options = null): ApiResult
     {
@@ -3715,8 +4283,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Photo not found'),
             ],
-            'operationId' => 'getPetPhoto_png',
-            'urlTemplate' => '/pet/{petId}/photos/{photoId}',
+            'metadata' => OperationMetadata::fromArray(self::GET_PET_PHOTO_PNG_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -3728,20 +4295,38 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getPetPhotoPng and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetPhotoPngOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_PET_PHOTO_PNG_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetPhotoPngAsRequest(int $petId, int $photoId, ?GetPetPhotoPngOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetPetPhotoPng($petId, $photoId, $options));
     }
 
+    /** What the specification says about getPetSummary. */
+    private const array GET_PET_SUMMARY_OPERATION = [
+        'operationId' => 'getPetSummary',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}/summary/{asOf}',
+        'tags' => ['pet'],
+        'summary' => 'Get a <plain> "text" summary & it\'s short',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Get a <plain> "text" summary & it's short
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * Returns '''plain''' text for /pets/#{id} and <b> & "c" it's done
      *
      * Response 200 example: Example
@@ -3755,6 +4340,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_SUMMARY_OPERATION)]
     public function getPetSummary(int $petId, \DateTime $asOf, GetPetSummaryOptions $options): string
     {
         $apiResult = $this->getPetSummaryWithHttpInfo($petId, $asOf, $options);
@@ -3778,6 +4364,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Get a <plain> "text" summary & it's short, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param \DateTime $asOf Summary date, sent as a matrix-style path segment (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -3789,6 +4377,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_SUMMARY_OPERATION)]
     public function getPetSummaryWithHttpInfo(int $petId, \DateTime $asOf, GetPetSummaryOptions $options): ApiResult
     {
         /** @var ApiResult<string> $result */
@@ -3900,8 +4489,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'getPetSummary',
-            'urlTemplate' => '/pet/{petId}/summary/{asOf}',
+            'metadata' => OperationMetadata::fromArray(self::GET_PET_SUMMARY_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options->requestUrl,
@@ -3913,6 +4501,8 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getPetSummary and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param \DateTime $asOf Summary date, sent as a matrix-style path segment (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -3920,6 +4510,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_PET_SUMMARY_OPERATION)]
     public function getPetSummaryAsRequest(int $petId, \DateTime $asOf, GetPetSummaryOptions $options): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetPetSummary($petId, $asOf, $options));
@@ -3928,6 +4519,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs getPetSummary and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param \DateTime $asOf Summary date, sent as a matrix-style path segment (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -3937,6 +4530,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::GET_PET_SUMMARY_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetSummaryWithStreamingResponse(int $petId, \DateTime $asOf, GetPetSummaryOptions $options): ByteStream
     {
@@ -3947,8 +4541,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about getPetTag. */
+    private const array GET_PET_TAG_OPERATION = [
+        'operationId' => 'getPetTag',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}/tag/{tagName}',
+        'tags' => ['pet'],
+        'summary' => 'Get a tag for a pet',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Get a tag for a pet
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetTagOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -3956,6 +4565,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_PET_TAG_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetTag(int $petId, string $tagName, ?GetPetTagOptions $options = null): \PetstoreClient\Models\Pet
     {
@@ -3980,6 +4590,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Get a tag for a pet, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetTagOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -3989,6 +4601,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_PET_TAG_OPERATION)]
     public function getPetTagWithHttpInfo(int $petId, string $tagName, ?GetPetTagOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\Pet> $result */
@@ -4175,8 +4788,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'getPetTag',
-            'urlTemplate' => '/pet/{petId}/tag/{tagName}',
+            'metadata' => OperationMetadata::fromArray(self::GET_PET_TAG_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -4188,12 +4800,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getPetTag and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetTagOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_PET_TAG_OPERATION)]
     public function getPetTagAsRequest(int $petId, string $tagName, ?GetPetTagOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfGetPetTag($petId, $tagName, $options));
@@ -4202,6 +4817,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs getPetTag and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetPetTagOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4209,6 +4826,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_PET_TAG_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getPetTagWithStreamingResponse(int $petId, string $tagName, ?GetPetTagOptions $options = null): ByteStream
     {
@@ -4219,8 +4837,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about getStagingPetInfo. */
+    private const array GET_STAGING_PET_INFO_OPERATION = [
+        'operationId' => 'getStagingPetInfo',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}/staging',
+        'tags' => ['pet'],
+        'summary' => 'Get staging pet info',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Get staging pet info
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * @param GetStagingPetInfoServer|null $server The server to send the request to, or null for the default.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetStagingPetInfoOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4229,6 +4862,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_STAGING_PET_INFO_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getStagingPetInfo(int $petId, ?GetStagingPetInfoServer $server = null, ?GetStagingPetInfoOptions $options = null): \PetstoreClient\Models\Pet
     {
@@ -4253,6 +4887,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Get staging pet info, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param GetStagingPetInfoServer|null $server The server to send the request to, or null for the default.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -4263,6 +4899,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_STAGING_PET_INFO_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getStagingPetInfoWithHttpInfo(int $petId, ?GetStagingPetInfoServer $server = null, ?GetStagingPetInfoOptions $options = null): ApiResult
     {
@@ -4334,8 +4971,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'getStagingPetInfo',
-            'urlTemplate' => '/pet/{petId}/staging',
+            'metadata' => OperationMetadata::fromArray(self::GET_STAGING_PET_INFO_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -4347,6 +4983,8 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of getStagingPetInfo and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param GetStagingPetInfoServer|null $server The server to send the request to, or null for the default.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -4354,6 +4992,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::GET_STAGING_PET_INFO_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getStagingPetInfoAsRequest(int $petId, ?GetStagingPetInfoServer $server = null, ?GetStagingPetInfoOptions $options = null): BuiltRequest
     {
@@ -4363,6 +5002,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs getStagingPetInfo and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param GetStagingPetInfoServer|null $server The server to send the request to, or null for the default.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -4371,6 +5012,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::GET_STAGING_PET_INFO_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function getStagingPetInfoWithStreamingResponse(int $petId, ?GetStagingPetInfoServer $server = null, ?GetStagingPetInfoOptions $options = null): ByteStream
     {
@@ -4381,8 +5023,22 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about listPetArchive. */
+    private const array LIST_PET_ARCHIVE_OPERATION = [
+        'operationId' => 'listPetArchive',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/archive',
+        'tags' => ['pet'],
+        'summary' => 'Lists archived pets; it looks paged, and the generator option says it is not',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Lists archived pets; it looks paged, and the generator option says it is not
+     * Tags: pet
+     * Security: petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetArchiveOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -4390,6 +5046,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_ARCHIVE_OPERATION)]
     public function listPetArchive(?ListPetArchiveOptions $options = null): \PetstoreClient\Models\PetArchivePage
     {
         $apiResult = $this->listPetArchiveWithHttpInfo($options);
@@ -4414,6 +5071,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetArchiveOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4423,6 +5082,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_ARCHIVE_OPERATION)]
     public function listPetArchiveWithHttpInfo(?ListPetArchiveOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\PetArchivePage> $result */
@@ -4485,8 +5145,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'listPetArchive',
-            'urlTemplate' => '/pet/archive',
+            'metadata' => OperationMetadata::fromArray(self::LIST_PET_ARCHIVE_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -4498,12 +5157,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of listPetArchive and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetArchiveOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::LIST_PET_ARCHIVE_OPERATION)]
     public function listPetArchiveAsRequest(?ListPetArchiveOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfListPetArchive($options));
@@ -4512,6 +5174,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs listPetArchive and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetArchiveOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4519,6 +5183,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_ARCHIVE_OPERATION)]
     public function listPetArchiveWithStreamingResponse(?ListPetArchiveOptions $options = null): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfListPetArchive($options)))->data;
@@ -4527,8 +5192,22 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about listPetCatalog. */
+    private const array LIST_PET_CATALOG_OPERATION = [
+        'operationId' => 'listPetCatalog',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/catalog',
+        'tags' => ['pet'],
+        'summary' => 'Lists the pet catalog one page at a time with a next-cursor token',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Lists the pet catalog one page at a time with a next-cursor token
+     * Tags: pet
+     * Security: petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetCatalogOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -4536,6 +5215,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_CATALOG_OPERATION)]
     public function listPetCatalog(?ListPetCatalogOptions $options = null): \PetstoreClient\Models\PetCatalogPage
     {
         $apiResult = $this->listPetCatalogWithHttpInfo($options);
@@ -4559,6 +5239,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetCatalogOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4568,6 +5250,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_CATALOG_OPERATION)]
     public function listPetCatalogWithHttpInfo(?ListPetCatalogOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\PetCatalogPage> $result */
@@ -4653,8 +5336,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'listPetCatalog',
-            'urlTemplate' => '/pet/catalog',
+            'metadata' => OperationMetadata::fromArray(self::LIST_PET_CATALOG_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -4666,12 +5348,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of listPetCatalog and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetCatalogOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::LIST_PET_CATALOG_OPERATION)]
     public function listPetCatalogAsRequest(?ListPetCatalogOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfListPetCatalog($options));
@@ -4680,6 +5365,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs listPetCatalog and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetCatalogOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4687,6 +5374,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_CATALOG_OPERATION)]
     public function listPetCatalogWithStreamingResponse(?ListPetCatalogOptions $options = null): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfListPetCatalog($options)))->data;
@@ -4697,6 +5385,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists the pet catalog one page at a time with a next-cursor token
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * Returns the items as a lazy {@see Paginator}: no request is sent until you first read an item or a
      * page, and each next page is requested only when you ask for more. Every page is an ordinary call of
@@ -4713,6 +5403,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
      * @throws \PetstoreClient\Errors\CancelledException when a page request is cancelled
      */
+    #[OperationDetails(self::LIST_PET_CATALOG_OPERATION)]
     public function listPetCatalogPages(?ListPetCatalogOptions $options = null): Paginator
     {
         $pageOptions = $options ?? new ListPetCatalogOptions();
@@ -4731,8 +5422,22 @@ class PetApi extends BaseApi implements PetApiInterface
         return $pages;
     }
 
+    /** What the specification says about listPetEvents. */
+    private const array LIST_PET_EVENTS_OPERATION = [
+        'operationId' => 'listPetEvents',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/events',
+        'tags' => ['pet'],
+        'summary' => 'Lists pet events; only the generator option says it is paged',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Lists pet events; only the generator option says it is paged
+     * Tags: pet
+     * Security: petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetEventsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -4740,6 +5445,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_EVENTS_OPERATION)]
     public function listPetEvents(?ListPetEventsOptions $options = null): \PetstoreClient\Models\PetEventPage
     {
         $apiResult = $this->listPetEventsWithHttpInfo($options);
@@ -4763,6 +5469,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists pet events; only the generator option says it is paged, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetEventsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4772,6 +5480,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_EVENTS_OPERATION)]
     public function listPetEventsWithHttpInfo(?ListPetEventsOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\PetEventPage> $result */
@@ -4834,8 +5543,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'listPetEvents',
-            'urlTemplate' => '/pet/events',
+            'metadata' => OperationMetadata::fromArray(self::LIST_PET_EVENTS_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -4847,12 +5555,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of listPetEvents and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetEventsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::LIST_PET_EVENTS_OPERATION)]
     public function listPetEventsAsRequest(?ListPetEventsOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfListPetEvents($options));
@@ -4861,6 +5572,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs listPetEvents and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetEventsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4868,6 +5581,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_EVENTS_OPERATION)]
     public function listPetEventsWithStreamingResponse(?ListPetEventsOptions $options = null): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfListPetEvents($options)))->data;
@@ -4878,6 +5592,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists pet events; only the generator option says it is paged
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * Returns the items as a lazy {@see Paginator}: no request is sent until you first read an item or a
      * page, and each next page is requested only when you ask for more. Every page is an ordinary call of
@@ -4894,6 +5610,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
      * @throws \PetstoreClient\Errors\CancelledException when a page request is cancelled
      */
+    #[OperationDetails(self::LIST_PET_EVENTS_OPERATION)]
     public function listPetEventsPages(?ListPetEventsOptions $options = null): Paginator
     {
         $pageOptions = $options ?? new ListPetEventsOptions();
@@ -4912,8 +5629,22 @@ class PetApi extends BaseApi implements PetApiInterface
         return $pages;
     }
 
+    /** What the specification says about listPetFeed. */
+    private const array LIST_PET_FEED_OPERATION = [
+        'operationId' => 'listPetFeed',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/feed',
+        'tags' => ['pet'],
+        'summary' => 'Lists the pet feed one page at a time with a Link header',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Lists the pet feed one page at a time with a Link header
+     * Tags: pet
+     * Security: petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetFeedOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return \Ds\Vector<\PetstoreClient\Models\Pet>
@@ -4922,6 +5653,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_FEED_OPERATION)]
     public function listPetFeed(?ListPetFeedOptions $options = null): \Ds\Vector
     {
         $apiResult = $this->listPetFeedWithHttpInfo($options);
@@ -4945,6 +5677,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetFeedOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4954,6 +5688,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_FEED_OPERATION)]
     public function listPetFeedWithHttpInfo(?ListPetFeedOptions $options = null): ApiResult
     {
         return $this->listPetFeedPage($options, null);
@@ -5031,8 +5766,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'listPetFeed',
-            'urlTemplate' => '/pet/feed',
+            'metadata' => OperationMetadata::fromArray(self::LIST_PET_FEED_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -5044,12 +5778,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of listPetFeed and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetFeedOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::LIST_PET_FEED_OPERATION)]
     public function listPetFeedAsRequest(?ListPetFeedOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfListPetFeed($options));
@@ -5058,6 +5795,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs listPetFeed and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetFeedOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5065,6 +5804,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_FEED_OPERATION)]
     public function listPetFeedWithStreamingResponse(?ListPetFeedOptions $options = null): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfListPetFeed($options)))->data;
@@ -5075,6 +5815,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists the pet feed one page at a time with a Link header
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * Returns the items as a lazy {@see Paginator}: no request is sent until you first read an item or a
      * page, and each next page is requested only when you ask for more. Every page is an ordinary call of
@@ -5090,6 +5832,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
      * @throws \PetstoreClient\Errors\CancelledException when a page request is cancelled
      */
+    #[OperationDetails(self::LIST_PET_FEED_OPERATION)]
     public function listPetFeedPages(?ListPetFeedOptions $options = null): Paginator
     {
         $pageOptions = $options ?? new ListPetFeedOptions();
@@ -5105,8 +5848,22 @@ class PetApi extends BaseApi implements PetApiInterface
         return $pages;
     }
 
+    /** What the specification says about listPetMatches. */
+    private const array LIST_PET_MATCHES_OPERATION = [
+        'operationId' => 'listPetMatches',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/matches',
+        'tags' => ['pet'],
+        'summary' => 'Finds pets and their owners; two lists make it ambiguous, so it is not paged',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Finds pets and their owners; two lists make it ambiguous, so it is not paged
+     * Tags: pet
+     * Security: petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetMatchesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -5114,6 +5871,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_MATCHES_OPERATION)]
     public function listPetMatches(?ListPetMatchesOptions $options = null): \PetstoreClient\Models\PetMatchPage
     {
         $apiResult = $this->listPetMatchesWithHttpInfo($options);
@@ -5138,6 +5896,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetMatchesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5147,6 +5907,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_MATCHES_OPERATION)]
     public function listPetMatchesWithHttpInfo(?ListPetMatchesOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\PetMatchPage> $result */
@@ -5209,8 +5970,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'listPetMatches',
-            'urlTemplate' => '/pet/matches',
+            'metadata' => OperationMetadata::fromArray(self::LIST_PET_MATCHES_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -5222,12 +5982,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of listPetMatches and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetMatchesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::LIST_PET_MATCHES_OPERATION)]
     public function listPetMatchesAsRequest(?ListPetMatchesOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfListPetMatches($options));
@@ -5236,6 +5999,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs listPetMatches and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetMatchesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5243,6 +6008,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_MATCHES_OPERATION)]
     public function listPetMatchesWithStreamingResponse(?ListPetMatchesOptions $options = null): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfListPetMatches($options)))->data;
@@ -5251,8 +6017,22 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about listPetNextUrl. */
+    private const array LIST_PET_NEXT_URL_OPERATION = [
+        'operationId' => 'listPetNextUrl',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/next',
+        'tags' => ['pet'],
+        'summary' => 'Lists pets with the URL of the next page in the body',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Lists pets with the URL of the next page in the body
+     * Tags: pet
+     * Security: petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetNextUrlOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -5260,6 +6040,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_NEXT_URL_OPERATION)]
     public function listPetNextUrl(?ListPetNextUrlOptions $options = null): \PetstoreClient\Models\PetNextUrlPage
     {
         $apiResult = $this->listPetNextUrlWithHttpInfo($options);
@@ -5283,6 +6064,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists pets with the URL of the next page in the body, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetNextUrlOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5292,6 +6075,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_NEXT_URL_OPERATION)]
     public function listPetNextUrlWithHttpInfo(?ListPetNextUrlOptions $options = null): ApiResult
     {
         return $this->listPetNextUrlPage($options, null);
@@ -5369,8 +6153,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'listPetNextUrl',
-            'urlTemplate' => '/pet/next',
+            'metadata' => OperationMetadata::fromArray(self::LIST_PET_NEXT_URL_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -5382,12 +6165,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of listPetNextUrl and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetNextUrlOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::LIST_PET_NEXT_URL_OPERATION)]
     public function listPetNextUrlAsRequest(?ListPetNextUrlOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfListPetNextUrl($options));
@@ -5396,6 +6182,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs listPetNextUrl and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetNextUrlOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5403,6 +6191,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_NEXT_URL_OPERATION)]
     public function listPetNextUrlWithStreamingResponse(?ListPetNextUrlOptions $options = null): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfListPetNextUrl($options)))->data;
@@ -5413,6 +6202,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists pets with the URL of the next page in the body
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * Returns the items as a lazy {@see Paginator}: no request is sent until you first read an item or a
      * page, and each next page is requested only when you ask for more. Every page is an ordinary call of
@@ -5428,6 +6219,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
      * @throws \PetstoreClient\Errors\CancelledException when a page request is cancelled
      */
+    #[OperationDetails(self::LIST_PET_NEXT_URL_OPERATION)]
     public function listPetNextUrlPages(?ListPetNextUrlOptions $options = null): Paginator
     {
         $pageOptions = $options ?? new ListPetNextUrlOptions();
@@ -5444,8 +6236,25 @@ class PetApi extends BaseApi implements PetApiInterface
         return $pages;
     }
 
+    /** What the specification says about listPetNotes. */
+    private const array LIST_PET_NOTES_OPERATION = [
+        'operationId' => 'listPetNotes',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/notes',
+        'tags' => ['pet'],
+        'summary' => 'Lists pet notes; the names are not a known cursor, a vendor hint says it is paged',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'extensions' => ['x-fern-pagination' => '{"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}'],
+    ];
+
     /**
      * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+     * Tags: pet
+     * Security: petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetNotesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -5453,6 +6262,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_NOTES_OPERATION)]
     public function listPetNotes(?ListPetNotesOptions $options = null): \PetstoreClient\Models\PetNotePage
     {
         $apiResult = $this->listPetNotesWithHttpInfo($options);
@@ -5477,6 +6287,10 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetNotesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5486,6 +6300,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_NOTES_OPERATION)]
     public function listPetNotesWithHttpInfo(?ListPetNotesOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\PetNotePage> $result */
@@ -5548,8 +6363,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'listPetNotes',
-            'urlTemplate' => '/pet/notes',
+            'metadata' => OperationMetadata::fromArray(self::LIST_PET_NOTES_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -5561,12 +6375,17 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of listPetNotes and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetNotesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::LIST_PET_NOTES_OPERATION)]
     public function listPetNotesAsRequest(?ListPetNotesOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfListPetNotes($options));
@@ -5575,6 +6394,10 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs listPetNotes and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetNotesOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5582,6 +6405,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_NOTES_OPERATION)]
     public function listPetNotesWithStreamingResponse(?ListPetNotesOptions $options = null): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfListPetNotes($options)))->data;
@@ -5592,6 +6416,10 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+     * Tags: pet
+     * Security: petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
      *
      * Returns the items as a lazy {@see Paginator}: no request is sent until you first read an item or a
      * page, and each next page is requested only when you ask for more. Every page is an ordinary call of
@@ -5608,6 +6436,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
      * @throws \PetstoreClient\Errors\CancelledException when a page request is cancelled
      */
+    #[OperationDetails(self::LIST_PET_NOTES_OPERATION)]
     public function listPetNotesPages(?ListPetNotesOptions $options = null): Paginator
     {
         $pageOptions = $options ?? new ListPetNotesOptions();
@@ -5626,8 +6455,22 @@ class PetApi extends BaseApi implements PetApiInterface
         return $pages;
     }
 
+    /** What the specification says about listPetOffsets. */
+    private const array LIST_PET_OFFSETS_OPERATION = [
+        'operationId' => 'listPetOffsets',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/offsets',
+        'tags' => ['pet'],
+        'summary' => 'Lists pets by offset and limit; the list ends on an empty page',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Lists pets by offset and limit; the list ends on an empty page
+     * Tags: pet
+     * Security: petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetOffsetsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -5635,6 +6478,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_OFFSETS_OPERATION)]
     public function listPetOffsets(?ListPetOffsetsOptions $options = null): \PetstoreClient\Models\PetOffsetPage
     {
         $apiResult = $this->listPetOffsetsWithHttpInfo($options);
@@ -5658,6 +6502,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetOffsetsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5667,6 +6513,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_OFFSETS_OPERATION)]
     public function listPetOffsetsWithHttpInfo(?ListPetOffsetsOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\PetOffsetPage> $result */
@@ -5740,8 +6587,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'listPetOffsets',
-            'urlTemplate' => '/pet/offsets',
+            'metadata' => OperationMetadata::fromArray(self::LIST_PET_OFFSETS_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -5753,12 +6599,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of listPetOffsets and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetOffsetsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::LIST_PET_OFFSETS_OPERATION)]
     public function listPetOffsetsAsRequest(?ListPetOffsetsOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfListPetOffsets($options));
@@ -5767,6 +6616,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs listPetOffsets and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetOffsetsOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5774,6 +6625,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_OFFSETS_OPERATION)]
     public function listPetOffsetsWithStreamingResponse(?ListPetOffsetsOptions $options = null): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfListPetOffsets($options)))->data;
@@ -5784,6 +6636,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists pets by offset and limit; the list ends on an empty page
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * Returns the items as a lazy {@see Paginator}: no request is sent until you first read an item or a
      * page, and each next page is requested only when you ask for more. Every page is an ordinary call of
@@ -5800,6 +6654,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
      * @throws \PetstoreClient\Errors\CancelledException when a page request is cancelled
      */
+    #[OperationDetails(self::LIST_PET_OFFSETS_OPERATION)]
     public function listPetOffsetsPages(?ListPetOffsetsOptions $options = null): Paginator
     {
         $pageOptions = $options ?? new ListPetOffsetsOptions();
@@ -5817,8 +6672,22 @@ class PetApi extends BaseApi implements PetApiInterface
         return $pages;
     }
 
+    /** What the specification says about listPetPageNumbers. */
+    private const array LIST_PET_PAGE_NUMBERS_OPERATION = [
+        'operationId' => 'listPetPageNumbers',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/pages',
+        'tags' => ['pet'],
+        'summary' => 'Lists pets one numbered page at a time; the list ends on an empty page',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Lists pets one numbered page at a time; the list ends on an empty page
+     * Tags: pet
+     * Security: petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetPageNumbersOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -5826,6 +6695,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_PAGE_NUMBERS_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function listPetPageNumbers(?ListPetPageNumbersOptions $options = null): \PetstoreClient\Models\PetPageNumberPage
     {
@@ -5850,6 +6720,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetPageNumbersOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5859,6 +6731,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_PAGE_NUMBERS_OPERATION)]
     public function listPetPageNumbersWithHttpInfo(?ListPetPageNumbersOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\PetPageNumberPage> $result */
@@ -5932,8 +6805,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'listPetPageNumbers',
-            'urlTemplate' => '/pet/pages',
+            'metadata' => OperationMetadata::fromArray(self::LIST_PET_PAGE_NUMBERS_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -5945,12 +6817,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of listPetPageNumbers and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetPageNumbersOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::LIST_PET_PAGE_NUMBERS_OPERATION)]
     public function listPetPageNumbersAsRequest(?ListPetPageNumbersOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfListPetPageNumbers($options));
@@ -5959,6 +6834,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs listPetPageNumbers and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetPageNumbersOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5966,6 +6843,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PET_PAGE_NUMBERS_OPERATION)]
     public function listPetPageNumbersWithStreamingResponse(?ListPetPageNumbersOptions $options = null): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -5977,6 +6855,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists pets one numbered page at a time; the list ends on an empty page
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * Returns the items as a lazy {@see Paginator}: no request is sent until you first read an item or a
      * page, and each next page is requested only when you ask for more. Every page is an ordinary call of
@@ -5993,6 +6873,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
      * @throws \PetstoreClient\Errors\CancelledException when a page request is cancelled
      */
+    #[OperationDetails(self::LIST_PET_PAGE_NUMBERS_OPERATION)]
     public function listPetPageNumbersPages(?ListPetPageNumbersOptions $options = null): Paginator
     {
         $pageOptions = $options ?? new ListPetPageNumbersOptions();
@@ -6010,8 +6891,22 @@ class PetApi extends BaseApi implements PetApiInterface
         return $pages;
     }
 
+    /** What the specification says about listPetsAfter. */
+    private const array LIST_PETS_AFTER_OPERATION = [
+        'operationId' => 'listPetsAfter',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/after',
+        'tags' => ['pet'],
+        'summary' => 'Lists pets after the id of the last one; the has_more flag says when the list ends',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Lists pets after the id of the last one; the has_more flag says when the list ends
+     * Tags: pet
+     * Security: petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetsAfterOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -6019,6 +6914,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PETS_AFTER_OPERATION)]
     public function listPetsAfter(?ListPetsAfterOptions $options = null): \PetstoreClient\Models\PetAfterPage
     {
         $apiResult = $this->listPetsAfterWithHttpInfo($options);
@@ -6043,6 +6939,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetsAfterOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -6052,6 +6950,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PETS_AFTER_OPERATION)]
     public function listPetsAfterWithHttpInfo(?ListPetsAfterOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\PetAfterPage> $result */
@@ -6126,8 +7025,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'listPetsAfter',
-            'urlTemplate' => '/pet/after',
+            'metadata' => OperationMetadata::fromArray(self::LIST_PETS_AFTER_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -6139,12 +7037,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of listPetsAfter and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetsAfterOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::LIST_PETS_AFTER_OPERATION)]
     public function listPetsAfterAsRequest(?ListPetsAfterOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfListPetsAfter($options));
@@ -6153,6 +7054,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs listPetsAfter and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ListPetsAfterOptions|null $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -6160,6 +7063,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::LIST_PETS_AFTER_OPERATION)]
     public function listPetsAfterWithStreamingResponse(?ListPetsAfterOptions $options = null): ByteStream
     {
         $stream = $this->invokeApiForStream(...self::invokeApiArguments($this->callOfListPetsAfter($options)))->data;
@@ -6170,6 +7074,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Lists pets after the id of the last one; the has_more flag says when the list ends
+     * Tags: pet
+     * Security: petStoreBearer
      *
      * Returns the items as a lazy {@see Paginator}: no request is sent until you first read an item or a
      * page, and each next page is requested only when you ask for more. Every page is an ordinary call of
@@ -6186,6 +7092,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
      * @throws \PetstoreClient\Errors\CancelledException when a page request is cancelled
      */
+    #[OperationDetails(self::LIST_PETS_AFTER_OPERATION)]
     public function listPetsAfterPages(?ListPetsAfterOptions $options = null): Paginator
     {
         $pageOptions = $options ?? new ListPetsAfterOptions();
@@ -6204,8 +7111,21 @@ class PetApi extends BaseApi implements PetApiInterface
         return $pages;
     }
 
+    /** What the specification says about postNote. */
+    private const array POST_NOTE_OPERATION = [
+        'operationId' => 'postNote',
+        'method' => 'POST',
+        'urlTemplate' => '/notes',
+        'tags' => ['pet'],
+        'summary' => 'Post a note in either JSON or XML',
+        'deprecated' => false,
+        'security' => [],
+        'extensions' => [],
+    ];
+
     /**
      * Post a note in either JSON or XML
+     * Tags: pet
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PostNoteOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -6213,6 +7133,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::POST_NOTE_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function postNote(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null): void
     {
@@ -6221,6 +7142,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Post a note in either JSON or XML, with its status code, headers and body.
+     * Tags: pet
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PostNoteOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -6230,6 +7152,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::POST_NOTE_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function postNoteWithHttpInfo(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null): ApiResult
     {
@@ -6284,8 +7207,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [],
             'errorSchemas' => [],
-            'operationId' => 'postNote',
-            'urlTemplate' => '/notes',
+            'metadata' => OperationMetadata::fromArray(self::POST_NOTE_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -6297,20 +7219,35 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of postNote and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PostNoteOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::POST_NOTE_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function postNoteAsRequest(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfPostNote($postNoteRequest, $options));
     }
 
+    /** What the specification says about postNote_xml. */
+    private const array POST_NOTE_XML_OPERATION = [
+        'operationId' => 'postNote_xml',
+        'method' => 'POST',
+        'urlTemplate' => '/notes',
+        'tags' => ['pet'],
+        'summary' => 'Post a note in either JSON or XML',
+        'deprecated' => false,
+        'security' => [],
+        'extensions' => [],
+    ];
+
     /**
      * Post a note in either JSON or XML
+     * Tags: pet
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PostNoteXmlOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -6318,6 +7255,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::POST_NOTE_XML_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function postNoteXml(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteXmlOptions $options = null): void
     {
@@ -6326,6 +7264,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Post a note in either JSON or XML, with its status code, headers and body.
+     * Tags: pet
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PostNoteXmlOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -6335,6 +7274,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::POST_NOTE_XML_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function postNoteXmlWithHttpInfo(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteXmlOptions $options = null): ApiResult
     {
@@ -6389,8 +7329,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [],
             'errorSchemas' => [],
-            'operationId' => 'postNote_xml',
-            'urlTemplate' => '/notes',
+            'metadata' => OperationMetadata::fromArray(self::POST_NOTE_XML_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -6402,20 +7341,36 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of postNoteXml and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param PostNoteXmlOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::POST_NOTE_XML_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function postNoteXmlAsRequest(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteXmlOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfPostNoteXml($postNoteRequest, $options));
     }
 
+    /** What the specification says about readPetAsMachine. */
+    private const array READ_PET_AS_MACHINE_OPERATION = [
+        'operationId' => 'readPetAsMachine',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/{petId}/machine-read',
+        'tags' => ['pet'],
+        'summary' => 'Reads a pet as a machine client',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'machineAuth', 'scopes' => ['pets:read']]]],
+        'extensions' => [],
+    ];
+
     /**
      * Reads a pet as a machine client
+     * Tags: pet
+     * Security: machineAuth (pets:read)
      * Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
      * Requires the OAuth scopes `pets:read` of `machineAuth`.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -6426,6 +7381,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::READ_PET_AS_MACHINE_OPERATION)]
     public function readPetAsMachine(int $petId, ?ReadPetAsMachineOptions $options = null): \PetstoreClient\Models\Pet
     {
         $apiResult = $this->readPetAsMachineWithHttpInfo($petId, $options);
@@ -6449,6 +7405,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Reads a pet as a machine client, with its status code, headers and body.
+     * Tags: pet
+     * Security: machineAuth (pets:read)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ReadPetAsMachineOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -6459,6 +7417,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::READ_PET_AS_MACHINE_OPERATION)]
     public function readPetAsMachineWithHttpInfo(int $petId, ?ReadPetAsMachineOptions $options = null): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\Pet> $result */
@@ -6524,8 +7483,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'readPetAsMachine',
-            'urlTemplate' => '/pet/{petId}/machine-read',
+            'metadata' => OperationMetadata::fromArray(self::READ_PET_AS_MACHINE_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -6537,12 +7495,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of readPetAsMachine and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: machineAuth (pets:read)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ReadPetAsMachineOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::READ_PET_AS_MACHINE_OPERATION)]
     public function readPetAsMachineAsRequest(int $petId, ?ReadPetAsMachineOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfReadPetAsMachine($petId, $options));
@@ -6551,6 +7512,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs readPetAsMachine and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: machineAuth (pets:read)
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param ReadPetAsMachineOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -6559,6 +7522,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::READ_PET_AS_MACHINE_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function readPetAsMachineWithStreamingResponse(int $petId, ?ReadPetAsMachineOptions $options = null): ByteStream
     {
@@ -6569,8 +7533,24 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about recordPetCatalogEntry. */
+    private const array RECORD_PET_CATALOG_ENTRY_OPERATION = [
+        'operationId' => 'recordPetCatalogEntry',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/catalog-entries',
+        'tags' => ['pet'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'summary' => 'Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param RecordPetCatalogEntryOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -6578,6 +7558,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::RECORD_PET_CATALOG_ENTRY_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function recordPetCatalogEntry(int $petId, \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, ?RecordPetCatalogEntryOptions $options = null): void
     {
@@ -6588,6 +7569,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param RecordPetCatalogEntryOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -6597,6 +7580,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::RECORD_PET_CATALOG_ENTRY_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function recordPetCatalogEntryWithHttpInfo(int $petId, \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, ?RecordPetCatalogEntryOptions $options = null): ApiResult
     {
@@ -6663,8 +7647,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'recordPetCatalogEntry',
-            'urlTemplate' => '/pet/{petId}/catalog-entries',
+            'metadata' => OperationMetadata::fromArray(self::RECORD_PET_CATALOG_ENTRY_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -6676,12 +7659,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of recordPetCatalogEntry and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param RecordPetCatalogEntryOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::RECORD_PET_CATALOG_ENTRY_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function recordPetCatalogEntryAsRequest(int $petId, \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, ?RecordPetCatalogEntryOptions $options = null): BuiltRequest
     {
@@ -6689,8 +7675,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $this->invokeApiForRequest($this->callOfRecordPetCatalogEntry($petId, $petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, $options));
     }
 
+    /** What the specification says about registerPetWebhook. */
+    private const array REGISTER_PET_WEBHOOK_OPERATION = [
+        'operationId' => 'registerPetWebhook',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/webhooks',
+        'tags' => ['pet'],
+        'summary' => 'Registers a callback for a pet, with a uri query parameter and a required uri form field',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Registers a callback for a pet, with a uri query parameter and a required uri form field
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param RegisterPetWebhookOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -6698,6 +7699,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::REGISTER_PET_WEBHOOK_OPERATION)]
     public function registerPetWebhook(int $petId, RegisterPetWebhookOptions $options): void
     {
         $this->registerPetWebhookWithHttpInfo($petId, $options);
@@ -6706,6 +7708,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param RegisterPetWebhookOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -6715,6 +7719,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::REGISTER_PET_WEBHOOK_OPERATION)]
     public function registerPetWebhookWithHttpInfo(int $petId, RegisterPetWebhookOptions $options): ApiResult
     {
         /** @var ApiResult<null> $result */
@@ -6805,8 +7810,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'registerPetWebhook',
-            'urlTemplate' => '/pet/{petId}/webhooks',
+            'metadata' => OperationMetadata::fromArray(self::REGISTER_PET_WEBHOOK_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options->requestUrl,
@@ -6818,19 +7822,37 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of registerPetWebhook and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param RegisterPetWebhookOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::REGISTER_PET_WEBHOOK_OPERATION)]
     public function registerPetWebhookAsRequest(int $petId, RegisterPetWebhookOptions $options): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfRegisterPetWebhook($petId, $options));
     }
 
+    /** What the specification says about schedulePetReminder. */
+    private const array SCHEDULE_PET_REMINDER_OPERATION = [
+        'operationId' => 'schedulePetReminder',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/reminder',
+        'tags' => ['pet'],
+        'summary' => 'Schedule a reminder for a pet',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Schedule a reminder for a pet
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SchedulePetReminderOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -6839,6 +7861,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::SCHEDULE_PET_REMINDER_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function schedulePetReminder(int $petId, SchedulePetReminderOptions $options, \PetstoreClient\Models\PetLabel|null $petLabel = null): void
     {
@@ -6847,6 +7870,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Schedule a reminder for a pet, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SchedulePetReminderOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -6857,6 +7882,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::SCHEDULE_PET_REMINDER_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function schedulePetReminderWithHttpInfo(int $petId, SchedulePetReminderOptions $options, \PetstoreClient\Models\PetLabel|null $petLabel = null): ApiResult
     {
@@ -6947,8 +7973,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'schedulePetReminder',
-            'urlTemplate' => '/pet/{petId}/reminder',
+            'metadata' => OperationMetadata::fromArray(self::SCHEDULE_PET_REMINDER_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options->requestUrl,
@@ -6960,20 +7985,41 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of schedulePetReminder and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SchedulePetReminderOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::SCHEDULE_PET_REMINDER_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function schedulePetReminderAsRequest(int $petId, SchedulePetReminderOptions $options, \PetstoreClient\Models\PetLabel|null $petLabel = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfSchedulePetReminder($petId, $options, $petLabel));
     }
 
+    /** What the specification says about searchPetsByOwner. */
+    private const array SEARCH_PETS_BY_OWNER_OPERATION = [
+        'operationId' => 'searchPetsByOwner',
+        'method' => 'GET',
+        'urlTemplate' => '/pet/search',
+        'tags' => ['pet'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'summary' => 'Searches pets by owner; a required query sits beside optional array filters, and the list is paged',
+        'deprecated' => false,
+        'security' => [[['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'extensions' => ['x-fern-pagination' => '{"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}'],
+    ];
+
     /**
      * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+     * Tags: pet
+     * Security: petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchPetsByOwnerOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -6981,6 +8027,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::SEARCH_PETS_BY_OWNER_OPERATION)]
     public function searchPetsByOwner(SearchPetsByOwnerOptions $options): \PetstoreClient\Models\PetNotePage
     {
         $apiResult = $this->searchPetsByOwnerWithHttpInfo($options);
@@ -7005,6 +8052,10 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchPetsByOwnerOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -7014,6 +8065,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::SEARCH_PETS_BY_OWNER_OPERATION)]
     public function searchPetsByOwnerWithHttpInfo(SearchPetsByOwnerOptions $options): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\PetNotePage> $result */
@@ -7120,8 +8172,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options->rawBody,
             'securityRequirements' => [['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'searchPetsByOwner',
-            'urlTemplate' => '/pet/search',
+            'metadata' => OperationMetadata::fromArray(self::SEARCH_PETS_BY_OWNER_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options->requestUrl,
@@ -7133,12 +8184,17 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of searchPetsByOwner and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchPetsByOwnerOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::SEARCH_PETS_BY_OWNER_OPERATION)]
     public function searchPetsByOwnerAsRequest(SearchPetsByOwnerOptions $options): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfSearchPetsByOwner($options));
@@ -7147,6 +8203,10 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs searchPetsByOwner and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SearchPetsByOwnerOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -7154,6 +8214,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::SEARCH_PETS_BY_OWNER_OPERATION)]
     public function searchPetsByOwnerWithStreamingResponse(SearchPetsByOwnerOptions $options): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -7165,6 +8226,10 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+     * Tags: pet
+     * Security: petStoreBearer
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
      *
      * Returns the items as a lazy {@see Paginator}: no request is sent until you first read an item or a
      * page, and each next page is requested only when you ask for more. Every page is an ordinary call of
@@ -7181,6 +8246,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
      * @throws \PetstoreClient\Errors\CancelledException when a page request is cancelled
      */
+    #[OperationDetails(self::SEARCH_PETS_BY_OWNER_OPERATION)]
     public function searchPetsByOwnerPages(SearchPetsByOwnerOptions $options): Paginator
     {
         $pageOptions = $options;
@@ -7199,8 +8265,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $pages;
     }
 
+    /** What the specification says about setPetAvatar. */
+    private const array SET_PET_AVATAR_OPERATION = [
+        'operationId' => 'setPetAvatar',
+        'method' => 'PUT',
+        'urlTemplate' => '/pet/{petId}/avatar',
+        'tags' => ['pet'],
+        'summary' => 'Set the pet\'s profile photo',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Set the pet's profile photo
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -7211,6 +8292,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::SET_PET_AVATAR_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatar(int $petId, \PetstoreClient\Models\SetPetAvatarRequest $setPetAvatarRequest, ?SetPetAvatarOptions $options = null): void
     {
@@ -7219,6 +8301,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Set the pet's profile photo, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SetPetAvatarOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -7229,6 +8313,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::SET_PET_AVATAR_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarWithHttpInfo(int $petId, \PetstoreClient\Models\SetPetAvatarRequest $setPetAvatarRequest, ?SetPetAvatarOptions $options = null): ApiResult
     {
@@ -7296,8 +8381,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'setPetAvatar',
-            'urlTemplate' => '/pet/{petId}/avatar',
+            'metadata' => OperationMetadata::fromArray(self::SET_PET_AVATAR_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -7309,20 +8393,38 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of setPetAvatar and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SetPetAvatarOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::SET_PET_AVATAR_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarAsRequest(int $petId, \PetstoreClient\Models\SetPetAvatarRequest $setPetAvatarRequest, ?SetPetAvatarOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfSetPetAvatar($petId, $setPetAvatarRequest, $options));
     }
 
+    /** What the specification says about setPetAvatar_jpeg. */
+    private const array SET_PET_AVATAR_JPEG_OPERATION = [
+        'operationId' => 'setPetAvatar_jpeg',
+        'method' => 'PUT',
+        'urlTemplate' => '/pet/{petId}/avatar',
+        'tags' => ['pet'],
+        'summary' => 'Set the pet\'s profile photo',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Set the pet's profile photo
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -7333,6 +8435,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::SET_PET_AVATAR_JPEG_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarJpeg(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarJpegOptions $options = null): void
     {
@@ -7341,6 +8444,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Set the pet's profile photo, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SetPetAvatarJpegOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -7351,6 +8456,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::SET_PET_AVATAR_JPEG_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarJpegWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarJpegOptions $options = null): ApiResult
     {
@@ -7419,8 +8525,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'setPetAvatar_jpeg',
-            'urlTemplate' => '/pet/{petId}/avatar',
+            'metadata' => OperationMetadata::fromArray(self::SET_PET_AVATAR_JPEG_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -7432,20 +8537,38 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of setPetAvatarJpeg and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SetPetAvatarJpegOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::SET_PET_AVATAR_JPEG_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarJpegAsRequest(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarJpegOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfSetPetAvatarJpeg($petId, $body, $options));
     }
 
+    /** What the specification says about setPetAvatar_png. */
+    private const array SET_PET_AVATAR_PNG_OPERATION = [
+        'operationId' => 'setPetAvatar_png',
+        'method' => 'PUT',
+        'urlTemplate' => '/pet/{petId}/avatar',
+        'tags' => ['pet'],
+        'summary' => 'Set the pet\'s profile photo',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Set the pet's profile photo
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds ""' triple quotes.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -7456,6 +8579,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::SET_PET_AVATAR_PNG_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarPng(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarPngOptions $options = null): void
     {
@@ -7464,6 +8588,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Set the pet's profile photo, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SetPetAvatarPngOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -7474,6 +8600,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::SET_PET_AVATAR_PNG_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarPngWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarPngOptions $options = null): ApiResult
     {
@@ -7542,8 +8669,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'setPetAvatar_png',
-            'urlTemplate' => '/pet/{petId}/avatar',
+            'metadata' => OperationMetadata::fromArray(self::SET_PET_AVATAR_PNG_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -7555,20 +8681,38 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of setPetAvatarPng and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SetPetAvatarPngOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::SET_PET_AVATAR_PNG_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarPngAsRequest(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarPngOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfSetPetAvatarPng($petId, $body, $options));
     }
 
+    /** What the specification says about setPetAvatarThumbnail. */
+    private const array SET_PET_AVATAR_THUMBNAIL_OPERATION = [
+        'operationId' => 'setPetAvatarThumbnail',
+        'method' => 'PUT',
+        'urlTemplate' => '/pet/{petId}/avatar/thumbnail',
+        'tags' => ['pet'],
+        'summary' => 'Set the pet\'s avatar thumbnail as base64',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Set the pet's avatar thumbnail as base64
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -7579,6 +8723,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::SET_PET_AVATAR_THUMBNAIL_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarThumbnail(int $petId, \PetstoreClient\Models\SetPetAvatarThumbnailRequest $setPetAvatarThumbnailRequest, ?SetPetAvatarThumbnailOptions $options = null): void
     {
@@ -7587,6 +8732,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Set the pet's avatar thumbnail as base64, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SetPetAvatarThumbnailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -7597,6 +8744,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::SET_PET_AVATAR_THUMBNAIL_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarThumbnailWithHttpInfo(int $petId, \PetstoreClient\Models\SetPetAvatarThumbnailRequest $setPetAvatarThumbnailRequest, ?SetPetAvatarThumbnailOptions $options = null): ApiResult
     {
@@ -7665,8 +8813,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'setPetAvatarThumbnail',
-            'urlTemplate' => '/pet/{petId}/avatar/thumbnail',
+            'metadata' => OperationMetadata::fromArray(self::SET_PET_AVATAR_THUMBNAIL_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -7678,12 +8825,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of setPetAvatarThumbnail and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SetPetAvatarThumbnailOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::SET_PET_AVATAR_THUMBNAIL_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function setPetAvatarThumbnailAsRequest(int $petId, \PetstoreClient\Models\SetPetAvatarThumbnailRequest $setPetAvatarThumbnailRequest, ?SetPetAvatarThumbnailOptions $options = null): BuiltRequest
     {
@@ -7691,8 +8841,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $this->invokeApiForRequest($this->callOfSetPetAvatarThumbnail($petId, $setPetAvatarThumbnailRequest, $options));
     }
 
+    /** What the specification says about setPetPreferences. */
+    private const array SET_PET_PREFERENCES_OPERATION = [
+        'operationId' => 'setPetPreferences',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/preferences',
+        'tags' => ['pet'],
+        'summary' => 'Update a pet\'s notification preferences',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Update a pet's notification preferences
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -7703,6 +8868,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::SET_PET_PREFERENCES_OPERATION)]
     public function setPetPreferences(int $petId, SetPetPreferencesOptions $options): \PetstoreClient\Models\ApiResponse
     {
         $apiResult = $this->setPetPreferencesWithHttpInfo($petId, $options);
@@ -7726,6 +8892,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Update a pet's notification preferences, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SetPetPreferencesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -7736,6 +8904,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::SET_PET_PREFERENCES_OPERATION)]
     public function setPetPreferencesWithHttpInfo(int $petId, SetPetPreferencesOptions $options): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\ApiResponse> $result */
@@ -7857,8 +9026,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'setPetPreferences',
-            'urlTemplate' => '/pet/{petId}/preferences',
+            'metadata' => OperationMetadata::fromArray(self::SET_PET_PREFERENCES_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options->requestUrl,
@@ -7870,12 +9038,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of setPetPreferences and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SetPetPreferencesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::SET_PET_PREFERENCES_OPERATION)]
     public function setPetPreferencesAsRequest(int $petId, SetPetPreferencesOptions $options): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfSetPetPreferences($petId, $options));
@@ -7884,6 +9055,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs setPetPreferences and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param SetPetPreferencesOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -7892,6 +9065,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::SET_PET_PREFERENCES_OPERATION)]
     public function setPetPreferencesWithStreamingResponse(int $petId, SetPetPreferencesOptions $options): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -7901,8 +9075,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about updatePet. */
+    private const array UPDATE_PET_OPERATION = [
+        'operationId' => 'updatePet',
+        'method' => 'PUT',
+        'urlTemplate' => '/pet/{petId}',
+        'tags' => ['pet'],
+        'summary' => 'Update an existing pet',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Update an existing pet
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * @param int $petId ID of pet to update (required)
      * @param \PetstoreClient\Models\Pet $pet Pet object that needs to be updated (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -7914,6 +9103,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPDATE_PET_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function updatePet(int $petId, \PetstoreClient\Models\Pet $pet, ?UpdatePetOptions $options = null): \PetstoreClient\Models\Pet
     {
@@ -7938,6 +9128,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Update an existing pet, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param int $petId ID of pet to update (required)
      * @param \PetstoreClient\Models\Pet $pet Pet object that needs to be updated (required)
@@ -7951,6 +9143,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPDATE_PET_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function updatePetWithHttpInfo(int $petId, \PetstoreClient\Models\Pet $pet, ?UpdatePetOptions $options = null): ApiResult
     {
@@ -8021,8 +9214,7 @@ class PetApi extends BaseApi implements PetApiInterface
                 '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid ID supplied'),
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'updatePet',
-            'urlTemplate' => '/pet/{petId}',
+            'metadata' => OperationMetadata::fromArray(self::UPDATE_PET_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -8034,6 +9226,8 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of updatePet and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param int $petId ID of pet to update (required)
      * @param \PetstoreClient\Models\Pet $pet Pet object that needs to be updated (required)
@@ -8042,6 +9236,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::UPDATE_PET_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function updatePetAsRequest(int $petId, \PetstoreClient\Models\Pet $pet, ?UpdatePetOptions $options = null): BuiltRequest
     {
@@ -8051,6 +9246,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs updatePet and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param int $petId ID of pet to update (required)
      * @param \PetstoreClient\Models\Pet $pet Pet object that needs to be updated (required)
@@ -8062,6 +9259,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPDATE_PET_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function updatePetWithStreamingResponse(int $petId, \PetstoreClient\Models\Pet $pet, ?UpdatePetOptions $options = null): ByteStream
     {
@@ -8072,8 +9270,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about updatePetProfile. */
+    private const array UPDATE_PET_PROFILE_OPERATION = [
+        'operationId' => 'updatePetProfile',
+        'method' => 'PATCH',
+        'urlTemplate' => '/pet/{petId}/profile',
+        'tags' => ['pet'],
+        'summary' => 'Update a part of a pet\'s profile',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Update a part of a pet's profile
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * A property that is left out keeps its value, and a property that is null is cleared.
      * @param int $petId ID of the pet to update (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -8083,6 +9296,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::UPDATE_PET_PROFILE_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function updatePetProfile(int $petId, \PetstoreClient\Models\PetProfileUpdate $petProfileUpdate, ?UpdatePetProfileOptions $options = null): void
     {
@@ -8091,6 +9305,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Update a part of a pet's profile, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param int $petId ID of the pet to update (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -8101,6 +9317,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
+    #[OperationDetails(self::UPDATE_PET_PROFILE_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function updatePetProfileWithHttpInfo(int $petId, \PetstoreClient\Models\PetProfileUpdate $petProfileUpdate, ?UpdatePetProfileOptions $options = null): ApiResult
     {
@@ -8166,8 +9383,7 @@ class PetApi extends BaseApi implements PetApiInterface
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
             'errorSchemas' => [],
-            'operationId' => 'updatePetProfile',
-            'urlTemplate' => '/pet/{petId}/profile',
+            'metadata' => OperationMetadata::fromArray(self::UPDATE_PET_PROFILE_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -8179,6 +9395,8 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of updatePetProfile and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param int $petId ID of the pet to update (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -8186,14 +9404,30 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::UPDATE_PET_PROFILE_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function updatePetProfileAsRequest(int $petId, \PetstoreClient\Models\PetProfileUpdate $petProfileUpdate, ?UpdatePetProfileOptions $options = null): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfUpdatePetProfile($petId, $petProfileUpdate, $options));
     }
 
+    /** What the specification says about uploadPetCertificate. */
+    private const array UPLOAD_PET_CERTIFICATE_OPERATION = [
+        'operationId' => 'uploadPetCertificate',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/certificate',
+        'tags' => ['pet'],
+        'summary' => 'Upload the pet\'s adoption certificate',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Upload the pet's adoption certificate
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * Attaches a single adoption certificate document. No metadata fields are required alongside the file.
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param UploadPetCertificateOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8203,6 +9437,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPLOAD_PET_CERTIFICATE_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetCertificate(int $petId, UploadPetCertificateOptions $options): \PetstoreClient\Models\ApiResponse
     {
@@ -8227,6 +9462,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Upload the pet's adoption certificate, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param UploadPetCertificateOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8237,6 +9474,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPLOAD_PET_CERTIFICATE_OPERATION)]
     public function uploadPetCertificateWithHttpInfo(int $petId, UploadPetCertificateOptions $options): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\ApiResponse> $result */
@@ -8304,8 +9542,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'uploadPetCertificate',
-            'urlTemplate' => '/pet/{petId}/certificate',
+            'metadata' => OperationMetadata::fromArray(self::UPLOAD_PET_CERTIFICATE_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options->requestUrl,
@@ -8317,12 +9554,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of uploadPetCertificate and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param UploadPetCertificateOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::UPLOAD_PET_CERTIFICATE_OPERATION)]
     public function uploadPetCertificateAsRequest(int $petId, UploadPetCertificateOptions $options): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfUploadPetCertificate($petId, $options));
@@ -8331,6 +9571,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs uploadPetCertificate and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param UploadPetCertificateOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8339,6 +9581,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPLOAD_PET_CERTIFICATE_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetCertificateWithStreamingResponse(int $petId, UploadPetCertificateOptions $options): ByteStream
     {
@@ -8349,8 +9592,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about uploadPetDocument. */
+    private const array UPLOAD_PET_DOCUMENT_OPERATION = [
+        'operationId' => 'uploadPetDocument',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/documents',
+        'tags' => ['pet'],
+        'summary' => 'Attach a vet document or health record',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Attach a vet document or health record
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -8361,6 +9619,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPLOAD_PET_DOCUMENT_OPERATION)]
     public function uploadPetDocument(int $petId, UploadPetDocumentOptions $options): \PetstoreClient\Models\ApiResponse
     {
         $apiResult = $this->uploadPetDocumentWithHttpInfo($petId, $options);
@@ -8384,6 +9643,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Attach a vet document or health record, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param UploadPetDocumentOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8394,6 +9655,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPLOAD_PET_DOCUMENT_OPERATION)]
     public function uploadPetDocumentWithHttpInfo(int $petId, UploadPetDocumentOptions $options): ApiResult
     {
         /** @var ApiResult<\PetstoreClient\Models\ApiResponse> $result */
@@ -8479,8 +9741,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'uploadPetDocument',
-            'urlTemplate' => '/pet/{petId}/documents',
+            'metadata' => OperationMetadata::fromArray(self::UPLOAD_PET_DOCUMENT_OPERATION),
             'cancellationToken' => $options->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options->requestUrl,
@@ -8492,12 +9753,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of uploadPetDocument and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param UploadPetDocumentOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::UPLOAD_PET_DOCUMENT_OPERATION)]
     public function uploadPetDocumentAsRequest(int $petId, UploadPetDocumentOptions $options): BuiltRequest
     {
         return $this->invokeApiForRequest($this->callOfUploadPetDocument($petId, $options));
@@ -8506,6 +9770,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs uploadPetDocument and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param UploadPetDocumentOptions $options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8514,6 +9780,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPLOAD_PET_DOCUMENT_OPERATION)]
     public function uploadPetDocumentWithStreamingResponse(int $petId, UploadPetDocumentOptions $options): ByteStream
     {
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -8523,8 +9790,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about uploadPetDocument_octet. */
+    private const array UPLOAD_PET_DOCUMENT_OCTET_OPERATION = [
+        'operationId' => 'uploadPetDocument_octet',
+        'method' => 'POST',
+        'urlTemplate' => '/pet/{petId}/documents',
+        'tags' => ['pet'],
+        'summary' => 'Attach a vet document or health record',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Attach a vet document or health record
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -8535,6 +9817,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPLOAD_PET_DOCUMENT_OCTET_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetDocumentOctet(int $petId, \PetstoreClient\BodySource $body, ?UploadPetDocumentOctetOptions $options = null): \PetstoreClient\Models\ApiResponse
     {
@@ -8559,6 +9842,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Attach a vet document or health record, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param UploadPetDocumentOctetOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8569,6 +9854,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPLOAD_PET_DOCUMENT_OCTET_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetDocumentOctetWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?UploadPetDocumentOctetOptions $options = null): ApiResult
     {
@@ -8637,8 +9923,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'uploadPetDocument_octet',
-            'urlTemplate' => '/pet/{petId}/documents',
+            'metadata' => OperationMetadata::fromArray(self::UPLOAD_PET_DOCUMENT_OCTET_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -8650,12 +9935,15 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of uploadPetDocumentOctet and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param UploadPetDocumentOctetOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::UPLOAD_PET_DOCUMENT_OCTET_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetDocumentOctetAsRequest(int $petId, \PetstoreClient\BodySource $body, ?UploadPetDocumentOctetOptions $options = null): BuiltRequest
     {
@@ -8665,6 +9953,8 @@ class PetApi extends BaseApi implements PetApiInterface
     /**
      * Performs uploadPetDocumentOctet and returns once the response headers arrive, with the body unread and
      * undecoded, so a very large response can be read as a stream. Read the {@see ByteStream} and close it.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param UploadPetDocumentOctetOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8673,6 +9963,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPLOAD_PET_DOCUMENT_OCTET_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetDocumentOctetWithStreamingResponse(int $petId, \PetstoreClient\BodySource $body, ?UploadPetDocumentOctetOptions $options = null): ByteStream
     {
@@ -8683,8 +9974,23 @@ class PetApi extends BaseApi implements PetApiInterface
         return $stream;
     }
 
+    /** What the specification says about uploadPetScan. */
+    private const array UPLOAD_PET_SCAN_OPERATION = [
+        'operationId' => 'uploadPetScan',
+        'method' => 'PUT',
+        'urlTemplate' => '/pet/{petId}/scan',
+        'tags' => ['pet'],
+        'summary' => 'Upload a scan of the pet\'s paperwork',
+        'deprecated' => false,
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'security' => [[['scheme' => 'petStoreBasic', 'scopes' => []]], [['scheme' => 'petStoreBearer', 'scopes' => []]]],
+        'extensions' => [],
+    ];
+
     /**
      * Upload a scan of the pet's paperwork
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      * Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
      * @param \PetstoreClient\BodySource $body The scanned paperwork (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -8697,6 +10003,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPLOAD_PET_SCAN_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetScan(int $petId, \PetstoreClient\BodySource $body, ?UploadPetScanOptions $options = null, ?string $requestContentType = null): ByteStream
     {
@@ -8721,6 +10028,8 @@ class PetApi extends BaseApi implements PetApiInterface
 
     /**
      * Upload a scan of the pet's paperwork, with its status code, headers and body.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param \PetstoreClient\BodySource $body The scanned paperwork (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -8734,6 +10043,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
+    #[OperationDetails(self::UPLOAD_PET_SCAN_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetScanWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?UploadPetScanOptions $options = null, ?string $requestContentType = null): ApiResult
     {
@@ -8833,8 +10143,7 @@ class PetApi extends BaseApi implements PetApiInterface
 
                 '404' => \PetstoreClient\Errors\ApiException::describedFactory('Pet not found'),
             ],
-            'operationId' => 'uploadPetScan',
-            'urlTemplate' => '/pet/{petId}/scan',
+            'metadata' => OperationMetadata::fromArray(self::UPLOAD_PET_SCAN_OPERATION),
             'cancellationToken' => $options?->cancellationToken,
             'omitHeaders' => $options->omitHeaders ?? [],
             'requestUrl' => $options?->requestUrl,
@@ -8846,6 +10155,8 @@ class PetApi extends BaseApi implements PetApiInterface
      * Builds the request of uploadPetScan and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body. The arguments are those of the operation, and the
      * call hook is not called.
+     * Tags: pet
+     * Security: petStoreBasic or petStoreBearer
      *
      * @param \PetstoreClient\BodySource $body The scanned paperwork (required)
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -8855,6 +10166,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @throws \PetstoreClient\Errors\ApiException when the authenticator cannot get its token
      * @throws \PetstoreClient\Errors\SerializationException when the request body cannot be encoded
      */
+    #[OperationDetails(self::UPLOAD_PET_SCAN_OPERATION)]
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function uploadPetScanAsRequest(int $petId, \PetstoreClient\BodySource $body, ?UploadPetScanOptions $options = null, ?string $requestContentType = null): BuiltRequest
     {

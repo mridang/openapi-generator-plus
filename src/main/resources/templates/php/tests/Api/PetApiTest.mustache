@@ -34,6 +34,12 @@ use {{invokerPackage}}\AbstractApiClient;
 use {{invokerPackage}}\BodySource;
 use {{invokerPackage}}\BuiltRequest;
 use {{invokerPackage}}\CallHook;
+use {{invokerPackage}}\CallInfo;
+use {{invokerPackage}}\CallObserver;
+use {{invokerPackage}}\ApiClient;
+use {{invokerPackage}}\ApiHttpResponse;
+use {{invokerPackage}}\OperationDetails;
+use {{invokerPackage}}\SecurityRequirement;
 use {{invokerPackage}}\ByteStream;
 use {{invokerPackage}}\Errors\ApiException;
 use {{invokerPackage}}\Errors\SerializationException;
@@ -2798,3 +2804,98 @@ test('the with streaming response method raises the typed error of a status outs
     expect(fn () => controlledPetApi($server)->getPetByIdWithStreamingResponse(7))->toThrow(NotFoundException::class);
     expect($server->hits())->toBe(1);
 })->group('streaming961');
+
+/** A transport that answers every request with an empty list. */
+function emptyListClient(): ApiClient
+{
+    return new class () implements ApiClient {
+        public function close(): void
+        {
+        }
+
+        /** @param array<string, string> $headers */
+        public function sendRequest(
+            string $method,
+            string $url,
+            array $headers,
+            mixed $body,
+            bool $noRedirect = false,
+            bool $noDefaultHeaders = false,
+        ): ApiHttpResponse {
+            return new ApiHttpResponse(200, '[]', new ResponseHeaders(['Content-Type' => 'application/json']));
+        }
+    };
+}
+
+/** What a call hook is told of findPetsByStatus, whose reply the transport makes up. */
+function findPetsByStatusInfo(): CallInfo
+{
+    $hook = new RecordingCallHook();
+    $config = Configuration::builder()->baseUrl('http://localhost')->callHook($hook)->build();
+    (new PetApi(emptyListClient(), $config))->findPetsByStatus();
+
+    return $hook->infos[0];
+}
+
+test('the call hook is told the tags summary deprecation security and extensions of the operation', function (): void {
+    $info = findPetsByStatusInfo();
+
+    expect($info->operationId)->toBe('findPetsByStatus');
+    expect($info->tags)->toBe(['pet', 'adoptions']);
+    expect($info->summary)->toBe('Finds Pets by status');
+    expect($info->deprecated)->toBeTrue();
+    expect($info->security)->toEqual([
+        [new SecurityRequirement('petStoreBasic')],
+        [new SecurityRequirement('petStoreBearer')],
+    ]);
+    expect(array_keys($info->extensions))->toBe(
+        ['x-speakeasy-deprecation-message', 'x-speakeasy-deprecation-replacement', 'x-ms-deprecation']
+    );
+    expect($info->extensions['x-ms-deprecation'])
+        ->toBe('{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}');
+})->group('opmeta001');
+
+test('the annotation of an operation method holds what the call hook is told', function (): void {
+    $info = findPetsByStatusInfo();
+    $attribute = (new \ReflectionMethod(PetApi::class, 'findPetsByStatus'))->getAttributes(OperationDetails::class)[0];
+    $operation = $attribute->newInstance()->operation;
+
+    expect($operation->operationId)->toBe($info->operationId);
+    expect($operation->method)->toBe($info->method);
+    expect($operation->urlTemplate)->toBe($info->urlTemplate);
+    expect($operation->tags)->toBe($info->tags);
+    expect($operation->summary)->toBe($info->summary);
+    expect($operation->deprecated)->toBe($info->deprecated);
+    expect($operation->security)->toEqual($info->security);
+    expect($operation->extensions)->toBe($info->extensions);
+})->group('opmeta002');
+
+test('a call hook refuses an operation by its tag and nothing is sent', function (): void {
+    $refusal = new \RuntimeException('refused');
+    $hook = new class ($refusal) implements CallHook {
+        public function __construct(private readonly \RuntimeException $refusal)
+        {
+        }
+
+        public function start(CallInfo $info, array &$headers): ?CallObserver
+        {
+            if (in_array('adoptions', $info->tags, true)) {
+                throw $this->refusal;
+            }
+
+            return null;
+        }
+    };
+    $client = new CapturingApiClient();
+    $config = Configuration::builder()->baseUrl('http://localhost')->callHook($hook)->build();
+    $raised = null;
+
+    try {
+        (new PetApi($client, $config))->findPetsByStatus();
+    } catch (\RuntimeException $error) {
+        $raised = $error;
+    }
+
+    expect($raised)->toBe($refusal);
+    expect($client->capturedUrl)->toBe('');
+})->group('opmeta003');

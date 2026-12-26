@@ -92,6 +92,7 @@ module {{moduleName}}
         super
       end
     {{#operation}}
+{{>api/operation_metadata_constant}}
 {{#vendorExtensions.rubyOp.streamOnlyBlocks}}
 
       # {{{vendorExtensions.rubyOp.summary}}}
@@ -104,6 +105,7 @@ module {{moduleName}}
 {{#vendorExtensions.rubyOp.responseSummaries}}
       # {{{.}}}
 {{/vendorExtensions.rubyOp.responseSummaries}}
+{{>api/operation_metadata_doc}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_examples}}
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
@@ -142,6 +144,7 @@ module {{moduleName}}
 {{#vendorExtensions.rubyOp.responseSummaries}}
       # {{{.}}}
 {{/vendorExtensions.rubyOp.responseSummaries}}
+{{>api/operation_metadata_doc}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_examples}}
       # @return [{{{vendorExtensions.rubyOp.returnDoc}}}]
@@ -177,6 +180,7 @@ module {{moduleName}}
       end
 
       # {{{vendorExtensions.rubyOp.httpInfoSummary}}}
+{{>api/operation_metadata_doc}}
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
@@ -216,6 +220,7 @@ module {{moduleName}}
       # Performs the {{operationId}} operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+{{>api/operation_metadata_doc}}
       #
 {{>api/operation_doc_args}}
       # @return [ByteStream] the open stream

@@ -3940,4 +3940,113 @@ class PetApiTest {
               failure -> assertThat(failure.getResponseBody()).contains("rex"));
     }
   }
+
+  /** What a call hook is told of findPetsByStatus, whose reply the transport makes up. */
+  private static com.example.petstore.CallInfo findPetsByStatusInfo() {
+    List<com.example.petstore.CallInfo> told = new java.util.ArrayList<>();
+    Configuration config =
+        Configuration.builder()
+            .baseUrl("http://localhost")
+            .callHook(
+                (info, headers) -> {
+                  told.add(info);
+                  return null;
+                })
+            .build();
+    ApiClient transport =
+        (method, url, headers, body) ->
+            new ApiHttpResponse(
+                200,
+                "[]",
+                ApiHttpResponse.ResponseHeaders.of(
+                    Map.of("Content-Type", List.of("application/json"))));
+    new PetApi(transport, config).findPetsByStatus();
+    return told.get(0);
+  }
+
+  @Test
+  @Tag("opmeta001")
+  @DisplayName(
+      "the call hook is told the tags, summary, deprecation, security and extensions of the"
+          + " operation")
+  void theCallHookIsToldTheMetadataOfTheOperation() {
+    com.example.petstore.CallInfo info = findPetsByStatusInfo();
+
+    assertThat(info.operationId()).isEqualTo("findPetsByStatus");
+    assertThat(info.tags()).containsExactly("pet", "adoptions");
+    assertThat(info.summary()).isEqualTo("Finds Pets by status");
+    assertThat(info.deprecated()).isTrue();
+    assertThat(info.security())
+        .containsExactly(
+            List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+            List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of())));
+    assertThat(info.extensions().keySet())
+        .containsExactly(
+            "x-speakeasy-deprecation-message",
+            "x-speakeasy-deprecation-replacement",
+            "x-ms-deprecation");
+    assertThat(info.extensions().get("x-ms-deprecation"))
+        .isEqualTo("{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}");
+  }
+
+  @Test
+  @Tag("opmeta002")
+  @DisplayName("the annotation of an operation method holds what the call hook is told")
+  void theAnnotationOfAnOperationMethodHoldsWhatTheCallHookIsTold() throws Exception {
+    com.example.petstore.CallInfo info = findPetsByStatusInfo();
+    com.example.petstore.OperationDetails details =
+        PetApi.class
+            .getMethod("findPetsByStatus", FindPetsByStatusOptions.class)
+            .getAnnotation(com.example.petstore.OperationDetails.class);
+
+    assertThat(details.operationId()).isEqualTo(info.operationId());
+    assertThat(details.method()).isEqualTo(info.method());
+    assertThat(details.urlTemplate()).isEqualTo(info.urlTemplate());
+    assertThat(details.tags()).containsExactlyElementsOf(info.tags());
+    assertThat(details.summary()).isEqualTo(info.summary());
+    assertThat(details.deprecated()).isEqualTo(info.deprecated());
+    assertThat(
+            java.util.Arrays.stream(details.security())
+                .map(
+                    alternative ->
+                        java.util.Arrays.stream(alternative.value())
+                            .map(
+                                requirement ->
+                                    new com.example.petstore.SecurityRequirement(
+                                        requirement.scheme(), List.of(requirement.scopes())))
+                            .toList())
+                .toList())
+        .isEqualTo(info.security());
+    assertThat(
+            java.util.Arrays.stream(details.extensions())
+                .map(extension -> Map.entry(extension.name(), extension.value())))
+        .containsExactlyElementsOf(info.extensions().entrySet());
+  }
+
+  @Test
+  @Tag("opmeta003")
+  @DisplayName("a call hook refuses an operation by its tag and nothing is sent")
+  void callHookRefusesAnOperationByItsTagAndNothingIsSent() {
+    List<String> sent = new java.util.ArrayList<>();
+    IllegalStateException refusal = new IllegalStateException("refused");
+    Configuration config =
+        Configuration.builder()
+            .baseUrl("http://localhost")
+            .callHook(
+                (info, headers) -> {
+                  if (info.tags().contains("adoptions")) {
+                    throw refusal;
+                  }
+                  return null;
+                })
+            .build();
+    ApiClient transport =
+        (method, url, headers, body) -> {
+          sent.add(url);
+          return new ApiHttpResponse(200, "[]", ApiHttpResponse.ResponseHeaders.empty());
+        };
+
+    assertThatThrownBy(() -> new PetApi(transport, config).findPetsByStatus()).isSameAs(refusal);
+    assertThat(sent).isEmpty();
+  }
 }

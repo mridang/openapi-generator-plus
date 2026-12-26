@@ -1,11 +1,13 @@
 
     /// The `{{operationId}}` operation with every optional parameter left out.
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
     public func {{operationId}}({{#vendorExtensions.swiftView.requiredSignature}}{{{paramName}}}: {{{dataType}}}{{separator}}{{/vendorExtensions.swiftView.requiredSignature}}) async throws{{#vendorExtensions.swiftView.returns}} -> {{{.}}}{{/vendorExtensions.swiftView.returns}} {
         try await self.{{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeNil}}})
     }
 
     /// The `{{vendorExtensions.op.httpInfoName}}` operation with every optional parameter left out.
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
     public func {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.requiredSignature}}{{{paramName}}}: {{{dataType}}}{{separator}}{{/vendorExtensions.swiftView.requiredSignature}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
         try await self.{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeNil}}})
@@ -13,6 +15,7 @@
 {{#vendorExtensions.swiftView.when.hasPagesMethod}}
 
     /// The `{{vendorExtensions.op.pagesMethodName}}` operation with every optional parameter left out.
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
     public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.swiftView.requiredSignature}}{{{paramName}}}: {{{dataType}}}{{separator}}{{/vendorExtensions.swiftView.requiredSignature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
         self.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.argumentOrNil}}}{{separator}}{{/vendorExtensions.swiftView.signature}})

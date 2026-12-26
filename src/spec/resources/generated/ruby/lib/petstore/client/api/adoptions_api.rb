@@ -20,8 +20,24 @@ module Petstore::Client
         super
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      CREATE_ADOPTION_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'createAdoption',
+        http_method: 'POST',
+        url_template: '/adoptions',
+        tags: ['adoptions', 'pet'],
+        summary: 'Create an adoption request',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'adoptionAuth', scopes: ['adoptions:write'])]],
+        extensions: {}
+      )
+      private_constant :CREATE_ADOPTION_METADATA
+
       # Create an adoption request
       # Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
+      #
+      # - Tags: adoptions, pet
+      # - Security: adoptionAuth (adoptions:write)
       # @param adoption [Adoption] (required)
       # @param options [CreateAdoptionOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Adoption]
@@ -45,6 +61,9 @@ module Petstore::Client
       end
 
       # Create an adoption request, with its status code, headers and body.
+      #
+      # - Tags: adoptions, pet
+      # - Security: adoptionAuth (adoptions:write)
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def create_adoption_with_http_info(adoption, options = nil)
@@ -55,6 +74,9 @@ module Petstore::Client
       # Performs the create_adoption operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: adoptions, pet
+      # - Security: adoptionAuth (adoptions:write)
       #
       # @param adoption [Adoption] (required)
       # @param options [CreateAdoptionOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -68,6 +90,9 @@ module Petstore::Client
       # Builds the request of create_adoption and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: adoptions, pet
+      # - Security: adoptionAuth (adoptions:write)
       #
       # @param adoption [Adoption] (required)
       # @param options [CreateAdoptionOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -110,6 +135,7 @@ module Petstore::Client
               operation_id: 'AdoptionsApi.create_adoption',
               spec_operation_id: 'createAdoption',
               url_template: '/adoptions',
+              metadata: CREATE_ADOPTION_METADATA,
               request_options: options
             }
           )
@@ -117,7 +143,25 @@ module Petstore::Client
       end
       private :create_adoption_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      FIND_PETS_BY_STATUS_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'findPetsByStatus',
+        http_method: 'GET',
+        url_template: '/pet/findByStatus',
+        tags: ['pet', 'adoptions'],
+        summary: 'Finds Pets by status',
+        deprecated: true,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: { 'x-speakeasy-deprecation-message' => '"Listing by status moved to the paged catalog"', 'x-speakeasy-deprecation-replacement' => '"listPetCatalog"', 'x-ms-deprecation' => '{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}' }
+      )
+      private_constant :FIND_PETS_BY_STATUS_METADATA
+
       # Finds Pets by status
+      #
+      # - Tags: pet, adoptions
+      # - Deprecated: yes
+      # - Security: petStoreBasic or petStoreBearer
+      # - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", <tt>x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</tt>
       # @param options [FindPetsByStatusOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Array<Pet>]
       # @raise [ApiException] if fails to make API call
@@ -143,6 +187,11 @@ module Petstore::Client
       end
 
       # Finds Pets by status, with its status code, headers and body.
+      #
+      # - Tags: pet, adoptions
+      # - Deprecated: yes
+      # - Security: petStoreBasic or petStoreBearer
+      # - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", <tt>x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</tt>
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -157,6 +206,11 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
+      # - Tags: pet, adoptions
+      # - Deprecated: yes
+      # - Security: petStoreBasic or petStoreBearer
+      # - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", <tt>x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</tt>
+      #
       # @param options [FindPetsByStatusOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
@@ -170,6 +224,11 @@ module Petstore::Client
       # Builds the request of find_pets_by_status and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet, adoptions
+      # - Deprecated: yes
+      # - Security: petStoreBasic or petStoreBearer
+      # - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", <tt>x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</tt>
       #
       # @param options [FindPetsByStatusOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -230,6 +289,7 @@ module Petstore::Client
               operation_id: 'AdoptionsApi.find_pets_by_status',
               spec_operation_id: 'findPetsByStatus',
               url_template: '/pet/findByStatus',
+              metadata: FIND_PETS_BY_STATUS_METADATA,
               request_options: options
             }
           )
@@ -237,8 +297,24 @@ module Petstore::Client
       end
       private :find_pets_by_status_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_ADOPTION_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getAdoption',
+        http_method: 'GET',
+        url_template: '/adoptions/{adoptionId}',
+        tags: ['adoptions'],
+        summary: 'Fetch the decision on an adoption',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'adoptionClientAuth', scopes: ['adoptions:read'])]],
+        extensions: {}
+      )
+      private_constant :GET_ADOPTION_METADATA
+
       # Fetch the decision on an adoption
       # Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
+      #
+      # - Tags: adoptions
+      # - Security: adoptionClientAuth (adoptions:read)
       # @param adoption_id [String] (required)
       # @param options [GetAdoptionOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [AdoptionResult]
@@ -263,6 +339,9 @@ module Petstore::Client
       end
 
       # Fetch the decision on an adoption, with its status code, headers and body.
+      #
+      # - Tags: adoptions
+      # - Security: adoptionClientAuth (adoptions:read)
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -274,6 +353,9 @@ module Petstore::Client
       # Performs the get_adoption operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: adoptions
+      # - Security: adoptionClientAuth (adoptions:read)
       #
       # @param adoption_id [String] (required)
       # @param options [GetAdoptionOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -288,6 +370,9 @@ module Petstore::Client
       # Builds the request of get_adoption and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: adoptions
+      # - Security: adoptionClientAuth (adoptions:read)
       #
       # @param adoption_id [String] (required)
       # @param options [GetAdoptionOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -349,6 +434,7 @@ module Petstore::Client
               operation_id: 'AdoptionsApi.get_adoption',
               spec_operation_id: 'getAdoption',
               url_template: '/adoptions/{adoptionId}',
+              metadata: GET_ADOPTION_METADATA,
               request_options: options
             }
           )
@@ -356,7 +442,23 @@ module Petstore::Client
       end
       private :get_adoption_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      UPLOAD_ADOPTION_CONTRACT_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'uploadAdoptionContract',
+        http_method: 'PUT',
+        url_template: '/adoptions/{adoptionId}/contract',
+        tags: ['adoptions'],
+        summary: 'Upload the signed adoption contract',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :UPLOAD_ADOPTION_CONTRACT_METADATA
+
       # Upload the signed adoption contract
+      #
+      # - Tags: adoptions
+      # - Security: petStoreBasic or petStoreBearer
       # @param adoption_id [String] (required)
       # @param body [BodySource] (required)
       # @param options [UploadAdoptionContractOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -368,6 +470,9 @@ module Petstore::Client
       end
 
       # Upload the signed adoption contract, with its status code, headers and body.
+      #
+      # - Tags: adoptions
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -379,6 +484,9 @@ module Petstore::Client
       # Builds the request of upload_adoption_contract and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: adoptions
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param adoption_id [String] (required)
       # @param body [BodySource] (required)
@@ -437,6 +545,7 @@ module Petstore::Client
               operation_id: 'AdoptionsApi.upload_adoption_contract',
               spec_operation_id: 'uploadAdoptionContract',
               url_template: '/adoptions/{adoptionId}/contract',
+              metadata: UPLOAD_ADOPTION_CONTRACT_METADATA,
               request_options: options
             }
           )

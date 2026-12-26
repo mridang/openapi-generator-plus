@@ -57,6 +57,15 @@ public final class CallLogFields {
     }
 
     /**
+     * The tags of the operation, joined with commas; absent when it has none.
+     *
+     * @return the field name
+     */
+    public String tags() {
+        return "operation.tags";
+    }
+
+    /**
      * The upper-case HTTP method.
      *
      * @return the field name
@@ -252,7 +261,7 @@ public final class CallLogFields {
      */
     public List<String> finishedFields() {
         return List.of(
-                operation(), method(), host(), template(), status(), duration(), attempts(), requestSize(),
+                operation(), tags(), method(), host(), template(), status(), duration(), attempts(), requestSize(),
                 responseSize(), contentType(), errorType(), requestId(), traceId());
     }
 

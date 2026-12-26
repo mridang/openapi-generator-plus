@@ -10,6 +10,26 @@
 # Standard collections the templates iterate: a loop, not a decision.
 collection challenges.cases
 collection defaultAttributes
+collection requirements
+collection vendorExtensions.dartOp.metadataDocBlocks
+collection vendorExtensions.ex.metadataDocBlocks
+collection vendorExtensions.rubyOp.metadataDocBlocks
+collection security
+collection vendorExtensions.javaOp.metadataDocLines
+collection vendorExtensions.cs.metadataTexts
+collection vendorExtensions.cs.securityAttributes
+collection vendorExtensions.kt.metadataDocLines
+collection vendorExtensions.go.metadataDocLines
+collection vendorExtensions.rust.metadataDocLines
+collection vendorExtensions.swiftView.emptyExtensionMarks
+collection vendorExtensions.swiftView.metadataDocLines
+collection vendorExtensions.op.metadata
+collection vendorExtensions.op.metadataDeclarations
+collection vendorExtensions.nodeView.metadataDocLines
+collection vendorExtensions.phpView.metadataDocLines
+collection vendorExtensions.py.metadataDeclarations
+collection vendorExtensions.py.metadataDocEnd
+collection vendorExtensions.py.metadataDocLines
 collection elixirView.appsTestsDirectories
 collection elixirView.testsDirectories
 collection exRows

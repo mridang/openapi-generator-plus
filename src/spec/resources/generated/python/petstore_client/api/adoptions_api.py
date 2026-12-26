@@ -20,6 +20,11 @@ import uuid
 
 from ..api_client import ApiClient
 from ..api_result import ApiResult
+from ..operation_metadata import (
+    OperationMetadata,
+    SecurityRequirement,
+    operation_details as _operation_details,
+)
 from ..configuration import Configuration
 from ..built_request import BuiltRequest
 from .base_api import BaseApi, _ApiCall
@@ -43,7 +48,10 @@ class AdoptionsApiProtocol(Protocol):
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> Adoption:
-        """The ``create_adoption`` operation."""
+        """The ``create_adoption`` operation.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
+        """
         ...
 
     async def create_adoption_with_http_info(
@@ -51,7 +59,10 @@ class AdoptionsApiProtocol(Protocol):
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> "ApiResult[Adoption]":
-        """The ``create_adoption`` operation with its status code, headers and body."""
+        """The ``create_adoption`` operation with its status code, headers and body.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
+        """
         ...
 
     async def create_adoption_as_request(
@@ -59,7 +70,10 @@ class AdoptionsApiProtocol(Protocol):
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``create_adoption`` operation, not sent."""
+        """The finished request of the ``create_adoption`` operation, not sent.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
+        """
         ...
 
     async def create_adoption_with_streaming_response(
@@ -67,35 +81,58 @@ class AdoptionsApiProtocol(Protocol):
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> ByteStream:
-        """The ``create_adoption`` operation with its unread response body."""
+        """The ``create_adoption`` operation with its unread response body.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
+        """
         ...
 
     async def find_pets_by_status(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> List[Pet]:
-        """The ``find_pets_by_status`` operation. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
+        """The ``find_pets_by_status`` operation. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+        """
         ...
 
     async def find_pets_by_status_with_http_info(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
-        """The ``find_pets_by_status`` operation with its status code, headers and body. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
+        """The ``find_pets_by_status`` operation with its status code, headers and body. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+        """
         ...
 
     async def find_pets_by_status_as_request(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``find_pets_by_status`` operation, not sent. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
+        """The finished request of the ``find_pets_by_status`` operation, not sent. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+        """
         ...
 
     async def find_pets_by_status_with_streaming_response(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> ByteStream:
-        """The ``find_pets_by_status`` operation with its unread response body. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."""
+        """The ``find_pets_by_status`` operation with its unread response body. This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+        """
         ...
 
     async def get_adoption(
@@ -103,7 +140,10 @@ class AdoptionsApiProtocol(Protocol):
         adoption_id: uuid.UUID,
         options: Optional[GetAdoptionOptions] = None,
     ) -> AdoptionResult:
-        """The ``get_adoption`` operation."""
+        """The ``get_adoption`` operation.
+        Tags: adoptions
+        Security: adoptionClientAuth (adoptions:read)
+        """
         ...
 
     async def get_adoption_with_http_info(
@@ -111,7 +151,10 @@ class AdoptionsApiProtocol(Protocol):
         adoption_id: uuid.UUID,
         options: Optional[GetAdoptionOptions] = None,
     ) -> "ApiResult[AdoptionResult]":
-        """The ``get_adoption`` operation with its status code, headers and body."""
+        """The ``get_adoption`` operation with its status code, headers and body.
+        Tags: adoptions
+        Security: adoptionClientAuth (adoptions:read)
+        """
         ...
 
     async def get_adoption_as_request(
@@ -119,7 +162,10 @@ class AdoptionsApiProtocol(Protocol):
         adoption_id: uuid.UUID,
         options: Optional[GetAdoptionOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``get_adoption`` operation, not sent."""
+        """The finished request of the ``get_adoption`` operation, not sent.
+        Tags: adoptions
+        Security: adoptionClientAuth (adoptions:read)
+        """
         ...
 
     async def get_adoption_with_streaming_response(
@@ -127,7 +173,10 @@ class AdoptionsApiProtocol(Protocol):
         adoption_id: uuid.UUID,
         options: Optional[GetAdoptionOptions] = None,
     ) -> ByteStream:
-        """The ``get_adoption`` operation with its unread response body."""
+        """The ``get_adoption`` operation with its unread response body.
+        Tags: adoptions
+        Security: adoptionClientAuth (adoptions:read)
+        """
         ...
 
     async def upload_adoption_contract(
@@ -136,7 +185,10 @@ class AdoptionsApiProtocol(Protocol):
         body: BodySource,
         options: Optional[UploadAdoptionContractOptions] = None,
     ) -> None:
-        """The ``upload_adoption_contract`` operation."""
+        """The ``upload_adoption_contract`` operation.
+        Tags: adoptions
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_adoption_contract_with_http_info(
@@ -145,7 +197,10 @@ class AdoptionsApiProtocol(Protocol):
         body: BodySource,
         options: Optional[UploadAdoptionContractOptions] = None,
     ) -> "ApiResult[None]":
-        """The ``upload_adoption_contract`` operation with its status code, headers and body."""
+        """The ``upload_adoption_contract`` operation with its status code, headers and body.
+        Tags: adoptions
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
     async def upload_adoption_contract_as_request(
@@ -154,7 +209,10 @@ class AdoptionsApiProtocol(Protocol):
         body: BodySource,
         options: Optional[UploadAdoptionContractOptions] = None,
     ) -> BuiltRequest:
-        """The finished request of the ``upload_adoption_contract`` operation, not sent."""
+        """The finished request of the ``upload_adoption_contract`` operation, not sent.
+        Tags: adoptions
+        Security: petStoreBasic or petStoreBearer
+        """
         ...
 
 
@@ -172,12 +230,26 @@ class AdoptionsApi(BaseApi):
     ):
         super().__init__(api_client, config, authenticator, scheme_authenticators)
 
+    _create_adoption_operation = OperationMetadata(
+        operation_id="createAdoption",
+        method="POST",
+        url_template="/adoptions",
+        tags=["adoptions", "pet"],
+        summary="Create an adoption request",
+        deprecated=False,
+        security=[[SecurityRequirement("adoptionAuth", ["adoptions:write"])]],
+        extensions={},
+    )
+
+    @_operation_details(_create_adoption_operation)
     async def create_adoption(
         self,
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> Adoption:
         """Create an adoption request
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
         Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -202,12 +274,15 @@ class AdoptionsApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_create_adoption_operation)
     async def create_adoption_with_http_info(
         self,
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> "ApiResult[Adoption]":
         """Create an adoption request, with its status code, headers and body.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
         Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -251,17 +326,19 @@ class AdoptionsApi(BaseApi):
                 },
             ),
             operation_name="create_adoption",
-            operation_id="createAdoption",
-            url_template="/adoptions",
+            metadata=self._create_adoption_operation,
             request_options=options,
         )
 
+    @_operation_details(_create_adoption_operation)
     async def create_adoption_as_request(
         self,
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``create_adoption`` and return it without sending it.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -275,12 +352,15 @@ class AdoptionsApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_create_adoption_operation)
     async def create_adoption_with_streaming_response(
         self,
         adoption: Adoption,
         options: Optional[CreateAdoptionOptions] = None,
     ) -> ByteStream:
         """Perform the ``create_adoption`` operation and return once the response headers arrive.
+        Tags: adoptions, pet
+        Security: adoptionAuth (adoptions:write)
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -294,11 +374,34 @@ class AdoptionsApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _find_pets_by_status_operation = OperationMetadata(
+        operation_id="findPetsByStatus",
+        method="GET",
+        url_template="/pet/findByStatus",
+        tags=["pet", "adoptions"],
+        summary="Finds Pets by status",
+        deprecated=True,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={
+            "x-speakeasy-deprecation-message": '"Listing by status moved to the paged catalog"',
+            "x-speakeasy-deprecation-replacement": '"listPetCatalog"',
+            "x-ms-deprecation": '{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}',
+        },
+    )
+
+    @_operation_details(_find_pets_by_status_operation)
     async def find_pets_by_status(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> List[Pet]:
         """Finds Pets by status
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: List[Pet]
         :raises ApiException: if fails to make API call
@@ -327,11 +430,16 @@ class AdoptionsApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_find_pets_by_status_operation)
     async def find_pets_by_status_with_http_info(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> "ApiResult[List[Pet]]":
         """Finds Pets by status, with its status code, headers and body.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
@@ -440,19 +548,23 @@ class AdoptionsApi(BaseApi):
             "List[Pet]",
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="find_pets_by_status",
-            operation_id="findPetsByStatus",
-            url_template="/pet/findByStatus",
+            metadata=self._find_pets_by_status_operation,
             request_options=options,
             error_schemas={
                 "400": _errors.ApiException._described_factory("Invalid status value"),
             },
         )
 
+    @_operation_details(_find_pets_by_status_operation)
     async def find_pets_by_status_as_request(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``find_pets_by_status`` and return it without sending it.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -468,11 +580,16 @@ class AdoptionsApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_find_pets_by_status_operation)
     async def find_pets_by_status_with_streaming_response(
         self,
         options: Optional[FindPetsByStatusOptions] = None,
     ) -> ByteStream:
         """Perform the ``find_pets_by_status`` operation and return once the response headers arrive.
+        Tags: pet, adoptions
+        Deprecated: yes
+        Security: petStoreBasic or petStoreBearer
+        Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -488,12 +605,26 @@ class AdoptionsApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _get_adoption_operation = OperationMetadata(
+        operation_id="getAdoption",
+        method="GET",
+        url_template="/adoptions/{adoptionId}",
+        tags=["adoptions"],
+        summary="Fetch the decision on an adoption",
+        deprecated=False,
+        security=[[SecurityRequirement("adoptionClientAuth", ["adoptions:read"])]],
+        extensions={},
+    )
+
+    @_operation_details(_get_adoption_operation)
     async def get_adoption(
         self,
         adoption_id: uuid.UUID,
         options: Optional[GetAdoptionOptions] = None,
     ) -> AdoptionResult:
         """Fetch the decision on an adoption
+        Tags: adoptions
+        Security: adoptionClientAuth (adoptions:read)
         Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
         :param adoption_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -519,12 +650,15 @@ class AdoptionsApi(BaseApi):
             )
         return result.data
 
+    @_operation_details(_get_adoption_operation)
     async def get_adoption_with_http_info(
         self,
         adoption_id: uuid.UUID,
         options: Optional[GetAdoptionOptions] = None,
     ) -> "ApiResult[AdoptionResult]":
         """Fetch the decision on an adoption, with its status code, headers and body.
+        Tags: adoptions
+        Security: adoptionClientAuth (adoptions:read)
         Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
         :param adoption_id:  (required)
         :param options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -615,20 +749,22 @@ class AdoptionsApi(BaseApi):
                 },
             ),
             operation_name="get_adoption",
-            operation_id="getAdoption",
-            url_template="/adoptions/{adoptionId}",
+            metadata=self._get_adoption_operation,
             request_options=options,
             error_schemas={
                 "404": _errors.ApiException._described_factory("Adoption not found"),
             },
         )
 
+    @_operation_details(_get_adoption_operation)
     async def get_adoption_as_request(
         self,
         adoption_id: uuid.UUID,
         options: Optional[GetAdoptionOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``get_adoption`` and return it without sending it.
+        Tags: adoptions
+        Security: adoptionClientAuth (adoptions:read)
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.
@@ -642,12 +778,15 @@ class AdoptionsApi(BaseApi):
         )
         return await self._build_request(call)
 
+    @_operation_details(_get_adoption_operation)
     async def get_adoption_with_streaming_response(
         self,
         adoption_id: uuid.UUID,
         options: Optional[GetAdoptionOptions] = None,
     ) -> ByteStream:
         """Perform the ``get_adoption`` operation and return once the response headers arrive.
+        Tags: adoptions
+        Security: adoptionClientAuth (adoptions:read)
 
         The body is unread and undecoded, so a very large response can be read as a stream.
         Use the :class:`ByteStream` with ``async with``, or close it when you are done.
@@ -661,6 +800,21 @@ class AdoptionsApi(BaseApi):
         )
         return await self._open_stream(call)
 
+    _upload_adoption_contract_operation = OperationMetadata(
+        operation_id="uploadAdoptionContract",
+        method="PUT",
+        url_template="/adoptions/{adoptionId}/contract",
+        tags=["adoptions"],
+        summary="Upload the signed adoption contract",
+        deprecated=False,
+        security=[
+            [SecurityRequirement("petStoreBasic", [])],
+            [SecurityRequirement("petStoreBearer", [])],
+        ],
+        extensions={},
+    )
+
+    @_operation_details(_upload_adoption_contract_operation)
     async def upload_adoption_contract(
         self,
         adoption_id: uuid.UUID,
@@ -668,6 +822,8 @@ class AdoptionsApi(BaseApi):
         options: Optional[UploadAdoptionContractOptions] = None,
     ) -> None:
         """Upload the signed adoption contract
+        Tags: adoptions
+        Security: petStoreBasic or petStoreBearer
         :param adoption_id:  (required)
         :param body:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -682,6 +838,7 @@ class AdoptionsApi(BaseApi):
 
         return result.data
 
+    @_operation_details(_upload_adoption_contract_operation)
     async def upload_adoption_contract_with_http_info(
         self,
         adoption_id: uuid.UUID,
@@ -689,6 +846,8 @@ class AdoptionsApi(BaseApi):
         options: Optional[UploadAdoptionContractOptions] = None,
     ) -> "ApiResult[None]":
         """Upload the signed adoption contract, with its status code, headers and body.
+        Tags: adoptions
+        Security: petStoreBasic or petStoreBearer
         :param adoption_id:  (required)
         :param body:  (required)
         :param options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -746,14 +905,14 @@ class AdoptionsApi(BaseApi):
             auth=self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             raw_body=True,
             operation_name="upload_adoption_contract",
-            operation_id="uploadAdoptionContract",
-            url_template="/adoptions/{adoptionId}/contract",
+            metadata=self._upload_adoption_contract_operation,
             request_options=options,
             error_schemas={
                 "404": _errors.ApiException._described_factory("Adoption not found"),
             },
         )
 
+    @_operation_details(_upload_adoption_contract_operation)
     async def upload_adoption_contract_as_request(
         self,
         adoption_id: uuid.UUID,
@@ -761,6 +920,8 @@ class AdoptionsApi(BaseApi):
         options: Optional[UploadAdoptionContractOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``upload_adoption_contract`` and return it without sending it.
+        Tags: adoptions
+        Security: petStoreBasic or petStoreBearer
 
         The result has the method, the URL, the headers with the credential, and the body.
         The arguments are those of the operation, and the call hook is not called.

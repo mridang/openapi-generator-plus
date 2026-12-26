@@ -29,6 +29,7 @@ import '../built_request.dart';
 import '../byte_stream.dart';
 import '../call_hook.dart';
 import '../call_info.dart';
+import '../operation_metadata.dart';
 import '../call_outcome.dart';
 import '../cancellation_token.dart';
 import '../clock.dart';
@@ -64,6 +65,7 @@ final class OperationCall {
     this.operation = '',
     this.operationId = '',
     this.urlTemplate = '',
+    this.metadata,
     this.queryParams,
     this.headerParams,
     this.body,
@@ -100,6 +102,10 @@ final class OperationCall {
 
   /// The spec path template of the operation, given to the call hook.
   final String urlTemplate;
+
+  /// What the specification says about the operation, given to the call hook,
+  /// or null for a request that no operation describes.
+  final OperationMetadata? metadata;
 
   /// The query parameters.
   final Map<String, Object?>? queryParams;
@@ -172,6 +178,7 @@ final class OperationCall {
     operation: operation,
     operationId: operationId,
     urlTemplate: urlTemplate,
+    metadata: metadata,
     queryParams: queryParams ?? this.queryParams,
     headerParams: headerParams ?? this.headerParams,
     body: body,
@@ -420,8 +427,13 @@ class BaseApi {
     );
   }
 
-  _CallRun _runOf(OperationCall call) =>
-      _CallRun(config.callHook, call.operationId, call.urlTemplate, _clock);
+  _CallRun _runOf(OperationCall call) => _CallRun(
+    config.callHook,
+    call.operationId,
+    call.urlTemplate,
+    call.metadata,
+    _clock,
+  );
 
   /// Checks a call and works out everything that is the same for each of its
   /// attempts. Nothing is sent.
@@ -2782,11 +2794,18 @@ class _HookStartFailure {
 /// observer [CallHook.start] returned and the header edits the hook made, which
 /// are applied again to every further send of the call.
 class _CallRun {
-  _CallRun(this._hook, this._operationId, this._urlTemplate, this._clock);
+  _CallRun(
+    this._hook,
+    this._operationId,
+    this._urlTemplate,
+    this._metadata,
+    this._clock,
+  );
 
   final CallHook? _hook;
   final String _operationId;
   final String _urlTemplate;
+  final OperationMetadata? _metadata;
   final Clock _clock;
   bool _started = false;
   Duration? _startedAt;
@@ -2806,6 +2825,7 @@ class _CallRun {
     urlTemplate: _urlTemplate,
     target: target,
     clock: _clock,
+    metadata: _metadata,
   );
 
   /// Calls [CallHook.start] on the first send of the call, and on every later

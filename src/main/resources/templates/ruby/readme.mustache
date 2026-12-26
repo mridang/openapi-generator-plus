@@ -303,6 +303,30 @@ client = {{moduleName}}::{{clientClassName}}.with_token('https://api.example.com
 
 The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications. In Ruby it is the method `retry(info)` of the observer, which is called only when the observer responds to it; `info` is a `RetryInfo` with `attempt`, `delay`, `status_code` and `error`.
 
+### Operation metadata
+
+Every operation carries what the specification says about it: the operation id, the HTTP method, the path template, the tags, the summary, the deprecated flag, the security requirements (the schemes and scopes of each alternative) and the vendor extensions (`x-...`), each value as JSON text.
+
+- **Call hook.** The call information that a hook is told holds these values: `operation_id`, `http_method`, `url_template`, `tags`, `summary`, `deprecated`, `security` and `extensions`.
+- **Documentation.** The documentation comment of every operation method shows its tags, deprecation, security and extensions.
+- **Annotation.** Ruby cannot carry an annotation on a method, so the metadata is in the call information and the documentation only.
+
+To refuse the calls of operations with a tag such as `unsafe`, add a hook that raises when the call starts. Nothing is sent, and the caller receives the error.
+
+```ruby statements
+require '{{gemName}}'
+
+refuse_unsafe = Class.new do
+  def start(info, _headers)
+    raise "#{info.operation_id} is tagged unsafe" if info.tags.include?('unsafe')
+
+    nil
+  end
+end.new
+
+client = {{moduleName}}::{{clientClassName}}.with_token('https://api.example.com', 'token', call_hook: refuse_unsafe)
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.

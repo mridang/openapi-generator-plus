@@ -156,7 +156,7 @@ class GeneratedProseTest {
     assertThat(go).contains(REMOVAL + "\n\tFindPetsByStatus(ctx context.Context");
     final String python = read("python", "petstore_client/api/adoptions_api.py");
     assertThat(python).contains("\"\"\"The ``find_pets_by_status`` operation. This operation is deprecated. ")
-        .contains(REMOVAL + "\"\"\"");
+        .contains(REMOVAL + "\n        Tags: ");
   }
 
   @Test

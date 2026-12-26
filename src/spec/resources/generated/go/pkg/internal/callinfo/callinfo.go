@@ -14,7 +14,11 @@
 // because the auth package, which the root package imports, names it too.
 package callinfo
 
-import "petstore/pkg/internal/clock"
+import (
+	"encoding/json"
+
+	"petstore/pkg/internal/clock"
+)
 
 // CallInfo says what a call is.
 type CallInfo struct {
@@ -35,4 +39,25 @@ type CallInfo struct {
 	// that needs the start of a call reads it here, at Start, and a challenge
 	// callback that has to wait calls its Sleep.
 	Clock clock.Clock
+	// Tags are the tags of the operation, in document order.
+	Tags []string
+	// Summary is the summary of the operation, empty when it has none.
+	Summary string
+	// Deprecated says whether the operation is deprecated.
+	Deprecated bool
+	// Security holds one entry per alternative of the security requirements, each
+	// the schemes that are needed together.
+	Security [][]SecurityRequirement
+	// Extensions holds the vendor extensions of the operation, each value as JSON
+	// text.
+	Extensions map[string]json.RawMessage
+}
+
+// SecurityRequirement is one security scheme of an alternative of the security
+// requirements of an operation, with the scopes it needs.
+type SecurityRequirement struct {
+	// Scheme is the name of the security scheme as the specification writes it.
+	Scheme string
+	// Scopes are the scopes the operation needs of the scheme.
+	Scopes []string
 }

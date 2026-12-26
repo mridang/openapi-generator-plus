@@ -1,7 +1,11 @@
 
-    /** Same as [{{operationId}}] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [{{operationId}}] but returns the unread body as soon as the headers arrive; close it when you are done.
+{{>api/operation_metadata_doc}}
+     */
 {{#vendorExtensions.kt.deprecatedAnnotations}}
     {{{.}}}
 {{/vendorExtensions.kt.deprecatedAnnotations}}
+{{>api/operation_annotation}}
     override suspend fun {{vendorExtensions.op.streamingResponseName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): ByteStream =
         openStream({{{vendorExtensions.kt.describedCall}}})

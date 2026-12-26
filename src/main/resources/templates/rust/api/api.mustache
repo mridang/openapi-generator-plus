@@ -114,6 +114,9 @@ impl {{serverTypeName}} for {{serverVariantTypeName}} {
 }
 {{/variants}}
 {{/rustApi.serverTypes}}
+{{#operation}}
+{{>api/operation_metadata}}
+{{/operation}}
 
 /// {{classname}} provides methods for the {{baseName}} API group.
 {{#rustApi.tagSummaries}}
@@ -224,6 +227,7 @@ impl {{classname}} {
 {{#vendorExtensions.decided.opExposedExtensions}}
     /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.rust.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.rust.deprecationLines}}
@@ -486,10 +490,11 @@ impl {{classname}} {
         let ordered_multipart = {{{vendorExtensions.rust.orderedMultipart}}};
         self.base.at_request_url(OperationCall {
             operation: "{{vendorExtensions.op.callName}}",
-            method: "{{httpMethod}}",
+            method: {{vendorExtensions.rust.metadataConstant}}.method,
             path,
-            operation_id: "{{{vendorExtensions.decided.opIdLiteral}}}",
-            url_template: "{{{vendorExtensions.decided.opUrlTemplate}}}",
+            operation_id: {{vendorExtensions.rust.metadataConstant}}.operation_id,
+            url_template: {{vendorExtensions.rust.metadataConstant}}.url_template,
+            metadata: &{{vendorExtensions.rust.metadataConstant}},
             query_params,
             header_params,
             body: request_body,
@@ -605,6 +610,7 @@ pub trait {{apiInterfaceName}} {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
     /// The `{{operationId}}` operation as a stream; it has no buffered form.
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.rust.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.rust.deprecationLines}}

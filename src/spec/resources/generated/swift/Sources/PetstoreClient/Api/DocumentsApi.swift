@@ -21,9 +21,22 @@ public final class DocumentsApi: BaseApi, DocumentsApiProtocol, @unchecked Senda
       schemeAuthenticators: schemeAuthenticators)
   }
 
+  /* What the specification says about searchDocuments. */
+  private static let searchDocumentsMetadata = OperationMetadata(
+    operationId: "searchDocuments",
+    method: "GET",
+    urlTemplate: "/search/documents",
+    tags: ["documents"],
+    summary: "",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: documents
   public func searchDocuments(options: SearchDocumentsOptions? = nil) async throws -> DocumentShapes
   {
     let result = try await searchDocumentsWithHTTPInfo(options: options)
@@ -39,6 +52,8 @@ public final class DocumentsApi: BaseApi, DocumentsApiProtocol, @unchecked Senda
   }
 
   /// The searchDocuments operation, with its status code, headers and body.
+  ///
+  /// - Tags: documents
   public func searchDocumentsWithHTTPInfo(options: SearchDocumentsOptions? = nil) async throws
     -> ApiResult<DocumentShapes>
   {
@@ -65,7 +80,7 @@ public final class DocumentsApi: BaseApi, DocumentsApiProtocol, @unchecked Senda
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.searchDocumentsMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -75,8 +90,9 @@ public final class DocumentsApi: BaseApi, DocumentsApiProtocol, @unchecked Senda
         returnType: "DocumentShapes",
         auth: BaseApi.noAuthSentinel,
         operation: "DocumentsApi.searchDocuments",
-        operationId: "searchDocuments",
-        urlTemplate: "/search/documents",
+        operationId: Self.searchDocumentsMetadata.operationId,
+        urlTemplate: Self.searchDocumentsMetadata.urlTemplate,
+        metadata: Self.searchDocumentsMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -91,6 +107,8 @@ public final class DocumentsApi: BaseApi, DocumentsApiProtocol, @unchecked Senda
   /// Builds the request of searchDocuments and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: documents
   public func searchDocumentsAsRequest(options: SearchDocumentsOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -100,6 +118,8 @@ public final class DocumentsApi: BaseApi, DocumentsApiProtocol, @unchecked Senda
   /// Performs the searchDocuments operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: documents
   public func searchDocumentsWithStreamingResponse(options: SearchDocumentsOptions? = nil)
     async throws -> ByteStream
   {

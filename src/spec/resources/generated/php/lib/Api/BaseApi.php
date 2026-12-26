@@ -32,6 +32,7 @@ use PetstoreClient\CancellationScope;
 use PetstoreClient\CallInfo;
 use PetstoreClient\CallObserver;
 use PetstoreClient\CallOutcome;
+use PetstoreClient\OperationMetadata;
 use PetstoreClient\Configuration;
 use PetstoreClient\ConstraintValidator;
 use PetstoreClient\DefaultApiClient;
@@ -282,15 +283,22 @@ class BaseApi
     }
 
     /** What a call hook and a challenge callback are told of a call. */
-    private function callInfo(?string $operationId, string $method, ?string $urlTemplate, string $url): CallInfo
+    private function callInfo(?OperationMetadata $metadata, string $method, string $url): CallInfo
     {
+        $described = $metadata ?? new OperationMetadata('', $method, '');
+
         return new CallInfo(
-            $operationId ?? '',
+            $described->operationId,
             $method,
-            $urlTemplate ?? '',
+            $described->urlTemplate,
             $this->urlWithoutQuery($url),
             $this->serverAddress($url),
             SystemClock::of($this->apiClient),
+            $described->tags,
+            $described->summary,
+            $described->deprecated,
+            $described->security,
+            $described->extensions,
             $this->apiClient instanceof AbstractApiClient ? $this->apiClient->sleeper() : new SystemSleeper()
         );
     }
@@ -376,9 +384,8 @@ class BaseApi
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
      *                                            4XX or default). Empty when it declares none.
-     * @param string|null           $operationId  The operation id exactly as written in the OpenAPI
-     *                                            document, handed to the call hook
-     * @param string|null           $urlTemplate  The path template of the operation, handed to the call hook
+     * @param OperationMetadata|null $metadata   What the specification says about the operation, handed to the
+     *                                            call hook
      * @param CancellationToken|null $cancellationToken Cancels this call; the transport's token
      *                                            cancels it too (see {@see CancellationToken})
      * @param list<string>          $omitHeaders  Names, in any case, of the default headers of the
@@ -413,8 +420,7 @@ class BaseApi
         array $successTypes = [],
         array $securityRequirements = [],
         array $errorSchemas = [],
-        ?string $operationId = null,
-        ?string $urlTemplate = null,
+        ?OperationMetadata $metadata = null,
         ?CancellationToken $cancellationToken = null,
         array $omitHeaders = [],
         ?string $requestUrl = null,
@@ -441,8 +447,7 @@ class BaseApi
             $successTypes,
             $securityRequirements,
             $errorSchemas,
-            $operationId,
-            $urlTemplate,
+            $metadata,
             cancellationToken: $cancellationToken,
             omitHeaders: $omitHeaders,
             requestUrl: $requestUrl,
@@ -507,9 +512,8 @@ class BaseApi
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
      *                                            4XX or default). Empty when it declares none.
-     * @param string|null           $operationId  The operation id exactly as written in the OpenAPI
-     *                                            document, handed to the call hook
-     * @param string|null           $urlTemplate  The path template of the operation, handed to the call hook
+     * @param OperationMetadata|null $metadata   What the specification says about the operation, handed to the
+     *                                            call hook
      * @param CancellationToken|null $cancellationToken Cancels this call; the transport's token
      *                                            cancels it too (see {@see CancellationToken})
      * @param list<string>          $omitHeaders  Names, in any case, of the default headers of the
@@ -543,8 +547,7 @@ class BaseApi
         ?array $extraBody = null,
         array $securityRequirements = [],
         array $errorSchemas = [],
-        ?string $operationId = null,
-        ?string $urlTemplate = null,
+        ?OperationMetadata $metadata = null,
         ?CancellationToken $cancellationToken = null,
         array $omitHeaders = [],
         ?string $requestUrl = null,
@@ -571,8 +574,7 @@ class BaseApi
             [],
             $securityRequirements,
             $errorSchemas,
-            $operationId,
-            $urlTemplate,
+            $metadata,
             cancellationToken: $cancellationToken,
             omitHeaders: $omitHeaders,
             requestUrl: $requestUrl,
@@ -636,9 +638,8 @@ class BaseApi
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
      *                                            4XX or default). Empty when it declares none.
-     * @param string|null           $operationId  The operation id exactly as written in the OpenAPI
-     *                                            document, handed to the call hook
-     * @param string|null           $urlTemplate  The path template of the operation, handed to the call hook
+     * @param OperationMetadata|null $metadata   What the specification says about the operation, handed to the
+     *                                            call hook
      * @param string|null           $itemType      the type of each line, or null to hand each line over as a string
      * @param StreamOptions|null    $streamOptions the stream settings, or null for the defaults
      * @param CancellationToken|null $cancellationToken Cancels this call; the transport's token
@@ -673,8 +674,7 @@ class BaseApi
         ?array $extraBody = null,
         array $securityRequirements = [],
         array $errorSchemas = [],
-        ?string $operationId = null,
-        ?string $urlTemplate = null,
+        ?OperationMetadata $metadata = null,
         ?string $itemType = null,
         ?StreamOptions $streamOptions = null,
         ?CancellationToken $cancellationToken = null,
@@ -706,8 +706,7 @@ class BaseApi
             [],
             $securityRequirements,
             $errorSchemas,
-            $operationId,
-            $urlTemplate,
+            $metadata,
             $options->idleTimeout,
             $cancellationToken,
             $omitHeaders,
@@ -786,9 +785,8 @@ class BaseApi
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
      *                                            4XX or default). Empty when it declares none.
-     * @param string|null           $operationId  The operation id exactly as written in the OpenAPI
-     *                                            document, handed to the call hook
-     * @param string|null           $urlTemplate  The path template of the operation, handed to the call hook
+     * @param OperationMetadata|null $metadata   What the specification says about the operation, handed to the
+     *                                            call hook
      * @param string|null           $itemType      the type of the data, or null to hand it over as a string
      * @param string|null           $terminator    a data value that ends the stream, or null
      * @param StreamOptions|null    $streamOptions the stream settings, or null for the defaults
@@ -824,8 +822,7 @@ class BaseApi
         ?array $extraBody = null,
         array $securityRequirements = [],
         array $errorSchemas = [],
-        ?string $operationId = null,
-        ?string $urlTemplate = null,
+        ?OperationMetadata $metadata = null,
         ?string $itemType = null,
         ?string $terminator = null,
         ?StreamOptions $streamOptions = null,
@@ -854,8 +851,7 @@ class BaseApi
             $extraBody,
             $securityRequirements,
             $errorSchemas,
-            $operationId,
-            $urlTemplate,
+            $metadata,
             $options,
             $cancellationToken,
             $omitHeaders,
@@ -888,8 +884,7 @@ class BaseApi
                 [],
                 $securityRequirements,
                 $errorSchemas,
-                $operationId,
-                $urlTemplate,
+                $metadata,
                 $options->idleTimeout,
                 $cancellationToken,
                 $omitHeaders,
@@ -975,8 +970,7 @@ class BaseApi
      *         int|string,
      *         \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException
      *     >,
-     *     operationId: string,
-     *     urlTemplate: string,
+     *     metadata: OperationMetadata|null,
      *     cancellationToken: CancellationToken|null,
      *     omitHeaders: list<string>,
      *     requestUrl: string|null,
@@ -1006,8 +1000,7 @@ class BaseApi
          *         int|string,
          *         \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException
          *     >,
-         *     operationId: string,
-         *     urlTemplate: string,
+         *     metadata: OperationMetadata|null,
          *     cancellationToken: CancellationToken|null,
          *     omitHeaders: list<string>,
          *     requestUrl: string|null,
@@ -1094,8 +1087,7 @@ class BaseApi
         array $successTypes = [],
         array $securityRequirements = [],
         array $errorSchemas = [],
-        ?string $operationId = null,
-        ?string $urlTemplate = null,
+        ?OperationMetadata $metadata = null,
         ?int $idleTimeoutMs = null,
         ?CancellationToken $cancellationToken = null,
         array $omitHeaders = [],
@@ -1132,8 +1124,7 @@ class BaseApi
                 $successTypes,
                 $securityRequirements,
                 $errorSchemas,
-                $operationId,
-                $urlTemplate,
+                $metadata,
                 $idleTimeoutMs,
                 $omitHeaders,
                 $requestUrl,
@@ -1210,9 +1201,8 @@ class BaseApi
      *                                            Factory of the error type of each error schema
      *                                            the operation declares, by declared status (404,
      *                                            4XX or default). Empty when it declares none.
-     * @param string|null           $operationId  The operation id exactly as written in the OpenAPI
-     *                                            document, handed to the call hook
-     * @param string|null           $urlTemplate  The path template of the operation, handed to the call hook
+     * @param OperationMetadata|null $metadata   What the specification says about the operation, handed to the
+     *                                            call hook
      * @param list<string>          $omitHeaders  Names, in any case, of the default headers of the
      *                                            configuration and the transport that this call leaves out
      * @param string|null           $requestUrl   An absolute http or https URL that takes the place of the
@@ -1247,8 +1237,7 @@ class BaseApi
         array $successTypes = [],
         array $securityRequirements = [],
         array $errorSchemas = [],
-        ?string $operationId = null,
-        ?string $urlTemplate = null,
+        ?OperationMetadata $metadata = null,
         ?int $idleTimeoutMs = null,
         array $omitHeaders = [],
         ?string $requestUrl = null,
@@ -1483,7 +1472,7 @@ class BaseApi
          * call and the start is not read. */
         $startedAt = 0;
         $callHook = $build ? null : $this->config->getCallHook();
-        $callInfo = $this->callInfo($operationId, $method, $urlTemplate, $url);
+        $callInfo = $this->callInfo($metadata, $method, $url);
         /* Asks the challenge callback about a refused call and puts the new credentials on the next send.
          * It returns whether to send the call once more, and the seconds the callback took, which are no
          * part of the call. */
@@ -1709,7 +1698,7 @@ class BaseApi
                 }
 
                 try {
-                    $data = $this->decodeSuccessBody($response, $returnType, $successTypes, $operationId);
+                    $data = $this->decodeSuccessBody($response, $returnType, $successTypes, $metadata?->operationId);
                 } catch (SerializationException $e) {
                     throw $e->withResponse(
                         $response->statusCode,
