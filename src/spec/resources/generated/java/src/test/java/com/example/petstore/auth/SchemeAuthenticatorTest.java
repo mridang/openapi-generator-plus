@@ -840,6 +840,31 @@ class SchemeAuthenticatorTest {
   }
 
   @Test
+  @Tag("authscheme701")
+  @DisplayName(
+      "the authenticator of a scheme that declares x-revocation-url revokes there without an"
+          + " argument")
+  void schemeThatDeclaresARevocationURLRevokesThereWithoutAnArgument() {
+    {
+      java.util.List<String> sent = new java.util.ArrayList<>();
+      com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator auth =
+          new com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator(
+              "https://api.example.com", "value", "value");
+      auth.setApiClient(
+          (method, url, headers, body) -> {
+            sent.add(url);
+            return new com.example.petstore.ApiHttpResponse(
+                200, "", com.example.petstore.ApiHttpResponse.ResponseHeaders.empty());
+          });
+      auth.restoreToken(
+          new com.example.petstore.auth.oauth.OAuth2Token(
+              new com.example.petstore.SecretString("acc"), null, null, java.util.List.of()));
+      auth.revokeToken();
+      assertEquals(java.util.List.of("https://auth.example.com/oauth/revoke"), sent);
+    }
+  }
+
+  @Test
   @Tag("authscheme001")
   @DisplayName("a scheme reads its own credential variables from the environment")
   void schemeReadsItsOwnCredentialVariablesFromTheEnvironment() {

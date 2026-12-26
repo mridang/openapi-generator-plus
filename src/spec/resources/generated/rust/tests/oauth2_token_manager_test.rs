@@ -2600,6 +2600,95 @@ async fn an_error_of_the_token_listener_fails_the_call_and_keeps_the_token() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwotokenmgr958 */
+async fn a_revocation_with_no_url_uses_the_one_set_on_the_authenticator_and_an_argument_wins_over_it(
+) {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue("", 200);
+    client.enqueue("", 200);
+    let manager = OAuth2TokenManager::new();
+    manager.set_api_client(client.clone());
+    manager.set_revocation_url("https://auth.example.com/configured");
+    let none = HashMap::new();
+
+    manager.restore_token(saved_token("first", None)).await;
+    manager
+        .revoke_token(None, &none, &none)
+        .await
+        .expect("the revocation succeeds");
+    manager.restore_token(saved_token("second", None)).await;
+    manager
+        .revoke_token(Some("https://auth.example.com/given"), &none, &none)
+        .await
+        .expect("the revocation succeeds");
+
+    let urls: Vec<String> = client.requests().into_iter().map(|(url, _)| url).collect();
+    assert_eq!(
+        vec![
+            "https://auth.example.com/configured",
+            "https://auth.example.com/given"
+        ],
+        urls
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwotokenmgr959 */
+async fn a_revocation_with_no_url_at_all_is_refused_before_anything_is_sent_and_the_token_is_kept()
+{
+    let client = Arc::new(FakeApiClient::new());
+    let manager = OAuth2TokenManager::new();
+    manager.set_api_client(client.clone());
+    let none = HashMap::new();
+    manager.restore_token(saved_token("acc", Some("ref"))).await;
+
+    for url in [None, Some("")] {
+        let error = manager
+            .revoke_token(url, &none, &none)
+            .await
+            .expect_err("no URL");
+        assert!(
+            matches!(
+                error.downcast_ref::<ConfigurationException>(),
+                Some(ConfigurationException::InvalidArgument(text))
+                    if text == "No revocation URL is configured; pass one when revoking the token"
+            ),
+            "{}",
+            error
+        );
+    }
+
+    assert_eq!("ref", manager.refresh_token().await);
+    assert!(client.requests().is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authscheme701 */
+async fn the_authenticator_of_a_scheme_that_declares_x_revocation_url_revokes_there_without_an_argument(
+) {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue("", 200);
+    let mut authenticator = petstore::auth::oauth::MachineAuthClientCredentialsAuthenticator::new(
+        "https://api.example.com",
+        Some("explicit-client_id"),
+        Some("explicit-client_secret"),
+    )
+    .expect("valid credentials");
+    petstore::auth::Authenticator::as_http_aware_mut(&mut authenticator)
+        .expect("http aware")
+        .set_api_client(client.clone());
+    authenticator.restore_token(saved_token("acc", None)).await;
+
+    authenticator
+        .revoke_token(None)
+        .await
+        .expect("the revocation succeeds");
+
+    let urls: Vec<String> = client.requests().into_iter().map(|(url, _)| url).collect();
+    assert_eq!(vec!["https://auth.example.com/oauth/revoke"], urls);
+}
+
+#[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr954 */
 async fn revoking_posts_the_refresh_token_or_the_access_token_and_forgets_the_session() {
     let client = Arc::new(FakeApiClient::new());
@@ -2615,7 +2704,7 @@ async fn revoking_posts_the_refresh_token_or_the_access_token_and_forgets_the_se
     let none = HashMap::new();
 
     let refused = manager
-        .revoke_token(url, &authentication, &none)
+        .revoke_token(Some(url), &authentication, &none)
         .await
         .expect_err("a 503");
     assert!(
@@ -2626,19 +2715,19 @@ async fn revoking_posts_the_refresh_token_or_the_access_token_and_forgets_the_se
     assert_eq!("ref", manager.refresh_token().await);
 
     manager
-        .revoke_token(url, &authentication, &none)
+        .revoke_token(Some(url), &authentication, &none)
         .await
         .expect("the revocation succeeds");
     assert_eq!("", manager.refresh_token().await);
     manager
-        .revoke_token(url, &authentication, &none)
+        .revoke_token(Some(url), &authentication, &none)
         .await
         .expect("nothing to revoke");
     assert_eq!(2, client.requests().len());
 
     manager.restore_token(saved_token("acc", None)).await;
     manager
-        .revoke_token(url, &authentication, &none)
+        .revoke_token(Some(url), &authentication, &none)
         .await
         .expect("the revocation succeeds");
     assert_eq!(
@@ -2697,7 +2786,7 @@ async fn a_scope_set_shares_the_token_parameters_and_the_listener_and_is_restore
     last.restore_token(saved).await;
     last.set_api_client(client.clone());
     last.revoke_token(
-        "https://auth.example.com/revoke",
+        Some("https://auth.example.com/revoke"),
         &HashMap::new(),
         &HashMap::new(),
     )
@@ -2767,7 +2856,7 @@ async fn a_call_that_waited_for_a_revocation_does_not_refresh_with_the_revoked_r
     let none = HashMap::new();
 
     let (revoked, waited) = tokio::join!(
-        manager.revoke_token("https://auth.example.com/revoke", &none, &none),
+        manager.revoke_token(Some("https://auth.example.com/revoke"), &none, &none),
         async {
             client.arrived.notified().await;
             let (waited, ()) = tokio::join!(
@@ -2864,6 +2953,7 @@ async fn the_device_authorization_request_posts_the_client_id_and_space_separate
         },
         first
     );
+    assert!(!format!("{:?}", first).contains("dev-1"), "{:?}", first);
     let second = authenticator
         .request_device_authorization()
         .await
@@ -3131,7 +3221,7 @@ async fn a_restored_token_needs_no_poll_and_a_revoked_one_needs_a_new_approval()
     );
 
     authenticator
-        .revoke_token("https://auth.example.com/revoke")
+        .revoke_token(Some("https://auth.example.com/revoke"))
         .await
         .expect("the revocation succeeds");
     assert_eq!(

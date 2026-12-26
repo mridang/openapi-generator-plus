@@ -77,6 +77,8 @@ struct TokenSettings {
     params: HashMap<String, String>,
     /* Told of every token obtained; None when nobody listens. */
     listener: Option<TokenListener>,
+    /* Where a revocation with no URL of its own goes, empty when unset. */
+    revocation_url: String,
 }
 
 /// When a held token stops being used.
@@ -240,6 +242,13 @@ impl OAuth2TokenManager {
         self.settings.lock().unwrap().listener = listener;
     }
 
+    /// Sets the revocation URL (RFC 7009) that a
+    /// [`revoke_token`](Self::revoke_token) with no URL of its own uses. An
+    /// empty string removes it.
+    pub fn set_revocation_url(&self, revocation_url: &str) {
+        self.settings.lock().unwrap().revocation_url = revocation_url.to_string();
+    }
+
     /// Replaces the session with a token saved earlier. A token with scopes
     /// becomes the token of that scope set. The listener is not told. It waits
     /// for a token request in flight, whose answer therefore never replaces it.
@@ -263,8 +272,12 @@ impl OAuth2TokenManager {
         self.exchanged.store(true, Ordering::SeqCst);
     }
 
-    /// Revokes the tokens of this manager and of its scope sets at
-    /// `revocation_url` (RFC 7009) and forgets them. For each it sends the refresh
+    /// Revokes the tokens of this manager and of its scope sets (RFC 7009) and
+    /// forgets them, at `revocation_url`, or else at the URL of
+    /// [`set_revocation_url`](Self::set_revocation_url); an empty string counts
+    /// as none, and with neither a
+    /// [`ConfigurationException::InvalidArgument`] is returned before anything
+    /// is sent. For each it sends the refresh
     /// token, which ends the access tokens of the same grant with it, or the
     /// access token when no refresh token is held; a manager that holds neither
     /// sends nothing. `params` and `extra_headers` carry the client
@@ -272,10 +285,23 @@ impl OAuth2TokenManager {
     /// is kept, so the call can be repeated.
     pub async fn revoke_token(
         &self,
-        revocation_url: &str,
+        revocation_url: Option<&str>,
         params: &HashMap<String, String>,
         extra_headers: &HashMap<String, String>,
     ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+        let revocation_url = revocation_url
+            .filter(|url| !url.is_empty())
+            .map(str::to_string)
+            .or_else(|| {
+                Some(self.settings.lock().unwrap().revocation_url.clone())
+                    .filter(|url| !url.is_empty())
+            })
+            .ok_or_else(|| {
+                Box::new(ConfigurationException::InvalidArgument(
+                    "No revocation URL is configured; pass one when revoking the token".to_string(),
+                )) as Box<dyn std::error::Error + Send + Sync>
+            })?;
+        let revocation_url = revocation_url.as_str();
         self.revoke_session(revocation_url, params, extra_headers)
             .await?;
         let scoped: Vec<Arc<OAuth2TokenManager>> =

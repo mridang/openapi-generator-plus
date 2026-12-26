@@ -41,6 +41,7 @@ func NewMachineAuthClientCredentialsAuthenticator(host string, clientId string, 
 		return nil, err
 	}
 	inner := NewOAuth2ClientCredentialsAuthenticator(host, clientId, clientSecret, "https://auth.example.com/oauth/token", []string{"pets:read", "pets:write"})
+	inner.SetRevocationURL("https://auth.example.com/oauth/revoke")
 	return &MachineAuthClientCredentialsAuthenticator{
 		OAuth2ClientCredentialsAuthenticator: inner,
 	}, nil

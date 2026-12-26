@@ -2027,6 +2027,83 @@ void main() {
     );
 
     test(
+      'a revocation with no URL uses the one set on the authenticator, and an argument wins over it',
+      tags: ['authoauthtwotokenmgr958'],
+      () async {
+        final api = _FakeApiClient()
+          ..enqueue('')
+          ..enqueue('');
+        const declared = '$revocationUrl/declared';
+        const token = OAuth2Token(
+          accessToken: SecretString('acc'),
+          refreshToken: SecretString('ref'),
+        );
+        final manager = OAuth2TokenManager()
+          ..setApiClient(api)
+          ..setRevocationUrl(declared)
+          ..restoreToken(token);
+
+        await manager.revokeToken('');
+        expect(api.lastUrl, equals(declared));
+
+        manager.restoreToken(token);
+        await manager.revokeToken(revocationUrl);
+        expect(api.lastUrl, equals(revocationUrl));
+      },
+    );
+
+    test(
+      'a revocation with no URL at all is refused before anything is sent and the token is kept',
+      tags: ['authoauthtwotokenmgr959'],
+      () async {
+        final api = _FakeApiClient();
+        final manager = OAuth2TokenManager()
+          ..setApiClient(api)
+          ..restoreToken(
+            const OAuth2Token(
+              accessToken: SecretString('acc'),
+              refreshToken: SecretString('ref'),
+            ),
+          );
+
+        await expectLater(
+          manager.revokeToken(),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              'No revocation URL is configured; pass one when revoking the token',
+            ),
+          ),
+        );
+        expect(api.requestCount, equals(0));
+        expect(manager.refreshToken, equals('ref'));
+      },
+    );
+
+    test(
+      'the authenticator of a scheme that declares x-revocation-url revokes there without an argument',
+      tags: ['authscheme701'],
+      () async {
+        final api = _FakeApiClient()..enqueue('');
+        final auth =
+            MachineAuthClientCredentialsAuthenticator(
+                host: 'https://api.example.com',
+                clientId: 'id',
+                clientSecret: 'id',
+              )
+              ..setApiClient(api)
+              ..restoreToken(
+                const OAuth2Token(accessToken: SecretString('token')),
+              );
+
+        await auth.revokeToken();
+
+        expect(api.lastUrl, equals('https://auth.example.com/oauth/revoke'));
+      },
+    );
+
+    test(
       'a scope set shares the token parameters and the listener of its manager, and its token is saved, restored and revoked with its scopes',
       tags: ['authoauthtwotokenmgr955'],
       () async {
@@ -2205,6 +2282,7 @@ void main() {
         final second = await auth.requestDeviceAuthorization();
         expect(second.verificationUriComplete, isNull);
         expect(second.expiresIn, equals(300));
+        expect(second.toString(), isNot(contains('dev_code')));
         expect(second.interval, equals(5));
       },
     );
@@ -2446,7 +2524,9 @@ void main() {
           await auth.authHeadersAsync(),
           equals({'Authorization': 'Bearer saved'}),
         );
-        await auth.revokeToken('https://auth.example.com/revoke');
+        await auth.revokeToken(
+          revocationUrl: 'https://auth.example.com/revoke',
+        );
 
         expect(
           client.bodies,

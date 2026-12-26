@@ -589,6 +589,7 @@ test('token post requests no redirect from transport', function (): void {
 // 301/303/308) rather than only the body-preserving 307/308. A 3xx is a
 // non-2xx answer, so it is an OAuth2ServerException carrying the status.
 test('token endpoint redirect is rejected', function (int $status): void {
+    ini_set('zend.exception_ignore_args', '0');
     $client = new MockTokenApiClient();
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse($status, '', new ResponseHeaders(['Location' => 'https://attacker.example.com/token'])));
@@ -603,6 +604,9 @@ test('token endpoint redirect is rejected', function (int $status): void {
         expect($e::class)->toBe(OAuth2ServerException::class);
         assert($e instanceof OAuth2ServerException);
         expect($e->statusCode)->toBe($status);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $frames = array_filter($e->getTrace(), static fn (array $frame): bool => ($frame['class'] ?? '') === OAuth2TokenManager::class);
+        expect(print_r(array_column($frames, 'args'), true))->not->toContain('topsecret');
     });
 })->group('authoauthtwotokenmgr033')->with([301, 302, 303, 307, 308]);
 
@@ -1563,6 +1567,38 @@ test('revoking posts the refresh token or the access token and forgets the sessi
     expect($client->capturedRequests[2]['body'])->toBe('client_id=id&token=acc&token_type_hint=access_token');
 })->group('authoauthtwotokenmgr954');
 
+test('a revocation with no URL uses the one set on the authenticator, and an argument wins over it', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, '', new ResponseHeaders([])));
+    $client->enqueueResponse(new ApiHttpResponse(200, '', new ResponseHeaders([])));
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient($client);
+    $manager->setRevocationUrl('https://auth.example.com/revoke');
+
+    $manager->restoreToken(new OAuth2Token(new SecretString('one')));
+    $manager->revokeToken();
+    $manager->restoreToken(new OAuth2Token(new SecretString('two')));
+    $manager->revokeToken('https://auth.example.com/other');
+
+    expect(array_column($client->capturedRequests, 'url'))
+        ->toBe(['https://auth.example.com/revoke', 'https://auth.example.com/other']);
+})->group('authoauthtwotokenmgr958');
+
+test('a revocation with no URL at all is refused before anything is sent and the token is kept', function (): void {
+    $client = new MockTokenApiClient();
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient($client);
+    $manager->restoreToken(new OAuth2Token(new SecretString('acc'), new SecretString('ref')));
+
+    foreach ([null, ''] as $url) {
+        expect(fn () => $manager->revokeToken($url))->toThrow(
+            new \InvalidArgumentException('No revocation URL is configured; pass one when revoking the token')
+        );
+    }
+    expect($client->capturedRequests)->toHaveCount(0);
+    expect($manager->getRefreshToken())->toBe('ref');
+})->group('authoauthtwotokenmgr959');
+
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a scope set shares the token parameters and the listener and is restored and revoked with its scopes', function (): void {
     $client = new MockTokenApiClient();
@@ -1676,6 +1712,7 @@ test('the device authorization request posts the client id and space separated s
     expect($second->verificationUriComplete)->toBeNull();
     expect($second->expiresIn)->toBe(900);
     expect($second->interval)->toBe(5);
+    expect(print_r($first, true))->not->toContain('dev-code');
 })->group('authoauthtwodevice700');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */

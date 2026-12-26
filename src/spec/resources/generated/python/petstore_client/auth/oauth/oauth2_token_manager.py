@@ -76,6 +76,8 @@ class OAuth2TokenManager:
         self._lock = threading.Lock()
         # The fields set_token_params adds to every token request.
         self._token_params: Dict[str, str] = {}
+        # The URL revoke_token uses when its caller names none.
+        self._revocation_url: Optional[str] = None
         # Told of every token this manager obtains; None when nobody listens.
         self._token_listener: Optional[Callable[[OAuth2Token], None]] = None
         # The scope set this manager caches the token of, empty for the configured scopes.
@@ -101,6 +103,7 @@ class OAuth2TokenManager:
                 manager._scopes = unique
                 manager._token_params = self._token_params
                 manager._token_listener = self._token_listener
+                manager._revocation_url = self._revocation_url
                 self._scoped[key] = manager
         if self._api_client is not None:
             manager.set_api_client(self._api_client)
@@ -165,6 +168,17 @@ class OAuth2TokenManager:
             for manager in self._scoped.values():
                 manager.set_token_listener(listener)
 
+    def set_revocation_url(self, revocation_url: str) -> None:
+        """Set the URL :meth:`revoke_token` uses when its caller names none.
+
+        Args:
+            revocation_url: The revocation endpoint URL; empty removes it.
+        """
+        with self._scoped_lock:
+            self._revocation_url = revocation_url
+            for manager in self._scoped.values():
+                manager.set_revocation_url(revocation_url)
+
     def restore_token(self, token: OAuth2Token) -> None:
         """Replace the session with a token saved earlier.
 
@@ -193,7 +207,7 @@ class OAuth2TokenManager:
 
     def revoke_token(
         self,
-        revocation_url: str,
+        revocation_url: Optional[str],
         params: Dict[str, str],
         extra_headers: Optional[Dict[str, str]] = None,
     ) -> None:
@@ -206,21 +220,28 @@ class OAuth2TokenManager:
         be repeated.
 
         Args:
-            revocation_url: The revocation endpoint URL.
+            revocation_url: The revocation endpoint URL; ``None`` or empty
+                uses the one of :meth:`set_revocation_url`.
             params: The form fields of the client authentication.
             extra_headers: The headers of the client authentication.
 
         Raises:
+            ValueError: If there is no revocation URL, before anything is sent.
             RuntimeError: If no API client has been injected.
             OAuth2ServerException: If the endpoint answers non-2xx.
         """
         self._require_running()
+        url = revocation_url or self._revocation_url
+        if not url:
+            raise ValueError(
+                "No revocation URL is configured; pass one when revoking the token"
+            )
         with self._lock:
             token = self._refresh_token or self._access_token
             if token:
                 hint = "refresh_token" if self._refresh_token else "access_token"
                 self._post_form(
-                    revocation_url,
+                    url,
                     {"token": token, "token_type_hint": hint, **params},
                     extra_headers,
                 )
@@ -232,7 +253,7 @@ class OAuth2TokenManager:
         with self._scoped_lock:
             scoped = list(self._scoped.values())
         for manager in scoped:
-            manager.revoke_token(revocation_url, params, extra_headers)
+            manager.revoke_token(url, params, extra_headers)
 
     def get_access_token(
         self,

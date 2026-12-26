@@ -583,6 +583,8 @@ loop referenceGroups
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+loop phpSupport.revocationTests
+loop revocations
 template php/api/operation_annotation.mustache
 template php/api/operation_constant.mustache
 template php/api/operation_doc_metadata.mustache

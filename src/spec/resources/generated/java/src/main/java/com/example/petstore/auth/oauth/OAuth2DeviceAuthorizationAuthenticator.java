@@ -83,7 +83,24 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
       String verificationUri,
       @Nullable String verificationUriComplete,
       long expiresIn,
-      long interval) {}
+      long interval) {
+
+    /** Leaves the device code out, because it is a secret. */
+    @Override
+    public String toString() {
+      return "DeviceAuthorization[deviceCode=***, userCode="
+          + userCode
+          + ", verificationUri="
+          + verificationUri
+          + ", verificationUriComplete="
+          + verificationUriComplete
+          + ", expiresIn="
+          + expiresIn
+          + ", interval="
+          + interval
+          + "]";
+    }
+  }
 
   /**
    * Create a new device authorization authenticator.
@@ -266,15 +283,40 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
   }
 
   /**
+   * Set the revocation URL (RFC 7009) used when {@link #revokeToken()} is given none. It starts as
+   * the {@code x-revocation-url} of the security scheme.
+   *
+   * @param revocationUrl the revocation endpoint URL, or {@code null} to remove it
+   */
+  public void setRevocationUrl(@Nullable String revocationUrl) {
+    tokenManager.setRevocationUrl(revocationUrl);
+  }
+
+  /**
    * Revoke the held tokens (RFC 7009) and forget them, for a sign-out: the user must approve again
    * before the next request. It sends the refresh token, which ends its access tokens too, or the
    * access token when there is no refresh token.
    *
-   * @param revocationUrl the revocation endpoint URL
    * @throws com.example.petstore.errors.OAuth2ServerException if the server refuses; the token is
    *     then kept
+   * @throws IllegalArgumentException if no revocation URL is set; nothing is sent
    */
-  public void revokeToken(String revocationUrl) {
+  public void revokeToken() {
+    revokeToken(null);
+  }
+
+  /**
+   * Revoke the held tokens (RFC 7009) and forget them, for a sign-out: the user must approve again
+   * before the next request. It sends the refresh token, which ends its access tokens too, or the
+   * access token when there is no refresh token.
+   *
+   * @param revocationUrl the revocation endpoint URL, or {@code null} or empty for the one set with
+   *     {@link #setRevocationUrl}
+   * @throws com.example.petstore.errors.OAuth2ServerException if the server refuses; the token is
+   *     then kept
+   * @throws IllegalArgumentException if no revocation URL is given or set; nothing is sent
+   */
+  public void revokeToken(@Nullable String revocationUrl) {
     tokenManager.revokeToken(revocationUrl, Map.of("client_id", clientId), Map.of());
   }
 

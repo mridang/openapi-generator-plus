@@ -881,6 +881,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         if (spec.isPrimary()) {
             credentialSchemes.add(credentialScheme);
         }
+        recordRevocationUrl(ctx, spec.isPrimary(), url -> modelDescriptor().stringLiteral(url),
+                c -> Map.of("className", c.get("className"), "argumentsText", spec.paramNames().stream()
+                        .map(name -> "host".equals(name) ? "\"https://api.example.com\"" : "\"id\"")
+                        .collect(java.util.stream.Collectors.joining(", "))));
         ctx.put("go", new GoSchemeView(ctx, modelDescriptor()::stringLiteral));
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }

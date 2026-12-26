@@ -30,6 +30,9 @@ public final class {{className}}: {{baseClass}}, @unchecked Sendable {
         let {{field}} = try BaseAuthenticator.credential({{field}}, name: "{{field}}", variable: "{{envName}}", environment: environment)
 {{/envVars}}
         {{{superInit}}}
+{{#revocationUrls}}
+        setRevocationURL({{{.}}})
+{{/revocationUrls}}
     }
 {{#bearers}}
 

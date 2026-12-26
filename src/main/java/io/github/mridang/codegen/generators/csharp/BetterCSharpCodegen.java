@@ -637,6 +637,15 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (metadataUrlLiteral != null) {
             ctx.put("oauth2MetadataUrlLiteral", metadataUrlLiteral);
         }
+        recordRevocationUrl(ctx, spec.isPrimary(), CSharpModelDescriptor.DESCRIPTOR::stringBody,
+                c -> Map.of(
+                        "qualifiedAuthenticator",
+                        additionalProperties.get("packageName") + "." + c.get("authNamespace") + "." + c.get("className"),
+                        "testArguments", "\"https://api.example.com\"" + envVars.stream()
+                                .map(envVar -> String.valueOf(envVar.get("field")))
+                                .map(name -> ", " + name + ": " + (isUriField(name)
+                                        ? "new System.Uri(\"https://app.example.com/callback\")" : "\"value\""))
+                                .collect(java.util.stream.Collectors.joining())));
         if (spec.isPrimary()) {
             recordSchemeAuthTest(spec, envVars, metadataUrlLiteral);
         }

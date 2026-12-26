@@ -984,6 +984,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         if (metadataUrl != null) {
             ctx.put("metadataUrlLiteral", toRustStringLiteral(String.valueOf(metadataUrl)));
         }
+        recordRevocationUrl(ctx, spec.isPrimary(), this::toRustStringLiteral,
+                c -> Map.of("className", c.get("className")));
         final boolean bearer = spec.kind() == SchemeKind.BEARER;
         ctx.put("isBearer", bearer);
         ctx.put("rust", new RustSchemeView(ctx));
@@ -1011,6 +1013,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         /* D190: authscheme700 reads the metadata URL of the first scheme that declares one. */
         entry.put("metadataUrlTest", metadataUrl != null && claimFirstScheme("metadata_url", spec));
         entry.put("metadataUrlLiteral", ctx.get("metadataUrlLiteral"));
+        /* authscheme701 revokes through the first scheme that declares a revocation URL. */
+        entry.put("revocationUrlTest",
+                ctx.get("revocationUrlLiteral") != null && claimFirstScheme("revocation_url", spec));
+        entry.put("revocationUrlLiteral", ctx.get("revocationUrlLiteral"));
         /* The explicit-wins test (authscheme 009) carries its catalogue id in one module only. */
         final boolean explicitWins = claimFirstScheme("explicit_wins", spec);
         entry.put("explicitWinsOnce", explicitWins);

@@ -363,6 +363,9 @@ loop summaries
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+loop exRevocationUrls
+loop perSchemeAuthEntries
+loop revocationUrlTests
 template elixir/api/api_metadata_attribute.mustache
 template elixir/api/api_metadata_doc.mustache
 template elixir/operation_metadata.mustache

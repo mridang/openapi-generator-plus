@@ -3986,8 +3986,9 @@ petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2Authori
 petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.property pkce_verifier: str | None
 petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.property token_manager: petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager
 petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.restore_token(self, token: petstore_client.auth.oauth.oauth2_token.OAuth2Token) -> None
-petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.revoke_token(self, revocation_url: str) -> None
+petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.revoke_token(self, revocation_url: str | None = None) -> None
 petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
+petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.set_revocation_url(self, revocation_url: str) -> None
 petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.set_token_listener(self, listener: Callable[[petstore_client.auth.oauth.oauth2_token.OAuth2Token], None] | None) -> None
 petstore_client.auth.oauth.oauth2_authorization_code_authenticator.OAuth2AuthorizationCodeAuthenticator.set_token_params(self, params: collections.abc.Mapping[str, str]) -> None
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.__delattr__(self, name)
@@ -4004,9 +4005,10 @@ petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientC
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.invalidate_access_token(self) -> None
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.invalidate_refused_token(self, refused_token: str) -> None
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.restore_token(self, token: petstore_client.auth.oauth.oauth2_token.OAuth2Token) -> None
-petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.revoke_token(self, revocation_url: str) -> None
+petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.revoke_token(self, revocation_url: str | None = None) -> None
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.scopes: collections.abc.Sequence[str]
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
+petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.set_revocation_url(self, revocation_url: str) -> None
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.set_token_listener(self, listener: Callable[[petstore_client.auth.oauth.oauth2_token.OAuth2Token], None] | None) -> None
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.set_token_params(self, params: collections.abc.Mapping[str, str]) -> None
 petstore_client.auth.oauth.oauth2_client_credentials_authenticator.OAuth2ClientCredentialsAuthenticator.token_url: str
@@ -4031,8 +4033,9 @@ petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2Devic
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.poll_for_token(self, authorization: petstore_client.auth.oauth.oauth2_device_authorization_authenticator.DeviceAuthorization, cancellation_token: petstore_client.cancellation_token.CancellationToken | None = None) -> None
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.request_device_authorization(self) -> petstore_client.auth.oauth.oauth2_device_authorization_authenticator.DeviceAuthorization
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.restore_token(self, token: petstore_client.auth.oauth.oauth2_token.OAuth2Token) -> None
-petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.revoke_token(self, revocation_url: str) -> None
+petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.revoke_token(self, revocation_url: str | None = None) -> None
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
+petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.set_revocation_url(self, revocation_url: str) -> None
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.set_token_listener(self, listener: Callable[[petstore_client.auth.oauth.oauth2_token.OAuth2Token], None] | None) -> None
 petstore_client.auth.oauth.oauth2_device_authorization_authenticator.OAuth2DeviceAuthorizationAuthenticator.set_token_params(self, params: collections.abc.Mapping[str, str]) -> None
 petstore_client.auth.oauth.oauth2_implicit_authenticator.OAuth2ImplicitAuthenticator.__init__(self, host: str, client_id: str, authorization_url: str, scopes: collections.abc.Sequence[str]) -> None
@@ -4058,9 +4061,10 @@ petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthentic
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.password: str
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.refresh_url: str | None
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.restore_token(self, token: petstore_client.auth.oauth.oauth2_token.OAuth2Token) -> None
-petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.revoke_token(self, revocation_url: str) -> None
+petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.revoke_token(self, revocation_url: str | None = None) -> None
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.scopes: collections.abc.Sequence[str]
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
+petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.set_revocation_url(self, revocation_url: str) -> None
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.set_token_listener(self, listener: Callable[[petstore_client.auth.oauth.oauth2_token.OAuth2Token], None] | None) -> None
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.set_token_params(self, params: collections.abc.Mapping[str, str]) -> None
 petstore_client.auth.oauth.oauth2_password_authenticator.OAuth2PasswordAuthenticator.token_url: str
@@ -4084,9 +4088,10 @@ petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.invalidate_re
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.property exchanged: bool
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.property refresh_token: str | None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.restore_token(self, token: petstore_client.auth.oauth.oauth2_token.OAuth2Token) -> None
-petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.revoke_token(self, revocation_url: str, params: dict[str, str], extra_headers: dict[str, str] | None = None) -> None
+petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.revoke_token(self, revocation_url: str | None, params: dict[str, str], extra_headers: dict[str, str] | None = None) -> None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.set_access_token(self, token: str) -> None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
+petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.set_revocation_url(self, revocation_url: str) -> None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.set_token_listener(self, listener: Callable[[petstore_client.auth.oauth.oauth2_token.OAuth2Token], None] | None) -> None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.set_token_params(self, params: collections.abc.Mapping[str, str]) -> None
 petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager.stop(self) -> None
@@ -4099,8 +4104,9 @@ petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticat
 petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.invalidate_access_token(self) -> None
 petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.invalidate_refused_token(self, refused_token: str) -> None
 petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.restore_token(self, token: petstore_client.auth.oauth.oauth2_token.OAuth2Token) -> None
-petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.revoke_token(self, revocation_url: str) -> None
+petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.revoke_token(self, revocation_url: str | None = None) -> None
 petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.set_api_client(self, api_client: petstore_client.api_client.ApiClient) -> None
+petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.set_revocation_url(self, revocation_url: str) -> None
 petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.set_token_listener(self, listener: Callable[[petstore_client.auth.oauth.oauth2_token.OAuth2Token], None] | None) -> None
 petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator.set_token_params(self, params: collections.abc.Mapping[str, str]) -> None
 petstore_client.body_source.BodySource.__init__(self, kind: str, *, data: bytes | None = None, path: str | None = None, factory: Callable[[], bytes | bytearray | memoryview | typing.BinaryIO | collections.abc.Iterable[bytes] | collections.abc.AsyncIterable[bytes]] | None = None, stream: bytes | bytearray | memoryview | typing.BinaryIO | collections.abc.Iterable[bytes] | collections.abc.AsyncIterable[bytes] | None = None, length: int | None = None, parts: list[bytes | petstore_client.body_source.BodySource] | None = None) -> None

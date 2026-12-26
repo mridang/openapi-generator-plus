@@ -223,6 +223,12 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     _tokenManager.restoreToken(token);
   }
 
+  /// Sets the revocation endpoint that [revokeToken] uses when the call names
+  /// none. An empty string removes it.
+  void setRevocationUrl(String url) {
+    _tokenManager.setRevocationUrl(url);
+  }
+
   /// Revokes the held tokens at [revocationUrl] (RFC 7009) and forgets them,
   /// for a sign-out: a new code must be
   /// exchanged before the next request. It sends the refresh token, which ends its access
@@ -230,8 +236,12 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   ///
   /// A refusal throws an `OAuth2ServerException`, and the token is then kept.
   /// Cancelling [cancellationToken] aborts the request.
-  Future<void> revokeToken(
-    String revocationUrl, {
+  ///
+  /// Without a [revocationUrl], or with an empty one, the URL set with
+  /// [setRevocationUrl] is used; with neither, an [ArgumentError] is thrown and
+  /// nothing is sent.
+  Future<void> revokeToken({
+    String? revocationUrl,
     CancellationToken? cancellationToken,
   }) async {
     final params = {'client_id': _clientId, 'client_secret': _clientSecret};

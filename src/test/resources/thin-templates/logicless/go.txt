@@ -483,6 +483,8 @@ loop vendorExtensions.go.readOnlyNotes
 loop vendorExtensions.go.writeOnlyNotes
 loop vendorExtensions.go.argumentExamples
 loop goExamples
+loop go.revocationUrls
+loop revocationUrlSchemes
 template go/api/operation_metadata.mustache
 template go/api/operation_metadata_doc.mustache
 template go/api/operation_metadata_interface_doc.mustache

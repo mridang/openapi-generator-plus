@@ -31,6 +31,7 @@ module Petstore::Client
             'https://auth.example.com/oauth/token',
             ['pets:read', 'pets:write']
           )
+          self.revocation_url = 'https://auth.example.com/oauth/revoke'
         end
       end
     end

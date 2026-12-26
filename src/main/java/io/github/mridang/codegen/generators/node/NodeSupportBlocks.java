@@ -86,6 +86,7 @@ final class NodeSupportBlocks {
         data.put("deviceFlowBlocks", when(data.get("hasOAuth2DeviceAuthorization")));
         data.put("schemeImportItems", NodeOperationBlocks.separated(list(data.get("perSchemeAuthImports")), ", "));
         data.put("metadataSchemeBlocks", when(data.get("oauth2MetadataUrlSchemes")));
+        data.put("revocationSchemeBlocks", when(data.get("revocationUrlSchemes")));
 
         final Object info = data.get("apiInfo");
         final List<?> apis = info instanceof Map ? list(((Map<?, ?>) info).get("apis")) : List.of();
@@ -271,6 +272,7 @@ final class NodeSupportBlocks {
     static void schemeAuthenticator(Map<String, Object> context) {
         context.put("deprecatedSchemeBlocks", when(context.get("schemeDeprecated")));
         context.put("metadataUrlBlocks", when(context.get("hasOAuth2MetadataUrl")));
+        context.put("revocationUrlBlocks", when(context.get("hasRevocationUrl")));
         final List<?> params = list(context.get("constructorParams"));
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (int i = 0; i < params.size(); i++) {

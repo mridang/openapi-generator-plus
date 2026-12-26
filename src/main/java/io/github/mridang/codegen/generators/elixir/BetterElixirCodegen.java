@@ -1223,6 +1223,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         if (metadataUrl != null) {
             ctx.put("metadataUrlLiteral", ElixirModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(metadataUrl)));
         }
+        recordRevocationUrl(ctx, spec.isPrimary(), ElixirModelDescriptor.DESCRIPTOR::stringLiteral,
+                c -> Map.of("className", spec.className()));
         if (!credentials.isEmpty()) {
             final String className = spec.className();
             final Map<String, Object> entry = new HashMap<>();
@@ -1240,6 +1242,16 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                     metadataUrl != null
                             && claimFirstScheme("metadata_url", spec));
             entry.put("metadataUrlLiteral", ctx.get("metadataUrlLiteral"));
+            /* authscheme701 revokes through the first scheme that declares a revocation URL. */
+            if (ctx.get("revocationUrlLiteral") != null && claimFirstScheme("revocation_url", spec)) {
+                final List<String> arguments = new ArrayList<>();
+                for (final Map<String, Object> param : constructorParams) {
+                    final String name = String.valueOf(param.get("name"));
+                    arguments.add("host".equals(name) ? "\"https://api.example.com\"" : "\"explicit-" + name + "\"");
+                }
+                entry.put("revocationUrlTests", List.of(Map.of(
+                        "literal", ctx.get("revocationUrlLiteral"), "arguments", String.join(", ", arguments))));
+            }
             /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
             final boolean device = spec.kind() == SchemeKind.DEVICE_AUTHORIZATION;
             entry.put(
@@ -1263,6 +1275,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         ctx.put("exDeprecations", OptionalBlock.of(OptionalBlock.isSet(ctx.get("schemeDeprecated"))
                 ? "Deprecated: the API marks the security scheme '" + ctx.get("schemeName") + "' as deprecated." : null));
         ctx.put("exEnvironments", OptionalBlock.when(OptionalBlock.isSet(ctx.get("hasEnvVars"))));
+        ctx.put("exRevocationUrls", OptionalBlock.of(ctx.get("revocationUrlLiteral")));
         ctx.put("exMetadataUrls", OptionalBlock.isSet(ctx.get("hasOAuth2MetadataUrl"))
                 ? OptionalBlock.of(ctx.get("metadataUrlLiteral")) : List.of());
         final List<Map<String, Object>> parameters =

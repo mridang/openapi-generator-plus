@@ -162,7 +162,7 @@ describe 'Composed Schema' do
 
       _(food).must_be_same_as(dry)
       serialized = Petstore::Client::ObjectSerializer.serialize(food)
-      _(JSON.parse(serialized)).must_equal('foodType' => 'dry', 'weightKg' => 2.5)
+      _(JSON.parse(serialized)).must_equal({ 'foodType' => 'dry', 'weightKg' => 2.5 })
     end
 
     # bhv: misc047

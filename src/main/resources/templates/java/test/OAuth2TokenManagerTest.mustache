@@ -1854,6 +1854,7 @@ class OAuth2TokenManagerTest {
                 600L, 7L), first);
         assertEquals(new OAuth2DeviceAuthorizationAuthenticator.DeviceAuthorization("dc2", "UC-2",
                 "https://auth.example.com/activate", null, 900L, 5L), second);
+        org.junit.jupiter.api.Assertions.assertFalse(second.toString().contains("dc2"));
     }
 
     @org.junit.jupiter.params.ParameterizedTest
@@ -2312,6 +2313,49 @@ class OAuth2TokenManagerTest {
         String refresh = revocationUrl + " client_id=id&token=ref&token_type_hint=refresh_token";
         assertEquals(java.util.List.of(refresh, refresh,
                 revocationUrl + " client_id=id&token=acc&token_type_hint=access_token"), sent);
+    }
+
+    @Test
+    @Tag("authoauthtwotokenmgr958")
+    @DisplayName("a revocation with no URL uses the one set on the authenticator, and an argument wins over it")
+    void revocationWithNoURLUsesTheOneSetAndAnArgumentWinsOverIt() {
+        java.util.List<String> sent = new java.util.ArrayList<>();
+        OAuth2TokenManager manager = new OAuth2TokenManager();
+        manager.setApiClient((method, url, headers, body) -> {
+            sent.add(url);
+            return new ApiHttpResponse(200, "", ApiHttpResponse.ResponseHeaders.empty());
+        });
+        manager.setRevocationUrl("https://auth.example.com/set");
+
+        manager.restoreToken(savedToken("acc", null, null));
+        manager.revokeToken(null, Map.of(), Map.of());
+        manager.restoreToken(savedToken("acc", null, null));
+        manager.revokeToken("", Map.of(), Map.of());
+        manager.restoreToken(savedToken("acc", null, null));
+        manager.revokeToken("https://auth.example.com/argument", Map.of(), Map.of());
+
+        assertEquals(java.util.List.of("https://auth.example.com/set", "https://auth.example.com/set",
+                "https://auth.example.com/argument"), sent);
+    }
+
+    @Test
+    @Tag("authoauthtwotokenmgr959")
+    @DisplayName("a revocation with no URL at all is refused before anything is sent and the token is kept")
+    void revocationWithNoURLAtAllIsRefusedBeforeAnythingIsSentAndTheTokenIsKept() {
+        java.util.List<String> sent = new java.util.ArrayList<>();
+        OAuth2TokenManager manager = new OAuth2TokenManager();
+        manager.setApiClient((method, url, headers, body) -> {
+            sent.add(url);
+            return new ApiHttpResponse(200, "", ApiHttpResponse.ResponseHeaders.empty());
+        });
+        manager.restoreToken(savedToken("acc", "ref", null));
+
+        IllegalArgumentException refused = assertThrowsExactly(IllegalArgumentException.class,
+                () -> manager.revokeToken(null, Map.of(), Map.of()));
+
+        assertEquals("No revocation URL is configured; pass one when revoking the token", refused.getMessage());
+        assertEquals("ref", manager.getRefreshToken());
+        assertEquals(java.util.List.of(), sent);
     }
 
     @Test

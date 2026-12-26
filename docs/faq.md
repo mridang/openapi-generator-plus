@@ -106,6 +106,10 @@ The whole key, in PascalCase, in every language: `Foo.Bar.Baz` is `FooBarBaz` an
 
 The `.gitattributes` of the SDK marks them as `linguist-generated=true`, so a review of a regenerated SDK starts with the files a person wrote. Click "Load diff" to see one. [The files marked as generated](how-it-works.md#the-files-marked-as-generated) says which files are marked and how to write the file by hand.
 
+## How does a sign-out revoke the token, and where does the URL come from?
+
+Decisions D953 and D954: every OAuth2 authenticator that asks for tokens, and the OpenID Connect one, has a revoke method that follows RFC 7009. OpenAPI has no field for the revocation URL, so declare `x-revocation-url` on the security scheme, set it on the authenticator or pass it to the call. With none of these the call fails; the SDK never guesses a URL.
+
 ## Under review
 
 These questions are open. Each one links to its issue, and none is decided.

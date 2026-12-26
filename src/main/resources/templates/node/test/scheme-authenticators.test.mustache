@@ -5,6 +5,9 @@ import { {{#schemeImportItems}}{{item.name}}{{separator}}{{/schemeImportItems}} 
 import type { ApiClient } from '../src/api-client{{importFileExtension}}';
 import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
+{{#revocationSchemeBlocks}}
+import { {{secretTypeName}} } from '../src/secret-string{{importFileExtension}}';
+{{/revocationSchemeBlocks}}
 
 const testClock = new FakeClock();
 
@@ -30,6 +33,29 @@ describe('SchemeAuthenticators', () => {
   });
 
 {{/metadataSchemeBlocks}}
+{{#revocationSchemeBlocks}}
+  // bhv: authscheme701
+  it('the authenticator of a scheme that declares x-revocation-url revokes there without an argument', async () => {
+    const urls: string[] = [];
+    const client = {
+      clock: testClock,
+      sendRequest: async (_method: string, url: string): Promise<ApiHttpResponse> => {
+        urls.push(url);
+        return { statusCode: 200, body: '', headers: new ResponseHeaders({}) } as ApiHttpResponse;
+      },
+    } as unknown as ApiClient;
+{{#revocationUrlSchemes}}
+    {
+      const auth = new {{className}}({{{argumentsText}}});
+      auth.setApiClient(client);
+      auth.restoreToken({ accessToken: new {{secretTypeName}}('token') });
+      await auth.revokeToken();
+      expect(urls.pop()).toBe({{{revocationUrlLiteral}}});
+    }
+{{/revocationUrlSchemes}}
+  });
+
+{{/revocationSchemeBlocks}}
   // bhv: misc073
   it('the client provides a generated wrapper class for every security scheme the spec declares', () => {
     const wrappers: unknown[] = [

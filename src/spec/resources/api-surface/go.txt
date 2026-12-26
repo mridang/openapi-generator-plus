@@ -2077,6 +2077,7 @@ method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).RestoreTo
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).RevokeToken(string) error
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).SetRevocationURL(string)
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator).String() string
@@ -2090,6 +2091,7 @@ method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).RestoreTo
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).RevokeToken(string) error
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).SetRevocationURL(string)
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator).WithClientAuthMethod(petstore/pkg/auth/oauth.ClientAuthMethod) *petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator
@@ -2109,6 +2111,7 @@ method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).Restore
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RevokeToken(string) error
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).SetRevocationURL(string)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).String() string
@@ -2130,6 +2133,7 @@ method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).RestoreToken(petst
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).RevokeToken(string) error
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).SetRevocationURL(string)
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).WithClientAuthMethod(petstore/pkg/auth/oauth.ClientAuthMethod) *petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator
@@ -2149,6 +2153,7 @@ method (*petstore/pkg/auth/oauth.OAuth2TokenManager).RestoreToken(petstore/pkg/a
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).RevokeToken(context.Context, string, map[string]string, map[string]string) error
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).SetAccessToken(string)
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OAuth2TokenManager).SetRevocationURL(string)
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OAuth2TokenManager).Stop()
@@ -2167,6 +2172,7 @@ method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).RestoreToken(petsto
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).RevokeToken(string) error
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).RevokeTokenContext(context.Context, string) error
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
+method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).SetRevocationURL(string)
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).SetTokenListener(petstore/pkg/auth/oauth.TokenListener)
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).SetTokenParams(map[string]string)
 method (*petstore/pkg/auth/oauth.OpenIdConnectAuthenticator).String() string
@@ -2831,6 +2837,8 @@ method (petstore/pkg/auth/oauth.BrowserAuthImplicitAuthenticator).GoString() str
 method (petstore/pkg/auth/oauth.BrowserAuthImplicitAuthenticator).String() string
 method (petstore/pkg/auth/oauth.DeviceAuthDeviceAuthorizationAuthenticator).GoString() string
 method (petstore/pkg/auth/oauth.DeviceAuthDeviceAuthorizationAuthenticator).String() string
+method (petstore/pkg/auth/oauth.DeviceAuthorization).GoString() string
+method (petstore/pkg/auth/oauth.DeviceAuthorization).String() string
 method (petstore/pkg/auth/oauth.LegacyAuthPasswordAuthenticator).GoString() string
 method (petstore/pkg/auth/oauth.LegacyAuthPasswordAuthenticator).String() string
 method (petstore/pkg/auth/oauth.MachineAuthClientCredentialsAuthenticator).GoString() string
@@ -5792,3 +5800,4 @@ var petstore/pkg/auth/oauth.ErrAuthCodeNotExchanged error
 var petstore/pkg/auth/oauth.ErrDeviceTokenNotPolled error
 var petstore/pkg/auth/oauth.ErrInsecureDiscoveryURL error
 var petstore/pkg/auth/oauth.ErrInvalidAccessToken error
+var petstore/pkg/auth/oauth.ErrNoRevocationURL error

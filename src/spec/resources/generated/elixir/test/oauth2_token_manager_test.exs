@@ -2490,6 +2490,70 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       end
     end
 
+    @tag bhv: "authoauthtwotokenmgr958"
+    test "a revocation with no URL uses the one set on the authenticator and an argument wins over it" do
+      fake_client = FakeApiClient.new([answer(200, ""), answer(200, "")])
+      manager = manager_on(fake_client)
+      OAuth2TokenManager.set_revocation_url(manager, "https://auth.example.com/configured")
+
+      OAuth2TokenManager.restore_token(manager, %OAuth2Token{
+        access_token: SecretString.new("first")
+      })
+
+      assert OAuth2TokenManager.revoke_token(manager, nil, %{}) == :ok
+      assert FakeApiClient.last_url(fake_client) == "https://auth.example.com/configured"
+
+      OAuth2TokenManager.restore_token(manager, %OAuth2Token{
+        access_token: SecretString.new("second")
+      })
+
+      assert OAuth2TokenManager.revoke_token(manager, "https://auth.example.com/given", %{}) ==
+               :ok
+
+      assert FakeApiClient.last_url(fake_client) == "https://auth.example.com/given"
+    end
+
+    @tag bhv: "authoauthtwotokenmgr959"
+    test "a revocation with no URL at all is refused before anything is sent and the token is kept" do
+      fake_client = FakeApiClient.new([])
+      manager = manager_on(fake_client)
+
+      session = %OAuth2Token{
+        access_token: SecretString.new("acc"),
+        refresh_token: SecretString.new("ref")
+      }
+
+      OAuth2TokenManager.restore_token(manager, session)
+
+      for url <- [nil, ""] do
+        assert_raise ArgumentError,
+                     "No revocation URL is configured; pass one when revoking the token",
+                     fn ->
+                       OAuth2TokenManager.revoke_token(manager, url, %{})
+                     end
+      end
+
+      assert OAuth2TokenManager.refresh_token(manager) == "ref"
+      assert FakeApiClient.call_count(fake_client) == 0
+    end
+
+    @tag bhv: "authscheme701"
+    test "the authenticator of a scheme that declares x-revocation-url revokes there without an argument" do
+      fake_client = FakeApiClient.new([answer(200, "")])
+
+      auth =
+        PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator.new(
+          "https://api.example.com",
+          "explicit-client_id",
+          "explicit-client_secret"
+        )
+
+      auth = auth.__struct__.set_api_client(auth, fake_client)
+      auth.__struct__.restore_token(auth, %OAuth2Token{access_token: SecretString.new("acc")})
+      assert auth.__struct__.revoke_token(auth) == :ok
+      assert FakeApiClient.last_url(fake_client) == "https://auth.example.com/oauth/revoke"
+    end
+
     @tag bhv: "authoauthtwotokenmgr954"
     test "revoking posts the refresh token or the access token and forgets the session while a refusal keeps it" do
       fake_client =
@@ -2689,6 +2753,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
 
       first = OAuth2DeviceAuthorizationAuthenticator.request_device_authorization(auth)
       assert FakeApiClient.last_url(fake_client) == "https://auth.example.com/device"
+      refute inspect(first) =~ "dev_code"
 
       assert FakeApiClient.last_headers(fake_client)["Content-Type"] ==
                "application/x-www-form-urlencoded"

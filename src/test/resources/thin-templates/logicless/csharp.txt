@@ -445,6 +445,8 @@ loop vendorExtensions.cs.plainSummaryTexts
 template csharp/models/union_match.mustache
 loop vendorExtensions.cs.matches
 loop matchCases
+loop csRevocationUrls
+loop revocationUrlSchemes
 template csharp/api/operation_annotation.mustache
 template csharp/api/operation_constant.mustache
 template csharp/api/operation_metadata_doc.mustache

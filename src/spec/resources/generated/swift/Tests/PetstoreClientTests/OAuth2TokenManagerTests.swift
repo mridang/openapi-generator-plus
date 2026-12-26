@@ -1950,6 +1950,73 @@ import Testing
     #expect(try await second == "shared")
   }
 
+  /* A revocation with no URL uses the one set on the authenticator, and an argument wins over it. */
+  // bhv: authoauthtwotokenmgr958
+  @Test(
+    "a revocation with no URL uses the one set on the authenticator and an argument wins over it")
+  func testARevocationWithNoURLUsesTheOneSetOnTheAuthenticatorAndAnArgumentWinsOverIt() async throws
+  {
+    let client = MockApiClient()
+    client.responses.append(makeResponse(body: ""))
+    client.responses.append(makeResponse(body: ""))
+    let manager = OAuth2TokenManager()
+    manager.setApiClient(client)
+    manager.setRevocationURL("https://auth.example.com/configured")
+
+    manager.restoreToken(OAuth2Token(accessToken: "first"))
+    try await manager.revokeToken()
+    manager.restoreToken(OAuth2Token(accessToken: "second"))
+    try await manager.revokeToken(revocationURL: "https://auth.example.com/given")
+
+    #expect(
+      client.requests.map(\.url) == [
+        "https://auth.example.com/configured", "https://auth.example.com/given",
+      ])
+  }
+
+  /* A revocation with no URL at all is refused before anything is sent and the token is kept. */
+  // bhv: authoauthtwotokenmgr959
+  @Test("a revocation with no URL at all is refused before anything is sent and the token is kept")
+  func testARevocationWithNoURLAtAllIsRefusedBeforeAnythingIsSentAndTheTokenIsKept() async throws {
+    let client = MockApiClient()
+    let manager = OAuth2TokenManager()
+    manager.setApiClient(client)
+    manager.restoreToken(OAuth2Token(accessToken: "acc", refreshToken: "ref"))
+
+    for url in [nil, ""] as [String?] {
+      do {
+        try await manager.revokeToken(revocationURL: url)
+        Issue.record("the revocation must be refused")
+      } catch ConfigurationException.invalidArgument(let reason) {
+        #expect(reason == "No revocation URL is configured; pass one when revoking the token")
+      }
+    }
+
+    #expect(manager.refreshToken == "ref")
+    #expect(client.requests.isEmpty)
+  }
+
+  /* The authenticator of a scheme that declares x-revocation-url revokes there without an argument. */
+  // bhv: authscheme701
+  @Test(
+    "the authenticator of a scheme that declares x-revocation-url revokes there without an argument"
+  )
+  func testTheAuthenticatorOfASchemeThatDeclaresXRevocationURLRevokesThereWithoutAnArgument()
+    async throws
+  {
+    let client = MockApiClient()
+    client.responses.append(makeResponse(body: ""))
+    let auth = try MachineAuthClientCredentialsAuthenticator(
+      host: "https://api.example.com", clientId: "explicit-value", clientSecret: "explicit-value",
+      environment: [:])
+    auth.setApiClient(client)
+    auth.restoreToken(OAuth2Token(accessToken: "acc"))
+
+    try await auth.revokeToken()
+
+    #expect(client.requests.map(\.url) == ["https://auth.example.com/oauth/revoke"])
+  }
+
   /* Revoking posts the refresh token, or the access token when no refresh token is held, with the client authentication and forgets the session, and a refused revocation keeps it. */
   // bhv: authoauthtwotokenmgr954
   @Test("revoking posts the refresh token or the access token and forgets the session")
@@ -2150,6 +2217,7 @@ import Testing
           verificationURIComplete: "https://auth.example.com/activate?user_code=ABCD-EFGH",
           expiresIn: 1800,
           interval: 7))
+    #expect(!String(describing: first).contains("dev-1"))
     let second = try await auth.requestDeviceAuthorization()
     #expect(second.interval == 5)
     #expect(second.expiresIn == 600)

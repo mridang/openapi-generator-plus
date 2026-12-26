@@ -131,10 +131,27 @@ public final class RustSchemeView {
     }
 
 
-    /** The line that builds the wrapped authenticator, which is fallible when the scheme's constructor is. */
+    /** The line that builds the wrapped authenticator, unless the scheme declares a revocation URL. */
+    public List<String> plainConstruction() {
+        return OptionalBlock.of(is("hasRevocationUrl") ? null : superConstruction());
+    }
+
+    /** The line that builds the wrapped authenticator and wraps it. */
     public String superConstruction() {
+        return "Ok(Self(" + construction() + "))";
+    }
+
+    /** The wrapped authenticator and the {@code x-revocation-url} it is given, when the scheme declares one. */
+    public List<Map<String, String>> revocableConstruction() {
+        return OptionalBlock.of(is("hasRevocationUrl")
+                ? Map.of("construction", construction(), "literal", RustTexts.text(scheme.get("revocationUrlLiteral")))
+                : null);
+    }
+
+    /** The expression that builds the wrapped authenticator, which is fallible when its constructor is. */
+    private String construction() {
         final String call = RustTexts.text(scheme.get("baseClass")) + "::new(" + superArguments() + ")";
-        return is("fallible") ? "Ok(Self(" + call + "?))" : "Ok(Self(" + call + "))";
+        return is("fallible") ? call + "?" : call;
     }
 
     /** The import of the API key location, printed only when the scheme needs it. */

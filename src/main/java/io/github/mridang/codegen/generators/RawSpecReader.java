@@ -226,13 +226,14 @@ public final class RawSpecReader {
     /**
      * The OpenAPI 3.2 fields of a Security Scheme Object that swagger-models 2.2 has no field for:
      * {@code deprecated}, {@code oauth2MetadataUrl} and the device authorization flow
-     * (issues 91 and 92).
+     * (issues 91 and 92), and the {@code x-revocation-url} extension (D954).
      *
      * @param deprecated whether the scheme is marked {@code deprecated: true}
      * @param oauth2MetadataUrl the scheme's {@code oauth2MetadataUrl} (RFC 8414), or null
      * @param deviceAuthorizationUrl the device flow's {@code deviceAuthorizationUrl}, or null
      * @param deviceTokenUrl the device flow's {@code tokenUrl}, or null
      * @param deviceRefreshUrl the device flow's {@code refreshUrl}, or null
+     * @param revocationUrl the scheme's {@code x-revocation-url} (RFC 7009), or null
      */
     public record RawSecurityScheme(
             boolean deprecated,
@@ -240,9 +241,22 @@ public final class RawSpecReader {
             @Nullable String deviceAuthorizationUrl,
             @Nullable String deviceTokenUrl,
             @Nullable String deviceRefreshUrl,
-            Map<String, String> deviceScopes) {
+            Map<String, String> deviceScopes,
+            @Nullable String revocationUrl) {
         public RawSecurityScheme {
             deviceScopes = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(deviceScopes));
+        }
+
+        /** A scheme without an {@code x-revocation-url}. */
+        public RawSecurityScheme(
+                boolean deprecated,
+                @Nullable String oauth2MetadataUrl,
+                @Nullable String deviceAuthorizationUrl,
+                @Nullable String deviceTokenUrl,
+                @Nullable String deviceRefreshUrl,
+                Map<String, String> deviceScopes) {
+            this(deprecated, oauth2MetadataUrl, deviceAuthorizationUrl, deviceTokenUrl, deviceRefreshUrl,
+                    deviceScopes, null);
         }
 
         /** Whether the scheme declares a device authorization flow with both of its URLs. */
@@ -673,7 +687,8 @@ public final class RawSpecReader {
                     text(device == null ? null : device.get("deviceAuthorizationUrl")),
                     text(device == null ? null : device.get("tokenUrl")),
                     text(device == null ? null : device.get("refreshUrl")),
-                    java.util.Collections.unmodifiableMap(scopes)));
+                    java.util.Collections.unmodifiableMap(scopes),
+                    text(scheme.get("x-revocation-url"))));
         }
         return out;
     }

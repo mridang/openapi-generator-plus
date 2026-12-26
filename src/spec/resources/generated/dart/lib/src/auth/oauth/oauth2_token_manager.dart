@@ -105,6 +105,9 @@ class OAuth2TokenManager {
   /* Told of every token this manager obtains; null when nobody listens. */
   TokenListener? _tokenListener;
 
+  /* Where revokeToken sends the tokens when the call names no URL. */
+  String? _revocationUrl;
+
   /* The scope set this manager caches the token of, empty for the configured scopes. */
   List<String> _scopes = const [];
 
@@ -122,7 +125,8 @@ class OAuth2TokenManager {
       () => OAuth2TokenManager()
         .._scopes = List.unmodifiable(unique)
         .._tokenParams = _tokenParams
-        .._tokenListener = _tokenListener,
+        .._tokenListener = _tokenListener
+        .._revocationUrl = _revocationUrl,
     );
     final client = _apiClient;
     if (client != null) {
@@ -179,6 +183,15 @@ class OAuth2TokenManager {
     }
   }
 
+  /// Sets the revocation endpoint that [revokeToken] uses when the call names
+  /// none. An empty string removes it.
+  void setRevocationUrl(String url) {
+    _revocationUrl = url.isEmpty ? null : url;
+    for (final manager in _scoped.values) {
+      manager.setRevocationUrl(url);
+    }
+  }
+
   /// Replaces the session with a token saved earlier. A token with scopes
   /// becomes the token of that scope set. The listener is not told. A token
   /// request in flight serves the calls that wait for it and does not replace
@@ -199,7 +212,9 @@ class OAuth2TokenManager {
   bool get isExchanged => _exchanged;
 
   /// Revokes the tokens of this manager and of its scope sets at
-  /// [revocationUrl] (RFC 7009) and forgets them.
+  /// [revocationUrl] (RFC 7009) and forgets them. Without one, or with an empty
+  /// one, the URL set with [setRevocationUrl] is used; with neither, an
+  /// [ArgumentError] is thrown and nothing is sent.
   ///
   /// For each it sends the refresh token, which ends the access tokens of the
   /// same grant with it, or the access token when no refresh token is held; a
@@ -207,17 +222,25 @@ class OAuth2TokenManager {
   /// carry the client authentication. When a request fails its error is thrown
   /// and that token is kept, so the call can be repeated. A revocation waits
   /// for the token request in flight, and a token request for the revocation.
-  Future<void> revokeToken(
-    String revocationUrl, [
+  Future<void> revokeToken([
+    String? revocationUrl,
     Map<String, String> params = const {},
     Map<String, String> extraHeaders = const {},
     CancellationToken? cancellationToken,
   ]) async {
+    final url = (revocationUrl == null || revocationUrl.isEmpty)
+        ? _revocationUrl
+        : revocationUrl;
+    if (url == null) {
+      throw ArgumentError(
+        'No revocation URL is configured; pass one when revoking the token',
+      );
+    }
     _throwIfStopped();
     throwIfCancelled([cancellationToken]);
     await _whenIdle(cancellationToken, () async {
       final revocation = _doRevoke(
-        revocationUrl,
+        url,
         params,
         extraHeaders,
         cancellationToken,

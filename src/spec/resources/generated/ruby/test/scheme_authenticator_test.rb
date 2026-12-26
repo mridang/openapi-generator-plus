@@ -412,7 +412,7 @@ describe 'scheme authenticators' do
       env: api_key_env, api_key_env: 'OTHER_KEY'
     )
     api_key_env['OTHER_KEY'] = 'second'
-    _(api_key.auth_headers).must_equal('X-Api-Key' => 'first')
+    _(api_key.auth_headers).must_equal({ 'X-Api-Key' => 'first' })
   end
 
   # bhv: langruby078
@@ -470,6 +470,24 @@ describe 'scheme authenticators' do
   # bhv: authscheme700
   it 'a scheme that declares a metadata URL exposes it as a constant on its wrapper' do
     _(scheme_class('MachineAuthClientCredentialsAuthenticator')::METADATA_URL).must_equal 'https://auth.example.com/.well-known/oauth-authorization-server'
+  end
+
+  # bhv: authscheme701
+  it 'the authenticator of a scheme that declares x-revocation-url revokes there without an argument' do
+    declared = []
+    declared << ['MachineAuthClientCredentialsAuthenticator', 'https://auth.example.com/oauth/revoke']
+    declared.each do |name, url|
+      klass = scheme_class(name)
+      positional = klass.instance_method(:initialize).parameters.count { |type, _| %i[req opt].include?(type) }
+      auth = klass.new('https://api.example.com', *Array.new(positional - 1, 'value'))
+      client = SchemeRecordingClient.new
+      auth.api_client = client
+      auth.restore_token(Petstore::Client::Auth::OAuth::OAuth2Token.new(access_token: Petstore::Client::SecretString.new('held')))
+
+      auth.revoke_token
+
+      _(client.url).must_equal url
+    end
   end
 
   # bhv: authoauthtwoimplicit006

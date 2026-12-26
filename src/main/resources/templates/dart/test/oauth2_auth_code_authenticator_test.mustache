@@ -750,7 +750,7 @@ void main() {
 
       expect(await auth.authHeadersAsync(), equals({'Authorization': 'Bearer tok2'}));
       expect(saved, equals(['ref2']));
-      await auth.revokeToken('https://auth.example.com/revoke');
+      await auth.revokeToken(revocationUrl: 'https://auth.example.com/revoke');
 
       expect(client.lastBody, equals('client_id=my-client-id&client_secret=my-client-secret&token=ref2&token_type_hint=refresh_token'));
       await expectLater(

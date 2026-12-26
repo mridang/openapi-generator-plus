@@ -2883,3 +2883,23 @@ collection vendorExtensions.rust.writeOnlyNotes
 collection vendorExtensions.go.argumentExamples
 collection goExamples
 collection swiftExamples
+
+# The x-revocation-url of a security scheme (D954): blocks Java prepared, empty or one row per scheme.
+collection csRevocationUrls
+collection dartPlainConstruction
+collection dartRevocation
+collection exRevocationUrls
+collection go.revocationUrls
+collection ktRevocationUrls
+collection perSchemeAuthEntries
+collection phpSupport.revocationTests
+collection revocationBlocks
+collection revocationSchemeBlocks
+collection revocationSetters
+collection revocationUrlBlocks
+collection revocationUrlSchemes
+collection revocationUrlTests
+collection revocationUrls
+collection revocations
+collection rust.plainConstruction
+collection rust.revocableConstruction

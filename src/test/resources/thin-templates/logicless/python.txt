@@ -393,6 +393,8 @@ loop summaries
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+loop revocationBlocks
+loop revocationUrlSchemes
 template python/api/operation_annotation.mustache
 template python/api/operation_constant.mustache
 template python/api/operation_doc_metadata.mustache

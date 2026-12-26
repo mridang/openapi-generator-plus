@@ -57,6 +57,8 @@ public class OAuth2TokenManager {
     @Nullable private Instant   tokenExpiry;
     @Nullable private String    refreshToken;
     private boolean             exchanged;
+    /** The revocation URL used when a revocation names none, or null. */
+    @Nullable private String revocationUrl;
     /** Whether revokeToken ended the session and none has replaced it. */
     private boolean revoked;
     private boolean             stopped;
@@ -123,6 +125,21 @@ public class OAuth2TokenManager {
     }
 
     /**
+     * Set the revocation URL (RFC 7009) used when {@link #revokeToken} is given none.
+     *
+     * @param revocationUrl the revocation endpoint URL, or {@code null} to remove it
+     */
+    public void setRevocationUrl(@Nullable String revocationUrl) {
+        lock.lock();
+        try {
+            this.revocationUrl = revocationUrl;
+            scoped.values().forEach(manager -> manager.setRevocationUrl(revocationUrl));
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
      * Replace the session with a token saved earlier. A token with scopes becomes the token of that
      * scope set. The listener is not told.
      *
@@ -153,16 +170,23 @@ public class OAuth2TokenManager {
      * it sends the refresh token, which ends the access tokens of the same grant with it, or the
      * access token when no refresh token is held; a manager that holds neither sends nothing.
      *
-     * @param revocationUrl the revocation endpoint URL
+     * @param revocationUrl the revocation endpoint URL, or {@code null} or empty for the one set
+     *     with {@link #setRevocationUrl}
      * @param params        the client authentication fields (client_id, client_secret)
      * @param extraHeaders  additional headers to include on the request
      * @throws OAuth2ServerException if the server refuses; that token is kept, so the call can be
      *     repeated
+     * @throws IllegalArgumentException if no revocation URL is given or set; nothing is sent
      */
     public void revokeToken(
-            String revocationUrl, Map<String, String> params, Map<String, String> extraHeaders) {
+            @Nullable String revocationUrl, Map<String, String> params, Map<String, String> extraHeaders) {
         lock.lock();
         try {
+            String url = revocationUrl != null && !revocationUrl.isEmpty() ? revocationUrl : this.revocationUrl;
+            if (url == null || url.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "No revocation URL is configured; pass one when revoking the token");
+            }
             requireRunning();
             boolean refresh = refreshToken != null && !refreshToken.isEmpty();
             String token = refresh ? refreshToken : accessToken;
@@ -170,7 +194,7 @@ public class OAuth2TokenManager {
                 Map<String, String> form = new HashMap<>(params);
                 form.put("token", token);
                 form.put("token_type_hint", refresh ? "refresh_token" : "access_token");
-                postForm(revocationUrl, form, extraHeaders);
+                postForm(url, form, extraHeaders);
             }
             accessToken = null;
             refreshToken = null;
@@ -178,7 +202,7 @@ public class OAuth2TokenManager {
             exchanged = false;
             revoked = true;
             scoped.values().forEach(
-                    manager -> manager.revokeToken(revocationUrl, params, extraHeaders));
+                    manager -> manager.revokeToken(url, params, extraHeaders));
         } finally {
             lock.unlock();
         }
@@ -244,6 +268,7 @@ public class OAuth2TokenManager {
                     String.join(" ", unique), key -> new OAuth2TokenManager(unique));
             manager.setTokenParams(tokenParams);
             manager.setTokenListener(tokenListener);
+            manager.setRevocationUrl(revocationUrl);
             ApiClient client = apiClient;
             if (client != null) {
                 manager.setApiClient(client);

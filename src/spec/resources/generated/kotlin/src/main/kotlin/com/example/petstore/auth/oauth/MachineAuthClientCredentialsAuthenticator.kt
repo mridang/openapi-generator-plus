@@ -17,6 +17,10 @@ class MachineAuthClientCredentialsAuthenticator : OAuth2ClientCredentialsAuthent
      */
     constructor(host: String, clientId: String? = null, clientSecret: String? = null) : super(host, CredentialEnvironment.require(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID", "clientId"), CredentialEnvironment.require(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET", "clientSecret"), "https://auth.example.com/oauth/token", listOf("pets:read", "pets:write"))
 
+    init {
+        setRevocationUrl("https://auth.example.com/oauth/revoke")
+    }
+
     companion object {
         /** The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme. */
         const val METADATA_URL: String = "https://auth.example.com/.well-known/oauth-authorization-server"

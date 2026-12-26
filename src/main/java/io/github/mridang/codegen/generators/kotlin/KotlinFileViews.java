@@ -22,6 +22,7 @@ final class KotlinFileViews {
         context.put("ktDeprecations", OptionalBlock.when(OptionalBlock.isSet(context.get("schemeDeprecated"))));
         context.put("ktThrowing", OptionalBlock.of(OptionalBlock.isSet(context.get("hasEnvVars"))
                 ? "@throws IllegalArgumentException if a credential is neither passed nor set in its variable" : null));
+        context.put("ktRevocationUrls", OptionalBlock.when(OptionalBlock.isSet(context.get("hasRevocationUrl"))));
         context.put("ktMetadataUrls", OptionalBlock.when(OptionalBlock.isSet(context.get("hasOAuth2MetadataUrl"))));
         final List<Map<String, Object>> parameters = new ArrayList<>();
         for (final Object item : list(context.get("constructorParams"))) {

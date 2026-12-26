@@ -411,6 +411,23 @@ test('a scheme that declares a metadata URL exposes it as a constant on its wrap
     expect(\PetstoreClient\Auth\OAuth\MachineAuthClientCredentialsAuthenticator::METADATA_URL)->toBe('https://auth.example.com/.well-known/oauth-authorization-server');
 })->group('authscheme700');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('the authenticator of a scheme that declares x-revocation-url revokes there without an argument', function (): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $constructor = new \ReflectionMethod(\PetstoreClient\Auth\OAuth\MachineAuthClientCredentialsAuthenticator::class, '__construct');
+    $arguments = array_fill(0, $constructor->getNumberOfParameters() - 1, 'value');
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $authenticator = new \PetstoreClient\Auth\OAuth\MachineAuthClientCredentialsAuthenticator('https://api.example.com', ...$arguments);
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, '', new ResponseHeaders([])));
+    $authenticator->setApiClient($client);
+    $authenticator->restoreToken(new \PetstoreClient\Auth\OAuth\OAuth2Token(new SecretString('held')));
+
+    $authenticator->revokeToken();
+
+    expect($client->capturedRequests[0]['url'])->toBe('https://auth.example.com/oauth/revoke');
+})->group('authscheme701');
+
 test('scheme wrapper sends the spec scopes to the spec token url', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([

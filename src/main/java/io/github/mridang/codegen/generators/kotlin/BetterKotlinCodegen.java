@@ -920,6 +920,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         ctx.put("superArgs", KotlinSchemeArguments.SUPER.of(spec, envNames));
         recordOAuth2MetadataUrl(ctx, spec.isPrimary(), KotlinModelDescriptor.DESCRIPTOR::stringBody,
                 c -> Map.of("qualifiedClassName", c.get("package") + "." + c.get("className")));
+        recordRevocationUrl(ctx, spec.isPrimary(), KotlinModelDescriptor.DESCRIPTOR::stringBody,
+                c -> Map.of("qualifiedClassName", c.get("package") + "." + c.get("className"),
+                        "testArguments", spec.paramNames().stream()
+                                .map(name -> "host".equals(name) ? "\"https://api.example.com\"" : "\"value\"")
+                                .collect(java.util.stream.Collectors.joining(", "))));
         KotlinFileViews.authenticator(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }

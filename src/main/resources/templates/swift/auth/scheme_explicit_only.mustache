@@ -11,5 +11,8 @@ public final class {{className}}: {{baseClass}}, @unchecked Sendable {
 {{/metadataUrls}}
     {{{overrideKeyword}}}public init({{#parameters}}{{name}}: {{{typeText}}}{{{defaultText}}}{{separator}}{{/parameters}}){{{throwsClause}}} {
         {{{superInit}}}
+{{#revocationUrls}}
+        setRevocationURL({{{.}}})
+{{/revocationUrls}}
     }
 }

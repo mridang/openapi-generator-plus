@@ -45,6 +45,13 @@ var ErrApiClientNotInjected = errors.New("API client has not been injected; " +
 	"ensure the Client constructor calls SetApiClient on " +
 	"HttpAwareAuthenticator before making API requests")
 
+// ErrNoRevocationURL is returned by RevokeToken when the call names no
+// revocation URL and none was set with SetRevocationURL. Match it with
+// errors.Is.
+//
+//lint:ignore ST1005 the text is the same in all twelve SDKs (D954)
+var ErrNoRevocationURL = errors.New("No revocation URL is configured; pass one when revoking the token") //nolint:staticcheck // ST1005: see above
+
 // OAuth2TokenManager manages the OAuth2 token lifecycle, including fetching,
 // caching, and refreshing tokens.
 //
@@ -69,6 +76,8 @@ type OAuth2TokenManager struct {
 	exchanged bool
 	// revoked reports that RevokeToken ended the session and none has replaced it.
 	revoked bool
+	/* Where RevokeToken sends the tokens when the call names no URL. */
+	revocationURL string
 	/* The fields SetTokenParams adds to every token request. */
 	tokenParams map[string]string
 	/* Told of every token this manager obtains; nil when nobody listens. */
@@ -151,6 +160,17 @@ func (m *OAuth2TokenManager) SetTokenListener(listener TokenListener) {
 	}
 }
 
+// SetRevocationURL sets the revocation endpoint that RevokeToken uses when the
+// call names none. An empty string removes it.
+func (m *OAuth2TokenManager) SetRevocationURL(revocationURL string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.revocationURL = revocationURL
+	for _, manager := range m.scoped {
+		manager.SetRevocationURL(revocationURL)
+	}
+}
+
 // RestoreToken replaces the session with a token saved earlier. A token with
 // scopes becomes the token of that scope set. The listener is not told. It waits
 // for a token request in flight, so that its answer cannot replace the token.
@@ -187,7 +207,18 @@ func (m *OAuth2TokenManager) isExchanged() bool {
 // when no refresh token is held; a manager that holds neither sends nothing.
 // params and extraHeaders carry the client authentication. When a request fails
 // its error is returned and that token is kept, so the call can be repeated.
+//
+// An empty revocationURL means the one set with SetRevocationURL. With neither,
+// ErrNoRevocationURL is returned and nothing is sent.
 func (m *OAuth2TokenManager) RevokeToken(ctx context.Context, revocationURL string, params map[string]string, extraHeaders map[string]string) error {
+	if revocationURL == "" {
+		m.mu.Lock()
+		revocationURL = m.revocationURL
+		m.mu.Unlock()
+	}
+	if revocationURL == "" {
+		return ErrNoRevocationURL
+	}
 	if err := m.beginRequest(ctx); err != nil {
 		return err
 	}
@@ -895,6 +926,7 @@ func (m *OAuth2TokenManager) ForScopes(scopes []string) *OAuth2TokenManager {
 		manager.scopes = unique
 		manager.SetTokenParams(m.tokenParams)
 		manager.SetTokenListener(m.listener)
+		manager.SetRevocationURL(m.revocationURL)
 		m.scoped[key] = manager
 	}
 	if m.apiClient != nil {

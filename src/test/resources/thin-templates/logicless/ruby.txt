@@ -484,6 +484,8 @@ loop plainCalls
 loop feedCalls
 loop downloadCalls
 loop vendorExtensions.rubyOp.serverDocs
+loop revocationBlocks
+loop revocationUrlSchemes
 template ruby/api/operation_metadata_constant.mustache
 template ruby/api/operation_metadata_doc.mustache
 template ruby/operation_metadata.mustache

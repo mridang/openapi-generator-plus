@@ -532,7 +532,7 @@ describe Petstore::Client::Api::StoreApi do
 
       _(request[:request_line]).must_match(%r{\APOST /store/account })
       _(request[:headers]['content-type']).must_include('application/json')
-      _(JSON.parse(request[:body])).must_equal('username' => 'ann', 'password' => 'hunter2')
+      _(JSON.parse(request[:body])).must_equal({ 'username' => 'ann', 'password' => 'hunter2' })
       _(result).must_be_kind_of(Petstore::Client::Models::Account)
       _(result.id).must_equal(9)
     end

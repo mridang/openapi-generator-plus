@@ -567,6 +567,9 @@ loop vendorExtensions.nodeView.stageTags
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+loop revocationSchemeBlocks
+loop revocationUrlBlocks
+loop revocationUrlSchemes
 template node/api/operation_annotation.mustache
 template node/api/operation_constant.mustache
 template node/api/operation_doc_metadata.mustache

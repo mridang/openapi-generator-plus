@@ -1055,6 +1055,45 @@ public sealed class SchemeAuthenticatorTest
     }
 
     [Fact(
+        DisplayName = "the authenticator of a scheme that declares x-revocation-url revokes there without an argument"
+    )]
+    [Trait("bhv", "authscheme701")]
+    public async global::System.Threading.Tasks.Task TheAuthenticatorOfASchemeThatDeclaresARevocationUrlRevokesThereWithoutAnArgument()
+    {
+        var client = new RevocationRecorder();
+        {
+            var auth = new PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator(
+                "https://api.example.com",
+                clientId: "value",
+                clientSecret: "value"
+            );
+            auth.SetApiClient(client);
+            auth.RestoreToken(new PetstoreClient.Auth.OAuth.OAuth2Token { AccessToken = "acc" });
+            await auth.RevokeTokenAsync();
+            Assert.Equal(new Uri("https://auth.example.com/oauth/revoke"), client.LastUrl);
+        }
+        await global::System.Threading.Tasks.Task.CompletedTask;
+    }
+
+    private sealed class RevocationRecorder : IApiClient
+    {
+        public Uri? LastUrl { get; private set; }
+
+        public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
+            string method,
+            Uri url,
+            Dictionary<string, string> headers,
+            object? body
+        )
+        {
+            LastUrl = url;
+            return global::System.Threading.Tasks.Task.FromResult(
+                new ApiHttpResponse(200, "", ResponseHeaders.Empty)
+            );
+        }
+    }
+
+    [Fact(
         DisplayName = "an empty bearer scheme environment variable counts as unset and fails naming it"
     )]
     [Trait("bhv", "authscheme010")]

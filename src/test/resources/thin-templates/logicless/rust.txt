@@ -486,6 +486,8 @@ loop summaries
 loop vendorExtensions.rust.serverDocs
 loop vendorExtensions.rust.readOnlyNotes
 loop vendorExtensions.rust.writeOnlyNotes
+loop rust.plainConstruction
+loop rust.revocableConstruction
 template rust/api/operation_metadata.mustache
 template rust/api/operation_metadata_doc.mustache
 template rust/operation_metadata.mustache

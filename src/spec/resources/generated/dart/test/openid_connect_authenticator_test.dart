@@ -1535,7 +1535,9 @@ void main() {
           await auth.authHeadersAsync(),
           equals({'Authorization': 'Bearer saved'}),
         );
-        await auth.revokeToken('https://auth.example.com/revoke');
+        await auth.revokeToken(
+          revocationUrl: 'https://auth.example.com/revoke',
+        );
 
         expect(
           client.lastBody,

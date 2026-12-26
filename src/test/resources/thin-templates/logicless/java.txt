@@ -492,6 +492,8 @@ loop summaries
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+loop revocationSetters
+loop revocationUrlSchemes
 template java/models/union_match.mustache
 template java/api/operation_annotation.mustache
 template java/api/operation_constant.mustache

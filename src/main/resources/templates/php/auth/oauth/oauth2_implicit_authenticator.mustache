@@ -108,7 +108,7 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator implements HttpAware
      * @param string $token the access token
      * @throws \InvalidArgumentException if the token has non-printable-ASCII chars
      */
-    public function setAccessToken(string $token): void
+    public function setAccessToken(#[\SensitiveParameter] string $token): void
     {
         $len = strlen($token);
         for ($i = 0; $i < $len; $i++) {

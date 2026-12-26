@@ -33,6 +33,22 @@ module Petstore::Client
       DeviceAuthorization = Data.define(
         :device_code, :user_code, :verification_uri, :verification_uri_complete, :expires_in, :interval
       )
+
+      # The members are declared above; the printed forms are added here, where the type checker knows them.
+      class DeviceAuthorization
+        # The device code is a secret, so the printed form leaves it out.
+        # @return [String]
+        def inspect
+          "#<#{self.class.name} user_code=#{user_code.inspect} verification_uri=#{verification_uri.inspect} " \
+            "expires_in=#{expires_in} interval=#{interval}>"
+        end
+        alias to_s inspect
+
+        # +pp+ prints every member of a Data value unless it is told otherwise.
+        def pretty_print(printer)
+          printer.text(inspect)
+        end
+      end
     end
   end
 end

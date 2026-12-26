@@ -1307,7 +1307,8 @@ module Petstore::Client
         def token_params=: (Hash[String, String]) -> void
         def token_listener=: ((^(OAuth2Token) -> untyped)?) -> void
         def restore_token: (OAuth2Token) -> void
-        def revoke_token: (String) -> void
+        def revocation_url=: (String) -> void
+        def revoke_token: (?String?) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
         def with_scopes: (Array[String]) -> self
@@ -1320,7 +1321,8 @@ module Petstore::Client
         def token_params=: (Hash[String, String]) -> void
         def token_listener=: ((^(OAuth2Token) -> untyped)?) -> void
         def restore_token: (OAuth2Token) -> void
-        def revoke_token: (String) -> void
+        def revocation_url=: (String) -> void
+        def revoke_token: (?String?) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
         def with_scopes: (Array[String]) -> self
@@ -1335,7 +1337,8 @@ module Petstore::Client
         def token_params=: (Hash[String, String]) -> void
         def token_listener=: ((^(OAuth2Token) -> untyped)?) -> void
         def restore_token: (OAuth2Token) -> void
-        def revoke_token: (String) -> void
+        def revocation_url=: (String) -> void
+        def revoke_token: (?String?) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
         def build_authorization_url: (?String?) -> String
@@ -1358,6 +1361,9 @@ module Petstore::Client
         attr_reader interval: Integer
         def self.new: (device_code: String, user_code: String, verification_uri: String, verification_uri_complete: String?, expires_in: Integer, interval: Integer) -> DeviceAuthorization
                     | (String, String, String, String?, Integer, Integer) -> DeviceAuthorization
+        def inspect: () -> String
+        def to_s: () -> String
+        def pretty_print: (untyped) -> void
       end
 
       class OAuth2DeviceAuthorizationAuthenticator < BaseAuthenticator
@@ -1370,7 +1376,8 @@ module Petstore::Client
         def token_params=: (Hash[String, String]) -> void
         def token_listener=: ((^(OAuth2Token) -> untyped)?) -> void
         def restore_token: (OAuth2Token) -> void
-        def revoke_token: (String) -> void
+        def revocation_url=: (String) -> void
+        def revoke_token: (?String?) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
         def request_device_authorization: () -> DeviceAuthorization
@@ -1391,7 +1398,8 @@ module Petstore::Client
         def token_params=: (Hash[String, String]) -> void
         def token_listener=: ((^(OAuth2Token) -> untyped)?) -> void
         def restore_token: (OAuth2Token) -> void
-        def revoke_token: (String) -> void
+        def revocation_url=: (String) -> void
+        def revoke_token: (?String?) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
         private
@@ -1432,11 +1440,13 @@ module Petstore::Client
         def token_params=: (Hash[String, String]) -> void
         def token_listener=: ((^(OAuth2Token) -> untyped)?) -> void
         def restore_token: (OAuth2Token) -> void
-        def revoke_token: (String, Hash[String, String], ?Hash[String, String]) -> void
+        def revocation_url=: (String?) -> void
+        def revoke_token: (String?, Hash[String, String], ?Hash[String, String]) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
         @scopes: Array[String]
         @token_params: Hash[String, String]
+        @revocation_url: String?
         @token_listener: (^(OAuth2Token) -> untyped)?
         @scoped: Hash[String, OAuth2TokenManager]
         def for_scopes: (Array[String]) -> OAuth2TokenManager

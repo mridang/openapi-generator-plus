@@ -276,7 +276,23 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
   end
 
   @doc """
-  Revoke the held tokens at `revocation_url` (RFC 7009) and forget them, for a
+  Set the revocation URL (RFC 7009) that `revoke_token/3` uses when it is given
+  none; `nil` or an empty string removes it. Every copy of the authenticator
+  sees it.
+  """
+  @spec set_revocation_url(t(), String.t() | nil) :: t()
+  def set_revocation_url(%__MODULE__{} = self, revocation_url) do
+    :ok =
+      PetstoreClient.Auth.OAuth.OAuth2TokenManager.set_revocation_url(
+        self.token_manager,
+        revocation_url
+      )
+
+    self
+  end
+
+  @doc """
+  Revoke the held tokens (RFC 7009) and forget them, for a
   sign-out: a new code must be exchanged before the next request. It sends the refresh
   token, which ends its access tokens too, or the access token when there is no
   refresh token. A refusal raises `PetstoreClient.Errors.OAuth2ServerException`, and the
@@ -284,9 +300,12 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
 
   The `:cancellation_token` option takes a `PetstoreClient.CancellationToken` that stops
   the request.
+
+  The URL is `revocation_url`, or else the one of `set_revocation_url/2`; with
+  neither, an `ArgumentError` is raised and nothing is sent.
   """
-  @spec revoke_token(t(), String.t(), keyword()) :: :ok
-  def revoke_token(%__MODULE__{} = self, revocation_url, opts \\ []) do
+  @spec revoke_token(t(), String.t() | nil, keyword()) :: :ok
+  def revoke_token(%__MODULE__{} = self, revocation_url \\ nil, opts \\ []) do
     params = %{"client_id" => self.client_id, "client_secret" => self.client_secret}
 
     PetstoreClient.Auth.OAuth.OAuth2TokenManager.revoke_token(

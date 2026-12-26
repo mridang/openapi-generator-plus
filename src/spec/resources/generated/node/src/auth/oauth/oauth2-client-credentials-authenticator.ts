@@ -175,16 +175,28 @@ export class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthentica
   }
 
   /**
+   * Set the revocation endpoint that {@link revokeToken} uses when the call
+   * names none.
+   *
+   * @param url the revocation endpoint URL; an empty string removes it
+   */
+  setRevocationUrl(url: string): void {
+    this.tokenManager.setRevocationUrl(url);
+  }
+
+  /**
    * Revoke the held tokens (RFC 7009) and forget them, for a sign-out.
    * It sends the refresh token, which ends its access tokens too, or the access
    * token when there is no refresh token.
    *
-   * @param revocationUrl the revocation endpoint URL
+   * @param revocationUrl the revocation endpoint URL; when absent or empty, the
+   *   one set with {@link setRevocationUrl}
    * @param options its `signal` cancels the request
    * @throws OAuth2ServerException if the server refuses; the token is then kept
+   * @throws TypeError if there is no revocation URL; nothing is sent
    */
   async revokeToken(
-    revocationUrl: string,
+    revocationUrl?: string,
     options?: { readonly signal?: AbortSignal },
   ): Promise<void> {
     const { params, extraHeaders } = clientCredentials(

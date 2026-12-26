@@ -2811,7 +2811,10 @@ module Petstore::Client
         def restore_token(arg0); end
 
         sig { params(arg0: String).void }
-        def revoke_token(arg0); end
+        def revocation_url=(arg0); end
+
+        sig { params(arg0: T.nilable(String)).void }
+        def revoke_token(arg0 = T.unsafe(nil)); end
 
         sig { void }
         def invalidate_access_token; end
@@ -2854,7 +2857,10 @@ module Petstore::Client
         def restore_token(arg0); end
 
         sig { params(arg0: String).void }
-        def revoke_token(arg0); end
+        def revocation_url=(arg0); end
+
+        sig { params(arg0: T.nilable(String)).void }
+        def revoke_token(arg0 = T.unsafe(nil)); end
 
         sig { void }
         def invalidate_access_token; end
@@ -2904,7 +2910,10 @@ module Petstore::Client
         def restore_token(arg0); end
 
         sig { params(arg0: String).void }
-        def revoke_token(arg0); end
+        def revocation_url=(arg0); end
+
+        sig { params(arg0: T.nilable(String)).void }
+        def revoke_token(arg0 = T.unsafe(nil)); end
 
         sig { void }
         def invalidate_access_token; end
@@ -2968,6 +2977,15 @@ module Petstore::Client
           ).returns(DeviceAuthorization)
         end
         def self.new(device_code:, user_code:, verification_uri:, verification_uri_complete:, expires_in:, interval:); end
+
+        sig { returns(String) }
+        def inspect; end
+
+        sig { returns(String) }
+        def to_s; end
+
+        sig { params(arg0: T.untyped).void }
+        def pretty_print(arg0); end
       end
 
       class OAuth2DeviceAuthorizationAuthenticator < BaseAuthenticator
@@ -3001,7 +3019,10 @@ module Petstore::Client
         def restore_token(arg0); end
 
         sig { params(arg0: String).void }
-        def revoke_token(arg0); end
+        def revocation_url=(arg0); end
+
+        sig { params(arg0: T.nilable(String)).void }
+        def revoke_token(arg0 = T.unsafe(nil)); end
 
         sig { void }
         def invalidate_access_token; end
@@ -3053,7 +3074,10 @@ module Petstore::Client
         def restore_token(arg0); end
 
         sig { params(arg0: String).void }
-        def revoke_token(arg0); end
+        def revocation_url=(arg0); end
+
+        sig { params(arg0: T.nilable(String)).void }
+        def revoke_token(arg0 = T.unsafe(nil)); end
 
         sig { void }
         def invalidate_access_token; end
@@ -3146,7 +3170,10 @@ module Petstore::Client
         sig { params(arg0: OAuth2Token).void }
         def restore_token(arg0); end
 
-        sig { params(arg0: String, arg1: T::Hash[String, String], arg2: T::Hash[String, String]).void }
+        sig { params(arg0: T.nilable(String)).void }
+        def revocation_url=(arg0); end
+
+        sig { params(arg0: T.nilable(String), arg1: T::Hash[String, String], arg2: T::Hash[String, String]).void }
         def revoke_token(arg0, arg1, arg2 = T.unsafe(nil)); end
 
         sig { void }

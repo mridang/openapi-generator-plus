@@ -72,14 +72,25 @@ public class OAuth2ClientCredentialsAuthenticator: BaseAuthenticator, HttpAwareA
     tokenManager.restoreToken(token)
   }
 
-  /// Revokes the held tokens at `revocationURL` (RFC 7009) and forgets them, for
+  /// Sets the revocation URL (RFC 7009) that ``revokeToken(revocationURL:)``
+  /// uses when it is given none. An empty string removes it.
+  public func setRevocationURL(_ revocationURL: String) {
+    tokenManager.setRevocationURL(revocationURL)
+  }
+
+  /// Revokes the held tokens (RFC 7009) and forgets them, for
   /// a sign-out. It sends the
   /// refresh token, which ends its access tokens too, or the access token when
   /// there is no refresh token.
   ///
   /// - Throws: ``OAuth2ServerException`` when the server refuses; the token is
   ///   then kept.
-  public func revokeToken(revocationURL: String) async throws {
+  ///
+  /// - Parameter revocationURL: The revocation endpoint; nil or empty uses the
+  ///   one of ``setRevocationURL(_:)``. With neither,
+  ///   ``ConfigurationException/invalidArgument(_:)`` is thrown and nothing is
+  ///   sent.
+  public func revokeToken(revocationURL: String? = nil) async throws {
     let client = clientAuthMethod.credentials(clientID: clientID, clientSecret: clientSecret)
     try await tokenManager.revokeToken(
       revocationURL: revocationURL, params: client.params, extraHeaders: client.headers)

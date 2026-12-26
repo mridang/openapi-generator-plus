@@ -62,6 +62,20 @@ type DeviceAuthorization struct {
 	Interval int64
 }
 
+// String prints the authorization without the device code, which is a secret.
+func (d DeviceAuthorization) String() string {
+	complete := "<nil>"
+	if d.VerificationURIComplete != nil {
+		complete = *d.VerificationURIComplete
+	}
+	return fmt.Sprintf("DeviceAuthorization{DeviceCode: ***, UserCode: %q, VerificationURI: %q, VerificationURIComplete: %q, ExpiresIn: %d, Interval: %d}", d.UserCode, d.VerificationURI, complete, d.ExpiresIn, d.Interval)
+}
+
+// GoString prints the same text for %#v.
+func (d DeviceAuthorization) GoString() string {
+	return d.String()
+}
+
 // OAuth2DeviceAuthorizationAuthenticator is the authenticator for the OAuth2
 // device authorization flow (RFC 8628), for a public client without a secret.
 //
@@ -157,11 +171,20 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) RestoreToken(token OAuth2Token)
 	a.tokenManager.RestoreToken(token)
 }
 
+// SetRevocationURL sets the revocation endpoint that RevokeToken uses when the
+// call names none. An empty string removes it.
+func (a *OAuth2DeviceAuthorizationAuthenticator) SetRevocationURL(revocationURL string) {
+	a.tokenManager.SetRevocationURL(revocationURL)
+}
+
 // RevokeToken revokes the held tokens at revocationURL (RFC 7009) and forgets
 // them, for a sign-out: the user
 // must approve again before the next request. It sends the refresh token,
 // which ends its access tokens too, or the access token when there is no
 // refresh token. A refusal is an *OAuth2ServerException, and the token is then kept.
+//
+// An empty revocationURL means the one set with SetRevocationURL. With neither,
+// ErrNoRevocationURL is returned and nothing is sent.
 func (a *OAuth2DeviceAuthorizationAuthenticator) RevokeToken(revocationURL string) error {
 	return a.RevokeTokenContext(context.Background(), revocationURL)
 }

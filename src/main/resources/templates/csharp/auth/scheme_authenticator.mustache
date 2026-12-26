@@ -32,7 +32,12 @@ public sealed class {{className}} : {{baseClass}}
     /// <param name="{{name}}">The {{name}}, or null to read <c>{{envName}}</c>.</param>
 {{/credentialParams}}
     public {{className}}(string host{{#credentialParams}}, {{credentialType}}? {{name}} = null{{/credentialParams}})
-        : base({{{superCall}}}) { }
+        : base({{{superCall}}})
+    {
+{{#csRevocationUrls}}
+        SetRevocationUrl(new {{builtin.Uri}}("{{{revocationUrlLiteral}}}"));
+{{/csRevocationUrls}}
+    }
 {{#csBearers}}
 
     /// <summary>Creates the authenticator with a token that a callback returns before every request.</summary>

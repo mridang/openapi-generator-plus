@@ -24,6 +24,12 @@ class {{className}} : {{baseClass}} {
 {{/ktThrowing}}
      */
     constructor({{#ktParameters}}{{separator}}{{name}}: {{{declaredType}}}{{/ktParameters}}) : super({{#ktSuperArguments}}{{separator}}{{{text}}}{{/ktSuperArguments}})
+{{#ktRevocationUrls}}
+
+    init {
+        setRevocationUrl("{{{revocationUrlLiteral}}}")
+    }
+{{/ktRevocationUrls}}
 {{#ktMetadataUrls}}
 
     companion object {

@@ -2048,6 +2048,44 @@ describe("OAuth2TokenManager saved tokens and revocation", () => {
     );
   });
 
+  // bhv: authoauthtwotokenmgr958
+  test("a revocation with no URL uses the one set on the authenticator, and an argument wins over it", async () => {
+    const declared = `${revocationUrl}/declared`;
+    client.responseStatus = 200;
+    client.responseBody = "";
+    manager.setRevocationUrl(declared);
+
+    manager.restoreToken({
+      accessToken: secret("acc"),
+      refreshToken: secret("ref"),
+    });
+    await manager.revokeToken("", { client_id: "id" });
+    expect(client.lastUrl).toBe(declared);
+
+    manager.restoreToken({
+      accessToken: secret("acc"),
+      refreshToken: secret("ref"),
+    });
+    await manager.revokeToken(revocationUrl, { client_id: "id" });
+    expect(client.lastUrl).toBe(revocationUrl);
+  });
+
+  // bhv: authoauthtwotokenmgr959
+  test("a revocation with no URL at all is refused before anything is sent and the token is kept", async () => {
+    manager.restoreToken({
+      accessToken: secret("acc"),
+      refreshToken: secret("ref"),
+    });
+
+    await expect(manager.revokeToken()).rejects.toThrow(
+      new TypeError(
+        "No revocation URL is configured; pass one when revoking the token",
+      ),
+    );
+    expect(client.callCount).toBe(0);
+    expect(manager.getRefreshToken()).toBe("ref");
+  });
+
   // bhv: authoauthtwotokenmgr955
   test("a scope set shares the token parameters and the listener of its manager and its token is saved restored and revoked with its scopes", async () => {
     const saved: OAuth2Token[] = [];
@@ -2307,6 +2345,10 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
     expect(second.verificationUriComplete).toBeNull();
     expect(second.expiresIn).toBe(900);
     expect(second.interval).toBe(5);
+    const inspected = (
+      second as unknown as Record<symbol, () => { deviceCode: string }>
+    )[Symbol.for("nodejs.util.inspect.custom")]!();
+    expect(inspected.deviceCode).not.toBe(second.deviceCode);
   });
 
   // bhv: authoauthtwodevice701

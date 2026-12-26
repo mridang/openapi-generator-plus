@@ -79,6 +79,7 @@ final class SwiftSchemeArguments {
         ctx.put("metadataUrls", OptionalBlock.of(Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))
                 ? SwiftModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(ctx.get("oauth2MetadataUrl")))
                 : null));
+        ctx.put("revocationUrls", OptionalBlock.of(ctx.get("revocationUrlLiteral")));
         /* Basic, Bearer and Digest take the same argument labels as their base class, so the
            initializer of the scheme class overrides the base one. */
         ctx.put("overrideKeyword", spec.kind() == SchemeKind.BASIC

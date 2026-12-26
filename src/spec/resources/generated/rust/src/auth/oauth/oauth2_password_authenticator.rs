@@ -105,15 +105,27 @@ impl OAuth2PasswordAuthenticator {
         self.token_manager.restore_token(token).await;
     }
 
-    /// Revokes the held tokens at `revocation_url` (RFC 7009) and forgets them,
+    /// Sets the revocation URL (RFC 7009) that a
+    /// [`revoke_token`](Self::revoke_token) with no URL of its own uses. An
+    /// empty string removes it.
+    pub fn set_revocation_url(&self, revocation_url: &str) {
+        self.token_manager.set_revocation_url(revocation_url);
+    }
+
+    /// Revokes the held tokens (RFC 7009) and forgets them,
     /// for a sign-out. It
     /// sends the refresh token, which ends its access tokens too, or the access
     /// token when there is no refresh token. A refusal is an
     /// [`OAuth2ServerException`](crate::errors::oauth2_server_exception::OAuth2ServerException),
     /// and the token is then kept.
+    ///
+    /// The URL is `revocation_url`, or else the one of
+    /// [`set_revocation_url`](Self::set_revocation_url); with neither, a
+    /// [`ConfigurationException::InvalidArgument`](crate::errors::configuration_exception::ConfigurationException)
+    /// is returned and nothing is sent.
     pub async fn revoke_token(
         &self,
-        revocation_url: &str,
+        revocation_url: Option<&str>,
     ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         let (params, extra_headers) = client_credentials(
             &self.client_id,

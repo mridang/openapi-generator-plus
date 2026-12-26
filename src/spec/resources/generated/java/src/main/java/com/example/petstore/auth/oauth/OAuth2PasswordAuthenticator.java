@@ -222,14 +222,38 @@ public class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
   }
 
   /**
+   * Set the revocation URL (RFC 7009) used when {@link #revokeToken()} is given none. It starts as
+   * the {@code x-revocation-url} of the security scheme.
+   *
+   * @param revocationUrl the revocation endpoint URL, or {@code null} to remove it
+   */
+  public void setRevocationUrl(@Nullable String revocationUrl) {
+    tokenManager.setRevocationUrl(revocationUrl);
+  }
+
+  /**
    * Revoke the held tokens (RFC 7009) and forget them, for a sign-out. It sends the refresh token,
    * which ends its access tokens too, or the access token when there is no refresh token.
    *
-   * @param revocationUrl the revocation endpoint URL
    * @throws com.example.petstore.errors.OAuth2ServerException if the server refuses; the token is
    *     then kept
+   * @throws IllegalArgumentException if no revocation URL is set; nothing is sent
    */
-  public void revokeToken(String revocationUrl) {
+  public void revokeToken() {
+    revokeToken(null);
+  }
+
+  /**
+   * Revoke the held tokens (RFC 7009) and forget them, for a sign-out. It sends the refresh token,
+   * which ends its access tokens too, or the access token when there is no refresh token.
+   *
+   * @param revocationUrl the revocation endpoint URL, or {@code null} or empty for the one set with
+   *     {@link #setRevocationUrl}
+   * @throws com.example.petstore.errors.OAuth2ServerException if the server refuses; the token is
+   *     then kept
+   * @throws IllegalArgumentException if no revocation URL is given or set; nothing is sent
+   */
+  public void revokeToken(@Nullable String revocationUrl) {
     Map<String, String> params = new LinkedHashMap<>();
     Map<String, String> extraHeaders = new HashMap<>();
     clientAuthMethod.authenticate(clientId, clientSecret, params, extraHeaders);

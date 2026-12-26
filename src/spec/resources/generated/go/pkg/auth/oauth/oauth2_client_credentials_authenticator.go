@@ -122,10 +122,19 @@ func (a *OAuth2ClientCredentialsAuthenticator) RestoreToken(token OAuth2Token) {
 	a.tokenManager.RestoreToken(token)
 }
 
+// SetRevocationURL sets the revocation endpoint that RevokeToken uses when the
+// call names none. An empty string removes it.
+func (a *OAuth2ClientCredentialsAuthenticator) SetRevocationURL(revocationURL string) {
+	a.tokenManager.SetRevocationURL(revocationURL)
+}
+
 // RevokeToken revokes the held tokens at revocationURL (RFC 7009) and forgets
 // them, for a sign-out. It sends the refresh token,
 // which ends its access tokens too, or the access token when there is no
 // refresh token. A refusal is an *OAuth2ServerException, and the token is then kept.
+//
+// An empty revocationURL means the one set with SetRevocationURL. With neither,
+// ErrNoRevocationURL is returned and nothing is sent.
 func (a *OAuth2ClientCredentialsAuthenticator) RevokeToken(revocationURL string) error {
 	return a.RevokeTokenContext(context.Background(), revocationURL)
 }

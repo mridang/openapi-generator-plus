@@ -2018,6 +2018,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         ctx.put("superArgs", buildNodeSuperArgs(spec, envNames));
         recordOAuth2MetadataUrl(ctx, spec.isPrimary(), NodeModelDescriptor.DESCRIPTOR::stringLiteral,
                 c -> Map.of("className", c.get("className")));
+        recordRevocationUrl(ctx, spec.isPrimary(), NodeModelDescriptor.DESCRIPTOR::stringLiteral,
+                c -> Map.of("className", c.get("className"), "argumentsText", spec.paramNames().stream()
+                        .map(name -> "host".equals(name) ? "'https://api.example.com'" : "'id'")
+                        .collect(Collectors.joining(", "))));
         if (spec.isPrimary()) {
             recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
         }

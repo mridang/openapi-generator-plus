@@ -58,6 +58,10 @@ final class PhpSupportView {
         out.put("metadataTests", OptionalBlock.of(metadata instanceof List && !((List<?>) metadata).isEmpty()
                 ? Map.of("schemes", metadata)
                 : null));
+        final Object revocations = data.get("revocationUrlSchemes");
+        out.put("revocationTests", OptionalBlock.of(revocations instanceof List && !((List<?>) revocations).isEmpty()
+                ? Map.of("schemes", revocations)
+                : null));
         final Object errors = data.get("errorSchemas");
         out.put("firstErrorSchemas", OptionalBlock.of(OptionalBlock.isSet(data.get("hasErrorSchemas"))
                 && errors instanceof List && !((List<?>) errors).isEmpty()

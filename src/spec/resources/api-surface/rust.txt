@@ -441,15 +441,15 @@ async fn petstore::api::TasksApi::get_current_task_with_http_info(&self, Option<
 async fn petstore::api::TasksApi::get_current_task_with_streaming_response(&self, Option<&petstore::api::options::GetCurrentTaskOptions>) -> Result<petstore::ByteStream, petstore::errors::Error>
 async fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::exchange_code(&self, &str) -> Result<(), Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::restore_token(&self, petstore::auth::oauth::OAuth2Token)
-async fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::revoke_token(&self, &str) -> Result<(), Box<dyn Error + Send + Sync>>
+async fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::revoke_token(&self, Option<&str>) -> Result<(), Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::restore_token(&self, petstore::auth::oauth::OAuth2Token)
-async fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::revoke_token(&self, &str) -> Result<(), Box<dyn Error + Send + Sync>>
+async fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::revoke_token(&self, Option<&str>) -> Result<(), Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::poll_for_token(&self, &petstore::auth::oauth::DeviceAuthorization) -> Result<(), Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::request_device_authorization(&self) -> Result<petstore::auth::oauth::DeviceAuthorization, Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::restore_token(&self, petstore::auth::oauth::OAuth2Token)
-async fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::revoke_token(&self, &str) -> Result<(), Box<dyn Error + Send + Sync>>
+async fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::revoke_token(&self, Option<&str>) -> Result<(), Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2PasswordAuthenticator::restore_token(&self, petstore::auth::oauth::OAuth2Token)
-async fn petstore::auth::oauth::OAuth2PasswordAuthenticator::revoke_token(&self, &str) -> Result<(), Box<dyn Error + Send + Sync>>
+async fn petstore::auth::oauth::OAuth2PasswordAuthenticator::revoke_token(&self, Option<&str>) -> Result<(), Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2TokenManager::cached_access_token(&self) -> Option<String>
 async fn petstore::auth::oauth::OAuth2TokenManager::exchange(&self, &str, &HashMap<String, String>, &HashMap<String, String>) -> Result<String, Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2TokenManager::get_access_token(&self, &str, &HashMap<String, String>) -> Result<String, Box<dyn Error + Send + Sync>>
@@ -459,12 +459,12 @@ async fn petstore::auth::oauth::OAuth2TokenManager::invalidate_access_token(&sel
 async fn petstore::auth::oauth::OAuth2TokenManager::invalidate_refused_token(&self, &str)
 async fn petstore::auth::oauth::OAuth2TokenManager::refresh_token(&self) -> String
 async fn petstore::auth::oauth::OAuth2TokenManager::restore_token(&self, petstore::auth::oauth::OAuth2Token)
-async fn petstore::auth::oauth::OAuth2TokenManager::revoke_token(&self, &str, &HashMap<String, String>, &HashMap<String, String>) -> Result<(), Box<dyn Error + Send + Sync>>
+async fn petstore::auth::oauth::OAuth2TokenManager::revoke_token(&self, Option<&str>, &HashMap<String, String>, &HashMap<String, String>) -> Result<(), Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2TokenManager::set_access_token(&self, &str)
 async fn petstore::auth::oauth::OpenIdConnectAuthenticator::build_authorization_url(&self, &str) -> Result<String, Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OpenIdConnectAuthenticator::exchange_code(&self, &str) -> Result<(), Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OpenIdConnectAuthenticator::restore_token(&self, petstore::auth::oauth::OAuth2Token)
-async fn petstore::auth::oauth::OpenIdConnectAuthenticator::revoke_token(&self, &str) -> Result<(), Box<dyn Error + Send + Sync>>
+async fn petstore::auth::oauth::OpenIdConnectAuthenticator::revoke_token(&self, Option<&str>) -> Result<(), Box<dyn Error + Send + Sync>>
 const petstore::VERSION: &str
 const petstore::auth::oauth::MachineAuthClientCredentialsAuthenticator::METADATA_URL: &'static str
 enum petstore::api::GetMultiServerPetInfoServerChannel
@@ -4116,19 +4116,23 @@ fn petstore::auth::oauth::LegacyAuthPasswordAuthenticator::new(&str, Option<&str
 fn petstore::auth::oauth::MachineAuthClientCredentialsAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::build_authorization_url(&self, &str) -> String
 fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::new(&str, &str, &str, &str, &str, &str, Vec<String>, &str) -> Self
+fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::set_revocation_url(&self, &str)
 fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::set_token_listener(&self, Option<petstore::auth::oauth::TokenListener>)
 fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::set_token_params(&self, HashMap<String, String>)
 fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::new(&str, &str, &str, &str, Vec<String>) -> Self
+fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::set_revocation_url(&self, &str)
 fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::set_token_listener(&self, Option<petstore::auth::oauth::TokenListener>)
 fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::set_token_params(&self, HashMap<String, String>)
 fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::with_client_auth_method(self, petstore::auth::oauth::ClientAuthMethod) -> Self
 fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::new(&str, &str, &str, &str, Vec<String>, &str) -> Self
+fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::set_revocation_url(&self, &str)
 fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::set_token_listener(&self, Option<petstore::auth::oauth::TokenListener>)
 fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::set_token_params(&self, HashMap<String, String>)
 fn petstore::auth::oauth::OAuth2ImplicitAuthenticator::build_authorization_url(&self, &str) -> String
 fn petstore::auth::oauth::OAuth2ImplicitAuthenticator::new(&str, &str, &str, Vec<String>) -> Self
 fn petstore::auth::oauth::OAuth2ImplicitAuthenticator::set_access_token(&self, &str) -> Result<(), petstore::errors::ConfigurationException>
 fn petstore::auth::oauth::OAuth2PasswordAuthenticator::new(&str, &str, &str, &str, &str, &str, Vec<String>, &str) -> Self
+fn petstore::auth::oauth::OAuth2PasswordAuthenticator::set_revocation_url(&self, &str)
 fn petstore::auth::oauth::OAuth2PasswordAuthenticator::set_token_listener(&self, Option<petstore::auth::oauth::TokenListener>)
 fn petstore::auth::oauth::OAuth2PasswordAuthenticator::set_token_params(&self, HashMap<String, String>)
 fn petstore::auth::oauth::OAuth2PasswordAuthenticator::with_client_auth_method(self, petstore::auth::oauth::ClientAuthMethod) -> Self
@@ -4137,10 +4141,12 @@ fn petstore::auth::oauth::OAuth2TokenManager::for_scopes(&self, &[String]) -> Ar
 fn petstore::auth::oauth::OAuth2TokenManager::is_exchanged(&self) -> bool
 fn petstore::auth::oauth::OAuth2TokenManager::new() -> Self
 fn petstore::auth::oauth::OAuth2TokenManager::set_api_client(&self, Arc<dyn petstore::ApiClient>)
+fn petstore::auth::oauth::OAuth2TokenManager::set_revocation_url(&self, &str)
 fn petstore::auth::oauth::OAuth2TokenManager::set_token_listener(&self, Option<petstore::auth::oauth::TokenListener>)
 fn petstore::auth::oauth::OAuth2TokenManager::set_token_params(&self, HashMap<String, String>)
 fn petstore::auth::oauth::OAuth2TokenManager::stop(&self)
 fn petstore::auth::oauth::OpenIdConnectAuthenticator::new(&str, &str, &str, &str, &str, Vec<String>) -> Self
+fn petstore::auth::oauth::OpenIdConnectAuthenticator::set_revocation_url(&self, &str)
 fn petstore::auth::oauth::OpenIdConnectAuthenticator::set_token_listener(&self, Option<petstore::auth::oauth::TokenListener>)
 fn petstore::auth::oauth::OpenIdConnectAuthenticator::set_token_params(&self, HashMap<String, String>)
 fn petstore::auth::oauth::PartnerAuthClientCredentialsAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
