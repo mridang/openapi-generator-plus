@@ -39,10 +39,23 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       schemeAuthenticators: schemeAuthenticators)
   }
 
+  /* What the specification says about auditShelves. */
+  private static let auditShelvesMetadata = OperationMetadata(
+    operationId: "auditShelves",
+    method: "GET",
+    urlTemplate: "/store/shelf-audit",
+    tags: ["store"],
+    summary: "Audit the shelves, answering with the slots or with a task that was accepted",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Audit the shelves, answering with the slots or with a task that was accepted
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func auditShelves(options: AuditShelvesOptions? = nil) async throws -> AuditShelvesResponse
   {
     let result = try await auditShelvesWithHTTPInfo(options: options)
@@ -58,6 +71,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func auditShelvesWithHTTPInfo(options: AuditShelvesOptions? = nil) async throws
     -> ApiResult<AuditShelvesResponse>
   {
@@ -112,7 +127,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.auditShelvesMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -122,8 +137,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "AuditShelvesResponse",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.auditShelves",
-        operationId: "auditShelves",
-        urlTemplate: "/store/shelf-audit",
+        operationId: Self.auditShelvesMetadata.operationId,
+        urlTemplate: Self.auditShelvesMetadata.urlTemplate,
+        metadata: Self.auditShelvesMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -138,6 +154,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of auditShelves and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func auditShelvesAsRequest(options: AuditShelvesOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -147,22 +165,39 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the auditShelves operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func auditShelvesWithStreamingResponse(options: AuditShelvesOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(auditShelvesParams(options: options))
   }
 
+  /* What the specification says about auditr153. */
+  private static let auditr153Metadata = OperationMetadata(
+    operationId: "AUDIT_r153",
+    method: "GET",
+    urlTemplate: "/store/tickets/audits",
+    tags: ["store"],
+    summary: "Checks the ticket audit log",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Checks the ticket audit log
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func auditr153(options: AUDITR153Options? = nil) async throws {
     let result = try await auditr153WithHTTPInfo(options: options)
     _ = result
   }
 
   /// Checks the ticket audit log, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func auditr153WithHTTPInfo(options: AUDITR153Options? = nil) async throws -> ApiResult<
     Void
   > {
@@ -183,7 +218,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.auditr153Metadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -193,8 +228,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.auditr153",
-        operationId: "AUDIT_r153",
-        urlTemplate: "/store/tickets/audits",
+        operationId: Self.auditr153Metadata.operationId,
+        urlTemplate: Self.auditr153Metadata.urlTemplate,
+        metadata: Self.auditr153Metadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -209,14 +245,29 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of auditr153 and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func auditr153AsRequest(options: AUDITR153Options? = nil) async throws -> BuiltRequest {
     return try await buildRequest(auditr153Params(options: options))
   }
+
+  /* What the specification says about countShelves. */
+  private static let countShelvesMetadata = OperationMetadata(
+    operationId: "countShelves",
+    method: "GET",
+    urlTemplate: "/store/shelf-count",
+    tags: ["store"],
+    summary: "Count the shelves, answering with the counts or with a task that was accepted",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Count the shelves, answering with the counts or with a task that was accepted
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func countShelves(options: CountShelvesOptions? = nil) async throws -> CountShelvesResponse
   {
     let result = try await countShelvesWithHTTPInfo(options: options)
@@ -232,6 +283,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func countShelvesWithHTTPInfo(options: CountShelvesOptions? = nil) async throws
     -> ApiResult<CountShelvesResponse>
   {
@@ -286,7 +339,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.countShelvesMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -296,8 +349,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "CountShelvesResponse",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.countShelves",
-        operationId: "countShelves",
-        urlTemplate: "/store/shelf-count",
+        operationId: Self.countShelvesMetadata.operationId,
+        urlTemplate: Self.countShelvesMetadata.urlTemplate,
+        metadata: Self.countShelvesMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -312,6 +366,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of countShelves and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func countShelvesAsRequest(options: CountShelvesOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -321,17 +377,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the countShelves operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func countShelvesWithStreamingResponse(options: CountShelvesOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(countShelvesParams(options: options))
   }
 
+  /* What the specification says about createAccount. */
+  private static let createAccountMetadata = OperationMetadata(
+    operationId: "createAccount",
+    method: "POST",
+    urlTemplate: "/store/account",
+    tags: ["store"],
+    summary: "Create an account",
+    deprecated: false,
+    security: [],
+    extensions: ["x-fern-retries": "{\"disabled\":true}"])
+
   /// Create an account
   ///
   /// - Parameters:
   ///   - account: The request body.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
+  /// - Extensions: x-fern-retries={"disabled":true}
   public func createAccount(account: Account, options: CreateAccountOptions? = nil) async throws
     -> Account
   {
@@ -348,6 +420,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Create an account, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Extensions: x-fern-retries={"disabled":true}
   public func createAccountWithHTTPInfo(account: Account, options: CreateAccountOptions? = nil)
     async throws -> ApiResult<Account>
   {
@@ -370,7 +445,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = account
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.createAccountMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -380,8 +455,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "Account",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.createAccount",
-        operationId: "createAccount",
-        urlTemplate: "/store/account",
+        operationId: Self.createAccountMetadata.operationId,
+        urlTemplate: Self.createAccountMetadata.urlTemplate,
+        metadata: Self.createAccountMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -396,6 +472,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of createAccount and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Extensions: x-fern-retries={"disabled":true}
   public func createAccountAsRequest(account: Account, options: CreateAccountOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -405,11 +484,28 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the createAccount operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
+  /// - Extensions: x-fern-retries={"disabled":true}
   public func createAccountWithStreamingResponse(
     account: Account, options: CreateAccountOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(createAccountParams(account: account, options: options))
   }
+
+  /* What the specification says about deleteOrder. */
+  private static let deleteOrderMetadata = OperationMetadata(
+    operationId: "deleteOrder",
+    method: "DELETE",
+    urlTemplate: "/store/order/{orderId}",
+    tags: ["store"],
+    summary: "Delete purchase order by ID",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Delete purchase order by ID
   ///
@@ -420,6 +516,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func deleteOrder(orderId: Int64, options: DeleteOrderOptions? = nil) async throws {
     let result = try await deleteOrderWithHTTPInfo(orderId: orderId, options: options)
     _ = result
@@ -430,6 +529,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func deleteOrderWithHTTPInfo(orderId: Int64, options: DeleteOrderOptions? = nil)
     async throws -> ApiResult<Void>
   {
@@ -459,7 +561,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "DELETE",
+        method: Self.deleteOrderMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -469,8 +571,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "StoreApi.deleteOrder",
-        operationId: "deleteOrder",
-        urlTemplate: "/store/order/{orderId}",
+        operationId: Self.deleteOrderMetadata.operationId,
+        urlTemplate: Self.deleteOrderMetadata.urlTemplate,
+        metadata: Self.deleteOrderMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -485,17 +588,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of deleteOrder and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func deleteOrderAsRequest(orderId: Int64, options: DeleteOrderOptions? = nil) async throws
     -> BuiltRequest
   {
     return try await buildRequest(deleteOrderParams(orderId: orderId, options: options))
   }
 
+  /* What the specification says about exportOrderLines. */
+  private static let exportOrderLinesMetadata = OperationMetadata(
+    operationId: "exportOrderLines",
+    method: "GET",
+    urlTemplate: "/store/orders/lines",
+    tags: ["store"],
+    summary: "Exports every order as JSON Lines, with an item schema beside the array schema",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Exports every order as JSON Lines, with an item schema beside the array schema
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  ///
+  /// - Tags: store
   public func exportOrderLinesStream(
     options: ExportOrderLinesOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> JsonLinesStream<Order> {
@@ -518,7 +637,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.exportOrderLinesMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -528,8 +647,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "JsonLinesStream<Order>",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.exportOrderLines",
-        operationId: "exportOrderLines",
-        urlTemplate: "/store/orders/lines",
+        operationId: Self.exportOrderLinesMetadata.operationId,
+        urlTemplate: Self.exportOrderLinesMetadata.urlTemplate,
+        metadata: Self.exportOrderLinesMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -544,6 +664,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of exportOrderLines and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func exportOrderLinesStreamAsRequest(
     options: ExportOrderLinesOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> BuiltRequest {
@@ -551,11 +673,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       exportOrderLinesParams(options: options), streamOptions: streamOptions)
   }
 
+  /* What the specification says about exportOrderParts. */
+  private static let exportOrderPartsMetadata = OperationMetadata(
+    operationId: "exportOrderParts",
+    method: "GET",
+    urlTemplate: "/store/orders/parts",
+    tags: ["store"],
+    summary: "Exports every order as a multipart/mixed body, one order per part",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Exports every order as a multipart/mixed body, one order per part
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  ///
+  /// - Tags: store
   public func exportOrderPartsStream(
     options: ExportOrderPartsOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> JsonLinesStream<Order> {
@@ -578,7 +713,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.exportOrderPartsMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -588,8 +723,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "JsonLinesStream<Order>",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.exportOrderParts",
-        operationId: "exportOrderParts",
-        urlTemplate: "/store/orders/parts",
+        operationId: Self.exportOrderPartsMetadata.operationId,
+        urlTemplate: Self.exportOrderPartsMetadata.urlTemplate,
+        metadata: Self.exportOrderPartsMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -604,6 +740,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of exportOrderParts and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func exportOrderPartsStreamAsRequest(
     options: ExportOrderPartsOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> BuiltRequest {
@@ -611,11 +749,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       exportOrderPartsParams(options: options), streamOptions: streamOptions)
   }
 
+  /* What the specification says about exportOrders. */
+  private static let exportOrdersMetadata = OperationMetadata(
+    operationId: "exportOrders",
+    method: "GET",
+    urlTemplate: "/store/orders/export",
+    tags: ["store"],
+    summary: "Exports every order as JSON Lines",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Exports every order as JSON Lines
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  ///
+  /// - Tags: store
   public func exportOrdersStream(
     options: ExportOrdersOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> JsonLinesStream<Order> {
@@ -638,7 +789,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.exportOrdersMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -648,8 +799,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "JsonLinesStream<Order>",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.exportOrders",
-        operationId: "exportOrders",
-        urlTemplate: "/store/orders/export",
+        operationId: Self.exportOrdersMetadata.operationId,
+        urlTemplate: Self.exportOrdersMetadata.urlTemplate,
+        metadata: Self.exportOrdersMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -664,6 +816,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of exportOrders and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func exportOrdersStreamAsRequest(
     options: ExportOrdersOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> BuiltRequest {
@@ -671,11 +825,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       exportOrdersParams(options: options), streamOptions: streamOptions)
   }
 
+  /* What the specification says about exportOrdersSequence. */
+  private static let exportOrdersSequenceMetadata = OperationMetadata(
+    operationId: "exportOrdersSequence",
+    method: "GET",
+    urlTemplate: "/store/orders/sequence",
+    tags: ["store"],
+    summary: "Exports every order as a JSON text sequence",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Exports every order as a JSON text sequence
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  ///
+  /// - Tags: store
   public func exportOrdersSequenceStream(
     options: ExportOrdersSequenceOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> JsonLinesStream<Order> {
@@ -701,7 +868,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.exportOrdersSequenceMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -711,8 +878,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "JsonLinesStream<Order>",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.exportOrdersSequence",
-        operationId: "exportOrdersSequence",
-        urlTemplate: "/store/orders/sequence",
+        operationId: Self.exportOrdersSequenceMetadata.operationId,
+        urlTemplate: Self.exportOrdersSequenceMetadata.urlTemplate,
+        metadata: Self.exportOrdersSequenceMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -727,6 +895,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of exportOrdersSequence and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func exportOrdersSequenceStreamAsRequest(
     options: ExportOrdersSequenceOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> BuiltRequest {
@@ -734,10 +904,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       exportOrdersSequenceParams(options: options), streamOptions: streamOptions)
   }
 
+  /* What the specification says about exportShelves. */
+  private static let exportShelvesMetadata = OperationMetadata(
+    operationId: "exportShelves",
+    method: "GET",
+    urlTemplate: "/store/shelf-export",
+    tags: ["store"],
+    summary:
+      "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Export the shelves, answering with the file or with the receipt of an export that was accepted
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func exportShelves(options: ExportShelvesOptions? = nil) async throws
     -> ExportShelvesResponse
   {
@@ -754,6 +938,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func exportShelvesWithHTTPInfo(options: ExportShelvesOptions? = nil) async throws
     -> ApiResult<ExportShelvesResponse>
   {
@@ -808,7 +994,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.exportShelvesMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -818,8 +1004,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "ExportShelvesResponse",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.exportShelves",
-        operationId: "exportShelves",
-        urlTemplate: "/store/shelf-export",
+        operationId: Self.exportShelvesMetadata.operationId,
+        urlTemplate: Self.exportShelvesMetadata.urlTemplate,
+        metadata: Self.exportShelvesMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -834,6 +1021,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of exportShelves and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func exportShelvesAsRequest(options: ExportShelvesOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -843,16 +1032,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the exportShelves operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func exportShelvesWithStreamingResponse(options: ExportShelvesOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(exportShelvesParams(options: options))
   }
 
+  /* What the specification says about followOrders. */
+  private static let followOrdersMetadata = OperationMetadata(
+    operationId: "followOrders",
+    method: "GET",
+    urlTemplate: "/store/orders/feed",
+    tags: ["store"],
+    summary: "Returns the latest order change, or streams the changes as server-sent events",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Returns the latest order change, or streams the changes as server-sent events
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func followOrders(options: FollowOrdersOptions? = nil) async throws -> Order {
     let result = try await followOrdersWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -867,6 +1071,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func followOrdersWithHTTPInfo(options: FollowOrdersOptions? = nil) async throws
     -> ApiResult<Order>
   {
@@ -887,7 +1093,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.followOrdersMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -897,8 +1103,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "Order",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.followOrders",
-        operationId: "followOrders",
-        urlTemplate: "/store/orders/feed",
+        operationId: Self.followOrdersMetadata.operationId,
+        urlTemplate: Self.followOrdersMetadata.urlTemplate,
+        metadata: Self.followOrdersMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -913,6 +1120,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of followOrders and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func followOrdersAsRequest(options: FollowOrdersOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -922,6 +1131,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the followOrders operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func followOrdersWithStreamingResponse(options: FollowOrdersOptions? = nil) async throws
     -> ByteStream
   {
@@ -933,6 +1144,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  ///
+  /// - Tags: store
   public func followOrdersStream(
     options: FollowOrdersOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> SseStream<Order> {
@@ -955,7 +1168,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.followOrdersMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -965,8 +1178,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "SseStream<Order>",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.followOrders",
-        operationId: "followOrders",
-        urlTemplate: "/store/orders/feed",
+        operationId: Self.followOrdersMetadata.operationId,
+        urlTemplate: Self.followOrdersMetadata.urlTemplate,
+        metadata: Self.followOrdersMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -981,6 +1195,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of followOrders and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func followOrdersStreamAsRequest(
     options: FollowOrdersOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> BuiltRequest {
@@ -988,11 +1204,30 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       followOrdersStreamParams(options: options), streamOptions: streamOptions)
   }
 
+  /* What the specification says about getAuditTrail. */
+  private static let getAuditTrailMetadata = OperationMetadata(
+    operationId: "getAuditTrail",
+    method: "GET",
+    urlTemplate: "/store/audit",
+    tags: ["store"],
+    summary: "Read the audit trail, which needs a bearer token and an API key together",
+    deprecated: false,
+    security: [
+      [
+        SecurityRequirement(scheme: "petStoreBearer", scopes: []),
+        SecurityRequirement(scheme: "apiKeyHeader", scopes: []),
+      ]
+    ],
+    extensions: [:])
+
   /// Read the audit trail, which needs a bearer token and an API key together
   /// One security requirement that names two schemes, so a request carries both credentials.
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBearer and apiKeyHeader
   public func getAuditTrail(options: GetAuditTrailOptions? = nil) async throws -> ApiResponse {
     let result = try await getAuditTrailWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1007,6 +1242,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBearer and apiKeyHeader
   public func getAuditTrailWithHTTPInfo(options: GetAuditTrailOptions? = nil) async throws
     -> ApiResult<ApiResponse>
   {
@@ -1027,7 +1265,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getAuditTrailMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1037,8 +1275,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "ApiResponse",
         auth: requirementAuthenticator([["petStoreBearer", "apiKeyHeader"]]),
         operation: "StoreApi.getAuditTrail",
-        operationId: "getAuditTrail",
-        urlTemplate: "/store/audit",
+        operationId: Self.getAuditTrailMetadata.operationId,
+        urlTemplate: Self.getAuditTrailMetadata.urlTemplate,
+        metadata: Self.getAuditTrailMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1053,6 +1292,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getAuditTrail and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBearer and apiKeyHeader
   public func getAuditTrailAsRequest(options: GetAuditTrailOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -1062,17 +1304,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getAuditTrail operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBearer and apiKeyHeader
   public func getAuditTrailWithStreamingResponse(options: GetAuditTrailOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(getAuditTrailParams(options: options))
   }
 
+  /* What the specification says about getBySwatch. */
+  private static let getBySwatchMetadata = OperationMetadata(
+    operationId: "getBySwatch",
+    method: "GET",
+    urlTemplate: "/store/by-swatch/{pathSwatch}",
+    tags: ["store"],
+    summary: "Echoes a swatch supplied via path, query and header parameters.",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Echoes a swatch supplied via path, query and header parameters.
   ///
   /// - Parameters:
   ///   - pathSwatch: The pathSwatch path parameter.
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getBySwatch(pathSwatch: Swatch, options: GetBySwatchOptions? = nil) async throws
     -> Category
   {
@@ -1089,6 +1347,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getBySwatchWithHTTPInfo(pathSwatch: Swatch, options: GetBySwatchOptions? = nil)
     async throws -> ApiResult<Category>
   {
@@ -1130,7 +1390,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getBySwatchMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1140,8 +1400,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "Category",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getBySwatch",
-        operationId: "getBySwatch",
-        urlTemplate: "/store/by-swatch/{pathSwatch}",
+        operationId: Self.getBySwatchMetadata.operationId,
+        urlTemplate: Self.getBySwatchMetadata.urlTemplate,
+        metadata: Self.getBySwatchMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1156,6 +1417,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getBySwatch and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getBySwatchAsRequest(pathSwatch: Swatch, options: GetBySwatchOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -1165,16 +1428,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getBySwatch operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getBySwatchWithStreamingResponse(
     pathSwatch: Swatch, options: GetBySwatchOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(getBySwatchParams(pathSwatch: pathSwatch, options: options))
   }
 
+  /* What the specification says about getDefaults. */
+  private static let getDefaultsMetadata = OperationMetadata(
+    operationId: "getDefaults",
+    method: "GET",
+    urlTemplate: "/store/defaults",
+    tags: ["store"],
+    summary: "Returns a model exercising schema defaults on deserialize.",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Returns a model exercising schema defaults on deserialize.
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getDefaults(options: GetDefaultsOptions? = nil) async throws -> Defaults {
     let result = try await getDefaultsWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1189,6 +1467,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getDefaultsWithHTTPInfo(options: GetDefaultsOptions? = nil) async throws -> ApiResult<
     Defaults
   > {
@@ -1209,7 +1489,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getDefaultsMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1219,8 +1499,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "Defaults",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getDefaults",
-        operationId: "getDefaults",
-        urlTemplate: "/store/defaults",
+        operationId: Self.getDefaultsMetadata.operationId,
+        urlTemplate: Self.getDefaultsMetadata.urlTemplate,
+        metadata: Self.getDefaultsMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1235,6 +1516,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getDefaults and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getDefaultsAsRequest(options: GetDefaultsOptions? = nil) async throws -> BuiltRequest
   {
     return try await buildRequest(getDefaultsParams(options: options))
@@ -1243,16 +1526,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getDefaults operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getDefaultsWithStreamingResponse(options: GetDefaultsOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(getDefaultsParams(options: options))
   }
 
+  /* What the specification says about getDepartment. */
+  private static let getDepartmentMetadata = OperationMetadata(
+    operationId: "getDepartment",
+    method: "GET",
+    urlTemplate: "/store/department",
+    tags: ["store"],
+    summary: "Returns a department (mutual-recursion codegen fixture).",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Returns a department (mutual-recursion codegen fixture).
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getDepartment(options: GetDepartmentOptions? = nil) async throws -> Department {
     let result = try await getDepartmentWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1267,6 +1565,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getDepartmentWithHTTPInfo(options: GetDepartmentOptions? = nil) async throws
     -> ApiResult<Department>
   {
@@ -1287,7 +1587,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getDepartmentMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1297,8 +1597,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "Department",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getDepartment",
-        operationId: "getDepartment",
-        urlTemplate: "/store/department",
+        operationId: Self.getDepartmentMetadata.operationId,
+        urlTemplate: Self.getDepartmentMetadata.urlTemplate,
+        metadata: Self.getDepartmentMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1313,6 +1614,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getDepartment and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getDepartmentAsRequest(options: GetDepartmentOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -1322,16 +1625,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getDepartment operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getDepartmentWithStreamingResponse(options: GetDepartmentOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(getDepartmentParams(options: options))
   }
 
+  /* What the specification says about getGroupedCategories. */
+  private static let getGroupedCategoriesMetadata = OperationMetadata(
+    operationId: "getGroupedCategories",
+    method: "GET",
+    urlTemplate: "/store/grouped-categories",
+    tags: ["store"],
+    summary: "Returns categories grouped into an array of string-keyed maps.",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Returns categories grouped into an array of string-keyed maps.
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getGroupedCategories(options: GetGroupedCategoriesOptions? = nil) async throws
     -> [[String: Category]]
   {
@@ -1348,6 +1666,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getGroupedCategoriesWithHTTPInfo(options: GetGroupedCategoriesOptions? = nil)
     async throws -> ApiResult<[[String: Category]]>
   {
@@ -1370,7 +1690,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getGroupedCategoriesMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1380,8 +1700,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "[[String: Category]]",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getGroupedCategories",
-        operationId: "getGroupedCategories",
-        urlTemplate: "/store/grouped-categories",
+        operationId: Self.getGroupedCategoriesMetadata.operationId,
+        urlTemplate: Self.getGroupedCategoriesMetadata.urlTemplate,
+        metadata: Self.getGroupedCategoriesMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1396,6 +1717,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getGroupedCategories and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getGroupedCategoriesAsRequest(options: GetGroupedCategoriesOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -1405,16 +1728,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getGroupedCategories operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getGroupedCategoriesWithStreamingResponse(options: GetGroupedCategoriesOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(getGroupedCategoriesParams(options: options))
   }
 
+  /* What the specification says about getInventory. */
+  private static let getInventoryMetadata = OperationMetadata(
+    operationId: "getInventory",
+    method: "GET",
+    urlTemplate: "/store/inventory",
+    tags: ["store"],
+    summary: "Returns pet inventories by status",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Returns pet inventories by status
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getInventory(options: GetInventoryOptions? = nil) async throws -> [String: Int] {
     let result = try await getInventoryWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1429,6 +1767,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Returns pet inventories by status, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getInventoryWithHTTPInfo(options: GetInventoryOptions? = nil) async throws
     -> ApiResult<[String: Int]>
   {
@@ -1449,7 +1789,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getInventoryMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1459,8 +1799,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "[String: Int]",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getInventory",
-        operationId: "getInventory",
-        urlTemplate: "/store/inventory",
+        operationId: Self.getInventoryMetadata.operationId,
+        urlTemplate: Self.getInventoryMetadata.urlTemplate,
+        metadata: Self.getInventoryMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1475,6 +1816,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getInventory and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getInventoryAsRequest(options: GetInventoryOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -1484,11 +1827,28 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getInventory operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getInventoryWithStreamingResponse(options: GetInventoryOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(getInventoryParams(options: options))
   }
+
+  /* What the specification says about getLedgerEntry. */
+  private static let getLedgerEntryMetadata = OperationMetadata(
+    operationId: "getLedgerEntry",
+    method: "GET",
+    urlTemplate: "/store/ledgers/{accountId}/{path}",
+    tags: ["store"],
+    summary:
+      "Read a ledger entry, whose path parameter is named like a local of the generated method",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Read a ledger entry, whose path parameter is named like a local of the generated method
   /// The query parameter has the wire name of a path parameter, and the path parameter is named path.
@@ -1497,6 +1857,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///   - accountId: The accountId path parameter.
   ///   - pathParam: The pathParam path parameter.
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func getLedgerEntry(
     accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil
   ) async throws -> ApiResponse {
@@ -1514,6 +1877,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func getLedgerEntryWithHTTPInfo(
     accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil
   ) async throws -> ApiResult<ApiResponse> {
@@ -1560,7 +1926,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getLedgerEntryMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1570,8 +1936,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "ApiResponse",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "StoreApi.getLedgerEntry",
-        operationId: "getLedgerEntry",
-        urlTemplate: "/store/ledgers/{accountId}/{path}",
+        operationId: Self.getLedgerEntryMetadata.operationId,
+        urlTemplate: Self.getLedgerEntryMetadata.urlTemplate,
+        metadata: Self.getLedgerEntryMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1586,6 +1953,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getLedgerEntry and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func getLedgerEntryAsRequest(
     accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil
   ) async throws -> BuiltRequest {
@@ -1596,6 +1966,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getLedgerEntry operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func getLedgerEntryWithStreamingResponse(
     accountId: String, pathParam: String, options: GetLedgerEntryOptions? = nil
   ) async throws -> ByteStream {
@@ -1603,10 +1976,23 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       getLedgerEntryParams(accountId: accountId, pathParam: pathParam, options: options))
   }
 
+  /* What the specification says about getMatrix. */
+  private static let getMatrixMetadata = OperationMetadata(
+    operationId: "getMatrix",
+    method: "GET",
+    urlTemplate: "/store/matrix",
+    tags: ["store"],
+    summary: "Returns a matrix as an array of integer arrays.",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Returns a matrix as an array of integer arrays.
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getMatrix(options: GetMatrixOptions? = nil) async throws -> [[Int]] {
     let result = try await getMatrixWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1621,6 +2007,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Returns a matrix as an array of integer arrays, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getMatrixWithHTTPInfo(options: GetMatrixOptions? = nil) async throws -> ApiResult<
     [[Int]]
   > {
@@ -1641,7 +2029,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getMatrixMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1651,8 +2039,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "[[Int]]",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getMatrix",
-        operationId: "getMatrix",
-        urlTemplate: "/store/matrix",
+        operationId: Self.getMatrixMetadata.operationId,
+        urlTemplate: Self.getMatrixMetadata.urlTemplate,
+        metadata: Self.getMatrixMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1667,6 +2056,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getMatrix and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getMatrixAsRequest(options: GetMatrixOptions? = nil) async throws -> BuiltRequest {
     return try await buildRequest(getMatrixParams(options: options))
   }
@@ -1674,11 +2065,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getMatrix operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getMatrixWithStreamingResponse(options: GetMatrixOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(getMatrixParams(options: options))
   }
+
+  /* What the specification says about getMemo. */
+  private static let getMemoMetadata = OperationMetadata(
+    operationId: "getMemo",
+    method: "GET",
+    urlTemplate: "/store/memos/{memoId}",
+    tags: ["store"],
+    summary: "Reads a memo from the server its path declares",
+    deprecated: false,
+    security: [],
+    extensions: ["x-audience": "\"internal-tools\""])
 
   /// Reads a memo from the server its path declares
   ///
@@ -1703,6 +2107,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// ```
   ///
   /// Extension x-audience: internal-tools
+  ///
+  /// - Tags: store
   public func getMemo(
     memoId: String, server: (any GetMemoServer)? = nil, options: GetMemoOptions? = nil
   ) async throws -> Memo {
@@ -1723,6 +2129,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
   ///   - ``ServerException`` on HTTP 5XX
+  ///
+  /// - Tags: store
   public func getMemoWithHTTPInfo(
     memoId: String, server: (any GetMemoServer)? = nil, options: GetMemoOptions? = nil
   ) async throws -> ApiResult<Memo> {
@@ -1759,7 +2167,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getMemoMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1769,8 +2177,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "Memo",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getMemo",
-        operationId: "getMemo",
-        urlTemplate: "/store/memos/{memoId}",
+        operationId: Self.getMemoMetadata.operationId,
+        urlTemplate: Self.getMemoMetadata.urlTemplate,
+        metadata: Self.getMemoMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1785,6 +2194,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getMemo and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getMemoAsRequest(
     memoId: String, server: (any GetMemoServer)? = nil, options: GetMemoOptions? = nil
   ) async throws -> BuiltRequest {
@@ -1798,16 +2209,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
   ///   - ``ServerException`` on HTTP 5XX
+  ///
+  /// - Tags: store
   public func getMemoWithStreamingResponse(
     memoId: String, server: (any GetMemoServer)? = nil, options: GetMemoOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(getMemoParams(memoId: memoId, server: server, options: options))
   }
 
+  /* What the specification says about getNativeAmount. */
+  private static let getNativeAmountMetadata = OperationMetadata(
+    operationId: "getNativeAmount",
+    method: "GET",
+    urlTemplate: "/store/native-values/amount",
+    tags: ["store"],
+    summary: "Reads one exact decimal as the whole response body.",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Reads one exact decimal as the whole response body.
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getNativeAmount(options: GetNativeAmountOptions? = nil) async throws -> ExactDecimal {
     let result = try await getNativeAmountWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1822,6 +2248,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Reads one exact decimal as the whole response body, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getNativeAmountWithHTTPInfo(options: GetNativeAmountOptions? = nil) async throws
     -> ApiResult<ExactDecimal>
   {
@@ -1842,7 +2270,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getNativeAmountMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1852,8 +2280,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "ExactDecimal",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getNativeAmount",
-        operationId: "getNativeAmount",
-        urlTemplate: "/store/native-values/amount",
+        operationId: Self.getNativeAmountMetadata.operationId,
+        urlTemplate: Self.getNativeAmountMetadata.urlTemplate,
+        metadata: Self.getNativeAmountMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1868,6 +2297,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getNativeAmount and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getNativeAmountAsRequest(options: GetNativeAmountOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -1877,16 +2308,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getNativeAmount operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getNativeAmountWithStreamingResponse(options: GetNativeAmountOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(getNativeAmountParams(options: options))
   }
 
+  /* What the specification says about getNativeValues. */
+  private static let getNativeValuesMetadata = OperationMetadata(
+    operationId: "getNativeValues",
+    method: "GET",
+    urlTemplate: "/store/native-values",
+    tags: ["store"],
+    summary: "Reads values of the formats the SDKs type natively.",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Reads values of the formats the SDKs type natively.
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getNativeValues(options: GetNativeValuesOptions? = nil) async throws -> NativeValues {
     let result = try await getNativeValuesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -1901,6 +2347,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Reads values of the formats the SDKs type natively, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getNativeValuesWithHTTPInfo(options: GetNativeValuesOptions? = nil) async throws
     -> ApiResult<NativeValues>
   {
@@ -1957,7 +2405,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getNativeValuesMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1967,8 +2415,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "NativeValues",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getNativeValues",
-        operationId: "getNativeValues",
-        urlTemplate: "/store/native-values",
+        operationId: Self.getNativeValuesMetadata.operationId,
+        urlTemplate: Self.getNativeValuesMetadata.urlTemplate,
+        metadata: Self.getNativeValuesMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -1983,6 +2432,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getNativeValues and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getNativeValuesAsRequest(options: GetNativeValuesOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -1992,11 +2443,27 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getNativeValues operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getNativeValuesWithStreamingResponse(options: GetNativeValuesOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(getNativeValuesParams(options: options))
   }
+
+  /* What the specification says about getOrderById. */
+  private static let getOrderByIdMetadata = OperationMetadata(
+    operationId: "getOrderById",
+    method: "GET",
+    urlTemplate: "/store/order/{orderId}",
+    tags: ["store"],
+    summary: "Find purchase order by ID",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Find purchase order by ID
   ///
@@ -2007,6 +2474,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func getOrderById(orderId: Int64, options: GetOrderByIdOptions? = nil) async throws
     -> Order
   {
@@ -2027,6 +2497,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func getOrderByIdWithHTTPInfo(orderId: Int64, options: GetOrderByIdOptions? = nil)
     async throws -> ApiResult<Order>
   {
@@ -2056,7 +2529,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getOrderByIdMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2066,8 +2539,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "Order",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "StoreApi.getOrderById",
-        operationId: "getOrderById",
-        urlTemplate: "/store/order/{orderId}",
+        operationId: Self.getOrderByIdMetadata.operationId,
+        urlTemplate: Self.getOrderByIdMetadata.urlTemplate,
+        metadata: Self.getOrderByIdMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2082,6 +2556,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getOrderById and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func getOrderByIdAsRequest(orderId: Int64, options: GetOrderByIdOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -2095,17 +2572,33 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func getOrderByIdWithStreamingResponse(orderId: Int64, options: GetOrderByIdOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(getOrderByIdParams(orderId: orderId, options: options))
   }
 
+  /* What the specification says about getOrderByTrackingId. */
+  private static let getOrderByTrackingIdMetadata = OperationMetadata(
+    operationId: "getOrderByTrackingId",
+    method: "GET",
+    urlTemplate: "/store/order/by-tracking/{trackingId}",
+    tags: ["store"],
+    summary: "Find purchase order by tracking id",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Find purchase order by tracking id
   ///
   /// - Parameters:
   ///   - trackingId: The trackingId path parameter.
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions)
     async throws -> Order
   {
@@ -2123,6 +2616,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Find purchase order by tracking id, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getOrderByTrackingIdWithHTTPInfo(
     trackingId: UUID, options: GetOrderByTrackingIdOptions
   ) async throws -> ApiResult<Order> {
@@ -2168,7 +2663,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getOrderByTrackingIdMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2178,8 +2673,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "Order",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getOrderByTrackingId",
-        operationId: "getOrderByTrackingId",
-        urlTemplate: "/store/order/by-tracking/{trackingId}",
+        operationId: Self.getOrderByTrackingIdMetadata.operationId,
+        urlTemplate: Self.getOrderByTrackingIdMetadata.urlTemplate,
+        metadata: Self.getOrderByTrackingIdMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -2194,6 +2690,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getOrderByTrackingId and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getOrderByTrackingIdAsRequest(trackingId: UUID, options: GetOrderByTrackingIdOptions)
     async throws -> BuiltRequest
   {
@@ -2204,6 +2702,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getOrderByTrackingId operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getOrderByTrackingIdWithStreamingResponse(
     trackingId: UUID, options: GetOrderByTrackingIdOptions
   ) async throws -> ByteStream {
@@ -2211,10 +2711,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       getOrderByTrackingIdParams(trackingId: trackingId, options: options))
   }
 
+  /* What the specification says about getStockItem. */
+  private static let getStockItemMetadata = OperationMetadata(
+    operationId: "getStockItem",
+    method: "GET",
+    urlTemplate: "/store/stock-item",
+    tags: ["store"],
+    summary:
+      "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getStockItem(options: GetStockItemOptions? = nil) async throws -> StockItem {
     let result = try await getStockItemWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2229,6 +2743,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getStockItemWithHTTPInfo(options: GetStockItemOptions? = nil) async throws
     -> ApiResult<StockItem>
   {
@@ -2255,7 +2771,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getStockItemMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2265,8 +2781,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "StockItem",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getStockItem",
-        operationId: "getStockItem",
-        urlTemplate: "/store/stock-item",
+        operationId: Self.getStockItemMetadata.operationId,
+        urlTemplate: Self.getStockItemMetadata.urlTemplate,
+        metadata: Self.getStockItemMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2281,6 +2798,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getStockItem and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getStockItemAsRequest(options: GetStockItemOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -2290,16 +2809,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getStockItem operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getStockItemWithStreamingResponse(options: GetStockItemOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(getStockItemParams(options: options))
   }
 
+  /* What the specification says about getSwatch. */
+  private static let getSwatchMetadata = OperationMetadata(
+    operationId: "getSwatch",
+    method: "GET",
+    urlTemplate: "/store/swatch",
+    tags: ["store"],
+    summary: "Returns a bare enum (value-type response codegen fixture).",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Returns a bare enum (value-type response codegen fixture).
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getSwatch(options: GetSwatchOptions? = nil) async throws -> Swatch {
     let result = try await getSwatchWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2314,6 +2848,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getSwatchWithHTTPInfo(options: GetSwatchOptions? = nil) async throws -> ApiResult<
     Swatch
   > {
@@ -2334,7 +2870,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getSwatchMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2344,8 +2880,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "Swatch",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getSwatch",
-        operationId: "getSwatch",
-        urlTemplate: "/store/swatch",
+        operationId: Self.getSwatchMetadata.operationId,
+        urlTemplate: Self.getSwatchMetadata.urlTemplate,
+        metadata: Self.getSwatchMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2360,6 +2897,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getSwatch and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getSwatchAsRequest(options: GetSwatchOptions? = nil) async throws -> BuiltRequest {
     return try await buildRequest(getSwatchParams(options: options))
   }
@@ -2367,16 +2906,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getSwatch operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getSwatchWithStreamingResponse(options: GetSwatchOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(getSwatchParams(options: options))
   }
 
+  /* What the specification says about getSwatchGroups. */
+  private static let getSwatchGroupsMetadata = OperationMetadata(
+    operationId: "getSwatchGroups",
+    method: "GET",
+    urlTemplate: "/store/swatch-groups",
+    tags: ["store"],
+    summary: "Returns swatches grouped as an array of string-keyed enum maps.",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Returns swatches grouped as an array of string-keyed enum maps.
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getSwatchGroups(options: GetSwatchGroupsOptions? = nil) async throws -> [[String:
     Swatch]]
   {
@@ -2393,6 +2947,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getSwatchGroupsWithHTTPInfo(options: GetSwatchGroupsOptions? = nil) async throws
     -> ApiResult<[[String: Swatch]]>
   {
@@ -2413,7 +2969,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getSwatchGroupsMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2423,8 +2979,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "[[String: Swatch]]",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getSwatchGroups",
-        operationId: "getSwatchGroups",
-        urlTemplate: "/store/swatch-groups",
+        operationId: Self.getSwatchGroupsMetadata.operationId,
+        urlTemplate: Self.getSwatchGroupsMetadata.urlTemplate,
+        metadata: Self.getSwatchGroupsMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2439,6 +2996,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getSwatchGroups and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getSwatchGroupsAsRequest(options: GetSwatchGroupsOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -2448,16 +3007,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getSwatchGroups operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getSwatchGroupsWithStreamingResponse(options: GetSwatchGroupsOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(getSwatchGroupsParams(options: options))
   }
 
+  /* What the specification says about getTimestampGroups. */
+  private static let getTimestampGroupsMetadata = OperationMetadata(
+    operationId: "getTimestampGroups",
+    method: "GET",
+    urlTemplate: "/store/timestamp-groups",
+    tags: ["store"],
+    summary: "Returns timestamps grouped as an array of string-keyed maps.",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Returns timestamps grouped as an array of string-keyed maps.
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getTimestampGroups(options: GetTimestampGroupsOptions? = nil) async throws
     -> [[String: Date]]
   {
@@ -2474,6 +3048,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getTimestampGroupsWithHTTPInfo(options: GetTimestampGroupsOptions? = nil) async throws
     -> ApiResult<[[String: Date]]>
   {
@@ -2496,7 +3072,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getTimestampGroupsMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2506,8 +3082,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "[[String: Date]]",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getTimestampGroups",
-        operationId: "getTimestampGroups",
-        urlTemplate: "/store/timestamp-groups",
+        operationId: Self.getTimestampGroupsMetadata.operationId,
+        urlTemplate: Self.getTimestampGroupsMetadata.urlTemplate,
+        metadata: Self.getTimestampGroupsMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2522,6 +3099,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getTimestampGroups and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getTimestampGroupsAsRequest(options: GetTimestampGroupsOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -2531,16 +3110,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getTimestampGroups operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getTimestampGroupsWithStreamingResponse(options: GetTimestampGroupsOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(getTimestampGroupsParams(options: options))
   }
 
+  /* What the specification says about getTree. */
+  private static let getTreeMetadata = OperationMetadata(
+    operationId: "getTree",
+    method: "GET",
+    urlTemplate: "/store/tree",
+    tags: ["store"],
+    summary: "Returns a self-referential tree (recursive-type codegen fixture)",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Returns a self-referential tree (recursive-type codegen fixture)
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func getTree(options: GetTreeOptions? = nil) async throws -> TreeNode {
     let result = try await getTreeWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2555,6 +3149,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getTreeWithHTTPInfo(options: GetTreeOptions? = nil) async throws -> ApiResult<
     TreeNode
   > {
@@ -2575,7 +3171,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getTreeMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2585,8 +3181,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "TreeNode",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getTree",
-        operationId: "getTree",
-        urlTemplate: "/store/tree",
+        operationId: Self.getTreeMetadata.operationId,
+        urlTemplate: Self.getTreeMetadata.urlTemplate,
+        metadata: Self.getTreeMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2601,6 +3198,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getTree and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getTreeAsRequest(options: GetTreeOptions? = nil) async throws -> BuiltRequest {
     return try await buildRequest(getTreeParams(options: options))
   }
@@ -2608,11 +3207,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getTree operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getTreeWithStreamingResponse(options: GetTreeOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(getTreeParams(options: options))
   }
+
+  /* What the specification says about getWorkspace. */
+  private static let getWorkspaceMetadata = OperationMetadata(
+    operationId: "getWorkspace",
+    method: "GET",
+    urlTemplate: "/store/workspaces/{quote}",
+    tags: ["store"],
+    summary: "Reads a workspace",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Reads a workspace
   ///
@@ -2624,6 +3236,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// ```json
   /// {"accept":"*/*"}
   /// ```
+  ///
+  /// - Tags: store
   public func getWorkspace(quote: String, options: GetWorkspaceOptions) async throws -> Workspace {
     let result = try await getWorkspaceWithHTTPInfo(quote: quote, options: options)
     guard let data = result.data else {
@@ -2638,6 +3252,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Reads a workspace, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func getWorkspaceWithHTTPInfo(quote: String, options: GetWorkspaceOptions) async throws
     -> ApiResult<Workspace>
   {
@@ -2679,7 +3295,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getWorkspaceMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2689,8 +3305,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "Workspace",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.getWorkspace",
-        operationId: "getWorkspace",
-        urlTemplate: "/store/workspaces/{quote}",
+        operationId: Self.getWorkspaceMetadata.operationId,
+        urlTemplate: Self.getWorkspaceMetadata.urlTemplate,
+        metadata: Self.getWorkspaceMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -2705,6 +3322,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of getWorkspace and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func getWorkspaceAsRequest(quote: String, options: GetWorkspaceOptions) async throws
     -> BuiltRequest
   {
@@ -2714,11 +3333,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the getWorkspace operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func getWorkspaceWithStreamingResponse(quote: String, options: GetWorkspaceOptions)
     async throws -> ByteStream
   {
     return try await openedStream(getWorkspaceParams(quote: quote, options: options))
   }
+
+  /* What the specification says about headMemo. */
+  private static let headMemoMetadata = OperationMetadata(
+    operationId: "headMemo",
+    method: "HEAD",
+    urlTemplate: "/store/memos/{memoId}/revisions",
+    tags: ["store"],
+    summary: "Checks that a memo exists with a HEAD request",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Checks that a memo exists with a HEAD request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
@@ -2732,12 +3364,16 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// ```json
   /// m1
   /// ```
+  ///
+  /// - Tags: store
   public func headMemo(memoId: String, options: HeadMemoOptions? = nil) async throws {
     let result = try await headMemoWithHTTPInfo(memoId: memoId, options: options)
     _ = result
   }
 
   /// Checks that a memo exists with a HEAD request, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func headMemoWithHTTPInfo(memoId: String, options: HeadMemoOptions? = nil) async throws
     -> ApiResult<Void>
   {
@@ -2766,7 +3402,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "HEAD",
+        method: Self.headMemoMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2776,8 +3412,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.headMemo",
-        operationId: "headMemo",
-        urlTemplate: "/store/memos/{memoId}/revisions",
+        operationId: Self.headMemoMetadata.operationId,
+        urlTemplate: Self.headMemoMetadata.urlTemplate,
+        metadata: Self.headMemoMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2792,16 +3429,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of headMemo and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func headMemoAsRequest(memoId: String, options: HeadMemoOptions? = nil) async throws
     -> BuiltRequest
   {
     return try await buildRequest(headMemoParams(memoId: memoId, options: options))
   }
 
+  /* What the specification says about listNativeAmounts. */
+  private static let listNativeAmountsMetadata = OperationMetadata(
+    operationId: "listNativeAmounts",
+    method: "GET",
+    urlTemplate: "/store/native-values/amounts",
+    tags: ["store"],
+    summary: "Reads a list of exact decimals as the whole response body.",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Reads a list of exact decimals as the whole response body.
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func listNativeAmounts(options: ListNativeAmountsOptions? = nil) async throws
     -> [ExactDecimal]
   {
@@ -2818,6 +3470,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Reads a list of exact decimals as the whole response body, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func listNativeAmountsWithHTTPInfo(options: ListNativeAmountsOptions? = nil) async throws
     -> ApiResult<[ExactDecimal]>
   {
@@ -2839,7 +3493,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.listNativeAmountsMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2849,8 +3503,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "[ExactDecimal]",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.listNativeAmounts",
-        operationId: "listNativeAmounts",
-        urlTemplate: "/store/native-values/amounts",
+        operationId: Self.listNativeAmountsMetadata.operationId,
+        urlTemplate: Self.listNativeAmountsMetadata.urlTemplate,
+        metadata: Self.listNativeAmountsMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -2865,6 +3520,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of listNativeAmounts and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func listNativeAmountsAsRequest(options: ListNativeAmountsOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -2874,16 +3531,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the listNativeAmounts operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func listNativeAmountsWithStreamingResponse(options: ListNativeAmountsOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(listNativeAmountsParams(options: options))
   }
 
+  /* What the specification says about lookupAccount. */
+  private static let lookupAccountMetadata = OperationMetadata(
+    operationId: "lookupAccount",
+    method: "GET",
+    urlTemplate: "/store/account/lookup",
+    tags: ["store"],
+    summary: "Looks an account up by a password-formatted query and header value",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Looks an account up by a password-formatted query and header value
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func lookupAccount(options: LookupAccountOptions) async throws -> Account {
     let result = try await lookupAccountWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -2898,6 +3570,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Looks an account up by a password-formatted query and header value, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func lookupAccountWithHTTPInfo(options: LookupAccountOptions) async throws -> ApiResult<
     Account
   > {
@@ -2931,7 +3605,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.lookupAccountMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2941,8 +3615,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "Account",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.lookupAccount",
-        operationId: "lookupAccount",
-        urlTemplate: "/store/account/lookup",
+        operationId: Self.lookupAccountMetadata.operationId,
+        urlTemplate: Self.lookupAccountMetadata.urlTemplate,
+        metadata: Self.lookupAccountMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -2957,6 +3632,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of lookupAccount and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func lookupAccountAsRequest(options: LookupAccountOptions) async throws -> BuiltRequest {
     return try await buildRequest(lookupAccountParams(options: options))
   }
@@ -2964,11 +3641,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the lookupAccount operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func lookupAccountWithStreamingResponse(options: LookupAccountOptions) async throws
     -> ByteStream
   {
     return try await openedStream(lookupAccountParams(options: options))
   }
+
+  /* What the specification says about optionsMemo. */
+  private static let optionsMemoMetadata = OperationMetadata(
+    operationId: "optionsMemo",
+    method: "OPTIONS",
+    urlTemplate: "/store/memos/{memoId}/revisions",
+    tags: ["store"],
+    summary: "Lists the methods a memo accepts with an OPTIONS request",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Lists the methods a memo accepts with an OPTIONS request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
@@ -2982,12 +3672,16 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// ```json
   /// m1
   /// ```
+  ///
+  /// - Tags: store
   public func optionsMemo(memoId: String, options: OptionsMemoOptions? = nil) async throws {
     let result = try await optionsMemoWithHTTPInfo(memoId: memoId, options: options)
     _ = result
   }
 
   /// Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func optionsMemoWithHTTPInfo(memoId: String, options: OptionsMemoOptions? = nil)
     async throws -> ApiResult<Void>
   {
@@ -3018,7 +3712,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "OPTIONS",
+        method: Self.optionsMemoMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3028,8 +3722,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.optionsMemo",
-        operationId: "optionsMemo",
-        urlTemplate: "/store/memos/{memoId}/revisions",
+        operationId: Self.optionsMemoMetadata.operationId,
+        urlTemplate: Self.optionsMemoMetadata.urlTemplate,
+        metadata: Self.optionsMemoMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3044,11 +3739,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of optionsMemo and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func optionsMemoAsRequest(memoId: String, options: OptionsMemoOptions? = nil) async throws
     -> BuiltRequest
   {
     return try await buildRequest(optionsMemoParams(memoId: memoId, options: options))
   }
+
+  /* What the specification says about patchMemo. */
+  private static let patchMemoMetadata = OperationMetadata(
+    operationId: "patchMemo",
+    method: "PATCH",
+    urlTemplate: "/store/memos/{memoId}/revisions",
+    tags: ["store"],
+    summary: "Changes a memo with a PATCH request",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Changes a memo with a PATCH request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
@@ -3080,6 +3788,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// ```json
   /// {"memoId":"m1","text":"Restock on Friday"}
   /// ```
+  ///
+  /// - Tags: store
   public func patchMemo(memoId: String, memo: Memo, options: PatchMemoOptions? = nil) async throws
     -> Memo
   {
@@ -3096,6 +3806,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Changes a memo with a PATCH request, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func patchMemoWithHTTPInfo(memoId: String, memo: Memo, options: PatchMemoOptions? = nil)
     async throws -> ApiResult<Memo>
   {
@@ -3126,7 +3838,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = memo
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "PATCH",
+        method: Self.patchMemoMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3136,8 +3848,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "Memo",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.patchMemo",
-        operationId: "patchMemo",
-        urlTemplate: "/store/memos/{memoId}/revisions",
+        operationId: Self.patchMemoMetadata.operationId,
+        urlTemplate: Self.patchMemoMetadata.urlTemplate,
+        metadata: Self.patchMemoMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3152,6 +3865,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of patchMemo and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func patchMemoAsRequest(memoId: String, memo: Memo, options: PatchMemoOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -3161,11 +3876,27 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the patchMemo operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func patchMemoWithStreamingResponse(
     memoId: String, memo: Memo, options: PatchMemoOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(patchMemoParams(memoId: memoId, memo: memo, options: options))
   }
+
+  /* What the specification says about placeOrder. */
+  private static let placeOrderMetadata = OperationMetadata(
+    operationId: "placeOrder",
+    method: "POST",
+    urlTemplate: "/store/order",
+    tags: ["store"],
+    summary: "Place an order for a pet",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Place an order for a pet
   ///
@@ -3175,6 +3906,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func placeOrder(order: Order? = nil, options: PlaceOrderOptions? = nil) async throws
     -> Order
   {
@@ -3194,6 +3928,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func placeOrderWithHTTPInfo(order: Order? = nil, options: PlaceOrderOptions? = nil)
     async throws -> ApiResult<Order>
   {
@@ -3216,7 +3953,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = order
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.placeOrderMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3226,8 +3963,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "Order",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "StoreApi.placeOrder",
-        operationId: "placeOrder",
-        urlTemplate: "/store/order",
+        operationId: Self.placeOrderMetadata.operationId,
+        urlTemplate: Self.placeOrderMetadata.urlTemplate,
+        metadata: Self.placeOrderMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3242,6 +3980,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of placeOrder and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func placeOrderAsRequest(order: Order? = nil, options: PlaceOrderOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -3254,16 +3995,32 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func placeOrderWithStreamingResponse(
     order: Order? = nil, options: PlaceOrderOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(placeOrderParams(order: order, options: options))
   }
 
+  /* What the specification says about planShelves. */
+  private static let planShelvesMetadata = OperationMetadata(
+    operationId: "planShelves",
+    method: "POST",
+    urlTemplate: "/store/shelf-plan",
+    tags: ["store"],
+    summary: "Plan the shelves",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Plan the shelves
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func planShelves(options: PlanShelvesOptions) async throws -> File2 {
     let result = try await planShelvesWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3278,6 +4035,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Plan the shelves, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<File2>
   {
     let params = try planShelvesParams(options: options)
@@ -3312,7 +4071,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = formBody
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.planShelvesMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3322,8 +4081,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "File2",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.planShelves",
-        operationId: "planShelves",
-        urlTemplate: "/store/shelf-plan",
+        operationId: Self.planShelvesMetadata.operationId,
+        urlTemplate: Self.planShelvesMetadata.urlTemplate,
+        metadata: Self.planShelvesMetadata,
         timeout: options.timeout,
         requestHeaders: options.headers,
         omitHeaders: options.omitHeaders,
@@ -3338,6 +4098,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of planShelves and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func planShelvesAsRequest(options: PlanShelvesOptions) async throws -> BuiltRequest {
     return try await buildRequest(planShelvesParams(options: options))
   }
@@ -3345,11 +4107,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the planShelves operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func planShelvesWithStreamingResponse(options: PlanShelvesOptions) async throws
     -> ByteStream
   {
     return try await openedStream(planShelvesParams(options: options))
   }
+
+  /* What the specification says about reserveStock. */
+  private static let reserveStockMetadata = OperationMetadata(
+    operationId: "reserveStock",
+    method: "POST",
+    urlTemplate: "/store/reservation",
+    tags: ["store"],
+    summary: "Reserve stock, answering with the existing or a new reservation",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Reserve stock, answering with the existing or a new reservation
   /// Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
@@ -3359,6 +4134,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: store
   public func reserveStock(options: ReserveStockOptions? = nil) async throws -> ReserveStockResponse
   {
     let result = try await reserveStockWithHTTPInfo(options: options)
@@ -3377,6 +4154,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: store
   public func reserveStockWithHTTPInfo(options: ReserveStockOptions? = nil) async throws
     -> ApiResult<ReserveStockResponse>
   {
@@ -3431,7 +4210,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.reserveStockMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3441,8 +4220,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "ReserveStockResponse",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.reserveStock",
-        operationId: "reserveStock",
-        urlTemplate: "/store/reservation",
+        operationId: Self.reserveStockMetadata.operationId,
+        urlTemplate: Self.reserveStockMetadata.urlTemplate,
+        metadata: Self.reserveStockMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3457,6 +4237,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of reserveStock and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func reserveStockAsRequest(options: ReserveStockOptions? = nil) async throws
     -> BuiltRequest
   {
@@ -3469,16 +4251,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: store
   public func reserveStockWithStreamingResponse(options: ReserveStockOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(reserveStockParams(options: options))
   }
 
+  /* What the specification says about searchStore. */
+  private static let searchStoreMetadata = OperationMetadata(
+    operationId: "searchStore",
+    method: "GET",
+    urlTemplate: "/store/search",
+    tags: ["store"],
+    summary: "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func searchStore(options: SearchStoreOptions? = nil) async throws -> [Order] {
     let result = try await searchStoreWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -3493,6 +4290,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func searchStoreWithHTTPInfo(options: SearchStoreOptions? = nil) async throws -> ApiResult<
     [Order]
   > {
@@ -3535,7 +4334,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.searchStoreMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3545,8 +4344,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "[Order]",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.searchStore",
-        operationId: "searchStore",
-        urlTemplate: "/store/search",
+        operationId: Self.searchStoreMetadata.operationId,
+        urlTemplate: Self.searchStoreMetadata.urlTemplate,
+        metadata: Self.searchStoreMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3561,6 +4361,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of searchStore and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func searchStoreAsRequest(options: SearchStoreOptions? = nil) async throws -> BuiltRequest
   {
     return try await buildRequest(searchStoreParams(options: options))
@@ -3569,17 +4371,36 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the searchStore operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func searchStoreWithStreamingResponse(options: SearchStoreOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(searchStoreParams(options: options))
   }
 
+  /* What the specification says about submitAllowance. */
+  private static let submitAllowanceMetadata = OperationMetadata(
+    operationId: "submitAllowance",
+    method: "POST",
+    urlTemplate: "/store/allowance",
+    tags: ["store"],
+    summary: "Submit an allowance whose schema uses every validation keyword",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
+
   /// Submit an allowance whose schema uses every validation keyword
   ///
   /// - Parameters:
   ///   - allowance: The request body.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func submitAllowance(allowance: Allowance, options: SubmitAllowanceOptions? = nil)
     async throws
   {
@@ -3588,6 +4409,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func submitAllowanceWithHTTPInfo(
     allowance: Allowance, options: SubmitAllowanceOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -3610,7 +4434,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = allowance
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.submitAllowanceMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3620,8 +4444,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "StoreApi.submitAllowance",
-        operationId: "submitAllowance",
-        urlTemplate: "/store/allowance",
+        operationId: Self.submitAllowanceMetadata.operationId,
+        urlTemplate: Self.submitAllowanceMetadata.urlTemplate,
+        metadata: Self.submitAllowanceMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3636,11 +4461,25 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of submitAllowance and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
   public func submitAllowanceAsRequest(allowance: Allowance, options: SubmitAllowanceOptions? = nil)
     async throws -> BuiltRequest
   {
     return try await buildRequest(submitAllowanceParams(allowance: allowance, options: options))
   }
+
+  /* What the specification says about submitTicket. */
+  private static let submitTicketMetadata = OperationMetadata(
+    operationId: "submitTicket",
+    method: "POST",
+    urlTemplate: "/store/tickets",
+    tags: ["store"],
+    summary: "Submits a support ticket",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Submits a support ticket
   ///
@@ -3658,6 +4497,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// ```json
   /// {}
   /// ```
+  ///
+  /// - Tags: store
   public func submitTicket(submitTicket: SubmitTicket, options: SubmitTicketOptions? = nil)
     async throws -> SubmitTicket
   {
@@ -3679,6 +4520,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///   - ``AccessRefusalException`` on HTTP 403 with a ``AccessRefusal`` body
   ///   - ``NotImplementedModelException`` on HTTP 501 with a ``NotImplemented`` body
   ///   - ``ResponseTooLargeModelException`` on HTTP 503 with a ``ResponseTooLarge`` body
+  ///
+  /// - Tags: store
   public func submitTicketWithHTTPInfo(
     submitTicket: SubmitTicket, options: SubmitTicketOptions? = nil
   ) async throws -> ApiResult<SubmitTicket> {
@@ -3707,7 +4550,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = submitTicket
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.submitTicketMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3717,8 +4560,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "SubmitTicket",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.submitTicket",
-        operationId: "submitTicket",
-        urlTemplate: "/store/tickets",
+        operationId: Self.submitTicketMetadata.operationId,
+        urlTemplate: Self.submitTicketMetadata.urlTemplate,
+        metadata: Self.submitTicketMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3738,6 +4582,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of submitTicket and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func submitTicketAsRequest(submitTicket: SubmitTicket, options: SubmitTicketOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -3752,22 +4598,39 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///   - ``AccessRefusalException`` on HTTP 403 with a ``AccessRefusal`` body
   ///   - ``NotImplementedModelException`` on HTTP 501 with a ``NotImplemented`` body
   ///   - ``ResponseTooLargeModelException`` on HTTP 503 with a ``ResponseTooLarge`` body
+  ///
+  /// - Tags: store
   public func submitTicketWithStreamingResponse(
     submitTicket: SubmitTicket, options: SubmitTicketOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(submitTicketParams(submitTicket: submitTicket, options: options))
   }
 
+  /* What the specification says about submitTicket_0. */
+  private static let submitTicket_0Metadata = OperationMetadata(
+    operationId: "SubmitTicket",
+    method: "POST",
+    urlTemplate: "/store/tickets/resubmissions",
+    tags: ["store"],
+    summary: "Submits the last ticket again",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Submits the last ticket again
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func submitTicket_0(options: SubmitTicket0Options? = nil) async throws {
     let result = try await submitTicket_0WithHTTPInfo(options: options)
     _ = result
   }
 
   /// Submits the last ticket again, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func submitTicket_0WithHTTPInfo(options: SubmitTicket0Options? = nil) async throws
     -> ApiResult<Void>
   {
@@ -3788,7 +4651,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.submitTicket_0Metadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3798,8 +4661,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.submitTicket_0",
-        operationId: "SubmitTicket",
-        urlTemplate: "/store/tickets/resubmissions",
+        operationId: Self.submitTicket_0Metadata.operationId,
+        urlTemplate: Self.submitTicket_0Metadata.urlTemplate,
+        metadata: Self.submitTicket_0Metadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3814,17 +4678,32 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of submitTicket_0 and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func submitTicket_0AsRequest(options: SubmitTicket0Options? = nil) async throws
     -> BuiltRequest
   {
     return try await buildRequest(submitTicket_0Params(options: options))
   }
 
+  /* What the specification says about ticketsSettings. */
+  private static let ticketsSettingsMetadata = OperationMetadata(
+    operationId: "tickets/settings",
+    method: "GET",
+    urlTemplate: "/store/tickets/settings/{ticketCode}",
+    tags: ["store"],
+    summary: "Reads the settings of a ticket",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Reads the settings of a ticket
   ///
   /// - Parameters:
   ///   - ticketCode: The ticketCode path parameter.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: store
   public func ticketsSettings(ticketCode: String, options: TicketsSettingsOptions? = nil)
     async throws -> TicketSettings
   {
@@ -3841,6 +4720,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Reads the settings of a ticket, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func ticketsSettingsWithHTTPInfo(
     ticketCode: String, options: TicketsSettingsOptions? = nil
   ) async throws -> ApiResult<TicketSettings> {
@@ -3872,7 +4753,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.ticketsSettingsMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3882,8 +4763,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "TicketSettings",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.ticketsSettings",
-        operationId: "tickets/settings",
-        urlTemplate: "/store/tickets/settings/{ticketCode}",
+        operationId: Self.ticketsSettingsMetadata.operationId,
+        urlTemplate: Self.ticketsSettingsMetadata.urlTemplate,
+        metadata: Self.ticketsSettingsMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3898,6 +4780,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of ticketsSettings and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func ticketsSettingsAsRequest(ticketCode: String, options: TicketsSettingsOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -3907,11 +4791,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Performs the ticketsSettings operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: store
   public func ticketsSettingsWithStreamingResponse(
     ticketCode: String, options: TicketsSettingsOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(ticketsSettingsParams(ticketCode: ticketCode, options: options))
   }
+
+  /* What the specification says about traceMemo. */
+  private static let traceMemoMetadata = OperationMetadata(
+    operationId: "traceMemo",
+    method: "TRACE",
+    urlTemplate: "/store/memos/{memoId}/revisions",
+    tags: ["store"],
+    summary: "Echoes a memo request with a TRACE request",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Echoes a memo request with a TRACE request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
@@ -3925,12 +4822,16 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// ```json
   /// m1
   /// ```
+  ///
+  /// - Tags: store
   public func traceMemo(memoId: String, options: TraceMemoOptions? = nil) async throws {
     let result = try await traceMemoWithHTTPInfo(memoId: memoId, options: options)
     _ = result
   }
 
   /// Echoes a memo request with a TRACE request, with its status code, headers and body.
+  ///
+  /// - Tags: store
   public func traceMemoWithHTTPInfo(memoId: String, options: TraceMemoOptions? = nil) async throws
     -> ApiResult<Void>
   {
@@ -3960,7 +4861,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "TRACE",
+        method: Self.traceMemoMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3970,8 +4871,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.traceMemo",
-        operationId: "traceMemo",
-        urlTemplate: "/store/memos/{memoId}/revisions",
+        operationId: Self.traceMemoMetadata.operationId,
+        urlTemplate: Self.traceMemoMetadata.urlTemplate,
+        metadata: Self.traceMemoMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -3986,17 +4888,32 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of traceMemo and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func traceMemoAsRequest(memoId: String, options: TraceMemoOptions? = nil) async throws
     -> BuiltRequest
   {
     return try await buildRequest(traceMemoParams(memoId: memoId, options: options))
   }
 
+  /* What the specification says about watchNotices. */
+  private static let watchNoticesMetadata = OperationMetadata(
+    operationId: "watchNotices",
+    method: "GET",
+    urlTemplate: "/store/notices",
+    tags: ["store"],
+    summary: "Streams plain text notices as server-sent events",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Streams plain text notices as server-sent events
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  ///
+  /// - Tags: store
   public func watchNoticesStream(
     options: WatchNoticesOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> SseStream<String> {
@@ -4019,7 +4936,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.watchNoticesMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4029,8 +4946,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "SseStream<String>",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.watchNotices",
-        operationId: "watchNotices",
-        urlTemplate: "/store/notices",
+        operationId: Self.watchNoticesMetadata.operationId,
+        urlTemplate: Self.watchNoticesMetadata.urlTemplate,
+        metadata: Self.watchNoticesMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -4045,6 +4963,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of watchNotices and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func watchNoticesStreamAsRequest(
     options: WatchNoticesOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> BuiltRequest {
@@ -4052,11 +4972,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       watchNoticesParams(options: options), streamOptions: streamOptions)
   }
 
+  /* What the specification says about watchOrderEnvelopes. */
+  private static let watchOrderEnvelopesMetadata = OperationMetadata(
+    operationId: "watchOrderEnvelopes",
+    method: "GET",
+    urlTemplate: "/store/orders/envelopes",
+    tags: ["store"],
+    summary: "Streams order changes as server-sent events whose data is JSON",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Streams order changes as server-sent events whose data is JSON
   ///
   /// - Parameters:
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  ///
+  /// - Tags: store
   public func watchOrderEnvelopesStream(
     options: WatchOrderEnvelopesOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> SseStream<Order> {
@@ -4081,7 +5014,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.watchOrderEnvelopesMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4091,8 +5024,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "SseStream<Order>",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.watchOrderEnvelopes",
-        operationId: "watchOrderEnvelopes",
-        urlTemplate: "/store/orders/envelopes",
+        operationId: Self.watchOrderEnvelopesMetadata.operationId,
+        urlTemplate: Self.watchOrderEnvelopesMetadata.urlTemplate,
+        metadata: Self.watchOrderEnvelopesMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -4107,6 +5041,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of watchOrderEnvelopes and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func watchOrderEnvelopesStreamAsRequest(
     options: WatchOrderEnvelopesOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> BuiltRequest {
@@ -4114,11 +5050,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       watchOrderEnvelopesParams(options: options), streamOptions: streamOptions)
   }
 
+  /* What the specification says about watchOrders. */
+  private static let watchOrdersMetadata = OperationMetadata(
+    operationId: "watchOrders",
+    method: "GET",
+    urlTemplate: "/store/orders/events",
+    tags: ["store"],
+    summary: "Streams order changes as server-sent events",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Streams order changes as server-sent events
   ///
   /// - Parameters:
   ///   - options: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  ///
+  /// - Tags: store
   public func watchOrdersStream(
     options: WatchOrdersOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> SseStream<Order> {
@@ -4147,7 +5096,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.watchOrdersMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4157,8 +5106,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         returnType: "SseStream<Order>",
         auth: BaseApi.noAuthSentinel,
         operation: "StoreApi.watchOrders",
-        operationId: "watchOrders",
-        urlTemplate: "/store/orders/events",
+        operationId: Self.watchOrdersMetadata.operationId,
+        urlTemplate: Self.watchOrdersMetadata.urlTemplate,
+        metadata: Self.watchOrdersMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -4173,6 +5123,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// Builds the request of watchOrders and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: store
   public func watchOrdersStreamAsRequest(
     options: WatchOrdersOptions? = nil, streamOptions: StreamOptions? = nil
   ) async throws -> BuiltRequest {

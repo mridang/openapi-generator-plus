@@ -16,17 +16,34 @@ import Foundation
 /// operation; the forms that leave out the optional parameters are provided by the extension below.
 public protocol AdoptionsApiProtocol: Sendable {
   /// The `createAdoption` operation.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   func createAdoption(adoption: Adoption, options: CreateAdoptionOptions?) async throws -> Adoption
   /// The `createAdoption` operation with its status code, headers and body.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions?) async throws
     -> ApiResult<Adoption>
   /// The request of the `createAdoption` operation, built and not sent.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   func createAdoptionAsRequest(adoption: Adoption, options: CreateAdoptionOptions?) async throws
     -> BuiltRequest
   /// The `createAdoption` operation with its body unread and undecoded.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   func createAdoptionWithStreamingResponse(adoption: Adoption, options: CreateAdoptionOptions?)
     async throws -> ByteStream
   /// The `findPetsByStatus` operation.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -34,6 +51,11 @@ public protocol AdoptionsApiProtocol: Sendable {
   )
   func findPetsByStatus(options: FindPetsByStatusOptions?) async throws -> [Pet]
   /// The `findPetsByStatus` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -43,6 +65,11 @@ public protocol AdoptionsApiProtocol: Sendable {
     [Pet]
   >
   /// The request of the `findPetsByStatus` operation, built and not sent.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -50,6 +77,11 @@ public protocol AdoptionsApiProtocol: Sendable {
   )
   func findPetsByStatusAsRequest(options: FindPetsByStatusOptions?) async throws -> BuiltRequest
   /// The `findPetsByStatus` operation with its body unread and undecoded.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -58,24 +90,45 @@ public protocol AdoptionsApiProtocol: Sendable {
   func findPetsByStatusWithStreamingResponse(options: FindPetsByStatusOptions?) async throws
     -> ByteStream
   /// The `getAdoption` operation.
+  ///
+  /// - Tags: adoptions
+  /// - Security: adoptionClientAuth (adoptions:read)
   func getAdoption(adoptionId: UUID, options: GetAdoptionOptions?) async throws -> AdoptionResult
   /// The `getAdoption` operation with its status code, headers and body.
+  ///
+  /// - Tags: adoptions
+  /// - Security: adoptionClientAuth (adoptions:read)
   func getAdoptionWithHTTPInfo(adoptionId: UUID, options: GetAdoptionOptions?) async throws
     -> ApiResult<AdoptionResult>
   /// The request of the `getAdoption` operation, built and not sent.
+  ///
+  /// - Tags: adoptions
+  /// - Security: adoptionClientAuth (adoptions:read)
   func getAdoptionAsRequest(adoptionId: UUID, options: GetAdoptionOptions?) async throws
     -> BuiltRequest
   /// The `getAdoption` operation with its body unread and undecoded.
+  ///
+  /// - Tags: adoptions
+  /// - Security: adoptionClientAuth (adoptions:read)
   func getAdoptionWithStreamingResponse(adoptionId: UUID, options: GetAdoptionOptions?) async throws
     -> ByteStream
   /// The `uploadAdoptionContract` operation.
+  ///
+  /// - Tags: adoptions
+  /// - Security: petStoreBasic or petStoreBearer
   func uploadAdoptionContract(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?) async throws
   /// The `uploadAdoptionContract` operation with its status code, headers and body.
+  ///
+  /// - Tags: adoptions
+  /// - Security: petStoreBasic or petStoreBearer
   func uploadAdoptionContractWithHTTPInfo(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?
   ) async throws -> ApiResult<Void>
   /// The request of the `uploadAdoptionContract` operation, built and not sent.
+  ///
+  /// - Tags: adoptions
+  /// - Security: petStoreBasic or petStoreBearer
   func uploadAdoptionContractAsRequest(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions?
   ) async throws -> BuiltRequest
@@ -84,26 +137,43 @@ public protocol AdoptionsApiProtocol: Sendable {
 extension AdoptionsApiProtocol {
 
   /// The `createAdoption` operation with every optional parameter left out.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   public func createAdoption(adoption: Adoption) async throws -> Adoption {
     try await self.createAdoption(adoption: adoption, options: nil)
   }
 
   /// The `createAdoptionWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   public func createAdoptionWithHTTPInfo(adoption: Adoption) async throws -> ApiResult<Adoption> {
     try await self.createAdoptionWithHTTPInfo(adoption: adoption, options: nil)
   }
 
   /// The `createAdoptionAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   public func createAdoptionAsRequest(adoption: Adoption) async throws -> BuiltRequest {
     try await self.createAdoptionAsRequest(adoption: adoption, options: nil)
   }
 
   /// The `createAdoptionWithStreamingResponse` operation with every optional parameter left out.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   public func createAdoptionWithStreamingResponse(adoption: Adoption) async throws -> ByteStream {
     try await self.createAdoptionWithStreamingResponse(adoption: adoption, options: nil)
   }
 
   /// The `findPetsByStatus` operation with every optional parameter left out.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -114,6 +184,11 @@ extension AdoptionsApiProtocol {
   }
 
   /// The `findPetsByStatusWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -124,6 +199,11 @@ extension AdoptionsApiProtocol {
   }
 
   /// The `findPetsByStatusAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -134,6 +214,11 @@ extension AdoptionsApiProtocol {
   }
 
   /// The `findPetsByStatusWithStreamingResponse` operation with every optional parameter left out.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -144,31 +229,49 @@ extension AdoptionsApiProtocol {
   }
 
   /// The `getAdoption` operation with every optional parameter left out.
+  ///
+  /// - Tags: adoptions
+  /// - Security: adoptionClientAuth (adoptions:read)
   public func getAdoption(adoptionId: UUID) async throws -> AdoptionResult {
     try await self.getAdoption(adoptionId: adoptionId, options: nil)
   }
 
   /// The `getAdoptionWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: adoptions
+  /// - Security: adoptionClientAuth (adoptions:read)
   public func getAdoptionWithHTTPInfo(adoptionId: UUID) async throws -> ApiResult<AdoptionResult> {
     try await self.getAdoptionWithHTTPInfo(adoptionId: adoptionId, options: nil)
   }
 
   /// The `getAdoptionAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: adoptions
+  /// - Security: adoptionClientAuth (adoptions:read)
   public func getAdoptionAsRequest(adoptionId: UUID) async throws -> BuiltRequest {
     try await self.getAdoptionAsRequest(adoptionId: adoptionId, options: nil)
   }
 
   /// The `getAdoptionWithStreamingResponse` operation with every optional parameter left out.
+  ///
+  /// - Tags: adoptions
+  /// - Security: adoptionClientAuth (adoptions:read)
   public func getAdoptionWithStreamingResponse(adoptionId: UUID) async throws -> ByteStream {
     try await self.getAdoptionWithStreamingResponse(adoptionId: adoptionId, options: nil)
   }
 
   /// The `uploadAdoptionContract` operation with every optional parameter left out.
+  ///
+  /// - Tags: adoptions
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadAdoptionContract(adoptionId: UUID, body: BodySource) async throws {
     try await self.uploadAdoptionContract(adoptionId: adoptionId, body: body, options: nil)
   }
 
   /// The `uploadAdoptionContractWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: adoptions
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadAdoptionContractWithHTTPInfo(adoptionId: UUID, body: BodySource) async throws
     -> ApiResult<Void>
   {
@@ -177,6 +280,9 @@ extension AdoptionsApiProtocol {
   }
 
   /// The `uploadAdoptionContractAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: adoptions
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadAdoptionContractAsRequest(adoptionId: UUID, body: BodySource) async throws
     -> BuiltRequest
   {

@@ -16,68 +16,116 @@ import Foundation
 /// operation; the forms that leave out the optional parameters are provided by the extension below.
 public protocol ProblemsApiProtocol: Sendable {
   /// The `getFallback` operation.
+  ///
+  /// - Tags: problems
   func getFallback(fallbackId: String, options: GetFallbackOptions?) async throws -> ModelResult
   /// The `getFallback` operation with its status code, headers and body.
+  ///
+  /// - Tags: problems
   func getFallbackWithHTTPInfo(fallbackId: String, options: GetFallbackOptions?) async throws
     -> ApiResult<ModelResult>
   /// The request of the `getFallback` operation, built and not sent.
+  ///
+  /// - Tags: problems
   func getFallbackAsRequest(fallbackId: String, options: GetFallbackOptions?) async throws
     -> BuiltRequest
   /// The `getFallback` operation with its body unread and undecoded.
+  ///
+  /// - Tags: problems
   func getFallbackWithStreamingResponse(fallbackId: String, options: GetFallbackOptions?)
     async throws -> ByteStream
   /// The `getMember` operation.
+  ///
+  /// - Tags: problems
   func getMember(memberId: String, options: GetMemberOptions?) async throws -> ModelResult
   /// The `getMember` operation with its status code, headers and body.
+  ///
+  /// - Tags: problems
   func getMemberWithHTTPInfo(memberId: String, options: GetMemberOptions?) async throws
     -> ApiResult<ModelResult>
   /// The request of the `getMember` operation, built and not sent.
+  ///
+  /// - Tags: problems
   func getMemberAsRequest(memberId: String, options: GetMemberOptions?) async throws -> BuiltRequest
   /// The `getMember` operation with its body unread and undecoded.
+  ///
+  /// - Tags: problems
   func getMemberWithStreamingResponse(memberId: String, options: GetMemberOptions?) async throws
     -> ByteStream
   /// The `getProject` operation.
+  ///
+  /// - Tags: problems
   func getProject(projectId: String, options: GetProjectOptions?) async throws -> ModelResult
   /// The `getProject` operation with its status code, headers and body.
+  ///
+  /// - Tags: problems
   func getProjectWithHTTPInfo(projectId: String, options: GetProjectOptions?) async throws
     -> ApiResult<ModelResult>
   /// The request of the `getProject` operation, built and not sent.
+  ///
+  /// - Tags: problems
   func getProjectAsRequest(projectId: String, options: GetProjectOptions?) async throws
     -> BuiltRequest
   /// The `getProject` operation with its body unread and undecoded.
+  ///
+  /// - Tags: problems
   func getProjectWithStreamingResponse(projectId: String, options: GetProjectOptions?) async throws
     -> ByteStream
   /// The `getRange` operation.
+  ///
+  /// - Tags: problems
   func getRange(rangeId: String, options: GetRangeOptions?) async throws -> ModelResult
   /// The `getRange` operation with its status code, headers and body.
+  ///
+  /// - Tags: problems
   func getRangeWithHTTPInfo(rangeId: String, options: GetRangeOptions?) async throws -> ApiResult<
     ModelResult
   >
   /// The request of the `getRange` operation, built and not sent.
+  ///
+  /// - Tags: problems
   func getRangeAsRequest(rangeId: String, options: GetRangeOptions?) async throws -> BuiltRequest
   /// The `getRange` operation with its body unread and undecoded.
+  ///
+  /// - Tags: problems
   func getRangeWithStreamingResponse(rangeId: String, options: GetRangeOptions?) async throws
     -> ByteStream
   /// The `getUpstream` operation.
+  ///
+  /// - Tags: problems
   func getUpstream(upstreamId: String, options: GetUpstreamOptions?) async throws -> ModelResult
   /// The `getUpstream` operation with its status code, headers and body.
+  ///
+  /// - Tags: problems
   func getUpstreamWithHTTPInfo(upstreamId: String, options: GetUpstreamOptions?) async throws
     -> ApiResult<ModelResult>
   /// The request of the `getUpstream` operation, built and not sent.
+  ///
+  /// - Tags: problems
   func getUpstreamAsRequest(upstreamId: String, options: GetUpstreamOptions?) async throws
     -> BuiltRequest
   /// The `getUpstream` operation with its body unread and undecoded.
+  ///
+  /// - Tags: problems
   func getUpstreamWithStreamingResponse(upstreamId: String, options: GetUpstreamOptions?)
     async throws -> ByteStream
   /// The `takeLock` operation.
+  ///
+  /// - Tags: problems
   func takeLock(lockId: String, options: TakeLockOptions?) async throws -> ModelResult
   /// The `takeLock` operation with its status code, headers and body.
+  ///
+  /// - Tags: problems
   func takeLockWithHTTPInfo(lockId: String, options: TakeLockOptions?) async throws -> ApiResult<
     ModelResult
   >
   /// The request of the `takeLock` operation, built and not sent.
+  ///
+  /// - Tags: problems
   func takeLockAsRequest(lockId: String, options: TakeLockOptions?) async throws -> BuiltRequest
   /// The `takeLock` operation with its body unread and undecoded.
+  ///
+  /// - Tags: problems
   func takeLockWithStreamingResponse(lockId: String, options: TakeLockOptions?) async throws
     -> ByteStream
 }
@@ -85,121 +133,169 @@ public protocol ProblemsApiProtocol: Sendable {
 extension ProblemsApiProtocol {
 
   /// The `getFallback` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getFallback(fallbackId: String) async throws -> ModelResult {
     try await self.getFallback(fallbackId: fallbackId, options: nil)
   }
 
   /// The `getFallbackWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getFallbackWithHTTPInfo(fallbackId: String) async throws -> ApiResult<ModelResult> {
     try await self.getFallbackWithHTTPInfo(fallbackId: fallbackId, options: nil)
   }
 
   /// The `getFallbackAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getFallbackAsRequest(fallbackId: String) async throws -> BuiltRequest {
     try await self.getFallbackAsRequest(fallbackId: fallbackId, options: nil)
   }
 
   /// The `getFallbackWithStreamingResponse` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getFallbackWithStreamingResponse(fallbackId: String) async throws -> ByteStream {
     try await self.getFallbackWithStreamingResponse(fallbackId: fallbackId, options: nil)
   }
 
   /// The `getMember` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getMember(memberId: String) async throws -> ModelResult {
     try await self.getMember(memberId: memberId, options: nil)
   }
 
   /// The `getMemberWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getMemberWithHTTPInfo(memberId: String) async throws -> ApiResult<ModelResult> {
     try await self.getMemberWithHTTPInfo(memberId: memberId, options: nil)
   }
 
   /// The `getMemberAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getMemberAsRequest(memberId: String) async throws -> BuiltRequest {
     try await self.getMemberAsRequest(memberId: memberId, options: nil)
   }
 
   /// The `getMemberWithStreamingResponse` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getMemberWithStreamingResponse(memberId: String) async throws -> ByteStream {
     try await self.getMemberWithStreamingResponse(memberId: memberId, options: nil)
   }
 
   /// The `getProject` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getProject(projectId: String) async throws -> ModelResult {
     try await self.getProject(projectId: projectId, options: nil)
   }
 
   /// The `getProjectWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getProjectWithHTTPInfo(projectId: String) async throws -> ApiResult<ModelResult> {
     try await self.getProjectWithHTTPInfo(projectId: projectId, options: nil)
   }
 
   /// The `getProjectAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getProjectAsRequest(projectId: String) async throws -> BuiltRequest {
     try await self.getProjectAsRequest(projectId: projectId, options: nil)
   }
 
   /// The `getProjectWithStreamingResponse` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getProjectWithStreamingResponse(projectId: String) async throws -> ByteStream {
     try await self.getProjectWithStreamingResponse(projectId: projectId, options: nil)
   }
 
   /// The `getRange` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getRange(rangeId: String) async throws -> ModelResult {
     try await self.getRange(rangeId: rangeId, options: nil)
   }
 
   /// The `getRangeWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getRangeWithHTTPInfo(rangeId: String) async throws -> ApiResult<ModelResult> {
     try await self.getRangeWithHTTPInfo(rangeId: rangeId, options: nil)
   }
 
   /// The `getRangeAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getRangeAsRequest(rangeId: String) async throws -> BuiltRequest {
     try await self.getRangeAsRequest(rangeId: rangeId, options: nil)
   }
 
   /// The `getRangeWithStreamingResponse` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getRangeWithStreamingResponse(rangeId: String) async throws -> ByteStream {
     try await self.getRangeWithStreamingResponse(rangeId: rangeId, options: nil)
   }
 
   /// The `getUpstream` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getUpstream(upstreamId: String) async throws -> ModelResult {
     try await self.getUpstream(upstreamId: upstreamId, options: nil)
   }
 
   /// The `getUpstreamWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getUpstreamWithHTTPInfo(upstreamId: String) async throws -> ApiResult<ModelResult> {
     try await self.getUpstreamWithHTTPInfo(upstreamId: upstreamId, options: nil)
   }
 
   /// The `getUpstreamAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getUpstreamAsRequest(upstreamId: String) async throws -> BuiltRequest {
     try await self.getUpstreamAsRequest(upstreamId: upstreamId, options: nil)
   }
 
   /// The `getUpstreamWithStreamingResponse` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func getUpstreamWithStreamingResponse(upstreamId: String) async throws -> ByteStream {
     try await self.getUpstreamWithStreamingResponse(upstreamId: upstreamId, options: nil)
   }
 
   /// The `takeLock` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func takeLock(lockId: String) async throws -> ModelResult {
     try await self.takeLock(lockId: lockId, options: nil)
   }
 
   /// The `takeLockWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func takeLockWithHTTPInfo(lockId: String) async throws -> ApiResult<ModelResult> {
     try await self.takeLockWithHTTPInfo(lockId: lockId, options: nil)
   }
 
   /// The `takeLockAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func takeLockAsRequest(lockId: String) async throws -> BuiltRequest {
     try await self.takeLockAsRequest(lockId: lockId, options: nil)
   }
 
   /// The `takeLockWithStreamingResponse` operation with every optional parameter left out.
+  ///
+  /// - Tags: problems
   public func takeLockWithStreamingResponse(lockId: String) async throws -> ByteStream {
     try await self.takeLockWithStreamingResponse(lockId: lockId, options: nil)
   }

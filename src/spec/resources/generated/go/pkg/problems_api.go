@@ -41,56 +41,116 @@ func NewProblemsApi(apiClient ApiClient, config *Configuration, authenticator Au
 // on it instead of the struct to substitute a fake in your own tests.
 type ProblemsApiInterface interface {
 	// The GetFallback operation.
+	//
+	//   - Tags: problems
 	GetFallback(ctx context.Context, fallbackId string, callOptions ...RequestOption) (*Result, error)
 	// The GetFallback operation with its status code, headers and body.
+	//
+	//   - Tags: problems
 	GetFallbackWithHTTPInfo(ctx context.Context, fallbackId string, callOptions ...RequestOption) (*ApiResult[Result], error)
 	// The GetFallback operation as a finished request that is not sent.
+	//
+	//   - Tags: problems
 	GetFallbackAsRequest(ctx context.Context, fallbackId string, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetFallback operation with its response body as an unread stream.
+	//
+	//   - Tags: problems
 	GetFallbackWithStreamingResponse(ctx context.Context, fallbackId string, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetMember operation.
+	//
+	//   - Tags: problems
 	GetMember(ctx context.Context, memberId string, callOptions ...RequestOption) (*Result, error)
 	// The GetMember operation with its status code, headers and body.
+	//
+	//   - Tags: problems
 	GetMemberWithHTTPInfo(ctx context.Context, memberId string, callOptions ...RequestOption) (*ApiResult[Result], error)
 	// The GetMember operation as a finished request that is not sent.
+	//
+	//   - Tags: problems
 	GetMemberAsRequest(ctx context.Context, memberId string, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetMember operation with its response body as an unread stream.
+	//
+	//   - Tags: problems
 	GetMemberWithStreamingResponse(ctx context.Context, memberId string, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetProject operation.
+	//
+	//   - Tags: problems
 	GetProject(ctx context.Context, projectId string, callOptions ...RequestOption) (*Result, error)
 	// The GetProject operation with its status code, headers and body.
+	//
+	//   - Tags: problems
 	GetProjectWithHTTPInfo(ctx context.Context, projectId string, callOptions ...RequestOption) (*ApiResult[Result], error)
 	// The GetProject operation as a finished request that is not sent.
+	//
+	//   - Tags: problems
 	GetProjectAsRequest(ctx context.Context, projectId string, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetProject operation with its response body as an unread stream.
+	//
+	//   - Tags: problems
 	GetProjectWithStreamingResponse(ctx context.Context, projectId string, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetRange operation.
+	//
+	//   - Tags: problems
 	GetRange(ctx context.Context, rangeId string, callOptions ...RequestOption) (*Result, error)
 	// The GetRange operation with its status code, headers and body.
+	//
+	//   - Tags: problems
 	GetRangeWithHTTPInfo(ctx context.Context, rangeId string, callOptions ...RequestOption) (*ApiResult[Result], error)
 	// The GetRange operation as a finished request that is not sent.
+	//
+	//   - Tags: problems
 	GetRangeAsRequest(ctx context.Context, rangeId string, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetRange operation with its response body as an unread stream.
+	//
+	//   - Tags: problems
 	GetRangeWithStreamingResponse(ctx context.Context, rangeId string, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetUpstream operation.
+	//
+	//   - Tags: problems
 	GetUpstream(ctx context.Context, upstreamId string, callOptions ...RequestOption) (*Result, error)
 	// The GetUpstream operation with its status code, headers and body.
+	//
+	//   - Tags: problems
 	GetUpstreamWithHTTPInfo(ctx context.Context, upstreamId string, callOptions ...RequestOption) (*ApiResult[Result], error)
 	// The GetUpstream operation as a finished request that is not sent.
+	//
+	//   - Tags: problems
 	GetUpstreamAsRequest(ctx context.Context, upstreamId string, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetUpstream operation with its response body as an unread stream.
+	//
+	//   - Tags: problems
 	GetUpstreamWithStreamingResponse(ctx context.Context, upstreamId string, callOptions ...RequestOption) (*ByteStream, error)
 	// The TakeLock operation.
+	//
+	//   - Tags: problems
 	TakeLock(ctx context.Context, lockId string, callOptions ...RequestOption) (*Result, error)
 	// The TakeLock operation with its status code, headers and body.
+	//
+	//   - Tags: problems
 	TakeLockWithHTTPInfo(ctx context.Context, lockId string, callOptions ...RequestOption) (*ApiResult[Result], error)
 	// The TakeLock operation as a finished request that is not sent.
+	//
+	//   - Tags: problems
 	TakeLockAsRequest(ctx context.Context, lockId string, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The TakeLock operation with its response body as an unread stream.
+	//
+	//   - Tags: problems
 	TakeLockWithStreamingResponse(ctx context.Context, lockId string, callOptions ...RequestOption) (*ByteStream, error)
 }
 
 var _ ProblemsApiInterface = (*ProblemsApi)(nil)
+
+// metadataProblemsApiGetFallback is what the specification says about GetFallback.
+var metadataProblemsApiGetFallback = operationMetadata{
+	OperationID: "getFallback",
+	Method:      "GET",
+	URLTemplate: "/fallbacks/{fallbackId}",
+	Tags:        []string{"problems"},
+	Summary:     "Read a fallback, declaring a default response",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
 
 // GetFallback Read a fallback, declaring a default response
 //
@@ -98,7 +158,10 @@ var _ ProblemsApiInterface = (*ProblemsApi)(nil)
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP default: *UnexpectedFailureException, whose Body is a UnexpectedFailure
+//
+//   - Tags: problems
 //
 // GET /fallbacks/{fallbackId}
 func (a *ProblemsApi) GetFallback(ctx context.Context, fallbackId string, callOptions ...RequestOption) (*Result, error) {
@@ -116,6 +179,8 @@ func (a *ProblemsApi) GetFallback(ctx context.Context, fallbackId string, callOp
 }
 
 // GetFallbackWithHTTPInfo Read a fallback, declaring a default response, with its status code, headers and body.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetFallbackWithHTTPInfo(ctx context.Context, fallbackId string, callOptions ...RequestOption) (_ *ApiResult[Result], callErr error) {
 	params, err := a.getFallbackParams(ctx, fallbackId, callOptions)
 	if err != nil {
@@ -229,8 +294,7 @@ func (a *ProblemsApi) getFallbackParams(ctx context.Context, fallbackId string, 
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getFallback",
-		urlTemplate:  "/fallbacks/{fallbackId}",
+		metadata:     metadataProblemsApiGetFallback,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -252,6 +316,8 @@ func (a *ProblemsApi) getFallbackParams(ctx context.Context, fallbackId string, 
 // GetFallbackAsRequest builds the request of GetFallback and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetFallbackAsRequest(ctx context.Context, fallbackId string, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getFallbackParams(ctx, fallbackId, callOptions)
 	if err != nil {
@@ -263,6 +329,8 @@ func (a *ProblemsApi) GetFallbackAsRequest(ctx context.Context, fallbackId strin
 // GetFallbackWithStreamingResponse performs the GetFallback operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetFallbackWithStreamingResponse(ctx context.Context, fallbackId string, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getFallbackParams(ctx, fallbackId, callOptions)
 	if err != nil {
@@ -278,13 +346,28 @@ func (a *ProblemsApi) GetFallbackWithStreamingResponse(ctx context.Context, fall
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataProblemsApiGetMember is what the specification says about GetMember.
+var metadataProblemsApiGetMember = operationMetadata{
+	OperationID: "getMember",
+	Method:      "GET",
+	URLTemplate: "/members/{memberId}",
+	Tags:        []string{"problems"},
+	Summary:     "Read a member, declaring a 404 with a different schema",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetMember Read a member, declaring a 404 with a different schema
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *MemberNotFoundException, whose Body is a MemberNotFound
+//
+//   - Tags: problems
 //
 // GET /members/{memberId}
 func (a *ProblemsApi) GetMember(ctx context.Context, memberId string, callOptions ...RequestOption) (*Result, error) {
@@ -302,6 +385,8 @@ func (a *ProblemsApi) GetMember(ctx context.Context, memberId string, callOption
 }
 
 // GetMemberWithHTTPInfo Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetMemberWithHTTPInfo(ctx context.Context, memberId string, callOptions ...RequestOption) (_ *ApiResult[Result], callErr error) {
 	params, err := a.getMemberParams(ctx, memberId, callOptions)
 	if err != nil {
@@ -415,8 +500,7 @@ func (a *ProblemsApi) getMemberParams(ctx context.Context, memberId string, call
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getMember",
-		urlTemplate:  "/members/{memberId}",
+		metadata:     metadataProblemsApiGetMember,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -438,6 +522,8 @@ func (a *ProblemsApi) getMemberParams(ctx context.Context, memberId string, call
 // GetMemberAsRequest builds the request of GetMember and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetMemberAsRequest(ctx context.Context, memberId string, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getMemberParams(ctx, memberId, callOptions)
 	if err != nil {
@@ -449,6 +535,8 @@ func (a *ProblemsApi) GetMemberAsRequest(ctx context.Context, memberId string, c
 // GetMemberWithStreamingResponse performs the GetMember operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetMemberWithStreamingResponse(ctx context.Context, memberId string, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getMemberParams(ctx, memberId, callOptions)
 	if err != nil {
@@ -464,13 +552,28 @@ func (a *ProblemsApi) GetMemberWithStreamingResponse(ctx context.Context, member
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataProblemsApiGetProject is what the specification says about GetProject.
+var metadataProblemsApiGetProject = operationMetadata{
+	OperationID: "getProject",
+	Method:      "GET",
+	URLTemplate: "/projects/{projectId}",
+	Tags:        []string{"problems"},
+	Summary:     "Read a project, declaring a 404 with its own schema",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetProject Read a project, declaring a 404 with its own schema
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *ProjectNotFoundException, whose Body is a ProjectNotFound
+//
+//   - Tags: problems
 //
 // GET /projects/{projectId}
 func (a *ProblemsApi) GetProject(ctx context.Context, projectId string, callOptions ...RequestOption) (*Result, error) {
@@ -488,6 +591,8 @@ func (a *ProblemsApi) GetProject(ctx context.Context, projectId string, callOpti
 }
 
 // GetProjectWithHTTPInfo Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetProjectWithHTTPInfo(ctx context.Context, projectId string, callOptions ...RequestOption) (_ *ApiResult[Result], callErr error) {
 	params, err := a.getProjectParams(ctx, projectId, callOptions)
 	if err != nil {
@@ -601,8 +706,7 @@ func (a *ProblemsApi) getProjectParams(ctx context.Context, projectId string, ca
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getProject",
-		urlTemplate:  "/projects/{projectId}",
+		metadata:     metadataProblemsApiGetProject,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -624,6 +728,8 @@ func (a *ProblemsApi) getProjectParams(ctx context.Context, projectId string, ca
 // GetProjectAsRequest builds the request of GetProject and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetProjectAsRequest(ctx context.Context, projectId string, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getProjectParams(ctx, projectId, callOptions)
 	if err != nil {
@@ -635,6 +741,8 @@ func (a *ProblemsApi) GetProjectAsRequest(ctx context.Context, projectId string,
 // GetProjectWithStreamingResponse performs the GetProject operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetProjectWithStreamingResponse(ctx context.Context, projectId string, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getProjectParams(ctx, projectId, callOptions)
 	if err != nil {
@@ -650,13 +758,28 @@ func (a *ProblemsApi) GetProjectWithStreamingResponse(ctx context.Context, proje
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataProblemsApiGetRange is what the specification says about GetRange.
+var metadataProblemsApiGetRange = operationMetadata{
+	OperationID: "getRange",
+	Method:      "GET",
+	URLTemplate: "/ranges/{rangeId}",
+	Tags:        []string{"problems"},
+	Summary:     "Read a range, declaring one schema for every 4XX status",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetRange Read a range, declaring one schema for every 4XX status
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 4XX: *RejectedRequestException, whose Body is a RejectedRequest
+//
+//   - Tags: problems
 //
 // GET /ranges/{rangeId}
 func (a *ProblemsApi) GetRange(ctx context.Context, rangeId string, callOptions ...RequestOption) (*Result, error) {
@@ -674,6 +797,8 @@ func (a *ProblemsApi) GetRange(ctx context.Context, rangeId string, callOptions 
 }
 
 // GetRangeWithHTTPInfo Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetRangeWithHTTPInfo(ctx context.Context, rangeId string, callOptions ...RequestOption) (_ *ApiResult[Result], callErr error) {
 	params, err := a.getRangeParams(ctx, rangeId, callOptions)
 	if err != nil {
@@ -787,8 +912,7 @@ func (a *ProblemsApi) getRangeParams(ctx context.Context, rangeId string, callOp
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getRange",
-		urlTemplate:  "/ranges/{rangeId}",
+		metadata:     metadataProblemsApiGetRange,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -810,6 +934,8 @@ func (a *ProblemsApi) getRangeParams(ctx context.Context, rangeId string, callOp
 // GetRangeAsRequest builds the request of GetRange and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetRangeAsRequest(ctx context.Context, rangeId string, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getRangeParams(ctx, rangeId, callOptions)
 	if err != nil {
@@ -821,6 +947,8 @@ func (a *ProblemsApi) GetRangeAsRequest(ctx context.Context, rangeId string, cal
 // GetRangeWithStreamingResponse performs the GetRange operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetRangeWithStreamingResponse(ctx context.Context, rangeId string, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getRangeParams(ctx, rangeId, callOptions)
 	if err != nil {
@@ -836,13 +964,28 @@ func (a *ProblemsApi) GetRangeWithStreamingResponse(ctx context.Context, rangeId
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataProblemsApiGetUpstream is what the specification says about GetUpstream.
+var metadataProblemsApiGetUpstream = operationMetadata{
+	OperationID: "getUpstream",
+	Method:      "GET",
+	URLTemplate: "/upstreams/{upstreamId}",
+	Tags:        []string{"problems"},
+	Summary:     "Read an upstream, declaring one schema for every 5XX status",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetUpstream Read an upstream, declaring one schema for every 5XX status
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 5XX: *UpstreamFailureException, whose Body is a UpstreamFailure
+//
+//   - Tags: problems
 //
 // GET /upstreams/{upstreamId}
 func (a *ProblemsApi) GetUpstream(ctx context.Context, upstreamId string, callOptions ...RequestOption) (*Result, error) {
@@ -860,6 +1003,8 @@ func (a *ProblemsApi) GetUpstream(ctx context.Context, upstreamId string, callOp
 }
 
 // GetUpstreamWithHTTPInfo Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetUpstreamWithHTTPInfo(ctx context.Context, upstreamId string, callOptions ...RequestOption) (_ *ApiResult[Result], callErr error) {
 	params, err := a.getUpstreamParams(ctx, upstreamId, callOptions)
 	if err != nil {
@@ -973,8 +1118,7 @@ func (a *ProblemsApi) getUpstreamParams(ctx context.Context, upstreamId string, 
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getUpstream",
-		urlTemplate:  "/upstreams/{upstreamId}",
+		metadata:     metadataProblemsApiGetUpstream,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -996,6 +1140,8 @@ func (a *ProblemsApi) getUpstreamParams(ctx context.Context, upstreamId string, 
 // GetUpstreamAsRequest builds the request of GetUpstream and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetUpstreamAsRequest(ctx context.Context, upstreamId string, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getUpstreamParams(ctx, upstreamId, callOptions)
 	if err != nil {
@@ -1007,6 +1153,8 @@ func (a *ProblemsApi) GetUpstreamAsRequest(ctx context.Context, upstreamId strin
 // GetUpstreamWithStreamingResponse performs the GetUpstream operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: problems
 func (a *ProblemsApi) GetUpstreamWithStreamingResponse(ctx context.Context, upstreamId string, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getUpstreamParams(ctx, upstreamId, callOptions)
 	if err != nil {
@@ -1022,14 +1170,30 @@ func (a *ProblemsApi) GetUpstreamWithStreamingResponse(ctx context.Context, upst
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataProblemsApiTakeLock is what the specification says about TakeLock.
+var metadataProblemsApiTakeLock = operationMetadata{
+	OperationID: "takeLock",
+	Method:      "PUT",
+	URLTemplate: "/locks/{lockId}",
+	Tags:        []string{"problems"},
+	Summary:     "Take a lock, declaring one schema under two statuses",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // TakeLock Take a lock, declaring one schema under two statuses
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 409: *StateConflictException, whose Body is a StateConflict
+//
 //   - HTTP 423: *StateConflictException, whose Body is a StateConflict
+//
+//   - Tags: problems
 //
 // PUT /locks/{lockId}
 func (a *ProblemsApi) TakeLock(ctx context.Context, lockId string, callOptions ...RequestOption) (*Result, error) {
@@ -1047,6 +1211,8 @@ func (a *ProblemsApi) TakeLock(ctx context.Context, lockId string, callOptions .
 }
 
 // TakeLockWithHTTPInfo Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+//
+//   - Tags: problems
 func (a *ProblemsApi) TakeLockWithHTTPInfo(ctx context.Context, lockId string, callOptions ...RequestOption) (_ *ApiResult[Result], callErr error) {
 	params, err := a.takeLockParams(ctx, lockId, callOptions)
 	if err != nil {
@@ -1160,8 +1326,7 @@ func (a *ProblemsApi) takeLockParams(ctx context.Context, lockId string, callOpt
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "takeLock",
-		urlTemplate:  "/locks/{lockId}",
+		metadata:     metadataProblemsApiTakeLock,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -1184,6 +1349,8 @@ func (a *ProblemsApi) takeLockParams(ctx context.Context, lockId string, callOpt
 // TakeLockAsRequest builds the request of TakeLock and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: problems
 func (a *ProblemsApi) TakeLockAsRequest(ctx context.Context, lockId string, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.takeLockParams(ctx, lockId, callOptions)
 	if err != nil {
@@ -1195,6 +1362,8 @@ func (a *ProblemsApi) TakeLockAsRequest(ctx context.Context, lockId string, call
 // TakeLockWithStreamingResponse performs the TakeLock operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: problems
 func (a *ProblemsApi) TakeLockWithStreamingResponse(ctx context.Context, lockId string, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.takeLockParams(ctx, lockId, callOptions)
 	if err != nil {

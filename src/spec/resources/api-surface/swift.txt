@@ -954,11 +954,16 @@ PetstoreClient.CallHooks: static func chain(_: [any CallHook]) -> any CallHook
 PetstoreClient.CallHooks: static func chain(_: any CallHook...) -> any CallHook
 PetstoreClient.CallInfo: conforms to Swift.Sendable
 PetstoreClient.CallInfo: conforms to Swift.SendableMetatype
-PetstoreClient.CallInfo: init(operationId: String, method: String, urlTemplate: String, url: String, serverAddress: String, clock: any SDKClock)
+PetstoreClient.CallInfo: init(operationId: String, method: String, urlTemplate: String, url: String, serverAddress: String, clock: any SDKClock, tags: [String] = [], summary: String = "", deprecated: Bool = false, security: [[SecurityRequirement]] = [], extensions: [String: String] = [:])
 PetstoreClient.CallInfo: let clock: any SDKClock
+PetstoreClient.CallInfo: let deprecated: Bool
+PetstoreClient.CallInfo: let extensions: [String: String]
 PetstoreClient.CallInfo: let method: String
 PetstoreClient.CallInfo: let operationId: String
+PetstoreClient.CallInfo: let security: [[SecurityRequirement]]
 PetstoreClient.CallInfo: let serverAddress: String
+PetstoreClient.CallInfo: let summary: String
+PetstoreClient.CallInfo: let tags: [String]
 PetstoreClient.CallInfo: let url: String
 PetstoreClient.CallInfo: let urlTemplate: String
 PetstoreClient.CallObserver: conforms to Swift.Sendable
@@ -6086,6 +6091,12 @@ PetstoreClient.SecretString: static func == (: SecretString,: SecretString) -> B
 PetstoreClient.SecretString: var customMirror: Mirror { get }
 PetstoreClient.SecretString: var debugDescription: String { get }
 PetstoreClient.SecretString: var description: String { get }
+PetstoreClient.SecurityRequirement: conforms to Swift.Equatable
+PetstoreClient.SecurityRequirement: conforms to Swift.Sendable
+PetstoreClient.SecurityRequirement: conforms to Swift.SendableMetatype
+PetstoreClient.SecurityRequirement: init(scheme: String, scopes: [String])
+PetstoreClient.SecurityRequirement: let scheme: String
+PetstoreClient.SecurityRequirement: let scopes: [String]
 PetstoreClient.Sensors: conforms to Swift.Decodable
 PetstoreClient.Sensors: conforms to Swift.Encodable
 PetstoreClient.Sensors: conforms to Swift.Equatable
@@ -8705,6 +8716,7 @@ PetstoreClient: struct SearchDocumentsOptions
 PetstoreClient: struct SearchPetsByOwnerOptions
 PetstoreClient: struct SearchStoreOptions
 PetstoreClient: struct SecretString
+PetstoreClient: struct SecurityRequirement
 PetstoreClient: struct Sensors
 PetstoreClient: struct SerializationException
 PetstoreClient: struct ServerConfiguration

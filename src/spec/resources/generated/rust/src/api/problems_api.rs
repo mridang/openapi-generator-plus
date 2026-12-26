@@ -28,6 +28,84 @@ use crate::object_serializer;
 use crate::value_serializer;
 use crate::value_serializer::SerializedValue;
 
+/// What the specification says about the `get_fallback` operation.
+const GET_FALLBACK_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getFallback",
+        method: "GET",
+        url_template: "/fallbacks/{fallbackId}",
+        tags: &["problems"],
+        summary: "Read a fallback, declaring a default response",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_member` operation.
+const GET_MEMBER_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getMember",
+        method: "GET",
+        url_template: "/members/{memberId}",
+        tags: &["problems"],
+        summary: "Read a member, declaring a 404 with a different schema",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_project` operation.
+const GET_PROJECT_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getProject",
+        method: "GET",
+        url_template: "/projects/{projectId}",
+        tags: &["problems"],
+        summary: "Read a project, declaring a 404 with its own schema",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_range` operation.
+const GET_RANGE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getRange",
+        method: "GET",
+        url_template: "/ranges/{rangeId}",
+        tags: &["problems"],
+        summary: "Read a range, declaring one schema for every 4XX status",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `get_upstream` operation.
+const GET_UPSTREAM_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getUpstream",
+        method: "GET",
+        url_template: "/upstreams/{upstreamId}",
+        tags: &["problems"],
+        summary: "Read an upstream, declaring one schema for every 5XX status",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `take_lock` operation.
+const TAKE_LOCK_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "takeLock",
+        method: "PUT",
+        url_template: "/locks/{lockId}",
+        tags: &["problems"],
+        summary: "Take a lock, declaring one schema under two statuses",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
 /// ProblemsApi provides methods for the Problems API group.
 /// Operations that declare typed error responses
 #[derive(Clone)]
@@ -90,6 +168,8 @@ impl ProblemsApi {
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP default: [`UnexpectedFailureException`](crate::errors::UnexpectedFailureException), a ApiException with a [`UnexpectedFailure`](crate::models::UnexpectedFailure) body
+    ///
+    /// - Tags: problems
     pub async fn get_fallback(
         &self,
         fallback_id: String,
@@ -116,6 +196,8 @@ impl ProblemsApi {
     }
 
     /// Read a fallback, declaring a default response, with its status code, headers and body.
+    ///
+    /// - Tags: problems
     pub async fn get_fallback_with_http_info(
         &self,
         fallback_id: String,
@@ -132,6 +214,8 @@ impl ProblemsApi {
     /// Builds the request of get_fallback and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: problems
     pub async fn get_fallback_as_request(
         &self,
         fallback_id: String,
@@ -144,6 +228,8 @@ impl ProblemsApi {
     /// Performs the get_fallback operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: problems
     pub async fn get_fallback_with_streaming_response(
         &self,
         fallback_id: String,
@@ -213,10 +299,11 @@ impl ProblemsApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "ProblemsApi.get_fallback",
-            method: "GET",
+            method: GET_FALLBACK_METADATA.method,
             path,
-            operation_id: "getFallback",
-            url_template: "/fallbacks/{fallbackId}",
+            operation_id: GET_FALLBACK_METADATA.operation_id,
+            url_template: GET_FALLBACK_METADATA.url_template,
+            metadata: &GET_FALLBACK_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -257,6 +344,8 @@ impl ProblemsApi {
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`MemberNotFoundException`](crate::errors::MemberNotFoundException), a NotFoundException with a [`MemberNotFound`](crate::models::MemberNotFound) body
+    ///
+    /// - Tags: problems
     pub async fn get_member(
         &self,
         member_id: String,
@@ -281,6 +370,8 @@ impl ProblemsApi {
     }
 
     /// Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+    ///
+    /// - Tags: problems
     pub async fn get_member_with_http_info(
         &self,
         member_id: String,
@@ -297,6 +388,8 @@ impl ProblemsApi {
     /// Builds the request of get_member and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: problems
     pub async fn get_member_as_request(
         &self,
         member_id: String,
@@ -309,6 +402,8 @@ impl ProblemsApi {
     /// Performs the get_member operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: problems
     pub async fn get_member_with_streaming_response(
         &self,
         member_id: String,
@@ -375,10 +470,11 @@ impl ProblemsApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "ProblemsApi.get_member",
-            method: "GET",
+            method: GET_MEMBER_METADATA.method,
             path,
-            operation_id: "getMember",
-            url_template: "/members/{memberId}",
+            operation_id: GET_MEMBER_METADATA.operation_id,
+            url_template: GET_MEMBER_METADATA.url_template,
+            metadata: &GET_MEMBER_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -419,6 +515,8 @@ impl ProblemsApi {
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`ProjectNotFoundException`](crate::errors::ProjectNotFoundException), a NotFoundException with a [`ProjectNotFound`](crate::models::ProjectNotFound) body
+    ///
+    /// - Tags: problems
     pub async fn get_project(
         &self,
         project_id: String,
@@ -443,6 +541,8 @@ impl ProblemsApi {
     }
 
     /// Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+    ///
+    /// - Tags: problems
     pub async fn get_project_with_http_info(
         &self,
         project_id: String,
@@ -459,6 +559,8 @@ impl ProblemsApi {
     /// Builds the request of get_project and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: problems
     pub async fn get_project_as_request(
         &self,
         project_id: String,
@@ -471,6 +573,8 @@ impl ProblemsApi {
     /// Performs the get_project operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: problems
     pub async fn get_project_with_streaming_response(
         &self,
         project_id: String,
@@ -540,10 +644,11 @@ impl ProblemsApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "ProblemsApi.get_project",
-            method: "GET",
+            method: GET_PROJECT_METADATA.method,
             path,
-            operation_id: "getProject",
-            url_template: "/projects/{projectId}",
+            operation_id: GET_PROJECT_METADATA.operation_id,
+            url_template: GET_PROJECT_METADATA.url_template,
+            metadata: &GET_PROJECT_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -584,6 +689,8 @@ impl ProblemsApi {
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 4XX: [`RejectedRequestException`](crate::errors::RejectedRequestException), a ClientException with a [`RejectedRequest`](crate::models::RejectedRequest) body
+    ///
+    /// - Tags: problems
     pub async fn get_range(
         &self,
         range_id: String,
@@ -608,6 +715,8 @@ impl ProblemsApi {
     }
 
     /// Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+    ///
+    /// - Tags: problems
     pub async fn get_range_with_http_info(
         &self,
         range_id: String,
@@ -624,6 +733,8 @@ impl ProblemsApi {
     /// Builds the request of get_range and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: problems
     pub async fn get_range_as_request(
         &self,
         range_id: String,
@@ -636,6 +747,8 @@ impl ProblemsApi {
     /// Performs the get_range operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: problems
     pub async fn get_range_with_streaming_response(
         &self,
         range_id: String,
@@ -702,10 +815,11 @@ impl ProblemsApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "ProblemsApi.get_range",
-            method: "GET",
+            method: GET_RANGE_METADATA.method,
             path,
-            operation_id: "getRange",
-            url_template: "/ranges/{rangeId}",
+            operation_id: GET_RANGE_METADATA.operation_id,
+            url_template: GET_RANGE_METADATA.url_template,
+            metadata: &GET_RANGE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -746,6 +860,8 @@ impl ProblemsApi {
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 5XX: [`UpstreamFailureException`](crate::errors::UpstreamFailureException), a ServerException with a [`UpstreamFailure`](crate::models::UpstreamFailure) body
+    ///
+    /// - Tags: problems
     pub async fn get_upstream(
         &self,
         upstream_id: String,
@@ -772,6 +888,8 @@ impl ProblemsApi {
     }
 
     /// Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+    ///
+    /// - Tags: problems
     pub async fn get_upstream_with_http_info(
         &self,
         upstream_id: String,
@@ -788,6 +906,8 @@ impl ProblemsApi {
     /// Builds the request of get_upstream and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: problems
     pub async fn get_upstream_as_request(
         &self,
         upstream_id: String,
@@ -800,6 +920,8 @@ impl ProblemsApi {
     /// Performs the get_upstream operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: problems
     pub async fn get_upstream_with_streaming_response(
         &self,
         upstream_id: String,
@@ -869,10 +991,11 @@ impl ProblemsApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "ProblemsApi.get_upstream",
-            method: "GET",
+            method: GET_UPSTREAM_METADATA.method,
             path,
-            operation_id: "getUpstream",
-            url_template: "/upstreams/{upstreamId}",
+            operation_id: GET_UPSTREAM_METADATA.operation_id,
+            url_template: GET_UPSTREAM_METADATA.url_template,
+            metadata: &GET_UPSTREAM_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -914,6 +1037,8 @@ impl ProblemsApi {
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 409: [`StateConflictException`](crate::errors::StateConflictException), a ConflictException with a [`StateConflict`](crate::models::StateConflict) body
     /// * HTTP 423: [`StateConflictException`](crate::errors::StateConflictException), a LockedException with a [`StateConflict`](crate::models::StateConflict) body
+    ///
+    /// - Tags: problems
     pub async fn take_lock(
         &self,
         lock_id: String,
@@ -938,6 +1063,8 @@ impl ProblemsApi {
     }
 
     /// Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+    ///
+    /// - Tags: problems
     pub async fn take_lock_with_http_info(
         &self,
         lock_id: String,
@@ -954,6 +1081,8 @@ impl ProblemsApi {
     /// Builds the request of take_lock and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: problems
     pub async fn take_lock_as_request(
         &self,
         lock_id: String,
@@ -966,6 +1095,8 @@ impl ProblemsApi {
     /// Performs the take_lock operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: problems
     pub async fn take_lock_with_streaming_response(
         &self,
         lock_id: String,
@@ -1032,10 +1163,11 @@ impl ProblemsApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "ProblemsApi.take_lock",
-            method: "PUT",
+            method: TAKE_LOCK_METADATA.method,
             path,
-            operation_id: "takeLock",
-            url_template: "/locks/{lockId}",
+            operation_id: TAKE_LOCK_METADATA.operation_id,
+            url_template: TAKE_LOCK_METADATA.url_template,
+            metadata: &TAKE_LOCK_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -1084,144 +1216,192 @@ impl ProblemsApi {
 /// per-operation server traits are not.
 pub trait ProblemsApiTrait {
     /// The `get_fallback` operation.
+    ///
+    /// - Tags: problems
     fn get_fallback(
         &self,
         fallback_id: String,
         options: Option<&GetFallbackOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
     /// The `get_fallback` operation with its status code, headers and body.
+    ///
+    /// - Tags: problems
     fn get_fallback_with_http_info(
         &self,
         fallback_id: String,
         options: Option<&GetFallbackOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
     /// The request of the `get_fallback` operation, built and not sent.
+    ///
+    /// - Tags: problems
     fn get_fallback_as_request(
         &self,
         fallback_id: String,
         options: Option<&GetFallbackOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_fallback` operation with its body unread and undecoded.
+    ///
+    /// - Tags: problems
     fn get_fallback_with_streaming_response(
         &self,
         fallback_id: String,
         options: Option<&GetFallbackOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_member` operation.
+    ///
+    /// - Tags: problems
     fn get_member(
         &self,
         member_id: String,
         options: Option<&GetMemberOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
     /// The `get_member` operation with its status code, headers and body.
+    ///
+    /// - Tags: problems
     fn get_member_with_http_info(
         &self,
         member_id: String,
         options: Option<&GetMemberOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
     /// The request of the `get_member` operation, built and not sent.
+    ///
+    /// - Tags: problems
     fn get_member_as_request(
         &self,
         member_id: String,
         options: Option<&GetMemberOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_member` operation with its body unread and undecoded.
+    ///
+    /// - Tags: problems
     fn get_member_with_streaming_response(
         &self,
         member_id: String,
         options: Option<&GetMemberOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_project` operation.
+    ///
+    /// - Tags: problems
     fn get_project(
         &self,
         project_id: String,
         options: Option<&GetProjectOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
     /// The `get_project` operation with its status code, headers and body.
+    ///
+    /// - Tags: problems
     fn get_project_with_http_info(
         &self,
         project_id: String,
         options: Option<&GetProjectOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
     /// The request of the `get_project` operation, built and not sent.
+    ///
+    /// - Tags: problems
     fn get_project_as_request(
         &self,
         project_id: String,
         options: Option<&GetProjectOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_project` operation with its body unread and undecoded.
+    ///
+    /// - Tags: problems
     fn get_project_with_streaming_response(
         &self,
         project_id: String,
         options: Option<&GetProjectOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_range` operation.
+    ///
+    /// - Tags: problems
     fn get_range(
         &self,
         range_id: String,
         options: Option<&GetRangeOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
     /// The `get_range` operation with its status code, headers and body.
+    ///
+    /// - Tags: problems
     fn get_range_with_http_info(
         &self,
         range_id: String,
         options: Option<&GetRangeOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
     /// The request of the `get_range` operation, built and not sent.
+    ///
+    /// - Tags: problems
     fn get_range_as_request(
         &self,
         range_id: String,
         options: Option<&GetRangeOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_range` operation with its body unread and undecoded.
+    ///
+    /// - Tags: problems
     fn get_range_with_streaming_response(
         &self,
         range_id: String,
         options: Option<&GetRangeOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `get_upstream` operation.
+    ///
+    /// - Tags: problems
     fn get_upstream(
         &self,
         upstream_id: String,
         options: Option<&GetUpstreamOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
     /// The `get_upstream` operation with its status code, headers and body.
+    ///
+    /// - Tags: problems
     fn get_upstream_with_http_info(
         &self,
         upstream_id: String,
         options: Option<&GetUpstreamOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
     /// The request of the `get_upstream` operation, built and not sent.
+    ///
+    /// - Tags: problems
     fn get_upstream_as_request(
         &self,
         upstream_id: String,
         options: Option<&GetUpstreamOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_upstream` operation with its body unread and undecoded.
+    ///
+    /// - Tags: problems
     fn get_upstream_with_streaming_response(
         &self,
         upstream_id: String,
         options: Option<&GetUpstreamOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `take_lock` operation.
+    ///
+    /// - Tags: problems
     fn take_lock(
         &self,
         lock_id: String,
         options: Option<&TakeLockOptions>,
     ) -> impl Future<Output = Result<ModelResult, crate::Error>>;
     /// The `take_lock` operation with its status code, headers and body.
+    ///
+    /// - Tags: problems
     fn take_lock_with_http_info(
         &self,
         lock_id: String,
         options: Option<&TakeLockOptions>,
     ) -> impl Future<Output = Result<ApiResult<ModelResult>, crate::Error>>;
     /// The request of the `take_lock` operation, built and not sent.
+    ///
+    /// - Tags: problems
     fn take_lock_as_request(
         &self,
         lock_id: String,
         options: Option<&TakeLockOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `take_lock` operation with its body unread and undecoded.
+    ///
+    /// - Tags: problems
     fn take_lock_with_streaming_response(
         &self,
         lock_id: String,

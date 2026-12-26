@@ -97,6 +97,10 @@ func (o *logObserver) Retry(info RetryInfo) {
 func (o *logObserver) Finish(outcome CallOutcome) {
 	if o.logger.Enabled(o.ctx, slog.LevelDebug) {
 		fields := o.described()
+		if len(o.info.Tags) > 0 {
+			// The tags stand right after the operation name.
+			fields = slices.Insert(fields, 1, slog.String("operation.tags", strings.Join(o.info.Tags, ",")))
+		}
 		if outcome.StatusCode > 0 {
 			fields = append(fields, slog.Int("http.response.status_code", outcome.StatusCode))
 		}

@@ -352,6 +352,7 @@ impl Client {
             path,
             operation_id: "request",
             url_template: path,
+            metadata: &crate::operation_metadata::OperationMetadata::NONE,
             query_params,
             header_params: HashMap::new(),
             body: request_body,

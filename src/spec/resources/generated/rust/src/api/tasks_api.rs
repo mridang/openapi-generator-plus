@@ -25,6 +25,19 @@ use crate::configuration::Configuration;
 use crate::errors::api_exception::ApiException;
 use crate::models::*;
 
+/// What the specification says about the `get_current_task` operation.
+const GET_CURRENT_TASK_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "getCurrentTask",
+        method: "GET",
+        url_template: "/tasks/current",
+        tags: &["tasks"],
+        summary: "",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
 /// TasksApi provides methods for the Tasks API group.
 #[derive(Clone)]
 pub struct TasksApi {
@@ -81,6 +94,8 @@ impl TasksApi {
     }
 
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: tasks
     pub async fn get_current_task(
         &self,
         options: Option<&GetCurrentTaskOptions>,
@@ -104,6 +119,8 @@ impl TasksApi {
     }
 
     /// The get_current_task operation, with its status code, headers and body.
+    ///
+    /// - Tags: tasks
     pub async fn get_current_task_with_http_info(
         &self,
         options: Option<&GetCurrentTaskOptions>,
@@ -119,6 +136,8 @@ impl TasksApi {
     /// Builds the request of get_current_task and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: tasks
     pub async fn get_current_task_as_request(
         &self,
         options: Option<&GetCurrentTaskOptions>,
@@ -130,6 +149,8 @@ impl TasksApi {
     /// Performs the get_current_task operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: tasks
     pub async fn get_current_task_with_streaming_response(
         &self,
         options: Option<&GetCurrentTaskOptions>,
@@ -165,10 +186,11 @@ impl TasksApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "TasksApi.get_current_task",
-            method: "GET",
+            method: GET_CURRENT_TASK_METADATA.method,
             path,
-            operation_id: "getCurrentTask",
-            url_template: "/tasks/current",
+            operation_id: GET_CURRENT_TASK_METADATA.operation_id,
+            url_template: GET_CURRENT_TASK_METADATA.url_template,
+            metadata: &GET_CURRENT_TASK_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -204,21 +226,29 @@ impl TasksApi {
 /// per-operation server traits are not.
 pub trait TasksApiTrait {
     /// The `get_current_task` operation.
+    ///
+    /// - Tags: tasks
     fn get_current_task(
         &self,
         options: Option<&GetCurrentTaskOptions>,
     ) -> impl Future<Output = Result<Task, crate::Error>>;
     /// The `get_current_task` operation with its status code, headers and body.
+    ///
+    /// - Tags: tasks
     fn get_current_task_with_http_info(
         &self,
         options: Option<&GetCurrentTaskOptions>,
     ) -> impl Future<Output = Result<ApiResult<Task>, crate::Error>>;
     /// The request of the `get_current_task` operation, built and not sent.
+    ///
+    /// - Tags: tasks
     fn get_current_task_as_request(
         &self,
         options: Option<&GetCurrentTaskOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `get_current_task` operation with its body unread and undecoded.
+    ///
+    /// - Tags: tasks
     fn get_current_task_with_streaming_response(
         &self,
         options: Option<&GetCurrentTaskOptions>,

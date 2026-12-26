@@ -209,442 +209,1101 @@ func NewPetApi(apiClient ApiClient, config *Configuration, authenticator Authent
 // on it instead of the struct to substitute a fake in your own tests.
 type PetApiInterface interface {
 	// The AddPet operation.
+	//
+	//   - Tags: pet
+	//   - Security: apiKeyHeader or petStoreBearer
 	AddPet(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (*Pet, error)
 	// The AddPet operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: apiKeyHeader or petStoreBearer
 	AddPetWithHTTPInfo(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (*ApiResult[Pet], error)
 	// The AddPet operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: apiKeyHeader or petStoreBearer
 	AddPetAsRequest(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AddPet operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: apiKeyHeader or petStoreBearer
 	AddPetWithStreamingResponse(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The AddPetLabel operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AddPetLabel(ctx context.Context, petId int64, petLabel PetLabel, callOptions ...RequestOption) error
 	// The AddPetLabel operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AddPetLabelWithHTTPInfo(ctx context.Context, petId int64, petLabel PetLabel, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The AddPetLabel operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AddPetLabelAsRequest(ctx context.Context, petId int64, petLabel PetLabel, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AddPetLabelForm operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AddPetLabelForm(ctx context.Context, petId int64, options *opts.AddPetLabelFormOptions, callOptions ...RequestOption) error
 	// The AddPetLabelForm operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AddPetLabelFormWithHTTPInfo(ctx context.Context, petId int64, options *opts.AddPetLabelFormOptions, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The AddPetLabelForm operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AddPetLabelFormAsRequest(ctx context.Context, petId int64, options *opts.AddPetLabelFormOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AddPetPhotos operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AddPetPhotos(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) ([]Photo, error)
 	// The AddPetPhotos operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AddPetPhotosWithHTTPInfo(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) (*ApiResult[[]Photo], error)
 	// The AddPetPhotos operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AddPetPhotosAsRequest(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AddPetPhotos operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AddPetPhotosWithStreamingResponse(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The AddPetTreatment operation.
+	//
+	//   - Tags: pet
+	//   - Security: petstore_auth (write:pets)
 	AddPetTreatment(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*PetTreatment, error)
 	// The AddPetTreatment operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petstore_auth (write:pets)
 	AddPetTreatmentWithHTTPInfo(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*ApiResult[PetTreatment], error)
 	// The AddPetTreatment operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petstore_auth (write:pets)
 	AddPetTreatmentAsRequest(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AddPetTreatment operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petstore_auth (write:pets)
 	AddPetTreatmentWithStreamingResponse(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The AppendPetNote operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AppendPetNote(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) error
 	// The AppendPetNote operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AppendPetNoteWithHTTPInfo(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The AppendPetNote operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AppendPetNoteAsRequest(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AttachPetFiles operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AttachPetFiles(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	// The AttachPetFiles operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
 	// The AttachPetFiles operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AttachPetFilesAsRequest(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AttachPetFiles operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AttachPetFilesWithStreamingResponse(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The AttachPetImage operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AttachPetImage(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	// The AttachPetImage operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AttachPetImageWithHTTPInfo(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
 	// The AttachPetImage operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AttachPetImageAsRequest(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AttachPetImage operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	AttachPetImageWithStreamingResponse(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The CreateAdoption operation.
+	//
+	//   - Tags: adoptions, pet
+	//   - Security: adoptionAuth (adoptions:write)
 	CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error)
 	// The CreateAdoption operation with its status code, headers and body.
+	//
+	//   - Tags: adoptions, pet
+	//   - Security: adoptionAuth (adoptions:write)
 	CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*ApiResult[Adoption], error)
 	// The CreateAdoption operation as a finished request that is not sent.
+	//
+	//   - Tags: adoptions, pet
+	//   - Security: adoptionAuth (adoptions:write)
 	CreateAdoptionAsRequest(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The CreateAdoption operation with its response body as an unread stream.
+	//
+	//   - Tags: adoptions, pet
+	//   - Security: adoptionAuth (adoptions:write)
 	CreateAdoptionWithStreamingResponse(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The DeletePet operation.
+	//
+	//   - Tags: pet
+	//   - Security: adminBasic or machineAuth (pets:write)
 	DeletePet(ctx context.Context, petId int64, options *opts.DeletePetOptions, callOptions ...RequestOption) error
 	// The DeletePet operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: adminBasic or machineAuth (pets:write)
 	DeletePetWithHTTPInfo(ctx context.Context, petId int64, options *opts.DeletePetOptions, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The DeletePet operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: adminBasic or machineAuth (pets:write)
 	DeletePetAsRequest(ctx context.Context, petId int64, options *opts.DeletePetOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The DownloadPetDocument operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	DownloadPetDocument(ctx context.Context, petId int64, documentId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The DownloadPetDocument operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	DownloadPetDocumentWithHTTPInfo(ctx context.Context, petId int64, documentId int64, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
 	// The DownloadPetDocument operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	DownloadPetDocumentAsRequest(ctx context.Context, petId int64, documentId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The FindPetsBornOn operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	FindPetsBornOn(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) ([]Pet, error)
 	// The FindPetsBornOn operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	FindPetsBornOnWithHTTPInfo(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) (*ApiResult[[]Pet], error)
 	// The FindPetsBornOn operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	FindPetsBornOnAsRequest(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The FindPetsBornOn operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	FindPetsBornOnWithStreamingResponse(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) (*ByteStream, error)
 	// The FindPetsByStatus operation.
+	//
+	//   - Tags: pet, adoptions
+	//   - Deprecated: yes
+	//   - Security: petStoreBasic or petStoreBearer
+	//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 	//
 	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 	FindPetsByStatus(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) ([]Pet, error)
 	// The FindPetsByStatus operation with its status code, headers and body.
 	//
+	//   - Tags: pet, adoptions
+	//   - Deprecated: yes
+	//   - Security: petStoreBasic or petStoreBearer
+	//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+	//
 	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 	FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*ApiResult[[]Pet], error)
 	// The FindPetsByStatus operation as a finished request that is not sent.
+	//
+	//   - Tags: pet, adoptions
+	//   - Deprecated: yes
+	//   - Security: petStoreBasic or petStoreBearer
+	//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 	//
 	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 	FindPetsByStatusAsRequest(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The FindPetsByStatus operation with its response body as an unread stream.
 	//
+	//   - Tags: pet, adoptions
+	//   - Deprecated: yes
+	//   - Security: petStoreBasic or petStoreBearer
+	//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+	//
 	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 	FindPetsByStatusWithStreamingResponse(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetExternalPetInfo operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetExternalPetInfo(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*Pet, error)
 	// The GetExternalPetInfo operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetExternalPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*ApiResult[Pet], error)
 	// The GetExternalPetInfo operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetExternalPetInfoAsRequest(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetExternalPetInfo operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetExternalPetInfoWithStreamingResponse(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetMultiServerPetInfo operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetMultiServerPetInfo(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*Pet, error)
 	// The GetMultiServerPetInfo operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetMultiServerPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*ApiResult[Pet], error)
 	// The GetMultiServerPetInfo operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetMultiServerPetInfoAsRequest(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetMultiServerPetInfo operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetMultiServerPetInfoWithStreamingResponse(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetAvatar operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetAvatar(ctx context.Context, petId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetAvatar operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
 	// The GetPetAvatar operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetAvatarAsRequest(ctx context.Context, petId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetAvatarThumbnail operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetAvatarThumbnail(ctx context.Context, petId int64, callOptions ...RequestOption) ([]byte, error)
 	// The GetPetAvatarThumbnail operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId int64, callOptions ...RequestOption) (*ApiResult[[]byte], error)
 	// The GetPetAvatarThumbnail operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetAvatarThumbnailAsRequest(ctx context.Context, petId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetAvatarThumbnail operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetAvatarThumbnailWithStreamingResponse(ctx context.Context, petId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetById operation.
+	//
+	//   - Tags: pet
+	//   - Deprecated: yes
+	//   - Security: petStoreBasic or petStoreBearer
 	//
 	// Deprecated: This operation is deprecated.
 	GetPetById(ctx context.Context, petId int64, server GetPetByIdServer, callOptions ...RequestOption) (*Pet, error)
 	// The GetPetById operation with its status code, headers and body.
 	//
+	//   - Tags: pet
+	//   - Deprecated: yes
+	//   - Security: petStoreBasic or petStoreBearer
+	//
 	// Deprecated: This operation is deprecated.
 	GetPetByIdWithHTTPInfo(ctx context.Context, petId int64, server GetPetByIdServer, callOptions ...RequestOption) (*ApiResult[Pet], error)
 	// The GetPetById operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Deprecated: yes
+	//   - Security: petStoreBasic or petStoreBearer
 	//
 	// Deprecated: This operation is deprecated.
 	GetPetByIdAsRequest(ctx context.Context, petId int64, server GetPetByIdServer, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetById operation with its response body as an unread stream.
 	//
+	//   - Tags: pet
+	//   - Deprecated: yes
+	//   - Security: petStoreBasic or petStoreBearer
+	//
 	// Deprecated: This operation is deprecated.
 	GetPetByIdWithStreamingResponse(ctx context.Context, petId int64, server GetPetByIdServer, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetByName operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetByName(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*Pet, error)
 	// The GetPetByName operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetByNameWithHTTPInfo(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*ApiResult[Pet], error)
 	// The GetPetByName operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetByNameAsRequest(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetByName operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetByNameWithStreamingResponse(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetByNote operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetByNote(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*Pet, error)
 	// The GetPetByNote operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetByNoteWithHTTPInfo(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*ApiResult[Pet], error)
 	// The GetPetByNote operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetByNoteAsRequest(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetByNote operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetByNoteWithStreamingResponse(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetPassport operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
+	//   - Extensions: x-fern-availability="beta"
 	GetPetPassport(ctx context.Context, petId int64, callOptions ...RequestOption) (*PetPassport, error)
 	// The GetPetPassport operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
+	//   - Extensions: x-fern-availability="beta"
 	GetPetPassportWithHTTPInfo(ctx context.Context, petId int64, callOptions ...RequestOption) (*ApiResult[PetPassport], error)
 	// The GetPetPassport operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
+	//   - Extensions: x-fern-availability="beta"
 	GetPetPassportAsRequest(ctx context.Context, petId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetPassport operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
+	//   - Extensions: x-fern-availability="beta"
 	GetPetPassportWithStreamingResponse(ctx context.Context, petId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetPhoto operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetPhoto(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetPhoto operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetPhotoWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
 	// The GetPetPhoto operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetPhotoAsRequest(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetPhotoJpeg operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetPhotoJpeg(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetPhotoJpeg operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetPhotoJpegWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
 	// The GetPetPhotoJpeg operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetPhotoJpegAsRequest(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetPhotoPng operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetPhotoPng(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetPhotoPng operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetPhotoPngWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
 	// The GetPetPhotoPng operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetPhotoPngAsRequest(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetSummary operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetSummary(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (string, error)
 	// The GetPetSummary operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetSummaryWithHTTPInfo(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (*ApiResult[string], error)
 	// The GetPetSummary operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetSummaryAsRequest(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetSummary operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetSummaryWithStreamingResponse(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetPetTag operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetTag(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*Pet, error)
 	// The GetPetTag operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*ApiResult[Pet], error)
 	// The GetPetTag operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetTagAsRequest(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetPetTag operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetPetTagWithStreamingResponse(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetStagingPetInfo operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetStagingPetInfo(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*Pet, error)
 	// The GetStagingPetInfo operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetStagingPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*ApiResult[Pet], error)
 	// The GetStagingPetInfo operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetStagingPetInfoAsRequest(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetStagingPetInfo operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	GetStagingPetInfoWithStreamingResponse(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*ByteStream, error)
 	// The ListPetArchive operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetArchive(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (*PetArchivePage, error)
 	// The ListPetArchive operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetArchiveWithHTTPInfo(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (*ApiResult[PetArchivePage], error)
 	// The ListPetArchive operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetArchiveAsRequest(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ListPetArchive operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetArchiveWithStreamingResponse(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The ListPetCatalog operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetCatalog(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (*PetCatalogPage, error)
 	// The ListPetCatalog operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetCatalogWithHTTPInfo(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (*ApiResult[PetCatalogPage], error)
 	// The ListPetCatalog operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetCatalogAsRequest(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ListPetCatalog operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetCatalogWithStreamingResponse(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetCatalog operation, read page by page.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetCatalogPages(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) *Paginator[Pet, string]
 	// The ListPetEvents operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetEvents(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (*PetEventPage, error)
 	// The ListPetEvents operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetEventsWithHTTPInfo(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (*ApiResult[PetEventPage], error)
 	// The ListPetEvents operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetEventsAsRequest(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ListPetEvents operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetEventsWithStreamingResponse(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetEvents operation, read page by page.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetEventsPages(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) *Paginator[string, string]
 	// The ListPetFeed operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetFeed(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) ([]Pet, error)
 	// The ListPetFeed operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetFeedWithHTTPInfo(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) (*ApiResult[[]Pet], error)
 	// The ListPetFeed operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetFeedAsRequest(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ListPetFeed operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetFeedWithStreamingResponse(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetFeed operation, read page by page.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetFeedPages(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) *Paginator[Pet, NoCursor]
 	// The ListPetMatches operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetMatches(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (*PetMatchPage, error)
 	// The ListPetMatches operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetMatchesWithHTTPInfo(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (*ApiResult[PetMatchPage], error)
 	// The ListPetMatches operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetMatchesAsRequest(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ListPetMatches operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetMatchesWithStreamingResponse(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The ListPetNextUrl operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetNextUrl(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*PetNextUrlPage, error)
 	// The ListPetNextUrl operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetNextUrlWithHTTPInfo(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*ApiResult[PetNextUrlPage], error)
 	// The ListPetNextUrl operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetNextUrlAsRequest(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ListPetNextUrl operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetNextUrlWithStreamingResponse(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetNextUrl operation, read page by page.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetNextUrlPages(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) *Paginator[Pet, NoCursor]
 	// The ListPetNotes operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
+	//   - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
 	ListPetNotes(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (*PetNotePage, error)
 	// The ListPetNotes operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
+	//   - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
 	ListPetNotesWithHTTPInfo(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (*ApiResult[PetNotePage], error)
 	// The ListPetNotes operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
+	//   - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
 	ListPetNotesAsRequest(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ListPetNotes operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
+	//   - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
 	ListPetNotesWithStreamingResponse(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetNotes operation, read page by page.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
+	//   - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
 	ListPetNotesPages(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) *Paginator[string, string]
 	// The ListPetOffsets operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetOffsets(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (*PetOffsetPage, error)
 	// The ListPetOffsets operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetOffsetsWithHTTPInfo(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (*ApiResult[PetOffsetPage], error)
 	// The ListPetOffsets operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetOffsetsAsRequest(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ListPetOffsets operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetOffsetsWithStreamingResponse(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetOffsets operation, read page by page.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetOffsetsPages(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) *Paginator[Pet, int32]
 	// The ListPetPageNumbers operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetPageNumbers(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (*PetPageNumberPage, error)
 	// The ListPetPageNumbers operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetPageNumbersWithHTTPInfo(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (*ApiResult[PetPageNumberPage], error)
 	// The ListPetPageNumbers operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetPageNumbersAsRequest(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ListPetPageNumbers operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetPageNumbersWithStreamingResponse(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetPageNumbers operation, read page by page.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetPageNumbersPages(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) *Paginator[Pet, int32]
 	// The ListPetsAfter operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetsAfter(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*PetAfterPage, error)
 	// The ListPetsAfter operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetsAfterWithHTTPInfo(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*ApiResult[PetAfterPage], error)
 	// The ListPetsAfter operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetsAfterAsRequest(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ListPetsAfter operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetsAfterWithStreamingResponse(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the ListPetsAfter operation, read page by page.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
 	ListPetsAfterPages(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) *Paginator[Pet, string]
 	// The PostNote operation.
+	//
+	//   - Tags: pet
 	PostNote(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) error
 	// The PostNote operation with its status code, headers and body.
+	//
+	//   - Tags: pet
 	PostNoteWithHTTPInfo(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The PostNote operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
 	PostNoteAsRequest(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The PostNoteXml operation.
+	//
+	//   - Tags: pet
 	PostNoteXml(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) error
 	// The PostNoteXml operation with its status code, headers and body.
+	//
+	//   - Tags: pet
 	PostNoteXmlWithHTTPInfo(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The PostNoteXml operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
 	PostNoteXmlAsRequest(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ReadPetAsMachine operation.
+	//
+	//   - Tags: pet
+	//   - Security: machineAuth (pets:read)
 	ReadPetAsMachine(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (*Pet, error)
 	// The ReadPetAsMachine operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: machineAuth (pets:read)
 	ReadPetAsMachineWithHTTPInfo(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (*ApiResult[Pet], error)
 	// The ReadPetAsMachine operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: machineAuth (pets:read)
 	ReadPetAsMachineAsRequest(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ReadPetAsMachine operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: machineAuth (pets:read)
 	ReadPetAsMachineWithStreamingResponse(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The RecordPetCatalogEntry operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	RecordPetCatalogEntry(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) error
 	// The RecordPetCatalogEntry operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	RecordPetCatalogEntryWithHTTPInfo(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The RecordPetCatalogEntry operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	RecordPetCatalogEntryAsRequest(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The RegisterPetWebhook operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	RegisterPetWebhook(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) error
 	// The RegisterPetWebhook operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	RegisterPetWebhookWithHTTPInfo(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The RegisterPetWebhook operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	RegisterPetWebhookAsRequest(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SchedulePetReminder operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SchedulePetReminder(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) error
 	// The SchedulePetReminder operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SchedulePetReminderWithHTTPInfo(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The SchedulePetReminder operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SchedulePetReminderAsRequest(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SearchPetsByOwner operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
+	//   - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
 	SearchPetsByOwner(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*PetNotePage, error)
 	// The SearchPetsByOwner operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
+	//   - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
 	SearchPetsByOwnerWithHTTPInfo(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*ApiResult[PetNotePage], error)
 	// The SearchPetsByOwner operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
+	//   - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
 	SearchPetsByOwnerAsRequest(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SearchPetsByOwner operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
+	//   - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
 	SearchPetsByOwnerWithStreamingResponse(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The items of the SearchPetsByOwner operation, read page by page.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBearer
+	//   - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
 	SearchPetsByOwnerPages(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) *Paginator[string, string]
 	// The SetPetAvatar operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetAvatar(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) error
 	// The SetPetAvatar operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The SetPetAvatar operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetAvatarAsRequest(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SetPetAvatarJpeg operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetAvatarJpeg(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) error
 	// The SetPetAvatarJpeg operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetAvatarJpegWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The SetPetAvatarJpeg operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetAvatarJpegAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SetPetAvatarPng operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetAvatarPng(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) error
 	// The SetPetAvatarPng operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetAvatarPngWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The SetPetAvatarPng operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetAvatarPngAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SetPetAvatarThumbnail operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetAvatarThumbnail(ctx context.Context, petId int64, setPetAvatarThumbnailRequest SetPetAvatarThumbnailRequest, callOptions ...RequestOption) error
 	// The SetPetAvatarThumbnail operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId int64, setPetAvatarThumbnailRequest SetPetAvatarThumbnailRequest, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The SetPetAvatarThumbnail operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetAvatarThumbnailAsRequest(ctx context.Context, petId int64, setPetAvatarThumbnailRequest SetPetAvatarThumbnailRequest, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SetPetPreferences operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetPreferences(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	// The SetPetPreferences operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
 	// The SetPetPreferences operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetPreferencesAsRequest(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SetPetPreferences operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	SetPetPreferencesWithStreamingResponse(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The UpdatePet operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UpdatePet(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (*Pet, error)
 	// The UpdatePet operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UpdatePetWithHTTPInfo(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (*ApiResult[Pet], error)
 	// The UpdatePet operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UpdatePetAsRequest(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The UpdatePet operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UpdatePetWithStreamingResponse(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (*ByteStream, error)
 	// The UpdatePetProfile operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UpdatePetProfile(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions ...RequestOption) error
 	// The UpdatePetProfile operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UpdatePetProfileWithHTTPInfo(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The UpdatePetProfile operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UpdatePetProfileAsRequest(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The UploadPetCertificate operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetCertificate(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	// The UploadPetCertificate operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
 	// The UploadPetCertificate operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetCertificateAsRequest(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The UploadPetCertificate operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetCertificateWithStreamingResponse(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The UploadPetDocument operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetDocument(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	// The UploadPetDocument operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
 	// The UploadPetDocument operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetDocumentAsRequest(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The UploadPetDocument operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetDocumentWithStreamingResponse(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The UploadPetDocumentOctet operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetDocumentOctet(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResponse, error)
 	// The UploadPetDocumentOctet operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetDocumentOctetWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
 	// The UploadPetDocumentOctet operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetDocumentOctetAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The UploadPetDocumentOctet operation with its response body as an unread stream.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetDocumentOctetWithStreamingResponse(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ByteStream, error)
 	// The UploadPetScan operation.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetScan(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ByteStream, error)
 	// The UploadPetScan operation with its status code, headers and body.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetScanWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResult[ByteStream], error)
 	// The UploadPetScan operation as a finished request that is not sent.
+	//
+	//   - Tags: pet
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadPetScanAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error)
 }
 
 var _ PetApiInterface = (*PetApi)(nil)
+
+// metadataPetApiAddPet is what the specification says about AddPet.
+var metadataPetApiAddPet = operationMetadata{
+	OperationID: "addPet",
+	Method:      "POST",
+	URLTemplate: "/pet",
+	Tags:        []string{"pet"},
+	Summary:     "Add a new pet to the store",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "apiKeyHeader", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
 
 // AddPet Add a new pet to the store
 //
@@ -654,7 +1313,12 @@ var _ PetApiInterface = (*PetApi)(nil)
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 400: *BadRequestException
+//
+//   - Tags: pet
+//
+//   - Security: apiKeyHeader or petStoreBearer
 //
 // POST /pet
 func (a *PetApi) AddPet(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (*Pet, error) {
@@ -672,6 +1336,9 @@ func (a *PetApi) AddPet(ctx context.Context, pet Pet, options *opts.AddPetOption
 }
 
 // AddPetWithHTTPInfo Add a new pet to the store, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: apiKeyHeader or petStoreBearer
 func (a *PetApi) AddPetWithHTTPInfo(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
 	params, err := a.addPetParams(ctx, pet, options, callOptions)
 	if err != nil {
@@ -771,8 +1438,7 @@ func (a *PetApi) addPetParams(ctx context.Context, pet Pet, options *opts.AddPet
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "addPet",
-		urlTemplate:  "/pet",
+		metadata:     metadataPetApiAddPet,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -791,6 +1457,9 @@ func (a *PetApi) addPetParams(ctx context.Context, pet Pet, options *opts.AddPet
 // AddPetAsRequest builds the request of AddPet and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: apiKeyHeader or petStoreBearer
 func (a *PetApi) AddPetAsRequest(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.addPetParams(ctx, pet, options, callOptions)
 	if err != nil {
@@ -802,6 +1471,9 @@ func (a *PetApi) AddPetAsRequest(ctx context.Context, pet Pet, options *opts.Add
 // AddPetWithStreamingResponse performs the AddPet operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: apiKeyHeader or petStoreBearer
 func (a *PetApi) AddPetWithStreamingResponse(ctx context.Context, pet Pet, options *opts.AddPetOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.addPetParams(ctx, pet, options, callOptions)
 	if err != nil {
@@ -817,6 +1489,18 @@ func (a *PetApi) AddPetWithStreamingResponse(ctx context.Context, pet Pet, optio
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiAddPetLabel is what the specification says about AddPetLabel.
+var metadataPetApiAddPetLabel = operationMetadata{
+	OperationID: "addPetLabel",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/label",
+	Tags:        []string{"pet"},
+	Summary:     "Add a label to a pet",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // AddPetLabel Add a label to a pet
 // Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
 //
@@ -824,7 +1508,12 @@ func (a *PetApi) AddPetWithStreamingResponse(ctx context.Context, pet Pet, optio
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /pet/{petId}/label
 func (a *PetApi) AddPetLabel(ctx context.Context, petId int64, petLabel PetLabel, callOptions ...RequestOption) error {
@@ -837,6 +1526,9 @@ func (a *PetApi) AddPetLabel(ctx context.Context, petId int64, petLabel PetLabel
 }
 
 // AddPetLabelWithHTTPInfo Add a label to a pet, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AddPetLabelWithHTTPInfo(ctx context.Context, petId int64, petLabel PetLabel, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.addPetLabelParams(ctx, petId, petLabel, callOptions)
 	if err != nil {
@@ -892,8 +1584,7 @@ func (a *PetApi) addPetLabelParams(ctx context.Context, petId int64, petLabel Pe
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "addPetLabel",
-		urlTemplate:  "/pet/{petId}/label",
+		metadata:     metadataPetApiAddPetLabel,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -912,12 +1603,27 @@ func (a *PetApi) addPetLabelParams(ctx context.Context, petId int64, petLabel Pe
 // AddPetLabelAsRequest builds the request of AddPetLabel and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AddPetLabelAsRequest(ctx context.Context, petId int64, petLabel PetLabel, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.addPetLabelParams(ctx, petId, petLabel, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiAddPetLabelForm is what the specification says about AddPetLabelForm.
+var metadataPetApiAddPetLabelForm = operationMetadata{
+	OperationID: "addPetLabel_form",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/label",
+	Tags:        []string{"pet"},
+	Summary:     "Add a label to a pet",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
 }
 
 // AddPetLabelForm Add a label to a pet
@@ -928,7 +1634,12 @@ func (a *PetApi) AddPetLabelAsRequest(ctx context.Context, petId int64, petLabel
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /pet/{petId}/label
 func (a *PetApi) AddPetLabelForm(ctx context.Context, petId int64, options *opts.AddPetLabelFormOptions, callOptions ...RequestOption) error {
@@ -941,6 +1652,9 @@ func (a *PetApi) AddPetLabelForm(ctx context.Context, petId int64, options *opts
 }
 
 // AddPetLabelFormWithHTTPInfo Add a label to a pet, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AddPetLabelFormWithHTTPInfo(ctx context.Context, petId int64, options *opts.AddPetLabelFormOptions, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.addPetLabelFormParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -1006,8 +1720,7 @@ func (a *PetApi) addPetLabelFormParams(ctx context.Context, petId int64, options
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "addPetLabel_form",
-		urlTemplate:  "/pet/{petId}/label",
+		metadata:     metadataPetApiAddPetLabelForm,
 		order:        []string{"label"},
 		method:       "POST",
 		path:         path,
@@ -1026,12 +1739,27 @@ func (a *PetApi) addPetLabelFormParams(ctx context.Context, petId int64, options
 // AddPetLabelFormAsRequest builds the request of AddPetLabelForm and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AddPetLabelFormAsRequest(ctx context.Context, petId int64, options *opts.AddPetLabelFormOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.addPetLabelFormParams(ctx, petId, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiAddPetPhotos is what the specification says about AddPetPhotos.
+var metadataPetApiAddPetPhotos = operationMetadata{
+	OperationID: "addPetPhotos",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/photos",
+	Tags:        []string{"pet"},
+	Summary:     "Add photos to the pet's gallery",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
 }
 
 // AddPetPhotos Add photos to the pet's gallery
@@ -1042,7 +1770,12 @@ func (a *PetApi) AddPetLabelFormAsRequest(ctx context.Context, petId int64, opti
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /pet/{petId}/photos
 func (a *PetApi) AddPetPhotos(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) ([]Photo, error) {
@@ -1061,6 +1794,9 @@ func (a *PetApi) AddPetPhotos(ctx context.Context, petId int64, options *opts.Ad
 }
 
 // AddPetPhotosWithHTTPInfo Add photos to the pet's gallery, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AddPetPhotosWithHTTPInfo(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) (_ *ApiResult[[]Photo], callErr error) {
 	params, err := a.addPetPhotosParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -1185,8 +1921,7 @@ func (a *PetApi) addPetPhotosParams(ctx context.Context, petId int64, options *o
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "addPetPhotos",
-		urlTemplate:  "/pet/{petId}/photos",
+		metadata:     metadataPetApiAddPetPhotos,
 		order:        []string{"files", "metadata"},
 		method:       "POST",
 		path:         path,
@@ -1205,6 +1940,9 @@ func (a *PetApi) addPetPhotosParams(ctx context.Context, petId int64, options *o
 // AddPetPhotosAsRequest builds the request of AddPetPhotos and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AddPetPhotosAsRequest(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.addPetPhotosParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -1216,6 +1954,9 @@ func (a *PetApi) AddPetPhotosAsRequest(ctx context.Context, petId int64, options
 // AddPetPhotosWithStreamingResponse performs the AddPetPhotos operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AddPetPhotosWithStreamingResponse(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.addPetPhotosParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -1231,11 +1972,26 @@ func (a *PetApi) AddPetPhotosWithStreamingResponse(ctx context.Context, petId in
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiAddPetTreatment is what the specification says about AddPetTreatment.
+var metadataPetApiAddPetTreatment = operationMetadata{
+	OperationID: "addPetTreatment",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/treatment",
+	Tags:        []string{"pet"},
+	Summary:     "Record a treatment for a pet",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petstore_auth", Scopes: []string{"write:pets"}}}},
+	Extensions:  map[string]string{},
+}
+
 // AddPetTreatment Record a treatment for a pet
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petstore_auth (write:pets)
 //
 // POST /pet/{petId}/treatment
 func (a *PetApi) AddPetTreatment(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*PetTreatment, error) {
@@ -1253,6 +2009,9 @@ func (a *PetApi) AddPetTreatment(ctx context.Context, petId int64, petTreatment 
 }
 
 // AddPetTreatmentWithHTTPInfo Record a treatment for a pet, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petstore_auth (write:pets)
 func (a *PetApi) AddPetTreatmentWithHTTPInfo(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (_ *ApiResult[PetTreatment], callErr error) {
 	params, err := a.addPetTreatmentParams(ctx, petId, petTreatment, options, callOptions)
 	if err != nil {
@@ -1366,8 +2125,7 @@ func (a *PetApi) addPetTreatmentParams(ctx context.Context, petId int64, petTrea
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "addPetTreatment",
-		urlTemplate:  "/pet/{petId}/treatment",
+		metadata:     metadataPetApiAddPetTreatment,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -1386,6 +2144,9 @@ func (a *PetApi) addPetTreatmentParams(ctx context.Context, petId int64, petTrea
 // AddPetTreatmentAsRequest builds the request of AddPetTreatment and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petstore_auth (write:pets)
 func (a *PetApi) AddPetTreatmentAsRequest(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.addPetTreatmentParams(ctx, petId, petTreatment, options, callOptions)
 	if err != nil {
@@ -1397,6 +2158,9 @@ func (a *PetApi) AddPetTreatmentAsRequest(ctx context.Context, petId int64, petT
 // AddPetTreatmentWithStreamingResponse performs the AddPetTreatment operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petstore_auth (write:pets)
 func (a *PetApi) AddPetTreatmentWithStreamingResponse(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.addPetTreatmentParams(ctx, petId, petTreatment, options, callOptions)
 	if err != nil {
@@ -1412,11 +2176,26 @@ func (a *PetApi) AddPetTreatmentWithStreamingResponse(ctx context.Context, petId
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiAppendPetNote is what the specification says about AppendPetNote.
+var metadataPetApiAppendPetNote = operationMetadata{
+	OperationID: "appendPetNote",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/notes/append",
+	Tags:        []string{"pet"},
+	Summary:     "Appends a note to a pet, where every option is optional and the body is a form",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // AppendPetNote Appends a note to a pet, where every option is optional and the body is a form
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /pet/{petId}/notes/append
 func (a *PetApi) AppendPetNote(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) error {
@@ -1429,6 +2208,9 @@ func (a *PetApi) AppendPetNote(ctx context.Context, petId int64, options *opts.A
 }
 
 // AppendPetNoteWithHTTPInfo Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AppendPetNoteWithHTTPInfo(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.appendPetNoteParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -1493,8 +2275,7 @@ func (a *PetApi) appendPetNoteParams(ctx context.Context, petId int64, options *
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "appendPetNote",
-		urlTemplate:  "/pet/{petId}/notes/append",
+		metadata:     metadataPetApiAppendPetNote,
 		order:        []string{"note", "pinned"},
 		method:       "POST",
 		path:         path,
@@ -1513,6 +2294,9 @@ func (a *PetApi) appendPetNoteParams(ctx context.Context, petId int64, options *
 // AppendPetNoteAsRequest builds the request of AppendPetNote and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AppendPetNoteAsRequest(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.appendPetNoteParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -1521,12 +2305,27 @@ func (a *PetApi) AppendPetNoteAsRequest(ctx context.Context, petId int64, option
 	return a.buildRequest(params)
 }
 
+// metadataPetApiAttachPetFiles is what the specification says about AttachPetFiles.
+var metadataPetApiAttachPetFiles = operationMetadata{
+	OperationID: "attachPetFiles",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/attachments",
+	Tags:        []string{"pet"},
+	Summary:     "Attach files in a multipart/mixed request",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // AttachPetFiles Attach files in a multipart/mixed request
 // Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /pet/{petId}/attachments
 func (a *PetApi) AttachPetFiles(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -1544,6 +2343,9 @@ func (a *PetApi) AttachPetFiles(ctx context.Context, petId int64, options *opts.
 }
 
 // AttachPetFilesWithHTTPInfo Attach files in a multipart/mixed request, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
 	params, err := a.attachPetFilesParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -1670,8 +2472,7 @@ func (a *PetApi) attachPetFilesParams(ctx context.Context, petId int64, options 
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "attachPetFiles",
-		urlTemplate:  "/pet/{petId}/attachments",
+		metadata:     metadataPetApiAttachPetFiles,
 		order:        []string{"file", "caption"},
 		method:       "POST",
 		path:         path,
@@ -1690,6 +2491,9 @@ func (a *PetApi) attachPetFilesParams(ctx context.Context, petId int64, options 
 // AttachPetFilesAsRequest builds the request of AttachPetFiles and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AttachPetFilesAsRequest(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.attachPetFilesParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -1701,6 +2505,9 @@ func (a *PetApi) AttachPetFilesAsRequest(ctx context.Context, petId int64, optio
 // AttachPetFilesWithStreamingResponse performs the AttachPetFiles operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AttachPetFilesWithStreamingResponse(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.attachPetFilesParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -1716,12 +2523,27 @@ func (a *PetApi) AttachPetFilesWithStreamingResponse(ctx context.Context, petId 
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiAttachPetImage is what the specification says about AttachPetImage.
+var metadataPetApiAttachPetImage = operationMetadata{
+	OperationID: "attachPetImage",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/images",
+	Tags:        []string{"pet"},
+	Summary:     "Upload an image whose content type the caller chooses",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // AttachPetImage Upload an image whose content type the caller chooses
 // The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /pet/{petId}/images
 func (a *PetApi) AttachPetImage(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -1739,6 +2561,9 @@ func (a *PetApi) AttachPetImage(ctx context.Context, petId int64, options *opts.
 }
 
 // AttachPetImageWithHTTPInfo Upload an image whose content type the caller chooses, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AttachPetImageWithHTTPInfo(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
 	params, err := a.attachPetImageParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -1877,8 +2702,7 @@ func (a *PetApi) attachPetImageParams(ctx context.Context, petId int64, options 
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "attachPetImage",
-		urlTemplate:  "/pet/{petId}/images",
+		metadata:     metadataPetApiAttachPetImage,
 		order:        []string{"image", "note"},
 		method:       "POST",
 		path:         path,
@@ -1897,6 +2721,9 @@ func (a *PetApi) attachPetImageParams(ctx context.Context, petId int64, options 
 // AttachPetImageAsRequest builds the request of AttachPetImage and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AttachPetImageAsRequest(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.attachPetImageParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -1908,6 +2735,9 @@ func (a *PetApi) AttachPetImageAsRequest(ctx context.Context, petId int64, optio
 // AttachPetImageWithStreamingResponse performs the AttachPetImage operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) AttachPetImageWithStreamingResponse(ctx context.Context, petId int64, options *opts.AttachPetImageOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.attachPetImageParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -1923,12 +2753,27 @@ func (a *PetApi) AttachPetImageWithStreamingResponse(ctx context.Context, petId 
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiCreateAdoption is what the specification says about CreateAdoption.
+var metadataPetApiCreateAdoption = operationMetadata{
+	OperationID: "createAdoption",
+	Method:      "POST",
+	URLTemplate: "/adoptions",
+	Tags:        []string{"adoptions", "pet"},
+	Summary:     "Create an adoption request",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "adoptionAuth", Scopes: []string{"adoptions:write"}}}},
+	Extensions:  map[string]string{},
+}
+
 // CreateAdoption Create an adoption request
 // Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: adoptions, pet
+//   - Security: adoptionAuth (adoptions:write)
 //
 // POST /adoptions
 func (a *PetApi) CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error) {
@@ -1946,6 +2791,9 @@ func (a *PetApi) CreateAdoption(ctx context.Context, adoption Adoption, options 
 }
 
 // CreateAdoptionWithHTTPInfo Create an adoption request, with its status code, headers and body.
+//
+//   - Tags: adoptions, pet
+//   - Security: adoptionAuth (adoptions:write)
 func (a *PetApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (_ *ApiResult[Adoption], callErr error) {
 	params, err := a.createAdoptionParams(ctx, adoption, options, callOptions)
 	if err != nil {
@@ -2045,8 +2893,7 @@ func (a *PetApi) createAdoptionParams(ctx context.Context, adoption Adoption, op
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "createAdoption",
-		urlTemplate:  "/adoptions",
+		metadata:     metadataPetApiCreateAdoption,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -2066,6 +2913,9 @@ func (a *PetApi) createAdoptionParams(ctx context.Context, adoption Adoption, op
 // CreateAdoptionAsRequest builds the request of CreateAdoption and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: adoptions, pet
+//   - Security: adoptionAuth (adoptions:write)
 func (a *PetApi) CreateAdoptionAsRequest(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.createAdoptionParams(ctx, adoption, options, callOptions)
 	if err != nil {
@@ -2077,6 +2927,9 @@ func (a *PetApi) CreateAdoptionAsRequest(ctx context.Context, adoption Adoption,
 // CreateAdoptionWithStreamingResponse performs the CreateAdoption operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: adoptions, pet
+//   - Security: adoptionAuth (adoptions:write)
 func (a *PetApi) CreateAdoptionWithStreamingResponse(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.createAdoptionParams(ctx, adoption, options, callOptions)
 	if err != nil {
@@ -2092,6 +2945,18 @@ func (a *PetApi) CreateAdoptionWithStreamingResponse(ctx context.Context, adopti
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiDeletePet is what the specification says about DeletePet.
+var metadataPetApiDeletePet = operationMetadata{
+	OperationID: "deletePet",
+	Method:      "DELETE",
+	URLTemplate: "/pet/{petId}",
+	Tags:        []string{"pet"},
+	Summary:     "Deletes a pet",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "adminBasic", Scopes: []string{}}}, {{Scheme: "machineAuth", Scopes: []string{"pets:write"}}}},
+	Extensions:  map[string]string{},
+}
+
 // DeletePet Deletes a pet
 // Requires the OAuth scopes `pets:write` of `machineAuth`.
 //
@@ -2101,7 +2966,12 @@ func (a *PetApi) CreateAdoptionWithStreamingResponse(ctx context.Context, adopti
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 400: *BadRequestException
+//
+//   - Tags: pet
+//
+//   - Security: adminBasic or machineAuth (pets:write)
 //
 // DELETE /pet/{petId}
 func (a *PetApi) DeletePet(ctx context.Context, petId int64, options *opts.DeletePetOptions, callOptions ...RequestOption) error {
@@ -2114,6 +2984,9 @@ func (a *PetApi) DeletePet(ctx context.Context, petId int64, options *opts.Delet
 }
 
 // DeletePetWithHTTPInfo Deletes a pet, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: adminBasic or machineAuth (pets:write)
 func (a *PetApi) DeletePetWithHTTPInfo(ctx context.Context, petId int64, options *opts.DeletePetOptions, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.deletePetParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -2190,8 +3063,7 @@ func (a *PetApi) deletePetParams(ctx context.Context, petId int64, options *opts
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "deletePet",
-		urlTemplate:  "/pet/{petId}",
+		metadata:     metadataPetApiDeletePet,
 		order:        []string{},
 		method:       "DELETE",
 		path:         path,
@@ -2211,12 +3083,27 @@ func (a *PetApi) deletePetParams(ctx context.Context, petId int64, options *opts
 // DeletePetAsRequest builds the request of DeletePet and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: adminBasic or machineAuth (pets:write)
 func (a *PetApi) DeletePetAsRequest(ctx context.Context, petId int64, options *opts.DeletePetOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.deletePetParams(ctx, petId, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiDownloadPetDocument is what the specification says about DownloadPetDocument.
+var metadataPetApiDownloadPetDocument = operationMetadata{
+	OperationID: "downloadPetDocument",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}/documents/{documentId}",
+	Tags:        []string{"pet"},
+	Summary:     "Download a vet document",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
 }
 
 // DownloadPetDocument Download a vet document
@@ -2230,6 +3117,9 @@ func (a *PetApi) DeletePetAsRequest(ctx context.Context, petId int64, options *o
 //
 // The response body is returned unread as a *ByteStream: read it, then Close it
 // (Close aborts the connection, so close it when you stop early too).
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/{petId}/documents/{documentId}
 func (a *PetApi) DownloadPetDocument(ctx context.Context, petId int64, documentId int64, callOptions ...RequestOption) (*ByteStream, error) {
@@ -2247,6 +3137,9 @@ func (a *PetApi) DownloadPetDocument(ctx context.Context, petId int64, documentI
 }
 
 // DownloadPetDocumentWithHTTPInfo Download a vet document, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) DownloadPetDocumentWithHTTPInfo(ctx context.Context, petId int64, documentId int64, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
 	params, err := a.downloadPetDocumentParams(ctx, petId, documentId, callOptions)
 	if err != nil {
@@ -2319,8 +3212,7 @@ func (a *PetApi) downloadPetDocumentParams(ctx context.Context, petId int64, doc
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "downloadPetDocument",
-		urlTemplate:  "/pet/{petId}/documents/{documentId}",
+		metadata:     metadataPetApiDownloadPetDocument,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2339,6 +3231,9 @@ func (a *PetApi) downloadPetDocumentParams(ctx context.Context, petId int64, doc
 // DownloadPetDocumentAsRequest builds the request of DownloadPetDocument and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) DownloadPetDocumentAsRequest(ctx context.Context, petId int64, documentId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.downloadPetDocumentParams(ctx, petId, documentId, callOptions)
 	if err != nil {
@@ -2347,11 +3242,26 @@ func (a *PetApi) DownloadPetDocumentAsRequest(ctx context.Context, petId int64, 
 	return a.buildRequest(params)
 }
 
+// metadataPetApiFindPetsBornOn is what the specification says about FindPetsBornOn.
+var metadataPetApiFindPetsBornOn = operationMetadata{
+	OperationID: "findPetsBornOn",
+	Method:      "GET",
+	URLTemplate: "/pet/born-on/{bornOn}",
+	Tags:        []string{"pet"},
+	Summary:     "List pets born on a given date",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // FindPetsBornOn List pets born on a given date
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param bornOn: Date of birth to match (required)
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/born-on/{bornOn}
 func (a *PetApi) FindPetsBornOn(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) ([]Pet, error) {
@@ -2370,6 +3280,9 @@ func (a *PetApi) FindPetsBornOn(ctx context.Context, bornOn civil.Date, callOpti
 }
 
 // FindPetsBornOnWithHTTPInfo List pets born on a given date, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) FindPetsBornOnWithHTTPInfo(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) (_ *ApiResult[[]Pet], callErr error) {
 	params, err := a.findPetsBornOnParams(ctx, bornOn, callOptions)
 	if err != nil {
@@ -2481,8 +3394,7 @@ func (a *PetApi) findPetsBornOnParams(ctx context.Context, bornOn civil.Date, ca
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "findPetsBornOn",
-		urlTemplate:  "/pet/born-on/{bornOn}",
+		metadata:     metadataPetApiFindPetsBornOn,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2501,6 +3413,9 @@ func (a *PetApi) findPetsBornOnParams(ctx context.Context, bornOn civil.Date, ca
 // FindPetsBornOnAsRequest builds the request of FindPetsBornOn and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) FindPetsBornOnAsRequest(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.findPetsBornOnParams(ctx, bornOn, callOptions)
 	if err != nil {
@@ -2512,6 +3427,9 @@ func (a *PetApi) FindPetsBornOnAsRequest(ctx context.Context, bornOn civil.Date,
 // FindPetsBornOnWithStreamingResponse performs the FindPetsBornOn operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) FindPetsBornOnWithStreamingResponse(ctx context.Context, bornOn civil.Date, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.findPetsBornOnParams(ctx, bornOn, callOptions)
 	if err != nil {
@@ -2527,6 +3445,18 @@ func (a *PetApi) FindPetsBornOnWithStreamingResponse(ctx context.Context, bornOn
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiFindPetsByStatus is what the specification says about FindPetsByStatus.
+var metadataPetApiFindPetsByStatus = operationMetadata{
+	OperationID: "findPetsByStatus",
+	Method:      "GET",
+	URLTemplate: "/pet/findByStatus",
+	Tags:        []string{"pet", "adoptions"},
+	Summary:     "Finds Pets by status",
+	Deprecated:  true,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{"x-speakeasy-deprecation-message": "\"Listing by status moved to the paged catalog\"", "x-speakeasy-deprecation-replacement": "\"listPetCatalog\"", "x-ms-deprecation": "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"},
+}
+
 // FindPetsByStatus Finds Pets by status
 // See https://example.com/docs/filtering Find out more about filtering
 //
@@ -2535,7 +3465,16 @@ func (a *PetApi) FindPetsBornOnWithStreamingResponse(ctx context.Context, bornOn
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 400: *BadRequestException
+//
+//   - Tags: pet, adoptions
+//
+//   - Deprecated: yes
+//
+//   - Security: petStoreBasic or petStoreBearer
+//
+//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 //
 // GET /pet/findByStatus
 //
@@ -2557,6 +3496,11 @@ func (a *PetApi) FindPetsByStatus(ctx context.Context, options *opts.FindPetsByS
 
 // FindPetsByStatusWithHTTPInfo Finds Pets by status, with its status code, headers and body.
 // See https://example.com/docs/filtering Find out more about filtering
+//
+//   - Tags: pet, adoptions
+//   - Deprecated: yes
+//   - Security: petStoreBasic or petStoreBearer
+//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 //
 // Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 func (a *PetApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (_ *ApiResult[[]Pet], callErr error) {
@@ -2708,8 +3652,7 @@ func (a *PetApi) findPetsByStatusParams(ctx context.Context, options *opts.FindP
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "findPetsByStatus",
-		urlTemplate:  "/pet/findByStatus",
+		metadata:     metadataPetApiFindPetsByStatus,
 		order:        []string{"status", "filter", "bornAfter", "2ndPage"},
 		method:       "GET",
 		path:         path,
@@ -2729,6 +3672,11 @@ func (a *PetApi) findPetsByStatusParams(ctx context.Context, options *opts.FindP
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
 //
+//   - Tags: pet, adoptions
+//   - Deprecated: yes
+//   - Security: petStoreBasic or petStoreBearer
+//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+//
 // Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 func (a *PetApi) FindPetsByStatusAsRequest(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.findPetsByStatusParams(ctx, options, callOptions)
@@ -2741,6 +3689,11 @@ func (a *PetApi) FindPetsByStatusAsRequest(ctx context.Context, options *opts.Fi
 // FindPetsByStatusWithStreamingResponse performs the FindPetsByStatus operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet, adoptions
+//   - Deprecated: yes
+//   - Security: petStoreBasic or petStoreBearer
+//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 //
 // Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 func (a *PetApi) FindPetsByStatusWithStreamingResponse(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
@@ -2758,11 +3711,26 @@ func (a *PetApi) FindPetsByStatusWithStreamingResponse(ctx context.Context, opti
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiGetExternalPetInfo is what the specification says about GetExternalPetInfo.
+var metadataPetApiGetExternalPetInfo = operationMetadata{
+	OperationID: "getExternalPetInfo",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}/external",
+	Tags:        []string{"pet"},
+	Summary:     "Get external pet info",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // GetExternalPetInfo Get external pet info
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param server: The server to send the request to, or nil for the default.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/{petId}/external
 func (a *PetApi) GetExternalPetInfo(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*Pet, error) {
@@ -2780,6 +3748,9 @@ func (a *PetApi) GetExternalPetInfo(ctx context.Context, petId int64, server Get
 }
 
 // GetExternalPetInfoWithHTTPInfo Get external pet info, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetExternalPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
 	params, err := a.getExternalPetInfoParams(ctx, petId, server, callOptions)
 	if err != nil {
@@ -2899,8 +3870,7 @@ func (a *PetApi) getExternalPetInfoParams(ctx context.Context, petId int64, serv
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getExternalPetInfo",
-		urlTemplate:  "/pet/{petId}/external",
+		metadata:     metadataPetApiGetExternalPetInfo,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2919,6 +3889,9 @@ func (a *PetApi) getExternalPetInfoParams(ctx context.Context, petId int64, serv
 // GetExternalPetInfoAsRequest builds the request of GetExternalPetInfo and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetExternalPetInfoAsRequest(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getExternalPetInfoParams(ctx, petId, server, callOptions)
 	if err != nil {
@@ -2930,6 +3903,9 @@ func (a *PetApi) GetExternalPetInfoAsRequest(ctx context.Context, petId int64, s
 // GetExternalPetInfoWithStreamingResponse performs the GetExternalPetInfo operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetExternalPetInfoWithStreamingResponse(ctx context.Context, petId int64, server GetExternalPetInfoServer, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getExternalPetInfoParams(ctx, petId, server, callOptions)
 	if err != nil {
@@ -2945,11 +3921,26 @@ func (a *PetApi) GetExternalPetInfoWithStreamingResponse(ctx context.Context, pe
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiGetMultiServerPetInfo is what the specification says about GetMultiServerPetInfo.
+var metadataPetApiGetMultiServerPetInfo = operationMetadata{
+	OperationID: "getMultiServerPetInfo",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}/multi",
+	Tags:        []string{"pet"},
+	Summary:     "Get multi-server pet info",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // GetMultiServerPetInfo Get multi-server pet info
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param server: The server to send the request to, or nil for the default.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/{petId}/multi
 func (a *PetApi) GetMultiServerPetInfo(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*Pet, error) {
@@ -2967,6 +3958,9 @@ func (a *PetApi) GetMultiServerPetInfo(ctx context.Context, petId int64, server 
 }
 
 // GetMultiServerPetInfoWithHTTPInfo Get multi-server pet info, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetMultiServerPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
 	params, err := a.getMultiServerPetInfoParams(ctx, petId, server, callOptions)
 	if err != nil {
@@ -3086,8 +4080,7 @@ func (a *PetApi) getMultiServerPetInfoParams(ctx context.Context, petId int64, s
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getMultiServerPetInfo",
-		urlTemplate:  "/pet/{petId}/multi",
+		metadata:     metadataPetApiGetMultiServerPetInfo,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -3106,6 +4099,9 @@ func (a *PetApi) getMultiServerPetInfoParams(ctx context.Context, petId int64, s
 // GetMultiServerPetInfoAsRequest builds the request of GetMultiServerPetInfo and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetMultiServerPetInfoAsRequest(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getMultiServerPetInfoParams(ctx, petId, server, callOptions)
 	if err != nil {
@@ -3117,6 +4113,9 @@ func (a *PetApi) GetMultiServerPetInfoAsRequest(ctx context.Context, petId int64
 // GetMultiServerPetInfoWithStreamingResponse performs the GetMultiServerPetInfo operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetMultiServerPetInfoWithStreamingResponse(ctx context.Context, petId int64, server GetMultiServerPetInfoServer, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getMultiServerPetInfoParams(ctx, petId, server, callOptions)
 	if err != nil {
@@ -3132,6 +4131,18 @@ func (a *PetApi) GetMultiServerPetInfoWithStreamingResponse(ctx context.Context,
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiGetPetAvatar is what the specification says about GetPetAvatar.
+var metadataPetApiGetPetAvatar = operationMetadata{
+	OperationID: "getPetAvatar",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}/avatar",
+	Tags:        []string{"pet"},
+	Summary:     "Get the pet's profile photo",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // GetPetAvatar Get the pet's profile photo
 // Returns the raw image bytes of the pet's current avatar.
 //
@@ -3143,6 +4154,9 @@ func (a *PetApi) GetMultiServerPetInfoWithStreamingResponse(ctx context.Context,
 //
 // The response body is returned unread as a *ByteStream: read it, then Close it
 // (Close aborts the connection, so close it when you stop early too).
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/{petId}/avatar
 func (a *PetApi) GetPetAvatar(ctx context.Context, petId int64, callOptions ...RequestOption) (*ByteStream, error) {
@@ -3160,6 +4174,9 @@ func (a *PetApi) GetPetAvatar(ctx context.Context, petId int64, callOptions ...R
 }
 
 // GetPetAvatarWithHTTPInfo Get the pet's profile photo, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
 	params, err := a.getPetAvatarParams(ctx, petId, callOptions)
 	if err != nil {
@@ -3218,8 +4235,7 @@ func (a *PetApi) getPetAvatarParams(ctx context.Context, petId int64, callOption
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getPetAvatar",
-		urlTemplate:  "/pet/{petId}/avatar",
+		metadata:     metadataPetApiGetPetAvatar,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -3238,12 +4254,27 @@ func (a *PetApi) getPetAvatarParams(ctx context.Context, petId int64, callOption
 // GetPetAvatarAsRequest builds the request of GetPetAvatar and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetAvatarAsRequest(ctx context.Context, petId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getPetAvatarParams(ctx, petId, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiGetPetAvatarThumbnail is what the specification says about GetPetAvatarThumbnail.
+var metadataPetApiGetPetAvatarThumbnail = operationMetadata{
+	OperationID: "getPetAvatarThumbnail",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}/avatar/thumbnail",
+	Tags:        []string{"pet"},
+	Summary:     "Get the pet's avatar thumbnail as base64",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
 }
 
 // GetPetAvatarThumbnail Get the pet's avatar thumbnail as base64
@@ -3253,7 +4284,12 @@ func (a *PetApi) GetPetAvatarAsRequest(ctx context.Context, petId int64, callOpt
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/{petId}/avatar/thumbnail
 func (a *PetApi) GetPetAvatarThumbnail(ctx context.Context, petId int64, callOptions ...RequestOption) ([]byte, error) {
@@ -3272,6 +4308,9 @@ func (a *PetApi) GetPetAvatarThumbnail(ctx context.Context, petId int64, callOpt
 }
 
 // GetPetAvatarThumbnailWithHTTPInfo Get the pet's avatar thumbnail as base64, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId int64, callOptions ...RequestOption) (_ *ApiResult[[]byte], callErr error) {
 	params, err := a.getPetAvatarThumbnailParams(ctx, petId, callOptions)
 	if err != nil {
@@ -3385,8 +4424,7 @@ func (a *PetApi) getPetAvatarThumbnailParams(ctx context.Context, petId int64, c
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getPetAvatarThumbnail",
-		urlTemplate:  "/pet/{petId}/avatar/thumbnail",
+		metadata:     metadataPetApiGetPetAvatarThumbnail,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -3405,6 +4443,9 @@ func (a *PetApi) getPetAvatarThumbnailParams(ctx context.Context, petId int64, c
 // GetPetAvatarThumbnailAsRequest builds the request of GetPetAvatarThumbnail and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetAvatarThumbnailAsRequest(ctx context.Context, petId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getPetAvatarThumbnailParams(ctx, petId, callOptions)
 	if err != nil {
@@ -3416,6 +4457,9 @@ func (a *PetApi) GetPetAvatarThumbnailAsRequest(ctx context.Context, petId int64
 // GetPetAvatarThumbnailWithStreamingResponse performs the GetPetAvatarThumbnail operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetAvatarThumbnailWithStreamingResponse(ctx context.Context, petId int64, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getPetAvatarThumbnailParams(ctx, petId, callOptions)
 	if err != nil {
@@ -3431,6 +4475,18 @@ func (a *PetApi) GetPetAvatarThumbnailWithStreamingResponse(ctx context.Context,
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiGetPetById is what the specification says about GetPetById.
+var metadataPetApiGetPetById = operationMetadata{
+	OperationID: "getPetById",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}",
+	Tags:        []string{"pet"},
+	Summary:     "Find pet by ID",
+	Deprecated:  true,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // GetPetById Find pet by ID
 // Returns a single pet
 //
@@ -3443,8 +4499,16 @@ func (a *PetApi) GetPetAvatarThumbnailWithStreamingResponse(ctx context.Context,
 // Example for `petId` — Any id of a list kept in C:\users\Nina or under */* (An id read from C:\users\Nina, whatever the type */* is): 7
 //
 // Declared errors:
+//
 //   - HTTP 400: *BadRequestException
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Deprecated: yes
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/{petId}
 //
@@ -3464,6 +4528,10 @@ func (a *PetApi) GetPetById(ctx context.Context, petId int64, server GetPetByIdS
 }
 
 // GetPetByIdWithHTTPInfo Find pet by ID, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Deprecated: yes
+//   - Security: petStoreBasic or petStoreBearer
 //
 // Deprecated: This operation is deprecated.
 func (a *PetApi) GetPetByIdWithHTTPInfo(ctx context.Context, petId int64, server GetPetByIdServer, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
@@ -3585,8 +4653,7 @@ func (a *PetApi) getPetByIdParams(ctx context.Context, petId int64, server GetPe
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getPetById",
-		urlTemplate:  "/pet/{petId}",
+		metadata:     metadataPetApiGetPetById,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -3606,6 +4673,10 @@ func (a *PetApi) getPetByIdParams(ctx context.Context, petId int64, server GetPe
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
 //
+//   - Tags: pet
+//   - Deprecated: yes
+//   - Security: petStoreBasic or petStoreBearer
+//
 // Deprecated: This operation is deprecated.
 func (a *PetApi) GetPetByIdAsRequest(ctx context.Context, petId int64, server GetPetByIdServer, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getPetByIdParams(ctx, petId, server, callOptions)
@@ -3618,6 +4689,10 @@ func (a *PetApi) GetPetByIdAsRequest(ctx context.Context, petId int64, server Ge
 // GetPetByIdWithStreamingResponse performs the GetPetById operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Deprecated: yes
+//   - Security: petStoreBasic or petStoreBearer
 //
 // Deprecated: This operation is deprecated.
 func (a *PetApi) GetPetByIdWithStreamingResponse(ctx context.Context, petId int64, server GetPetByIdServer, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
@@ -3635,11 +4710,26 @@ func (a *PetApi) GetPetByIdWithStreamingResponse(ctx context.Context, petId int6
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiGetPetByName is what the specification says about GetPetByName.
+var metadataPetApiGetPetByName = operationMetadata{
+	OperationID: "getPetByName",
+	Method:      "GET",
+	URLTemplate: "/pet/byName/{name}",
+	Tags:        []string{"pet"},
+	Summary:     "Look up a pet by name (simple string path param + required query)",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // GetPetByName Look up a pet by name (simple string path param + required query)
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/byName/{name}
 func (a *PetApi) GetPetByName(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*Pet, error) {
@@ -3657,6 +4747,9 @@ func (a *PetApi) GetPetByName(ctx context.Context, name string, options *opts.Ge
 }
 
 // GetPetByNameWithHTTPInfo Look up a pet by name (simple string path param + required query), with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetByNameWithHTTPInfo(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
 	params, err := a.getPetByNameParams(ctx, name, options, callOptions)
 	if err != nil {
@@ -3796,8 +4889,7 @@ func (a *PetApi) getPetByNameParams(ctx context.Context, name string, options *o
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getPetByName",
-		urlTemplate:  "/pet/byName/{name}",
+		metadata:     metadataPetApiGetPetByName,
 		order:        []string{"category"},
 		method:       "GET",
 		path:         path,
@@ -3816,6 +4908,9 @@ func (a *PetApi) getPetByNameParams(ctx context.Context, name string, options *o
 // GetPetByNameAsRequest builds the request of GetPetByName and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetByNameAsRequest(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getPetByNameParams(ctx, name, options, callOptions)
 	if err != nil {
@@ -3827,6 +4922,9 @@ func (a *PetApi) GetPetByNameAsRequest(ctx context.Context, name string, options
 // GetPetByNameWithStreamingResponse performs the GetPetByName operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetByNameWithStreamingResponse(ctx context.Context, name string, options *opts.GetPetByNameOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getPetByNameParams(ctx, name, options, callOptions)
 	if err != nil {
@@ -3842,11 +4940,26 @@ func (a *PetApi) GetPetByNameWithStreamingResponse(ctx context.Context, name str
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiGetPetByNote is what the specification says about GetPetByNote.
+var metadataPetApiGetPetByNote = operationMetadata{
+	OperationID: "getPetByNote",
+	Method:      "GET",
+	URLTemplate: "/pet/byNote",
+	Tags:        []string{"pet"},
+	Summary:     "Look up a pet by note (required query parameters whose value may be null)",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // GetPetByNote Look up a pet by note (required query parameters whose value may be null)
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/byNote
 func (a *PetApi) GetPetByNote(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*Pet, error) {
@@ -3864,6 +4977,9 @@ func (a *PetApi) GetPetByNote(ctx context.Context, options *opts.GetPetByNoteOpt
 }
 
 // GetPetByNoteWithHTTPInfo Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetByNoteWithHTTPInfo(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
 	params, err := a.getPetByNoteParams(ctx, options, callOptions)
 	if err != nil {
@@ -3997,8 +5113,7 @@ func (a *PetApi) getPetByNoteParams(ctx context.Context, options *opts.GetPetByN
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getPetByNote",
-		urlTemplate:  "/pet/byNote",
+		metadata:     metadataPetApiGetPetByNote,
 		order:        []string{"note", "rank"},
 		method:       "GET",
 		path:         path,
@@ -4017,6 +5132,9 @@ func (a *PetApi) getPetByNoteParams(ctx context.Context, options *opts.GetPetByN
 // GetPetByNoteAsRequest builds the request of GetPetByNote and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetByNoteAsRequest(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getPetByNoteParams(ctx, options, callOptions)
 	if err != nil {
@@ -4028,6 +5146,9 @@ func (a *PetApi) GetPetByNoteAsRequest(ctx context.Context, options *opts.GetPet
 // GetPetByNoteWithStreamingResponse performs the GetPetByNote operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetByNoteWithStreamingResponse(ctx context.Context, options *opts.GetPetByNoteOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getPetByNoteParams(ctx, options, callOptions)
 	if err != nil {
@@ -4043,6 +5164,18 @@ func (a *PetApi) GetPetByNoteWithStreamingResponse(ctx context.Context, options 
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiGetPetPassport is what the specification says about GetPetPassport.
+var metadataPetApiGetPetPassport = operationMetadata{
+	OperationID: "getPetPassport",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}/passport",
+	Tags:        []string{"pet"},
+	Summary:     "Get the pet's passport",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{"x-fern-availability": "\"beta\""},
+}
+
 // GetPetPassport Get the pet's passport
 // Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
 //
@@ -4050,7 +5183,14 @@ func (a *PetApi) GetPetByNoteWithStreamingResponse(ctx context.Context, options 
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
+//
+//   - Extensions: x-fern-availability="beta"
 //
 // GET /pet/{petId}/passport
 func (a *PetApi) GetPetPassport(ctx context.Context, petId int64, callOptions ...RequestOption) (*PetPassport, error) {
@@ -4068,6 +5208,10 @@ func (a *PetApi) GetPetPassport(ctx context.Context, petId int64, callOptions ..
 }
 
 // GetPetPassportWithHTTPInfo Get the pet's passport, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
+//   - Extensions: x-fern-availability="beta"
 func (a *PetApi) GetPetPassportWithHTTPInfo(ctx context.Context, petId int64, callOptions ...RequestOption) (_ *ApiResult[PetPassport], callErr error) {
 	params, err := a.getPetPassportParams(ctx, petId, callOptions)
 	if err != nil {
@@ -4181,8 +5325,7 @@ func (a *PetApi) getPetPassportParams(ctx context.Context, petId int64, callOpti
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getPetPassport",
-		urlTemplate:  "/pet/{petId}/passport",
+		metadata:     metadataPetApiGetPetPassport,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -4201,6 +5344,10 @@ func (a *PetApi) getPetPassportParams(ctx context.Context, petId int64, callOpti
 // GetPetPassportAsRequest builds the request of GetPetPassport and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
+//   - Extensions: x-fern-availability="beta"
 func (a *PetApi) GetPetPassportAsRequest(ctx context.Context, petId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getPetPassportParams(ctx, petId, callOptions)
 	if err != nil {
@@ -4212,6 +5359,10 @@ func (a *PetApi) GetPetPassportAsRequest(ctx context.Context, petId int64, callO
 // GetPetPassportWithStreamingResponse performs the GetPetPassport operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
+//   - Extensions: x-fern-availability="beta"
 func (a *PetApi) GetPetPassportWithStreamingResponse(ctx context.Context, petId int64, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getPetPassportParams(ctx, petId, callOptions)
 	if err != nil {
@@ -4227,6 +5378,18 @@ func (a *PetApi) GetPetPassportWithStreamingResponse(ctx context.Context, petId 
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiGetPetPhoto is what the specification says about GetPetPhoto.
+var metadataPetApiGetPetPhoto = operationMetadata{
+	OperationID: "getPetPhoto",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}/photos/{photoId}",
+	Tags:        []string{"pet"},
+	Summary:     "Get a photo or its metadata",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // GetPetPhoto Get a photo or its metadata
 // Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
 //
@@ -4238,6 +5401,9 @@ func (a *PetApi) GetPetPassportWithStreamingResponse(ctx context.Context, petId 
 //
 // The response body is returned unread as a *ByteStream: read it, then Close it
 // (Close aborts the connection, so close it when you stop early too).
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/{petId}/photos/{photoId}
 func (a *PetApi) GetPetPhoto(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error) {
@@ -4255,6 +5421,9 @@ func (a *PetApi) GetPetPhoto(ctx context.Context, petId int64, photoId int64, ca
 }
 
 // GetPetPhotoWithHTTPInfo Get a photo or its metadata, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetPhotoWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
 	params, err := a.getPetPhotoParams(ctx, petId, photoId, callOptions)
 	if err != nil {
@@ -4327,8 +5496,7 @@ func (a *PetApi) getPetPhotoParams(ctx context.Context, petId int64, photoId int
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getPetPhoto",
-		urlTemplate:  "/pet/{petId}/photos/{photoId}",
+		metadata:     metadataPetApiGetPetPhoto,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -4347,12 +5515,27 @@ func (a *PetApi) getPetPhotoParams(ctx context.Context, petId int64, photoId int
 // GetPetPhotoAsRequest builds the request of GetPetPhoto and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetPhotoAsRequest(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getPetPhotoParams(ctx, petId, photoId, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiGetPetPhotoJpeg is what the specification says about GetPetPhotoJpeg.
+var metadataPetApiGetPetPhotoJpeg = operationMetadata{
+	OperationID: "getPetPhoto_jpeg",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}/photos/{photoId}",
+	Tags:        []string{"pet"},
+	Summary:     "Get a photo or its metadata",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
 }
 
 // GetPetPhotoJpeg Get a photo or its metadata
@@ -4366,6 +5549,9 @@ func (a *PetApi) GetPetPhotoAsRequest(ctx context.Context, petId int64, photoId 
 //
 // The response body is returned unread as a *ByteStream: read it, then Close it
 // (Close aborts the connection, so close it when you stop early too).
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/{petId}/photos/{photoId}
 func (a *PetApi) GetPetPhotoJpeg(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error) {
@@ -4383,6 +5569,9 @@ func (a *PetApi) GetPetPhotoJpeg(ctx context.Context, petId int64, photoId int64
 }
 
 // GetPetPhotoJpegWithHTTPInfo Get a photo or its metadata, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetPhotoJpegWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
 	params, err := a.getPetPhotoJpegParams(ctx, petId, photoId, callOptions)
 	if err != nil {
@@ -4455,8 +5644,7 @@ func (a *PetApi) getPetPhotoJpegParams(ctx context.Context, petId int64, photoId
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getPetPhoto_jpeg",
-		urlTemplate:  "/pet/{petId}/photos/{photoId}",
+		metadata:     metadataPetApiGetPetPhotoJpeg,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -4475,12 +5663,27 @@ func (a *PetApi) getPetPhotoJpegParams(ctx context.Context, petId int64, photoId
 // GetPetPhotoJpegAsRequest builds the request of GetPetPhotoJpeg and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetPhotoJpegAsRequest(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getPetPhotoJpegParams(ctx, petId, photoId, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiGetPetPhotoPng is what the specification says about GetPetPhotoPng.
+var metadataPetApiGetPetPhotoPng = operationMetadata{
+	OperationID: "getPetPhoto_png",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}/photos/{photoId}",
+	Tags:        []string{"pet"},
+	Summary:     "Get a photo or its metadata",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
 }
 
 // GetPetPhotoPng Get a photo or its metadata
@@ -4494,6 +5697,9 @@ func (a *PetApi) GetPetPhotoJpegAsRequest(ctx context.Context, petId int64, phot
 //
 // The response body is returned unread as a *ByteStream: read it, then Close it
 // (Close aborts the connection, so close it when you stop early too).
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/{petId}/photos/{photoId}
 func (a *PetApi) GetPetPhotoPng(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*ByteStream, error) {
@@ -4511,6 +5717,9 @@ func (a *PetApi) GetPetPhotoPng(ctx context.Context, petId int64, photoId int64,
 }
 
 // GetPetPhotoPngWithHTTPInfo Get a photo or its metadata, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetPhotoPngWithHTTPInfo(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
 	params, err := a.getPetPhotoPngParams(ctx, petId, photoId, callOptions)
 	if err != nil {
@@ -4583,8 +5792,7 @@ func (a *PetApi) getPetPhotoPngParams(ctx context.Context, petId int64, photoId 
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getPetPhoto_png",
-		urlTemplate:  "/pet/{petId}/photos/{photoId}",
+		metadata:     metadataPetApiGetPetPhotoPng,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -4603,12 +5811,27 @@ func (a *PetApi) getPetPhotoPngParams(ctx context.Context, petId int64, photoId 
 // GetPetPhotoPngAsRequest builds the request of GetPetPhotoPng and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetPhotoPngAsRequest(ctx context.Context, petId int64, photoId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getPetPhotoPngParams(ctx, petId, photoId, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiGetPetSummary is what the specification says about GetPetSummary.
+var metadataPetApiGetPetSummary = operationMetadata{
+	OperationID: "getPetSummary",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}/summary/{asOf}",
+	Tags:        []string{"pet"},
+	Summary:     "Get a <plain> \"text\" summary & it's short",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
 }
 
 // GetPetSummary Get a <plain> \"text\" summary & it's short
@@ -4623,7 +5846,12 @@ func (a *PetApi) GetPetPhotoPngAsRequest(ctx context.Context, petId int64, photo
 // hello
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/{petId}/summary/{asOf}
 func (a *PetApi) GetPetSummary(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (string, error) {
@@ -4642,6 +5870,9 @@ func (a *PetApi) GetPetSummary(ctx context.Context, petId int64, asOf civil.Date
 }
 
 // GetPetSummaryWithHTTPInfo Get a <plain> \"text\" summary & it's short, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetSummaryWithHTTPInfo(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (_ *ApiResult[string], callErr error) {
 	params, err := a.getPetSummaryParams(ctx, petId, asOf, options, callOptions)
 	if err != nil {
@@ -4807,8 +6038,7 @@ func (a *PetApi) getPetSummaryParams(ctx context.Context, petId int64, asOf civi
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getPetSummary",
-		urlTemplate:  "/pet/{petId}/summary/{asOf}",
+		metadata:     metadataPetApiGetPetSummary,
 		order:        []string{"days"},
 		method:       "GET",
 		path:         path,
@@ -4827,6 +6057,9 @@ func (a *PetApi) getPetSummaryParams(ctx context.Context, petId int64, asOf civi
 // GetPetSummaryAsRequest builds the request of GetPetSummary and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetSummaryAsRequest(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getPetSummaryParams(ctx, petId, asOf, options, callOptions)
 	if err != nil {
@@ -4838,6 +6071,9 @@ func (a *PetApi) GetPetSummaryAsRequest(ctx context.Context, petId int64, asOf c
 // GetPetSummaryWithStreamingResponse performs the GetPetSummary operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetSummaryWithStreamingResponse(ctx context.Context, petId int64, asOf civil.Date, options *opts.GetPetSummaryOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getPetSummaryParams(ctx, petId, asOf, options, callOptions)
 	if err != nil {
@@ -4853,11 +6089,26 @@ func (a *PetApi) GetPetSummaryWithStreamingResponse(ctx context.Context, petId i
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiGetPetTag is what the specification says about GetPetTag.
+var metadataPetApiGetPetTag = operationMetadata{
+	OperationID: "getPetTag",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}/tag/{tagName}",
+	Tags:        []string{"pet"},
+	Summary:     "Get a tag for a pet",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // GetPetTag Get a tag for a pet
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/{petId}/tag/{tagName}
 func (a *PetApi) GetPetTag(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*Pet, error) {
@@ -4875,6 +6126,9 @@ func (a *PetApi) GetPetTag(ctx context.Context, petId int64, tagName string, opt
 }
 
 // GetPetTagWithHTTPInfo Get a tag for a pet, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
 	params, err := a.getPetTagParams(ctx, petId, tagName, options, callOptions)
 	if err != nil {
@@ -5097,8 +6351,7 @@ func (a *PetApi) getPetTagParams(ctx context.Context, petId int64, tagName strin
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getPetTag",
-		urlTemplate:  "/pet/{petId}/tag/{tagName}",
+		metadata:     metadataPetApiGetPetTag,
 		order:        []string{"colors", "sizes", "filter", "revision", "criteria", "criteriaCsv", "criteriaDeep", "fingerprint"},
 		method:       "GET",
 		path:         path,
@@ -5117,6 +6370,9 @@ func (a *PetApi) getPetTagParams(ctx context.Context, petId int64, tagName strin
 // GetPetTagAsRequest builds the request of GetPetTag and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetTagAsRequest(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getPetTagParams(ctx, petId, tagName, options, callOptions)
 	if err != nil {
@@ -5128,6 +6384,9 @@ func (a *PetApi) GetPetTagAsRequest(ctx context.Context, petId int64, tagName st
 // GetPetTagWithStreamingResponse performs the GetPetTag operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetPetTagWithStreamingResponse(ctx context.Context, petId int64, tagName string, options *opts.GetPetTagOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getPetTagParams(ctx, petId, tagName, options, callOptions)
 	if err != nil {
@@ -5143,11 +6402,26 @@ func (a *PetApi) GetPetTagWithStreamingResponse(ctx context.Context, petId int64
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiGetStagingPetInfo is what the specification says about GetStagingPetInfo.
+var metadataPetApiGetStagingPetInfo = operationMetadata{
+	OperationID: "getStagingPetInfo",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}/staging",
+	Tags:        []string{"pet"},
+	Summary:     "Get staging pet info",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // GetStagingPetInfo Get staging pet info
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param server: The server to send the request to, or nil for the default.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /pet/{petId}/staging
 func (a *PetApi) GetStagingPetInfo(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*Pet, error) {
@@ -5165,6 +6439,9 @@ func (a *PetApi) GetStagingPetInfo(ctx context.Context, petId int64, server GetS
 }
 
 // GetStagingPetInfoWithHTTPInfo Get staging pet info, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetStagingPetInfoWithHTTPInfo(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
 	params, err := a.getStagingPetInfoParams(ctx, petId, server, callOptions)
 	if err != nil {
@@ -5284,8 +6561,7 @@ func (a *PetApi) getStagingPetInfoParams(ctx context.Context, petId int64, serve
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getStagingPetInfo",
-		urlTemplate:  "/pet/{petId}/staging",
+		metadata:     metadataPetApiGetStagingPetInfo,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -5304,6 +6580,9 @@ func (a *PetApi) getStagingPetInfoParams(ctx context.Context, petId int64, serve
 // GetStagingPetInfoAsRequest builds the request of GetStagingPetInfo and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetStagingPetInfoAsRequest(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getStagingPetInfoParams(ctx, petId, server, callOptions)
 	if err != nil {
@@ -5315,6 +6594,9 @@ func (a *PetApi) GetStagingPetInfoAsRequest(ctx context.Context, petId int64, se
 // GetStagingPetInfoWithStreamingResponse performs the GetStagingPetInfo operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) GetStagingPetInfoWithStreamingResponse(ctx context.Context, petId int64, server GetStagingPetInfoServer, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getStagingPetInfoParams(ctx, petId, server, callOptions)
 	if err != nil {
@@ -5330,11 +6612,26 @@ func (a *PetApi) GetStagingPetInfoWithStreamingResponse(ctx context.Context, pet
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiListPetArchive is what the specification says about ListPetArchive.
+var metadataPetApiListPetArchive = operationMetadata{
+	OperationID: "listPetArchive",
+	Method:      "GET",
+	URLTemplate: "/pet/archive",
+	Tags:        []string{"pet"},
+	Summary:     "Lists archived pets; it looks paged, and the generator option says it is not",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // ListPetArchive Lists archived pets; it looks paged, and the generator option says it is not
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 //
 // GET /pet/archive
 func (a *PetApi) ListPetArchive(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (*PetArchivePage, error) {
@@ -5352,6 +6649,9 @@ func (a *PetApi) ListPetArchive(ctx context.Context, options *opts.ListPetArchiv
 }
 
 // ListPetArchiveWithHTTPInfo Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetArchiveWithHTTPInfo(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (_ *ApiResult[PetArchivePage], callErr error) {
 	params, err := a.listPetArchiveParams(ctx, options, callOptions)
 	if err != nil {
@@ -5460,8 +6760,7 @@ func (a *PetApi) listPetArchiveParams(ctx context.Context, options *opts.ListPet
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "listPetArchive",
-		urlTemplate:  "/pet/archive",
+		metadata:     metadataPetApiListPetArchive,
 		order:        []string{"cursor"},
 		method:       "GET",
 		path:         path,
@@ -5480,6 +6779,9 @@ func (a *PetApi) listPetArchiveParams(ctx context.Context, options *opts.ListPet
 // ListPetArchiveAsRequest builds the request of ListPetArchive and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetArchiveAsRequest(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.listPetArchiveParams(ctx, options, callOptions)
 	if err != nil {
@@ -5491,6 +6793,9 @@ func (a *PetApi) ListPetArchiveAsRequest(ctx context.Context, options *opts.List
 // ListPetArchiveWithStreamingResponse performs the ListPetArchive operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetArchiveWithStreamingResponse(ctx context.Context, options *opts.ListPetArchiveOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.listPetArchiveParams(ctx, options, callOptions)
 	if err != nil {
@@ -5506,11 +6811,26 @@ func (a *PetApi) ListPetArchiveWithStreamingResponse(ctx context.Context, option
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiListPetCatalog is what the specification says about ListPetCatalog.
+var metadataPetApiListPetCatalog = operationMetadata{
+	OperationID: "listPetCatalog",
+	Method:      "GET",
+	URLTemplate: "/pet/catalog",
+	Tags:        []string{"pet"},
+	Summary:     "Lists the pet catalog one page at a time with a next-cursor token",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // ListPetCatalog Lists the pet catalog one page at a time with a next-cursor token
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 //
 // GET /pet/catalog
 func (a *PetApi) ListPetCatalog(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (*PetCatalogPage, error) {
@@ -5528,6 +6848,9 @@ func (a *PetApi) ListPetCatalog(ctx context.Context, options *opts.ListPetCatalo
 }
 
 // ListPetCatalogWithHTTPInfo Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetCatalogWithHTTPInfo(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (_ *ApiResult[PetCatalogPage], callErr error) {
 	params, err := a.listPetCatalogParams(ctx, options, callOptions)
 	if err != nil {
@@ -5654,8 +6977,7 @@ func (a *PetApi) listPetCatalogParams(ctx context.Context, options *opts.ListPet
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "listPetCatalog",
-		urlTemplate:  "/pet/catalog",
+		metadata:     metadataPetApiListPetCatalog,
 		order:        []string{"bucket", "limit", "cursor"},
 		method:       "GET",
 		path:         path,
@@ -5674,6 +6996,9 @@ func (a *PetApi) listPetCatalogParams(ctx context.Context, options *opts.ListPet
 // ListPetCatalogAsRequest builds the request of ListPetCatalog and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetCatalogAsRequest(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.listPetCatalogParams(ctx, options, callOptions)
 	if err != nil {
@@ -5685,6 +7010,9 @@ func (a *PetApi) ListPetCatalogAsRequest(ctx context.Context, options *opts.List
 // ListPetCatalogWithStreamingResponse performs the ListPetCatalog operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetCatalogWithStreamingResponse(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.listPetCatalogParams(ctx, options, callOptions)
 	if err != nil {
@@ -5713,6 +7041,9 @@ func (a *PetApi) ListPetCatalogWithStreamingResponse(ctx context.Context, option
 // param options: The query, header, form and cookie parameters.
 // param callOptions: Per-call options, applied to every page request.
 //
+//   - Tags: pet
+//   - Security: petStoreBearer
+//
 // GET /pet/catalog
 func (a *PetApi) ListPetCatalogPages(ctx context.Context, options *opts.ListPetCatalogOptions, callOptions ...RequestOption) *Paginator[Pet, string] {
 	var base opts.ListPetCatalogOptions
@@ -5733,11 +7064,26 @@ func (a *PetApi) ListPetCatalogPages(ctx context.Context, options *opts.ListPetC
 		})
 }
 
+// metadataPetApiListPetEvents is what the specification says about ListPetEvents.
+var metadataPetApiListPetEvents = operationMetadata{
+	OperationID: "listPetEvents",
+	Method:      "GET",
+	URLTemplate: "/pet/events",
+	Tags:        []string{"pet"},
+	Summary:     "Lists pet events; only the generator option says it is paged",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // ListPetEvents Lists pet events; only the generator option says it is paged
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 //
 // GET /pet/events
 func (a *PetApi) ListPetEvents(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (*PetEventPage, error) {
@@ -5755,6 +7101,9 @@ func (a *PetApi) ListPetEvents(ctx context.Context, options *opts.ListPetEventsO
 }
 
 // ListPetEventsWithHTTPInfo Lists pet events; only the generator option says it is paged, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetEventsWithHTTPInfo(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (_ *ApiResult[PetEventPage], callErr error) {
 	params, err := a.listPetEventsParams(ctx, options, callOptions)
 	if err != nil {
@@ -5863,8 +7212,7 @@ func (a *PetApi) listPetEventsParams(ctx context.Context, options *opts.ListPetE
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "listPetEvents",
-		urlTemplate:  "/pet/events",
+		metadata:     metadataPetApiListPetEvents,
 		order:        []string{"since"},
 		method:       "GET",
 		path:         path,
@@ -5883,6 +7231,9 @@ func (a *PetApi) listPetEventsParams(ctx context.Context, options *opts.ListPetE
 // ListPetEventsAsRequest builds the request of ListPetEvents and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetEventsAsRequest(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.listPetEventsParams(ctx, options, callOptions)
 	if err != nil {
@@ -5894,6 +7245,9 @@ func (a *PetApi) ListPetEventsAsRequest(ctx context.Context, options *opts.ListP
 // ListPetEventsWithStreamingResponse performs the ListPetEvents operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetEventsWithStreamingResponse(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.listPetEventsParams(ctx, options, callOptions)
 	if err != nil {
@@ -5922,6 +7276,9 @@ func (a *PetApi) ListPetEventsWithStreamingResponse(ctx context.Context, options
 // param options: The query, header, form and cookie parameters.
 // param callOptions: Per-call options, applied to every page request.
 //
+//   - Tags: pet
+//   - Security: petStoreBearer
+//
 // GET /pet/events
 func (a *PetApi) ListPetEventsPages(ctx context.Context, options *opts.ListPetEventsOptions, callOptions ...RequestOption) *Paginator[string, string] {
 	var base opts.ListPetEventsOptions
@@ -5942,11 +7299,26 @@ func (a *PetApi) ListPetEventsPages(ctx context.Context, options *opts.ListPetEv
 		})
 }
 
+// metadataPetApiListPetFeed is what the specification says about ListPetFeed.
+var metadataPetApiListPetFeed = operationMetadata{
+	OperationID: "listPetFeed",
+	Method:      "GET",
+	URLTemplate: "/pet/feed",
+	Tags:        []string{"pet"},
+	Summary:     "Lists the pet feed one page at a time with a Link header",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // ListPetFeed Lists the pet feed one page at a time with a Link header
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 //
 // GET /pet/feed
 func (a *PetApi) ListPetFeed(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) ([]Pet, error) {
@@ -5965,6 +7337,9 @@ func (a *PetApi) ListPetFeed(ctx context.Context, options *opts.ListPetFeedOptio
 }
 
 // ListPetFeedWithHTTPInfo Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetFeedWithHTTPInfo(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) (*ApiResult[[]Pet], error) {
 	return a.fetchListPetFeedPage(ctx, options, nil, callOptions...)
 }
@@ -6080,8 +7455,7 @@ func (a *PetApi) listPetFeedParams(ctx context.Context, options *opts.ListPetFee
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "listPetFeed",
-		urlTemplate:  "/pet/feed",
+		metadata:     metadataPetApiListPetFeed,
 		order:        []string{"limit"},
 		method:       "GET",
 		path:         path,
@@ -6100,6 +7474,9 @@ func (a *PetApi) listPetFeedParams(ctx context.Context, options *opts.ListPetFee
 // ListPetFeedAsRequest builds the request of ListPetFeed and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetFeedAsRequest(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.listPetFeedParams(ctx, options, callOptions)
 	if err != nil {
@@ -6111,6 +7488,9 @@ func (a *PetApi) ListPetFeedAsRequest(ctx context.Context, options *opts.ListPet
 // ListPetFeedWithStreamingResponse performs the ListPetFeed operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetFeedWithStreamingResponse(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.listPetFeedParams(ctx, options, callOptions)
 	if err != nil {
@@ -6139,6 +7519,9 @@ func (a *PetApi) ListPetFeedWithStreamingResponse(ctx context.Context, options *
 // param options: The query, header, form and cookie parameters.
 // param callOptions: Per-call options, applied to every page request.
 //
+//   - Tags: pet
+//   - Security: petStoreBearer
+//
 // GET /pet/feed
 func (a *PetApi) ListPetFeedPages(ctx context.Context, options *opts.ListPetFeedOptions, callOptions ...RequestOption) *Paginator[Pet, NoCursor] {
 	return newLinkPaginator(a.config.BaseURL(), "/pet/feed",
@@ -6148,11 +7531,26 @@ func (a *PetApi) ListPetFeedPages(ctx context.Context, options *opts.ListPetFeed
 		func(body []Pet) []Pet { return body })
 }
 
+// metadataPetApiListPetMatches is what the specification says about ListPetMatches.
+var metadataPetApiListPetMatches = operationMetadata{
+	OperationID: "listPetMatches",
+	Method:      "GET",
+	URLTemplate: "/pet/matches",
+	Tags:        []string{"pet"},
+	Summary:     "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // ListPetMatches Finds pets and their owners; two lists make it ambiguous, so it is not paged
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 //
 // GET /pet/matches
 func (a *PetApi) ListPetMatches(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (*PetMatchPage, error) {
@@ -6170,6 +7568,9 @@ func (a *PetApi) ListPetMatches(ctx context.Context, options *opts.ListPetMatche
 }
 
 // ListPetMatchesWithHTTPInfo Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetMatchesWithHTTPInfo(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (_ *ApiResult[PetMatchPage], callErr error) {
 	params, err := a.listPetMatchesParams(ctx, options, callOptions)
 	if err != nil {
@@ -6278,8 +7679,7 @@ func (a *PetApi) listPetMatchesParams(ctx context.Context, options *opts.ListPet
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "listPetMatches",
-		urlTemplate:  "/pet/matches",
+		metadata:     metadataPetApiListPetMatches,
 		order:        []string{"cursor"},
 		method:       "GET",
 		path:         path,
@@ -6298,6 +7698,9 @@ func (a *PetApi) listPetMatchesParams(ctx context.Context, options *opts.ListPet
 // ListPetMatchesAsRequest builds the request of ListPetMatches and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetMatchesAsRequest(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.listPetMatchesParams(ctx, options, callOptions)
 	if err != nil {
@@ -6309,6 +7712,9 @@ func (a *PetApi) ListPetMatchesAsRequest(ctx context.Context, options *opts.List
 // ListPetMatchesWithStreamingResponse performs the ListPetMatches operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetMatchesWithStreamingResponse(ctx context.Context, options *opts.ListPetMatchesOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.listPetMatchesParams(ctx, options, callOptions)
 	if err != nil {
@@ -6324,11 +7730,26 @@ func (a *PetApi) ListPetMatchesWithStreamingResponse(ctx context.Context, option
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiListPetNextUrl is what the specification says about ListPetNextUrl.
+var metadataPetApiListPetNextUrl = operationMetadata{
+	OperationID: "listPetNextUrl",
+	Method:      "GET",
+	URLTemplate: "/pet/next",
+	Tags:        []string{"pet"},
+	Summary:     "Lists pets with the URL of the next page in the body",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // ListPetNextUrl Lists pets with the URL of the next page in the body
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 //
 // GET /pet/next
 func (a *PetApi) ListPetNextUrl(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*PetNextUrlPage, error) {
@@ -6346,6 +7767,9 @@ func (a *PetApi) ListPetNextUrl(ctx context.Context, options *opts.ListPetNextUr
 }
 
 // ListPetNextUrlWithHTTPInfo Lists pets with the URL of the next page in the body, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetNextUrlWithHTTPInfo(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*ApiResult[PetNextUrlPage], error) {
 	return a.fetchListPetNextUrlPage(ctx, options, nil, callOptions...)
 }
@@ -6461,8 +7885,7 @@ func (a *PetApi) listPetNextUrlParams(ctx context.Context, options *opts.ListPet
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "listPetNextUrl",
-		urlTemplate:  "/pet/next",
+		metadata:     metadataPetApiListPetNextUrl,
 		order:        []string{"limit"},
 		method:       "GET",
 		path:         path,
@@ -6481,6 +7904,9 @@ func (a *PetApi) listPetNextUrlParams(ctx context.Context, options *opts.ListPet
 // ListPetNextUrlAsRequest builds the request of ListPetNextUrl and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetNextUrlAsRequest(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.listPetNextUrlParams(ctx, options, callOptions)
 	if err != nil {
@@ -6492,6 +7918,9 @@ func (a *PetApi) ListPetNextUrlAsRequest(ctx context.Context, options *opts.List
 // ListPetNextUrlWithStreamingResponse performs the ListPetNextUrl operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetNextUrlWithStreamingResponse(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.listPetNextUrlParams(ctx, options, callOptions)
 	if err != nil {
@@ -6520,6 +7949,9 @@ func (a *PetApi) ListPetNextUrlWithStreamingResponse(ctx context.Context, option
 // param options: The query, header, form and cookie parameters.
 // param callOptions: Per-call options, applied to every page request.
 //
+//   - Tags: pet
+//   - Security: petStoreBearer
+//
 // GET /pet/next
 func (a *PetApi) ListPetNextUrlPages(ctx context.Context, options *opts.ListPetNextUrlOptions, callOptions ...RequestOption) *Paginator[Pet, NoCursor] {
 	return newNextURLPaginator(a.config.BaseURL(), "/pet/next",
@@ -6537,11 +7969,27 @@ func (a *PetApi) ListPetNextUrlPages(ctx context.Context, options *opts.ListPetN
 		})
 }
 
+// metadataPetApiListPetNotes is what the specification says about ListPetNotes.
+var metadataPetApiListPetNotes = operationMetadata{
+	OperationID: "listPetNotes",
+	Method:      "GET",
+	URLTemplate: "/pet/notes",
+	Tags:        []string{"pet"},
+	Summary:     "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{"x-fern-pagination": "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"},
+}
+
 // ListPetNotes Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
+//   - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
 //
 // GET /pet/notes
 func (a *PetApi) ListPetNotes(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (*PetNotePage, error) {
@@ -6559,6 +8007,10 @@ func (a *PetApi) ListPetNotes(ctx context.Context, options *opts.ListPetNotesOpt
 }
 
 // ListPetNotesWithHTTPInfo Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
+//   - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
 func (a *PetApi) ListPetNotesWithHTTPInfo(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (_ *ApiResult[PetNotePage], callErr error) {
 	params, err := a.listPetNotesParams(ctx, options, callOptions)
 	if err != nil {
@@ -6667,8 +8119,7 @@ func (a *PetApi) listPetNotesParams(ctx context.Context, options *opts.ListPetNo
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "listPetNotes",
-		urlTemplate:  "/pet/notes",
+		metadata:     metadataPetApiListPetNotes,
 		order:        []string{"pos"},
 		method:       "GET",
 		path:         path,
@@ -6687,6 +8138,10 @@ func (a *PetApi) listPetNotesParams(ctx context.Context, options *opts.ListPetNo
 // ListPetNotesAsRequest builds the request of ListPetNotes and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
+//   - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
 func (a *PetApi) ListPetNotesAsRequest(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.listPetNotesParams(ctx, options, callOptions)
 	if err != nil {
@@ -6698,6 +8153,10 @@ func (a *PetApi) ListPetNotesAsRequest(ctx context.Context, options *opts.ListPe
 // ListPetNotesWithStreamingResponse performs the ListPetNotes operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
+//   - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
 func (a *PetApi) ListPetNotesWithStreamingResponse(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.listPetNotesParams(ctx, options, callOptions)
 	if err != nil {
@@ -6726,6 +8185,10 @@ func (a *PetApi) ListPetNotesWithStreamingResponse(ctx context.Context, options 
 // param options: The query, header, form and cookie parameters.
 // param callOptions: Per-call options, applied to every page request.
 //
+//   - Tags: pet
+//   - Security: petStoreBearer
+//   - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+//
 // GET /pet/notes
 func (a *PetApi) ListPetNotesPages(ctx context.Context, options *opts.ListPetNotesOptions, callOptions ...RequestOption) *Paginator[string, string] {
 	var base opts.ListPetNotesOptions
@@ -6746,11 +8209,26 @@ func (a *PetApi) ListPetNotesPages(ctx context.Context, options *opts.ListPetNot
 		})
 }
 
+// metadataPetApiListPetOffsets is what the specification says about ListPetOffsets.
+var metadataPetApiListPetOffsets = operationMetadata{
+	OperationID: "listPetOffsets",
+	Method:      "GET",
+	URLTemplate: "/pet/offsets",
+	Tags:        []string{"pet"},
+	Summary:     "Lists pets by offset and limit; the list ends on an empty page",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // ListPetOffsets Lists pets by offset and limit; the list ends on an empty page
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 //
 // GET /pet/offsets
 func (a *PetApi) ListPetOffsets(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (*PetOffsetPage, error) {
@@ -6768,6 +8246,9 @@ func (a *PetApi) ListPetOffsets(ctx context.Context, options *opts.ListPetOffset
 }
 
 // ListPetOffsetsWithHTTPInfo Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetOffsetsWithHTTPInfo(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (_ *ApiResult[PetOffsetPage], callErr error) {
 	params, err := a.listPetOffsetsParams(ctx, options, callOptions)
 	if err != nil {
@@ -6885,8 +8366,7 @@ func (a *PetApi) listPetOffsetsParams(ctx context.Context, options *opts.ListPet
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "listPetOffsets",
-		urlTemplate:  "/pet/offsets",
+		metadata:     metadataPetApiListPetOffsets,
 		order:        []string{"offset", "limit"},
 		method:       "GET",
 		path:         path,
@@ -6905,6 +8385,9 @@ func (a *PetApi) listPetOffsetsParams(ctx context.Context, options *opts.ListPet
 // ListPetOffsetsAsRequest builds the request of ListPetOffsets and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetOffsetsAsRequest(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.listPetOffsetsParams(ctx, options, callOptions)
 	if err != nil {
@@ -6916,6 +8399,9 @@ func (a *PetApi) ListPetOffsetsAsRequest(ctx context.Context, options *opts.List
 // ListPetOffsetsWithStreamingResponse performs the ListPetOffsets operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetOffsetsWithStreamingResponse(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.listPetOffsetsParams(ctx, options, callOptions)
 	if err != nil {
@@ -6944,6 +8430,9 @@ func (a *PetApi) ListPetOffsetsWithStreamingResponse(ctx context.Context, option
 // param options: The query, header, form and cookie parameters.
 // param callOptions: Per-call options, applied to every page request.
 //
+//   - Tags: pet
+//   - Security: petStoreBearer
+//
 // GET /pet/offsets
 func (a *PetApi) ListPetOffsetsPages(ctx context.Context, options *opts.ListPetOffsetsOptions, callOptions ...RequestOption) *Paginator[Pet, int32] {
 	var base opts.ListPetOffsetsOptions
@@ -6962,11 +8451,26 @@ func (a *PetApi) ListPetOffsetsPages(ctx context.Context, options *opts.ListPetO
 		func(body PetOffsetPage) *bool { return pageFlag(body.HasMore) })
 }
 
+// metadataPetApiListPetPageNumbers is what the specification says about ListPetPageNumbers.
+var metadataPetApiListPetPageNumbers = operationMetadata{
+	OperationID: "listPetPageNumbers",
+	Method:      "GET",
+	URLTemplate: "/pet/pages",
+	Tags:        []string{"pet"},
+	Summary:     "Lists pets one numbered page at a time; the list ends on an empty page",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // ListPetPageNumbers Lists pets one numbered page at a time; the list ends on an empty page
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 //
 // GET /pet/pages
 func (a *PetApi) ListPetPageNumbers(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (*PetPageNumberPage, error) {
@@ -6984,6 +8488,9 @@ func (a *PetApi) ListPetPageNumbers(ctx context.Context, options *opts.ListPetPa
 }
 
 // ListPetPageNumbersWithHTTPInfo Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetPageNumbersWithHTTPInfo(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (_ *ApiResult[PetPageNumberPage], callErr error) {
 	params, err := a.listPetPageNumbersParams(ctx, options, callOptions)
 	if err != nil {
@@ -7101,8 +8608,7 @@ func (a *PetApi) listPetPageNumbersParams(ctx context.Context, options *opts.Lis
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "listPetPageNumbers",
-		urlTemplate:  "/pet/pages",
+		metadata:     metadataPetApiListPetPageNumbers,
 		order:        []string{"page", "per_page"},
 		method:       "GET",
 		path:         path,
@@ -7121,6 +8627,9 @@ func (a *PetApi) listPetPageNumbersParams(ctx context.Context, options *opts.Lis
 // ListPetPageNumbersAsRequest builds the request of ListPetPageNumbers and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetPageNumbersAsRequest(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.listPetPageNumbersParams(ctx, options, callOptions)
 	if err != nil {
@@ -7132,6 +8641,9 @@ func (a *PetApi) ListPetPageNumbersAsRequest(ctx context.Context, options *opts.
 // ListPetPageNumbersWithStreamingResponse performs the ListPetPageNumbers operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetPageNumbersWithStreamingResponse(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.listPetPageNumbersParams(ctx, options, callOptions)
 	if err != nil {
@@ -7161,6 +8673,9 @@ func (a *PetApi) ListPetPageNumbersWithStreamingResponse(ctx context.Context, op
 // param options: The query, header, form and cookie parameters.
 // param callOptions: Per-call options, applied to every page request.
 //
+//   - Tags: pet
+//   - Security: petStoreBearer
+//
 // GET /pet/pages
 func (a *PetApi) ListPetPageNumbersPages(ctx context.Context, options *opts.ListPetPageNumbersOptions, callOptions ...RequestOption) *Paginator[Pet, int32] {
 	var base opts.ListPetPageNumbersOptions
@@ -7179,11 +8694,26 @@ func (a *PetApi) ListPetPageNumbersPages(ctx context.Context, options *opts.List
 		func(body PetPageNumberPage) *bool { return pageFlag(body.HasMore) })
 }
 
+// metadataPetApiListPetsAfter is what the specification says about ListPetsAfter.
+var metadataPetApiListPetsAfter = operationMetadata{
+	OperationID: "listPetsAfter",
+	Method:      "GET",
+	URLTemplate: "/pet/after",
+	Tags:        []string{"pet"},
+	Summary:     "Lists pets after the id of the last one; the has_more flag says when the list ends",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // ListPetsAfter Lists pets after the id of the last one; the has_more flag says when the list ends
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 //
 // GET /pet/after
 func (a *PetApi) ListPetsAfter(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*PetAfterPage, error) {
@@ -7201,6 +8731,9 @@ func (a *PetApi) ListPetsAfter(ctx context.Context, options *opts.ListPetsAfterO
 }
 
 // ListPetsAfterWithHTTPInfo Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetsAfterWithHTTPInfo(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (_ *ApiResult[PetAfterPage], callErr error) {
 	params, err := a.listPetsAfterParams(ctx, options, callOptions)
 	if err != nil {
@@ -7318,8 +8851,7 @@ func (a *PetApi) listPetsAfterParams(ctx context.Context, options *opts.ListPets
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "listPetsAfter",
-		urlTemplate:  "/pet/after",
+		metadata:     metadataPetApiListPetsAfter,
 		order:        []string{"starting_after", "limit"},
 		method:       "GET",
 		path:         path,
@@ -7338,6 +8870,9 @@ func (a *PetApi) listPetsAfterParams(ctx context.Context, options *opts.ListPets
 // ListPetsAfterAsRequest builds the request of ListPetsAfter and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetsAfterAsRequest(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.listPetsAfterParams(ctx, options, callOptions)
 	if err != nil {
@@ -7349,6 +8884,9 @@ func (a *PetApi) ListPetsAfterAsRequest(ctx context.Context, options *opts.ListP
 // ListPetsAfterWithStreamingResponse performs the ListPetsAfter operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
 func (a *PetApi) ListPetsAfterWithStreamingResponse(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.listPetsAfterParams(ctx, options, callOptions)
 	if err != nil {
@@ -7377,6 +8915,9 @@ func (a *PetApi) ListPetsAfterWithStreamingResponse(ctx context.Context, options
 // param options: The query, header, form and cookie parameters.
 // param callOptions: Per-call options, applied to every page request.
 //
+//   - Tags: pet
+//   - Security: petStoreBearer
+//
 // GET /pet/after
 func (a *PetApi) ListPetsAfterPages(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) *Paginator[Pet, string] {
 	var base opts.ListPetsAfterOptions
@@ -7400,10 +8941,24 @@ func (a *PetApi) ListPetsAfterPages(ctx context.Context, options *opts.ListPetsA
 		})
 }
 
+// metadataPetApiPostNote is what the specification says about PostNote.
+var metadataPetApiPostNote = operationMetadata{
+	OperationID: "postNote",
+	Method:      "POST",
+	URLTemplate: "/notes",
+	Tags:        []string{"pet"},
+	Summary:     "Post a note in either JSON or XML",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // PostNote Post a note in either JSON or XML
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
 //
 // POST /notes
 func (a *PetApi) PostNote(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) error {
@@ -7416,6 +8971,8 @@ func (a *PetApi) PostNote(ctx context.Context, postNoteRequest PostNoteRequest, 
 }
 
 // PostNoteWithHTTPInfo Post a note in either JSON or XML, with its status code, headers and body.
+//
+//   - Tags: pet
 func (a *PetApi) PostNoteWithHTTPInfo(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.postNoteParams(ctx, postNoteRequest, callOptions)
 	if err != nil {
@@ -7457,8 +9014,7 @@ func (a *PetApi) postNoteParams(ctx context.Context, postNoteRequest PostNoteReq
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "postNote",
-		urlTemplate:  "/notes",
+		metadata:     metadataPetApiPostNote,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -7477,6 +9033,8 @@ func (a *PetApi) postNoteParams(ctx context.Context, postNoteRequest PostNoteReq
 // PostNoteAsRequest builds the request of PostNote and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
 func (a *PetApi) PostNoteAsRequest(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.postNoteParams(ctx, postNoteRequest, callOptions)
 	if err != nil {
@@ -7485,10 +9043,24 @@ func (a *PetApi) PostNoteAsRequest(ctx context.Context, postNoteRequest PostNote
 	return a.buildRequest(params)
 }
 
+// metadataPetApiPostNoteXml is what the specification says about PostNoteXml.
+var metadataPetApiPostNoteXml = operationMetadata{
+	OperationID: "postNote_xml",
+	Method:      "POST",
+	URLTemplate: "/notes",
+	Tags:        []string{"pet"},
+	Summary:     "Post a note in either JSON or XML",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // PostNoteXml Post a note in either JSON or XML
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
 //
 // POST /notes
 func (a *PetApi) PostNoteXml(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) error {
@@ -7501,6 +9073,8 @@ func (a *PetApi) PostNoteXml(ctx context.Context, postNoteRequest PostNoteReques
 }
 
 // PostNoteXmlWithHTTPInfo Post a note in either JSON or XML, with its status code, headers and body.
+//
+//   - Tags: pet
 func (a *PetApi) PostNoteXmlWithHTTPInfo(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.postNoteXmlParams(ctx, postNoteRequest, callOptions)
 	if err != nil {
@@ -7542,8 +9116,7 @@ func (a *PetApi) postNoteXmlParams(ctx context.Context, postNoteRequest PostNote
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "postNote_xml",
-		urlTemplate:  "/notes",
+		metadata:     metadataPetApiPostNoteXml,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -7562,12 +9135,26 @@ func (a *PetApi) postNoteXmlParams(ctx context.Context, postNoteRequest PostNote
 // PostNoteXmlAsRequest builds the request of PostNoteXml and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
 func (a *PetApi) PostNoteXmlAsRequest(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.postNoteXmlParams(ctx, postNoteRequest, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiReadPetAsMachine is what the specification says about ReadPetAsMachine.
+var metadataPetApiReadPetAsMachine = operationMetadata{
+	OperationID: "readPetAsMachine",
+	Method:      "GET",
+	URLTemplate: "/pet/{petId}/machine-read",
+	Tags:        []string{"pet"},
+	Summary:     "Reads a pet as a machine client",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "machineAuth", Scopes: []string{"pets:read"}}}},
+	Extensions:  map[string]string{},
 }
 
 // ReadPetAsMachine Reads a pet as a machine client
@@ -7579,7 +9166,12 @@ func (a *PetApi) PostNoteXmlAsRequest(ctx context.Context, postNoteRequest PostN
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: machineAuth (pets:read)
 //
 // GET /pet/{petId}/machine-read
 func (a *PetApi) ReadPetAsMachine(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (*Pet, error) {
@@ -7597,6 +9189,9 @@ func (a *PetApi) ReadPetAsMachine(ctx context.Context, petId int64, options *opt
 }
 
 // ReadPetAsMachineWithHTTPInfo Reads a pet as a machine client, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: machineAuth (pets:read)
 func (a *PetApi) ReadPetAsMachineWithHTTPInfo(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
 	params, err := a.readPetAsMachineParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -7710,8 +9305,7 @@ func (a *PetApi) readPetAsMachineParams(ctx context.Context, petId int64, option
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "readPetAsMachine",
-		urlTemplate:  "/pet/{petId}/machine-read",
+		metadata:     metadataPetApiReadPetAsMachine,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -7731,6 +9325,9 @@ func (a *PetApi) readPetAsMachineParams(ctx context.Context, petId int64, option
 // ReadPetAsMachineAsRequest builds the request of ReadPetAsMachine and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: machineAuth (pets:read)
 func (a *PetApi) ReadPetAsMachineAsRequest(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.readPetAsMachineParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -7742,6 +9339,9 @@ func (a *PetApi) ReadPetAsMachineAsRequest(ctx context.Context, petId int64, opt
 // ReadPetAsMachineWithStreamingResponse performs the ReadPetAsMachine operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: machineAuth (pets:read)
 func (a *PetApi) ReadPetAsMachineWithStreamingResponse(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.readPetAsMachineParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -7757,10 +9357,25 @@ func (a *PetApi) ReadPetAsMachineWithStreamingResponse(ctx context.Context, petI
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiRecordPetCatalogEntry is what the specification says about RecordPetCatalogEntry.
+var metadataPetApiRecordPetCatalogEntry = operationMetadata{
+	OperationID: "recordPetCatalogEntry",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/catalog-entries",
+	Tags:        []string{"pet"},
+	Summary:     "Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // RecordPetCatalogEntry Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /pet/{petId}/catalog-entries
 func (a *PetApi) RecordPetCatalogEntry(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) error {
@@ -7773,6 +9388,9 @@ func (a *PetApi) RecordPetCatalogEntry(ctx context.Context, petId int64, petStor
 }
 
 // RecordPetCatalogEntryWithHTTPInfo Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) RecordPetCatalogEntryWithHTTPInfo(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.recordPetCatalogEntryParams(ctx, petId, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions)
 	if err != nil {
@@ -7828,8 +9446,7 @@ func (a *PetApi) recordPetCatalogEntryParams(ctx context.Context, petId int64, p
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "recordPetCatalogEntry",
-		urlTemplate:  "/pet/{petId}/catalog-entries",
+		metadata:     metadataPetApiRecordPetCatalogEntry,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -7848,6 +9465,9 @@ func (a *PetApi) recordPetCatalogEntryParams(ctx context.Context, petId int64, p
 // RecordPetCatalogEntryAsRequest builds the request of RecordPetCatalogEntry and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) RecordPetCatalogEntryAsRequest(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.recordPetCatalogEntryParams(ctx, petId, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions)
 	if err != nil {
@@ -7856,11 +9476,26 @@ func (a *PetApi) RecordPetCatalogEntryAsRequest(ctx context.Context, petId int64
 	return a.buildRequest(params)
 }
 
+// metadataPetApiRegisterPetWebhook is what the specification says about RegisterPetWebhook.
+var metadataPetApiRegisterPetWebhook = operationMetadata{
+	OperationID: "registerPetWebhook",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/webhooks",
+	Tags:        []string{"pet"},
+	Summary:     "Registers a callback for a pet, with a uri query parameter and a required uri form field",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // RegisterPetWebhook Registers a callback for a pet, with a uri query parameter and a required uri form field
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /pet/{petId}/webhooks
 func (a *PetApi) RegisterPetWebhook(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) error {
@@ -7873,6 +9508,9 @@ func (a *PetApi) RegisterPetWebhook(ctx context.Context, petId int64, options *o
 }
 
 // RegisterPetWebhookWithHTTPInfo Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) RegisterPetWebhookWithHTTPInfo(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.registerPetWebhookParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -7959,8 +9597,7 @@ func (a *PetApi) registerPetWebhookParams(ctx context.Context, petId int64, opti
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "registerPetWebhook",
-		urlTemplate:  "/pet/{petId}/webhooks",
+		metadata:     metadataPetApiRegisterPetWebhook,
 		order:        []string{"callbackUri", "filter", "Url"},
 		method:       "POST",
 		path:         path,
@@ -7979,12 +9616,27 @@ func (a *PetApi) registerPetWebhookParams(ctx context.Context, petId int64, opti
 // RegisterPetWebhookAsRequest builds the request of RegisterPetWebhook and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) RegisterPetWebhookAsRequest(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.registerPetWebhookParams(ctx, petId, options, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiSchedulePetReminder is what the specification says about SchedulePetReminder.
+var metadataPetApiSchedulePetReminder = operationMetadata{
+	OperationID: "schedulePetReminder",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/reminder",
+	Tags:        []string{"pet"},
+	Summary:     "Schedule a reminder for a pet",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
 }
 
 // SchedulePetReminder Schedule a reminder for a pet
@@ -7994,7 +9646,12 @@ func (a *PetApi) RegisterPetWebhookAsRequest(ctx context.Context, petId int64, o
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /pet/{petId}/reminder
 func (a *PetApi) SchedulePetReminder(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) error {
@@ -8007,6 +9664,9 @@ func (a *PetApi) SchedulePetReminder(ctx context.Context, petId int64, options *
 }
 
 // SchedulePetReminderWithHTTPInfo Schedule a reminder for a pet, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) SchedulePetReminderWithHTTPInfo(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.schedulePetReminderParams(ctx, petId, options, petLabel, callOptions)
 	if err != nil {
@@ -8086,8 +9746,7 @@ func (a *PetApi) schedulePetReminderParams(ctx context.Context, petId int64, opt
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "schedulePetReminder",
-		urlTemplate:  "/pet/{petId}/reminder",
+		metadata:     metadataPetApiSchedulePetReminder,
 		order:        []string{"snoozeMinutes", "channel"},
 		method:       "POST",
 		path:         path,
@@ -8106,6 +9765,9 @@ func (a *PetApi) schedulePetReminderParams(ctx context.Context, petId int64, opt
 // SchedulePetReminderAsRequest builds the request of SchedulePetReminder and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) SchedulePetReminderAsRequest(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.schedulePetReminderParams(ctx, petId, options, petLabel, callOptions)
 	if err != nil {
@@ -8114,11 +9776,27 @@ func (a *PetApi) SchedulePetReminderAsRequest(ctx context.Context, petId int64, 
 	return a.buildRequest(params)
 }
 
+// metadataPetApiSearchPetsByOwner is what the specification says about SearchPetsByOwner.
+var metadataPetApiSearchPetsByOwner = operationMetadata{
+	OperationID: "searchPetsByOwner",
+	Method:      "GET",
+	URLTemplate: "/pet/search",
+	Tags:        []string{"pet"},
+	Summary:     "Searches pets by owner; a required query sits beside optional array filters, and the list is paged",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{"x-fern-pagination": "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"},
+}
+
 // SearchPetsByOwner Searches pets by owner; a required query sits beside optional array filters, and the list is paged
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
+//   - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
 //
 // GET /pet/search
 func (a *PetApi) SearchPetsByOwner(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*PetNotePage, error) {
@@ -8136,6 +9814,10 @@ func (a *PetApi) SearchPetsByOwner(ctx context.Context, options *opts.SearchPets
 }
 
 // SearchPetsByOwnerWithHTTPInfo Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
+//   - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
 func (a *PetApi) SearchPetsByOwnerWithHTTPInfo(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (_ *ApiResult[PetNotePage], callErr error) {
 	params, err := a.searchPetsByOwnerParams(ctx, options, callOptions)
 	if err != nil {
@@ -8286,8 +9968,7 @@ func (a *PetApi) searchPetsByOwnerParams(ctx context.Context, options *opts.Sear
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "searchPetsByOwner",
-		urlTemplate:  "/pet/search",
+		metadata:     metadataPetApiSearchPetsByOwner,
 		order:        []string{"owner", "tags", "ids", "owners", "cursor"},
 		method:       "GET",
 		path:         path,
@@ -8306,6 +9987,10 @@ func (a *PetApi) searchPetsByOwnerParams(ctx context.Context, options *opts.Sear
 // SearchPetsByOwnerAsRequest builds the request of SearchPetsByOwner and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
+//   - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
 func (a *PetApi) SearchPetsByOwnerAsRequest(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.searchPetsByOwnerParams(ctx, options, callOptions)
 	if err != nil {
@@ -8317,6 +10002,10 @@ func (a *PetApi) SearchPetsByOwnerAsRequest(ctx context.Context, options *opts.S
 // SearchPetsByOwnerWithStreamingResponse performs the SearchPetsByOwner operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBearer
+//   - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
 func (a *PetApi) SearchPetsByOwnerWithStreamingResponse(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.searchPetsByOwnerParams(ctx, options, callOptions)
 	if err != nil {
@@ -8345,6 +10034,10 @@ func (a *PetApi) SearchPetsByOwnerWithStreamingResponse(ctx context.Context, opt
 // param options: The query, header, form and cookie parameters.
 // param callOptions: Per-call options, applied to every page request.
 //
+//   - Tags: pet
+//   - Security: petStoreBearer
+//   - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+//
 // GET /pet/search
 func (a *PetApi) SearchPetsByOwnerPages(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) *Paginator[string, string] {
 	var base opts.SearchPetsByOwnerOptions
@@ -8365,6 +10058,18 @@ func (a *PetApi) SearchPetsByOwnerPages(ctx context.Context, options *opts.Searc
 		})
 }
 
+// metadataPetApiSetPetAvatar is what the specification says about SetPetAvatar.
+var metadataPetApiSetPetAvatar = operationMetadata{
+	OperationID: "setPetAvatar",
+	Method:      "PUT",
+	URLTemplate: "/pet/{petId}/avatar",
+	Tags:        []string{"pet"},
+	Summary:     "Set the pet's profile photo",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // SetPetAvatar Set the pet's profile photo
 // Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 //
@@ -8372,7 +10077,12 @@ func (a *PetApi) SearchPetsByOwnerPages(ctx context.Context, options *opts.Searc
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // PUT /pet/{petId}/avatar
 func (a *PetApi) SetPetAvatar(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) error {
@@ -8385,6 +10095,9 @@ func (a *PetApi) SetPetAvatar(ctx context.Context, petId int64, setPetAvatarRequ
 }
 
 // SetPetAvatarWithHTTPInfo Set the pet's profile photo, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) SetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.setPetAvatarParams(ctx, petId, setPetAvatarRequest, callOptions)
 	if err != nil {
@@ -8440,8 +10153,7 @@ func (a *PetApi) setPetAvatarParams(ctx context.Context, petId int64, setPetAvat
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "setPetAvatar",
-		urlTemplate:  "/pet/{petId}/avatar",
+		metadata:     metadataPetApiSetPetAvatar,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -8460,12 +10172,27 @@ func (a *PetApi) setPetAvatarParams(ctx context.Context, petId int64, setPetAvat
 // SetPetAvatarAsRequest builds the request of SetPetAvatar and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) SetPetAvatarAsRequest(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.setPetAvatarParams(ctx, petId, setPetAvatarRequest, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiSetPetAvatarJpeg is what the specification says about SetPetAvatarJpeg.
+var metadataPetApiSetPetAvatarJpeg = operationMetadata{
+	OperationID: "setPetAvatar_jpeg",
+	Method:      "PUT",
+	URLTemplate: "/pet/{petId}/avatar",
+	Tags:        []string{"pet"},
+	Summary:     "Set the pet's profile photo",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
 }
 
 // SetPetAvatarJpeg Set the pet's profile photo
@@ -8475,7 +10202,12 @@ func (a *PetApi) SetPetAvatarAsRequest(ctx context.Context, petId int64, setPetA
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // PUT /pet/{petId}/avatar
 func (a *PetApi) SetPetAvatarJpeg(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) error {
@@ -8488,6 +10220,9 @@ func (a *PetApi) SetPetAvatarJpeg(ctx context.Context, petId int64, body *BodySo
 }
 
 // SetPetAvatarJpegWithHTTPInfo Set the pet's profile photo, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) SetPetAvatarJpegWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.setPetAvatarJpegParams(ctx, petId, body, callOptions)
 	if err != nil {
@@ -8543,8 +10278,7 @@ func (a *PetApi) setPetAvatarJpegParams(ctx context.Context, petId int64, body *
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "setPetAvatar_jpeg",
-		urlTemplate:  "/pet/{petId}/avatar",
+		metadata:     metadataPetApiSetPetAvatarJpeg,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -8564,12 +10298,27 @@ func (a *PetApi) setPetAvatarJpegParams(ctx context.Context, petId int64, body *
 // SetPetAvatarJpegAsRequest builds the request of SetPetAvatarJpeg and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) SetPetAvatarJpegAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.setPetAvatarJpegParams(ctx, petId, body, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiSetPetAvatarPng is what the specification says about SetPetAvatarPng.
+var metadataPetApiSetPetAvatarPng = operationMetadata{
+	OperationID: "setPetAvatar_png",
+	Method:      "PUT",
+	URLTemplate: "/pet/{petId}/avatar",
+	Tags:        []string{"pet"},
+	Summary:     "Set the pet's profile photo",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
 }
 
 // SetPetAvatarPng Set the pet's profile photo
@@ -8579,7 +10328,12 @@ func (a *PetApi) SetPetAvatarJpegAsRequest(ctx context.Context, petId int64, bod
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // PUT /pet/{petId}/avatar
 func (a *PetApi) SetPetAvatarPng(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) error {
@@ -8592,6 +10346,9 @@ func (a *PetApi) SetPetAvatarPng(ctx context.Context, petId int64, body *BodySou
 }
 
 // SetPetAvatarPngWithHTTPInfo Set the pet's profile photo, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) SetPetAvatarPngWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.setPetAvatarPngParams(ctx, petId, body, callOptions)
 	if err != nil {
@@ -8647,8 +10404,7 @@ func (a *PetApi) setPetAvatarPngParams(ctx context.Context, petId int64, body *B
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "setPetAvatar_png",
-		urlTemplate:  "/pet/{petId}/avatar",
+		metadata:     metadataPetApiSetPetAvatarPng,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -8668,12 +10424,27 @@ func (a *PetApi) setPetAvatarPngParams(ctx context.Context, petId int64, body *B
 // SetPetAvatarPngAsRequest builds the request of SetPetAvatarPng and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) SetPetAvatarPngAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.setPetAvatarPngParams(ctx, petId, body, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiSetPetAvatarThumbnail is what the specification says about SetPetAvatarThumbnail.
+var metadataPetApiSetPetAvatarThumbnail = operationMetadata{
+	OperationID: "setPetAvatarThumbnail",
+	Method:      "PUT",
+	URLTemplate: "/pet/{petId}/avatar/thumbnail",
+	Tags:        []string{"pet"},
+	Summary:     "Set the pet's avatar thumbnail as base64",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
 }
 
 // SetPetAvatarThumbnail Set the pet's avatar thumbnail as base64
@@ -8683,7 +10454,12 @@ func (a *PetApi) SetPetAvatarPngAsRequest(ctx context.Context, petId int64, body
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // PUT /pet/{petId}/avatar/thumbnail
 func (a *PetApi) SetPetAvatarThumbnail(ctx context.Context, petId int64, setPetAvatarThumbnailRequest SetPetAvatarThumbnailRequest, callOptions ...RequestOption) error {
@@ -8696,6 +10472,9 @@ func (a *PetApi) SetPetAvatarThumbnail(ctx context.Context, petId int64, setPetA
 }
 
 // SetPetAvatarThumbnailWithHTTPInfo Set the pet's avatar thumbnail as base64, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) SetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId int64, setPetAvatarThumbnailRequest SetPetAvatarThumbnailRequest, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.setPetAvatarThumbnailParams(ctx, petId, setPetAvatarThumbnailRequest, callOptions)
 	if err != nil {
@@ -8751,8 +10530,7 @@ func (a *PetApi) setPetAvatarThumbnailParams(ctx context.Context, petId int64, s
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "setPetAvatarThumbnail",
-		urlTemplate:  "/pet/{petId}/avatar/thumbnail",
+		metadata:     metadataPetApiSetPetAvatarThumbnail,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -8771,12 +10549,27 @@ func (a *PetApi) setPetAvatarThumbnailParams(ctx context.Context, petId int64, s
 // SetPetAvatarThumbnailAsRequest builds the request of SetPetAvatarThumbnail and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) SetPetAvatarThumbnailAsRequest(ctx context.Context, petId int64, setPetAvatarThumbnailRequest SetPetAvatarThumbnailRequest, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.setPetAvatarThumbnailParams(ctx, petId, setPetAvatarThumbnailRequest, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiSetPetPreferences is what the specification says about SetPetPreferences.
+var metadataPetApiSetPetPreferences = operationMetadata{
+	OperationID: "setPetPreferences",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/preferences",
+	Tags:        []string{"pet"},
+	Summary:     "Update a pet's notification preferences",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
 }
 
 // SetPetPreferences Update a pet's notification preferences
@@ -8787,7 +10580,12 @@ func (a *PetApi) SetPetAvatarThumbnailAsRequest(ctx context.Context, petId int64
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /pet/{petId}/preferences
 func (a *PetApi) SetPetPreferences(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -8805,6 +10603,9 @@ func (a *PetApi) SetPetPreferences(ctx context.Context, petId int64, options *op
 }
 
 // SetPetPreferencesWithHTTPInfo Update a pet's notification preferences, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
 	params, err := a.setPetPreferencesParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -8973,8 +10774,7 @@ func (a *PetApi) setPetPreferencesParams(ctx context.Context, petId int64, optio
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "setPetPreferences",
-		urlTemplate:  "/pet/{petId}/preferences",
+		metadata:     metadataPetApiSetPetPreferences,
 		order:        []string{"nickname", "tags", "note", "renewalDate", "reminder", "intervalDays", "ratio", "urgent", "snooze", "route", "aliases", "limits", "labels"},
 		method:       "POST",
 		path:         path,
@@ -8993,6 +10793,9 @@ func (a *PetApi) setPetPreferencesParams(ctx context.Context, petId int64, optio
 // SetPetPreferencesAsRequest builds the request of SetPetPreferences and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) SetPetPreferencesAsRequest(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.setPetPreferencesParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -9004,6 +10807,9 @@ func (a *PetApi) SetPetPreferencesAsRequest(ctx context.Context, petId int64, op
 // SetPetPreferencesWithStreamingResponse performs the SetPetPreferences operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) SetPetPreferencesWithStreamingResponse(ctx context.Context, petId int64, options *opts.SetPetPreferencesOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.setPetPreferencesParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -9019,6 +10825,18 @@ func (a *PetApi) SetPetPreferencesWithStreamingResponse(ctx context.Context, pet
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiUpdatePet is what the specification says about UpdatePet.
+var metadataPetApiUpdatePet = operationMetadata{
+	OperationID: "updatePet",
+	Method:      "PUT",
+	URLTemplate: "/pet/{petId}",
+	Tags:        []string{"pet"},
+	Summary:     "Update an existing pet",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // UpdatePet Update an existing pet
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
@@ -9027,8 +10845,14 @@ func (a *PetApi) SetPetPreferencesWithStreamingResponse(ctx context.Context, pet
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 400: *BadRequestException
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // PUT /pet/{petId}
 func (a *PetApi) UpdatePet(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (*Pet, error) {
@@ -9046,6 +10870,9 @@ func (a *PetApi) UpdatePet(ctx context.Context, petId int64, pet Pet, callOption
 }
 
 // UpdatePetWithHTTPInfo Update an existing pet, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UpdatePetWithHTTPInfo(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (_ *ApiResult[Pet], callErr error) {
 	params, err := a.updatePetParams(ctx, petId, pet, callOptions)
 	if err != nil {
@@ -9159,8 +10986,7 @@ func (a *PetApi) updatePetParams(ctx context.Context, petId int64, pet Pet, call
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "updatePet",
-		urlTemplate:  "/pet/{petId}",
+		metadata:     metadataPetApiUpdatePet,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -9179,6 +11005,9 @@ func (a *PetApi) updatePetParams(ctx context.Context, petId int64, pet Pet, call
 // UpdatePetAsRequest builds the request of UpdatePet and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UpdatePetAsRequest(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.updatePetParams(ctx, petId, pet, callOptions)
 	if err != nil {
@@ -9190,6 +11019,9 @@ func (a *PetApi) UpdatePetAsRequest(ctx context.Context, petId int64, pet Pet, c
 // UpdatePetWithStreamingResponse performs the UpdatePet operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UpdatePetWithStreamingResponse(ctx context.Context, petId int64, pet Pet, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.updatePetParams(ctx, petId, pet, callOptions)
 	if err != nil {
@@ -9205,12 +11037,27 @@ func (a *PetApi) UpdatePetWithStreamingResponse(ctx context.Context, petId int64
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiUpdatePetProfile is what the specification says about UpdatePetProfile.
+var metadataPetApiUpdatePetProfile = operationMetadata{
+	OperationID: "updatePetProfile",
+	Method:      "PATCH",
+	URLTemplate: "/pet/{petId}/profile",
+	Tags:        []string{"pet"},
+	Summary:     "Update a part of a pet's profile",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // UpdatePetProfile Update a part of a pet's profile
 // A property that is left out keeps its value, and a property that is null is cleared.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param petId: ID of the pet to update (required)
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // PATCH /pet/{petId}/profile
 func (a *PetApi) UpdatePetProfile(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions ...RequestOption) error {
@@ -9223,6 +11070,9 @@ func (a *PetApi) UpdatePetProfile(ctx context.Context, petId int64, petProfileUp
 }
 
 // UpdatePetProfileWithHTTPInfo Update a part of a pet's profile, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UpdatePetProfileWithHTTPInfo(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.updatePetProfileParams(ctx, petId, petProfileUpdate, callOptions)
 	if err != nil {
@@ -9278,8 +11128,7 @@ func (a *PetApi) updatePetProfileParams(ctx context.Context, petId int64, petPro
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "updatePetProfile",
-		urlTemplate:  "/pet/{petId}/profile",
+		metadata:     metadataPetApiUpdatePetProfile,
 		order:        []string{},
 		method:       "PATCH",
 		path:         path,
@@ -9298,12 +11147,27 @@ func (a *PetApi) updatePetProfileParams(ctx context.Context, petId int64, petPro
 // UpdatePetProfileAsRequest builds the request of UpdatePetProfile and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UpdatePetProfileAsRequest(ctx context.Context, petId int64, petProfileUpdate PetProfileUpdate, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.updatePetProfileParams(ctx, petId, petProfileUpdate, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataPetApiUploadPetCertificate is what the specification says about UploadPetCertificate.
+var metadataPetApiUploadPetCertificate = operationMetadata{
+	OperationID: "uploadPetCertificate",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/certificate",
+	Tags:        []string{"pet"},
+	Summary:     "Upload the pet's adoption certificate",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
 }
 
 // UploadPetCertificate Upload the pet's adoption certificate
@@ -9314,7 +11178,12 @@ func (a *PetApi) UpdatePetProfileAsRequest(ctx context.Context, petId int64, pet
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /pet/{petId}/certificate
 func (a *PetApi) UploadPetCertificate(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -9332,6 +11201,9 @@ func (a *PetApi) UploadPetCertificate(ctx context.Context, petId int64, options 
 }
 
 // UploadPetCertificateWithHTTPInfo Upload the pet's adoption certificate, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
 	params, err := a.uploadPetCertificateParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -9455,8 +11327,7 @@ func (a *PetApi) uploadPetCertificateParams(ctx context.Context, petId int64, op
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "uploadPetCertificate",
-		urlTemplate:  "/pet/{petId}/certificate",
+		metadata:     metadataPetApiUploadPetCertificate,
 		order:        []string{"file"},
 		method:       "POST",
 		path:         path,
@@ -9475,6 +11346,9 @@ func (a *PetApi) uploadPetCertificateParams(ctx context.Context, petId int64, op
 // UploadPetCertificateAsRequest builds the request of UploadPetCertificate and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UploadPetCertificateAsRequest(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.uploadPetCertificateParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -9486,6 +11360,9 @@ func (a *PetApi) UploadPetCertificateAsRequest(ctx context.Context, petId int64,
 // UploadPetCertificateWithStreamingResponse performs the UploadPetCertificate operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UploadPetCertificateWithStreamingResponse(ctx context.Context, petId int64, options *opts.UploadPetCertificateOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.uploadPetCertificateParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -9501,6 +11378,18 @@ func (a *PetApi) UploadPetCertificateWithStreamingResponse(ctx context.Context, 
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiUploadPetDocument is what the specification says about UploadPetDocument.
+var metadataPetApiUploadPetDocument = operationMetadata{
+	OperationID: "uploadPetDocument",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/documents",
+	Tags:        []string{"pet"},
+	Summary:     "Attach a vet document or health record",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // UploadPetDocument Attach a vet document or health record
 // Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
 //
@@ -9509,7 +11398,12 @@ func (a *PetApi) UploadPetCertificateWithStreamingResponse(ctx context.Context, 
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /pet/{petId}/documents
 func (a *PetApi) UploadPetDocument(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -9527,6 +11421,9 @@ func (a *PetApi) UploadPetDocument(ctx context.Context, petId int64, options *op
 }
 
 // UploadPetDocumentWithHTTPInfo Attach a vet document or health record, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
 	params, err := a.uploadPetDocumentParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -9668,8 +11565,7 @@ func (a *PetApi) uploadPetDocumentParams(ctx context.Context, petId int64, optio
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "uploadPetDocument",
-		urlTemplate:  "/pet/{petId}/documents",
+		metadata:     metadataPetApiUploadPetDocument,
 		order:        []string{"file", "documentType", "notes", "isPrimary", "pageCount", "takenAt", "swatch"},
 		method:       "POST",
 		path:         path,
@@ -9688,6 +11584,9 @@ func (a *PetApi) uploadPetDocumentParams(ctx context.Context, petId int64, optio
 // UploadPetDocumentAsRequest builds the request of UploadPetDocument and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UploadPetDocumentAsRequest(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.uploadPetDocumentParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -9699,6 +11598,9 @@ func (a *PetApi) UploadPetDocumentAsRequest(ctx context.Context, petId int64, op
 // UploadPetDocumentWithStreamingResponse performs the UploadPetDocument operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UploadPetDocumentWithStreamingResponse(ctx context.Context, petId int64, options *opts.UploadPetDocumentOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.uploadPetDocumentParams(ctx, petId, options, callOptions)
 	if err != nil {
@@ -9714,6 +11616,18 @@ func (a *PetApi) UploadPetDocumentWithStreamingResponse(ctx context.Context, pet
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiUploadPetDocumentOctet is what the specification says about UploadPetDocumentOctet.
+var metadataPetApiUploadPetDocumentOctet = operationMetadata{
+	OperationID: "uploadPetDocument_octet",
+	Method:      "POST",
+	URLTemplate: "/pet/{petId}/documents",
+	Tags:        []string{"pet"},
+	Summary:     "Attach a vet document or health record",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // UploadPetDocumentOctet Attach a vet document or health record
 // Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
 //
@@ -9721,7 +11635,12 @@ func (a *PetApi) UploadPetDocumentWithStreamingResponse(ctx context.Context, pet
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: pet
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /pet/{petId}/documents
 func (a *PetApi) UploadPetDocumentOctet(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -9739,6 +11658,9 @@ func (a *PetApi) UploadPetDocumentOctet(ctx context.Context, petId int64, body *
 }
 
 // UploadPetDocumentOctetWithHTTPInfo Attach a vet document or health record, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UploadPetDocumentOctetWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
 	params, err := a.uploadPetDocumentOctetParams(ctx, petId, body, callOptions)
 	if err != nil {
@@ -9852,8 +11774,7 @@ func (a *PetApi) uploadPetDocumentOctetParams(ctx context.Context, petId int64, 
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "uploadPetDocument_octet",
-		urlTemplate:  "/pet/{petId}/documents",
+		metadata:     metadataPetApiUploadPetDocumentOctet,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -9873,6 +11794,9 @@ func (a *PetApi) uploadPetDocumentOctetParams(ctx context.Context, petId int64, 
 // UploadPetDocumentOctetAsRequest builds the request of UploadPetDocumentOctet and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UploadPetDocumentOctetAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.uploadPetDocumentOctetParams(ctx, petId, body, callOptions)
 	if err != nil {
@@ -9884,6 +11808,9 @@ func (a *PetApi) UploadPetDocumentOctetAsRequest(ctx context.Context, petId int6
 // UploadPetDocumentOctetWithStreamingResponse performs the UploadPetDocumentOctet operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UploadPetDocumentOctetWithStreamingResponse(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.uploadPetDocumentOctetParams(ctx, petId, body, callOptions)
 	if err != nil {
@@ -9899,6 +11826,18 @@ func (a *PetApi) UploadPetDocumentOctetWithStreamingResponse(ctx context.Context
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataPetApiUploadPetScan is what the specification says about UploadPetScan.
+var metadataPetApiUploadPetScan = operationMetadata{
+	OperationID: "uploadPetScan",
+	Method:      "PUT",
+	URLTemplate: "/pet/{petId}/scan",
+	Tags:        []string{"pet"},
+	Summary:     "Upload a scan of the pet's paperwork",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // UploadPetScan Upload a scan of the pet's paperwork
 // Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
 //
@@ -9911,6 +11850,9 @@ func (a *PetApi) UploadPetDocumentOctetWithStreamingResponse(ctx context.Context
 //
 // The response body is returned unread as a *ByteStream: read it, then Close it
 // (Close aborts the connection, so close it when you stop early too).
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 //
 // PUT /pet/{petId}/scan
 func (a *PetApi) UploadPetScan(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ByteStream, error) {
@@ -9928,6 +11870,9 @@ func (a *PetApi) UploadPetScan(ctx context.Context, petId int64, body *BodySourc
 }
 
 // UploadPetScanWithHTTPInfo Upload a scan of the pet's paperwork, with its status code, headers and body.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UploadPetScanWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[ByteStream], callErr error) {
 	params, err := a.uploadPetScanParams(ctx, petId, body, callOptions)
 	if err != nil {
@@ -10031,8 +11976,7 @@ func (a *PetApi) uploadPetScanParams(ctx context.Context, petId int64, body *Bod
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "uploadPetScan",
-		urlTemplate:  "/pet/{petId}/scan",
+		metadata:     metadataPetApiUploadPetScan,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -10052,6 +11996,9 @@ func (a *PetApi) uploadPetScanParams(ctx context.Context, petId int64, body *Bod
 // UploadPetScanAsRequest builds the request of UploadPetScan and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: pet
+//   - Security: petStoreBasic or petStoreBearer
 func (a *PetApi) UploadPetScanAsRequest(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.uploadPetScanParams(ctx, petId, body, callOptions)
 	if err != nil {

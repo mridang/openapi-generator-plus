@@ -22,12 +22,26 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
       schemeAuthenticators: schemeAuthenticators)
   }
 
+  /* What the specification says about createAdoption. */
+  private static let createAdoptionMetadata = OperationMetadata(
+    operationId: "createAdoption",
+    method: "POST",
+    urlTemplate: "/adoptions",
+    tags: ["adoptions", "pet"],
+    summary: "Create an adoption request",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "adoptionAuth", scopes: ["adoptions:write"])]],
+    extensions: [:])
+
   /// Create an adoption request
   /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
   ///
   /// - Parameters:
   ///   - adoption: The request body.
   ///   - options: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   public func createAdoption(adoption: Adoption, options: CreateAdoptionOptions? = nil) async throws
     -> Adoption
   {
@@ -44,6 +58,9 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   }
 
   /// Create an adoption request, with its status code, headers and body.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   public func createAdoptionWithHTTPInfo(adoption: Adoption, options: CreateAdoptionOptions? = nil)
     async throws -> ApiResult<Adoption>
   {
@@ -66,7 +83,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     let requestBody: Any? = adoption
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "POST",
+        method: Self.createAdoptionMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -76,8 +93,9 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
         returnType: "Adoption",
         auth: schemeAuthenticator(["adoptionAuth"], scopes: ["adoptionAuth": ["adoptions:write"]]),
         operation: "AdoptionsApi.createAdoption",
-        operationId: "createAdoption",
-        urlTemplate: "/adoptions",
+        operationId: Self.createAdoptionMetadata.operationId,
+        urlTemplate: Self.createAdoptionMetadata.urlTemplate,
+        metadata: Self.createAdoptionMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -92,6 +110,9 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   /// Builds the request of createAdoption and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   public func createAdoptionAsRequest(adoption: Adoption, options: CreateAdoptionOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -101,11 +122,33 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   /// Performs the createAdoption operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
   public func createAdoptionWithStreamingResponse(
     adoption: Adoption, options: CreateAdoptionOptions? = nil
   ) async throws -> ByteStream {
     return try await openedStream(createAdoptionParams(adoption: adoption, options: options))
   }
+
+  /* What the specification says about findPetsByStatus. */
+  private static let findPetsByStatusMetadata = OperationMetadata(
+    operationId: "findPetsByStatus",
+    method: "GET",
+    urlTemplate: "/pet/findByStatus",
+    tags: ["pet", "adoptions"],
+    summary: "Finds Pets by status",
+    deprecated: true,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [
+      "x-speakeasy-deprecation-message": "\"Listing by status moved to the paged catalog\"",
+      "x-speakeasy-deprecation-replacement": "\"listPetCatalog\"",
+      "x-ms-deprecation":
+        "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}",
+    ])
 
   /// Finds Pets by status
   /// See https://example.com/docs/filtering Find out more about filtering
@@ -115,6 +158,11 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -138,6 +186,11 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -197,7 +250,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.findPetsByStatusMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -207,8 +260,9 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
         returnType: "[Pet]",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "AdoptionsApi.findPetsByStatus",
-        operationId: "findPetsByStatus",
-        urlTemplate: "/pet/findByStatus",
+        operationId: Self.findPetsByStatusMetadata.operationId,
+        urlTemplate: Self.findPetsByStatusMetadata.urlTemplate,
+        metadata: Self.findPetsByStatusMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -223,6 +277,11 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   /// Builds the request of findPetsByStatus and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -240,6 +299,11 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``BadRequestException`` on HTTP 400
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
   @available(
     *, deprecated,
     message:
@@ -251,6 +315,17 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     return try await openedStream(findPetsByStatusParams(options: options))
   }
 
+  /* What the specification says about getAdoption. */
+  private static let getAdoptionMetadata = OperationMetadata(
+    operationId: "getAdoption",
+    method: "GET",
+    urlTemplate: "/adoptions/{adoptionId}",
+    tags: ["adoptions"],
+    summary: "Fetch the decision on an adoption",
+    deprecated: false,
+    security: [[SecurityRequirement(scheme: "adoptionClientAuth", scopes: ["adoptions:read"])]],
+    extensions: [:])
+
   /// Fetch the decision on an adoption
   /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
   ///
@@ -260,6 +335,9 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: adoptions
+  /// - Security: adoptionClientAuth (adoptions:read)
   public func getAdoption(adoptionId: UUID, options: GetAdoptionOptions? = nil) async throws
     -> AdoptionResult
   {
@@ -279,6 +357,9 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: adoptions
+  /// - Security: adoptionClientAuth (adoptions:read)
   public func getAdoptionWithHTTPInfo(adoptionId: UUID, options: GetAdoptionOptions? = nil)
     async throws -> ApiResult<AdoptionResult>
   {
@@ -322,7 +403,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.getAdoptionMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -333,8 +414,9 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
         auth: schemeAuthenticator(
           ["adoptionClientAuth"], scopes: ["adoptionClientAuth": ["adoptions:read"]]),
         operation: "AdoptionsApi.getAdoption",
-        operationId: "getAdoption",
-        urlTemplate: "/adoptions/{adoptionId}",
+        operationId: Self.getAdoptionMetadata.operationId,
+        urlTemplate: Self.getAdoptionMetadata.urlTemplate,
+        metadata: Self.getAdoptionMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -349,6 +431,9 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   /// Builds the request of getAdoption and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: adoptions
+  /// - Security: adoptionClientAuth (adoptions:read)
   public func getAdoptionAsRequest(adoptionId: UUID, options: GetAdoptionOptions? = nil)
     async throws -> BuiltRequest
   {
@@ -361,11 +446,28 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: adoptions
+  /// - Security: adoptionClientAuth (adoptions:read)
   public func getAdoptionWithStreamingResponse(adoptionId: UUID, options: GetAdoptionOptions? = nil)
     async throws -> ByteStream
   {
     return try await openedStream(getAdoptionParams(adoptionId: adoptionId, options: options))
   }
+
+  /* What the specification says about uploadAdoptionContract. */
+  private static let uploadAdoptionContractMetadata = OperationMetadata(
+    operationId: "uploadAdoptionContract",
+    method: "PUT",
+    urlTemplate: "/adoptions/{adoptionId}/contract",
+    tags: ["adoptions"],
+    summary: "Upload the signed adoption contract",
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: "petStoreBasic", scopes: [])],
+      [SecurityRequirement(scheme: "petStoreBearer", scopes: [])],
+    ],
+    extensions: [:])
 
   /// Upload the signed adoption contract
   ///
@@ -376,6 +478,9 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: adoptions
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadAdoptionContract(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions? = nil
   ) async throws {
@@ -388,6 +493,9 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundException`` on HTTP 404
+  ///
+  /// - Tags: adoptions
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadAdoptionContractWithHTTPInfo(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions? = nil
   ) async throws -> ApiResult<Void> {
@@ -420,7 +528,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     let requestBody: Any? = body
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "PUT",
+        method: Self.uploadAdoptionContractMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -430,8 +538,9 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
         returnType: "",
         auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
         operation: "AdoptionsApi.uploadAdoptionContract",
-        operationId: "uploadAdoptionContract",
-        urlTemplate: "/adoptions/{adoptionId}/contract",
+        operationId: Self.uploadAdoptionContractMetadata.operationId,
+        urlTemplate: Self.uploadAdoptionContractMetadata.urlTemplate,
+        metadata: Self.uploadAdoptionContractMetadata,
         rawBody: true,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
@@ -447,6 +556,9 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   /// Builds the request of uploadAdoptionContract and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: adoptions
+  /// - Security: petStoreBasic or petStoreBearer
   public func uploadAdoptionContractAsRequest(
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions? = nil
   ) async throws -> BuiltRequest {

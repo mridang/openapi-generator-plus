@@ -64,351 +64,729 @@ func NewStoreApi(apiClient ApiClient, config *Configuration, authenticator Authe
 // on it instead of the struct to substitute a fake in your own tests.
 type StoreApiInterface interface {
 	// The AUDITR153 operation.
+	//
+	//   - Tags: store
 	AUDITR153(ctx context.Context, callOptions ...RequestOption) error
 	// The AUDITR153 operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	AUDITR153WithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The AUDITR153 operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	AUDITR153AsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AuditShelves operation.
+	//
+	//   - Tags: store
 	AuditShelves(ctx context.Context, callOptions ...RequestOption) (*AuditShelvesResponse, error)
 	// The AuditShelves operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	AuditShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[AuditShelvesResponse], error)
 	// The AuditShelves operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	AuditShelvesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The AuditShelves operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	AuditShelvesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The CountShelves operation.
+	//
+	//   - Tags: store
 	CountShelves(ctx context.Context, callOptions ...RequestOption) (*CountShelvesResponse, error)
 	// The CountShelves operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	CountShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[CountShelvesResponse], error)
 	// The CountShelves operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	CountShelvesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The CountShelves operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	CountShelvesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The CreateAccount operation.
+	//
+	//   - Tags: store
+	//   - Extensions: x-fern-retries={"disabled":true}
 	CreateAccount(ctx context.Context, account Account, callOptions ...RequestOption) (*Account, error)
 	// The CreateAccount operation with its status code, headers and body.
+	//
+	//   - Tags: store
+	//   - Extensions: x-fern-retries={"disabled":true}
 	CreateAccountWithHTTPInfo(ctx context.Context, account Account, callOptions ...RequestOption) (*ApiResult[Account], error)
 	// The CreateAccount operation as a finished request that is not sent.
+	//
+	//   - Tags: store
+	//   - Extensions: x-fern-retries={"disabled":true}
 	CreateAccountAsRequest(ctx context.Context, account Account, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The CreateAccount operation with its response body as an unread stream.
+	//
+	//   - Tags: store
+	//   - Extensions: x-fern-retries={"disabled":true}
 	CreateAccountWithStreamingResponse(ctx context.Context, account Account, callOptions ...RequestOption) (*ByteStream, error)
 	// The DeleteOrder operation.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	DeleteOrder(ctx context.Context, orderId int64, callOptions ...RequestOption) error
 	// The DeleteOrder operation with its status code, headers and body.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	DeleteOrderWithHTTPInfo(ctx context.Context, orderId int64, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The DeleteOrder operation as a finished request that is not sent.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	DeleteOrderAsRequest(ctx context.Context, orderId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ExportOrderLines operation as a stream; it has no buffered form.
+	//
+	//   - Tags: store
 	ExportOrderLinesStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
 	// The ExportOrderLines operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	ExportOrderLinesStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ExportOrderParts operation as a stream; it has no buffered form.
+	//
+	//   - Tags: store
 	ExportOrderPartsStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
 	// The ExportOrderParts operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	ExportOrderPartsStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ExportOrders operation as a stream; it has no buffered form.
+	//
+	//   - Tags: store
 	ExportOrdersStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
 	// The ExportOrders operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	ExportOrdersStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ExportOrdersSequence operation as a stream; it has no buffered form.
+	//
+	//   - Tags: store
 	ExportOrdersSequenceStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
 	// The ExportOrdersSequence operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	ExportOrdersSequenceStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ExportShelves operation.
+	//
+	//   - Tags: store
 	ExportShelves(ctx context.Context, callOptions ...RequestOption) (*ExportShelvesResponse, error)
 	// The ExportShelves operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	ExportShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[ExportShelvesResponse], error)
 	// The ExportShelves operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	ExportShelvesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ExportShelves operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	ExportShelvesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The FollowOrders operation.
+	//
+	//   - Tags: store
 	FollowOrders(ctx context.Context, callOptions ...RequestOption) (*Order, error)
 	// The FollowOrders operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	FollowOrdersWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[Order], error)
 	// The FollowOrders operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	FollowOrdersAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The FollowOrders operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	FollowOrdersWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The FollowOrders operation as a stream; it has no buffered form.
+	//
+	//   - Tags: store
 	FollowOrdersStream(ctx context.Context, callOptions ...RequestOption) (*SseStream[Order], error)
 	// The FollowOrders operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	FollowOrdersStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetAuditTrail operation.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBearer and apiKeyHeader
 	GetAuditTrail(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	// The GetAuditTrail operation with its status code, headers and body.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBearer and apiKeyHeader
 	GetAuditTrailWithHTTPInfo(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
 	// The GetAuditTrail operation as a finished request that is not sent.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBearer and apiKeyHeader
 	GetAuditTrailAsRequest(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetAuditTrail operation with its response body as an unread stream.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBearer and apiKeyHeader
 	GetAuditTrailWithStreamingResponse(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetBySwatch operation.
+	//
+	//   - Tags: store
 	GetBySwatch(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*Category, error)
 	// The GetBySwatch operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetBySwatchWithHTTPInfo(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*ApiResult[Category], error)
 	// The GetBySwatch operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetBySwatchAsRequest(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetBySwatch operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetBySwatchWithStreamingResponse(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetDefaults operation.
+	//
+	//   - Tags: store
 	GetDefaults(ctx context.Context, callOptions ...RequestOption) (*Defaults, error)
 	// The GetDefaults operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetDefaultsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[Defaults], error)
 	// The GetDefaults operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetDefaultsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetDefaults operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetDefaultsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetDepartment operation.
+	//
+	//   - Tags: store
 	GetDepartment(ctx context.Context, callOptions ...RequestOption) (*Department, error)
 	// The GetDepartment operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetDepartmentWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[Department], error)
 	// The GetDepartment operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetDepartmentAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetDepartment operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetDepartmentWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetGroupedCategories operation.
+	//
+	//   - Tags: store
 	GetGroupedCategories(ctx context.Context, callOptions ...RequestOption) ([]map[string]Category, error)
 	// The GetGroupedCategories operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetGroupedCategoriesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[[]map[string]Category], error)
 	// The GetGroupedCategories operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetGroupedCategoriesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetGroupedCategories operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetGroupedCategoriesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetInventory operation.
+	//
+	//   - Tags: store
 	GetInventory(ctx context.Context, callOptions ...RequestOption) (map[string]int32, error)
 	// The GetInventory operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetInventoryWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[map[string]int32], error)
 	// The GetInventory operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetInventoryAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetInventory operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetInventoryWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetLedgerEntry operation.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	GetLedgerEntry(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	// The GetLedgerEntry operation with its status code, headers and body.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	GetLedgerEntryWithHTTPInfo(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
 	// The GetLedgerEntry operation as a finished request that is not sent.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	GetLedgerEntryAsRequest(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetLedgerEntry operation with its response body as an unread stream.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	GetLedgerEntryWithStreamingResponse(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetMatrix operation.
+	//
+	//   - Tags: store
 	GetMatrix(ctx context.Context, callOptions ...RequestOption) ([][]int32, error)
 	// The GetMatrix operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetMatrixWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[[][]int32], error)
 	// The GetMatrix operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetMatrixAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetMatrix operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetMatrixWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetMemo operation.
+	//
+	//   - Tags: store
 	GetMemo(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (*Memo, error)
 	// The GetMemo operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetMemoWithHTTPInfo(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (*ApiResult[Memo], error)
 	// The GetMemo operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetMemoAsRequest(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetMemo operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetMemoWithStreamingResponse(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetNativeAmount operation.
+	//
+	//   - Tags: store
 	GetNativeAmount(ctx context.Context, callOptions ...RequestOption) (*decimal.Decimal, error)
 	// The GetNativeAmount operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetNativeAmountWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[decimal.Decimal], error)
 	// The GetNativeAmount operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetNativeAmountAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetNativeAmount operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetNativeAmountWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetNativeValues operation.
+	//
+	//   - Tags: store
 	GetNativeValues(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*NativeValues, error)
 	// The GetNativeValues operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetNativeValuesWithHTTPInfo(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*ApiResult[NativeValues], error)
 	// The GetNativeValues operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetNativeValuesAsRequest(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetNativeValues operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetNativeValuesWithStreamingResponse(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetOrderById operation.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	GetOrderById(ctx context.Context, orderId int64, callOptions ...RequestOption) (*Order, error)
 	// The GetOrderById operation with its status code, headers and body.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	GetOrderByIdWithHTTPInfo(ctx context.Context, orderId int64, callOptions ...RequestOption) (*ApiResult[Order], error)
 	// The GetOrderById operation as a finished request that is not sent.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	GetOrderByIdAsRequest(ctx context.Context, orderId int64, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetOrderById operation with its response body as an unread stream.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	GetOrderByIdWithStreamingResponse(ctx context.Context, orderId int64, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetOrderByTrackingId operation.
+	//
+	//   - Tags: store
 	GetOrderByTrackingId(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*Order, error)
 	// The GetOrderByTrackingId operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*ApiResult[Order], error)
 	// The GetOrderByTrackingId operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetOrderByTrackingIdAsRequest(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetOrderByTrackingId operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetOrderByTrackingIdWithStreamingResponse(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetStockItem operation.
+	//
+	//   - Tags: store
 	GetStockItem(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*StockItem, error)
 	// The GetStockItem operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetStockItemWithHTTPInfo(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*ApiResult[StockItem], error)
 	// The GetStockItem operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetStockItemAsRequest(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetStockItem operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetStockItemWithStreamingResponse(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetSwatch operation.
+	//
+	//   - Tags: store
 	GetSwatch(ctx context.Context, callOptions ...RequestOption) (*Swatch, error)
 	// The GetSwatch operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetSwatchWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[Swatch], error)
 	// The GetSwatch operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetSwatchAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetSwatch operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetSwatchWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetSwatchGroups operation.
+	//
+	//   - Tags: store
 	GetSwatchGroups(ctx context.Context, callOptions ...RequestOption) ([]map[string]Swatch, error)
 	// The GetSwatchGroups operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetSwatchGroupsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[[]map[string]Swatch], error)
 	// The GetSwatchGroups operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetSwatchGroupsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetSwatchGroups operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetSwatchGroupsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetTimestampGroups operation.
+	//
+	//   - Tags: store
 	GetTimestampGroups(ctx context.Context, callOptions ...RequestOption) ([]map[string]DateTime, error)
 	// The GetTimestampGroups operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetTimestampGroupsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[[]map[string]DateTime], error)
 	// The GetTimestampGroups operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetTimestampGroupsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetTimestampGroups operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetTimestampGroupsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetTree operation.
+	//
+	//   - Tags: store
 	GetTree(ctx context.Context, callOptions ...RequestOption) (*TreeNode, error)
 	// The GetTree operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetTreeWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[TreeNode], error)
 	// The GetTree operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetTreeAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetTree operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetTreeWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetWorkspace operation.
+	//
+	//   - Tags: store
 	GetWorkspace(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (*Workspace, error)
 	// The GetWorkspace operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	GetWorkspaceWithHTTPInfo(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (*ApiResult[Workspace], error)
 	// The GetWorkspace operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	GetWorkspaceAsRequest(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetWorkspace operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	GetWorkspaceWithStreamingResponse(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The HeadMemo operation.
+	//
+	//   - Tags: store
 	HeadMemo(ctx context.Context, memoId string, callOptions ...RequestOption) error
 	// The HeadMemo operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	HeadMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The HeadMemo operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	HeadMemoAsRequest(ctx context.Context, memoId string, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ListNativeAmounts operation.
+	//
+	//   - Tags: store
 	ListNativeAmounts(ctx context.Context, callOptions ...RequestOption) ([]decimal.Decimal, error)
 	// The ListNativeAmounts operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	ListNativeAmountsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[[]decimal.Decimal], error)
 	// The ListNativeAmounts operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	ListNativeAmountsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ListNativeAmounts operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	ListNativeAmountsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The LookupAccount operation.
+	//
+	//   - Tags: store
 	LookupAccount(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (*Account, error)
 	// The LookupAccount operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	LookupAccountWithHTTPInfo(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (*ApiResult[Account], error)
 	// The LookupAccount operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	LookupAccountAsRequest(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The LookupAccount operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	LookupAccountWithStreamingResponse(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The OptionsMemo operation.
+	//
+	//   - Tags: store
 	OptionsMemo(ctx context.Context, memoId string, callOptions ...RequestOption) error
 	// The OptionsMemo operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	OptionsMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The OptionsMemo operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	OptionsMemoAsRequest(ctx context.Context, memoId string, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The PatchMemo operation.
+	//
+	//   - Tags: store
 	PatchMemo(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (*Memo, error)
 	// The PatchMemo operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	PatchMemoWithHTTPInfo(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (*ApiResult[Memo], error)
 	// The PatchMemo operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	PatchMemoAsRequest(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The PatchMemo operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	PatchMemoWithStreamingResponse(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (*ByteStream, error)
 	// The PlaceOrder operation.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	PlaceOrder(ctx context.Context, order *Order, callOptions ...RequestOption) (*Order, error)
 	// The PlaceOrder operation with its status code, headers and body.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	PlaceOrderWithHTTPInfo(ctx context.Context, order *Order, callOptions ...RequestOption) (*ApiResult[Order], error)
 	// The PlaceOrder operation as a finished request that is not sent.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	PlaceOrderAsRequest(ctx context.Context, order *Order, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The PlaceOrder operation with its response body as an unread stream.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	PlaceOrderWithStreamingResponse(ctx context.Context, order *Order, callOptions ...RequestOption) (*ByteStream, error)
 	// The PlanShelves operation.
+	//
+	//   - Tags: store
 	PlanShelves(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*File2, error)
 	// The PlanShelves operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*ApiResult[File2], error)
 	// The PlanShelves operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	PlanShelvesAsRequest(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The PlanShelves operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	PlanShelvesWithStreamingResponse(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The ReserveStock operation.
+	//
+	//   - Tags: store
 	ReserveStock(ctx context.Context, callOptions ...RequestOption) (*ReserveStockResponse, error)
 	// The ReserveStock operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	ReserveStockWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[ReserveStockResponse], error)
 	// The ReserveStock operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	ReserveStockAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The ReserveStock operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	ReserveStockWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (*ByteStream, error)
 	// The SearchStore operation.
+	//
+	//   - Tags: store
 	SearchStore(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) ([]Order, error)
 	// The SearchStore operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	SearchStoreWithHTTPInfo(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) (*ApiResult[[]Order], error)
 	// The SearchStore operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	SearchStoreAsRequest(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SearchStore operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	SearchStoreWithStreamingResponse(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The SubmitAllowance operation.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	SubmitAllowance(ctx context.Context, allowance Allowance, callOptions ...RequestOption) error
 	// The SubmitAllowance operation with its status code, headers and body.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	SubmitAllowanceWithHTTPInfo(ctx context.Context, allowance Allowance, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The SubmitAllowance operation as a finished request that is not sent.
+	//
+	//   - Tags: store
+	//   - Security: petStoreBasic or petStoreBearer
 	SubmitAllowanceAsRequest(ctx context.Context, allowance Allowance, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SubmitTicket operation.
+	//
+	//   - Tags: store
 	SubmitTicket(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*SubmitTicket, error)
 	// The SubmitTicket operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	SubmitTicketWithHTTPInfo(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*ApiResult[SubmitTicket], error)
 	// The SubmitTicket operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	SubmitTicketAsRequest(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The SubmitTicket operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	SubmitTicketWithStreamingResponse(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The SubmitTicket_0 operation.
+	//
+	//   - Tags: store
 	SubmitTicket_0(ctx context.Context, callOptions ...RequestOption) error
 	// The SubmitTicket_0 operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	SubmitTicket_0WithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The SubmitTicket_0 operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	SubmitTicket_0AsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The TicketsSettings operation.
+	//
+	//   - Tags: store
 	TicketsSettings(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*TicketSettings, error)
 	// The TicketsSettings operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	TicketsSettingsWithHTTPInfo(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*ApiResult[TicketSettings], error)
 	// The TicketsSettings operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	TicketsSettingsAsRequest(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The TicketsSettings operation with its response body as an unread stream.
+	//
+	//   - Tags: store
 	TicketsSettingsWithStreamingResponse(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*ByteStream, error)
 	// The TraceMemo operation.
+	//
+	//   - Tags: store
 	TraceMemo(ctx context.Context, memoId string, callOptions ...RequestOption) error
 	// The TraceMemo operation with its status code, headers and body.
+	//
+	//   - Tags: store
 	TraceMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The TraceMemo operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	TraceMemoAsRequest(ctx context.Context, memoId string, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The WatchNotices operation as a stream; it has no buffered form.
+	//
+	//   - Tags: store
 	WatchNoticesStream(ctx context.Context, callOptions ...RequestOption) (*SseStream[string], error)
 	// The WatchNotices operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	WatchNoticesStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The WatchOrderEnvelopes operation as a stream; it has no buffered form.
+	//
+	//   - Tags: store
 	WatchOrderEnvelopesStream(ctx context.Context, callOptions ...RequestOption) (*SseStream[Order], error)
 	// The WatchOrderEnvelopes operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	WatchOrderEnvelopesStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The WatchOrders operation as a stream; it has no buffered form.
+	//
+	//   - Tags: store
 	WatchOrdersStream(ctx context.Context, options *opts.WatchOrdersOptions, callOptions ...RequestOption) (*SseStream[Order], error)
 	// The WatchOrders operation as a finished request that is not sent.
+	//
+	//   - Tags: store
 	WatchOrdersStreamAsRequest(ctx context.Context, options *opts.WatchOrdersOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 }
 
 var _ StoreApiInterface = (*StoreApi)(nil)
 
+// metadataStoreApiAUDITR153 is what the specification says about AUDITR153.
+var metadataStoreApiAUDITR153 = operationMetadata{
+	OperationID: "AUDIT_r153",
+	Method:      "GET",
+	URLTemplate: "/store/tickets/audits",
+	Tags:        []string{"store"},
+	Summary:     "Checks the ticket audit log",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // AUDITR153 Checks the ticket audit log
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/tickets/audits
 func (a *StoreApi) AUDITR153(ctx context.Context, callOptions ...RequestOption) error {
@@ -421,6 +799,8 @@ func (a *StoreApi) AUDITR153(ctx context.Context, callOptions ...RequestOption) 
 }
 
 // AUDITR153WithHTTPInfo Checks the ticket audit log, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) AUDITR153WithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.aUDITR153Params(ctx, callOptions)
 	if err != nil {
@@ -462,8 +842,7 @@ func (a *StoreApi) aUDITR153Params(ctx context.Context, callOptions []RequestOpt
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "AUDIT_r153",
-		urlTemplate:  "/store/tickets/audits",
+		metadata:     metadataStoreApiAUDITR153,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -482,6 +861,8 @@ func (a *StoreApi) aUDITR153Params(ctx context.Context, callOptions []RequestOpt
 // AUDITR153AsRequest builds the request of AUDITR153 and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) AUDITR153AsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.aUDITR153Params(ctx, callOptions)
 	if err != nil {
@@ -490,10 +871,24 @@ func (a *StoreApi) AUDITR153AsRequest(ctx context.Context, callOptions ...Reques
 	return a.buildRequest(params)
 }
 
+// metadataStoreApiAuditShelves is what the specification says about AuditShelves.
+var metadataStoreApiAuditShelves = operationMetadata{
+	OperationID: "auditShelves",
+	Method:      "GET",
+	URLTemplate: "/store/shelf-audit",
+	Tags:        []string{"store"},
+	Summary:     "Audit the shelves, answering with the slots or with a task that was accepted",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // AuditShelves Audit the shelves, answering with the slots or with a task that was accepted
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/shelf-audit
 func (a *StoreApi) AuditShelves(ctx context.Context, callOptions ...RequestOption) (*AuditShelvesResponse, error) {
@@ -511,6 +906,8 @@ func (a *StoreApi) AuditShelves(ctx context.Context, callOptions ...RequestOptio
 }
 
 // AuditShelvesWithHTTPInfo Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) AuditShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[AuditShelvesResponse], callErr error) {
 	params, err := a.auditShelvesParams(ctx, callOptions)
 	if err != nil {
@@ -639,8 +1036,7 @@ func (a *StoreApi) auditShelvesParams(ctx context.Context, callOptions []Request
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "auditShelves",
-		urlTemplate:  "/store/shelf-audit",
+		metadata:     metadataStoreApiAuditShelves,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -659,6 +1055,8 @@ func (a *StoreApi) auditShelvesParams(ctx context.Context, callOptions []Request
 // AuditShelvesAsRequest builds the request of AuditShelves and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) AuditShelvesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.auditShelvesParams(ctx, callOptions)
 	if err != nil {
@@ -670,6 +1068,8 @@ func (a *StoreApi) AuditShelvesAsRequest(ctx context.Context, callOptions ...Req
 // AuditShelvesWithStreamingResponse performs the AuditShelves operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) AuditShelvesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.auditShelvesParams(ctx, callOptions)
 	if err != nil {
@@ -685,10 +1085,24 @@ func (a *StoreApi) AuditShelvesWithStreamingResponse(ctx context.Context, callOp
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiCountShelves is what the specification says about CountShelves.
+var metadataStoreApiCountShelves = operationMetadata{
+	OperationID: "countShelves",
+	Method:      "GET",
+	URLTemplate: "/store/shelf-count",
+	Tags:        []string{"store"},
+	Summary:     "Count the shelves, answering with the counts or with a task that was accepted",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // CountShelves Count the shelves, answering with the counts or with a task that was accepted
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/shelf-count
 func (a *StoreApi) CountShelves(ctx context.Context, callOptions ...RequestOption) (*CountShelvesResponse, error) {
@@ -706,6 +1120,8 @@ func (a *StoreApi) CountShelves(ctx context.Context, callOptions ...RequestOptio
 }
 
 // CountShelvesWithHTTPInfo Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) CountShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[CountShelvesResponse], callErr error) {
 	params, err := a.countShelvesParams(ctx, callOptions)
 	if err != nil {
@@ -834,8 +1250,7 @@ func (a *StoreApi) countShelvesParams(ctx context.Context, callOptions []Request
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "countShelves",
-		urlTemplate:  "/store/shelf-count",
+		metadata:     metadataStoreApiCountShelves,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -854,6 +1269,8 @@ func (a *StoreApi) countShelvesParams(ctx context.Context, callOptions []Request
 // CountShelvesAsRequest builds the request of CountShelves and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) CountShelvesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.countShelvesParams(ctx, callOptions)
 	if err != nil {
@@ -865,6 +1282,8 @@ func (a *StoreApi) CountShelvesAsRequest(ctx context.Context, callOptions ...Req
 // CountShelvesWithStreamingResponse performs the CountShelves operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) CountShelvesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.countShelvesParams(ctx, callOptions)
 	if err != nil {
@@ -880,10 +1299,25 @@ func (a *StoreApi) CountShelvesWithStreamingResponse(ctx context.Context, callOp
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiCreateAccount is what the specification says about CreateAccount.
+var metadataStoreApiCreateAccount = operationMetadata{
+	OperationID: "createAccount",
+	Method:      "POST",
+	URLTemplate: "/store/account",
+	Tags:        []string{"store"},
+	Summary:     "Create an account",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{"x-fern-retries": "{\"disabled\":true}"},
+}
+
 // CreateAccount Create an account
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
+//   - Extensions: x-fern-retries={"disabled":true}
 //
 // POST /store/account
 func (a *StoreApi) CreateAccount(ctx context.Context, account Account, callOptions ...RequestOption) (*Account, error) {
@@ -901,6 +1335,9 @@ func (a *StoreApi) CreateAccount(ctx context.Context, account Account, callOptio
 }
 
 // CreateAccountWithHTTPInfo Create an account, with its status code, headers and body.
+//
+//   - Tags: store
+//   - Extensions: x-fern-retries={"disabled":true}
 func (a *StoreApi) CreateAccountWithHTTPInfo(ctx context.Context, account Account, callOptions ...RequestOption) (_ *ApiResult[Account], callErr error) {
 	params, err := a.createAccountParams(ctx, account, callOptions)
 	if err != nil {
@@ -1000,8 +1437,7 @@ func (a *StoreApi) createAccountParams(ctx context.Context, account Account, cal
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "createAccount",
-		urlTemplate:  "/store/account",
+		metadata:     metadataStoreApiCreateAccount,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -1020,6 +1456,9 @@ func (a *StoreApi) createAccountParams(ctx context.Context, account Account, cal
 // CreateAccountAsRequest builds the request of CreateAccount and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
+//   - Extensions: x-fern-retries={"disabled":true}
 func (a *StoreApi) CreateAccountAsRequest(ctx context.Context, account Account, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.createAccountParams(ctx, account, callOptions)
 	if err != nil {
@@ -1031,6 +1470,9 @@ func (a *StoreApi) CreateAccountAsRequest(ctx context.Context, account Account, 
 // CreateAccountWithStreamingResponse performs the CreateAccount operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
+//   - Extensions: x-fern-retries={"disabled":true}
 func (a *StoreApi) CreateAccountWithStreamingResponse(ctx context.Context, account Account, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.createAccountParams(ctx, account, callOptions)
 	if err != nil {
@@ -1046,6 +1488,18 @@ func (a *StoreApi) CreateAccountWithStreamingResponse(ctx context.Context, accou
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiDeleteOrder is what the specification says about DeleteOrder.
+var metadataStoreApiDeleteOrder = operationMetadata{
+	OperationID: "deleteOrder",
+	Method:      "DELETE",
+	URLTemplate: "/store/order/{orderId}",
+	Tags:        []string{"store"},
+	Summary:     "Delete purchase order by ID",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // DeleteOrder Delete purchase order by ID
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
@@ -1053,8 +1507,14 @@ func (a *StoreApi) CreateAccountWithStreamingResponse(ctx context.Context, accou
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 400: *BadRequestException
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: store
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // DELETE /store/order/{orderId}
 func (a *StoreApi) DeleteOrder(ctx context.Context, orderId int64, callOptions ...RequestOption) error {
@@ -1067,6 +1527,9 @@ func (a *StoreApi) DeleteOrder(ctx context.Context, orderId int64, callOptions .
 }
 
 // DeleteOrderWithHTTPInfo Delete purchase order by ID, with its status code, headers and body.
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 func (a *StoreApi) DeleteOrderWithHTTPInfo(ctx context.Context, orderId int64, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.deleteOrderParams(ctx, orderId, callOptions)
 	if err != nil {
@@ -1122,8 +1585,7 @@ func (a *StoreApi) deleteOrderParams(ctx context.Context, orderId int64, callOpt
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "deleteOrder",
-		urlTemplate:  "/store/order/{orderId}",
+		metadata:     metadataStoreApiDeleteOrder,
 		order:        []string{},
 		method:       "DELETE",
 		path:         path,
@@ -1142,12 +1604,27 @@ func (a *StoreApi) deleteOrderParams(ctx context.Context, orderId int64, callOpt
 // DeleteOrderAsRequest builds the request of DeleteOrder and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 func (a *StoreApi) DeleteOrderAsRequest(ctx context.Context, orderId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.deleteOrderParams(ctx, orderId, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataStoreApiExportOrderLines is what the specification says about ExportOrderLines.
+var metadataStoreApiExportOrderLines = operationMetadata{
+	OperationID: "exportOrderLines",
+	Method:      "GET",
+	URLTemplate: "/store/orders/lines",
+	Tags:        []string{"store"},
+	Summary:     "Exports every order as JSON Lines, with an item schema beside the array schema",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
 }
 
 // ExportOrderLinesStream Exports every order as JSON Lines, with an item schema beside the array schema
@@ -1157,6 +1634,8 @@ func (a *StoreApi) DeleteOrderAsRequest(ctx context.Context, orderId int64, call
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
+//
+//   - Tags: store
 //
 // GET /store/orders/lines
 func (a *StoreApi) ExportOrderLinesStream(ctx context.Context, callOptions ...RequestOption) (_ *JsonLinesStream[Order], callErr error) {
@@ -1190,8 +1669,7 @@ func (a *StoreApi) exportOrderLinesParams(ctx context.Context, callOptions []Req
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "exportOrderLines",
-		urlTemplate:  "/store/orders/lines",
+		metadata:     metadataStoreApiExportOrderLines,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1210,12 +1688,26 @@ func (a *StoreApi) exportOrderLinesParams(ctx context.Context, callOptions []Req
 // ExportOrderLinesStreamAsRequest builds the request of ExportOrderLines and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) ExportOrderLinesStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.exportOrderLinesParams(ctx, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataStoreApiExportOrderParts is what the specification says about ExportOrderParts.
+var metadataStoreApiExportOrderParts = operationMetadata{
+	OperationID: "exportOrderParts",
+	Method:      "GET",
+	URLTemplate: "/store/orders/parts",
+	Tags:        []string{"store"},
+	Summary:     "Exports every order as a multipart/mixed body, one order per part",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
 }
 
 // ExportOrderPartsStream Exports every order as a multipart/mixed body, one order per part
@@ -1225,6 +1717,8 @@ func (a *StoreApi) ExportOrderLinesStreamAsRequest(ctx context.Context, callOpti
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
+//
+//   - Tags: store
 //
 // GET /store/orders/parts
 func (a *StoreApi) ExportOrderPartsStream(ctx context.Context, callOptions ...RequestOption) (_ *JsonLinesStream[Order], callErr error) {
@@ -1258,8 +1752,7 @@ func (a *StoreApi) exportOrderPartsParams(ctx context.Context, callOptions []Req
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "exportOrderParts",
-		urlTemplate:  "/store/orders/parts",
+		metadata:     metadataStoreApiExportOrderParts,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1278,12 +1771,26 @@ func (a *StoreApi) exportOrderPartsParams(ctx context.Context, callOptions []Req
 // ExportOrderPartsStreamAsRequest builds the request of ExportOrderParts and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) ExportOrderPartsStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.exportOrderPartsParams(ctx, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataStoreApiExportOrders is what the specification says about ExportOrders.
+var metadataStoreApiExportOrders = operationMetadata{
+	OperationID: "exportOrders",
+	Method:      "GET",
+	URLTemplate: "/store/orders/export",
+	Tags:        []string{"store"},
+	Summary:     "Exports every order as JSON Lines",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
 }
 
 // ExportOrdersStream Exports every order as JSON Lines
@@ -1293,6 +1800,8 @@ func (a *StoreApi) ExportOrderPartsStreamAsRequest(ctx context.Context, callOpti
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
+//
+//   - Tags: store
 //
 // GET /store/orders/export
 func (a *StoreApi) ExportOrdersStream(ctx context.Context, callOptions ...RequestOption) (_ *JsonLinesStream[Order], callErr error) {
@@ -1326,8 +1835,7 @@ func (a *StoreApi) exportOrdersParams(ctx context.Context, callOptions []Request
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "exportOrders",
-		urlTemplate:  "/store/orders/export",
+		metadata:     metadataStoreApiExportOrders,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1346,12 +1854,26 @@ func (a *StoreApi) exportOrdersParams(ctx context.Context, callOptions []Request
 // ExportOrdersStreamAsRequest builds the request of ExportOrders and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) ExportOrdersStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.exportOrdersParams(ctx, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataStoreApiExportOrdersSequence is what the specification says about ExportOrdersSequence.
+var metadataStoreApiExportOrdersSequence = operationMetadata{
+	OperationID: "exportOrdersSequence",
+	Method:      "GET",
+	URLTemplate: "/store/orders/sequence",
+	Tags:        []string{"store"},
+	Summary:     "Exports every order as a JSON text sequence",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
 }
 
 // ExportOrdersSequenceStream Exports every order as a JSON text sequence
@@ -1361,6 +1883,8 @@ func (a *StoreApi) ExportOrdersStreamAsRequest(ctx context.Context, callOptions 
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
+//
+//   - Tags: store
 //
 // GET /store/orders/sequence
 func (a *StoreApi) ExportOrdersSequenceStream(ctx context.Context, callOptions ...RequestOption) (_ *JsonLinesStream[Order], callErr error) {
@@ -1394,8 +1918,7 @@ func (a *StoreApi) exportOrdersSequenceParams(ctx context.Context, callOptions [
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "exportOrdersSequence",
-		urlTemplate:  "/store/orders/sequence",
+		metadata:     metadataStoreApiExportOrdersSequence,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1414,6 +1937,8 @@ func (a *StoreApi) exportOrdersSequenceParams(ctx context.Context, callOptions [
 // ExportOrdersSequenceStreamAsRequest builds the request of ExportOrdersSequence and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) ExportOrdersSequenceStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.exportOrdersSequenceParams(ctx, callOptions)
 	if err != nil {
@@ -1422,10 +1947,24 @@ func (a *StoreApi) ExportOrdersSequenceStreamAsRequest(ctx context.Context, call
 	return a.buildRequest(params)
 }
 
+// metadataStoreApiExportShelves is what the specification says about ExportShelves.
+var metadataStoreApiExportShelves = operationMetadata{
+	OperationID: "exportShelves",
+	Method:      "GET",
+	URLTemplate: "/store/shelf-export",
+	Tags:        []string{"store"},
+	Summary:     "Export the shelves, answering with the file or with the receipt of an export that was accepted",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // ExportShelves Export the shelves, answering with the file or with the receipt of an export that was accepted
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/shelf-export
 func (a *StoreApi) ExportShelves(ctx context.Context, callOptions ...RequestOption) (*ExportShelvesResponse, error) {
@@ -1443,6 +1982,8 @@ func (a *StoreApi) ExportShelves(ctx context.Context, callOptions ...RequestOpti
 }
 
 // ExportShelvesWithHTTPInfo Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) ExportShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[ExportShelvesResponse], callErr error) {
 	params, err := a.exportShelvesParams(ctx, callOptions)
 	if err != nil {
@@ -1571,8 +2112,7 @@ func (a *StoreApi) exportShelvesParams(ctx context.Context, callOptions []Reques
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "exportShelves",
-		urlTemplate:  "/store/shelf-export",
+		metadata:     metadataStoreApiExportShelves,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1591,6 +2131,8 @@ func (a *StoreApi) exportShelvesParams(ctx context.Context, callOptions []Reques
 // ExportShelvesAsRequest builds the request of ExportShelves and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) ExportShelvesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.exportShelvesParams(ctx, callOptions)
 	if err != nil {
@@ -1602,6 +2144,8 @@ func (a *StoreApi) ExportShelvesAsRequest(ctx context.Context, callOptions ...Re
 // ExportShelvesWithStreamingResponse performs the ExportShelves operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) ExportShelvesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.exportShelvesParams(ctx, callOptions)
 	if err != nil {
@@ -1617,10 +2161,24 @@ func (a *StoreApi) ExportShelvesWithStreamingResponse(ctx context.Context, callO
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiFollowOrders is what the specification says about FollowOrders.
+var metadataStoreApiFollowOrders = operationMetadata{
+	OperationID: "followOrders",
+	Method:      "GET",
+	URLTemplate: "/store/orders/feed",
+	Tags:        []string{"store"},
+	Summary:     "Returns the latest order change, or streams the changes as server-sent events",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // FollowOrders Returns the latest order change, or streams the changes as server-sent events
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/orders/feed
 func (a *StoreApi) FollowOrders(ctx context.Context, callOptions ...RequestOption) (*Order, error) {
@@ -1638,6 +2196,8 @@ func (a *StoreApi) FollowOrders(ctx context.Context, callOptions ...RequestOptio
 }
 
 // FollowOrdersWithHTTPInfo Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) FollowOrdersWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[Order], callErr error) {
 	params, err := a.followOrdersParams(ctx, callOptions)
 	if err != nil {
@@ -1737,8 +2297,7 @@ func (a *StoreApi) followOrdersParams(ctx context.Context, callOptions []Request
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "followOrders",
-		urlTemplate:  "/store/orders/feed",
+		metadata:     metadataStoreApiFollowOrders,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1757,6 +2316,8 @@ func (a *StoreApi) followOrdersParams(ctx context.Context, callOptions []Request
 // FollowOrdersAsRequest builds the request of FollowOrders and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) FollowOrdersAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.followOrdersParams(ctx, callOptions)
 	if err != nil {
@@ -1768,6 +2329,8 @@ func (a *StoreApi) FollowOrdersAsRequest(ctx context.Context, callOptions ...Req
 // FollowOrdersWithStreamingResponse performs the FollowOrders operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) FollowOrdersWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.followOrdersParams(ctx, callOptions)
 	if err != nil {
@@ -1790,6 +2353,8 @@ func (a *StoreApi) FollowOrdersWithStreamingResponse(ctx context.Context, callOp
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
+//
+//   - Tags: store
 //
 // GET /store/orders/feed
 func (a *StoreApi) FollowOrdersStream(ctx context.Context, callOptions ...RequestOption) (_ *SseStream[Order], callErr error) {
@@ -1823,8 +2388,7 @@ func (a *StoreApi) followOrdersStreamParams(ctx context.Context, callOptions []R
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "followOrders",
-		urlTemplate:  "/store/orders/feed",
+		metadata:     metadataStoreApiFollowOrders,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1843,6 +2407,8 @@ func (a *StoreApi) followOrdersStreamParams(ctx context.Context, callOptions []R
 // FollowOrdersStreamAsRequest builds the request of FollowOrders and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) FollowOrdersStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.followOrdersStreamParams(ctx, callOptions)
 	if err != nil {
@@ -1851,12 +2417,27 @@ func (a *StoreApi) FollowOrdersStreamAsRequest(ctx context.Context, callOptions 
 	return a.buildRequest(params)
 }
 
+// metadataStoreApiGetAuditTrail is what the specification says about GetAuditTrail.
+var metadataStoreApiGetAuditTrail = operationMetadata{
+	OperationID: "getAuditTrail",
+	Method:      "GET",
+	URLTemplate: "/store/audit",
+	Tags:        []string{"store"},
+	Summary:     "Read the audit trail, which needs a bearer token and an API key together",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}, {Scheme: "apiKeyHeader", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // GetAuditTrail Read the audit trail, which needs a bearer token and an API key together
 // One security requirement that names two schemes, so a request carries both credentials.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
+//   - Security: petStoreBearer and apiKeyHeader
 //
 // GET /store/audit
 func (a *StoreApi) GetAuditTrail(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -1874,6 +2455,9 @@ func (a *StoreApi) GetAuditTrail(ctx context.Context, options *opts.GetAuditTrai
 }
 
 // GetAuditTrailWithHTTPInfo Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
+//
+//   - Tags: store
+//   - Security: petStoreBearer and apiKeyHeader
 func (a *StoreApi) GetAuditTrailWithHTTPInfo(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
 	params, err := a.getAuditTrailParams(ctx, options, callOptions)
 	if err != nil {
@@ -1973,8 +2557,7 @@ func (a *StoreApi) getAuditTrailParams(ctx context.Context, options *opts.GetAud
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getAuditTrail",
-		urlTemplate:  "/store/audit",
+		metadata:     metadataStoreApiGetAuditTrail,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -1993,6 +2576,9 @@ func (a *StoreApi) getAuditTrailParams(ctx context.Context, options *opts.GetAud
 // GetAuditTrailAsRequest builds the request of GetAuditTrail and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
+//   - Security: petStoreBearer and apiKeyHeader
 func (a *StoreApi) GetAuditTrailAsRequest(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getAuditTrailParams(ctx, options, callOptions)
 	if err != nil {
@@ -2004,6 +2590,9 @@ func (a *StoreApi) GetAuditTrailAsRequest(ctx context.Context, options *opts.Get
 // GetAuditTrailWithStreamingResponse performs the GetAuditTrail operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
+//   - Security: petStoreBearer and apiKeyHeader
 func (a *StoreApi) GetAuditTrailWithStreamingResponse(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getAuditTrailParams(ctx, options, callOptions)
 	if err != nil {
@@ -2019,11 +2608,25 @@ func (a *StoreApi) GetAuditTrailWithStreamingResponse(ctx context.Context, optio
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetBySwatch is what the specification says about GetBySwatch.
+var metadataStoreApiGetBySwatch = operationMetadata{
+	OperationID: "getBySwatch",
+	Method:      "GET",
+	URLTemplate: "/store/by-swatch/{pathSwatch}",
+	Tags:        []string{"store"},
+	Summary:     "Echoes a swatch supplied via path, query and header parameters.",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetBySwatch Echoes a swatch supplied via path, query and header parameters.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/by-swatch/{pathSwatch}
 func (a *StoreApi) GetBySwatch(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*Category, error) {
@@ -2041,6 +2644,8 @@ func (a *StoreApi) GetBySwatch(ctx context.Context, pathSwatch Swatch, options *
 }
 
 // GetBySwatchWithHTTPInfo Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetBySwatchWithHTTPInfo(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (_ *ApiResult[Category], callErr error) {
 	params, err := a.getBySwatchParams(ctx, pathSwatch, options, callOptions)
 	if err != nil {
@@ -2172,8 +2777,7 @@ func (a *StoreApi) getBySwatchParams(ctx context.Context, pathSwatch Swatch, opt
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getBySwatch",
-		urlTemplate:  "/store/by-swatch/{pathSwatch}",
+		metadata:     metadataStoreApiGetBySwatch,
 		order:        []string{"querySwatch"},
 		method:       "GET",
 		path:         path,
@@ -2192,6 +2796,8 @@ func (a *StoreApi) getBySwatchParams(ctx context.Context, pathSwatch Swatch, opt
 // GetBySwatchAsRequest builds the request of GetBySwatch and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetBySwatchAsRequest(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getBySwatchParams(ctx, pathSwatch, options, callOptions)
 	if err != nil {
@@ -2203,6 +2809,8 @@ func (a *StoreApi) GetBySwatchAsRequest(ctx context.Context, pathSwatch Swatch, 
 // GetBySwatchWithStreamingResponse performs the GetBySwatch operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetBySwatchWithStreamingResponse(ctx context.Context, pathSwatch Swatch, options *opts.GetBySwatchOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getBySwatchParams(ctx, pathSwatch, options, callOptions)
 	if err != nil {
@@ -2218,10 +2826,24 @@ func (a *StoreApi) GetBySwatchWithStreamingResponse(ctx context.Context, pathSwa
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetDefaults is what the specification says about GetDefaults.
+var metadataStoreApiGetDefaults = operationMetadata{
+	OperationID: "getDefaults",
+	Method:      "GET",
+	URLTemplate: "/store/defaults",
+	Tags:        []string{"store"},
+	Summary:     "Returns a model exercising schema defaults on deserialize.",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetDefaults Returns a model exercising schema defaults on deserialize.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/defaults
 func (a *StoreApi) GetDefaults(ctx context.Context, callOptions ...RequestOption) (*Defaults, error) {
@@ -2239,6 +2861,8 @@ func (a *StoreApi) GetDefaults(ctx context.Context, callOptions ...RequestOption
 }
 
 // GetDefaultsWithHTTPInfo Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetDefaultsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[Defaults], callErr error) {
 	params, err := a.getDefaultsParams(ctx, callOptions)
 	if err != nil {
@@ -2338,8 +2962,7 @@ func (a *StoreApi) getDefaultsParams(ctx context.Context, callOptions []RequestO
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getDefaults",
-		urlTemplate:  "/store/defaults",
+		metadata:     metadataStoreApiGetDefaults,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2358,6 +2981,8 @@ func (a *StoreApi) getDefaultsParams(ctx context.Context, callOptions []RequestO
 // GetDefaultsAsRequest builds the request of GetDefaults and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetDefaultsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getDefaultsParams(ctx, callOptions)
 	if err != nil {
@@ -2369,6 +2994,8 @@ func (a *StoreApi) GetDefaultsAsRequest(ctx context.Context, callOptions ...Requ
 // GetDefaultsWithStreamingResponse performs the GetDefaults operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetDefaultsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getDefaultsParams(ctx, callOptions)
 	if err != nil {
@@ -2384,10 +3011,24 @@ func (a *StoreApi) GetDefaultsWithStreamingResponse(ctx context.Context, callOpt
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetDepartment is what the specification says about GetDepartment.
+var metadataStoreApiGetDepartment = operationMetadata{
+	OperationID: "getDepartment",
+	Method:      "GET",
+	URLTemplate: "/store/department",
+	Tags:        []string{"store"},
+	Summary:     "Returns a department (mutual-recursion codegen fixture).",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetDepartment Returns a department (mutual-recursion codegen fixture).
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/department
 func (a *StoreApi) GetDepartment(ctx context.Context, callOptions ...RequestOption) (*Department, error) {
@@ -2405,6 +3046,8 @@ func (a *StoreApi) GetDepartment(ctx context.Context, callOptions ...RequestOpti
 }
 
 // GetDepartmentWithHTTPInfo Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetDepartmentWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[Department], callErr error) {
 	params, err := a.getDepartmentParams(ctx, callOptions)
 	if err != nil {
@@ -2504,8 +3147,7 @@ func (a *StoreApi) getDepartmentParams(ctx context.Context, callOptions []Reques
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getDepartment",
-		urlTemplate:  "/store/department",
+		metadata:     metadataStoreApiGetDepartment,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2524,6 +3166,8 @@ func (a *StoreApi) getDepartmentParams(ctx context.Context, callOptions []Reques
 // GetDepartmentAsRequest builds the request of GetDepartment and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetDepartmentAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getDepartmentParams(ctx, callOptions)
 	if err != nil {
@@ -2535,6 +3179,8 @@ func (a *StoreApi) GetDepartmentAsRequest(ctx context.Context, callOptions ...Re
 // GetDepartmentWithStreamingResponse performs the GetDepartment operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetDepartmentWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getDepartmentParams(ctx, callOptions)
 	if err != nil {
@@ -2550,10 +3196,24 @@ func (a *StoreApi) GetDepartmentWithStreamingResponse(ctx context.Context, callO
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetGroupedCategories is what the specification says about GetGroupedCategories.
+var metadataStoreApiGetGroupedCategories = operationMetadata{
+	OperationID: "getGroupedCategories",
+	Method:      "GET",
+	URLTemplate: "/store/grouped-categories",
+	Tags:        []string{"store"},
+	Summary:     "Returns categories grouped into an array of string-keyed maps.",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetGroupedCategories Returns categories grouped into an array of string-keyed maps.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/grouped-categories
 func (a *StoreApi) GetGroupedCategories(ctx context.Context, callOptions ...RequestOption) ([]map[string]Category, error) {
@@ -2572,6 +3232,8 @@ func (a *StoreApi) GetGroupedCategories(ctx context.Context, callOptions ...Requ
 }
 
 // GetGroupedCategoriesWithHTTPInfo Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetGroupedCategoriesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[[]map[string]Category], callErr error) {
 	params, err := a.getGroupedCategoriesParams(ctx, callOptions)
 	if err != nil {
@@ -2671,8 +3333,7 @@ func (a *StoreApi) getGroupedCategoriesParams(ctx context.Context, callOptions [
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getGroupedCategories",
-		urlTemplate:  "/store/grouped-categories",
+		metadata:     metadataStoreApiGetGroupedCategories,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2691,6 +3352,8 @@ func (a *StoreApi) getGroupedCategoriesParams(ctx context.Context, callOptions [
 // GetGroupedCategoriesAsRequest builds the request of GetGroupedCategories and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetGroupedCategoriesAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getGroupedCategoriesParams(ctx, callOptions)
 	if err != nil {
@@ -2702,6 +3365,8 @@ func (a *StoreApi) GetGroupedCategoriesAsRequest(ctx context.Context, callOption
 // GetGroupedCategoriesWithStreamingResponse performs the GetGroupedCategories operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetGroupedCategoriesWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getGroupedCategoriesParams(ctx, callOptions)
 	if err != nil {
@@ -2717,10 +3382,24 @@ func (a *StoreApi) GetGroupedCategoriesWithStreamingResponse(ctx context.Context
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetInventory is what the specification says about GetInventory.
+var metadataStoreApiGetInventory = operationMetadata{
+	OperationID: "getInventory",
+	Method:      "GET",
+	URLTemplate: "/store/inventory",
+	Tags:        []string{"store"},
+	Summary:     "Returns pet inventories by status",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetInventory Returns pet inventories by status
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/inventory
 func (a *StoreApi) GetInventory(ctx context.Context, callOptions ...RequestOption) (map[string]int32, error) {
@@ -2739,6 +3418,8 @@ func (a *StoreApi) GetInventory(ctx context.Context, callOptions ...RequestOptio
 }
 
 // GetInventoryWithHTTPInfo Returns pet inventories by status, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetInventoryWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[map[string]int32], callErr error) {
 	params, err := a.getInventoryParams(ctx, callOptions)
 	if err != nil {
@@ -2838,8 +3519,7 @@ func (a *StoreApi) getInventoryParams(ctx context.Context, callOptions []Request
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getInventory",
-		urlTemplate:  "/store/inventory",
+		metadata:     metadataStoreApiGetInventory,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -2858,6 +3538,8 @@ func (a *StoreApi) getInventoryParams(ctx context.Context, callOptions []Request
 // GetInventoryAsRequest builds the request of GetInventory and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetInventoryAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getInventoryParams(ctx, callOptions)
 	if err != nil {
@@ -2869,6 +3551,8 @@ func (a *StoreApi) GetInventoryAsRequest(ctx context.Context, callOptions ...Req
 // GetInventoryWithStreamingResponse performs the GetInventory operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetInventoryWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getInventoryParams(ctx, callOptions)
 	if err != nil {
@@ -2884,12 +3568,27 @@ func (a *StoreApi) GetInventoryWithStreamingResponse(ctx context.Context, callOp
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetLedgerEntry is what the specification says about GetLedgerEntry.
+var metadataStoreApiGetLedgerEntry = operationMetadata{
+	OperationID: "getLedgerEntry",
+	Method:      "GET",
+	URLTemplate: "/store/ledgers/{accountId}/{path}",
+	Tags:        []string{"store"},
+	Summary:     "Read a ledger entry, whose path parameter is named like a local of the generated method",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // GetLedgerEntry Read a ledger entry, whose path parameter is named like a local of the generated method
 // The query parameter has the wire name of a path parameter, and the path parameter is named path.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /store/ledgers/{accountId}/{path}
 func (a *StoreApi) GetLedgerEntry(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (*ApiResponse, error) {
@@ -2907,6 +3606,9 @@ func (a *StoreApi) GetLedgerEntry(ctx context.Context, accountId string, pathPar
 }
 
 // GetLedgerEntryWithHTTPInfo Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 func (a *StoreApi) GetLedgerEntryWithHTTPInfo(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (_ *ApiResult[ApiResponse], callErr error) {
 	params, err := a.getLedgerEntryParams(ctx, accountId, pathParam, options, callOptions)
 	if err != nil {
@@ -3043,8 +3745,7 @@ func (a *StoreApi) getLedgerEntryParams(ctx context.Context, accountId string, p
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getLedgerEntry",
-		urlTemplate:  "/store/ledgers/{accountId}/{path}",
+		metadata:     metadataStoreApiGetLedgerEntry,
 		order:        []string{"accountId"},
 		method:       "GET",
 		path:         path,
@@ -3063,6 +3764,9 @@ func (a *StoreApi) getLedgerEntryParams(ctx context.Context, accountId string, p
 // GetLedgerEntryAsRequest builds the request of GetLedgerEntry and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 func (a *StoreApi) GetLedgerEntryAsRequest(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getLedgerEntryParams(ctx, accountId, pathParam, options, callOptions)
 	if err != nil {
@@ -3074,6 +3778,9 @@ func (a *StoreApi) GetLedgerEntryAsRequest(ctx context.Context, accountId string
 // GetLedgerEntryWithStreamingResponse performs the GetLedgerEntry operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 func (a *StoreApi) GetLedgerEntryWithStreamingResponse(ctx context.Context, accountId string, pathParam string, options *opts.GetLedgerEntryOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getLedgerEntryParams(ctx, accountId, pathParam, options, callOptions)
 	if err != nil {
@@ -3089,10 +3796,24 @@ func (a *StoreApi) GetLedgerEntryWithStreamingResponse(ctx context.Context, acco
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetMatrix is what the specification says about GetMatrix.
+var metadataStoreApiGetMatrix = operationMetadata{
+	OperationID: "getMatrix",
+	Method:      "GET",
+	URLTemplate: "/store/matrix",
+	Tags:        []string{"store"},
+	Summary:     "Returns a matrix as an array of integer arrays.",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetMatrix Returns a matrix as an array of integer arrays.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/matrix
 func (a *StoreApi) GetMatrix(ctx context.Context, callOptions ...RequestOption) ([][]int32, error) {
@@ -3111,6 +3832,8 @@ func (a *StoreApi) GetMatrix(ctx context.Context, callOptions ...RequestOption) 
 }
 
 // GetMatrixWithHTTPInfo Returns a matrix as an array of integer arrays, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetMatrixWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[[][]int32], callErr error) {
 	params, err := a.getMatrixParams(ctx, callOptions)
 	if err != nil {
@@ -3210,8 +3933,7 @@ func (a *StoreApi) getMatrixParams(ctx context.Context, callOptions []RequestOpt
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getMatrix",
-		urlTemplate:  "/store/matrix",
+		metadata:     metadataStoreApiGetMatrix,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -3230,6 +3952,8 @@ func (a *StoreApi) getMatrixParams(ctx context.Context, callOptions []RequestOpt
 // GetMatrixAsRequest builds the request of GetMatrix and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetMatrixAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getMatrixParams(ctx, callOptions)
 	if err != nil {
@@ -3241,6 +3965,8 @@ func (a *StoreApi) GetMatrixAsRequest(ctx context.Context, callOptions ...Reques
 // GetMatrixWithStreamingResponse performs the GetMatrix operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetMatrixWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getMatrixParams(ctx, callOptions)
 	if err != nil {
@@ -3254,6 +3980,18 @@ func (a *StoreApi) GetMatrixWithStreamingResponse(ctx context.Context, callOptio
 		return nil, err
 	}
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
+}
+
+// metadataStoreApiGetMemo is what the specification says about GetMemo.
+var metadataStoreApiGetMemo = operationMetadata{
+	OperationID: "getMemo",
+	Method:      "GET",
+	URLTemplate: "/store/memos/{memoId}",
+	Tags:        []string{"store"},
+	Summary:     "Reads a memo from the server its path declares",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{"x-audience": "\"internal-tools\""},
 }
 
 // GetMemo Reads a memo from the server its path declares
@@ -3270,8 +4008,12 @@ func (a *StoreApi) GetMatrixWithStreamingResponse(ctx context.Context, callOptio
 // Extension x-audience: internal-tools
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
 //   - HTTP 5XX: *ServerException
+//
+//   - Tags: store
 //
 // GET /store/memos/{memoId}
 func (a *StoreApi) GetMemo(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (*Memo, error) {
@@ -3289,6 +4031,8 @@ func (a *StoreApi) GetMemo(ctx context.Context, memoId string, server GetMemoSer
 }
 
 // GetMemoWithHTTPInfo Reads a memo from the server its path declares, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetMemoWithHTTPInfo(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (_ *ApiResult[Memo], callErr error) {
 	params, err := a.getMemoParams(ctx, memoId, server, callOptions)
 	if err != nil {
@@ -3408,8 +4152,7 @@ func (a *StoreApi) getMemoParams(ctx context.Context, memoId string, server GetM
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getMemo",
-		urlTemplate:  "/store/memos/{memoId}",
+		metadata:     metadataStoreApiGetMemo,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -3428,6 +4171,8 @@ func (a *StoreApi) getMemoParams(ctx context.Context, memoId string, server GetM
 // GetMemoAsRequest builds the request of GetMemo and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetMemoAsRequest(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getMemoParams(ctx, memoId, server, callOptions)
 	if err != nil {
@@ -3439,6 +4184,8 @@ func (a *StoreApi) GetMemoAsRequest(ctx context.Context, memoId string, server G
 // GetMemoWithStreamingResponse performs the GetMemo operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetMemoWithStreamingResponse(ctx context.Context, memoId string, server GetMemoServer, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getMemoParams(ctx, memoId, server, callOptions)
 	if err != nil {
@@ -3454,10 +4201,24 @@ func (a *StoreApi) GetMemoWithStreamingResponse(ctx context.Context, memoId stri
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetNativeAmount is what the specification says about GetNativeAmount.
+var metadataStoreApiGetNativeAmount = operationMetadata{
+	OperationID: "getNativeAmount",
+	Method:      "GET",
+	URLTemplate: "/store/native-values/amount",
+	Tags:        []string{"store"},
+	Summary:     "Reads one exact decimal as the whole response body.",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetNativeAmount Reads one exact decimal as the whole response body.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/native-values/amount
 func (a *StoreApi) GetNativeAmount(ctx context.Context, callOptions ...RequestOption) (*decimal.Decimal, error) {
@@ -3475,6 +4236,8 @@ func (a *StoreApi) GetNativeAmount(ctx context.Context, callOptions ...RequestOp
 }
 
 // GetNativeAmountWithHTTPInfo Reads one exact decimal as the whole response body, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetNativeAmountWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[decimal.Decimal], callErr error) {
 	params, err := a.getNativeAmountParams(ctx, callOptions)
 	if err != nil {
@@ -3574,8 +4337,7 @@ func (a *StoreApi) getNativeAmountParams(ctx context.Context, callOptions []Requ
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getNativeAmount",
-		urlTemplate:  "/store/native-values/amount",
+		metadata:     metadataStoreApiGetNativeAmount,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -3594,6 +4356,8 @@ func (a *StoreApi) getNativeAmountParams(ctx context.Context, callOptions []Requ
 // GetNativeAmountAsRequest builds the request of GetNativeAmount and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetNativeAmountAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getNativeAmountParams(ctx, callOptions)
 	if err != nil {
@@ -3605,6 +4369,8 @@ func (a *StoreApi) GetNativeAmountAsRequest(ctx context.Context, callOptions ...
 // GetNativeAmountWithStreamingResponse performs the GetNativeAmount operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetNativeAmountWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getNativeAmountParams(ctx, callOptions)
 	if err != nil {
@@ -3620,11 +4386,25 @@ func (a *StoreApi) GetNativeAmountWithStreamingResponse(ctx context.Context, cal
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetNativeValues is what the specification says about GetNativeValues.
+var metadataStoreApiGetNativeValues = operationMetadata{
+	OperationID: "getNativeValues",
+	Method:      "GET",
+	URLTemplate: "/store/native-values",
+	Tags:        []string{"store"},
+	Summary:     "Reads values of the formats the SDKs type natively.",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetNativeValues Reads values of the formats the SDKs type natively.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/native-values
 func (a *StoreApi) GetNativeValues(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*NativeValues, error) {
@@ -3642,6 +4422,8 @@ func (a *StoreApi) GetNativeValues(ctx context.Context, options *opts.GetNativeV
 }
 
 // GetNativeValuesWithHTTPInfo Reads values of the formats the SDKs type natively, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetNativeValuesWithHTTPInfo(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (_ *ApiResult[NativeValues], callErr error) {
 	params, err := a.getNativeValuesParams(ctx, options, callOptions)
 	if err != nil {
@@ -3795,8 +4577,7 @@ func (a *StoreApi) getNativeValuesParams(ctx context.Context, options *opts.GetN
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getNativeValues",
-		urlTemplate:  "/store/native-values",
+		metadata:     metadataStoreApiGetNativeValues,
 		order:        []string{"address4", "delay", "amount", "wait", "toString"},
 		method:       "GET",
 		path:         path,
@@ -3815,6 +4596,8 @@ func (a *StoreApi) getNativeValuesParams(ctx context.Context, options *opts.GetN
 // GetNativeValuesAsRequest builds the request of GetNativeValues and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetNativeValuesAsRequest(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getNativeValuesParams(ctx, options, callOptions)
 	if err != nil {
@@ -3826,6 +4609,8 @@ func (a *StoreApi) GetNativeValuesAsRequest(ctx context.Context, options *opts.G
 // GetNativeValuesWithStreamingResponse performs the GetNativeValues operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetNativeValuesWithStreamingResponse(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getNativeValuesParams(ctx, options, callOptions)
 	if err != nil {
@@ -3841,6 +4626,18 @@ func (a *StoreApi) GetNativeValuesWithStreamingResponse(ctx context.Context, opt
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetOrderById is what the specification says about GetOrderById.
+var metadataStoreApiGetOrderById = operationMetadata{
+	OperationID: "getOrderById",
+	Method:      "GET",
+	URLTemplate: "/store/order/{orderId}",
+	Tags:        []string{"store"},
+	Summary:     "Find purchase order by ID",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // GetOrderById Find purchase order by ID
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
@@ -3848,8 +4645,14 @@ func (a *StoreApi) GetNativeValuesWithStreamingResponse(ctx context.Context, opt
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 400: *BadRequestException
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: store
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // GET /store/order/{orderId}
 func (a *StoreApi) GetOrderById(ctx context.Context, orderId int64, callOptions ...RequestOption) (*Order, error) {
@@ -3867,6 +4670,9 @@ func (a *StoreApi) GetOrderById(ctx context.Context, orderId int64, callOptions 
 }
 
 // GetOrderByIdWithHTTPInfo Find purchase order by ID, with its status code, headers and body.
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 func (a *StoreApi) GetOrderByIdWithHTTPInfo(ctx context.Context, orderId int64, callOptions ...RequestOption) (_ *ApiResult[Order], callErr error) {
 	params, err := a.getOrderByIdParams(ctx, orderId, callOptions)
 	if err != nil {
@@ -3980,8 +4786,7 @@ func (a *StoreApi) getOrderByIdParams(ctx context.Context, orderId int64, callOp
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getOrderById",
-		urlTemplate:  "/store/order/{orderId}",
+		metadata:     metadataStoreApiGetOrderById,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -4000,6 +4805,9 @@ func (a *StoreApi) getOrderByIdParams(ctx context.Context, orderId int64, callOp
 // GetOrderByIdAsRequest builds the request of GetOrderById and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 func (a *StoreApi) GetOrderByIdAsRequest(ctx context.Context, orderId int64, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getOrderByIdParams(ctx, orderId, callOptions)
 	if err != nil {
@@ -4011,6 +4819,9 @@ func (a *StoreApi) GetOrderByIdAsRequest(ctx context.Context, orderId int64, cal
 // GetOrderByIdWithStreamingResponse performs the GetOrderById operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 func (a *StoreApi) GetOrderByIdWithStreamingResponse(ctx context.Context, orderId int64, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getOrderByIdParams(ctx, orderId, callOptions)
 	if err != nil {
@@ -4026,11 +4837,25 @@ func (a *StoreApi) GetOrderByIdWithStreamingResponse(ctx context.Context, orderI
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetOrderByTrackingId is what the specification says about GetOrderByTrackingId.
+var metadataStoreApiGetOrderByTrackingId = operationMetadata{
+	OperationID: "getOrderByTrackingId",
+	Method:      "GET",
+	URLTemplate: "/store/order/by-tracking/{trackingId}",
+	Tags:        []string{"store"},
+	Summary:     "Find purchase order by tracking id",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetOrderByTrackingId Find purchase order by tracking id
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/order/by-tracking/{trackingId}
 func (a *StoreApi) GetOrderByTrackingId(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*Order, error) {
@@ -4048,6 +4873,8 @@ func (a *StoreApi) GetOrderByTrackingId(ctx context.Context, trackingId uuid.UUI
 }
 
 // GetOrderByTrackingIdWithHTTPInfo Find purchase order by tracking id, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (_ *ApiResult[Order], callErr error) {
 	params, err := a.getOrderByTrackingIdParams(ctx, trackingId, options, callOptions)
 	if err != nil {
@@ -4182,8 +5009,7 @@ func (a *StoreApi) getOrderByTrackingIdParams(ctx context.Context, trackingId uu
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getOrderByTrackingId",
-		urlTemplate:  "/store/order/by-tracking/{trackingId}",
+		metadata:     metadataStoreApiGetOrderByTrackingId,
 		order:        []string{"sessionId", "since"},
 		method:       "GET",
 		path:         path,
@@ -4202,6 +5028,8 @@ func (a *StoreApi) getOrderByTrackingIdParams(ctx context.Context, trackingId uu
 // GetOrderByTrackingIdAsRequest builds the request of GetOrderByTrackingId and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetOrderByTrackingIdAsRequest(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getOrderByTrackingIdParams(ctx, trackingId, options, callOptions)
 	if err != nil {
@@ -4213,6 +5041,8 @@ func (a *StoreApi) GetOrderByTrackingIdAsRequest(ctx context.Context, trackingId
 // GetOrderByTrackingIdWithStreamingResponse performs the GetOrderByTrackingId operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetOrderByTrackingIdWithStreamingResponse(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getOrderByTrackingIdParams(ctx, trackingId, options, callOptions)
 	if err != nil {
@@ -4228,11 +5058,25 @@ func (a *StoreApi) GetOrderByTrackingIdWithStreamingResponse(ctx context.Context
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetStockItem is what the specification says about GetStockItem.
+var metadataStoreApiGetStockItem = operationMetadata{
+	OperationID: "getStockItem",
+	Method:      "GET",
+	URLTemplate: "/store/stock-item",
+	Tags:        []string{"store"},
+	Summary:     "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetStockItem Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/stock-item
 func (a *StoreApi) GetStockItem(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*StockItem, error) {
@@ -4250,6 +5094,8 @@ func (a *StoreApi) GetStockItem(ctx context.Context, options *opts.GetStockItemO
 }
 
 // GetStockItemWithHTTPInfo Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetStockItemWithHTTPInfo(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (_ *ApiResult[StockItem], callErr error) {
 	params, err := a.getStockItemParams(ctx, options, callOptions)
 	if err != nil {
@@ -4358,8 +5204,7 @@ func (a *StoreApi) getStockItemParams(ctx context.Context, options *opts.GetStoc
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getStockItem",
-		urlTemplate:  "/store/stock-item",
+		metadata:     metadataStoreApiGetStockItem,
 		order:        []string{"asOf"},
 		method:       "GET",
 		path:         path,
@@ -4378,6 +5223,8 @@ func (a *StoreApi) getStockItemParams(ctx context.Context, options *opts.GetStoc
 // GetStockItemAsRequest builds the request of GetStockItem and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetStockItemAsRequest(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getStockItemParams(ctx, options, callOptions)
 	if err != nil {
@@ -4389,6 +5236,8 @@ func (a *StoreApi) GetStockItemAsRequest(ctx context.Context, options *opts.GetS
 // GetStockItemWithStreamingResponse performs the GetStockItem operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetStockItemWithStreamingResponse(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getStockItemParams(ctx, options, callOptions)
 	if err != nil {
@@ -4404,10 +5253,24 @@ func (a *StoreApi) GetStockItemWithStreamingResponse(ctx context.Context, option
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetSwatch is what the specification says about GetSwatch.
+var metadataStoreApiGetSwatch = operationMetadata{
+	OperationID: "getSwatch",
+	Method:      "GET",
+	URLTemplate: "/store/swatch",
+	Tags:        []string{"store"},
+	Summary:     "Returns a bare enum (value-type response codegen fixture).",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetSwatch Returns a bare enum (value-type response codegen fixture).
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/swatch
 func (a *StoreApi) GetSwatch(ctx context.Context, callOptions ...RequestOption) (*Swatch, error) {
@@ -4425,6 +5288,8 @@ func (a *StoreApi) GetSwatch(ctx context.Context, callOptions ...RequestOption) 
 }
 
 // GetSwatchWithHTTPInfo Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetSwatchWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[Swatch], callErr error) {
 	params, err := a.getSwatchParams(ctx, callOptions)
 	if err != nil {
@@ -4524,8 +5389,7 @@ func (a *StoreApi) getSwatchParams(ctx context.Context, callOptions []RequestOpt
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getSwatch",
-		urlTemplate:  "/store/swatch",
+		metadata:     metadataStoreApiGetSwatch,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -4544,6 +5408,8 @@ func (a *StoreApi) getSwatchParams(ctx context.Context, callOptions []RequestOpt
 // GetSwatchAsRequest builds the request of GetSwatch and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetSwatchAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getSwatchParams(ctx, callOptions)
 	if err != nil {
@@ -4555,6 +5421,8 @@ func (a *StoreApi) GetSwatchAsRequest(ctx context.Context, callOptions ...Reques
 // GetSwatchWithStreamingResponse performs the GetSwatch operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetSwatchWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getSwatchParams(ctx, callOptions)
 	if err != nil {
@@ -4570,10 +5438,24 @@ func (a *StoreApi) GetSwatchWithStreamingResponse(ctx context.Context, callOptio
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetSwatchGroups is what the specification says about GetSwatchGroups.
+var metadataStoreApiGetSwatchGroups = operationMetadata{
+	OperationID: "getSwatchGroups",
+	Method:      "GET",
+	URLTemplate: "/store/swatch-groups",
+	Tags:        []string{"store"},
+	Summary:     "Returns swatches grouped as an array of string-keyed enum maps.",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetSwatchGroups Returns swatches grouped as an array of string-keyed enum maps.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/swatch-groups
 func (a *StoreApi) GetSwatchGroups(ctx context.Context, callOptions ...RequestOption) ([]map[string]Swatch, error) {
@@ -4592,6 +5474,8 @@ func (a *StoreApi) GetSwatchGroups(ctx context.Context, callOptions ...RequestOp
 }
 
 // GetSwatchGroupsWithHTTPInfo Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetSwatchGroupsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[[]map[string]Swatch], callErr error) {
 	params, err := a.getSwatchGroupsParams(ctx, callOptions)
 	if err != nil {
@@ -4691,8 +5575,7 @@ func (a *StoreApi) getSwatchGroupsParams(ctx context.Context, callOptions []Requ
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getSwatchGroups",
-		urlTemplate:  "/store/swatch-groups",
+		metadata:     metadataStoreApiGetSwatchGroups,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -4711,6 +5594,8 @@ func (a *StoreApi) getSwatchGroupsParams(ctx context.Context, callOptions []Requ
 // GetSwatchGroupsAsRequest builds the request of GetSwatchGroups and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetSwatchGroupsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getSwatchGroupsParams(ctx, callOptions)
 	if err != nil {
@@ -4722,6 +5607,8 @@ func (a *StoreApi) GetSwatchGroupsAsRequest(ctx context.Context, callOptions ...
 // GetSwatchGroupsWithStreamingResponse performs the GetSwatchGroups operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetSwatchGroupsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getSwatchGroupsParams(ctx, callOptions)
 	if err != nil {
@@ -4737,10 +5624,24 @@ func (a *StoreApi) GetSwatchGroupsWithStreamingResponse(ctx context.Context, cal
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetTimestampGroups is what the specification says about GetTimestampGroups.
+var metadataStoreApiGetTimestampGroups = operationMetadata{
+	OperationID: "getTimestampGroups",
+	Method:      "GET",
+	URLTemplate: "/store/timestamp-groups",
+	Tags:        []string{"store"},
+	Summary:     "Returns timestamps grouped as an array of string-keyed maps.",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetTimestampGroups Returns timestamps grouped as an array of string-keyed maps.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/timestamp-groups
 func (a *StoreApi) GetTimestampGroups(ctx context.Context, callOptions ...RequestOption) ([]map[string]DateTime, error) {
@@ -4759,6 +5660,8 @@ func (a *StoreApi) GetTimestampGroups(ctx context.Context, callOptions ...Reques
 }
 
 // GetTimestampGroupsWithHTTPInfo Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetTimestampGroupsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[[]map[string]DateTime], callErr error) {
 	params, err := a.getTimestampGroupsParams(ctx, callOptions)
 	if err != nil {
@@ -4858,8 +5761,7 @@ func (a *StoreApi) getTimestampGroupsParams(ctx context.Context, callOptions []R
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getTimestampGroups",
-		urlTemplate:  "/store/timestamp-groups",
+		metadata:     metadataStoreApiGetTimestampGroups,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -4878,6 +5780,8 @@ func (a *StoreApi) getTimestampGroupsParams(ctx context.Context, callOptions []R
 // GetTimestampGroupsAsRequest builds the request of GetTimestampGroups and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetTimestampGroupsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getTimestampGroupsParams(ctx, callOptions)
 	if err != nil {
@@ -4889,6 +5793,8 @@ func (a *StoreApi) GetTimestampGroupsAsRequest(ctx context.Context, callOptions 
 // GetTimestampGroupsWithStreamingResponse performs the GetTimestampGroups operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetTimestampGroupsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getTimestampGroupsParams(ctx, callOptions)
 	if err != nil {
@@ -4904,10 +5810,24 @@ func (a *StoreApi) GetTimestampGroupsWithStreamingResponse(ctx context.Context, 
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetTree is what the specification says about GetTree.
+var metadataStoreApiGetTree = operationMetadata{
+	OperationID: "getTree",
+	Method:      "GET",
+	URLTemplate: "/store/tree",
+	Tags:        []string{"store"},
+	Summary:     "Returns a self-referential tree (recursive-type codegen fixture)",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetTree Returns a self-referential tree (recursive-type codegen fixture)
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/tree
 func (a *StoreApi) GetTree(ctx context.Context, callOptions ...RequestOption) (*TreeNode, error) {
@@ -4925,6 +5845,8 @@ func (a *StoreApi) GetTree(ctx context.Context, callOptions ...RequestOption) (*
 }
 
 // GetTreeWithHTTPInfo Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetTreeWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[TreeNode], callErr error) {
 	params, err := a.getTreeParams(ctx, callOptions)
 	if err != nil {
@@ -5024,8 +5946,7 @@ func (a *StoreApi) getTreeParams(ctx context.Context, callOptions []RequestOptio
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getTree",
-		urlTemplate:  "/store/tree",
+		metadata:     metadataStoreApiGetTree,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -5044,6 +5965,8 @@ func (a *StoreApi) getTreeParams(ctx context.Context, callOptions []RequestOptio
 // GetTreeAsRequest builds the request of GetTree and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetTreeAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getTreeParams(ctx, callOptions)
 	if err != nil {
@@ -5055,6 +5978,8 @@ func (a *StoreApi) GetTreeAsRequest(ctx context.Context, callOptions ...RequestO
 // GetTreeWithStreamingResponse performs the GetTree operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetTreeWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getTreeParams(ctx, callOptions)
 	if err != nil {
@@ -5070,6 +5995,18 @@ func (a *StoreApi) GetTreeWithStreamingResponse(ctx context.Context, callOptions
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiGetWorkspace is what the specification says about GetWorkspace.
+var metadataStoreApiGetWorkspace = operationMetadata{
+	OperationID: "getWorkspace",
+	Method:      "GET",
+	URLTemplate: "/store/workspaces/{quote}",
+	Tags:        []string{"store"},
+	Summary:     "Reads a workspace",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // GetWorkspace Reads a workspace
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
@@ -5078,6 +6015,8 @@ func (a *StoreApi) GetTreeWithStreamingResponse(ctx context.Context, callOptions
 //
 // Response 200 example: Example
 // {"accept":"*/*"}
+//
+//   - Tags: store
 //
 // GET /store/workspaces/{quote}
 func (a *StoreApi) GetWorkspace(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (*Workspace, error) {
@@ -5095,6 +6034,8 @@ func (a *StoreApi) GetWorkspace(ctx context.Context, quote string, options *opts
 }
 
 // GetWorkspaceWithHTTPInfo Reads a workspace, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) GetWorkspaceWithHTTPInfo(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (_ *ApiResult[Workspace], callErr error) {
 	params, err := a.getWorkspaceParams(ctx, quote, options, callOptions)
 	if err != nil {
@@ -5229,8 +6170,7 @@ func (a *StoreApi) getWorkspaceParams(ctx context.Context, quote string, options
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getWorkspace",
-		urlTemplate:  "/store/workspaces/{quote}",
+		metadata:     metadataStoreApiGetWorkspace,
 		order:        []string{"window", "expand"},
 		method:       "GET",
 		path:         path,
@@ -5249,6 +6189,8 @@ func (a *StoreApi) getWorkspaceParams(ctx context.Context, quote string, options
 // GetWorkspaceAsRequest builds the request of GetWorkspace and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) GetWorkspaceAsRequest(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getWorkspaceParams(ctx, quote, options, callOptions)
 	if err != nil {
@@ -5260,6 +6202,8 @@ func (a *StoreApi) GetWorkspaceAsRequest(ctx context.Context, quote string, opti
 // GetWorkspaceWithStreamingResponse performs the GetWorkspace operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) GetWorkspaceWithStreamingResponse(ctx context.Context, quote string, options *opts.GetWorkspaceOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getWorkspaceParams(ctx, quote, options, callOptions)
 	if err != nil {
@@ -5275,6 +6219,18 @@ func (a *StoreApi) GetWorkspaceWithStreamingResponse(ctx context.Context, quote 
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiHeadMemo is what the specification says about HeadMemo.
+var metadataStoreApiHeadMemo = operationMetadata{
+	OperationID: "headMemo",
+	Method:      "HEAD",
+	URLTemplate: "/store/memos/{memoId}/revisions",
+	Tags:        []string{"store"},
+	Summary:     "Checks that a memo exists with a HEAD request",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // HeadMemo Checks that a memo exists with a HEAD request
 // Revisions of one memo, read and changed with the less common HTTP methods.
 //
@@ -5282,6 +6238,8 @@ func (a *StoreApi) GetWorkspaceWithStreamingResponse(ctx context.Context, quote 
 // param memoId: The memo whose revisions are read or changed (required)
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 // Example for `memoId` — Example: m1
+//
+//   - Tags: store
 //
 // HEAD /store/memos/{memoId}/revisions
 func (a *StoreApi) HeadMemo(ctx context.Context, memoId string, callOptions ...RequestOption) error {
@@ -5294,6 +6252,8 @@ func (a *StoreApi) HeadMemo(ctx context.Context, memoId string, callOptions ...R
 }
 
 // HeadMemoWithHTTPInfo Checks that a memo exists with a HEAD request, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) HeadMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.headMemoParams(ctx, memoId, callOptions)
 	if err != nil {
@@ -5349,8 +6309,7 @@ func (a *StoreApi) headMemoParams(ctx context.Context, memoId string, callOption
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "headMemo",
-		urlTemplate:  "/store/memos/{memoId}/revisions",
+		metadata:     metadataStoreApiHeadMemo,
 		order:        []string{},
 		method:       "HEAD",
 		path:         path,
@@ -5369,6 +6328,8 @@ func (a *StoreApi) headMemoParams(ctx context.Context, memoId string, callOption
 // HeadMemoAsRequest builds the request of HeadMemo and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) HeadMemoAsRequest(ctx context.Context, memoId string, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.headMemoParams(ctx, memoId, callOptions)
 	if err != nil {
@@ -5377,10 +6338,24 @@ func (a *StoreApi) HeadMemoAsRequest(ctx context.Context, memoId string, callOpt
 	return a.buildRequest(params)
 }
 
+// metadataStoreApiListNativeAmounts is what the specification says about ListNativeAmounts.
+var metadataStoreApiListNativeAmounts = operationMetadata{
+	OperationID: "listNativeAmounts",
+	Method:      "GET",
+	URLTemplate: "/store/native-values/amounts",
+	Tags:        []string{"store"},
+	Summary:     "Reads a list of exact decimals as the whole response body.",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // ListNativeAmounts Reads a list of exact decimals as the whole response body.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/native-values/amounts
 func (a *StoreApi) ListNativeAmounts(ctx context.Context, callOptions ...RequestOption) ([]decimal.Decimal, error) {
@@ -5399,6 +6374,8 @@ func (a *StoreApi) ListNativeAmounts(ctx context.Context, callOptions ...Request
 }
 
 // ListNativeAmountsWithHTTPInfo Reads a list of exact decimals as the whole response body, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) ListNativeAmountsWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[[]decimal.Decimal], callErr error) {
 	params, err := a.listNativeAmountsParams(ctx, callOptions)
 	if err != nil {
@@ -5498,8 +6475,7 @@ func (a *StoreApi) listNativeAmountsParams(ctx context.Context, callOptions []Re
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "listNativeAmounts",
-		urlTemplate:  "/store/native-values/amounts",
+		metadata:     metadataStoreApiListNativeAmounts,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -5518,6 +6494,8 @@ func (a *StoreApi) listNativeAmountsParams(ctx context.Context, callOptions []Re
 // ListNativeAmountsAsRequest builds the request of ListNativeAmounts and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) ListNativeAmountsAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.listNativeAmountsParams(ctx, callOptions)
 	if err != nil {
@@ -5529,6 +6507,8 @@ func (a *StoreApi) ListNativeAmountsAsRequest(ctx context.Context, callOptions .
 // ListNativeAmountsWithStreamingResponse performs the ListNativeAmounts operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) ListNativeAmountsWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.listNativeAmountsParams(ctx, callOptions)
 	if err != nil {
@@ -5544,11 +6524,25 @@ func (a *StoreApi) ListNativeAmountsWithStreamingResponse(ctx context.Context, c
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiLookupAccount is what the specification says about LookupAccount.
+var metadataStoreApiLookupAccount = operationMetadata{
+	OperationID: "lookupAccount",
+	Method:      "GET",
+	URLTemplate: "/store/account/lookup",
+	Tags:        []string{"store"},
+	Summary:     "Looks an account up by a password-formatted query and header value",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // LookupAccount Looks an account up by a password-formatted query and header value
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/account/lookup
 func (a *StoreApi) LookupAccount(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (*Account, error) {
@@ -5566,6 +6560,8 @@ func (a *StoreApi) LookupAccount(ctx context.Context, options *opts.LookupAccoun
 }
 
 // LookupAccountWithHTTPInfo Looks an account up by a password-formatted query and header value, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) LookupAccountWithHTTPInfo(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (_ *ApiResult[Account], callErr error) {
 	params, err := a.lookupAccountParams(ctx, options, callOptions)
 	if err != nil {
@@ -5686,8 +6682,7 @@ func (a *StoreApi) lookupAccountParams(ctx context.Context, options *opts.Lookup
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "lookupAccount",
-		urlTemplate:  "/store/account/lookup",
+		metadata:     metadataStoreApiLookupAccount,
 		order:        []string{"passphrase"},
 		method:       "GET",
 		path:         path,
@@ -5706,6 +6701,8 @@ func (a *StoreApi) lookupAccountParams(ctx context.Context, options *opts.Lookup
 // LookupAccountAsRequest builds the request of LookupAccount and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) LookupAccountAsRequest(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.lookupAccountParams(ctx, options, callOptions)
 	if err != nil {
@@ -5717,6 +6714,8 @@ func (a *StoreApi) LookupAccountAsRequest(ctx context.Context, options *opts.Loo
 // LookupAccountWithStreamingResponse performs the LookupAccount operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) LookupAccountWithStreamingResponse(ctx context.Context, options *opts.LookupAccountOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.lookupAccountParams(ctx, options, callOptions)
 	if err != nil {
@@ -5732,6 +6731,18 @@ func (a *StoreApi) LookupAccountWithStreamingResponse(ctx context.Context, optio
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiOptionsMemo is what the specification says about OptionsMemo.
+var metadataStoreApiOptionsMemo = operationMetadata{
+	OperationID: "optionsMemo",
+	Method:      "OPTIONS",
+	URLTemplate: "/store/memos/{memoId}/revisions",
+	Tags:        []string{"store"},
+	Summary:     "Lists the methods a memo accepts with an OPTIONS request",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // OptionsMemo Lists the methods a memo accepts with an OPTIONS request
 // Revisions of one memo, read and changed with the less common HTTP methods.
 //
@@ -5739,6 +6750,8 @@ func (a *StoreApi) LookupAccountWithStreamingResponse(ctx context.Context, optio
 // param memoId: The memo whose revisions are read or changed (required)
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 // Example for `memoId` — Example: m1
+//
+//   - Tags: store
 //
 // OPTIONS /store/memos/{memoId}/revisions
 func (a *StoreApi) OptionsMemo(ctx context.Context, memoId string, callOptions ...RequestOption) error {
@@ -5751,6 +6764,8 @@ func (a *StoreApi) OptionsMemo(ctx context.Context, memoId string, callOptions .
 }
 
 // OptionsMemoWithHTTPInfo Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) OptionsMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.optionsMemoParams(ctx, memoId, callOptions)
 	if err != nil {
@@ -5806,8 +6821,7 @@ func (a *StoreApi) optionsMemoParams(ctx context.Context, memoId string, callOpt
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "optionsMemo",
-		urlTemplate:  "/store/memos/{memoId}/revisions",
+		metadata:     metadataStoreApiOptionsMemo,
 		order:        []string{},
 		method:       "OPTIONS",
 		path:         path,
@@ -5826,12 +6840,26 @@ func (a *StoreApi) optionsMemoParams(ctx context.Context, memoId string, callOpt
 // OptionsMemoAsRequest builds the request of OptionsMemo and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) OptionsMemoAsRequest(ctx context.Context, memoId string, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.optionsMemoParams(ctx, memoId, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataStoreApiPatchMemo is what the specification says about PatchMemo.
+var metadataStoreApiPatchMemo = operationMetadata{
+	OperationID: "patchMemo",
+	Method:      "PATCH",
+	URLTemplate: "/store/memos/{memoId}/revisions",
+	Tags:        []string{"store"},
+	Summary:     "Changes a memo with a PATCH request",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
 }
 
 // PatchMemo Changes a memo with a PATCH request
@@ -5852,6 +6880,8 @@ func (a *StoreApi) OptionsMemoAsRequest(ctx context.Context, memoId string, call
 // Response 200 example: A short memo
 // {"memoId":"m1","text":"Restock on Friday"}
 //
+//   - Tags: store
+//
 // PATCH /store/memos/{memoId}/revisions
 func (a *StoreApi) PatchMemo(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (*Memo, error) {
 	result, err := a.PatchMemoWithHTTPInfo(ctx, memoId, memo, callOptions...)
@@ -5868,6 +6898,8 @@ func (a *StoreApi) PatchMemo(ctx context.Context, memoId string, memo Memo, call
 }
 
 // PatchMemoWithHTTPInfo Changes a memo with a PATCH request, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) PatchMemoWithHTTPInfo(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (_ *ApiResult[Memo], callErr error) {
 	params, err := a.patchMemoParams(ctx, memoId, memo, callOptions)
 	if err != nil {
@@ -5981,8 +7013,7 @@ func (a *StoreApi) patchMemoParams(ctx context.Context, memoId string, memo Memo
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "patchMemo",
-		urlTemplate:  "/store/memos/{memoId}/revisions",
+		metadata:     metadataStoreApiPatchMemo,
 		order:        []string{},
 		method:       "PATCH",
 		path:         path,
@@ -6001,6 +7032,8 @@ func (a *StoreApi) patchMemoParams(ctx context.Context, memoId string, memo Memo
 // PatchMemoAsRequest builds the request of PatchMemo and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) PatchMemoAsRequest(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.patchMemoParams(ctx, memoId, memo, callOptions)
 	if err != nil {
@@ -6012,6 +7045,8 @@ func (a *StoreApi) PatchMemoAsRequest(ctx context.Context, memoId string, memo M
 // PatchMemoWithStreamingResponse performs the PatchMemo operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) PatchMemoWithStreamingResponse(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.patchMemoParams(ctx, memoId, memo, callOptions)
 	if err != nil {
@@ -6027,13 +7062,30 @@ func (a *StoreApi) PatchMemoWithStreamingResponse(ctx context.Context, memoId st
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiPlaceOrder is what the specification says about PlaceOrder.
+var metadataStoreApiPlaceOrder = operationMetadata{
+	OperationID: "placeOrder",
+	Method:      "POST",
+	URLTemplate: "/store/order",
+	Tags:        []string{"store"},
+	Summary:     "Place an order for a pet",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // PlaceOrder Place an order for a pet
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 400: *BadRequestException
+//
+//   - Tags: store
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /store/order
 func (a *StoreApi) PlaceOrder(ctx context.Context, order *Order, callOptions ...RequestOption) (*Order, error) {
@@ -6051,6 +7103,9 @@ func (a *StoreApi) PlaceOrder(ctx context.Context, order *Order, callOptions ...
 }
 
 // PlaceOrderWithHTTPInfo Place an order for a pet, with its status code, headers and body.
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 func (a *StoreApi) PlaceOrderWithHTTPInfo(ctx context.Context, order *Order, callOptions ...RequestOption) (_ *ApiResult[Order], callErr error) {
 	params, err := a.placeOrderParams(ctx, order, callOptions)
 	if err != nil {
@@ -6150,8 +7205,7 @@ func (a *StoreApi) placeOrderParams(ctx context.Context, order *Order, callOptio
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "placeOrder",
-		urlTemplate:  "/store/order",
+		metadata:     metadataStoreApiPlaceOrder,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -6170,6 +7224,9 @@ func (a *StoreApi) placeOrderParams(ctx context.Context, order *Order, callOptio
 // PlaceOrderAsRequest builds the request of PlaceOrder and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 func (a *StoreApi) PlaceOrderAsRequest(ctx context.Context, order *Order, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.placeOrderParams(ctx, order, callOptions)
 	if err != nil {
@@ -6181,6 +7238,9 @@ func (a *StoreApi) PlaceOrderAsRequest(ctx context.Context, order *Order, callOp
 // PlaceOrderWithStreamingResponse performs the PlaceOrder operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 func (a *StoreApi) PlaceOrderWithStreamingResponse(ctx context.Context, order *Order, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.placeOrderParams(ctx, order, callOptions)
 	if err != nil {
@@ -6196,11 +7256,25 @@ func (a *StoreApi) PlaceOrderWithStreamingResponse(ctx context.Context, order *O
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiPlanShelves is what the specification says about PlanShelves.
+var metadataStoreApiPlanShelves = operationMetadata{
+	OperationID: "planShelves",
+	Method:      "POST",
+	URLTemplate: "/store/shelf-plan",
+	Tags:        []string{"store"},
+	Summary:     "Plan the shelves",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // PlanShelves Plan the shelves
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // POST /store/shelf-plan
 func (a *StoreApi) PlanShelves(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*File2, error) {
@@ -6218,6 +7292,8 @@ func (a *StoreApi) PlanShelves(ctx context.Context, options *opts.PlanShelvesOpt
 }
 
 // PlanShelvesWithHTTPInfo Plan the shelves, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (_ *ApiResult[File2], callErr error) {
 	params, err := a.planShelvesParams(ctx, options, callOptions)
 	if err != nil {
@@ -6334,8 +7410,7 @@ func (a *StoreApi) planShelvesParams(ctx context.Context, options *opts.PlanShel
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "planShelves",
-		urlTemplate:  "/store/shelf-plan",
+		metadata:     metadataStoreApiPlanShelves,
 		order:        []string{"labels", "slots"},
 		method:       "POST",
 		path:         path,
@@ -6354,6 +7429,8 @@ func (a *StoreApi) planShelvesParams(ctx context.Context, options *opts.PlanShel
 // PlanShelvesAsRequest builds the request of PlanShelves and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) PlanShelvesAsRequest(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.planShelvesParams(ctx, options, callOptions)
 	if err != nil {
@@ -6365,6 +7442,8 @@ func (a *StoreApi) PlanShelvesAsRequest(ctx context.Context, options *opts.PlanS
 // PlanShelvesWithStreamingResponse performs the PlanShelves operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) PlanShelvesWithStreamingResponse(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.planShelvesParams(ctx, options, callOptions)
 	if err != nil {
@@ -6380,6 +7459,18 @@ func (a *StoreApi) PlanShelvesWithStreamingResponse(ctx context.Context, options
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiReserveStock is what the specification says about ReserveStock.
+var metadataStoreApiReserveStock = operationMetadata{
+	OperationID: "reserveStock",
+	Method:      "POST",
+	URLTemplate: "/store/reservation",
+	Tags:        []string{"store"},
+	Summary:     "Reserve stock, answering with the existing or a new reservation",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // ReserveStock Reserve stock, answering with the existing or a new reservation
 // Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
 //
@@ -6387,7 +7478,10 @@ func (a *StoreApi) PlanShelvesWithStreamingResponse(ctx context.Context, options
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 400: *BadRequestException
+//
+//   - Tags: store
 //
 // POST /store/reservation
 func (a *StoreApi) ReserveStock(ctx context.Context, callOptions ...RequestOption) (*ReserveStockResponse, error) {
@@ -6405,6 +7499,8 @@ func (a *StoreApi) ReserveStock(ctx context.Context, callOptions ...RequestOptio
 }
 
 // ReserveStockWithHTTPInfo Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) ReserveStockWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[ReserveStockResponse], callErr error) {
 	params, err := a.reserveStockParams(ctx, callOptions)
 	if err != nil {
@@ -6533,8 +7629,7 @@ func (a *StoreApi) reserveStockParams(ctx context.Context, callOptions []Request
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "reserveStock",
-		urlTemplate:  "/store/reservation",
+		metadata:     metadataStoreApiReserveStock,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -6553,6 +7648,8 @@ func (a *StoreApi) reserveStockParams(ctx context.Context, callOptions []Request
 // ReserveStockAsRequest builds the request of ReserveStock and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) ReserveStockAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.reserveStockParams(ctx, callOptions)
 	if err != nil {
@@ -6564,6 +7661,8 @@ func (a *StoreApi) ReserveStockAsRequest(ctx context.Context, callOptions ...Req
 // ReserveStockWithStreamingResponse performs the ReserveStock operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) ReserveStockWithStreamingResponse(ctx context.Context, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.reserveStockParams(ctx, callOptions)
 	if err != nil {
@@ -6579,11 +7678,25 @@ func (a *StoreApi) ReserveStockWithStreamingResponse(ctx context.Context, callOp
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiSearchStore is what the specification says about SearchStore.
+var metadataStoreApiSearchStore = operationMetadata{
+	OperationID: "searchStore",
+	Method:      "GET",
+	URLTemplate: "/store/search",
+	Tags:        []string{"store"},
+	Summary:     "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // SearchStore Searches the store; exercises content-encoded, Set and time-of-day parameters.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The query, header, form and cookie parameters.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/search
 func (a *StoreApi) SearchStore(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) ([]Order, error) {
@@ -6602,6 +7715,8 @@ func (a *StoreApi) SearchStore(ctx context.Context, options *opts.SearchStoreOpt
 }
 
 // SearchStoreWithHTTPInfo Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) SearchStoreWithHTTPInfo(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) (_ *ApiResult[[]Order], callErr error) {
 	params, err := a.searchStoreParams(ctx, options, callOptions)
 	if err != nil {
@@ -6736,8 +7851,7 @@ func (a *StoreApi) searchStoreParams(ctx context.Context, options *opts.SearchSt
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "searchStore",
-		urlTemplate:  "/store/search",
+		metadata:     metadataStoreApiSearchStore,
 		order:        []string{"q", "labels", "at"},
 		method:       "GET",
 		path:         path,
@@ -6756,6 +7870,8 @@ func (a *StoreApi) searchStoreParams(ctx context.Context, options *opts.SearchSt
 // SearchStoreAsRequest builds the request of SearchStore and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) SearchStoreAsRequest(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.searchStoreParams(ctx, options, callOptions)
 	if err != nil {
@@ -6767,6 +7883,8 @@ func (a *StoreApi) SearchStoreAsRequest(ctx context.Context, options *opts.Searc
 // SearchStoreWithStreamingResponse performs the SearchStore operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) SearchStoreWithStreamingResponse(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.searchStoreParams(ctx, options, callOptions)
 	if err != nil {
@@ -6782,10 +7900,25 @@ func (a *StoreApi) SearchStoreWithStreamingResponse(ctx context.Context, options
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiSubmitAllowance is what the specification says about SubmitAllowance.
+var metadataStoreApiSubmitAllowance = operationMetadata{
+	OperationID: "submitAllowance",
+	Method:      "POST",
+	URLTemplate: "/store/allowance",
+	Tags:        []string{"store"},
+	Summary:     "Submit an allowance whose schema uses every validation keyword",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // SubmitAllowance Submit an allowance whose schema uses every validation keyword
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 //
 // POST /store/allowance
 func (a *StoreApi) SubmitAllowance(ctx context.Context, allowance Allowance, callOptions ...RequestOption) error {
@@ -6798,6 +7931,9 @@ func (a *StoreApi) SubmitAllowance(ctx context.Context, allowance Allowance, cal
 }
 
 // SubmitAllowanceWithHTTPInfo Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 func (a *StoreApi) SubmitAllowanceWithHTTPInfo(ctx context.Context, allowance Allowance, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.submitAllowanceParams(ctx, allowance, callOptions)
 	if err != nil {
@@ -6839,8 +7975,7 @@ func (a *StoreApi) submitAllowanceParams(ctx context.Context, allowance Allowanc
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "submitAllowance",
-		urlTemplate:  "/store/allowance",
+		metadata:     metadataStoreApiSubmitAllowance,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -6859,12 +7994,27 @@ func (a *StoreApi) submitAllowanceParams(ctx context.Context, allowance Allowanc
 // SubmitAllowanceAsRequest builds the request of SubmitAllowance and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
+//   - Security: petStoreBasic or petStoreBearer
 func (a *StoreApi) SubmitAllowanceAsRequest(ctx context.Context, allowance Allowance, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.submitAllowanceParams(ctx, allowance, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataStoreApiSubmitTicket is what the specification says about SubmitTicket.
+var metadataStoreApiSubmitTicket = operationMetadata{
+	OperationID: "submitTicket",
+	Method:      "POST",
+	URLTemplate: "/store/tickets",
+	Tags:        []string{"store"},
+	Summary:     "Submits a support ticket",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
 }
 
 // SubmitTicket Submits a support ticket
@@ -6878,9 +8028,14 @@ func (a *StoreApi) SubmitAllowanceAsRequest(ctx context.Context, allowance Allow
 // {}
 //
 // Declared errors:
+//
 //   - HTTP 403: *AccessRefusalException, whose Body is a AccessRefusal
+//
 //   - HTTP 501: *NotImplementedModelException, whose Body is a NotImplemented
+//
 //   - HTTP 503: *ResponseTooLargeModelException, whose Body is a ResponseTooLarge
+//
+//   - Tags: store
 //
 // POST /store/tickets
 func (a *StoreApi) SubmitTicket(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*SubmitTicket, error) {
@@ -6898,6 +8053,8 @@ func (a *StoreApi) SubmitTicket(ctx context.Context, submitTicket SubmitTicket, 
 }
 
 // SubmitTicketWithHTTPInfo Submits a support ticket, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) SubmitTicketWithHTTPInfo(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (_ *ApiResult[SubmitTicket], callErr error) {
 	params, err := a.submitTicketParams(ctx, submitTicket, options, callOptions)
 	if err != nil {
@@ -7006,8 +8163,7 @@ func (a *StoreApi) submitTicketParams(ctx context.Context, submitTicket SubmitTi
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "submitTicket",
-		urlTemplate:  "/store/tickets",
+		metadata:     metadataStoreApiSubmitTicket,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -7031,6 +8187,8 @@ func (a *StoreApi) submitTicketParams(ctx context.Context, submitTicket SubmitTi
 // SubmitTicketAsRequest builds the request of SubmitTicket and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) SubmitTicketAsRequest(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.submitTicketParams(ctx, submitTicket, options, callOptions)
 	if err != nil {
@@ -7042,6 +8200,8 @@ func (a *StoreApi) SubmitTicketAsRequest(ctx context.Context, submitTicket Submi
 // SubmitTicketWithStreamingResponse performs the SubmitTicket operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) SubmitTicketWithStreamingResponse(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.submitTicketParams(ctx, submitTicket, options, callOptions)
 	if err != nil {
@@ -7057,10 +8217,24 @@ func (a *StoreApi) SubmitTicketWithStreamingResponse(ctx context.Context, submit
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiSubmitTicket_0 is what the specification says about SubmitTicket_0.
+var metadataStoreApiSubmitTicket_0 = operationMetadata{
+	OperationID: "SubmitTicket",
+	Method:      "POST",
+	URLTemplate: "/store/tickets/resubmissions",
+	Tags:        []string{"store"},
+	Summary:     "Submits the last ticket again",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // SubmitTicket_0 Submits the last ticket again
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // POST /store/tickets/resubmissions
 func (a *StoreApi) SubmitTicket_0(ctx context.Context, callOptions ...RequestOption) error {
@@ -7073,6 +8247,8 @@ func (a *StoreApi) SubmitTicket_0(ctx context.Context, callOptions ...RequestOpt
 }
 
 // SubmitTicket_0WithHTTPInfo Submits the last ticket again, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) SubmitTicket_0WithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.submitTicket_0Params(ctx, callOptions)
 	if err != nil {
@@ -7114,8 +8290,7 @@ func (a *StoreApi) submitTicket_0Params(ctx context.Context, callOptions []Reque
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "SubmitTicket",
-		urlTemplate:  "/store/tickets/resubmissions",
+		metadata:     metadataStoreApiSubmitTicket_0,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -7134,6 +8309,8 @@ func (a *StoreApi) submitTicket_0Params(ctx context.Context, callOptions []Reque
 // SubmitTicket_0AsRequest builds the request of SubmitTicket_0 and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) SubmitTicket_0AsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.submitTicket_0Params(ctx, callOptions)
 	if err != nil {
@@ -7142,10 +8319,24 @@ func (a *StoreApi) SubmitTicket_0AsRequest(ctx context.Context, callOptions ...R
 	return a.buildRequest(params)
 }
 
+// metadataStoreApiTicketsSettings is what the specification says about TicketsSettings.
+var metadataStoreApiTicketsSettings = operationMetadata{
+	OperationID: "tickets/settings",
+	Method:      "GET",
+	URLTemplate: "/store/tickets/settings/{ticketCode}",
+	Tags:        []string{"store"},
+	Summary:     "Reads the settings of a ticket",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // TicketsSettings Reads the settings of a ticket
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: store
 //
 // GET /store/tickets/settings/{ticketCode}
 func (a *StoreApi) TicketsSettings(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*TicketSettings, error) {
@@ -7163,6 +8354,8 @@ func (a *StoreApi) TicketsSettings(ctx context.Context, ticketCode string, callO
 }
 
 // TicketsSettingsWithHTTPInfo Reads the settings of a ticket, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) TicketsSettingsWithHTTPInfo(ctx context.Context, ticketCode string, callOptions ...RequestOption) (_ *ApiResult[TicketSettings], callErr error) {
 	params, err := a.ticketsSettingsParams(ctx, ticketCode, callOptions)
 	if err != nil {
@@ -7276,8 +8469,7 @@ func (a *StoreApi) ticketsSettingsParams(ctx context.Context, ticketCode string,
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "tickets/settings",
-		urlTemplate:  "/store/tickets/settings/{ticketCode}",
+		metadata:     metadataStoreApiTicketsSettings,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -7296,6 +8488,8 @@ func (a *StoreApi) ticketsSettingsParams(ctx context.Context, ticketCode string,
 // TicketsSettingsAsRequest builds the request of TicketsSettings and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) TicketsSettingsAsRequest(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.ticketsSettingsParams(ctx, ticketCode, callOptions)
 	if err != nil {
@@ -7307,6 +8501,8 @@ func (a *StoreApi) TicketsSettingsAsRequest(ctx context.Context, ticketCode stri
 // TicketsSettingsWithStreamingResponse performs the TicketsSettings operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: store
 func (a *StoreApi) TicketsSettingsWithStreamingResponse(ctx context.Context, ticketCode string, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.ticketsSettingsParams(ctx, ticketCode, callOptions)
 	if err != nil {
@@ -7322,6 +8518,18 @@ func (a *StoreApi) TicketsSettingsWithStreamingResponse(ctx context.Context, tic
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataStoreApiTraceMemo is what the specification says about TraceMemo.
+var metadataStoreApiTraceMemo = operationMetadata{
+	OperationID: "traceMemo",
+	Method:      "TRACE",
+	URLTemplate: "/store/memos/{memoId}/revisions",
+	Tags:        []string{"store"},
+	Summary:     "Echoes a memo request with a TRACE request",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
+}
+
 // TraceMemo Echoes a memo request with a TRACE request
 // Revisions of one memo, read and changed with the less common HTTP methods.
 //
@@ -7329,6 +8537,8 @@ func (a *StoreApi) TicketsSettingsWithStreamingResponse(ctx context.Context, tic
 // param memoId: The memo whose revisions are read or changed (required)
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 // Example for `memoId` — Example: m1
+//
+//   - Tags: store
 //
 // TRACE /store/memos/{memoId}/revisions
 func (a *StoreApi) TraceMemo(ctx context.Context, memoId string, callOptions ...RequestOption) error {
@@ -7341,6 +8551,8 @@ func (a *StoreApi) TraceMemo(ctx context.Context, memoId string, callOptions ...
 }
 
 // TraceMemoWithHTTPInfo Echoes a memo request with a TRACE request, with its status code, headers and body.
+//
+//   - Tags: store
 func (a *StoreApi) TraceMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.traceMemoParams(ctx, memoId, callOptions)
 	if err != nil {
@@ -7396,8 +8608,7 @@ func (a *StoreApi) traceMemoParams(ctx context.Context, memoId string, callOptio
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "traceMemo",
-		urlTemplate:  "/store/memos/{memoId}/revisions",
+		metadata:     metadataStoreApiTraceMemo,
 		order:        []string{},
 		method:       "TRACE",
 		path:         path,
@@ -7416,12 +8627,26 @@ func (a *StoreApi) traceMemoParams(ctx context.Context, memoId string, callOptio
 // TraceMemoAsRequest builds the request of TraceMemo and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) TraceMemoAsRequest(ctx context.Context, memoId string, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.traceMemoParams(ctx, memoId, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataStoreApiWatchNotices is what the specification says about WatchNotices.
+var metadataStoreApiWatchNotices = operationMetadata{
+	OperationID: "watchNotices",
+	Method:      "GET",
+	URLTemplate: "/store/notices",
+	Tags:        []string{"store"},
+	Summary:     "Streams plain text notices as server-sent events",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
 }
 
 // WatchNoticesStream Streams plain text notices as server-sent events
@@ -7431,6 +8656,8 @@ func (a *StoreApi) TraceMemoAsRequest(ctx context.Context, memoId string, callOp
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
+//
+//   - Tags: store
 //
 // GET /store/notices
 func (a *StoreApi) WatchNoticesStream(ctx context.Context, callOptions ...RequestOption) (_ *SseStream[string], callErr error) {
@@ -7464,8 +8691,7 @@ func (a *StoreApi) watchNoticesParams(ctx context.Context, callOptions []Request
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "watchNotices",
-		urlTemplate:  "/store/notices",
+		metadata:     metadataStoreApiWatchNotices,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -7484,12 +8710,26 @@ func (a *StoreApi) watchNoticesParams(ctx context.Context, callOptions []Request
 // WatchNoticesStreamAsRequest builds the request of WatchNotices and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) WatchNoticesStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.watchNoticesParams(ctx, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataStoreApiWatchOrderEnvelopes is what the specification says about WatchOrderEnvelopes.
+var metadataStoreApiWatchOrderEnvelopes = operationMetadata{
+	OperationID: "watchOrderEnvelopes",
+	Method:      "GET",
+	URLTemplate: "/store/orders/envelopes",
+	Tags:        []string{"store"},
+	Summary:     "Streams order changes as server-sent events whose data is JSON",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
 }
 
 // WatchOrderEnvelopesStream Streams order changes as server-sent events whose data is JSON
@@ -7499,6 +8739,8 @@ func (a *StoreApi) WatchNoticesStreamAsRequest(ctx context.Context, callOptions 
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
+//
+//   - Tags: store
 //
 // GET /store/orders/envelopes
 func (a *StoreApi) WatchOrderEnvelopesStream(ctx context.Context, callOptions ...RequestOption) (_ *SseStream[Order], callErr error) {
@@ -7532,8 +8774,7 @@ func (a *StoreApi) watchOrderEnvelopesParams(ctx context.Context, callOptions []
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "watchOrderEnvelopes",
-		urlTemplate:  "/store/orders/envelopes",
+		metadata:     metadataStoreApiWatchOrderEnvelopes,
 		order:        []string{},
 		method:       "GET",
 		path:         path,
@@ -7552,12 +8793,26 @@ func (a *StoreApi) watchOrderEnvelopesParams(ctx context.Context, callOptions []
 // WatchOrderEnvelopesStreamAsRequest builds the request of WatchOrderEnvelopes and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) WatchOrderEnvelopesStreamAsRequest(ctx context.Context, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.watchOrderEnvelopesParams(ctx, callOptions)
 	if err != nil {
 		return nil, err
 	}
 	return a.buildRequest(params)
+}
+
+// metadataStoreApiWatchOrders is what the specification says about WatchOrders.
+var metadataStoreApiWatchOrders = operationMetadata{
+	OperationID: "watchOrders",
+	Method:      "GET",
+	URLTemplate: "/store/orders/events",
+	Tags:        []string{"store"},
+	Summary:     "Streams order changes as server-sent events",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{},
+	Extensions:  map[string]string{},
 }
 
 // WatchOrdersStream Streams order changes as server-sent events
@@ -7568,6 +8823,8 @@ func (a *StoreApi) WatchOrderEnvelopesStreamAsRequest(ctx context.Context, callO
 //
 // The call returns once the response headers arrive: range over the stream's
 // All method to read it, and Close it when you stop early.
+//
+//   - Tags: store
 //
 // GET /store/orders/events
 func (a *StoreApi) WatchOrdersStream(ctx context.Context, options *opts.WatchOrdersOptions, callOptions ...RequestOption) (_ *SseStream[Order], callErr error) {
@@ -7610,8 +8867,7 @@ func (a *StoreApi) watchOrdersParams(ctx context.Context, options *opts.WatchOrd
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "watchOrders",
-		urlTemplate:  "/store/orders/events",
+		metadata:     metadataStoreApiWatchOrders,
 		order:        []string{"status"},
 		method:       "GET",
 		path:         path,
@@ -7630,6 +8886,8 @@ func (a *StoreApi) watchOrdersParams(ctx context.Context, options *opts.WatchOrd
 // WatchOrdersStreamAsRequest builds the request of WatchOrders and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: store
 func (a *StoreApi) WatchOrdersStreamAsRequest(ctx context.Context, options *opts.WatchOrdersOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.watchOrdersParams(ctx, options, callOptions)
 	if err != nil {

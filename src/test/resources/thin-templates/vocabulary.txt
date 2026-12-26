@@ -15,6 +15,10 @@ collection vendorExtensions.javaOp.metadataDocLines
 collection vendorExtensions.cs.metadataTexts
 collection vendorExtensions.cs.securityAttributes
 collection vendorExtensions.kt.metadataDocLines
+collection vendorExtensions.go.metadataDocLines
+collection vendorExtensions.rust.metadataDocLines
+collection vendorExtensions.swiftView.emptyExtensionMarks
+collection vendorExtensions.swiftView.metadataDocLines
 collection vendorExtensions.op.metadata
 collection vendorExtensions.op.metadataDeclarations
 collection vendorExtensions.nodeView.metadataDocLines

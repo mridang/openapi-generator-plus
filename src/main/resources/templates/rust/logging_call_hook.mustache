@@ -149,7 +149,12 @@ impl CallObserver for Observer {
             let content_type = header("content-type").map(|value| media_type_of(&value));
             let error_type = error_type_of(outcome);
             let request_id = header("x-request-id");
+            /* The tags stand right after the operation name. */
+            let tags = self.info.tags.join(",");
             let mut fields = self.described();
+            if !tags.is_empty() {
+                fields.insert(1, ("{{callLog.tags}}", Value::from(tags.as_str())));
+            }
             if outcome.status_code > 0 {
                 fields.push(("{{callLog.status}}", Value::from(outcome.status_code)));
             }
@@ -291,6 +296,11 @@ mod tests {
             url: url.to_string(),
             server_address: "api.example.com".to_string(),
             clock: Arc::new(SystemClock),
+            tags: &["items"],
+            summary: "",
+            deprecated: false,
+            security: &[],
+            extensions: &[],
         }
     }
 

@@ -22,6 +22,17 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
       schemeAuthenticators: schemeAuthenticators)
   }
 
+  /* What the specification says about pingHealth. */
+  private static let pingHealthMetadata = OperationMetadata(
+    operationId: "pingHealth",
+    method: "GET",
+    urlTemplate: "/health/ping",
+    tags: ["health"],
+    summary: "Reports that the service is up, with a body that names no model",
+    deprecated: false,
+    security: [],
+    extensions: [:])
+
   /// Reports that the service is up, with a body that names no model
   ///
   /// - Parameters:
@@ -31,6 +42,8 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   /// ```json
   /// pong
   /// ```
+  ///
+  /// - Tags: health
   public func pingHealth(options: PingHealthOptions? = nil) async throws -> String {
     let result = try await pingHealthWithHTTPInfo(options: options)
     guard let data = result.data else {
@@ -45,6 +58,8 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   }
 
   /// Reports that the service is up, with a body that names no model, with its status code, headers and body.
+  ///
+  /// - Tags: health
   public func pingHealthWithHTTPInfo(options: PingHealthOptions? = nil) async throws -> ApiResult<
     String
   > {
@@ -65,7 +80,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.pingHealthMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -75,8 +90,9 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
         returnType: "String",
         auth: BaseApi.noAuthSentinel,
         operation: "HealthApi.pingHealth",
-        operationId: "pingHealth",
-        urlTemplate: "/health/ping",
+        operationId: Self.pingHealthMetadata.operationId,
+        urlTemplate: Self.pingHealthMetadata.urlTemplate,
+        metadata: Self.pingHealthMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -91,6 +107,8 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   /// Builds the request of pingHealth and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: health
   public func pingHealthAsRequest(options: PingHealthOptions? = nil) async throws -> BuiltRequest {
     return try await buildRequest(pingHealthParams(options: options))
   }
@@ -98,11 +116,24 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   /// Performs the pingHealth operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: health
   public func pingHealthWithStreamingResponse(options: PingHealthOptions? = nil) async throws
     -> ByteStream
   {
     return try await openedStream(pingHealthParams(options: options))
   }
+
+  /* What the specification says about probeHealth. */
+  private static let probeHealthMetadata = OperationMetadata(
+    operationId: "probeHealth",
+    method: "GET",
+    urlTemplate: "/health/probe/{probe}",
+    tags: ["health"],
+    summary: "Probes one component, whose path parameter is an inline union with no schema name",
+    deprecated: false,
+    security: [],
+    extensions: [:])
 
   /// Probes one component, whose path parameter is an inline union with no schema name
   ///
@@ -114,6 +145,8 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   /// ```json
   /// ok
   /// ```
+  ///
+  /// - Tags: health
   public func probeHealth(probe: ProbeHealthProbeParameter, options: ProbeHealthOptions? = nil)
     async throws -> String
   {
@@ -130,6 +163,8 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   }
 
   /// Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
+  ///
+  /// - Tags: health
   public func probeHealthWithHTTPInfo(
     probe: ProbeHealthProbeParameter, options: ProbeHealthOptions? = nil
   ) async throws -> ApiResult<String> {
@@ -159,7 +194,7 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
     let requestBody: Any? = nil
     return try atRequestUrl(
       InvokeAPIParams(
-        method: "GET",
+        method: Self.probeHealthMetadata.method,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -169,8 +204,9 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
         returnType: "String",
         auth: BaseApi.noAuthSentinel,
         operation: "HealthApi.probeHealth",
-        operationId: "probeHealth",
-        urlTemplate: "/health/probe/{probe}",
+        operationId: Self.probeHealthMetadata.operationId,
+        urlTemplate: Self.probeHealthMetadata.urlTemplate,
+        metadata: Self.probeHealthMetadata,
         timeout: options?.timeout,
         requestHeaders: options?.headers,
         omitHeaders: options?.omitHeaders,
@@ -185,6 +221,8 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   /// Builds the request of probeHealth and returns it without sending it: the method, the URL,
   /// the headers with the credential, and the body. The arguments are those of the operation, and the
   /// call hook is not called.
+  ///
+  /// - Tags: health
   public func probeHealthAsRequest(
     probe: ProbeHealthProbeParameter, options: ProbeHealthOptions? = nil
   ) async throws -> BuiltRequest {
@@ -194,6 +232,8 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   /// Performs the probeHealth operation and returns once the response headers arrive, with the body
   /// unread and undecoded, so a very large response can be read as a stream. Read the ``ByteStream`` and
   /// close it.
+  ///
+  /// - Tags: health
   public func probeHealthWithStreamingResponse(
     probe: ProbeHealthProbeParameter, options: ProbeHealthOptions? = nil
   ) async throws -> ByteStream {

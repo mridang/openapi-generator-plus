@@ -1,0 +1,16 @@
+{{#vendorExtensions.go.when.declaresMetadata}}
+
+// metadata{{operations.classname}}{{operationId}} is what the specification says about {{operationId}}.
+var metadata{{operations.classname}}{{operationId}} = operationMetadata{
+{{#vendorExtensions.op.metadata}}
+	OperationID: "{{{operationId}}}",
+	Method: "{{{method}}}",
+	URLTemplate: "{{{urlTemplate}}}",
+	Tags: []string{ {{#tags}}{{{lead}}}"{{{value}}}"{{/tags}} },
+	Summary: "{{{summary}}}",
+	Deprecated: {{deprecated}},
+	Security: [][]SecurityRequirement{ {{#security}}{{{lead}}}{ {{#requirements}}{{{lead}}}{Scheme: "{{{scheme}}}", Scopes: []string{ {{#scopes}}{{{lead}}}"{{{value}}}"{{/scopes}} } }{{/requirements}} }{{/security}} },
+	Extensions: map[string]string{ {{#extensions}}{{{lead}}}"{{{name}}}": "{{{value}}}"{{/extensions}} },
+{{/vendorExtensions.op.metadata}}
+}
+{{/vendorExtensions.go.when.declaresMetadata}}

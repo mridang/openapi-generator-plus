@@ -44,46 +44,111 @@ func NewAdoptionsApi(apiClient ApiClient, config *Configuration, authenticator A
 // on it instead of the struct to substitute a fake in your own tests.
 type AdoptionsApiInterface interface {
 	// The CreateAdoption operation.
+	//
+	//   - Tags: adoptions, pet
+	//   - Security: adoptionAuth (adoptions:write)
 	CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error)
 	// The CreateAdoption operation with its status code, headers and body.
+	//
+	//   - Tags: adoptions, pet
+	//   - Security: adoptionAuth (adoptions:write)
 	CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*ApiResult[Adoption], error)
 	// The CreateAdoption operation as a finished request that is not sent.
+	//
+	//   - Tags: adoptions, pet
+	//   - Security: adoptionAuth (adoptions:write)
 	CreateAdoptionAsRequest(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The CreateAdoption operation with its response body as an unread stream.
+	//
+	//   - Tags: adoptions, pet
+	//   - Security: adoptionAuth (adoptions:write)
 	CreateAdoptionWithStreamingResponse(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The FindPetsByStatus operation.
+	//
+	//   - Tags: pet, adoptions
+	//   - Deprecated: yes
+	//   - Security: petStoreBasic or petStoreBearer
+	//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 	//
 	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 	FindPetsByStatus(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) ([]Pet, error)
 	// The FindPetsByStatus operation with its status code, headers and body.
 	//
+	//   - Tags: pet, adoptions
+	//   - Deprecated: yes
+	//   - Security: petStoreBasic or petStoreBearer
+	//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+	//
 	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 	FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*ApiResult[[]Pet], error)
 	// The FindPetsByStatus operation as a finished request that is not sent.
+	//
+	//   - Tags: pet, adoptions
+	//   - Deprecated: yes
+	//   - Security: petStoreBasic or petStoreBearer
+	//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 	//
 	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 	FindPetsByStatusAsRequest(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The FindPetsByStatus operation with its response body as an unread stream.
 	//
+	//   - Tags: pet, adoptions
+	//   - Deprecated: yes
+	//   - Security: petStoreBasic or petStoreBearer
+	//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+	//
 	// Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 	FindPetsByStatusWithStreamingResponse(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The GetAdoption operation.
+	//
+	//   - Tags: adoptions
+	//   - Security: adoptionClientAuth (adoptions:read)
 	GetAdoption(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*AdoptionResult, error)
 	// The GetAdoption operation with its status code, headers and body.
+	//
+	//   - Tags: adoptions
+	//   - Security: adoptionClientAuth (adoptions:read)
 	GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*ApiResult[AdoptionResult], error)
 	// The GetAdoption operation as a finished request that is not sent.
+	//
+	//   - Tags: adoptions
+	//   - Security: adoptionClientAuth (adoptions:read)
 	GetAdoptionAsRequest(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*BuiltRequest, error)
 	// The GetAdoption operation with its response body as an unread stream.
+	//
+	//   - Tags: adoptions
+	//   - Security: adoptionClientAuth (adoptions:read)
 	GetAdoptionWithStreamingResponse(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*ByteStream, error)
 	// The UploadAdoptionContract operation.
+	//
+	//   - Tags: adoptions
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadAdoptionContract(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) error
 	// The UploadAdoptionContract operation with its status code, headers and body.
+	//
+	//   - Tags: adoptions
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadAdoptionContractWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) (*ApiResult[any], error)
 	// The UploadAdoptionContract operation as a finished request that is not sent.
+	//
+	//   - Tags: adoptions
+	//   - Security: petStoreBasic or petStoreBearer
 	UploadAdoptionContractAsRequest(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error)
 }
 
 var _ AdoptionsApiInterface = (*AdoptionsApi)(nil)
+
+// metadataAdoptionsApiCreateAdoption is what the specification says about CreateAdoption.
+var metadataAdoptionsApiCreateAdoption = operationMetadata{
+	OperationID: "createAdoption",
+	Method:      "POST",
+	URLTemplate: "/adoptions",
+	Tags:        []string{"adoptions", "pet"},
+	Summary:     "Create an adoption request",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "adoptionAuth", Scopes: []string{"adoptions:write"}}}},
+	Extensions:  map[string]string{},
+}
 
 // CreateAdoption Create an adoption request
 // Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
@@ -91,6 +156,9 @@ var _ AdoptionsApiInterface = (*AdoptionsApi)(nil)
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: The operation has no query, header, form or cookie parameters, so pass nil.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
+//
+//   - Tags: adoptions, pet
+//   - Security: adoptionAuth (adoptions:write)
 //
 // POST /adoptions
 func (a *AdoptionsApi) CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error) {
@@ -108,6 +176,9 @@ func (a *AdoptionsApi) CreateAdoption(ctx context.Context, adoption Adoption, op
 }
 
 // CreateAdoptionWithHTTPInfo Create an adoption request, with its status code, headers and body.
+//
+//   - Tags: adoptions, pet
+//   - Security: adoptionAuth (adoptions:write)
 func (a *AdoptionsApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (_ *ApiResult[Adoption], callErr error) {
 	params, err := a.createAdoptionParams(ctx, adoption, options, callOptions)
 	if err != nil {
@@ -207,8 +278,7 @@ func (a *AdoptionsApi) createAdoptionParams(ctx context.Context, adoption Adopti
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "createAdoption",
-		urlTemplate:  "/adoptions",
+		metadata:     metadataAdoptionsApiCreateAdoption,
 		order:        []string{},
 		method:       "POST",
 		path:         path,
@@ -228,6 +298,9 @@ func (a *AdoptionsApi) createAdoptionParams(ctx context.Context, adoption Adopti
 // CreateAdoptionAsRequest builds the request of CreateAdoption and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: adoptions, pet
+//   - Security: adoptionAuth (adoptions:write)
 func (a *AdoptionsApi) CreateAdoptionAsRequest(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.createAdoptionParams(ctx, adoption, options, callOptions)
 	if err != nil {
@@ -239,6 +312,9 @@ func (a *AdoptionsApi) CreateAdoptionAsRequest(ctx context.Context, adoption Ado
 // CreateAdoptionWithStreamingResponse performs the CreateAdoption operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: adoptions, pet
+//   - Security: adoptionAuth (adoptions:write)
 func (a *AdoptionsApi) CreateAdoptionWithStreamingResponse(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.createAdoptionParams(ctx, adoption, options, callOptions)
 	if err != nil {
@@ -254,6 +330,18 @@ func (a *AdoptionsApi) CreateAdoptionWithStreamingResponse(ctx context.Context, 
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataAdoptionsApiFindPetsByStatus is what the specification says about FindPetsByStatus.
+var metadataAdoptionsApiFindPetsByStatus = operationMetadata{
+	OperationID: "findPetsByStatus",
+	Method:      "GET",
+	URLTemplate: "/pet/findByStatus",
+	Tags:        []string{"pet", "adoptions"},
+	Summary:     "Finds Pets by status",
+	Deprecated:  true,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{"x-speakeasy-deprecation-message": "\"Listing by status moved to the paged catalog\"", "x-speakeasy-deprecation-replacement": "\"listPetCatalog\"", "x-ms-deprecation": "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"},
+}
+
 // FindPetsByStatus Finds Pets by status
 // See https://example.com/docs/filtering Find out more about filtering
 //
@@ -262,7 +350,16 @@ func (a *AdoptionsApi) CreateAdoptionWithStreamingResponse(ctx context.Context, 
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 400: *BadRequestException
+//
+//   - Tags: pet, adoptions
+//
+//   - Deprecated: yes
+//
+//   - Security: petStoreBasic or petStoreBearer
+//
+//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 //
 // GET /pet/findByStatus
 //
@@ -284,6 +381,11 @@ func (a *AdoptionsApi) FindPetsByStatus(ctx context.Context, options *opts.FindP
 
 // FindPetsByStatusWithHTTPInfo Finds Pets by status, with its status code, headers and body.
 // See https://example.com/docs/filtering Find out more about filtering
+//
+//   - Tags: pet, adoptions
+//   - Deprecated: yes
+//   - Security: petStoreBasic or petStoreBearer
+//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 //
 // Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 func (a *AdoptionsApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (_ *ApiResult[[]Pet], callErr error) {
@@ -435,8 +537,7 @@ func (a *AdoptionsApi) findPetsByStatusParams(ctx context.Context, options *opts
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "findPetsByStatus",
-		urlTemplate:  "/pet/findByStatus",
+		metadata:     metadataAdoptionsApiFindPetsByStatus,
 		order:        []string{"status", "filter", "bornAfter", "2ndPage"},
 		method:       "GET",
 		path:         path,
@@ -456,6 +557,11 @@ func (a *AdoptionsApi) findPetsByStatusParams(ctx context.Context, options *opts
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
 //
+//   - Tags: pet, adoptions
+//   - Deprecated: yes
+//   - Security: petStoreBasic or petStoreBearer
+//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+//
 // Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 func (a *AdoptionsApi) FindPetsByStatusAsRequest(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.findPetsByStatusParams(ctx, options, callOptions)
@@ -468,6 +574,11 @@ func (a *AdoptionsApi) FindPetsByStatusAsRequest(ctx context.Context, options *o
 // FindPetsByStatusWithStreamingResponse performs the FindPetsByStatus operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: pet, adoptions
+//   - Deprecated: yes
+//   - Security: petStoreBasic or petStoreBearer
+//   - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
 //
 // Deprecated: This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.
 func (a *AdoptionsApi) FindPetsByStatusWithStreamingResponse(ctx context.Context, options *opts.FindPetsByStatusOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
@@ -485,6 +596,18 @@ func (a *AdoptionsApi) FindPetsByStatusWithStreamingResponse(ctx context.Context
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataAdoptionsApiGetAdoption is what the specification says about GetAdoption.
+var metadataAdoptionsApiGetAdoption = operationMetadata{
+	OperationID: "getAdoption",
+	Method:      "GET",
+	URLTemplate: "/adoptions/{adoptionId}",
+	Tags:        []string{"adoptions"},
+	Summary:     "Fetch the decision on an adoption",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "adoptionClientAuth", Scopes: []string{"adoptions:read"}}}},
+	Extensions:  map[string]string{},
+}
+
 // GetAdoption Fetch the decision on an adoption
 // Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
 //
@@ -493,7 +616,12 @@ func (a *AdoptionsApi) FindPetsByStatusWithStreamingResponse(ctx context.Context
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: adoptions
+//
+//   - Security: adoptionClientAuth (adoptions:read)
 //
 // GET /adoptions/{adoptionId}
 func (a *AdoptionsApi) GetAdoption(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*AdoptionResult, error) {
@@ -511,6 +639,9 @@ func (a *AdoptionsApi) GetAdoption(ctx context.Context, adoptionId uuid.UUID, op
 }
 
 // GetAdoptionWithHTTPInfo Fetch the decision on an adoption, with its status code, headers and body.
+//
+//   - Tags: adoptions
+//   - Security: adoptionClientAuth (adoptions:read)
 func (a *AdoptionsApi) GetAdoptionWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (_ *ApiResult[AdoptionResult], callErr error) {
 	params, err := a.getAdoptionParams(ctx, adoptionId, options, callOptions)
 	if err != nil {
@@ -642,8 +773,7 @@ func (a *AdoptionsApi) getAdoptionParams(ctx context.Context, adoptionId uuid.UU
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "getAdoption",
-		urlTemplate:  "/adoptions/{adoptionId}",
+		metadata:     metadataAdoptionsApiGetAdoption,
 		order:        []string{"maxFee", "minFee"},
 		method:       "GET",
 		path:         path,
@@ -663,6 +793,9 @@ func (a *AdoptionsApi) getAdoptionParams(ctx context.Context, adoptionId uuid.UU
 // GetAdoptionAsRequest builds the request of GetAdoption and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: adoptions
+//   - Security: adoptionClientAuth (adoptions:read)
 func (a *AdoptionsApi) GetAdoptionAsRequest(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.getAdoptionParams(ctx, adoptionId, options, callOptions)
 	if err != nil {
@@ -674,6 +807,9 @@ func (a *AdoptionsApi) GetAdoptionAsRequest(ctx context.Context, adoptionId uuid
 // GetAdoptionWithStreamingResponse performs the GetAdoption operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+//
+//   - Tags: adoptions
+//   - Security: adoptionClientAuth (adoptions:read)
 func (a *AdoptionsApi) GetAdoptionWithStreamingResponse(ctx context.Context, adoptionId uuid.UUID, options *opts.GetAdoptionOptions, callOptions ...RequestOption) (_ *ByteStream, callErr error) {
 	params, err := a.getAdoptionParams(ctx, adoptionId, options, callOptions)
 	if err != nil {
@@ -689,13 +825,30 @@ func (a *AdoptionsApi) GetAdoptionWithStreamingResponse(ctx context.Context, ado
 	return NewByteStream(streamed.StatusCode, streamed.Headers, streamed.Body), nil
 }
 
+// metadataAdoptionsApiUploadAdoptionContract is what the specification says about UploadAdoptionContract.
+var metadataAdoptionsApiUploadAdoptionContract = operationMetadata{
+	OperationID: "uploadAdoptionContract",
+	Method:      "PUT",
+	URLTemplate: "/adoptions/{adoptionId}/contract",
+	Tags:        []string{"adoptions"},
+	Summary:     "Upload the signed adoption contract",
+	Deprecated:  false,
+	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
+	Extensions:  map[string]string{},
+}
+
 // UploadAdoptionContract Upload the signed adoption contract
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. (WithTimeout, WithMaxRetries, WithHeaders, WithRawQuery, WithRawBody, WithOmitHeaders, WithRequestURL, WithShouldRetry)
 //
 // Declared errors:
+//
 //   - HTTP 404: *NotFoundException
+//
+//   - Tags: adoptions
+//
+//   - Security: petStoreBasic or petStoreBearer
 //
 // PUT /adoptions/{adoptionId}/contract
 func (a *AdoptionsApi) UploadAdoptionContract(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) error {
@@ -708,6 +861,9 @@ func (a *AdoptionsApi) UploadAdoptionContract(ctx context.Context, adoptionId uu
 }
 
 // UploadAdoptionContractWithHTTPInfo Upload the signed adoption contract, with its status code, headers and body.
+//
+//   - Tags: adoptions
+//   - Security: petStoreBasic or petStoreBearer
 func (a *AdoptionsApi) UploadAdoptionContractWithHTTPInfo(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
 	params, err := a.uploadAdoptionContractParams(ctx, adoptionId, body, callOptions)
 	if err != nil {
@@ -763,8 +919,7 @@ func (a *AdoptionsApi) uploadAdoptionContractParams(ctx context.Context, adoptio
 	return a.atRequestURL(&invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "uploadAdoptionContract",
-		urlTemplate:  "/adoptions/{adoptionId}/contract",
+		metadata:     metadataAdoptionsApiUploadAdoptionContract,
 		order:        []string{},
 		method:       "PUT",
 		path:         path,
@@ -784,6 +939,9 @@ func (a *AdoptionsApi) uploadAdoptionContractParams(ctx context.Context, adoptio
 // UploadAdoptionContractAsRequest builds the request of UploadAdoptionContract and returns it without
 // sending it: the method, the URL, the headers with the credential, and the body.
 // The arguments are those of the operation, and the call hook is not called.
+//
+//   - Tags: adoptions
+//   - Security: petStoreBasic or petStoreBearer
 func (a *AdoptionsApi) UploadAdoptionContractAsRequest(ctx context.Context, adoptionId uuid.UUID, body *BodySource, callOptions ...RequestOption) (*BuiltRequest, error) {
 	params, err := a.uploadAdoptionContractParams(ctx, adoptionId, body, callOptions)
 	if err != nil {

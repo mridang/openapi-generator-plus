@@ -26,6 +26,32 @@ use crate::configuration::Configuration;
 use crate::errors::api_exception::ApiException;
 use crate::models::*;
 
+/// What the specification says about the `acknowledge_notice` operation.
+const ACKNOWLEDGE_NOTICE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "acknowledgeNotice",
+        method: "POST",
+        url_template: "/notices/acknowledgement",
+        tags: &["notices"],
+        summary: "Acknowledge a notice",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `attach_notice_image` operation.
+const ATTACH_NOTICE_IMAGE_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "attachNoticeImage",
+        method: "PUT",
+        url_template: "/notices/attachment",
+        tags: &["notices"],
+        summary: "Attach an image to the notice board",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
 /// NoticesApi provides methods for the Notices API group.
 #[derive(Clone)]
 pub struct NoticesApi {
@@ -88,6 +114,8 @@ impl NoticesApi {
     /// ```json
     /// {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
     /// ```
+    ///
+    /// - Tags: notices
     pub async fn acknowledge_notice(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
@@ -111,6 +139,8 @@ impl NoticesApi {
     }
 
     /// Acknowledge a notice, with its status code, headers and body.
+    ///
+    /// - Tags: notices
     pub async fn acknowledge_notice_with_http_info(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
@@ -126,6 +156,8 @@ impl NoticesApi {
     /// Builds the request of acknowledge_notice and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: notices
     pub async fn acknowledge_notice_as_request(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
@@ -137,6 +169,8 @@ impl NoticesApi {
     /// Performs the acknowledge_notice operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: notices
     pub async fn acknowledge_notice_with_streaming_response(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
@@ -185,10 +219,11 @@ impl NoticesApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "NoticesApi.acknowledge_notice",
-            method: "POST",
+            method: ACKNOWLEDGE_NOTICE_METADATA.method,
             path,
-            operation_id: "acknowledgeNotice",
-            url_template: "/notices/acknowledgement",
+            operation_id: ACKNOWLEDGE_NOTICE_METADATA.operation_id,
+            url_template: ACKNOWLEDGE_NOTICE_METADATA.url_template,
+            metadata: &ACKNOWLEDGE_NOTICE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -224,6 +259,8 @@ impl NoticesApi {
     ///   `image/*`; `None` sends the first declared one. Only the header changes:
     ///   the caller supplies a body the server accepts for the chosen type.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: notices
     pub async fn attach_notice_image(
         &self,
         body: BodySource,
@@ -239,6 +276,8 @@ impl NoticesApi {
     }
 
     /// Attach an image to the notice board, with its status code, headers and body.
+    ///
+    /// - Tags: notices
     pub async fn attach_notice_image_with_http_info(
         &self,
         body: BodySource,
@@ -257,6 +296,8 @@ impl NoticesApi {
     /// Builds the request of attach_notice_image and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: notices
     pub async fn attach_notice_image_as_request(
         &self,
         body: BodySource,
@@ -334,10 +375,11 @@ impl NoticesApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "NoticesApi.attach_notice_image",
-            method: "PUT",
+            method: ATTACH_NOTICE_IMAGE_METADATA.method,
             path,
-            operation_id: "attachNoticeImage",
-            url_template: "/notices/attachment",
+            operation_id: ATTACH_NOTICE_IMAGE_METADATA.operation_id,
+            url_template: ATTACH_NOTICE_IMAGE_METADATA.url_template,
+            metadata: &ATTACH_NOTICE_IMAGE_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -373,26 +415,36 @@ impl NoticesApi {
 /// per-operation server traits are not.
 pub trait NoticesApiTrait {
     /// The `acknowledge_notice` operation.
+    ///
+    /// - Tags: notices
     fn acknowledge_notice(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
     ) -> impl Future<Output = Result<NoticeAcknowledgement, crate::Error>>;
     /// The `acknowledge_notice` operation with its status code, headers and body.
+    ///
+    /// - Tags: notices
     fn acknowledge_notice_with_http_info(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
     ) -> impl Future<Output = Result<ApiResult<NoticeAcknowledgement>, crate::Error>>;
     /// The request of the `acknowledge_notice` operation, built and not sent.
+    ///
+    /// - Tags: notices
     fn acknowledge_notice_as_request(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `acknowledge_notice` operation with its body unread and undecoded.
+    ///
+    /// - Tags: notices
     fn acknowledge_notice_with_streaming_response(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `attach_notice_image` operation.
+    ///
+    /// - Tags: notices
     fn attach_notice_image(
         &self,
         body: BodySource,
@@ -401,6 +453,8 @@ pub trait NoticesApiTrait {
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     /// The `attach_notice_image` operation with its status code, headers and body.
+    ///
+    /// - Tags: notices
     fn attach_notice_image_with_http_info(
         &self,
         body: BodySource,
@@ -409,6 +463,8 @@ pub trait NoticesApiTrait {
         request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     /// The request of the `attach_notice_image` operation, built and not sent.
+    ///
+    /// - Tags: notices
     fn attach_notice_image_as_request(
         &self,
         body: BodySource,

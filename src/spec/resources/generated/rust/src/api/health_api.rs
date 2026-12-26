@@ -28,6 +28,33 @@ use crate::object_serializer;
 use crate::value_serializer;
 use crate::value_serializer::SerializedValue;
 
+/// What the specification says about the `ping_health` operation.
+const PING_HEALTH_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "pingHealth",
+        method: "GET",
+        url_template: "/health/ping",
+        tags: &["health"],
+        summary: "Reports that the service is up, with a body that names no model",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
+/// What the specification says about the `probe_health` operation.
+const PROBE_HEALTH_METADATA: crate::operation_metadata::OperationMetadata =
+    crate::operation_metadata::OperationMetadata {
+        operation_id: "probeHealth",
+        method: "GET",
+        url_template: "/health/probe/{probe}",
+        tags: &["health"],
+        summary:
+            "Probes one component, whose path parameter is an inline union with no schema name",
+        deprecated: false,
+        security: &[],
+        extensions: &[],
+    };
+
 /// HealthApi provides methods for the Health API group.
 /// Liveness of the service, with no model in its operations
 #[derive(Clone)]
@@ -91,6 +118,8 @@ impl HealthApi {
     /// ```json
     /// pong
     /// ```
+    ///
+    /// - Tags: health
     pub async fn ping_health(
         &self,
         options: Option<&PingHealthOptions>,
@@ -114,6 +143,8 @@ impl HealthApi {
     }
 
     /// Reports that the service is up, with a body that names no model, with its status code, headers and body.
+    ///
+    /// - Tags: health
     pub async fn ping_health_with_http_info(
         &self,
         options: Option<&PingHealthOptions>,
@@ -129,6 +160,8 @@ impl HealthApi {
     /// Builds the request of ping_health and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: health
     pub async fn ping_health_as_request(
         &self,
         options: Option<&PingHealthOptions>,
@@ -140,6 +173,8 @@ impl HealthApi {
     /// Performs the ping_health operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: health
     pub async fn ping_health_with_streaming_response(
         &self,
         options: Option<&PingHealthOptions>,
@@ -175,10 +210,11 @@ impl HealthApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "HealthApi.ping_health",
-            method: "GET",
+            method: PING_HEALTH_METADATA.method,
             path,
-            operation_id: "pingHealth",
-            url_template: "/health/ping",
+            operation_id: PING_HEALTH_METADATA.operation_id,
+            url_template: PING_HEALTH_METADATA.url_template,
+            metadata: &PING_HEALTH_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -216,6 +252,8 @@ impl HealthApi {
     /// ```json
     /// ok
     /// ```
+    ///
+    /// - Tags: health
     pub async fn probe_health(
         &self,
         probe: ProbeHealthProbeParameter,
@@ -240,6 +278,8 @@ impl HealthApi {
     }
 
     /// Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
+    ///
+    /// - Tags: health
     pub async fn probe_health_with_http_info(
         &self,
         probe: ProbeHealthProbeParameter,
@@ -256,6 +296,8 @@ impl HealthApi {
     /// Builds the request of probe_health and returns it without sending it: the
     /// method, the URL, the headers with the credential, and the body. The arguments
     /// are those of the operation, and the call hook is not called.
+    ///
+    /// - Tags: health
     pub async fn probe_health_as_request(
         &self,
         probe: ProbeHealthProbeParameter,
@@ -268,6 +310,8 @@ impl HealthApi {
     /// Performs the probe_health operation and returns once the response headers
     /// arrive, with the body unread and undecoded, so a very large response can be read
     /// as a stream.
+    ///
+    /// - Tags: health
     pub async fn probe_health_with_streaming_response(
         &self,
         probe: ProbeHealthProbeParameter,
@@ -324,10 +368,11 @@ impl HealthApi {
         let ordered_multipart = None;
         self.base.at_request_url(OperationCall {
             operation: "HealthApi.probe_health",
-            method: "GET",
+            method: PROBE_HEALTH_METADATA.method,
             path,
-            operation_id: "probeHealth",
-            url_template: "/health/probe/{probe}",
+            operation_id: PROBE_HEALTH_METADATA.operation_id,
+            url_template: PROBE_HEALTH_METADATA.url_template,
+            metadata: &PROBE_HEALTH_METADATA,
             query_params,
             header_params,
             body: request_body,
@@ -365,44 +410,60 @@ impl HealthApi {
 /// per-operation server traits are not.
 pub trait HealthApiTrait {
     /// The `ping_health` operation.
+    ///
+    /// - Tags: health
     fn ping_health(
         &self,
         options: Option<&PingHealthOptions>,
     ) -> impl Future<Output = Result<String, crate::Error>>;
     /// The `ping_health` operation with its status code, headers and body.
+    ///
+    /// - Tags: health
     fn ping_health_with_http_info(
         &self,
         options: Option<&PingHealthOptions>,
     ) -> impl Future<Output = Result<ApiResult<String>, crate::Error>>;
     /// The request of the `ping_health` operation, built and not sent.
+    ///
+    /// - Tags: health
     fn ping_health_as_request(
         &self,
         options: Option<&PingHealthOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `ping_health` operation with its body unread and undecoded.
+    ///
+    /// - Tags: health
     fn ping_health_with_streaming_response(
         &self,
         options: Option<&PingHealthOptions>,
     ) -> impl Future<Output = Result<crate::byte_stream::ByteStream, crate::Error>>;
     /// The `probe_health` operation.
+    ///
+    /// - Tags: health
     fn probe_health(
         &self,
         probe: ProbeHealthProbeParameter,
         options: Option<&ProbeHealthOptions>,
     ) -> impl Future<Output = Result<String, crate::Error>>;
     /// The `probe_health` operation with its status code, headers and body.
+    ///
+    /// - Tags: health
     fn probe_health_with_http_info(
         &self,
         probe: ProbeHealthProbeParameter,
         options: Option<&ProbeHealthOptions>,
     ) -> impl Future<Output = Result<ApiResult<String>, crate::Error>>;
     /// The request of the `probe_health` operation, built and not sent.
+    ///
+    /// - Tags: health
     fn probe_health_as_request(
         &self,
         probe: ProbeHealthProbeParameter,
         options: Option<&ProbeHealthOptions>,
     ) -> impl Future<Output = Result<crate::built_request::BuiltRequest, crate::Error>>;
     /// The `probe_health` operation with its body unread and undecoded.
+    ///
+    /// - Tags: health
     fn probe_health_with_streaming_response(
         &self,
         probe: ProbeHealthProbeParameter,

@@ -95,6 +95,9 @@ private final class LogObserver: CallObserver, @unchecked Sendable {
   private func finished(_ outcome: CallOutcome) -> Logging.Logger.Metadata {
     let headers = outcome.headers
     var fields = described()
+    if !info.tags.isEmpty {
+      fields["operation.tags"] = .string(info.tags.joined(separator: ","))
+    }
     if outcome.statusCode > 0 {
       fields["http.response.status_code"] = .stringConvertible(outcome.statusCode)
     }
