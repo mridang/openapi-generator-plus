@@ -280,7 +280,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
       env: { "#{prefix}_API_KEY" => 'from-env' }
     )
 
-    _(auth.auth_headers).must_equal('X-Api-Key' => 'from-env')
+    _(auth.auth_headers).must_equal({ 'X-Api-Key' => 'from-env' })
   end
 
   # bhv: serializationobject187
@@ -291,7 +291,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
       env: { "#{prefix}_API_KEY" => 'from-env' }
     )
 
-    _(auth.auth_headers).must_equal('X-Api-Key' => 'explicit')
+    _(auth.auth_headers).must_equal({ 'X-Api-Key' => 'explicit' })
   end
 
   # bhv: langruby015
@@ -315,7 +315,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
       env: { "#{prefix}_API_KEY" => 'generic', 'OTHER_KEY' => 'from-other' }, api_key_env: 'OTHER_KEY'
     )
 
-    _(auth.auth_headers).must_equal('X-Api-Key' => 'from-other')
+    _(auth.auth_headers).must_equal({ 'X-Api-Key' => 'from-other' })
   end
 
   # bhv: auth031
