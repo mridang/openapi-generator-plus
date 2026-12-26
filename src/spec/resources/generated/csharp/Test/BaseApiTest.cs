@@ -15,6 +15,7 @@ using PetstoreClient;
 using PetstoreClient.Api;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Auth;
+using PetstoreClient.Auth.OAuth;
 using PetstoreClient.Errors;
 using Xunit;
 using Allowance = PetstoreClient.Models.Allowance;
@@ -6021,5 +6022,1034 @@ public class BaseApiTest
             );
             Assert.Equal(2, server.Seen.Count);
         }
+    }
+
+    /// <summary>A request the challenging API received.</summary>
+    private sealed record ChallengedRequest(
+        string Method,
+        string Path,
+        string Body,
+        IReadOnlyDictionary<string, string> Headers
+    )
+    {
+        public string? Authorization => Headers.GetValueOrDefault("Authorization");
+    }
+
+    /// <summary>An answer, with the lines of its <c>WWW-Authenticate</c> header.</summary>
+    private sealed record ChallengedAnswer(int Status, string Body, params string[] Challenges);
+
+    /// <summary>
+    /// An API and an authorization server; a function answers each request. A test hands it to the
+    /// transport as its handler, or listens on a local port where a client builds its own transport.
+    /// </summary>
+    private sealed class ChallengingApi(Func<ChallengedRequest, ChallengedAnswer> answers)
+        : HttpMessageHandler
+    {
+        public const string Host = "http://api.example.com";
+
+        private readonly List<ChallengedRequest> _requests = [];
+
+        public IReadOnlyList<ChallengedRequest> Requests
+        {
+            get
+            {
+                lock (_requests)
+                {
+                    return [.. _requests];
+                }
+            }
+        }
+
+        /// <summary>The credentials of the requests to a path, in the order they arrived.</summary>
+        public IEnumerable<string?> Sent(string path) =>
+            Requests
+                .Where(request => request.Path == path)
+                .Select(request => request.Authorization);
+
+        /// <summary>The form bodies posted to a path, in the order they arrived.</summary>
+        public IEnumerable<string> Forms(string path) =>
+            Requests.Where(request => request.Path == path).Select(request => request.Body);
+
+        public RawServer Listen() =>
+            RawServer.Serve(
+                async (_, socket, _, head) =>
+                {
+                    string[] lines = head.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+                    Dictionary<string, string> headers = new(StringComparer.OrdinalIgnoreCase);
+                    foreach (string line in lines.Skip(1))
+                    {
+                        int colon = line.IndexOf(':', StringComparison.Ordinal);
+                        headers[line[..colon]] = line[(colon + 1)..].Trim();
+                    }
+                    string[] target = lines[0].Split(' ');
+                    ChallengedAnswer answer = Answer(
+                        new ChallengedRequest(target[0], target[1], "", headers)
+                    );
+                    await RawServer.HeadAsync(
+                        socket,
+                        answer.Status,
+                        [
+                            "Content-Type: application/json",
+                            "Content-Length: " + Encoding.UTF8.GetByteCount(answer.Body),
+                            .. answer.Challenges.Select(challenge =>
+                                "WWW-Authenticate: " + challenge
+                            ),
+                        ]
+                    );
+                    await RawServer.WriteAsync(socket, answer.Body);
+                }
+            );
+
+        protected override async global::System.Threading.Tasks.Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            Dictionary<string, string> headers = new(StringComparer.OrdinalIgnoreCase);
+            foreach (
+                KeyValuePair<string, System.Net.Http.Headers.HeaderStringValues> header in request
+                    .Headers
+                    .NonValidated
+            )
+            {
+                headers[header.Key] = header.Value.ToString();
+            }
+            string body = "";
+            if (request.Content is not null)
+            {
+                headers["Content-Type"] = $"{request.Content.Headers.ContentType}";
+                body = await request.Content.ReadAsStringAsync(cancellationToken);
+            }
+            ChallengedAnswer answer = Answer(
+                new ChallengedRequest(
+                    request.Method.Method,
+                    request.RequestUri!.AbsolutePath,
+                    body,
+                    headers
+                )
+            );
+            var response = new HttpResponseMessage((System.Net.HttpStatusCode)answer.Status)
+            {
+                Content = new StringContent(answer.Body, Encoding.UTF8, "application/json"),
+            };
+            foreach (string challenge in answer.Challenges)
+            {
+                _ = response.Headers.TryAddWithoutValidation("WWW-Authenticate", challenge);
+            }
+            return response;
+        }
+
+        private ChallengedAnswer Answer(ChallengedRequest request)
+        {
+            lock (_requests)
+            {
+                _requests.Add(request);
+            }
+            return answers(request);
+        }
+    }
+
+    private const string StepUpChallenge =
+        "Bearer error=\"insufficient_user_authentication\", acr_values=\"urn:mfa\", max_age=\"300\"";
+
+    private const string MoreScopeChallenge =
+        "Bearer error=\"insufficient_scope\", scope=\"items:read items:write\"";
+
+    /* Accepts one token and refuses every other one with a challenge. */
+    private static ChallengedAnswer Accepting(
+        ChallengedRequest request,
+        string token,
+        int status,
+        params string[] challenges
+    ) =>
+        request.Authorization == "Bearer " + token
+            ? new ChallengedAnswer(200, "{\"ok\":true}")
+            : new ChallengedAnswer(status, "{}", challenges);
+
+    /* A bearer authenticator with an old token and a callback that counts its runs. */
+    private static BearerAuthenticator Answering(string? newToken, Action? onRun = null)
+    {
+        var authenticator = new BearerAuthenticator(ChallengingApi.Host, "old");
+        authenticator.SetChallengeCallback(
+            (challenge, call, authServer, cancellationToken) =>
+            {
+                onRun?.Invoke();
+                return global::System.Threading.Tasks.Task.FromResult<IAuthenticator?>(
+                    newToken is null ? null : new BearerAuthenticator(ChallengingApi.Host, newToken)
+                );
+            }
+        );
+        return authenticator;
+    }
+
+    private static DefaultApiClient Over(ChallengingApi api, TimeProvider? clock = null) =>
+        new(
+            TransportOptions
+                .Builder()
+                .HttpMessageHandler(api)
+                .TimeProvider(clock ?? TimeProvider.System)
+                .Build()
+        );
+
+    private static global::System.Threading.Tasks.Task<ApiResult<object>> GetItemAsync(
+        ChallengingApi api,
+        IAuthenticator authenticator,
+        ICallHook? hook = null,
+        CancellationToken cancellationToken = default
+    ) =>
+        Hooked(Over(api), hook, ChallengingApi.Host)
+            .CallAsync<object>(
+                "/items/7",
+                auth: authenticator,
+                cancellationToken: cancellationToken
+            );
+
+    /* Sends the credentials of two security schemes together. */
+    private sealed class RequirementApi(
+        IApiClient apiClient,
+        Configuration config,
+        IReadOnlyDictionary<string, IAuthenticator> schemes
+    ) : BaseApi(apiClient, config, null, schemes)
+    {
+        private static readonly string[] Both = ["key", "token"];
+
+        public global::System.Threading.Tasks.Task<ApiResult<object>> GetAsync() =>
+            InvokeApiForResultAsync<object>(
+                "GET",
+                "/items/7",
+                [],
+                [],
+                null,
+                ["application/json"],
+                "application/json",
+                typeof(object),
+                ResolveRequirementAuth(Both)
+            );
+    }
+
+    [Fact(
+        DisplayName = "a challenge header is read the same way by every SDK and a malformed one never fails"
+    )]
+    [Trait("bhv", "challenge001")]
+    public void AChallengeHeaderIsReadTheSameWayByEverySdkAndAMalformedOneNeverFails()
+    {
+        (string Header, string Expected)[] cases =
+        [
+            (
+                "Bearer error=\"insufficient_user_authentication\", error_description=\"Sign in again\", acr_values=\"urn:mfa urn:hardware\", max_age=\"300\"",
+                "Bearer|-|insufficient_user_authentication|Sign in again|-|urn:mfa urn:hardware|300"
+            ),
+            (
+                "Bearer realm=\"orders\", error=\"insufficient_scope\", scope=\"orders:read orders:write\"",
+                "Bearer|orders|insufficient_scope|-|orders:read orders:write|-|-"
+            ),
+            (
+                "Bearer realm=orders, error=invalid_token, max_age=60",
+                "Bearer|orders|invalid_token|-|-|-|60"
+            ),
+            (
+                "bEaReR ERROR=\"insufficient_scope\", Scope=\"a\"",
+                "bEaReR|-|insufficient_scope|-|a|-|-"
+            ),
+            (
+                "Basic realm=\"files\", Bearer error=\"insufficient_scope\", scope=\"a\"",
+                "Basic|files|-|-|-|-|-;Bearer|-|insufficient_scope|-|a|-|-"
+            ),
+            ("Negotiate, Basic realm=\"files\"", "Negotiate|-|-|-|-|-|-;Basic|files|-|-|-|-|-"),
+            (
+                "Negotiate YIIB/a+b==, Bearer error=\"invalid_token\"",
+                "Negotiate|-|-|-|-|-|-;Bearer|-|invalid_token|-|-|-|-"
+            ),
+            (
+                "Bearer realm=\"a \\\"quoted\\\" name, with a comma\", error=\"invalid_token\"",
+                "Bearer|a \"quoted\" name, with a comma|invalid_token|-|-|-|-"
+            ),
+            (
+                "Bearer realm = \"spaced\" ,, error = invalid_token",
+                "Bearer|spaced|invalid_token|-|-|-|-"
+            ),
+            (
+                "Bearer realm=\"no commas\" error=\"invalid_token\" scope=\"a b\"",
+                "Bearer|no commas|invalid_token|-|a b|-|-"
+            ),
+            ("Bearer error=\"first\", error=\"second\"", "Bearer|-|first|-|-|-|-"),
+            ("Bearer error=\"\", scope=\"a\"", "Bearer|-||-|a|-|-"),
+            ("Bearer max_age=\"soon\"", "Bearer|-|-|-|-|-|-"),
+            ("Bearer max_age=\"-1\"", "Bearer|-|-|-|-|-|-"),
+            ("Bearer max_age=\"4000000000\"", "Bearer|-|-|-|-|-|-"),
+            ("Bearer error=\"never closed, scope=a", "Bearer|-|never closed, scope=a|-|-|-|-"),
+            ("Bearer error=\"ends with a backslash\\", "Bearer|-|ends with a backslash\\|-|-|-|-"),
+            ("Bearer @ error=\"invalid_token\"", "Bearer|-|invalid_token|-|-|-|-"),
+            ("error=\"no scheme\", Bearer scope=\"a\"", "Bearer|-|-|-|a|-|-"),
+            ("=\"stray\", Bearer scope=\"a\"", "Bearer|-|-|-|a|-|-"),
+            ("Bearer", "Bearer|-|-|-|-|-|-"),
+            (" , ,", ""),
+            ("", ""),
+        ];
+        foreach ((string header, string expected) in cases)
+        {
+            List<string> read = [];
+            foreach (AuthenticationChallenge challenge in AuthenticationChallenge.Parse(header))
+            {
+                Assert.Equal(header, challenge.RawHeader);
+                Assert.Equal(challenge.Error, challenge.Parameters.GetValueOrDefault("error"));
+                object?[] parts =
+                [
+                    challenge.Scheme,
+                    challenge.Realm,
+                    challenge.Error,
+                    challenge.ErrorDescription,
+                    challenge.Scope,
+                    challenge.AcrValues,
+                    challenge.MaxAge,
+                ];
+                read.Add(string.Join("|", parts.Select(part => part ?? "-")));
+            }
+            Assert.Equal(expected, string.Join(";", read));
+        }
+    }
+
+    [Fact(
+        DisplayName = "new credentials from the callback are sent once more and kept for later calls"
+    )]
+    [Trait("bhv", "challenge002")]
+    public async global::System.Threading.Tasks.Task NewCredentialsFromTheCallbackAreSentOnceMoreAndKeptForLaterCalls()
+    {
+        using var api = new ChallengingApi(request =>
+            Accepting(request, "new", 401, "Basic realm=\"items\"", StepUpChallenge)
+        );
+        var authenticator = new BearerAuthenticator(ChallengingApi.Host, "old");
+        List<string> asked = [];
+        authenticator.SetChallengeCallback(
+            (challenge, call, authServer, cancellationToken) =>
+            {
+                asked.Add(
+                    $"{challenge.Scheme} {challenge.Error} {challenge.AcrValues} {challenge.MaxAge} "
+                        + $"{call.OperationId} {call.Method} {call.UrlTemplate} {call.Url}"
+                );
+                return global::System.Threading.Tasks.Task.FromResult<IAuthenticator?>(
+                    new BearerAuthenticator(ChallengingApi.Host, "new")
+                );
+            }
+        );
+
+        Assert.Equal(200, (await GetItemAsync(api, authenticator)).StatusCode);
+        Assert.Equal(200, (await GetItemAsync(api, authenticator)).StatusCode);
+
+        Assert.Equal(["Bearer old", "Bearer new", "Bearer new"], api.Sent("/items/7"));
+        Assert.Equal(
+            [
+                "Bearer insufficient_user_authentication urn:mfa 300 spec_Operation-id GET /items/{id} "
+                    + ChallengingApi.Host
+                    + "/items/7",
+            ],
+            asked
+        );
+    }
+
+    [Fact(DisplayName = "a callback that gives nothing leaves the error and sends nothing more")]
+    [Trait("bhv", "challenge003")]
+    public async global::System.Threading.Tasks.Task ACallbackThatGivesNothingLeavesTheErrorAndSendsNothingMore()
+    {
+        using var api = new ChallengingApi(request =>
+            Accepting(request, "new", 401, StepUpChallenge)
+        );
+        int runs = 0;
+        UnauthorizedException refused = await Assert.ThrowsAsync<UnauthorizedException>(() =>
+            GetItemAsync(api, Answering(null, () => runs++))
+        );
+        Assert.Equal([StepUpChallenge], refused.ResponseHeaders!.GetValues("www-authenticate"));
+        Assert.Equal(1, runs);
+        Assert.Single(api.Requests);
+    }
+
+    [Fact(DisplayName = "without a callback a challenge is the error it was before")]
+    [Trait("bhv", "challenge004")]
+    public async global::System.Threading.Tasks.Task WithoutACallbackAChallengeIsTheErrorItWasBefore()
+    {
+        using var api = new ChallengingApi(request =>
+            Accepting(request, "new", 403, MoreScopeChallenge)
+        );
+        ForbiddenException refused = await Assert.ThrowsAsync<ForbiddenException>(() =>
+            GetItemAsync(api, new BearerAuthenticator(ChallengingApi.Host, "old"))
+        );
+        Assert.Equal([MoreScopeChallenge], refused.ResponseHeaders!.GetValues("www-authenticate"));
+        Assert.Single(api.Requests);
+    }
+
+    [Fact(DisplayName = "a second refusal is reported and the callback is not asked again")]
+    [Trait("bhv", "challenge005")]
+    public async global::System.Threading.Tasks.Task ASecondRefusalIsReportedAndTheCallbackIsNotAskedAgain()
+    {
+        using var api = new ChallengingApi(request =>
+            Accepting(request, "other", 401, StepUpChallenge)
+        );
+        int runs = 0;
+        _ = await Assert.ThrowsAsync<UnauthorizedException>(() =>
+            GetItemAsync(api, Answering("new", () => runs++))
+        );
+        Assert.Equal(1, runs);
+        Assert.Equal(["Bearer old", "Bearer new"], api.Sent("/items/7"));
+    }
+
+    [Fact(
+        DisplayName = "a body that can be sent only once is not sent again and the callback is not asked"
+    )]
+    [Trait("bhv", "challenge006")]
+    public async global::System.Threading.Tasks.Task ABodyThatCanBeSentOnlyOnceIsNotSentAgainAndTheCallbackIsNotAsked()
+    {
+        using var api = new ChallengingApi(request =>
+            Accepting(request, "new", 401, StepUpChallenge)
+        );
+        int runs = 0;
+        _ = await Assert.ThrowsAsync<UnauthorizedException>(() =>
+            Hooked(Over(api), null, ChallengingApi.Host)
+                .CallAsync<object>(
+                    "/items",
+                    body: BodySource.Once(new MemoryStream([1, 2, 3])),
+                    contentType: "application/octet-stream",
+                    auth: Answering("new", () => runs++),
+                    method: "POST"
+                )
+        );
+        Assert.Equal(0, runs);
+        Assert.Single(api.Requests);
+    }
+
+    [Fact(
+        DisplayName = "concurrent calls that meet one challenge run the callback once and share its answer"
+    )]
+    [Trait("bhv", "challenge007")]
+    public async global::System.Threading.Tasks.Task ConcurrentCallsThatMeetOneChallengeRunTheCallbackOnceAndShareItsAnswer()
+    {
+        const int calls = 8;
+        int refusals = 0;
+        int runs = 0;
+        var refused = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var api = new ChallengingApi(request =>
+        {
+            ChallengedAnswer answer = Accepting(request, "new", 401, StepUpChallenge);
+            if (answer.Status == 401 && Interlocked.Increment(ref refusals) == calls)
+            {
+                refused.SetResult();
+            }
+            return answer;
+        });
+        var authenticator = new BearerAuthenticator(ChallengingApi.Host, "old");
+        authenticator.SetChallengeCallback(
+            async (challenge, call, authServer, cancellationToken) =>
+            {
+                /* Every call has been sent with the old token before the first answer is given. */
+                await refused.Task.WaitAsync(cancellationToken);
+                _ = Interlocked.Increment(ref runs);
+                return new BearerAuthenticator(ChallengingApi.Host, "new");
+            }
+        );
+
+        ApiResult<object>[] results = await global::System.Threading.Tasks.Task.WhenAll(
+            Enumerable.Range(0, calls).Select(_ => GetItemAsync(api, authenticator))
+        );
+
+        Assert.All(results, result => Assert.Equal(200, result.StatusCode));
+        Assert.Equal(1, runs);
+        Assert.Equal(2 * calls, api.Requests.Count);
+
+        /* A cancelled call stops only itself: one that waits leaves the run alone, and the run of a
+           cancelled call answers nothing, so a call that waited for it runs the callback itself. */
+        int started = 0;
+        authenticator.SetChallengeCallback(
+            async (challenge, call, authServer, cancellationToken) =>
+            {
+                if (Interlocked.Increment(ref started) == 1)
+                {
+                    await global::System.Threading.Tasks.Task.Delay(
+                        Timeout.Infinite,
+                        cancellationToken
+                    );
+                }
+                return new BearerAuthenticator(ChallengingApi.Host, "new");
+            }
+        );
+        using var running = new CancellationTokenSource();
+        using var waiting = new CancellationTokenSource();
+        var shared = Hooked(Over(api), null, ChallengingApi.Host);
+        global::System.Threading.Tasks.Task<ApiResult<object>> CallAsync(
+            CancellationToken cancellationToken
+        ) =>
+            shared.CallAsync<object>(
+                "/items/7",
+                auth: authenticator,
+                cancellationToken: cancellationToken
+            );
+        global::System.Threading.Tasks.Task<ApiResult<object>> first = CallAsync(running.Token);
+        global::System.Threading.Tasks.Task<ApiResult<object>> second = CallAsync(waiting.Token);
+        global::System.Threading.Tasks.Task<ApiResult<object>> third = CallAsync(
+            CancellationToken.None
+        );
+        await waiting.CancelAsync();
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => second);
+        Assert.False(first.IsCompleted);
+        Assert.False(third.IsCompleted);
+        Assert.Equal(1, started);
+        await running.CancelAsync();
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
+        Assert.Equal(200, (await third).StatusCode);
+        Assert.Equal(2, started);
+    }
+
+    [Fact(DisplayName = "a 403 challenge is answered and a refusal without a challenge is not")]
+    [Trait("bhv", "challenge008")]
+    public async global::System.Threading.Tasks.Task A403ChallengeIsAnsweredAndARefusalWithoutAChallengeIsNot()
+    {
+        int runs = 0;
+        using (
+            var api = new ChallengingApi(request =>
+                Accepting(request, "new", 403, MoreScopeChallenge)
+            )
+        )
+        {
+            Assert.Equal(200, (await GetItemAsync(api, Answering("new", () => runs++))).StatusCode);
+            Assert.Equal(1, runs);
+        }
+        foreach (int status in new[] { 401, 403 })
+        {
+            using var api = new ChallengingApi(request => Accepting(request, "new", status));
+            _ = await Assert.ThrowsAnyAsync<ClientException>(() =>
+                GetItemAsync(api, Answering("new", () => runs++))
+            );
+            Assert.Single(api.Requests);
+        }
+        Assert.Equal(1, runs);
+    }
+
+    [Fact(
+        DisplayName = "the callback is asked before a token is renewed and the token is renewed when it gives nothing"
+    )]
+    [Trait("bhv", "challenge009")]
+    public async global::System.Threading.Tasks.Task TheCallbackIsAskedBeforeATokenIsRenewedAndTheTokenIsRenewedWhenItGivesNothing()
+    {
+        int issued = 0;
+        using var api = new ChallengingApi(request =>
+            request.Path == "/token"
+                ? new ChallengedAnswer(200, $"{{\"access_token\":\"t{++issued}\"}}")
+                : Accepting(request, "t2", 401, "Bearer error=\"invalid_token\"")
+        );
+        var authenticator = new OAuth2ClientCredentialsAuthenticator(
+            ChallengingApi.Host,
+            "id",
+            new SecretString("secret"),
+            new Uri(ChallengingApi.Host + "/token"),
+            []
+        );
+        List<string> asked = [];
+        authenticator.SetChallengeCallback(
+            (challenge, call, authServer, cancellationToken) =>
+            {
+                asked.Add($"{challenge.Error} {issued}");
+                return global::System.Threading.Tasks.Task.FromResult<IAuthenticator?>(null);
+            }
+        );
+        Assert.Equal(200, (await GetItemAsync(api, authenticator)).StatusCode);
+        Assert.Equal(["invalid_token 1"], asked);
+        Assert.Equal(["Bearer t1", "Bearer t2"], api.Sent("/items/7"));
+    }
+
+    [Fact(DisplayName = "a streamed call is answered like a buffered one")]
+    [Trait("bhv", "challenge010")]
+    public async global::System.Threading.Tasks.Task AStreamedCallIsAnsweredLikeABufferedOne()
+    {
+        using var api = new ChallengingApi(request =>
+            Accepting(request, "new", 401, StepUpChallenge)
+        );
+        int runs = 0;
+        ApiResult<ByteStream> result = await new TestableApi(
+            Over(api),
+            ChallengingApi.Host
+        ).StreamAsync("GET", "/items/7", Answering("new", () => runs++));
+        await using ByteStream stream = result.Data!;
+        Assert.Equal("{\"ok\":true}", Encoding.UTF8.GetString(await stream.ReadAllAsync()));
+        Assert.Equal(1, runs);
+        Assert.Equal(2, api.Requests.Count);
+    }
+
+    [Fact(DisplayName = "an error of the callback ends the call and reaches the caller")]
+    [Trait("bhv", "challenge011")]
+    public async global::System.Threading.Tasks.Task AnErrorOfTheCallbackEndsTheCallAndReachesTheCaller()
+    {
+        using var api = new ChallengingApi(request =>
+            Accepting(request, "new", 401, StepUpChallenge)
+        );
+        var failure = new InvalidOperationException("the user said no");
+        InvalidOperationException raised = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            GetItemAsync(api, Answering("new", () => throw failure))
+        );
+        Assert.Same(failure, raised);
+        Assert.Single(api.Requests);
+    }
+
+    [Fact(DisplayName = "the time of the callback does not count against the timeout of the call")]
+    [Trait("bhv", "challenge012")]
+    public async global::System.Threading.Tasks.Task TheTimeOfTheCallbackDoesNotCountAgainstTheTimeoutOfTheCall()
+    {
+        var clock = new FakeTimeProvider();
+        using var api = new ChallengingApi(request =>
+            Accepting(request, "new", 401, StepUpChallenge)
+        );
+        var authenticator = new BearerAuthenticator(ChallengingApi.Host, "old");
+        authenticator.SetChallengeCallback(
+            async (challenge, call, authServer, cancellationToken) =>
+            {
+                await global::System.Threading.Tasks.Task.Delay(
+                    TimeSpan.FromMinutes(10),
+                    call.Clock,
+                    cancellationToken
+                );
+                return new BearerAuthenticator(ChallengingApi.Host, "new");
+            }
+        );
+        global::System.Threading.Tasks.Task<ApiResult<object>> call = new TestableApi(
+            Over(api, clock),
+            ChallengingApi.Host
+        ).CallWithTimeoutAsync<object>(authenticator, 30_000);
+        await clock.DriveAsync(call);
+        Assert.Equal(200, (await call).StatusCode);
+        Assert.Equal(2, api.Requests.Count);
+    }
+
+    [Fact(
+        DisplayName = "credentials of the callback that a 401 refuses later are dropped for the authenticators own"
+    )]
+    [Trait("bhv", "challenge013")]
+    public async global::System.Threading.Tasks.Task CredentialsOfTheCallbackThatA401RefusesLaterAreDroppedForTheAuthenticatorsOwn()
+    {
+        string accepted = "new";
+        int runs = 0;
+        using var api = new ChallengingApi(request =>
+            Accepting(request, accepted, 401, StepUpChallenge)
+        );
+        var authenticator = new BearerAuthenticator(ChallengingApi.Host, "old");
+        authenticator.SetChallengeCallback(
+            (challenge, call, authServer, cancellationToken) =>
+                global::System.Threading.Tasks.Task.FromResult<IAuthenticator?>(
+                    ++runs == 1 ? new BearerAuthenticator(ChallengingApi.Host, "new") : null
+                )
+        );
+        _ = await GetItemAsync(api, authenticator);
+        accepted = "old";
+        _ = await Assert.ThrowsAsync<UnauthorizedException>(() => GetItemAsync(api, authenticator));
+        Assert.Equal(200, (await GetItemAsync(api, authenticator)).StatusCode);
+        Assert.Equal(
+            ["Bearer old", "Bearer new", "Bearer new", "Bearer old"],
+            api.Sent("/items/7")
+        );
+    }
+
+    [Fact(
+        DisplayName = "the callback works on a credential of a security scheme that is sent together with another"
+    )]
+    [Trait("bhv", "challenge014")]
+    public async global::System.Threading.Tasks.Task TheCallbackWorksOnACredentialOfASecuritySchemeThatIsSentTogetherWithAnother()
+    {
+        using var api = new ChallengingApi(request =>
+            Accepting(request, "new", 401, StepUpChallenge)
+        );
+        var schemes = new Dictionary<string, IAuthenticator>
+        {
+            ["key"] = new ApiKeyAuthenticator(
+                ChallengingApi.Host,
+                "X-Api-Key",
+                "k",
+                ApiKeyLocation.Header
+            ),
+            ["token"] = Answering("new"),
+        };
+        var client = new RequirementApi(Over(api), new Configuration(ChallengingApi.Host), schemes);
+        Assert.Equal(200, (await client.GetAsync()).StatusCode);
+        Assert.Equal(["Bearer old", "Bearer new"], api.Sent("/items/7"));
+        Assert.Equal("k", api.Requests[1].Headers["X-Api-Key"]);
+    }
+
+    [Fact(
+        DisplayName = "the client for the authorization server posts one form over the transport without its default headers"
+    )]
+    [Trait("bhv", "challenge015")]
+    public async global::System.Threading.Tasks.Task TheClientForTheAuthorizationServerPostsOneFormOverTheTransportWithoutItsDefaultHeaders()
+    {
+        using var api = new ChallengingApi(request =>
+            request.Path switch
+            {
+                "/ok" => new ChallengedAnswer(200, "{\"interval\":2,\"id\":\"a\"}"),
+                "/list" => new ChallengedAnswer(200, "[\"secret-token\"]"),
+                _ => new ChallengedAnswer(
+                    503,
+                    "{\"error\":\"busy\",\"error_description\":\"later\"}"
+                ),
+            }
+        );
+        var authServer = new AuthServerClient(
+            new DefaultApiClient(
+                TransportOptions
+                    .Builder()
+                    .HttpMessageHandler(api)
+                    .DefaultHeader("X-Internal", "secret")
+                    .Build()
+            )
+        );
+
+        IReadOnlyDictionary<string, object?> answer = await authServer.PostFormAsync(
+            new Uri(ChallengingApi.Host + "/ok"),
+            new Dictionary<string, string> { ["scope"] = "a b", ["client_id"] = "c&d" }
+        );
+        Assert.Equal(new Dictionary<string, object?> { ["interval"] = 2L, ["id"] = "a" }, answer);
+        ChallengedRequest sent = Assert.Single(api.Requests);
+        Assert.Equal("POST", sent.Method);
+        Assert.Equal("client_id=c%26d&scope=a+b", sent.Body);
+        Assert.Equal("application/x-www-form-urlencoded", sent.Headers["Content-Type"]);
+        Assert.False(sent.Headers.ContainsKey("X-Internal"));
+
+        OAuth2ServerException busy = await Assert.ThrowsAsync<OAuth2ServerException>(() =>
+            authServer.PostFormAsync(
+                new Uri(ChallengingApi.Host + "/busy"),
+                new Dictionary<string, string>()
+            )
+        );
+        Assert.Equal(503, busy.StatusCode);
+        Assert.Equal("busy", busy.Code);
+        Assert.Equal("later", busy.Description);
+        Assert.Equal(2, api.Requests.Count);
+
+        OAuth2TokenException list = await Assert.ThrowsAsync<OAuth2TokenException>(() =>
+            authServer.PostFormAsync(
+                new Uri(ChallengingApi.Host + "/list"),
+                new Dictionary<string, string>()
+            )
+        );
+        Assert.Equal("The authorization server did not answer with a JSON object", list.Message);
+    }
+
+    [Theory(
+        DisplayName = "the step up recipe of the README signs the user in again for more authentication and more scopes"
+    )]
+    [Trait("bhv", "challenge016")]
+    [InlineData(401, StepUpChallenge, "urn:mfa 300 ")]
+    [InlineData(403, MoreScopeChallenge, "  items:read items:write")]
+    [InlineData(401, "Bearer error=\"invalid_token\"", null)]
+    public async global::System.Threading.Tasks.Task TheStepUpRecipeOfTheReadmeSignsTheUserInAgain(
+        int status,
+        string challenge,
+        string? signedIn
+    )
+    {
+        using var api = new ChallengingApi(request =>
+            Accepting(request, "stronger", status, challenge)
+        );
+        using RawServer server = api.Listen();
+        List<string> signIns = [];
+        using Client client = StepUp.CreateClient(
+            server.Url(""),
+            "weak",
+            (acrValues, maxAge, scope, cancellationToken) =>
+            {
+                signIns.Add($"{acrValues} {maxAge} {scope}");
+                return global::System.Threading.Tasks.Task.FromResult("stronger");
+            }
+        );
+        if (signedIn is null)
+        {
+            _ = await Assert.ThrowsAsync<UnauthorizedException>(() =>
+                client.RequestAsync("GET", "/items/7")
+            );
+            Assert.Empty(signIns);
+            return;
+        }
+        Assert.Equal(200, (await client.RequestAsync("GET", "/items/7")).StatusCode);
+        Assert.Equal([signedIn], signIns);
+        Assert.Equal(["Bearer weak", "Bearer stronger"], api.Sent("/items/7"));
+    }
+
+    /* Runs the CIBA recipe against a server that gives the scripted answers to the polls. */
+    private static ChallengingApi BackchannelServer(params string[] pollAnswers)
+    {
+        int polls = 0;
+        return new ChallengingApi(request =>
+        {
+            if (request.Path == "/bc-authorize")
+            {
+                return new ChallengedAnswer(
+                    200,
+                    "{\"auth_req_id\":\"req-1\",\"expires_in\":120,\"interval\":2}"
+                );
+            }
+            if (request.Path != "/token")
+            {
+                return Accepting(request, "approved", 401, StepUpChallenge);
+            }
+            string answer = pollAnswers[polls++];
+            return answer.StartsWith("token:", StringComparison.Ordinal)
+                ? new ChallengedAnswer(200, "{\"access_token\":\"" + answer[6..] + "\"}")
+                : new ChallengedAnswer(400, "{\"error\":\"" + answer + "\"}");
+        });
+    }
+
+    private static Client BackchannelClient(ChallengingApi api, TimeProvider clock)
+    {
+        var authenticator = new BearerAuthenticator(ChallengingApi.Host, "old");
+        authenticator.SetChallengeCallback(
+            BackchannelSignIn.Callback(
+                ChallengingApi.Host,
+                new Uri(ChallengingApi.Host + "/bc-authorize"),
+                new Uri(ChallengingApi.Host + "/token"),
+                "my-client",
+                "my-secret",
+                "ada@example.com"
+            )
+        );
+        return Client.WithAuthenticator(
+            authenticator,
+            TransportOptions.Builder().HttpMessageHandler(api).TimeProvider(clock).Build()
+        );
+    }
+
+    [Fact(
+        DisplayName = "the CIBA recipe of the README polls at the pace of the server and sends the call with the new token"
+    )]
+    [Trait("bhv", "challenge017")]
+    public async global::System.Threading.Tasks.Task TheCibaRecipeOfTheReadmePollsAtThePaceOfTheServerAndSendsTheCallWithTheNewToken()
+    {
+        var clock = new FakeTimeProvider();
+        using ChallengingApi api = BackchannelServer(
+            "authorization_pending",
+            "slow_down",
+            "token:approved"
+        );
+        using Client client = BackchannelClient(api, clock);
+        global::System.Threading.Tasks.Task<ApiResult<object?>> call = client.RequestAsync(
+            "GET",
+            "/items/7"
+        );
+        await clock.DriveAsync(call);
+        Assert.Equal(200, (await call).StatusCode);
+
+        Assert.Equal(
+            [
+                "client_id=my-client&client_secret=my-secret&scope=openid&acr_values=urn%3Amfa"
+                    + "&binding_message=Approve+request&login_hint=ada%40example.com",
+            ],
+            api.Forms("/bc-authorize")
+        );
+        const string poll =
+            "grant_type=urn%3Aopenid%3Aparams%3Agrant-type%3Aciba&client_id=my-client"
+            + "&client_secret=my-secret&auth_req_id=req-1";
+        Assert.Equal([poll, poll, poll], api.Forms("/token"));
+        Assert.Equal(["Bearer old", "Bearer approved"], api.Sent("/items/7"));
+        Assert.Equal(TimeSpan.FromSeconds(2 + 2 + 7), clock.GetElapsedTime(0));
+    }
+
+    [Fact(
+        DisplayName = "the CIBA recipe of the README leaves the error of the API when the user does not answer in time"
+    )]
+    [Trait("bhv", "challenge018")]
+    public async global::System.Threading.Tasks.Task TheCibaRecipeOfTheReadmeLeavesTheErrorOfTheApiWhenTheUserDoesNotAnswerInTime()
+    {
+        var clock = new FakeTimeProvider();
+        using ChallengingApi api = BackchannelServer(
+            "authorization_pending",
+            "expired_token",
+            "access_denied"
+        );
+        using Client client = BackchannelClient(api, clock);
+        _ = await Assert.ThrowsAsync<UnauthorizedException>(() =>
+            clock.DriveAsync(client.RequestAsync("GET", "/items/7"))
+        );
+        Assert.Equal(2, api.Forms("/token").Count());
+
+        OAuth2ServerException denied = await Assert.ThrowsAsync<OAuth2ServerException>(() =>
+            clock.DriveAsync(client.RequestAsync("GET", "/items/7"))
+        );
+        Assert.Equal("access_denied", denied.Code);
+        Assert.Equal(["Bearer old", "Bearer old"], api.Sent("/items/7"));
+    }
+
+    [Fact(
+        DisplayName = "a header that the call hook changed stays when the call is sent with new credentials"
+    )]
+    [Trait("bhv", "challenge020")]
+    public async global::System.Threading.Tasks.Task AHeaderThatTheCallHookChangedStaysWhenTheCallIsSentWithNewCredentials()
+    {
+        using var api = new ChallengingApi(request =>
+            Accepting(request, "new", 401, StepUpChallenge)
+        );
+        int runs = 0;
+        var hook = new RecordingHook
+        {
+            Edit = headers => headers["Authorization"] = "Bearer hooked",
+        };
+        _ = await Assert.ThrowsAsync<UnauthorizedException>(() =>
+            GetItemAsync(api, Answering("new", () => runs++), hook)
+        );
+        Assert.Equal(1, runs);
+        Assert.Equal(["Bearer hooked", "Bearer hooked"], api.Sent("/items/7"));
+    }
+
+    [Fact(DisplayName = "new credentials that cannot be read leave the error of the API")]
+    [Trait("bhv", "challenge021")]
+    public async global::System.Threading.Tasks.Task NewCredentialsThatCannotBeReadLeaveTheErrorOfTheApi()
+    {
+        using var api = new ChallengingApi(request =>
+            request.Path == "/token"
+                ? new ChallengedAnswer(400, "{\"error\":\"invalid_client\"}")
+                : Accepting(request, "new", 401, StepUpChallenge)
+        );
+        var authenticator = new BearerAuthenticator(ChallengingApi.Host, "old");
+        authenticator.SetChallengeCallback(
+            (challenge, call, authServer, cancellationToken) =>
+                global::System.Threading.Tasks.Task.FromResult<IAuthenticator?>(
+                    new OAuth2ClientCredentialsAuthenticator(
+                        ChallengingApi.Host,
+                        "id",
+                        new SecretString("secret"),
+                        new Uri(ChallengingApi.Host + "/token"),
+                        []
+                    )
+                )
+        );
+        _ = await Assert.ThrowsAsync<UnauthorizedException>(() => GetItemAsync(api, authenticator));
+        Assert.Equal(["Bearer old"], api.Sent("/items/7"));
+        Assert.Single(api.Forms("/token"));
+    }
+
+    [Fact(
+        DisplayName = "the string form of a challenge names its scheme and error and nothing else"
+    )]
+    [Trait("bhv", "challenge019")]
+    public void TheStringFormOfAChallengeNamesItsSchemeAndErrorAndNothingElse()
+    {
+        Assert.Equal(
+            "AuthenticationChallenge(Scheme=Bearer, Error=insufficient_user_authentication)",
+            AuthenticationChallenge.Parse(StepUpChallenge)[0].ToString()
+        );
+        Assert.Equal(
+            "AuthenticationChallenge(Scheme=Negotiate, Error=null)",
+            AuthenticationChallenge.Parse("Negotiate")[0].ToString()
+        );
+    }
+}
+
+/* The two recipes of the README, run by the tests of the challenge callback. */
+internal static class StepUp
+{
+    /// <summary>Your own sign-in: it sends the user to the authorization server and returns the new access token.</summary>
+    public delegate global::System.Threading.Tasks.Task<string> SignIn(
+        string? acrValues,
+        int? maxAge,
+        string? scope,
+        CancellationToken cancellationToken
+    );
+
+    public static Client CreateClient(string host, string token, SignIn signIn)
+    {
+        var authenticator = new BearerAuthenticator(host, token);
+        authenticator.SetChallengeCallback(
+            async (challenge, call, authServer, cancellationToken) =>
+            {
+                string? error = challenge.Error;
+                // Any other challenge keeps its error.
+                if (error is not "insufficient_user_authentication" and not "insufficient_scope")
+                {
+                    return null;
+                }
+                string newToken = await signIn(
+                    challenge.AcrValues,
+                    challenge.MaxAge,
+                    challenge.Scope,
+                    cancellationToken
+                );
+                return new BearerAuthenticator(host, newToken);
+            }
+        );
+        return Client.WithAuthenticator(authenticator);
+    }
+}
+
+internal static class BackchannelSignIn
+{
+    public static ChallengeCallback Callback(
+        string host,
+        Uri backchannelUrl,
+        Uri tokenUrl,
+        string clientId,
+        string clientSecret,
+        string loginHint
+    )
+    {
+        return async (challenge, call, authServer, cancellationToken) =>
+        {
+            // Any other challenge keeps its error.
+            if (challenge.Error != "insufficient_user_authentication")
+            {
+                return null;
+            }
+
+            // Ask the authorization server to contact the user.
+            var request = new Dictionary<string, string>
+            {
+                ["client_id"] = clientId,
+                ["client_secret"] = clientSecret,
+                ["login_hint"] = loginHint,
+                ["scope"] = "openid",
+                ["binding_message"] = $"Approve {call.OperationId}",
+            };
+            if (challenge.AcrValues is not null)
+            {
+                request["acr_values"] = challenge.AcrValues;
+            }
+            var started = await authServer.PostFormAsync(
+                backchannelUrl,
+                request,
+                cancellationToken
+            );
+
+            // Poll the token endpoint until the user has answered.
+            var poll = new Dictionary<string, string>
+            {
+                ["grant_type"] = "urn:openid:params:grant-type:ciba",
+                ["auth_req_id"] = $"{started["auth_req_id"]}",
+                ["client_id"] = clientId,
+                ["client_secret"] = clientSecret,
+            };
+            long interval = started.GetValueOrDefault("interval") is long seconds ? seconds : 5;
+            while (true)
+            {
+                await global::System.Threading.Tasks.Task.Delay(
+                    TimeSpan.FromSeconds(interval),
+                    call.Clock,
+                    cancellationToken
+                );
+                try
+                {
+                    var token = await authServer.PostFormAsync(tokenUrl, poll, cancellationToken);
+                    return new BearerAuthenticator(host, $"{token["access_token"]}");
+                }
+                catch (OAuth2ServerException refusal)
+                {
+                    string? code = refusal.Code;
+                    if (code == "slow_down")
+                    {
+                        // The server asks for five more seconds between two polls.
+                        interval += 5;
+                    }
+                    else if (code == "expired_token")
+                    {
+                        // The user did not answer in time, so the caller gets the error of the API.
+                        return null;
+                    }
+                    else if (code != "authorization_pending")
+                    {
+                        // Any other refusal, such as access_denied, reaches the caller.
+                        throw;
+                    }
+                }
+            }
+        };
     }
 }

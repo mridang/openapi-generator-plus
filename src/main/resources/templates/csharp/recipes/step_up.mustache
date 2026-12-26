@@ -1,0 +1,22 @@
+internal static class StepUp
+{
+    /// <summary>Your own sign-in: it sends the user to the authorization server and returns the new access token.</summary>
+    public delegate {{builtin.Task}}<string> SignIn(string? acrValues, int? maxAge, string? scope, CancellationToken cancellationToken);
+
+    public static {{clientClassName}} CreateClient(string host, string token, SignIn signIn)
+    {
+        var authenticator = new BearerAuthenticator(host, token);
+        authenticator.SetChallengeCallback(async (challenge, call, authServer, cancellationToken) =>
+        {
+            string? error = challenge.Error;
+            // Any other challenge keeps its error.
+            if (error is not "insufficient_user_authentication" and not "insufficient_scope")
+            {
+                return null;
+            }
+            string newToken = await signIn(challenge.AcrValues, challenge.MaxAge, challenge.Scope, cancellationToken);
+            return new BearerAuthenticator(host, newToken);
+        });
+        return {{clientClassName}}.WithAuthenticator(authenticator);
+    }
+}

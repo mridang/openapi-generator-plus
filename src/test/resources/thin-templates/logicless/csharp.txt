@@ -107,11 +107,15 @@ template csharp/built_request.mustache
 template csharp/api_stream_response.mustache
 template csharp/auth/api_key_authenticator.mustache
 template csharp/auth/api_key_location.mustache
+template csharp/auth/authentication_challenge.mustache
 template csharp/auth/base_authenticator.mustache
 template csharp/auth/basic_authenticator.mustache
 template csharp/auth/bearer_authenticator.mustache
+template csharp/auth/challenge_callback.mustache
+template csharp/auth/challenge_responder.mustache
 template csharp/auth/digest_authenticator.mustache
 template csharp/auth/http_aware_authenticator.mustache
+template csharp/auth/oauth/auth_server_client.mustache
 template csharp/auth/oauth/client_auth_method.mustache
 template csharp/auth/oauth/oauth2_auth_code_authenticator.mustache
 template csharp/auth/oauth/oauth2_client_credentials_authenticator.mustache
@@ -275,6 +279,7 @@ loop templated
 template csharp/test/ApiExceptionTest.mustache
 loop csFirstErrorSchemas
 template csharp/test/BaseApiTest.mustache
+loop challenges.cases
 template csharp/test/PaginatorTest.mustache
 template csharp/test/BasicAuthenticatorTest.mustache
 template csharp/test/ClientTest.mustache
@@ -307,6 +312,8 @@ loop csHeaderKeys
 loop csQueryKeys
 loop csCookieKeys
 template csharp/readme.mustache
+template csharp/recipes/backchannel_sign_in.mustache
+template csharp/recipes/step_up.mustache
 loop csInfoBlocks
 loop csSummaries
 loop csContactNames

@@ -10,6 +10,7 @@
 
 using System.Text.Json;
 using PetstoreClient.Auth;
+using PetstoreClient.Auth.OAuth;
 using PetstoreClient.Errors;
 
 namespace PetstoreClient.Api;
@@ -1053,6 +1054,114 @@ public abstract class BaseApi
     /// <summary>The most of an error body a stream call reads before it raises the error.</summary>
     private const int StreamErrorBodyLimit = 64 * 1024;
 
+    /// <summary>The authenticator of a call whose challenge callback is set, and the state it was sent in.</summary>
+    private sealed record Challenged(
+        IAuthenticator Configured,
+        IAuthenticator Owner,
+        ChallengeResponder Responder,
+        IAuthenticator? Given,
+        long Runs
+    )
+    {
+        /// <summary>The first credential of a call that has a callback, or null when none has.</summary>
+        public static Challenged? Of(IAuthenticator? configured)
+        {
+            if (configured is null)
+            {
+                return null;
+            }
+            foreach (
+                IAuthenticator part in configured is AllOfAuthenticator all
+                    ? all.Parts
+                    : [configured]
+            )
+            {
+                if (
+                    part is BaseAuthenticator authenticator
+                    && authenticator.ChallengeResponder.IsActive(
+                        out IAuthenticator? given,
+                        out long runs
+                    )
+                )
+                {
+                    return new Challenged(
+                        configured,
+                        part,
+                        authenticator.ChallengeResponder,
+                        given,
+                        runs
+                    );
+                }
+            }
+            return null;
+        }
+    }
+
+    /// <summary>The credentials to send now: those a challenge callback gave in place of their authenticator.</summary>
+    private IAuthenticator CurrentCredentials(IAuthenticator configured)
+    {
+        if (configured is AllOfAuthenticator all)
+        {
+            return AllOfAuthenticator.Of([.. all.Parts.Select(CurrentCredentials)]);
+        }
+        IAuthenticator? given = (configured as BaseAuthenticator)?.ChallengeResponder.Given;
+        if (given is IHttpAwareAuthenticator httpAware)
+        {
+            httpAware.SetApiClient(ApiClient);
+        }
+        return given ?? configured;
+    }
+
+    /// <summary>
+    /// Gives the challenge of a refused call to the callback of its authenticator. False leaves the
+    /// response as the answer of a client without a callback; credentials of the callback that a 401
+    /// refused are then dropped.
+    /// </summary>
+    private async global::System.Threading.Tasks.Task<bool> AnsweredByCallbackAsync(
+        Challenged challenged,
+        ApiHttpResponse response,
+        bool isReplayable,
+        CallInfo info,
+        CancellationToken cancellationToken
+    )
+    {
+        AuthenticationChallenge? challenge = ChallengeResponder.ToAnswer(
+            string.Join(", ", response.Headers.GetValues("WWW-Authenticate"))
+        );
+        bool isGiven =
+            challenge is not null
+            && isReplayable
+            && await challenged
+                .Responder.AnswerAsync(
+                    challenge,
+                    info,
+                    new AuthServerClient(ApiClient),
+                    challenged.Owner,
+                    challenged.Runs,
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+        if (!isGiven && response.StatusCode == 401 && challenged.Given is not null)
+        {
+            challenged.Responder.Forget(challenged.Given);
+        }
+        return isGiven;
+    }
+
+    /// <summary>What a call hook and a challenge callback are told of a call.</summary>
+    private CallInfo CallInfoOf(ApiOperationCall call, string url)
+    {
+        string callUrl = RequestPathOf(url);
+        return new CallInfo(
+            call.OperationId ?? call.OperationName ?? string.Empty,
+            call.Method.ToUpperInvariant(),
+            call.UrlTemplate ?? call.Path,
+            callUrl,
+            ServerAddressOf(callUrl),
+            ApiClient.TimeProvider
+        );
+    }
+
     /// <summary>What <c>InvokeCallAsync</c> does with the request of a call.</summary>
     private enum CallMode
     {
@@ -1190,7 +1299,7 @@ public abstract class BaseApi
            Identity (reference) comparison against NoAuth.Instance is what
            distinguishes the sentinel from a real authenticator. A RequestUrl on
            another origin goes out without any credential (D966). */
-        IAuthenticator? effectiveAuth =
+        IAuthenticator? configuredAuth =
             call.WithoutCredential || ReferenceEquals(call.Auth, NoAuth.Instance)
                 ? null
                 : (call.Auth ?? Authenticator);
@@ -1199,12 +1308,21 @@ public abstract class BaseApi
            otherwise fail with "ApiClient has not been injected", so it is given
            this API's client; the call is idempotent (F856). */
         if (
-            effectiveAuth is IHttpAwareAuthenticator httpAware
-            && !ReferenceEquals(effectiveAuth, Authenticator)
+            configuredAuth is IHttpAwareAuthenticator httpAware
+            && !ReferenceEquals(configuredAuth, Authenticator)
         )
         {
             httpAware.SetApiClient(ApiClient);
         }
+        /* D1123: the credentials a challenge callback gave last take the place of their
+           authenticator before anything else reads it. */
+        Challenged? challenged = Challenged.Of(configuredAuth);
+        IAuthenticator? effectiveAuth = challenged is null
+            ? configuredAuth
+            : CurrentCredentials(challenged.Configured);
+        /* The replay with credentials of the callback takes their headers alone, so a cookie stays
+           that of the credentials the call started with. */
+        IAuthenticator? cookieAuth = effectiveAuth;
         string url;
         if (
             path.StartsWith("http://", StringComparison.Ordinal)
@@ -1317,7 +1435,7 @@ public abstract class BaseApi
                     _ = authKeys.Add("Authorization");
                 }
 
-                Dictionary<string, string> cookies = effectiveAuth.GetCookieParams();
+                Dictionary<string, string> cookies = cookieAuth?.GetCookieParams() ?? [];
                 if (cookies.Count > 0)
                 {
                     /* RFC 6265 — don't URL-encode cookie name/value; most cookie
@@ -1430,24 +1548,8 @@ public abstract class BaseApi
         ICallHook? callHook = mode == CallMode.Built ? null : Config.CallHook;
         if (callHook is not null)
         {
-            string callUrl = url;
-            int cut = callUrl.IndexOfAny(['?', '#']);
-            if (cut >= 0)
-            {
-                callUrl = callUrl[..cut];
-            }
             Dictionary<string, string> before = new(headers, headers.Comparer);
-            observer = callHook.Start(
-                new CallInfo(
-                    call.OperationId ?? call.OperationName ?? string.Empty,
-                    method.ToUpperInvariant(),
-                    call.UrlTemplate ?? path,
-                    callUrl,
-                    ServerAddressOf(callUrl),
-                    ApiClient.TimeProvider
-                ),
-                headers
-            );
+            observer = callHook.Start(CallInfoOf(call, url), headers);
             callDurationStart = ApiClient.TimeProvider.GetTimestamp();
             hookDelta = DiffHeaders(before, headers);
         }
@@ -1718,33 +1820,68 @@ public abstract class BaseApi
                 callHeaders = response.Headers;
             }
 
+            bool ownAuthorization =
+                extraHeaders?.Keys.Contains("Authorization", StringComparer.OrdinalIgnoreCase)
+                == true;
+            bool isReplayable = DefaultApiClient.IsReplayableBody(requestBody);
+            Dictionary<string, string>? replayHeaders = null;
+            /* D1123: the challenge callback is asked before the Digest answer and the token renewal. Its
+               time is no part of the call, because a person may have to answer. */
+            if (challenged is not null && response.StatusCode is 401 or 403 && !ownAuthorization)
+            {
+                long asked = ApiClient.TimeProvider.GetTimestamp();
+                bool answered = await AnsweredByCallbackAsync(
+                        challenged,
+                        response,
+                        isReplayable,
+                        CallInfoOf(call, url),
+                        cancellationToken
+                    )
+                    .ConfigureAwait(false);
+                budgetStart += ApiClient.TimeProvider.GetTimestamp() - asked;
+                if (answered)
+                {
+                    IAuthenticator? refusedAuth = effectiveAuth;
+                    effectiveAuth = CurrentCredentials(challenged.Configured);
+                    attempt = 1;
+                    try
+                    {
+                        replayHeaders = await BuildHeadersAsync(false).ConfigureAwait(false);
+                    }
+                    catch (OpenAPIException)
+                    {
+                        /* Credentials that cannot be read leave the refused response as the answer. */
+                        effectiveAuth = refusedAuth;
+                    }
+                }
+            }
+
             /* A 401 on an OAuth2 or OpenID Connect call means the cached access
                token is no longer accepted: drop it (the refresh token is kept),
                rebuild the headers and replay the request once. A second 401 is
                reported below as the usual error. A single-use body source, or a
                multipart body holding one, was consumed by the first send and is never
                replayed, and the API key,
-               basic and bearer authenticators never replay. A Digest
+               basic and bearer authenticators never renew anything. A Digest
                authenticator that accepts the response's challenge answers it in the
                rebuilt headers and is replayed under the same rules (D192). A 401
                to the caller's own Authorization says nothing about the authenticator's
                credential, so nothing is renewed and nothing is sent again. */
             if (
-                response.StatusCode == 401
-                && extraHeaders?.Keys.Contains("Authorization", StringComparer.OrdinalIgnoreCase)
-                    != true
+                replayHeaders is null
+                && response.StatusCode == 401
+                && !ownAuthorization
                 && (
                     effectiveAuth is IInvalidatableAuthenticator
                     || AcceptsChallenge(effectiveAuth, response.Headers)
                 )
-                && DefaultApiClient.IsReplayableBody(requestBody)
+                && isReplayable
             )
             {
                 if (effectiveAuth is IInvalidatableAuthenticator invalidatable)
                 {
                     DropRefusedToken(invalidatable, sentHeaders);
                 }
-                Dictionary<string, string>? replayHeaders = null;
                 attempt = 1;
                 try
                 {
@@ -1755,67 +1892,67 @@ public abstract class BaseApi
                     /* A failed re-authentication leaves the 401 as it is: the
                        replay is not sent and the first response is reported below. */
                 }
-                if (replayHeaders is not null)
+            }
+            if (replayHeaders is not null)
+            {
+                headers = replayHeaders;
+                if (openStream is not null)
                 {
-                    headers = replayHeaders;
-                    if (openStream is not null)
-                    {
-                        /* The refused response is closed unread before the replay. */
-                        await openStream.DisposeAsync().ConfigureAwait(false);
-                    }
-                    int? replayTimeout = TimeoutLeft(callBudget, budgetStart, method, requestUri);
-                    int? replayRetries = retryLimit.HasValue
-                        ? Math.Max(retryLimit.Value - retriesUsed, 0)
-                        : null;
-                    if (openStream is not null)
-                    {
-                        openStream = await SendRecordingStreamAsync(
-                                ApiClient,
-                                method,
-                                requestUri,
-                                headers,
-                                requestBody,
-                                omitHeaders,
-                                BuildRetryHeadersAsync,
-                                replayTimeout,
-                                replayRetries,
-                                idleTimeout,
-                                onRetry,
-                                plainBody is null ? null : TakePlainBody,
-                                call.ShouldRetry,
-                                cancellationToken
-                            )
-                            .ConfigureAwait(false);
-                        response = new ApiHttpResponse(
-                            openStream.StatusCode,
-                            string.Empty,
-                            openStream.Headers
-                        );
-                    }
-                    else
-                    {
-                        response = await SendRecordingRequestAsync(
-                                ApiClient,
-                                method,
-                                requestUri,
-                                headers,
-                                requestBody,
-                                omitHeaders,
-                                BuildRetryHeadersAsync,
-                                replayTimeout,
-                                replayRetries,
-                                onRetry,
-                                plainBody is null ? null : TakePlainBody,
-                                call.ShouldRetry,
-                                cancellationToken
-                            )
-                            .ConfigureAwait(false);
-                    }
-                    if (observer is not null)
-                    {
-                        callStatus = response.StatusCode;
-                        callHeaders = response.Headers;
-                    }
+                    /* The refused response is closed unread before the replay. */
+                    await openStream.DisposeAsync().ConfigureAwait(false);
+                }
+                int? replayTimeout = TimeoutLeft(callBudget, budgetStart, method, requestUri);
+                int? replayRetries = retryLimit.HasValue
+                    ? Math.Max(retryLimit.Value - retriesUsed, 0)
+                    : null;
+                if (openStream is not null)
+                {
+                    openStream = await SendRecordingStreamAsync(
+                            ApiClient,
+                            method,
+                            requestUri,
+                            headers,
+                            requestBody,
+                            omitHeaders,
+                            BuildRetryHeadersAsync,
+                            replayTimeout,
+                            replayRetries,
+                            idleTimeout,
+                            onRetry,
+                            plainBody is null ? null : TakePlainBody,
+                            call.ShouldRetry,
+                            cancellationToken
+                        )
+                        .ConfigureAwait(false);
+                    response = new ApiHttpResponse(
+                        openStream.StatusCode,
+                        string.Empty,
+                        openStream.Headers
+                    );
+                }
+                else
+                {
+                    response = await SendRecordingRequestAsync(
+                            ApiClient,
+                            method,
+                            requestUri,
+                            headers,
+                            requestBody,
+                            omitHeaders,
+                            BuildRetryHeadersAsync,
+                            replayTimeout,
+                            replayRetries,
+                            onRetry,
+                            plainBody is null ? null : TakePlainBody,
+                            call.ShouldRetry,
+                            cancellationToken
+                        )
+                        .ConfigureAwait(false);
+                }
+                if (observer is not null)
+                {
+                    callStatus = response.StatusCode;
+                    callHeaders = response.Headers;
                 }
             }
 
@@ -2217,7 +2354,7 @@ public abstract class BaseApi
     }
 
     /// <summary>
-    /// The milliseconds that are left of the timeout of a call for the replay after a 401, null for a
+    /// The milliseconds that are left of the timeout of a call for the replay after a refusal, null for a
     /// call without a timeout. A call whose timeout is spent sends nothing more.
     /// </summary>
     private int? TimeoutLeft(int? callBudget, long budgetStart, string method, Uri requestUri)
@@ -2821,7 +2958,7 @@ internal sealed class ApiOperationCall
 internal class AllOfAuthenticator : IAuthenticator
 {
     /// <summary>The credentials, in the order the requirement names their schemes.</summary>
-    protected IReadOnlyList<IAuthenticator> Parts { get; }
+    public IReadOnlyList<IAuthenticator> Parts { get; }
 
     protected AllOfAuthenticator(IReadOnlyList<IAuthenticator> parts)
     {

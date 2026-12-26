@@ -76,6 +76,7 @@ public class OAuth2ClientCredentialsAuthenticator
         )
         {
             _tokenManager = _tokenManager.ForScopes(scopes),
+            ChallengeResponder = ChallengeResponder,
         };
     }
 

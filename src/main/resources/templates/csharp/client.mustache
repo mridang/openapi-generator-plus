@@ -443,55 +443,12 @@ public sealed class {{clientClassName}} : {{clientInterfaceName}}
         {
             try
             {
-                using JsonDocument document = JsonDocument.Parse(
-                    text,
-                    new JsonDocumentOptions { MaxDepth = ObjectSerializer.MaxJsonDepth }
-                );
-                return Plain(document.RootElement);
+                return ObjectSerializer.ReadPlain(text);
             }
             catch (JsonException e)
             {
                 throw new SerializationException($"Failed to deserialize JSON: {e.Message}", e);
             }
-        }
-
-        private static object? Plain(JsonElement element)
-        {
-            if (element.ValueKind == JsonValueKind.Object)
-            {
-                Dictionary<string, object?> map = new(StringComparer.Ordinal);
-                foreach (JsonProperty property in element.EnumerateObject())
-                {
-                    map[property.Name] = Plain(property.Value);
-                }
-                return map;
-            }
-            if (element.ValueKind == JsonValueKind.Array)
-            {
-                List<object?> list = [];
-                foreach (JsonElement item in element.EnumerateArray())
-                {
-                    list.Add(Plain(item));
-                }
-                return list;
-            }
-            if (element.ValueKind == JsonValueKind.String)
-            {
-                return element.GetString();
-            }
-            if (element.ValueKind == JsonValueKind.Number)
-            {
-                if (element.TryGetInt64(out long whole))
-                {
-                    return whole;
-                }
-                return element.GetDouble();
-            }
-            if (element.ValueKind is JsonValueKind.True or JsonValueKind.False)
-            {
-                return element.GetBoolean();
-            }
-            return null;
         }
     }
 }
