@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"reflect"
 	"strings"
 	"sync"
 
@@ -59,18 +58,27 @@ func newChallengeResponder() *challengeResponder {
 
 func init() {
 	challengeseam.ResponderOf = func(authenticator any) any {
-		/* The method is promoted from the embedded BaseAuthenticator, in whichever
-		 * package the authenticator is declared. */
-		holder, ok := authenticator.(interface{ challengeResponder() *challengeResponder })
-		if !ok {
-			return nil
-		}
-		if responder := holder.challengeResponder(); responder != nil && responder.isActive() {
+		if responder := responderOf(authenticator); responder != nil && responder.isActive() {
 			return responder
 		}
 		return nil
 	}
 }
+
+// responderOf returns the state that an authenticator shares with its scoped views,
+// or nil when it has none. The method is promoted from the embedded
+// BaseAuthenticator, in whichever package the authenticator is declared.
+func responderOf(authenticator any) *challengeResponder {
+	holder, ok := authenticator.(interface{ challengeResponder() *challengeResponder })
+	if !ok {
+		return nil
+	}
+	return holder.challengeResponder()
+}
+
+// runningCallback is the key of the mark that the context of a running callback
+// carries.
+type runningCallback struct{ responder *challengeResponder }
 
 func (r *challengeResponder) setCallback(callback ChallengeCallback) {
 	r.mu.Lock()
@@ -110,9 +118,13 @@ func (r *challengeResponder) Forget(runsWhenSent uint64) {
 // Answer runs the callback for a challenge, or takes the answer of the run that
 // ended while the refused call was under way, and reports whether there are new
 // credentials to send the call with. One run at a time; the other calls wait for
-// it, each until its own ctx ends. owner is the authenticator the callback is set
-// on, and runsWhenSent the number of finished runs before the call was sent.
-func (r *challengeResponder) Answer(ctx context.Context, challenge AuthenticationChallenge, call callinfo.CallInfo, authServer *AuthServerClient, owner Authenticator, runsWhenSent uint64) (bool, error) {
+// it, each until its own ctx ends. A call that the callback itself makes with the
+// context it was given gets no answer, because it cannot wait for its own run.
+// runsWhenSent is the number of finished runs before the call was sent.
+func (r *challengeResponder) Answer(ctx context.Context, challenge AuthenticationChallenge, call callinfo.CallInfo, authServer *AuthServerClient, runsWhenSent uint64) (bool, error) {
+	if ctx.Value(runningCallback{r}) != nil {
+		return false, nil
+	}
 	if err := r.beginRun(ctx); err != nil {
 		return false, err
 	}
@@ -140,16 +152,20 @@ func (r *challengeResponder) Answer(ctx context.Context, challenge Authenticatio
 		return false, nil
 	}
 
-	given, err := callback(ctx, challenge, call, authServer)
+	given, err := callback(context.WithValue(ctx, runningCallback{r}, true), challenge, call, authServer)
 	if err != nil {
 		given = nil
 		/* When the caller of this one call gave up, that answers nothing for the
-		 * others: the next one that waits runs the callback itself. */
-		if ctx.Err() != nil || errors.Is(err, context.Canceled) {
+		 * others: the next one that waits runs the callback itself. Only the context
+		 * of the call says so: a cancellation inside the callback is its own error. */
+		if ctx.Err() != nil {
 			return false, err
 		}
 	}
-	if httpAware, ok := given.(HttpAwareAuthenticator); ok {
+	/* The authenticator itself, or a view of it, means that its own credentials are
+	 * good again: nothing is stored, and they are read anew. */
+	own := given != nil && responderOf(given) == r
+	if httpAware, ok := given.(HttpAwareAuthenticator); ok && !own {
 		httpAware.SetApiClient(authServer.apiClient)
 	}
 
@@ -161,8 +177,7 @@ func (r *challengeResponder) Answer(ctx context.Context, challenge Authenticatio
 	r.runs++
 	if given != nil {
 		r.given, r.givenBy = given, r.runs
-		/* The authenticator itself means that its own credentials are good again. */
-		if isSameAuthenticator(given, owner) {
+		if own {
 			r.given = nil
 		}
 	}
@@ -172,12 +187,6 @@ func (r *challengeResponder) Answer(ctx context.Context, challenge Authenticatio
 	}
 	r.answers[asked] = challengeAnswer{run: r.runs, given: given != nil, failure: err}
 	return given != nil, err
-}
-
-// isSameAuthenticator compares two authenticators. Values of a type that Go cannot
-// compare are never the same.
-func isSameAuthenticator(a, b Authenticator) bool {
-	return reflect.TypeOf(a).Comparable() && a == b
 }
 
 // beginRun waits until no other run of the callback goes on, or until ctx ends.
