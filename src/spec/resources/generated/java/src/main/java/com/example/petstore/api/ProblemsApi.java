@@ -40,20 +40,86 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   private static final java.lang.reflect.Type getFallbackTypeRef =
       new TypeReference<Result>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata GET_FALLBACK_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getFallback",
+          "GET",
+          "/fallbacks/{fallbackId}",
+          List.of("problems"),
+          "Read a fallback, declaring a default response",
+          false,
+          List.of(),
+          orderedEntries());
+
   private static final java.lang.reflect.Type getMemberTypeRef =
       new TypeReference<Result>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata GET_MEMBER_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getMember",
+          "GET",
+          "/members/{memberId}",
+          List.of("problems"),
+          "Read a member, declaring a 404 with a different schema",
+          false,
+          List.of(),
+          orderedEntries());
 
   private static final java.lang.reflect.Type getProjectTypeRef =
       new TypeReference<Result>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata GET_PROJECT_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getProject",
+          "GET",
+          "/projects/{projectId}",
+          List.of("problems"),
+          "Read a project, declaring a 404 with its own schema",
+          false,
+          List.of(),
+          orderedEntries());
+
   private static final java.lang.reflect.Type getRangeTypeRef =
       new TypeReference<Result>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata GET_RANGE_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getRange",
+          "GET",
+          "/ranges/{rangeId}",
+          List.of("problems"),
+          "Read a range, declaring one schema for every 4XX status",
+          false,
+          List.of(),
+          orderedEntries());
 
   private static final java.lang.reflect.Type getUpstreamTypeRef =
       new TypeReference<Result>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata GET_UPSTREAM_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getUpstream",
+          "GET",
+          "/upstreams/{upstreamId}",
+          List.of("problems"),
+          "Read an upstream, declaring one schema for every 5XX status",
+          false,
+          List.of(),
+          orderedEntries());
+
   private static final java.lang.reflect.Type takeLockTypeRef =
       new TypeReference<Result>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata TAKE_LOCK_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "takeLock",
+          "PUT",
+          "/locks/{lockId}",
+          List.of("problems"),
+          "Take a lock, declaring one schema under two statuses",
+          false,
+          List.of(),
+          orderedEntries());
 
   /** Creates an instance with the default client and configuration. */
   public ProblemsApi() {
@@ -103,6 +169,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a fallback, declaring a default response
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -112,6 +180,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a {@code
    *     UnexpectedFailure} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getFallback",
+      method = "GET",
+      urlTemplate = "/fallbacks/{fallbackId}",
+      tags = {"problems"},
+      summary = "Read a fallback, declaring a default response",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Result getFallback(String fallbackId) {
     return getFallback(fallbackId, null);
@@ -120,6 +197,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a fallback, declaring a default response
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -129,6 +208,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a {@code
    *     UnexpectedFailure} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getFallback",
+      method = "GET",
+      urlTemplate = "/fallbacks/{fallbackId}",
+      tags = {"problems"},
+      summary = "Read a fallback, declaring a default response",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Result> getFallbackWithHttpInfo(String fallbackId) {
     return getFallbackWithHttpInfo(fallbackId, null);
@@ -136,6 +224,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a fallback, declaring a default response
+   *
+   * <p>Tags: problems
    *
    * @param fallbackId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -145,6 +235,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a {@code
    *     UnexpectedFailure} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getFallback",
+      method = "GET",
+      urlTemplate = "/fallbacks/{fallbackId}",
+      tags = {"problems"},
+      summary = "Read a fallback, declaring a default response",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Result getFallback(String fallbackId, @Nullable GetFallbackOptions options) {
     return requireBody(getFallbackWithHttpInfo(fallbackId, options), "getFallback");
@@ -152,6 +251,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a fallback, declaring a default response, with its status code, headers and body.
+   *
+   * <p>Tags: problems
    *
    * @param fallbackId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -161,6 +262,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.UnexpectedFailureException on HTTP default with a {@code
    *     UnexpectedFailure} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getFallback",
+      method = "GET",
+      urlTemplate = "/fallbacks/{fallbackId}",
+      tags = {"problems"},
+      summary = "Read a fallback, declaring a default response",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Result> getFallbackWithHttpInfo(
       String fallbackId, @Nullable GetFallbackOptions options) {
@@ -168,6 +278,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return invokeForResult(call, getFallbackTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getFallback",
+      method = "GET",
+      urlTemplate = "/fallbacks/{fallbackId}",
+      tags = {"problems"},
+      summary = "Read a fallback, declaring a default response",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest getFallbackAsRequest(
       String fallbackId, @Nullable GetFallbackOptions options) {
@@ -219,8 +338,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                 "default",
                 (com.example.petstore.errors.ErrorFactory)
                     com.example.petstore.errors.UnexpectedFailureException::fromErrorResponse)),
-        "getFallback",
-        "/fallbacks/{fallbackId}",
+        GET_FALLBACK_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -228,6 +346,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getFallback",
+      method = "GET",
+      urlTemplate = "/fallbacks/{fallbackId}",
+      tags = {"problems"},
+      summary = "Read a fallback, declaring a default response",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ByteStream getFallbackWithStreamingResponse(
       String fallbackId, @Nullable GetFallbackOptions options) {
@@ -238,6 +365,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a member, declaring a 404 with a different schema
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -247,6 +376,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a {@code
    *     MemberNotFound} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getMember",
+      method = "GET",
+      urlTemplate = "/members/{memberId}",
+      tags = {"problems"},
+      summary = "Read a member, declaring a 404 with a different schema",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Result getMember(String memberId) {
     return getMember(memberId, null);
@@ -255,6 +393,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a member, declaring a 404 with a different schema
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -264,6 +404,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a {@code
    *     MemberNotFound} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getMember",
+      method = "GET",
+      urlTemplate = "/members/{memberId}",
+      tags = {"problems"},
+      summary = "Read a member, declaring a 404 with a different schema",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Result> getMemberWithHttpInfo(String memberId) {
     return getMemberWithHttpInfo(memberId, null);
@@ -271,6 +420,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a member, declaring a 404 with a different schema
+   *
+   * <p>Tags: problems
    *
    * @param memberId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -280,6 +431,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a {@code
    *     MemberNotFound} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getMember",
+      method = "GET",
+      urlTemplate = "/members/{memberId}",
+      tags = {"problems"},
+      summary = "Read a member, declaring a 404 with a different schema",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Result getMember(String memberId, @Nullable GetMemberOptions options) {
     return requireBody(getMemberWithHttpInfo(memberId, options), "getMember");
@@ -287,6 +447,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+   *
+   * <p>Tags: problems
    *
    * @param memberId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -296,6 +458,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.MemberNotFoundException on HTTP 404 with a {@code
    *     MemberNotFound} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getMember",
+      method = "GET",
+      urlTemplate = "/members/{memberId}",
+      tags = {"problems"},
+      summary = "Read a member, declaring a 404 with a different schema",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Result> getMemberWithHttpInfo(
       String memberId, @Nullable GetMemberOptions options) {
@@ -303,6 +474,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return invokeForResult(call, getMemberTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getMember",
+      method = "GET",
+      urlTemplate = "/members/{memberId}",
+      tags = {"problems"},
+      summary = "Read a member, declaring a 404 with a different schema",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest getMemberAsRequest(String memberId, @Nullable GetMemberOptions options) {
     return buildRequest(getMemberDescribed(memberId, options), null);
@@ -352,8 +532,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                 "404",
                 (com.example.petstore.errors.ErrorFactory)
                     com.example.petstore.errors.MemberNotFoundException::fromErrorResponse)),
-        "getMember",
-        "/members/{memberId}",
+        GET_MEMBER_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -361,6 +540,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getMember",
+      method = "GET",
+      urlTemplate = "/members/{memberId}",
+      tags = {"problems"},
+      summary = "Read a member, declaring a 404 with a different schema",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ByteStream getMemberWithStreamingResponse(
       String memberId, @Nullable GetMemberOptions options) {
@@ -371,6 +559,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a project, declaring a 404 with its own schema
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -380,6 +570,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a {@code
    *     ProjectNotFound} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getProject",
+      method = "GET",
+      urlTemplate = "/projects/{projectId}",
+      tags = {"problems"},
+      summary = "Read a project, declaring a 404 with its own schema",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Result getProject(String projectId) {
     return getProject(projectId, null);
@@ -388,6 +587,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a project, declaring a 404 with its own schema
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -397,6 +598,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a {@code
    *     ProjectNotFound} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getProject",
+      method = "GET",
+      urlTemplate = "/projects/{projectId}",
+      tags = {"problems"},
+      summary = "Read a project, declaring a 404 with its own schema",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Result> getProjectWithHttpInfo(String projectId) {
     return getProjectWithHttpInfo(projectId, null);
@@ -404,6 +614,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a project, declaring a 404 with its own schema
+   *
+   * <p>Tags: problems
    *
    * @param projectId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -413,6 +625,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a {@code
    *     ProjectNotFound} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getProject",
+      method = "GET",
+      urlTemplate = "/projects/{projectId}",
+      tags = {"problems"},
+      summary = "Read a project, declaring a 404 with its own schema",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Result getProject(String projectId, @Nullable GetProjectOptions options) {
     return requireBody(getProjectWithHttpInfo(projectId, options), "getProject");
@@ -420,6 +641,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+   *
+   * <p>Tags: problems
    *
    * @param projectId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -429,6 +652,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.ProjectNotFoundException on HTTP 404 with a {@code
    *     ProjectNotFound} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getProject",
+      method = "GET",
+      urlTemplate = "/projects/{projectId}",
+      tags = {"problems"},
+      summary = "Read a project, declaring a 404 with its own schema",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Result> getProjectWithHttpInfo(
       String projectId, @Nullable GetProjectOptions options) {
@@ -436,6 +668,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return invokeForResult(call, getProjectTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getProject",
+      method = "GET",
+      urlTemplate = "/projects/{projectId}",
+      tags = {"problems"},
+      summary = "Read a project, declaring a 404 with its own schema",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest getProjectAsRequest(String projectId, @Nullable GetProjectOptions options) {
     return buildRequest(getProjectDescribed(projectId, options), null);
@@ -485,8 +726,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                 "404",
                 (com.example.petstore.errors.ErrorFactory)
                     com.example.petstore.errors.ProjectNotFoundException::fromErrorResponse)),
-        "getProject",
-        "/projects/{projectId}",
+        GET_PROJECT_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -494,6 +734,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getProject",
+      method = "GET",
+      urlTemplate = "/projects/{projectId}",
+      tags = {"problems"},
+      summary = "Read a project, declaring a 404 with its own schema",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ByteStream getProjectWithStreamingResponse(
       String projectId, @Nullable GetProjectOptions options) {
@@ -504,6 +753,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read a range, declaring one schema for every 4XX status
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -513,6 +764,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a {@code
    *     RejectedRequest} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getRange",
+      method = "GET",
+      urlTemplate = "/ranges/{rangeId}",
+      tags = {"problems"},
+      summary = "Read a range, declaring one schema for every 4XX status",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Result getRange(String rangeId) {
     return getRange(rangeId, null);
@@ -520,6 +780,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a range, declaring one schema for every 4XX status
+   *
+   * <p>Tags: problems
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -530,6 +792,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a {@code
    *     RejectedRequest} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getRange",
+      method = "GET",
+      urlTemplate = "/ranges/{rangeId}",
+      tags = {"problems"},
+      summary = "Read a range, declaring one schema for every 4XX status",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Result> getRangeWithHttpInfo(String rangeId) {
     return getRangeWithHttpInfo(rangeId, null);
@@ -537,6 +808,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a range, declaring one schema for every 4XX status
+   *
+   * <p>Tags: problems
    *
    * @param rangeId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -546,6 +819,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a {@code
    *     RejectedRequest} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getRange",
+      method = "GET",
+      urlTemplate = "/ranges/{rangeId}",
+      tags = {"problems"},
+      summary = "Read a range, declaring one schema for every 4XX status",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Result getRange(String rangeId, @Nullable GetRangeOptions options) {
     return requireBody(getRangeWithHttpInfo(rangeId, options), "getRange");
@@ -555,6 +837,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read a range, declaring one schema for every 4XX status, with its status code, headers and
    * body.
    *
+   * <p>Tags: problems
+   *
    * @param rangeId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -563,12 +847,30 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.RejectedRequestException on HTTP 4XX with a {@code
    *     RejectedRequest} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getRange",
+      method = "GET",
+      urlTemplate = "/ranges/{rangeId}",
+      tags = {"problems"},
+      summary = "Read a range, declaring one schema for every 4XX status",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Result> getRangeWithHttpInfo(String rangeId, @Nullable GetRangeOptions options) {
     DescribedCall call = getRangeDescribed(rangeId, options);
     return invokeForResult(call, getRangeTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getRange",
+      method = "GET",
+      urlTemplate = "/ranges/{rangeId}",
+      tags = {"problems"},
+      summary = "Read a range, declaring one schema for every 4XX status",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest getRangeAsRequest(String rangeId, @Nullable GetRangeOptions options) {
     return buildRequest(getRangeDescribed(rangeId, options), null);
@@ -618,8 +920,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                 "4XX",
                 (com.example.petstore.errors.ErrorFactory)
                     com.example.petstore.errors.RejectedRequestException::fromErrorResponse)),
-        "getRange",
-        "/ranges/{rangeId}",
+        GET_RANGE_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -627,6 +928,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getRange",
+      method = "GET",
+      urlTemplate = "/ranges/{rangeId}",
+      tags = {"problems"},
+      summary = "Read a range, declaring one schema for every 4XX status",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ByteStream getRangeWithStreamingResponse(
       String rangeId, @Nullable GetRangeOptions options) {
@@ -637,6 +947,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Read an upstream, declaring one schema for every 5XX status
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -646,6 +958,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a {@code
    *     UpstreamFailure} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getUpstream",
+      method = "GET",
+      urlTemplate = "/upstreams/{upstreamId}",
+      tags = {"problems"},
+      summary = "Read an upstream, declaring one schema for every 5XX status",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Result getUpstream(String upstreamId) {
     return getUpstream(upstreamId, null);
@@ -653,6 +974,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read an upstream, declaring one schema for every 5XX status
+   *
+   * <p>Tags: problems
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -663,6 +986,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a {@code
    *     UpstreamFailure} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getUpstream",
+      method = "GET",
+      urlTemplate = "/upstreams/{upstreamId}",
+      tags = {"problems"},
+      summary = "Read an upstream, declaring one schema for every 5XX status",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Result> getUpstreamWithHttpInfo(String upstreamId) {
     return getUpstreamWithHttpInfo(upstreamId, null);
@@ -670,6 +1002,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read an upstream, declaring one schema for every 5XX status
+   *
+   * <p>Tags: problems
    *
    * @param upstreamId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -679,6 +1013,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a {@code
    *     UpstreamFailure} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getUpstream",
+      method = "GET",
+      urlTemplate = "/upstreams/{upstreamId}",
+      tags = {"problems"},
+      summary = "Read an upstream, declaring one schema for every 5XX status",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Result getUpstream(String upstreamId, @Nullable GetUpstreamOptions options) {
     return requireBody(getUpstreamWithHttpInfo(upstreamId, options), "getUpstream");
@@ -688,6 +1031,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and
    * body.
    *
+   * <p>Tags: problems
+   *
    * @param upstreamId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -696,6 +1041,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.UpstreamFailureException on HTTP 5XX with a {@code
    *     UpstreamFailure} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getUpstream",
+      method = "GET",
+      urlTemplate = "/upstreams/{upstreamId}",
+      tags = {"problems"},
+      summary = "Read an upstream, declaring one schema for every 5XX status",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Result> getUpstreamWithHttpInfo(
       String upstreamId, @Nullable GetUpstreamOptions options) {
@@ -703,6 +1057,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     return invokeForResult(call, getUpstreamTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getUpstream",
+      method = "GET",
+      urlTemplate = "/upstreams/{upstreamId}",
+      tags = {"problems"},
+      summary = "Read an upstream, declaring one schema for every 5XX status",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest getUpstreamAsRequest(
       String upstreamId, @Nullable GetUpstreamOptions options) {
@@ -754,8 +1117,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                 "5XX",
                 (com.example.petstore.errors.ErrorFactory)
                     com.example.petstore.errors.UpstreamFailureException::fromErrorResponse)),
-        "getUpstream",
-        "/upstreams/{upstreamId}",
+        GET_UPSTREAM_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -763,6 +1125,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getUpstream",
+      method = "GET",
+      urlTemplate = "/upstreams/{upstreamId}",
+      tags = {"problems"},
+      summary = "Read an upstream, declaring one schema for every 5XX status",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ByteStream getUpstreamWithStreamingResponse(
       String upstreamId, @Nullable GetUpstreamOptions options) {
@@ -773,6 +1144,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Take a lock, declaring one schema under two statuses
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -784,6 +1157,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.StateConflictException on HTTP 423 with a {@code
    *     StateConflict} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "takeLock",
+      method = "PUT",
+      urlTemplate = "/locks/{lockId}",
+      tags = {"problems"},
+      summary = "Take a lock, declaring one schema under two statuses",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Result takeLock(String lockId) {
     return takeLock(lockId, null);
@@ -792,6 +1174,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
   /**
    * Take a lock, declaring one schema under two statuses
    *
+   * <p>Tags: problems
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -803,6 +1187,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.StateConflictException on HTTP 423 with a {@code
    *     StateConflict} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "takeLock",
+      method = "PUT",
+      urlTemplate = "/locks/{lockId}",
+      tags = {"problems"},
+      summary = "Take a lock, declaring one schema under two statuses",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Result> takeLockWithHttpInfo(String lockId) {
     return takeLockWithHttpInfo(lockId, null);
@@ -810,6 +1203,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Take a lock, declaring one schema under two statuses
+   *
+   * <p>Tags: problems
    *
    * @param lockId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -821,6 +1216,15 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.StateConflictException on HTTP 423 with a {@code
    *     StateConflict} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "takeLock",
+      method = "PUT",
+      urlTemplate = "/locks/{lockId}",
+      tags = {"problems"},
+      summary = "Take a lock, declaring one schema under two statuses",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public Result takeLock(String lockId, @Nullable TakeLockOptions options) {
     return requireBody(takeLockWithHttpInfo(lockId, options), "takeLock");
@@ -828,6 +1232,8 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+   *
+   * <p>Tags: problems
    *
    * @param lockId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -839,12 +1245,30 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws com.example.petstore.errors.StateConflictException on HTTP 423 with a {@code
    *     StateConflict} body
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "takeLock",
+      method = "PUT",
+      urlTemplate = "/locks/{lockId}",
+      tags = {"problems"},
+      summary = "Take a lock, declaring one schema under two statuses",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Result> takeLockWithHttpInfo(String lockId, @Nullable TakeLockOptions options) {
     DescribedCall call = takeLockDescribed(lockId, options);
     return invokeForResult(call, takeLockTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "takeLock",
+      method = "PUT",
+      urlTemplate = "/locks/{lockId}",
+      tags = {"problems"},
+      summary = "Take a lock, declaring one schema under two statuses",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest takeLockAsRequest(String lockId, @Nullable TakeLockOptions options) {
     return buildRequest(takeLockDescribed(lockId, options), null);
@@ -898,8 +1322,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                 "423",
                 (com.example.petstore.errors.ErrorFactory)
                     com.example.petstore.errors.StateConflictException::fromErrorResponse)),
-        "takeLock",
-        "/locks/{lockId}",
+        TAKE_LOCK_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -907,11 +1330,30 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "takeLock",
+      method = "PUT",
+      urlTemplate = "/locks/{lockId}",
+      tags = {"problems"},
+      summary = "Take a lock, declaring one schema under two statuses",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ByteStream takeLockWithStreamingResponse(
       String lockId, @Nullable TakeLockOptions options) {
     return java.util.Objects.requireNonNull(
         invokeForStream(takeLockDescribed(lockId, options)).data());
+  }
+
+  /* The extensions in document order, which Map.of does not keep. */
+  @SafeVarargs
+  private static Map<String, String> orderedEntries(Map.Entry<String, String>... entries) {
+    Map<String, String> ordered = new LinkedHashMap<>();
+    for (Map.Entry<String, String> entry : entries) {
+      ordered.put(entry.getKey(), entry.getValue());
+    }
+    return ordered;
   }
 
   /**

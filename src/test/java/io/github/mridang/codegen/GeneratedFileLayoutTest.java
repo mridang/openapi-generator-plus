@@ -302,6 +302,9 @@ class GeneratedFileLayoutTest {
           "the injectable clock (D232); C# uses System.TimeProvider and PHP the PSR-20 ClockInterface, so they ship no clock interface");
     }
     allow(ALLOWED_EXTRA, "swift", "sdkclock", "the injectable clock (D232), named SDKClock so it does not shadow Swift's Clock");
+    allow(ALLOWED_EXTRA, "java", "operationmetadata", "the metadata of an operation (D1140) in its own file, one public type per Java file");
+    allow(ALLOWED_EXTRA, "java", "securityrequirement", "one scheme of a security alternative (D1140), one public type per Java file");
+    allow(ALLOWED_EXTRA, "java", "operationdetails", "the annotation that carries the metadata of an operation (D1140)");
     allow(ALLOWED_EXTRA, "java", "retryinfo", "the description of a retry (D451) in its own file, one public type per Java file");
     allow(ALLOWED_EXTRA, "ruby", "retryinfo", "the description of a retry (D451) in its own file, one constant per Ruby file");
     allow(ALLOWED_EXTRA, "csharp", "retryinfo", "the description of a retry (D451) in its own file, one public type per C# file");

@@ -113,7 +113,7 @@ public final class LoggingCallHook implements CallHook {
     public void retry(RetryInfo retry) {
       attempts++;
       LoggingEventBuilder event =
-          described(logger.atWarn())
+          described(logger.atWarn(), "")
               .addKeyValue("retry.reason", reasonOf(retry))
               .addKeyValue("retry.attempt", retry.attempt())
               .addKeyValue("retry.delay", seconds(retry.delay()));
@@ -129,7 +129,7 @@ public final class LoggingCallHook implements CallHook {
     public void finish(CallOutcome outcome) {
       final ApiHttpResponse.ResponseHeaders headers = outcome.headers();
       if (logger.isDebugEnabled()) {
-        LoggingEventBuilder event = described(logger.atDebug());
+        LoggingEventBuilder event = described(logger.atDebug(), String.join(",", info.tags()));
         event =
             withValue(
                 event,
@@ -160,9 +160,9 @@ public final class LoggingCallHook implements CallHook {
       }
     }
 
-    private LoggingEventBuilder described(LoggingEventBuilder event) {
-      return event
-          .addKeyValue("operation.name", info.operationId())
+    private LoggingEventBuilder described(LoggingEventBuilder event, String tags) {
+      final LoggingEventBuilder named = event.addKeyValue("operation.name", info.operationId());
+      return withValue(named, "operation.tags", tags.isEmpty() ? null : tags)
           .addKeyValue("http.request.method", info.method())
           .addKeyValue("server.address", info.serverAddress())
           .addKeyValue("url.template", info.urlTemplate());

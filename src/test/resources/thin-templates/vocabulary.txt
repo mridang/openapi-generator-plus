@@ -9,6 +9,11 @@
 
 # Standard collections the templates iterate: a loop, not a decision.
 collection defaultAttributes
+collection requirements
+collection security
+collection vendorExtensions.javaOp.metadataDocLines
+collection vendorExtensions.op.metadata
+collection vendorExtensions.op.metadataDeclarations
 collection elixirView.appsTestsDirectories
 collection elixirView.testsDirectories
 collection exRows
