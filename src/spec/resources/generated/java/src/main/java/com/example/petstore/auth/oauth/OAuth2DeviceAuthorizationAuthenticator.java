@@ -14,6 +14,7 @@ import com.example.petstore.ApiClient;
 import com.example.petstore.CancellationToken;
 import com.example.petstore.Clock;
 import com.example.petstore.SystemClock;
+import com.example.petstore.auth.BaseAuthenticator;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import com.example.petstore.errors.OAuth2ServerException;
 import com.example.petstore.errors.OAuth2TokenException;
@@ -45,7 +46,8 @@ import javax.annotation.Nullable;
  *   <li>Use the authenticator normally — tokens are managed automatically
  * </ol>
  */
-public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenticator {
+public class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
+    implements HttpAwareAuthenticator {
 
   /** The grant type of the device access token request (RFC 8628 section 3.4). */
   private static final String DEVICE_CODE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";

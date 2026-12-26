@@ -14,7 +14,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use super::Authenticator;
+use super::{Authenticator, ChallengeCallback, ChallengeResponder};
 use crate::errors::configuration_exception::ConfigurationException;
 use crate::secret_string::SecretString;
 
@@ -38,6 +38,7 @@ enum TokenSource {
 pub struct BearerAuthenticator {
     host: String,
     source: TokenSource,
+    challenge_responder: Arc<ChallengeResponder>,
 }
 
 /// Checks a token against RFC 7230 §3.2.6 and the empty-token guard.
@@ -101,6 +102,7 @@ impl BearerAuthenticator {
         Ok(Self {
             host: host.to_string(),
             source: TokenSource::Fixed(token),
+            challenge_responder: ChallengeResponder::new(),
         })
     }
 
@@ -113,7 +115,16 @@ impl BearerAuthenticator {
         Self {
             host: host.to_string(),
             source: TokenSource::Provider(provider),
+            challenge_responder: ChallengeResponder::new(),
         }
+    }
+
+    /// Sets the callback that answers the challenge of a call the API refused with
+    /// 401 or 403. When it returns new credentials the call is sent once more with
+    /// them, and later calls use them too. Setting a callback goes back to the credentials
+    /// of this authenticator. `None` removes it.
+    pub fn set_challenge_callback(&self, callback: Option<ChallengeCallback>) {
+        self.challenge_responder.set_callback(callback);
     }
 }
 
@@ -179,5 +190,9 @@ impl Authenticator for BearerAuthenticator {
             headers.insert("Authorization".to_string(), authorization_value(&token));
             Ok(headers)
         })
+    }
+
+    fn challenge_responder(&self) -> Option<Arc<ChallengeResponder>> {
+        Some(self.challenge_responder.clone())
     }
 }

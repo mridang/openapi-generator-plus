@@ -92,11 +92,109 @@ Name an idempotency header in the transport options and the SDK adds one generat
 
 ### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again unless a challenge callback gives new credentials, and a call that carries its own `Authorization` header is never sent again.
 
 ### Saving and revoking a token
 
 An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `setTokenListener` hands you after every grant and refresh, and give it to `restoreToken` before the first call. `setTokenParams` adds parameters such as `audience` to every token request. `revokeToken` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
+### Step-up authentication
+
+An API can refuse a call and say what would make it succeed: `insufficient_user_authentication` asks the user to sign in again, with a stronger method or more recently (RFC 9470), and `insufficient_scope` asks for a token with more scopes (RFC 6750). Set a challenge callback on the authenticator to answer it. The callback is given the challenge of the `WWW-Authenticate` header, the description of the call and a client for the authorization server. When it returns an authenticator, the SDK sends the call once more with those credentials and keeps them for later calls. When it returns nothing, the caller gets the error of the API.
+
+```java file
+import com.example.petstore.Client;
+import com.example.petstore.auth.BearerAuthenticator;
+
+final class StepUp {
+
+    /** Your own sign-in: it sends the user to the authorization server and returns the new access token. */
+    interface SignIn {
+        String signIn(String acrValues, Integer maxAge, String scope);
+    }
+
+    static Client createClient(String host, String token, SignIn signIn) {
+        BearerAuthenticator authenticator = new BearerAuthenticator(host, token);
+        authenticator.setChallengeCallback((challenge, call, authServer) -> {
+            String error = challenge.error();
+            // Any other challenge keeps its error.
+            if (!"insufficient_user_authentication".equals(error) && !"insufficient_scope".equals(error)) {
+                return null;
+            }
+            String newToken = signIn.signIn(challenge.acrValues(), challenge.maxAge(), challenge.scope());
+            return new BearerAuthenticator(host, newToken);
+        });
+        return Client.withAuthenticator(authenticator);
+    }
+}
+```
+
+Calls that meet the same challenge at the same time wait for one run of the callback and share its answer, and the time it takes does not count against the timeout of the call. An error it raises reaches the caller. A call is sent again once at most, and never when its body can be sent only once or when it carries its own `Authorization` header. When the API later refuses the new credentials with 401 and the callback returns nothing, the authenticator goes back to its own. The callback must not use the client it answers for.
+
+### Client-initiated backchannel authentication (CIBA)
+
+With CIBA the user approves a sign-in on another device, such as a phone, while the call waits. The SDK has no authenticator for it, because an OpenAPI document cannot describe it, but a challenge callback is enough to build one. The callback below asks the authorization server to contact the user, then polls the token endpoint at the pace the server sets and returns the new token. Set it on the authenticator as in the section above. The client it is given posts forms over the transport of the SDK, with its proxy, TLS and timeout settings, sends each form once and raises the OAuth 2 server error for a refusal. The recipe waits through the call, so a test can replace the wait.
+
+```java file
+import com.example.petstore.auth.BearerAuthenticator;
+import com.example.petstore.auth.ChallengeCallback;
+import com.example.petstore.errors.OAuth2ServerException;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
+
+final class BackchannelSignIn {
+
+    static ChallengeCallback callback(
+            String host, String backchannelUrl, String tokenUrl, String clientId, String clientSecret, String loginHint) {
+        return (challenge, call, authServer) -> {
+            // Any other challenge keeps its error.
+            if (!"insufficient_user_authentication".equals(challenge.error())) {
+                return null;
+            }
+
+            // Ask the authorization server to contact the user.
+            Map<String, String> request = new HashMap<>();
+            request.put("client_id", clientId);
+            request.put("client_secret", clientSecret);
+            request.put("login_hint", loginHint);
+            request.put("scope", "openid");
+            request.put("binding_message", "Approve " + call.operationId());
+            if (challenge.acrValues() != null) {
+                request.put("acr_values", challenge.acrValues());
+            }
+            Map<String, Object> started = authServer.postForm(backchannelUrl, request);
+
+            // Poll the token endpoint until the user has answered.
+            Map<String, String> poll = new HashMap<>();
+            poll.put("grant_type", "urn:openid:params:grant-type:ciba");
+            poll.put("auth_req_id", String.valueOf(started.get("auth_req_id")));
+            poll.put("client_id", clientId);
+            poll.put("client_secret", clientSecret);
+            int interval = started.get("interval") instanceof Number seconds ? seconds.intValue() : 5;
+            while (true) {
+                call.clock().sleep(Duration.ofSeconds(interval));
+                try {
+                    Map<String, Object> token = authServer.postForm(tokenUrl, poll);
+                    return new BearerAuthenticator(host, String.valueOf(token.get("access_token")));
+                } catch (OAuth2ServerException refusal) {
+                    String code = refusal.getCode();
+                    if ("slow_down".equals(code)) {
+                        // The server asks for five more seconds between two polls.
+                        interval += 5;
+                    } else if ("expired_token".equals(code)) {
+                        // The user did not answer in time, so the caller gets the error of the API.
+                        return null;
+                    } else if (!"authorization_pending".equals(code)) {
+                        // Any other refusal, such as access_denied, reaches the caller.
+                        throw refusal;
+                    }
+                }
+            }
+        };
+    }
+}
+```
 
 ### Request id
 

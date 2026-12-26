@@ -146,7 +146,7 @@ open class DigestAuthenticator internal constructor(
      */
     internal fun acceptChallenge(wwwAuthenticate: String): Boolean {
         val params =
-            parseChallenges(wwwAuthenticate).firstOrNull { (scheme, params) -> isAnswerable(scheme, params) }?.second
+            AuthenticationChallenge.parse(wwwAuthenticate).firstOrNull { isAnswerable(it) }?.parameters
                 ?: return false
         val accepted =
             Challenge(
@@ -194,88 +194,12 @@ open class DigestAuthenticator internal constructor(
                 .joinToString("") { "%02x".format(it) }
 
         // A Digest challenge offering qop=auth or no qop at all, with a supported algorithm or none.
-        fun isAnswerable(
-            scheme: String,
-            params: Map<String, String>,
-        ): Boolean {
-            val qop = params["qop"]
-            val algorithm = params["algorithm"]
-            return scheme.equals("digest", ignoreCase = true) &&
+        fun isAnswerable(offered: AuthenticationChallenge): Boolean {
+            val qop = offered.parameters["qop"]
+            val algorithm = offered.parameters["algorithm"]
+            return offered.scheme.equals("digest", ignoreCase = true) &&
                 (qop == null || qop.split(',').any { it.trim().equals("auth", ignoreCase = true) }) &&
                 (algorithm == null || algorithm.uppercase(Locale.ROOT) in SUPPORTED_ALGORITHMS)
-        }
-
-        fun isDelimiter(c: Char): Boolean = c == ',' || c == '=' || c == '"' || c.isWhitespace()
-
-        fun skipWhitespace(
-            header: String,
-            from: Int,
-        ): Int {
-            var i = from
-            while (i < header.length && header[i].isWhitespace()) {
-                i++
-            }
-            return i
-        }
-
-        // A token or a quoted string (backslash escapes) starting at [from], and the index after it.
-        fun readValue(
-            header: String,
-            from: Int,
-        ): Pair<String, Int> {
-            val value = StringBuilder()
-            var i = from
-            if (i < header.length && header[i] == '"') {
-                i++
-                while (i < header.length && header[i] != '"') {
-                    if (header[i] == '\\' && i + 1 < header.length) {
-                        i++
-                    }
-                    value.append(header[i])
-                    i++
-                }
-                i++
-            } else {
-                while (i < header.length && header[i] != ',' && !header[i].isWhitespace()) {
-                    value.append(header[i])
-                    i++
-                }
-            }
-            return value.toString() to i
-        }
-
-        /*
-         * Splits a WWW-Authenticate value into its challenges: a scheme name followed by
-         * name=token or name="quoted" parameters (backslash escapes), separated by commas.
-         * Parameter names are lower-cased.
-         */
-        fun parseChallenges(header: String): List<Pair<String, Map<String, String>>> {
-            val challenges = mutableListOf<Pair<String, MutableMap<String, String>>>()
-            var current: MutableMap<String, String>? = null
-            var i = 0
-            while (i < header.length) {
-                if (header[i] == ',' || header[i].isWhitespace()) {
-                    i++
-                } else {
-                    val start = i
-                    while (i < header.length && !isDelimiter(header[i])) {
-                        i++
-                    }
-                    val token = header.substring(start, i)
-                    val equals = skipWhitespace(header, i)
-                    if (token.isEmpty()) {
-                        i++
-                    } else if (equals >= header.length || header[equals] != '=') {
-                        current = mutableMapOf()
-                        challenges.add(token to current)
-                    } else {
-                        val (value, end) = readValue(header, skipWhitespace(header, equals + 1))
-                        current?.putIfAbsent(token.lowercase(Locale.ROOT), value)
-                        i = end
-                    }
-                }
-            }
-            return challenges
         }
     }
 }

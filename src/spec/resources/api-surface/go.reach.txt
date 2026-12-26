@@ -1,3 +1,5 @@
 # Go types allowed to be unreachable or internal-but-exported: <type> | <reason>
 petstore/pkg/internal/bodysource.BodySource | the options package cannot import the root package (an import cycle), so BodySource lives in an internal package and the root package re-exports it as the type alias BodySource, which is the name callers use (D234)
+petstore/pkg/internal/callinfo.CallInfo | the public petstore.CallInfo is a type alias of it, so auth.ChallengeCallback can name the same struct without an import cycle: the root package imports auth (D1124)
+petstore/pkg/internal/callinfo.SecurityRequirement | the public petstore.SecurityRequirement is a type alias of it, because CallInfo, which lives in the same internal package, holds the security of the operation (D1124)
 petstore/pkg/internal/clock.Clock | the public petstore.Clock is a type alias of it, so the root package and the auth package share one clock interface without an import cycle

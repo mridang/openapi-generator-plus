@@ -14,6 +14,10 @@ No. Decision D196: the project does not add extra struct tags to Go models. Tags
 
 No. Decision D197: custom initialisms are not a Go option. Initialisms are written in upper case (`URL`, `ID`, `HTTP`) in every generated Go SDK. To get other names, rename the schema or operation through the OpenAPI normaliser: the `RUN_SCRIPT` rule runs your own JavaScript transformation through GraalVM, and you set it with `--openapi-normalizer`.
 
+## Does the SDK support step-up authentication or CIBA?
+
+You build both with a few lines, and the README of every generated SDK shows how. Decision D1124: neither is part of the OpenAPI specification, so the SDK ships no authenticator for them. It ships a challenge callback that is given the parsed `WWW-Authenticate` header of a 401 or a 403 and returns new credentials, and a client that posts forms to the authorization server over the transport of the SDK. The two recipes run in the test suite of every SDK.
+
 ## Are Unix timestamps or sized and unsigned integers typed?
 
 No. Decisions D193 and D194: the formats `unix`, `unix-seconds`, `unix-milli`, `unix-micro`, `unix-nano` and `int8` to `uint64` are ogen's own, not standard OpenAPI. Declare a timestamp as an `int64` and convert it yourself, and state a narrower integer range with `minimum` and `maximum`.

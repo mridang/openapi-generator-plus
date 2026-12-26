@@ -752,6 +752,31 @@ PetstoreClient.AuditShelvesResponse: var asShelfSlotList: [ShelfSlot]? { get }
 PetstoreClient.AuditShelvesResponse: var asStringAnyCodableMap: [String: AnyCodable]? { get }
 PetstoreClient.AuditShelvesResponse: var isShelfSlotList: Bool { get }
 PetstoreClient.AuditShelvesResponse: var isStringAnyCodableMap: Bool { get }
+PetstoreClient.AuthServerClient: conforms to Swift.Sendable
+PetstoreClient.AuthServerClient: conforms to Swift.SendableMetatype
+PetstoreClient.AuthServerClient: func postForm(url: String, fields: [String: String]) async throws -> [String: AnyCodable]
+PetstoreClient.AuthServerClient: init(apiClient: any ApiClient)
+PetstoreClient.AuthenticationChallenge: conforms to Swift.Copyable
+PetstoreClient.AuthenticationChallenge: conforms to Swift.CustomDebugStringConvertible
+PetstoreClient.AuthenticationChallenge: conforms to Swift.CustomReflectable
+PetstoreClient.AuthenticationChallenge: conforms to Swift.CustomStringConvertible
+PetstoreClient.AuthenticationChallenge: conforms to Swift.Equatable
+PetstoreClient.AuthenticationChallenge: conforms to Swift.Sendable
+PetstoreClient.AuthenticationChallenge: conforms to Swift.SendableMetatype
+PetstoreClient.AuthenticationChallenge: init(scheme: String, realm: String? = nil, error: String? = nil, errorDescription: String? = nil, scope: String? = nil, acrValues: String? = nil, maxAge: Int? = nil, parameters: [String: String] = [:], rawHeader: String = "")
+PetstoreClient.AuthenticationChallenge: let acrValues: String?
+PetstoreClient.AuthenticationChallenge: let error: String?
+PetstoreClient.AuthenticationChallenge: let errorDescription: String?
+PetstoreClient.AuthenticationChallenge: let maxAge: Int?
+PetstoreClient.AuthenticationChallenge: let parameters: [String: String]
+PetstoreClient.AuthenticationChallenge: let rawHeader: String
+PetstoreClient.AuthenticationChallenge: let realm: String?
+PetstoreClient.AuthenticationChallenge: let scheme: String
+PetstoreClient.AuthenticationChallenge: let scope: String?
+PetstoreClient.AuthenticationChallenge: static func parse(_: String) -> [AuthenticationChallenge]
+PetstoreClient.AuthenticationChallenge: var customMirror: Mirror { get }
+PetstoreClient.AuthenticationChallenge: var debugDescription: String { get }
+PetstoreClient.AuthenticationChallenge: var description: String { get }
 PetstoreClient.Authenticator: conforms to Swift.Sendable
 PetstoreClient.Authenticator: conforms to Swift.SendableMetatype
 PetstoreClient.Authenticator: func authHeaders() async throws -> [String: String]
@@ -801,6 +826,7 @@ PetstoreClient.BaseAuthenticator: func authHeaders() async throws -> [String: St
 PetstoreClient.BaseAuthenticator: func cookieParams() -> [String: String]
 PetstoreClient.BaseAuthenticator: func host() -> String
 PetstoreClient.BaseAuthenticator: func queryParams() -> [String: String]
+PetstoreClient.BaseAuthenticator: func setChallengeCallback(_: ChallengeCallback?)
 PetstoreClient.BaseAuthenticator: init()
 PetstoreClient.BaseAuthenticator: var customMirror: Mirror { get }
 PetstoreClient.BasicAuthenticator: conforms to PetstoreClient.Authenticator
@@ -8457,6 +8483,8 @@ PetstoreClient: struct AttachPetImageRequest
 PetstoreClient: struct Audit
 PetstoreClient: struct AuditShelvesOptions
 PetstoreClient: struct AuditShelvesResponse
+PetstoreClient: struct AuthServerClient
+PetstoreClient: struct AuthenticationChallenge
 PetstoreClient: struct BinaryVault
 PetstoreClient: struct Blobs
 PetstoreClient: struct Boat
@@ -8806,6 +8834,7 @@ PetstoreClient: struct Workspace
 PetstoreClient: struct WorkspaceChannels
 PetstoreClient: struct Wrapper
 PetstoreClient: struct WrapperInner
+PetstoreClient: typealias ChallengeCallback = (AuthenticationChallenge, CallInfo, AuthServerClient) async throws -> (any Authenticator)?
 PetstoreClient: typealias ErrorFactory = (Int, ResponseHeaders?, String, String?, String?) -> ApiException
 PetstoreClient: typealias GeoPoint = (Double, Double, String)
 PetstoreClient: typealias LetterRoute = (String, Int)

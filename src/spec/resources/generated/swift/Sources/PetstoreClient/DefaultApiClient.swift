@@ -1170,6 +1170,14 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
               verifySsl: true, caCertPath: nil, followRedirects: true, maxRedirects: nil),
           limit: limit)
       }
+      #if canImport(FoundationNetworking)
+        /* A completion handler never learns of a 401 with a Basic challenge on Linux, so a
+         * session of the SDK reads the body of every call there with the bounded reader, which
+         * ends such a call itself. */
+        if builtBySdk, bounded == nil, let policy = activeSession.delegate as? SessionDelegate {
+          bounded = BoundedBody(policy: policy, limit: Int.max)
+        }
+      #endif
       defer { callSession?.finishTasksAndInvalidate() }
       let redirects = noRedirect ? nil : (callDelegate ?? sessionDelegate)
       let onTask: URLSessionTaskDelegate?
@@ -2043,6 +2051,12 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
             continuation.resume(throwing: CancellationError())
             return
           }
+          #if canImport(FoundationNetworking)
+            /* Foundation on Linux hands the body to the delegate of the session only. */
+            if let bounded = bounded {
+              (session.delegate as? SessionDelegate)?.route(task, to: bounded)
+            }
+          #endif
           task.resume()
         }
       } onCancel: {
@@ -2295,6 +2309,10 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
   /* On Linux, the follow-up a redirect that keeps its method and its body
    * asks for, held for the call side to send (see `willPerformHTTPRedirection`). */
   private let followUps = LockedTaskFollowUps()
+  #if canImport(FoundationNetworking)
+    /* What reads the body of each in-flight request of a session that calls share. */
+    private let readers = LockedTaskReaders()
+  #endif
 
   init(
     verifySsl: Bool, caCertPath: String?, followRedirects: Bool, maxRedirects: Int?,
@@ -2349,6 +2367,13 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
     didReceive challenge: URLAuthenticationChallenge,
     completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
   ) {
+    #if canImport(FoundationNetworking)
+      if challenge.proposedCredential == nil, let reader = readers.take(for: task.taskIdentifier) {
+        reader.urlSession(
+          session, task: task, didReceive: challenge, completionHandler: completionHandler)
+        return
+      }
+    #endif
     let answer = DefaultApiClient.proxyChallengeDisposition(
       isProxy: challenge.protectionSpace.isProxy(),
       previousFailureCount: challenge.previousFailureCount,
@@ -2638,6 +2663,13 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
     task: URLSessionTask,
     didCompleteWithError error: Error?
   ) {
+    #if canImport(FoundationNetworking)
+      /* The reader ends the call and then comes back here without being routed any more. */
+      if let reader = readers.take(for: task.taskIdentifier) {
+        reader.urlSession(session, task: task, didCompleteWithError: error)
+        return
+      }
+    #endif
     redirectCounts.clear(for: task.taskIdentifier)
     requestBodies.clear(for: task.taskIdentifier)
     streamedSources.clear(for: task.taskIdentifier)
@@ -2952,6 +2984,53 @@ private final class LockedTaskSources: @unchecked Sendable {
   }
 }
 
+#if canImport(FoundationNetworking)
+  /// The reader of the body of each task of a session that calls share.
+  private final class LockedTaskReaders: @unchecked Sendable {
+    private var readers: [Int: BoundedBody] = [:]
+    private let lock = NSLock()
+
+    func set(_ reader: BoundedBody, for key: Int) {
+      lock.withLock { readers[key] = reader }
+    }
+
+    func reader(for key: Int) -> BoundedBody? {
+      lock.withLock { readers[key] }
+    }
+
+    /// Returns the reader of a task and forgets it.
+    func take(for key: Int) -> BoundedBody? {
+      lock.withLock { readers.removeValue(forKey: key) }
+    }
+  }
+
+  extension SessionDelegate: URLSessionDataDelegate {
+    /// Hands what arrives for `task` to `reader` until the task ends.
+    func route(_ task: URLSessionTask, to reader: BoundedBody) {
+      readers.set(reader, for: task.taskIdentifier)
+    }
+
+    func urlSession(
+      _ session: URLSession,
+      dataTask: URLSessionDataTask,
+      didReceive response: URLResponse,
+      completionHandler: @escaping (URLSession.ResponseDisposition) -> Void
+    ) {
+      guard let reader = readers.reader(for: dataTask.taskIdentifier) else {
+        completionHandler(.allow)
+        return
+      }
+      reader.urlSession(
+        session, dataTask: dataTask, didReceive: response, completionHandler: completionHandler)
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+      readers.reader(for: dataTask.taskIdentifier)?.urlSession(
+        session, dataTask: dataTask, didReceive: data)
+    }
+  }
+#endif
+
 /// Thread-safe PER-TASK store for a redirect-refusal ``ApiException`` recorded
 /// inside the (non-throwing) URLSession redirect delegate and re-raised on the
 /// call side by ``DefaultApiClient/sendRequest(method:url:headers:body:noRedirect:)``.
@@ -3114,6 +3193,16 @@ final class BoundedBody: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     didReceive challenge: URLAuthenticationChallenge,
     completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
   ) {
+    #if canImport(FoundationNetworking)
+      /* Foundation on Linux never ends a task whose 401 asks for Basic credentials that it does not
+       * have: the default handling does nothing. The whole response has arrived by now, so the task
+       * is ended here with it, and what the cancellation then reports is ignored. */
+      if challenge.proposedCredential == nil {
+        urlSession(session, task: challenged, didCompleteWithError: nil)
+        completionHandler(.cancelAuthenticationChallenge, nil)
+        return
+      }
+    #endif
     policy.urlSession(
       session, task: challenged, didReceive: challenge, completionHandler: completionHandler)
   }

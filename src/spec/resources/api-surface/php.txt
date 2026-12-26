@@ -2322,6 +2322,21 @@ PetstoreClient\Auth\ApiKeyQueryAuthenticator::public function __construct(string
 PetstoreClient\Auth\ApiKeySchemeAuthenticator::protected const ENV_VARS = [ 'apiKey' => 'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY']
 PetstoreClient\Auth\ApiKeySchemeAuthenticator::public function __construct(string $host, PetstoreClient\SecretString|string|null $apiKey = NULL)
 PetstoreClient\Auth\ArchiveDigestAuthenticator::protected const ENV_VARS = [ 'username' => 'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME', 'password' => 'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD']
+PetstoreClient\Auth\AuthServerClient::public function __construct(promoted PetstoreClient\ApiClient $apiClient) [doc $apiClient: PetstoreClient\ApiClient]
+PetstoreClient\Auth\AuthServerClient::public function postForm(string $url, array $fields): array [doc $url: string; $fields: array<string,string>; return array<string,mixed>; throws PetstoreClient\Errors\OAuth2ServerException; throws PetstoreClient\Errors\OAuth2TokenException]
+PetstoreClient\Auth\AuthenticationChallenge::public function __construct(promoted string $scheme, promoted ?string $realm, promoted ?string $error, promoted ?string $errorDescription, promoted ?string $scope, promoted ?string $acrValues, promoted ?int $maxAge, promoted array $parameters, promoted string $rawHeader) [doc $scheme: string; $realm: string|null; $error: string|null; $errorDescription: string|null; $scope: string|null; $acrValues: string|null; $maxAge: int|null; $parameters: array<string,string>; $rawHeader: string]
+PetstoreClient\Auth\AuthenticationChallenge::public function __debugInfo(): array [doc return array<string,string|null>]
+PetstoreClient\Auth\AuthenticationChallenge::public function __toString(): string
+PetstoreClient\Auth\AuthenticationChallenge::public readonly ?int $maxAge
+PetstoreClient\Auth\AuthenticationChallenge::public readonly ?string $acrValues
+PetstoreClient\Auth\AuthenticationChallenge::public readonly ?string $error
+PetstoreClient\Auth\AuthenticationChallenge::public readonly ?string $errorDescription
+PetstoreClient\Auth\AuthenticationChallenge::public readonly ?string $realm
+PetstoreClient\Auth\AuthenticationChallenge::public readonly ?string $scope
+PetstoreClient\Auth\AuthenticationChallenge::public readonly array $parameters
+PetstoreClient\Auth\AuthenticationChallenge::public readonly string $rawHeader
+PetstoreClient\Auth\AuthenticationChallenge::public readonly string $scheme
+PetstoreClient\Auth\AuthenticationChallenge::public static function parse(string $header): array [doc $header: string; return list<self>]
 PetstoreClient\Auth\Authenticator::abstract public function getAuthHeaders(?PetstoreClient\CancellationToken $cancellationToken = NULL): array [doc $cancellationToken: PetstoreClient\CancellationToken|null; return array<string,string>]
 PetstoreClient\Auth\Authenticator::abstract public function getCookieParams(): array [doc return array<string,string>]
 PetstoreClient\Auth\Authenticator::abstract public function getHost(): string
@@ -2334,6 +2349,7 @@ PetstoreClient\Auth\BaseAuthenticator::protected static function environmentCred
 PetstoreClient\Auth\BaseAuthenticator::protected static function environmentHint(string ...$fields): string
 PetstoreClient\Auth\BaseAuthenticator::public function getCookieParams(): array [doc return array<string,string>]
 PetstoreClient\Auth\BaseAuthenticator::public function getQueryParams(): array [doc return array<string,string>]
+PetstoreClient\Auth\BaseAuthenticator::public function setChallengeCallback(?Closure $challengeCallback): void [doc $challengeCallback: callable|null]
 PetstoreClient\Auth\BasicAuthenticator::public function __construct(string $host, ?string $username = NULL, PetstoreClient\SecretString|string|null $password = NULL) [doc $host: string; $username: string|null; $password: string|PetstoreClient\SecretString|null; throws InvalidArgumentException]
 PetstoreClient\Auth\BasicAuthenticator::public function __debugInfo(): array [doc return array<string,string>]
 PetstoreClient\Auth\BasicAuthenticator::public function getAuthHeaders(?PetstoreClient\CancellationToken $cancellationToken = NULL): array [doc return array<string,string>]
@@ -2538,7 +2554,8 @@ PetstoreClient\CallHook::abstract public function start(PetstoreClient\CallInfo 
 PetstoreClient\CallHookChain::public function __construct(PetstoreClient\CallHook ...$hooks) [doc $hooks: PetstoreClient\CallHook]
 PetstoreClient\CallHookChain::public function start(PetstoreClient\CallInfo $info, array &$headers): ?PetstoreClient\CallObserver
 PetstoreClient\CallHookChain::public static function chain(PetstoreClient\CallHook ...$hooks): PetstoreClient\CallHookChain [doc $hooks: PetstoreClient\CallHook]
-PetstoreClient\CallInfo::public function __construct(promoted string $operationId, promoted string $method, promoted string $urlTemplate, promoted string $url, promoted string $serverAddress, promoted Psr\Clock\ClockInterface $clock, promoted array $tags = [), promoted string $summary = '', promoted bool $deprecated = false, promoted array $security = [), promoted array $extensions = [)) [doc $operationId: string; $method: string; $urlTemplate: string; $url: string; $serverAddress: string; $clock: Psr\Clock\ClockInterface; $tags: list<string>; $summary: string; $deprecated: bool; $security: list<list<PetstoreClient\SecurityRequirement>>; $extensions: array<string,string>]
+PetstoreClient\CallInfo::public function __construct(promoted string $operationId, promoted string $method, promoted string $urlTemplate, promoted string $url, promoted string $serverAddress, promoted Psr\Clock\ClockInterface $clock, promoted array $tags = [), promoted string $summary = '', promoted bool $deprecated = false, promoted array $security = [), promoted array $extensions = [), promoted PetstoreClient\Sleeper $sleeper = new PetstoreClient\SystemSleeper) [doc $operationId: string; $method: string; $urlTemplate: string; $url: string; $serverAddress: string; $clock: Psr\Clock\ClockInterface; $tags: list<string>; $summary: string; $deprecated: bool; $security: list<list<PetstoreClient\SecurityRequirement>>; $extensions: array<string,string>; $sleeper: PetstoreClient\Sleeper]
+PetstoreClient\CallInfo::public readonly PetstoreClient\Sleeper $sleeper
 PetstoreClient\CallInfo::public readonly Psr\Clock\ClockInterface $clock
 PetstoreClient\CallInfo::public readonly array $extensions
 PetstoreClient\CallInfo::public readonly array $security
@@ -6235,6 +6252,8 @@ final class PetstoreClient\SystemClock implements Psr\Clock\ClockInterface
 final class PetstoreClient\SystemSleeper implements PetstoreClient\Sleeper
 final class PetstoreClient\TransportOptions
 final class PetstoreClient\TransportOptionsBuilder
+final readonly class PetstoreClient\Auth\AuthServerClient
+final readonly class PetstoreClient\Auth\AuthenticationChallenge implements Stringable
 final readonly class PetstoreClient\Auth\OAuth\DeviceAuthorization
 final readonly class PetstoreClient\Auth\OAuth\OAuth2Token
 final readonly class PetstoreClient\CallInfo

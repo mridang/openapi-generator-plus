@@ -20,7 +20,7 @@ use crate::api_client::ApiClient;
 use crate::auth::http_aware_authenticator::HttpAwareAuthenticator;
 use crate::auth::oauth::oauth2_token::{OAuth2Token, TokenListener};
 use crate::auth::oauth::oauth2_token_manager::{IdTokenCheck, OAuth2TokenManager};
-use crate::auth::Authenticator;
+use crate::auth::{Authenticator, ChallengeCallback, ChallengeResponder};
 use crate::errors::oauth2_authorization_code_exception::OAuth2AuthorizationCodeException;
 
 /// Authenticator for the OAuth2 Authorization Code flow.
@@ -46,6 +46,7 @@ pub struct OAuth2AuthorizationCodeAuthenticator {
     /* Shared so OIDC rediscovery can build a replacement authenticator
      * around the same session (tokens and the exchanged flag). */
     token_manager: Arc<OAuth2TokenManager>,
+    challenge_responder: Arc<ChallengeResponder>,
 }
 
 impl OAuth2AuthorizationCodeAuthenticator {
@@ -109,6 +110,7 @@ impl OAuth2AuthorizationCodeAuthenticator {
             redirect_uri: redirect_uri.to_string(),
             scopes,
             token_manager,
+            challenge_responder: ChallengeResponder::new(),
         }
     }
 
@@ -124,6 +126,14 @@ impl OAuth2AuthorizationCodeAuthenticator {
     /// removes it.
     pub fn set_token_listener(&self, listener: Option<TokenListener>) {
         self.token_manager.set_token_listener(listener);
+    }
+
+    /// Sets the callback that answers the challenge of a call the API refused with
+    /// 401 or 403. When it returns new credentials the call is sent once more with
+    /// them, and later calls use them too. Setting a callback goes back to the credentials
+    /// of this authenticator. `None` removes it.
+    pub fn set_challenge_callback(&self, callback: Option<ChallengeCallback>) {
+        self.challenge_responder.set_callback(callback);
     }
 
     /// Makes the authenticator use a token saved earlier, as if it had obtained
@@ -346,6 +356,10 @@ impl Authenticator for OAuth2AuthorizationCodeAuthenticator {
 
     fn as_http_aware_mut(&mut self) -> Option<&mut dyn HttpAwareAuthenticator> {
         Some(self)
+    }
+
+    fn challenge_responder(&self) -> Option<Arc<ChallengeResponder>> {
+        Some(self.challenge_responder.clone())
     }
 }
 

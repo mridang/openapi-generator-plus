@@ -1,0 +1,21 @@
+// Your own sign-in: it sends the user to the authorization server and returns the new access token.
+type SignIn func(ctx context.Context, acrValues string, maxAge *int, scope string) (string, error)
+
+func newStepUpClient(host, token string, signIn SignIn) (*{{packageName}}.{{clientClassName}}, error) {
+	authenticator, err := auth.NewBearerAuthenticator(host, token)
+	if err != nil {
+		return nil, err
+	}
+	authenticator.SetChallengeCallback(func(ctx context.Context, challenge auth.AuthenticationChallenge, call {{packageName}}.CallInfo, authServer *auth.AuthServerClient) (auth.Authenticator, error) {
+		// Any other challenge keeps its error.
+		if challenge.Error != "insufficient_user_authentication" && challenge.Error != "insufficient_scope" {
+			return nil, nil
+		}
+		newToken, err := signIn(ctx, challenge.AcrValues, challenge.MaxAge, challenge.Scope)
+		if err != nil {
+			return nil, err
+		}
+		return auth.NewBearerAuthenticator(host, newToken)
+	})
+	return {{packageName}}.New{{clientClassName}}WithAuthenticator(authenticator, nil), nil
+}

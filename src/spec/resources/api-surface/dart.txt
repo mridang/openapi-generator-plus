@@ -526,6 +526,20 @@ AuditShelvesResponse::Object? toJson()
 AuditShelvesResponse::String toString()
 AuditShelvesResponse::bool ==(Object other)
 AuditShelvesResponse::int get hashCode
+AuthServerClient::AuthServerClient(ApiClient apiClient)
+AuthServerClient::Future<Map<String, Object?>> postForm(String url, Map<String, String> fields)
+AuthenticationChallenge::AuthenticationChallenge({required String scheme, String? realm, String? error, String? errorDescription, String? scope, String? acrValues, int? maxAge, Map<String, String> parameters = const {}, required String rawHeader})
+AuthenticationChallenge::String toString()
+AuthenticationChallenge::final Map<String, String> parameters
+AuthenticationChallenge::final String rawHeader
+AuthenticationChallenge::final String scheme
+AuthenticationChallenge::final String? acrValues
+AuthenticationChallenge::final String? error
+AuthenticationChallenge::final String? errorDescription
+AuthenticationChallenge::final String? realm
+AuthenticationChallenge::final String? scope
+AuthenticationChallenge::final int? maxAge
+AuthenticationChallenge::static List<AuthenticationChallenge> parse(String header)
 Authenticator::Authenticator()
 Authenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 Authenticator::Map<String, String> authHeaders()
@@ -550,6 +564,7 @@ BaseAuthenticator::BaseAuthenticator()
 BaseAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 BaseAuthenticator::Map<String, String> cookieParams()
 BaseAuthenticator::Map<String, String> queryParams()
+BaseAuthenticator::void setChallengeCallback(FutureOr<Authenticator?> Function(AuthenticationChallenge, CallInfo, AuthServerClient)? callback)
 BasicAuthenticator::BasicAuthenticator({required String host, String? username, String? password, SecretString? passwordSecret, (String, String) Function()? credentialsProvider, String? usernameVariable, String? passwordVariable, Map<String, String>? environment})
 BasicAuthenticator::Map<String, String> authHeaders()
 BasicAuthenticator::String host()
@@ -6256,6 +6271,8 @@ enum UploadPetDocumentRequestDocumentTypeEnum
 enum WorkspaceOutcomeEnum
 enum WrapperInnerModesEnum
 export Decimal from package:decimal/decimal.dart
+final class AuthServerClient
+final class AuthenticationChallenge
 final class BodySource
 final class ByteStream extends Stream<List<int>>
 final class CancellationToken
@@ -6268,6 +6285,7 @@ final class PatchValue<T extends Object>
 final class ResponseHeaders
 final class SecretString
 final class SseStream<T> extends Stream<ServerSentEvent<T>>
+typedef ChallengeCallback = FutureOr<Authenticator?> Function(AuthenticationChallenge, CallInfo, AuthServerClient)
 typedef ContentDecoder = List<int> Function(List<int>)
 typedef ErrorFactory = ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode})
 typedef GeoPoint = (double, double, String)

@@ -6,6 +6,7 @@ import {{invokerPackage}}.ApiClient;
 import {{invokerPackage}}.CancellationToken;
 import {{invokerPackage}}.Clock;
 import {{invokerPackage}}.SystemClock;
+import {{invokerPackage}}.auth.BaseAuthenticator;
 import {{invokerPackage}}.auth.HttpAwareAuthenticator;
 import {{invokerPackage}}.errors.OAuth2ServerException;
 import {{invokerPackage}}.errors.OAuth2TokenException;
@@ -37,7 +38,7 @@ import javax.annotation.Nullable;
  *   <li>Use the authenticator normally — tokens are managed automatically</li>
  * </ol>
  */
-public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenticator {
+public class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator {
 
     /** The grant type of the device access token request (RFC 8628 section 3.4). */
     private static final String DEVICE_CODE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";

@@ -12,6 +12,9 @@ defmodule PetstoreClient.Auth.BaseAuthenticator do
   @moduledoc """
   Base module providing default implementations for optional `Authenticator`
   callbacks. Concrete authenticators should `use` this module.
+
+  It also defines `set_challenge_callback/2`. An authenticator of your own answers challenges when it
+  uses this module and its struct has a `:challenge_responder` field, `nil` by default.
   """
 
   defmacro __using__(_opts) do
@@ -23,6 +26,23 @@ defmodule PetstoreClient.Auth.BaseAuthenticator do
 
       @impl true
       def cookie_params(_self), do: %{}
+
+      @doc """
+      Set the function that answers the challenge of a refused call with new credentials, or `nil`
+      to remove it. See `t:PetstoreClient.Auth.AuthenticationChallenge.callback/0`.
+
+      Give the returned authenticator to the client. Setting a callback again goes back to the
+      credentials of the authenticator itself. Closing a client removes the callback of its
+      authenticators.
+      """
+      @spec set_challenge_callback(
+              struct(),
+              PetstoreClient.Auth.AuthenticationChallenge.callback() | nil
+            ) :: struct()
+      def set_challenge_callback(self, callback)
+          when is_nil(callback) or is_function(callback, 3) do
+        PetstoreClient.Auth.ChallengeResponder.set_callback(self, callback)
+      end
 
       defoverridable query_params: 1, cookie_params: 1
     end

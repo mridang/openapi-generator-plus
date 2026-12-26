@@ -83,11 +83,110 @@ transport = TransportOptions.builder().idempotency_header("Idempotency-Key").bui
 
 ### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again unless a challenge callback gives new credentials, and a call that carries its own `Authorization` header is never sent again.
 
 ### Saving and revoking a token
 
 An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `set_token_listener` hands you after every grant and refresh, and give it to `restore_token` before the first call. `set_token_params` adds parameters such as `audience` to every token request. `revoke_token` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
+### Step-up authentication
+
+An API can refuse a call and say what would make it succeed: `insufficient_user_authentication` asks the user to sign in again, with a stronger method or more recently (RFC 9470), and `insufficient_scope` asks for a token with more scopes (RFC 6750). Set a challenge callback on the authenticator to answer it. The callback is given the challenge of the `WWW-Authenticate` header, the description of the call and a client for the authorization server. When it returns an authenticator, the SDK sends the call once more with those credentials and keeps them for later calls. When it returns nothing, the caller gets the error of the API.
+
+```python file
+from typing import Callable, Optional
+
+from petstore_client.auth import AuthenticationChallenge, Authenticator, AuthServerClient, BearerAuthenticator
+from petstore_client.call_hook import CallInfo
+from petstore_client.client import Client
+
+# Your own sign-in: it sends the user to the authorization server and returns the new access token.
+SignIn = Callable[[Optional[str], Optional[int], Optional[str]], str]
+
+def create_step_up_client(host: str, token: str, sign_in: SignIn) -> Client:
+    def on_challenge(
+        challenge: AuthenticationChallenge, call: CallInfo, auth_server: AuthServerClient
+    ) -> Optional[Authenticator]:
+        error = challenge.error
+        # Any other challenge keeps its error.
+        if error not in ("insufficient_user_authentication", "insufficient_scope"):
+            return None
+        new_token = sign_in(challenge.acr_values, challenge.max_age, challenge.scope)
+        return BearerAuthenticator(host, new_token)
+
+    authenticator = BearerAuthenticator(host, token)
+    authenticator.set_challenge_callback(on_challenge)
+    return Client(authenticator)
+```
+
+Calls that meet the same challenge at the same time wait for one run of the callback and share its answer, and the time it takes does not count against the timeout of the call. An error it raises reaches the caller. A call is sent again once at most, and never when its body can be sent only once or when it carries its own `Authorization` header. When the API later refuses the new credentials with 401 and the callback returns nothing, the authenticator goes back to its own. The callback must not use the client it answers for.
+
+### Client-initiated backchannel authentication (CIBA)
+
+With CIBA the user approves a sign-in on another device, such as a phone, while the call waits. The SDK has no authenticator for it, because an OpenAPI document cannot describe it, but a challenge callback is enough to build one. The callback below asks the authorization server to contact the user, then polls the token endpoint at the pace the server sets and returns the new token. Set it on the authenticator as in the section above. The client it is given posts forms over the transport of the SDK, with its proxy, TLS and timeout settings, sends each form once and raises the OAuth 2 server error for a refusal. The recipe waits through the call, so a test can replace the wait.
+
+```python file
+from typing import Optional
+
+from petstore_client.auth import (
+    AuthenticationChallenge,
+    Authenticator,
+    AuthServerClient,
+    BearerAuthenticator,
+    ChallengeCallback,
+)
+from petstore_client.call_hook import CallInfo
+from petstore_client.errors import OAuth2ServerException
+
+def backchannel_sign_in(
+    host: str, backchannel_url: str, token_url: str, client_id: str, client_secret: str, login_hint: str
+) -> ChallengeCallback:
+    def on_challenge(
+        challenge: AuthenticationChallenge, call: CallInfo, auth_server: AuthServerClient
+    ) -> Optional[Authenticator]:
+        # Any other challenge keeps its error.
+        if challenge.error != "insufficient_user_authentication":
+            return None
+
+        # Ask the authorization server to contact the user.
+        request = {
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "login_hint": login_hint,
+            "scope": "openid",
+            "binding_message": f"Approve {call.operation_id}",
+        }
+        if challenge.acr_values is not None:
+            request["acr_values"] = challenge.acr_values
+        started = auth_server.post_form(backchannel_url, request)
+
+        # Poll the token endpoint until the user has answered.
+        poll = {
+            "grant_type": "urn:openid:params:grant-type:ciba",
+            "auth_req_id": started["auth_req_id"],
+            "client_id": client_id,
+            "client_secret": client_secret,
+        }
+        interval = started.get("interval", 5)
+        while True:
+            call.clock.sleep(interval)
+            try:
+                token = auth_server.post_form(token_url, poll)
+                return BearerAuthenticator(host, token["access_token"])
+            except OAuth2ServerException as refusal:
+                code = refusal.code
+                if code == "slow_down":
+                    # The server asks for five more seconds between two polls.
+                    interval += 5
+                elif code == "expired_token":
+                    # The user did not answer in time, so the caller gets the error of the API.
+                    return None
+                elif code != "authorization_pending":
+                    # Any other refusal, such as access_denied, reaches the caller.
+                    raise
+
+    return on_challenge
+```
 
 ### Request id
 

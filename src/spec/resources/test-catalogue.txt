@@ -351,6 +351,32 @@ authscheme700 | A scheme that declares oauth2MetadataUrl exposes that URL as a c
 authscopes001 | An operation that declares OAuth scopes is sent with a token requested and cached for that scope set, whatever the order of the scopes, and an operation that declares none uses the configured scopes
 authsecret001 | A credential given as a secret is sent as its plain value and never printed | multi
 cancellationtoken001 | A listener added to a cancellation token that is already cancelled runs outside the lock of the token
+challenge001 | Every header of the shared list of WWW-Authenticate values, malformed ones included, is read into the same challenges with the same scheme, realm, error, description, scope, acr_values and max_age, and none raises an error
+challenge002 | New credentials from the challenge callback are sent once more and kept for later calls, and the callback is given the first challenge that names an error and the operation id, method, URL template and URL of the call
+challenge003 | A challenge callback that gives nothing leaves the typed error of the status, with its response headers, and nothing more is sent
+challenge004 | Without a challenge callback a challenged call fails with the typed error of its status after one request
+challenge005 | When the API refuses the credentials of the challenge callback as well, the second refusal is reported after two requests and the callback has run once
+challenge006 | A body that can be sent only once is not sent again after a challenge and the callback is not asked
+challenge007 | Concurrent calls that meet the same challenge run the callback once, wait for it and are each sent once more with its credentials
+challenge008 | A challenge of a 403 is answered, and a 401 or 403 without a WWW-Authenticate header is not
+challenge009 | The challenge callback is asked before an OAuth 2 token is renewed, and when it gives nothing the token is renewed as without a callback
+challenge010 | A streamed call is answered and sent once more like a buffered one
+challenge011 | An error of the challenge callback ends the call and reaches the caller unchanged, and the refused response of a streamed call is closed
+challenge012 | The time the challenge callback takes does not count against the timeout of the call
+challenge013 | Credentials of the challenge callback that a later 401 refuses are dropped when the callback gives nothing, and the next call sends the authenticator's own
+challenge014 | A challenge callback on one of the credentials that a call sends together replaces that credential and keeps the other
+challenge015 | The client for the authorization server posts a form once over the transport without its default headers and reads the JSON object, a refusal is the OAuth 2 server error and any other body the OAuth 2 token error
+challenge016 | The step-up recipe of the README signs the user in again for insufficient_user_authentication and insufficient_scope and leaves any other challenge alone
+challenge017 | The CIBA recipe of the README posts the backchannel request, polls at the interval of the server and five seconds slower after slow_down, and sends the call with the new token
+challenge018 | The CIBA recipe of the README leaves the error of the API after expired_token and raises the OAuth 2 server error for access_denied
+challenge019 | The string form of a challenge names its scheme and error and nothing else
+challenge020 | A header that the call hook changed stays when the call is sent once more with the credentials of the challenge callback
+challenge021 | When the credentials of the challenge callback cannot be read, because their own token request is refused, the error of the API is reported and the call is not sent again
+challenge022 | New credentials from the challenge callback replace the answer that a Digest authenticator sent up front for the nonce it remembers
+challenge023 | A challenge callback that returns the authenticator itself, also when the call uses a view of it with the scopes of the operation, makes the call and later ones send its own credentials again with those scopes
+challenge024 | New credentials from the challenge callback replace a default header of the same name on the replay, and the header of the old credentials is removed
+challenge025 | The replay after a challenge takes only the headers of the new credentials, and a later call takes their query parameter as well
+challenge026 | A challenge callback that is replaced while it runs gives nothing, and the call is not sent again
 clock001 | A call hook is told the duration of the call measured on the injected clock | multi
 clock002 | A call timeout ends a call once the injected clock passes it
 clock003 | A call that finishes before the injected clock passes its timeout is not cancelled | multi
@@ -919,6 +945,12 @@ langelixir128 | An additional property named like an unset declared property is 
 langelixir129 | An absent or null property of a PATCH body is left out of a query parameter.
 langelixir130 | A generic OAuth 2 authenticator requires its credentials and reads no environment variable.
 langelixir860 | The replay after a 401 is part of the call: it has the retries that the first send left.
+langelixir870 | A challenge callback that uses the client it answers for gets the error of the API instead of waiting for itself
+langelixir871 | A cancelled run of the challenge callback is no outcome for the calls that wait for it
+langelixir872 | A view of an authenticator for the scopes of an operation shares the challenge callback, and given credentials get the transport of the client
+langelixir878 | Cancelling a call stops the requests of its challenge callback, and a later call runs the callback again
+langelixir879 | A retry that should_retry forces for a 403 goes before the challenge callback
+langelixir880 | A challenge callback that returns something other than an authenticator is refused by name
 langgo001 | Multipart model part uses wire keys.
 langgo002 | A multipart file part takes the field name as its filename and its content type from that name's extension, application/octet-stream when it has none.
 langgo003 | Upload field accepts an io reader.
@@ -1210,6 +1242,11 @@ langkotlin860 | The replay after a 401 is part of the call: it runs in the time 
 langkotlin861 | Several credential cookies are written in the order of the security requirement, and an empty Cookie header counts as absent.
 langkotlin862 | A nested multipart part keeps the property order, and ends with its closing delimiter and a blank line.
 langkotlin062 | The artifact ships shrinker rules for every member the serializer reads by name
+langkotlin870 | A challenge callback that uses the client it answers for gets the error of the API instead of waiting for itself
+langkotlin871 | A cancelled run of the challenge callback is no outcome for the calls that wait for it
+langkotlin873 | A Digest authenticator that the challenge callback gives answers the nonce it remembers on the replay
+langkotlin874 | A header of the refused credentials that the new credentials do not have is not sent again
+langkotlin877 | A timeout inside the challenge callback is its error, and the calls that wait for it share it
 langnode001 | An HTTP date in Retry-After is read as the seconds left until that moment
 langnode002 | An error constructor accepts an optional cause
 langnode003 | Reading an error's message property returns the rendered text
@@ -1415,6 +1452,13 @@ langnode212 | A declared list header reads every line of a repeated header.
 langnode213 | A plain number query parameter is an exact Decimal.
 langnode214 | A null in an object literal body is written where the model writes it.
 langnode862 | A nested multipart part keeps the property order, and ends with its closing delimiter and a blank line.
+langnode870 | A challenge callback that uses the client it answers for gets the error of the API instead of waiting for itself
+langnode871 | A cancelled run of the challenge callback is no outcome for the calls that wait for it
+langnode872 | A view of an authenticator for the scopes of an operation shares the challenge callback, and given credentials get the transport of the client
+langnode873 | A Digest authenticator that the challenge callback gives answers the nonce it remembers on the replay
+langnode874 | A header of the refused credentials that the new credentials do not have is not sent again
+langnode875 | A call that carries its own Authorization header is left alone when it is challenged
+langnode876 | A call that is cancelled while it waits for the challenge callback stops alone
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.
@@ -1755,6 +1799,8 @@ langpython257 | The async transport is off by default and chosen with the transp
 langpython258 | Choosing the async transport without httpx names the extra to install.
 langpython259 | Two readers of one stream of the async transport take turns.
 langpython260 | A blocking read of an async transport body works on a thread and is refused on the loop.
+langpython870 | A challenge callback that uses the client it answers for gets the error of the API instead of waiting for itself
+langpython871 | A cancelled run of the challenge callback is no outcome for the calls that wait for it
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values
@@ -1865,6 +1911,7 @@ langruby117 | Cancelling the client-level cancellation token ends the wait of a 
 langruby118 | A binary return type gets a JSON string, array or scalar body as the bytes that arrived.
 langruby121 | A declared list header reads every line of a repeated header and keeps empty items.
 langruby862 | A nested multipart part keeps the property order, and ends with its closing delimiter and a blank line.
+langruby870 | A challenge callback that uses the client it answers for gets the error of the API instead of waiting for itself
 langrust001 | A body that is already serialized JSON text is sent without being serialized a second time
 langrust002 | Inserting a header replaces an existing header whose name differs only in letter case
 langrust003 | A date-time accepts every accepted ISO-8601 variant on input while only the canonical form is written

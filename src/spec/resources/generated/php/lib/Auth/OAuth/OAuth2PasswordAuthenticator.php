@@ -116,6 +116,7 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator implements HttpAware
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $scoped = new self($this->host, $this->clientId, $this->clientSecret, $this->tokenUrl, $this->username, $this->password, $scopes, $this->refreshUrl, $this->clientAuthMethod);
         $scoped->tokenManager = $this->tokenManager->forScopes($scopes);
+        $this->shareChallengesWith($scoped);
 
         return $scoped;
     }

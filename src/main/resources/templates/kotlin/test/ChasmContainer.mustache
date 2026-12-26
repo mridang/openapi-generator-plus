@@ -2,11 +2,18 @@
 
 package {{invokerPackage}}
 
+import com.sun.net.httpserver.HttpContext
+import com.sun.net.httpserver.HttpHandler
+import com.sun.net.httpserver.HttpServer
 import org.testcontainers.containers.GenericContainer
 import org.testcontainers.containers.Network
 import org.testcontainers.containers.wait.strategy.Wait
 import org.testcontainers.utility.MountableFile
+import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.nio.file.Path
+import java.util.UUID
+import java.util.concurrent.Executors
 
 /**
  * Singleton Chasm mock server container shared across all test classes.
@@ -78,4 +85,30 @@ object ChasmContainer {
     fun getInternalHttpsAddressUrl(): String =
         if (EXTERNAL) System.getenv("CHASM_INTERNAL_HTTPS_ADDRESS_URL")
         else "https://${INSTANCE.containerInfo.networkSettings.networks.values.first().ipAddress}:8443"
+
+    /** One in-process server for every test in this JVM, started on first use. */
+    private val IN_PROCESS: HttpServer by lazy {
+        val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
+        // The tests run at the same time, so a slow handler must not hold up the others.
+        server.executor = Executors.newCachedThreadPool { task -> Thread(task).apply { isDaemon = true } }
+        server.start()
+        server
+    }
+
+    /** The handler of one test below a path of its own on the in-process server. */
+    class Mount internal constructor(private val context: HttpContext) : AutoCloseable {
+        /** The URL the handler answers for, along with everything below it. */
+        val url: String
+            get() = "http://127.0.0.1:${context.server.address.port}${context.path}"
+
+        override fun close() = context.server.removeContext(context)
+    }
+
+    /**
+     * Serves a handler on the in-process server until the mount is closed.
+     *
+     * @param handler answers every request below the mount
+     * @return the mount
+     */
+    fun mount(handler: HttpHandler): Mount = Mount(IN_PROCESS.createContext("/${UUID.randomUUID()}", handler))
 }

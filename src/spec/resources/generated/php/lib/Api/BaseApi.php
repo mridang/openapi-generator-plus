@@ -48,10 +48,14 @@ use PetstoreClient\SseStream;
 use PetstoreClient\StreamingApiClient;
 use PetstoreClient\StreamOptions;
 use PetstoreClient\SystemClock;
+use PetstoreClient\SystemSleeper;
 use PetstoreClient\TraceContextUtil;
 use PetstoreClient\ValueSerializer;
 use Psr\Clock\ClockInterface;
 use PetstoreClient\Auth\Authenticator;
+use PetstoreClient\Auth\AuthServerClient;
+use PetstoreClient\Auth\BaseAuthenticator;
+use PetstoreClient\Auth\ChallengeResponder;
 use PetstoreClient\Auth\CompositeAuthenticator;
 use PetstoreClient\Auth\DigestAuthenticator;
 use PetstoreClient\Auth\HttpAwareAuthenticator;
@@ -192,6 +196,111 @@ class BaseApi
         }
 
         return $auth instanceof Authenticator && method_exists($auth, 'invalidateAccessToken') ? [$auth] : [];
+    }
+
+    /**
+     * The first credential of a call that has a challenge callback, with the state the call is sent in,
+     * or null when none has.
+     *
+     * @return array{
+     *     configured: Authenticator,
+     *     responder: ChallengeResponder,
+     *     given: Authenticator|null,
+     *     runs: int
+     * }|null the authenticator of the call, the state of the callback of its first part that has one,
+     *     the credentials it gave before the call and the number of its runs until then
+     */
+    private function challengedOf(?Authenticator $configured): ?array
+    {
+        if (!$configured instanceof Authenticator) {
+            return null;
+        }
+        foreach ($configured instanceof CompositeAuthenticator ? $configured->parts() : [$configured] as $part) {
+            if ($part instanceof BaseAuthenticator && $part->challengeResponder()->isActive()) {
+                $responder = $part->challengeResponder();
+
+                return [
+                    'configured' => $configured,
+                    'responder' => $responder,
+                    'given' => $responder->given(),
+                    'runs' => $responder->runs(),
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    /** The credentials to send now: those a challenge callback gave in place of their authenticator. */
+    private function currentCredentials(Authenticator $configured): Authenticator
+    {
+        if ($configured instanceof CompositeAuthenticator) {
+            return new CompositeAuthenticator(array_map($this->currentCredentials(...), $configured->parts()));
+        }
+        $given = $configured instanceof BaseAuthenticator ? $configured->challengeResponder()->given() : null;
+        if ($given instanceof HttpAwareAuthenticator) {
+            $given->setApiClient($this->apiClient);
+        }
+
+        return $given ?? $configured;
+    }
+
+    /**
+     * Gives the challenge of a refused call to the callback of its authenticator.
+     *
+     * @param array{
+     *     configured: Authenticator,
+     *     responder: ChallengeResponder,
+     *     given: Authenticator|null,
+     *     runs: int
+     * } $challenged what {@see challengedOf()} found before the call was sent
+     *
+     * @return bool whether there are new credentials; false leaves the response as the answer of a client
+     *              without a callback
+     */
+    private function answeredByCallback(
+        array $challenged,
+        CallInfo $callInfo,
+        int $status,
+        ResponseHeaders $headers,
+        mixed $sentBody
+    ): bool {
+        /* A server may send several lines, so every line is read, joined as one value. */
+        $challenge = ChallengeResponder::toAnswer(implode(', ', $headers->getHeader('www-authenticate')));
+        $given = $challenge instanceof \PetstoreClient\Auth\AuthenticationChallenge
+            && $this->isReplayableBody($sentBody)
+            && $challenged['responder']->answer(
+                $challenge,
+                $callInfo,
+                new AuthServerClient($this->apiClient),
+                $challenged['runs']
+            );
+        if (!$given && $status === 401 && $challenged['given'] !== null) {
+            $challenged['responder']->forget($challenged['given']);
+        }
+
+        return $given;
+    }
+
+    /** What a call hook and a challenge callback are told of a call. */
+    private function callInfo(?OperationMetadata $metadata, string $method, string $url): CallInfo
+    {
+        $described = $metadata ?? new OperationMetadata('', $method, '');
+
+        return new CallInfo(
+            $described->operationId,
+            $method,
+            $described->urlTemplate,
+            $this->urlWithoutQuery($url),
+            $this->serverAddress($url),
+            SystemClock::of($this->apiClient),
+            $described->tags,
+            $described->summary,
+            $described->deprecated,
+            $described->security,
+            $described->extensions,
+            $this->apiClient instanceof AbstractApiClient ? $this->apiClient->sleeper() : new SystemSleeper()
+        );
     }
 
     /**
@@ -1213,7 +1322,12 @@ class BaseApi
              * constructor, so it has no transport for its token requests yet. */
             $effectiveAuth->setApiClient($this->apiClient);
         }
+        /* Read before the credentials are, so that a run of the callback in between is not missed. */
+        $challenged = $this->challengedOf($effectiveAuth);
         if ($effectiveAuth instanceof Authenticator) {
+            /* The credentials a challenge callback gave are sent in place of their authenticator, and
+             * everything below looks at those. */
+            $effectiveAuth = $this->currentCredentials($effectiveAuth);
             foreach ($effectiveAuth->getQueryParams() as $k => $v) {
                 $queryParams[$k] = $v;
             }
@@ -1239,6 +1353,11 @@ class BaseApi
          * headers (a token refreshed meanwhile is picked up). */
         /** @var array<string, string> $credential */
         $credential = [];
+        /* New credentials of a challenge callback replace the headers only. The cookies and the query of
+         * the call stay as they were resolved. */
+        $headerAuth = $effectiveAuth;
+        /** @var array<string, string>|null $newCredential the headers of new credentials until they are sent */
+        $newCredential = null;
         $buildHeaders = function () use (
             $accepts,
             $contentType,
@@ -1247,7 +1366,9 @@ class BaseApi
             $effectiveAuth,
             $callHeaders,
             $omitHeaders,
+            &$headerAuth,
             &$credential,
+            &$newCredential,
             $method,
             $url,
         ): array {
@@ -1255,8 +1376,9 @@ class BaseApi
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
             $headers = $this->mergeHeaders($headers, AbstractApiClient::withoutHeaders($this->config->defaultHeaders, $omitHeaders));
             $headers = $this->mergeHeaders($headers, $headerParams);
-            if ($effectiveAuth instanceof Authenticator) {
-                $credential = $effectiveAuth->getAuthHeaders(CancellationScope::current());
+            if ($effectiveAuth instanceof Authenticator && $headerAuth instanceof Authenticator) {
+                $credential = $newCredential ?? $headerAuth->getAuthHeaders(CancellationScope::current());
+                $newCredential = null;
                 $headers = $this->mergeHeaders($headers, $credential);
                 $cookies = $effectiveAuth->getCookieParams();
                 if ($cookies !== []) {
@@ -1284,8 +1406,8 @@ class BaseApi
                     $headers['Cookie'] = $existing !== '' ? $existing . '; ' . $cookieStr : $cookieStr;
                 }
                 /* A digest authenticator answers the challenge it remembers (D192). */
-                if ($effectiveAuth instanceof DigestAuthenticator) {
-                    $answer = $effectiveAuth->authorization(strtoupper($method), $this->requestTarget($url));
+                if ($headerAuth instanceof DigestAuthenticator) {
+                    $answer = $headerAuth->authorization(strtoupper($method), $this->requestTarget($url));
                     if ($answer !== null) {
                         $headers = $this->mergeHeaders($headers, ['Authorization' => $answer]);
                     }
@@ -1306,7 +1428,9 @@ class BaseApi
 
         /* A 401 to the caller's own Authorization says nothing about the authenticator's credential,
          * so nothing is renewed and nothing is sent again. */
-        $renewableAuth = isset(array_change_key_case($callHeaders ?? [])['authorization']) ? null : $effectiveAuth;
+        $ownAuthorization = isset(array_change_key_case($callHeaders ?? [])['authorization']);
+        $renewableAuth = $ownAuthorization ? null : $effectiveAuth;
+        $challenged = $ownAuthorization ? null : $challenged;
         $noBody = $body === null && !$hasExtraBody;
         /* The idempotency key is made once per call, before the call hook starts, and goes under the
          * headers of every attempt: a header of its name in any of them wins. */
@@ -1348,26 +1472,45 @@ class BaseApi
          * call and the start is not read. */
         $startedAt = 0;
         $callHook = $build ? null : $this->config->getCallHook();
+        $callInfo = $this->callInfo($metadata, $method, $url);
+        /* Asks the challenge callback about a refused call and puts the new credentials on the next send.
+         * It returns whether to send the call once more, and the seconds the callback took, which are no
+         * part of the call. */
+        $answerChallenge = function (
+            int $status,
+            ResponseHeaders $headers,
+            mixed $sentBody
+        ) use (
+            $challenged,
+            $callInfo,
+            $clock,
+            &$headerAuth,
+            &$newCredential,
+        ): array {
+            if ($challenged === null || ($status !== 401 && $status !== 403)) {
+                return [false, 0.0];
+            }
+            $askedAt = $this->microseconds($clock);
+            $answered = $this->answeredByCallback($challenged, $callInfo, $status, $headers, $sentBody);
+            $leftOut = ($this->microseconds($clock) - $askedAt) / 1_000_000;
+            if (!$answered) {
+                return [false, $leftOut];
+            }
+            $renewed = $this->currentCredentials($challenged['configured']);
+            try {
+                $newCredential = $renewed->getAuthHeaders(CancellationScope::current());
+            } catch (\PetstoreClient\Errors\OpenAPIException) {
+                /* Credentials that cannot be read leave the refused response as the answer. */
+                return [false, $leftOut];
+            }
+            $headerAuth = $renewed;
+
+            return [true, $leftOut];
+        };
         if ($callHook instanceof \PetstoreClient\CallHook) {
             $initialHeaders = $headersForAttempt();
             $headersBeforeHook = $initialHeaders;
-            $described = $metadata ?? new OperationMetadata('', $method, '');
-            $observer = $callHook->start(
-                new CallInfo(
-                    $described->operationId,
-                    $method,
-                    $described->urlTemplate,
-                    $this->urlWithoutQuery($url),
-                    $this->serverAddress($url),
-                    $clock,
-                    $described->tags,
-                    $described->summary,
-                    $described->deprecated,
-                    $described->security,
-                    $described->extensions
-                ),
-                $initialHeaders
-            );
+            $observer = $callHook->start($callInfo, $initialHeaders);
             $startedAt = $this->microseconds($clock);
             $rebuildHeaders = $headersForAttempt;
             $attempts = 0;
@@ -1421,7 +1564,8 @@ class BaseApi
                     $observer,
                     $omitHeaders,
                     $compress,
-                    $shouldRetry
+                    $shouldRetry,
+                    $answerChallenge
                 );
             } else {
                 /* A transport that derives from AbstractApiClient also retries a
@@ -1445,8 +1589,32 @@ class BaseApi
                 $statusCode = $response->statusCode;
                 $responseHeaders = $response->headers;
 
+                /* A challenge callback is asked first (D1124), and a call is sent again once at most. */
+                [$answered, $leftOut] = $answerChallenge($statusCode, $responseHeaders, $serializedBody);
+                if ($answered) {
+                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                    [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url, $leftOut) : [null, 0];
+                    $response = $this->apiClient instanceof AbstractApiClient
+                        ? $this->apiClient->sendWithRetries(
+                            $method,
+                            $url,
+                            $headersForAttempt,
+                            $serializedBody,
+                            $replayTimeout,
+                            $replayRetries,
+                            $observer,
+                            $omitHeaders,
+                            $compress,
+                            $shouldRetry
+                        )
+                        : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
+                    $statusCode = $response->statusCode;
+                    $responseHeaders = $response->headers;
+                }
+
                 if (
-                    $response->statusCode === 401
+                    !$answered
+                    && $response->statusCode === 401
                     && $renewableAuth instanceof Authenticator
                     && $this->renewableAuthenticators($renewableAuth) !== []
                     && $this->isReplayableBody($serializedBody)
@@ -1465,7 +1633,7 @@ class BaseApi
                         /* The replay is part of the same call: it runs in the time and with the
                          * retries that the first send left. */
                         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-                        [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url) : [null, 0];
+                        [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url, $leftOut) : [null, 0];
                         $replayHeaders = static fn (int $attempt = 1): array => array_merge(
                             $headersForAttempt($attempt),
                             $retryAuthHeaders
@@ -1490,14 +1658,16 @@ class BaseApi
                 }
 
                 if (
-                    $response->statusCode === 401
+                    !$answered
+                    && $response->statusCode === 401
                     && $renewableAuth instanceof DigestAuthenticator
                     && $this->isReplayableBody($serializedBody)
                     && $this->acceptsChallenge($renewableAuth, $response->headers)
                 ) {
                     /* HTTP Digest (D192): the challenge is answered and the request
                      * replayed once; a second 401 stands. */
-                    [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url) : [null, 0];
+                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                    [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url, $leftOut) : [null, 0];
                     $response = $this->apiClient instanceof AbstractApiClient
                         ? $this->apiClient->sendWithRetries(
                             $method,
@@ -1616,6 +1786,8 @@ class BaseApi
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param bool                  $compress    whether the body goes out gzipped; set to false when the server refuses it
      * @param (\Closure(RetryInfo, bool): bool)|null $shouldRetry decides whether a failed attempt is sent again
+     * @param \Closure(int, ResponseHeaders, mixed): array{bool, float} $answerChallenge asks the challenge callback
+     *     whether to send a refused call once more, and says how many seconds that took
      * @param int                         $statusCode      set to the status that arrived
      * @param ResponseHeaders|null     $responseHeaders set to the headers that arrived
      * @param-out int                     $statusCode
@@ -1637,11 +1809,12 @@ class BaseApi
         array &$credential,
         int &$statusCode,
         ?ResponseHeaders &$responseHeaders,
-        ?int $idleTimeoutMs = null,
-        ?CallObserver $observer = null,
-        array $omitHeaders = [],
-        bool &$compress = false,
-        ?\Closure $shouldRetry = null,
+        ?int $idleTimeoutMs,
+        ?CallObserver $observer,
+        array $omitHeaders,
+        bool &$compress,
+        ?\Closure $shouldRetry,
+        \Closure $answerChallenge,
     ): ApiResult {
         $stream = $this->callStreaming(
             $method,
@@ -1660,8 +1833,36 @@ class BaseApi
         $statusCode = $stream->statusCode;
         $responseHeaders = $stream->headers;
 
+        try {
+            [$answered, $leftOut] = $answerChallenge($statusCode, $responseHeaders, $serializedBody);
+        } catch (\Throwable $thrown) {
+            $stream->close();
+            throw $thrown;
+        }
+        if ($answered) {
+            $stream->close();
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url, $leftOut) : [$timeout, $maxRetries];
+            $stream = $this->callStreaming(
+                $method,
+                $url,
+                $headersForAttempt,
+                $serializedBody,
+                $replayTimeout,
+                $replayRetries,
+                $idleTimeoutMs,
+                $observer,
+                $omitHeaders,
+                $compress,
+                $shouldRetry
+            );
+            $statusCode = $stream->statusCode;
+            $responseHeaders = $stream->headers;
+        }
+
         if (
-            $stream->statusCode === 401
+            !$answered
+            && $stream->statusCode === 401
             && $effectiveAuth instanceof Authenticator
             && $this->renewableAuthenticators($effectiveAuth) !== []
             && $this->isReplayableBody($serializedBody)
@@ -1677,7 +1878,7 @@ class BaseApi
             if ($retryAuthHeaders !== null) {
                 $stream->close();
                 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-                [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url) : [$timeout, $maxRetries];
+                [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url, $leftOut) : [$timeout, $maxRetries];
                 $stream = $this->callStreaming(
                     $method,
                     $url,
@@ -1697,14 +1898,15 @@ class BaseApi
         }
 
         if (
-            $stream->statusCode === 401
+            !$answered
+            && $stream->statusCode === 401
             && $effectiveAuth instanceof DigestAuthenticator
             && $this->isReplayableBody($serializedBody)
             && $this->acceptsChallenge($effectiveAuth, $stream->headers)
         ) {
             $stream->close();
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url) : [$timeout, $maxRetries];
+            [$replayTimeout, $replayRetries] = $budget instanceof \Closure ? $budget($method, $url, $leftOut) : [$timeout, $maxRetries];
             $stream = $this->callStreaming(
                 $method,
                 $url,
@@ -1847,11 +2049,10 @@ class BaseApi
      */
     private function applyHeaderEdits(array $fresh, array $before, array $after): array
     {
-        foreach (array_keys($before) as $name) {
-            if (!array_key_exists($name, $after)) {
-                unset($fresh[$name]);
-            }
-        }
+        $fresh = AbstractApiClient::withoutHeaders(
+            $fresh,
+            array_map(strval(...), array_keys(array_diff_key($before, $after)))
+        );
         foreach ($after as $name => $value) {
             if (array_key_exists($name, $before) && $before[$name] === $value) {
                 continue;

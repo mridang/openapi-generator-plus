@@ -278,8 +278,8 @@ end
 class ScriptedStreamingClient
   attr_reader :stream_headers, :opened
 
-  def initialize(content_type, body, *statuses)
-    @content_type = content_type
+  def initialize(content_type, body, *statuses, headers: {})
+    @headers = headers.merge('content-type' => content_type)
     @body = body
     @statuses = statuses
     @stream_headers = []
@@ -292,7 +292,7 @@ class ScriptedStreamingClient
     opening = StringIO.new(@body)
     @opened << opening
     Petstore::Client::ApiStreamResponse.new(
-      status_code: @statuses[index], headers: { 'content-type' => @content_type }, body: opening
+      status_code: @statuses[index], headers: @headers, body: opening
     )
   end
 end
@@ -392,6 +392,106 @@ def base_api_traceparent(span)
   context = span.context
   flags = context.trace_flags.sampled? ? '01' : '00'
   "00-#{context.hex_trace_id}-#{context.hex_span_id}-#{flags}"
+end
+
+# The recipes the README shows, included from the same partials, so the text a
+# user copies is the text under test.
+# Your own sign-in: it sends the user to the authorization server and returns the new access token.
+def create_step_up_client(host, token, sign_in)
+  authenticator = Petstore::Client::Auth::BearerAuthenticator.new(host, token)
+  authenticator.challenge_callback = lambda do |challenge, _call, _auth_server|
+    error = challenge.error
+    # Any other challenge keeps its error.
+    next unless %w[insufficient_user_authentication insufficient_scope].include?(error)
+
+    new_token = sign_in.call(challenge.acr_values, challenge.max_age, challenge.scope)
+    Petstore::Client::Auth::BearerAuthenticator.new(host, new_token)
+  end
+  Petstore::Client::Petstore.with_authenticator(authenticator)
+end
+
+def backchannel_sign_in(host, backchannel_url, token_url, client_id, client_secret, login_hint)
+  lambda do |challenge, call, auth_server|
+    # Any other challenge keeps its error.
+    next unless challenge.error == 'insufficient_user_authentication'
+
+    # Ask the authorization server to contact the user.
+    request = {
+      'client_id' => client_id,
+      'client_secret' => client_secret,
+      'login_hint' => login_hint,
+      'scope' => 'openid',
+      'binding_message' => "Approve #{call.operation_id}"
+    }
+    request['acr_values'] = challenge.acr_values if challenge.acr_values
+    started = auth_server.post_form(backchannel_url, request)
+
+    # Poll the token endpoint until the user has answered.
+    poll = {
+      'grant_type' => 'urn:openid:params:grant-type:ciba',
+      'auth_req_id' => started['auth_req_id'],
+      'client_id' => client_id,
+      'client_secret' => client_secret
+    }
+    interval = started.fetch('interval', 5)
+    loop do
+      call.clock.sleep(interval)
+      token = auth_server.post_form(token_url, poll)
+      break Petstore::Client::Auth::BearerAuthenticator.new(host, token['access_token'])
+    rescue Petstore::Client::Errors::OAuth2ServerException => e
+      code = e.code
+      case code
+      when 'slow_down'
+        # The server asks for five more seconds between two polls.
+        interval += 5
+      when 'expired_token'
+        # The user did not answer in time, so the caller gets the error of the API.
+        break
+      else
+        # Any other refusal, such as access_denied, reaches the caller.
+        raise unless code == 'authorization_pending'
+      end
+    end
+  end
+end
+
+# A handler for the shared server that answers from a script and records what it
+# was sent. An answer is a status, a JSON body and the lines of its
+# +WWW-Authenticate+ header.
+class ChallengingHandler
+  attr_reader :requests
+
+  def initialize(&answers)
+    @answers = answers
+    @requests = [] # : Array[ReceivedRequest]
+    @lock = Mutex.new
+  end
+
+  def call(socket, head)
+    request = ReceivedRequest.new(head.lines.first.to_s.strip.delete_suffix(' HTTP/1.1'), RawHttp.fields(head).to_h,
+                                  RawHttp.read_body(socket, head))
+    @lock.synchronize { @requests << request }
+    status, body, *challenges = @answers.call(request)
+    RawHttp.head(socket, status, 'Content-Type: application/json', "Content-Length: #{body.bytesize}",
+                 *challenges.map { |challenge| "WWW-Authenticate: #{challenge}" })
+    socket.write(body)
+  end
+
+  # The credentials of the requests to a path, in the order they arrived.
+  def sent(path)
+    to(path).map { |request| request.headers['authorization'] }
+  end
+
+  # The form bodies posted to a path, in the order they arrived.
+  def forms(path)
+    to(path).map(&:body)
+  end
+
+  private
+
+  def to(path)
+    requests.select { |request| request.line.split.last == path }
+  end
 end
 
 describe Petstore::Client::Api::BaseApi do
@@ -3628,5 +3728,545 @@ data: b
     _(header_named(client.sent_headers[0], 'Last-Event-ID')).must_be_nil
     _(header_named(client.sent_headers[1], 'Last-Event-ID')).must_be_nil
     _(header_named(client.sent_headers[2], 'Last-Event-ID')).must_equal '5'
+  end
+
+  # ── D1124: a challenge callback answers the challenge of a refused call ──
+
+  describe 'challenge callback' do
+    let(:step_up) { 'Bearer error="insufficient_user_authentication", acr_values="urn:mfa", max_age="300"' }
+    let(:more_scope) { 'Bearer error="insufficient_scope", scope="items:read items:write"' }
+    let(:runs) { Queue.new }
+
+    # Serves +answers+ on the shared server and gives the handler and its URL.
+    def challenging(&)
+      handler = ChallengingHandler.new(&)
+      [handler, mount { |socket, head| handler.call(socket, head) }]
+    end
+
+    # Accepts one token and refuses every other one with a challenge.
+    def accepting(request, token, status, *challenges)
+      request.headers['authorization'] == "Bearer #{token}" ? [200, '{"ok":true}'] : [status, '{}', *challenges]
+    end
+
+    def bearer(host, token)
+      Petstore::Client::Auth::BearerAuthenticator.new(host, token)
+    end
+
+    # A Bearer credential whose callback gives +new_token+ and counts its runs.
+    def answering(host, new_token)
+      authenticator = bearer(host, 'old')
+      authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+        runs << true
+        bearer(host, new_token) unless new_token.nil?
+      end
+      authenticator
+    end
+
+    def challenged_api(url, authenticator, clock: Petstore::Client::SystemClock.new, hook: nil)
+      transport = Petstore::Client::TransportOptions.builder.timeout(30_000).build
+      TestableApi.new(Petstore::Client::DefaultApiClient.new(transport, clock: clock), hook_config(hook, url), authenticator)
+    end
+
+    def get(api, auth = nil)
+      hooked_call(api, auth: auth).status_code
+    end
+
+    # bhv: challenge001
+    it 'a challenge header is read the same way by every SDK and a malformed one never fails' do
+      cases = {} # : Hash[String, String]
+      cases['Bearer error="insufficient_user_authentication", error_description="Sign in again", acr_values="urn:mfa urn:hardware", max_age="300"'] = 'Bearer|-|insufficient_user_authentication|Sign in again|-|urn:mfa urn:hardware|300'
+      cases['Bearer realm="orders", error="insufficient_scope", scope="orders:read orders:write"'] = 'Bearer|orders|insufficient_scope|-|orders:read orders:write|-|-'
+      cases['Bearer realm=orders, error=invalid_token, max_age=60'] = 'Bearer|orders|invalid_token|-|-|-|60'
+      cases['bEaReR ERROR="insufficient_scope", Scope="a"'] = 'bEaReR|-|insufficient_scope|-|a|-|-'
+      cases['Basic realm="files", Bearer error="insufficient_scope", scope="a"'] = 'Basic|files|-|-|-|-|-;Bearer|-|insufficient_scope|-|a|-|-'
+      cases['Negotiate, Basic realm="files"'] = 'Negotiate|-|-|-|-|-|-;Basic|files|-|-|-|-|-'
+      cases['Negotiate YIIB/a+b==, Bearer error="invalid_token"'] = 'Negotiate|-|-|-|-|-|-;Bearer|-|invalid_token|-|-|-|-'
+      cases['Bearer realm="a \"quoted\" name, with a comma", error="invalid_token"'] = 'Bearer|a "quoted" name, with a comma|invalid_token|-|-|-|-'
+      cases['Bearer realm = "spaced" ,, error = invalid_token'] = 'Bearer|spaced|invalid_token|-|-|-|-'
+      cases['Bearer realm="no commas" error="invalid_token" scope="a b"'] = 'Bearer|no commas|invalid_token|-|a b|-|-'
+      cases['Bearer error="first", error="second"'] = 'Bearer|-|first|-|-|-|-'
+      cases['Bearer error="", scope="a"'] = 'Bearer|-||-|a|-|-'
+      cases['Bearer max_age="soon"'] = 'Bearer|-|-|-|-|-|-'
+      cases['Bearer max_age="-1"'] = 'Bearer|-|-|-|-|-|-'
+      cases['Bearer max_age="4000000000"'] = 'Bearer|-|-|-|-|-|-'
+      cases['Bearer error="never closed, scope=a'] = 'Bearer|-|never closed, scope=a|-|-|-|-'
+      cases['Bearer error="ends with a backslash\\'] = 'Bearer|-|ends with a backslash\\|-|-|-|-'
+      cases['Bearer @ error="invalid_token"'] = 'Bearer|-|invalid_token|-|-|-|-'
+      cases['error="no scheme", Bearer scope="a"'] = 'Bearer|-|-|-|a|-|-'
+      cases['="stray", Bearer scope="a"'] = 'Bearer|-|-|-|a|-|-'
+      cases['Bearer'] = 'Bearer|-|-|-|-|-|-'
+      cases[' , ,'] = ''
+      cases[''] = ''
+      cases.each_case do |header, expected|
+        read = Petstore::Client::Auth::AuthenticationChallenge.parse(header).map do |challenge|
+          _(challenge.raw_header).must_equal header
+          assert_equal challenge.error.inspect, challenge.parameters['error'].inspect
+          [challenge.scheme, challenge.realm, challenge.error, challenge.error_description, challenge.scope,
+           challenge.acr_values, challenge.max_age].map { |value| value.nil? ? '-' : value.to_s }.join('|')
+        end
+        _(read.join(';')).must_equal expected
+      end
+
+      undecodable = Petstore::Client::Auth::AuthenticationChallenge.parse("Bearer realm=\"\xFF\", error=\"invalid_token\"").first
+      _(undecodable.error).must_equal 'invalid_token'
+    end
+
+    # bhv: challenge002
+    it 'new credentials from the callback are sent once more and kept for later calls' do
+      server, url = challenging { |request| accepting(request, 'new', 401, 'Basic realm="items"', step_up) }
+      asked = []
+      authenticator = bearer(url, 'old')
+      authenticator.challenge_callback = lambda do |challenge, call, _auth_server|
+        asked << [challenge.scheme, challenge.error, challenge.acr_values, challenge.max_age, call.operation_id,
+                  call.http_method, call.url_template, call.url]
+        bearer(url, 'new')
+      end
+      api = challenged_api(url, authenticator)
+
+      _(get(api)).must_equal 200
+      _(get(api)).must_equal 200
+      _(server.sent('/items/7')).must_equal ['Bearer old', 'Bearer new', 'Bearer new']
+      _(asked).must_equal [['Bearer', 'insufficient_user_authentication', 'urn:mfa', 300, 'getItem-v2', 'GET',
+                            '/items/{id}', "#{url}/items/7"]]
+    end
+
+    # bhv: challenge003
+    it 'a callback that gives nothing leaves the error and sends nothing more' do
+      server, url = challenging { |request| accepting(request, 'new', 401, step_up) }
+      api = challenged_api(url, answering(url, nil))
+
+      refused = assert_raises(Petstore::Client::Errors::UnauthorizedException) { get(api) }
+      _(refused.response_headers.get_fields('www-authenticate')).must_equal [step_up]
+      _(runs.length).must_equal 1
+      _(server.requests.length).must_equal 1
+    end
+
+    # bhv: langruby870
+    it 'a callback that uses the client it answers for gets the error of the API' do
+      server, url = challenging { |request| accepting(request, 'new', 401, step_up) }
+      authenticator = bearer(url, 'old')
+      api = challenged_api(url, authenticator)
+      seen = []
+      # On the fiber of the call, and on another fiber of its thread.
+      [false, true].each_case do |on_a_fiber|
+        authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+          on_a_fiber ? Fiber.new { get(api) }.resume : get(api)
+        rescue StandardError => e
+          seen << e.class
+          nil
+        end
+        assert_raises(Petstore::Client::Errors::UnauthorizedException) { get(api) }
+      end
+
+      _(seen).must_equal [Petstore::Client::Errors::UnauthorizedException] * 2
+      _(server.requests.length).must_equal 4
+    end
+
+    # bhv: challenge004
+    it 'without a callback a challenge is the error it was before' do
+      server, url = challenging { |request| accepting(request, 'new', 403, more_scope) }
+      api = challenged_api(url, bearer(url, 'old'))
+
+      refused = assert_raises(Petstore::Client::Errors::ForbiddenException) { get(api) }
+      _(refused.response_headers.get_fields('www-authenticate')).must_equal [more_scope]
+      _(server.requests.length).must_equal 1
+    end
+
+    # bhv: challenge005
+    it 'a second refusal is reported and the callback is not asked again' do
+      server, url = challenging { |request| accepting(request, 'other', 401, step_up) }
+      api = challenged_api(url, answering(url, 'new'))
+
+      assert_raises(Petstore::Client::Errors::UnauthorizedException) { get(api) }
+      _(runs.length).must_equal 1
+      _(server.sent('/items/7')).must_equal ['Bearer old', 'Bearer new']
+    end
+
+    # bhv: challenge006
+    it 'a body that can be sent only once is not sent again and the callback is not asked' do
+      server, url = challenging { |request| accepting(request, 'new', 401, step_up) }
+      api = challenged_api(url, answering(url, 'new'))
+      body = Petstore::Client::BodySource.once(StringIO.new('abc'))
+
+      assert_raises(Petstore::Client::Errors::UnauthorizedException) do
+        api.call('POST', '/items', {}, {}, body, ['application/json'], 'application/octet-stream', nil)
+      end
+      _(runs.length).must_equal 0
+      _(server.requests.length).must_equal 1
+    end
+
+    # bhv: challenge007
+    it 'concurrent calls that meet one challenge run the callback once and share its answer' do
+      calls = 8
+      refused = Queue.new
+      server, url = challenging do |request|
+        answer = accepting(request, 'new', 401, step_up)
+        refused << true if answer.first == 401
+        answer
+      end
+      authenticator = bearer(url, 'old')
+      authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+        # Every call has been sent with the old token before the first answer is given.
+        calls.times { raise 'a call was not refused' unless refused.pop(timeout: 30) }
+        runs << true
+        bearer(url, 'new')
+      end
+      api = challenged_api(url, authenticator)
+
+      _(Array.new(calls) { Thread.new { get(api) } }.map(&:value)).must_equal [200] * calls
+      _(runs.length).must_equal 1
+      _(server.requests.length).must_equal 2 * calls
+    end
+
+    # bhv: challenge008
+    it 'a 403 challenge is answered and a refusal without a challenge is not' do
+      _server, url = challenging { |request| accepting(request, 'new', 403, more_scope) }
+      _(get(challenged_api(url, answering(url, 'new')))).must_equal 200
+      _(runs.length).must_equal 1
+
+      [401, 403].each do |status|
+        server, bare = challenging { |request| accepting(request, 'new', status) }
+        error = assert_raises(Petstore::Client::Errors::ClientException) { get(challenged_api(bare, answering(bare, 'new'))) }
+        _(error.status_code).must_equal status
+        _(server.requests.length).must_equal 1
+      end
+      _(runs.length).must_equal 1
+    end
+
+    # bhv: challenge009
+    it 'the callback is asked before a token is renewed and the token is renewed when it gives nothing' do
+      issued = Queue.new
+      server, url = challenging do |request|
+        if request.line.end_with?('/token')
+          issued << true
+          [200, "{\"access_token\":\"t#{issued.length}\"}"]
+        else
+          accepting(request, 't2', 401, 'Bearer error="invalid_token"')
+        end
+      end
+      asked = []
+      authenticator = Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator.new(url, 'id', 'secret', "#{url}/token", [])
+      authenticator.challenge_callback = lambda do |challenge, _call, _auth_server|
+        asked << [challenge.error, issued.length]
+        nil
+      end
+
+      _(get(challenged_api(url, authenticator))).must_equal 200
+      _(asked).must_equal [['invalid_token', 1]]
+      _(server.sent('/items/7')).must_equal ['Bearer t1', 'Bearer t2']
+    end
+
+    # bhv: challenge010
+    it 'a streamed call is answered like a buffered one' do
+      server, url = challenging { |request| accepting(request, 'new', 401, step_up) }
+      stream = challenged_api(url, answering(url, 'new')).stream(:get, '/items/7').data
+
+      _(stream.read_all).must_equal '{"ok":true}'
+      _(runs.length).must_equal 1
+      _(server.requests.length).must_equal 2
+    end
+
+    # bhv: challenge011
+    it 'an error of the callback ends the call and reaches the caller' do
+      server, url = challenging { |request| accepting(request, 'new', 401, step_up) }
+      failure = IOError.new('the user said no')
+      authenticator = bearer(url, 'old')
+      authenticator.challenge_callback = ->(_challenge, _call, _auth_server) { raise failure }
+
+      _(assert_raises(IOError) { get(challenged_api(url, authenticator)) }).must_be_same_as failure
+      _(server.requests.length).must_equal 1
+
+      # A streamed call closes the refused response, which nobody else can.
+      client = ScriptedStreamingClient.new('application/json', '{}', 401, headers: { 'WWW-Authenticate' => step_up })
+      streamed = TestableApi.new(client, hook_config(nil, url), authenticator)
+      _(assert_raises(IOError) { streamed.stream(:get, '/items/7') }).must_be_same_as failure
+      _(client.opened.map(&:closed?)).must_equal [true]
+    end
+
+    # bhv: challenge012
+    it 'the time of the callback does not count against the timeout of the call' do
+      server, url = challenging { |request| accepting(request, 'new', 401, step_up) }
+      authenticator = bearer(url, 'old')
+      authenticator.challenge_callback = lambda do |_challenge, call, _auth_server|
+        call.clock.sleep(600)
+        bearer(url, 'new')
+      end
+
+      _(get(challenged_api(url, authenticator, clock: FakeClock.new(1000.0)))).must_equal 200
+      _(server.requests.length).must_equal 2
+    end
+
+    # bhv: challenge013
+    it 'credentials of the callback that a 401 refuses later are dropped for the authenticators own' do
+      accepted = 'new'
+      server, url = challenging { |request| accepting(request, accepted, 401, step_up) }
+      authenticator = bearer(url, 'old')
+      authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+        runs << true
+        bearer(url, 'new') if runs.length == 1
+      end
+      api = challenged_api(url, authenticator)
+
+      get(api)
+      accepted = 'old'
+      assert_raises(Petstore::Client::Errors::UnauthorizedException) { get(api) }
+      _(get(api)).must_equal 200
+      _(server.sent('/items/7')).must_equal ['Bearer old', 'Bearer new', 'Bearer new', 'Bearer old']
+    end
+
+    # bhv: challenge014
+    it 'the callback works on a credential of a security scheme that is sent together with another' do
+      server, url = challenging { |request| accepting(request, 'new', 401, step_up) }
+      key = TestAuthenticator.new(headers: { 'X-Api-Key' => 'k' })
+      api = TestableApi.new(nil, hook_config(nil, url), nil, { 'key' => key, 'token' => answering(url, 'new') })
+
+      _(get(api, api.__send__(:requirement_authenticator, %w[key token]))).must_equal 200
+      _(server.sent('/items/7')).must_equal ['Bearer old', 'Bearer new']
+      _(server.requests.last.headers['x-api-key']).must_equal 'k'
+    end
+
+    # bhv: challenge015
+    it 'the client for the authorization server posts one form over the transport without its default headers' do
+      server, url = challenging do |request|
+        case request.line.split.last
+        when '/ok' then [200, '{"interval":2,"id":"a"}']
+        when '/list' then [200, '["secret-token"]']
+        else [503, '{"error":"busy","error_description":"later"}']
+        end
+      end
+      transport = Petstore::Client::TransportOptions.builder.default_header('X-Internal', 'secret').build
+      auth_server = Petstore::Client::Auth::AuthServerClient.new(Petstore::Client::DefaultApiClient.new(transport))
+
+      _(auth_server.post_form("#{url}/ok", { 'scope' => 'a b', 'client_id' => 'c&d' })).must_equal({ 'interval' => 2, 'id' => 'a' })
+      sent = server.requests.first
+      _(sent.line).must_equal 'POST /ok'
+      _(sent.body).must_equal 'client_id=c%26d&scope=a+b'
+      _(sent.headers['content-type']).must_equal 'application/x-www-form-urlencoded'
+      _(sent.headers['x-internal']).must_be_nil
+
+      busy = assert_raises(Petstore::Client::Errors::OAuth2ServerException) { auth_server.post_form("#{url}/busy", {}) }
+      _([busy.status_code, busy.code, busy.description]).must_equal [503, 'busy', 'later']
+      _(server.requests.length).must_equal 2
+
+      list = assert_raises(Petstore::Client::Errors::OAuth2TokenException) { auth_server.post_form("#{url}/list", {}) }
+      _(list.message).must_equal 'The authorization server did not answer with a JSON object'
+      _(list.cause).must_be_nil
+    end
+
+    # bhv: challenge016
+    it 'the step up recipe of the README signs the user in again for more authentication and more scopes' do
+      [
+        [401, step_up, [['urn:mfa', 300, nil]]],
+        [403, more_scope, [[nil, nil, 'items:read items:write']]],
+        [401, 'Bearer error="invalid_token"', []]
+      ].each_case do |status, challenge, expected|
+        server, url = challenging { |request| accepting(request, 'stronger', status, challenge) }
+        sign_ins = []
+        sign_in = lambda do |acr_values, max_age, scope|
+          sign_ins << [acr_values, max_age, scope]
+          'stronger'
+        end
+        client = create_step_up_client(url, 'weak', sign_in)
+
+        if expected.empty?
+          assert_raises(Petstore::Client::Errors::UnauthorizedException) { client.request('GET', '/items/7') }
+        else
+          _(client.request('GET', '/items/7').status_code).must_equal 200
+          _(server.sent('/items/7')).must_equal ['Bearer weak', 'Bearer stronger']
+        end
+        _(sign_ins).must_equal expected
+      ensure
+        client&.close
+      end
+    end
+
+    # Runs the CIBA recipe against a server that gives the scripted answers to the polls.
+    def backchannel_client(clock, *poll_answers)
+      server, url = challenging do |request|
+        case request.line.split.last
+        when '/bc-authorize' then [200, '{"auth_req_id":"req-1","expires_in":120,"interval":2}']
+        when '/token'
+          token, refusal = poll_answers.shift
+          token ? [200, "{\"access_token\":\"#{token}\"}"] : [400, "{\"error\":\"#{refusal}\"}"]
+        else accepting(request, 'approved', 401, step_up)
+        end
+      end
+      authenticator = bearer(url, 'old')
+      authenticator.challenge_callback =
+        backchannel_sign_in(url, "#{url}/bc-authorize", "#{url}/token", 'my-client', 'my-secret', 'ada@example.com')
+      [server, Petstore::Client::Petstore.with_authenticator(authenticator, clock: clock)]
+    end
+
+    # bhv: challenge017
+    it 'the CIBA recipe of the README polls at the pace of the server and sends the call with the new token' do
+      clock = FakeClock.new(1000.0)
+      server, client = backchannel_client(clock, [nil, 'authorization_pending'], [nil, 'slow_down'], ['approved'])
+
+      _(client.request('GET', '/items/7').status_code).must_equal 200
+      _(server.forms('/bc-authorize')).must_equal [
+        'client_id=my-client&client_secret=my-secret&scope=openid&acr_values=urn%3Amfa' \
+        '&binding_message=Approve+request&login_hint=ada%40example.com'
+      ]
+      poll = 'grant_type=urn%3Aopenid%3Aparams%3Agrant-type%3Aciba&client_id=my-client&client_secret=my-secret&auth_req_id=req-1'
+      _(server.forms('/token')).must_equal [poll, poll, poll]
+      _(server.sent('/items/7')).must_equal ['Bearer old', 'Bearer approved']
+      _(clock.sleeps).must_equal [2, 2, 7]
+    ensure
+      client&.close
+    end
+
+    # bhv: challenge018
+    it 'the CIBA recipe of the README leaves the error of the API when the user does not answer in time' do
+      server, client = backchannel_client(FakeClock.new(1000.0), [nil, 'authorization_pending'], [nil, 'expired_token'],
+                                          [nil, 'access_denied'])
+
+      assert_raises(Petstore::Client::Errors::UnauthorizedException) { client.request('GET', '/items/7') }
+      _(server.forms('/token').length).must_equal 2
+      denied = assert_raises(Petstore::Client::Errors::OAuth2ServerException) { client.request('GET', '/items/7') }
+      _(denied.code).must_equal 'access_denied'
+      _(server.sent('/items/7')).must_equal ['Bearer old', 'Bearer old']
+    ensure
+      client&.close
+    end
+
+    # bhv: challenge020
+    it 'a header that the call hook changed stays when the call is sent with new credentials' do
+      server, url = challenging { |request| accepting(request, 'new', 401, step_up) }
+      hook = RecordingCallHook.new { |headers| headers['Authorization'] = 'Bearer hooked' }
+
+      assert_raises(Petstore::Client::Errors::UnauthorizedException) { get(challenged_api(url, answering(url, 'new'), hook: hook)) }
+      _(runs.length).must_equal 1
+      _(server.sent('/items/7')).must_equal ['Bearer hooked', 'Bearer hooked']
+    end
+
+    # bhv: challenge021
+    it 'new credentials that cannot be read leave the error of the API' do
+      server, url = challenging do |request|
+        request.line.end_with?('/token') ? [400, '{"error":"invalid_client"}'] : accepting(request, 'new', 401, step_up)
+      end
+      authenticator = bearer(url, 'old')
+      authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+        Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator.new(url, 'id', 'secret', "#{url}/token", [])
+      end
+
+      assert_raises(Petstore::Client::Errors::UnauthorizedException) { get(challenged_api(url, authenticator)) }
+      _(server.sent('/items/7')).must_equal ['Bearer old']
+      _(server.forms('/token').length).must_equal 1
+    end
+
+    # bhv: challenge022
+    it 'new credentials replace the answer that a Digest authenticator sent up front' do
+      server, url = challenging do |request|
+        sent = request.headers['authorization'].to_s
+        if sent.start_with?('Digest')
+          sent.include?('nc=00000002') ? [401, '{}', step_up] : [200, '{}']
+        else
+          accepting(request, 'new', 401, 'Digest realm="items", nonce="n", qop="auth"')
+        end
+      end
+      authenticator = Petstore::Client::Auth::DigestAuthenticator.new(url, 'ada', 'secret')
+      authenticator.challenge_callback = lambda do |challenge, _call, _auth_server|
+        bearer(url, 'new') unless challenge.error.nil?
+      end
+      api = challenged_api(url, authenticator)
+
+      get(api)
+      get(api)
+      _(server.sent('/items/7').map { |sent| sent.to_s.start_with?('Digest') ? 'Digest' : sent })
+        .must_equal [nil, 'Digest', 'Digest', 'Bearer new']
+    end
+
+    # bhv: challenge023
+    it 'a callback that returns the authenticator itself sends its own credentials with the scopes of the call' do
+      server, url = challenging do |request|
+        request.line.end_with?('/token') ? [200, '{"access_token":"issued"}'] : accepting(request, 'restored', 401, step_up)
+      end
+      scopes = ['items:write']
+      authenticator = Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator.new(
+        url, 'id', 'secret', "#{url}/token", ['items:read']
+      )
+      authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+        runs << true
+        restored = Petstore::Client::SecretString.new('restored')
+        authenticator.restore_token(Petstore::Client::Auth::OAuth::OAuth2Token.new(access_token: restored, scopes: scopes))
+        authenticator
+      end
+      api = challenged_api(url, authenticator)
+
+      2.times { _(get(api, authenticator.with_scopes(scopes))).must_equal 200 }
+      _(runs.length).must_equal 1
+      _(server.sent('/items/7')).must_equal ['Bearer issued', 'Bearer restored', 'Bearer restored']
+      _(server.forms('/token').length).must_equal 1
+    end
+
+    # bhv: challenge024
+    it 'new credentials replace a default header of the same name and remove the header of the old ones' do
+      %w[X-Api-Key x-api-key].each_case do |default_name|
+        server, url = challenging do |request|
+          request.headers['x-api-key'] == 'secret' ? [200, '{}'] : [401, '{}', step_up]
+        end
+        authenticator = bearer(url, 'old')
+        authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+          TestAuthenticator.new(headers: { 'X-Api-Key' => 'secret' })
+        end
+        config = Petstore::Client::Configuration.builder.base_url(url).default_header(default_name, 'public').build
+
+        _(get(TestableApi.new(nil, config, authenticator))).must_equal 200
+        _(server.requests.map { |request| request.headers['x-api-key'] }).must_equal %w[public secret]
+        _(server.sent('/items/7')).must_equal ['Bearer old', nil]
+      end
+    end
+
+    # bhv: challenge025
+    it 'the replay takes the headers of new credentials only and a later call their query as well' do
+      requests = Queue.new
+      server, url = challenging do |_request|
+        requests << true
+        requests.length == 1 ? [401, '{}', step_up] : [200, '{}']
+      end
+      authenticator = Petstore::Client::Auth::ApiKeyAuthenticator.new(url, 'key', 'old', Petstore::Client::Auth::ApiKeyLocation::QUERY)
+      authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+        TestAuthenticator.new(headers: { 'X-New' => 'yes' }, query_params: { 'key' => 'new' }, cookies: { 'session' => 'new' })
+      end
+      api = challenged_api(url, authenticator)
+
+      2.times { get(api) }
+      _(server.requests.map { |request| request.line.split('?').last }).must_equal %w[key=old key=old key=new]
+      _(server.requests.map { |request| request.headers['x-new'] }).must_equal [nil, 'yes', 'yes']
+      _(server.requests.map { |request| request.headers['cookie'] }).must_equal [nil, nil, 'session=new']
+    end
+
+    # bhv: challenge026
+    it 'a callback that is replaced while it runs gives nothing' do
+      failure = IOError.new('the user said no')
+      # The state is free while a callback runs, for the callback itself and for another thread.
+      [[false, nil], [true, nil], [false, failure]].each_case do |elsewhere, error|
+        server, url = challenging { |request| accepting(request, 'new', 401, step_up) }
+        authenticator = bearer(url, 'old')
+        replaced = []
+        authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+          replace = -> { authenticator.challenge_callback = nil }
+          replaced << (elsewhere ? !Thread.new(&replace).join(10).nil? : replace.call.nil?)
+          raise error if error
+
+          bearer(url, 'new')
+        end
+        api = challenged_api(url, authenticator)
+
+        raised = assert_raises(IOError, Petstore::Client::Errors::UnauthorizedException) { get(api) }
+        _(raised.is_a?(IOError)).must_equal !error.nil?
+        _(replaced).must_equal [true]
+        _(server.sent('/items/7')).must_equal ['Bearer old']
+      end
+    end
+
+    # bhv: challenge019
+    it 'the string form of a challenge names its scheme and error and nothing else' do
+      challenge = Petstore::Client::Auth::AuthenticationChallenge.parse(step_up).first
+      expected = '#<Petstore::Client::Auth::AuthenticationChallenge scheme="Bearer" error="insufficient_user_authentication">'
+
+      _(challenge.to_s).must_equal expected
+      _(challenge.inspect).must_equal expected
+    end
   end
 end

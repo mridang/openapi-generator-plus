@@ -29,14 +29,8 @@ extension ClientAuthMethod {
     }
     /* RFC 6749 §2.3.1: form-urlencode the client_id and client_secret
      * separately before joining with ':' and base64-encoding. */
-    let joined = Self.formEncode(clientID) + ":" + Self.formEncode(clientSecret)
+    let joined =
+      AuthServerClient.formEncode(clientID) + ":" + AuthServerClient.formEncode(clientSecret)
     return ([:], ["Authorization": "Basic " + Data(joined.utf8).base64EncodedString()])
-  }
-
-  /// A space is `+` in application/x-www-form-urlencoded, not `%20`.
-  private static func formEncode(_ value: String) -> String {
-    let unreserved = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
-    return (value.addingPercentEncoding(withAllowedCharacters: unreserved) ?? value)
-      .replacingOccurrences(of: "%20", with: "+")
   }
 }

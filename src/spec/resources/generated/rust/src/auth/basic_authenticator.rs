@@ -12,11 +12,12 @@
 use std::collections::HashMap;
 use std::future::Future;
 use std::pin::Pin;
+use std::sync::Arc;
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 
-use super::Authenticator;
+use super::{Authenticator, ChallengeCallback, ChallengeResponder};
 use crate::errors::configuration_exception::ConfigurationException;
 use crate::secret_string::SecretString;
 
@@ -25,6 +26,7 @@ pub struct BasicAuthenticator {
     host: String,
     username: String,
     password: SecretString,
+    challenge_responder: Arc<ChallengeResponder>,
 }
 
 impl BasicAuthenticator {
@@ -55,7 +57,16 @@ impl BasicAuthenticator {
             host: host.to_string(),
             username: username.to_string(),
             password,
+            challenge_responder: ChallengeResponder::new(),
         })
+    }
+
+    /// Sets the callback that answers the challenge of a call the API refused with
+    /// 401 or 403. When it returns new credentials the call is sent once more with
+    /// them, and later calls use them too. Setting a callback goes back to the credentials
+    /// of this authenticator. `None` removes it.
+    pub fn set_challenge_callback(&self, callback: Option<ChallengeCallback>) {
+        self.challenge_responder.set_callback(callback);
     }
 }
 
@@ -108,5 +119,9 @@ impl Authenticator for BasicAuthenticator {
             headers.insert("Authorization".to_string(), format!("Basic {}", encoded));
             headers
         })
+    }
+
+    fn challenge_responder(&self) -> Option<Arc<ChallengeResponder>> {
+        Some(self.challenge_responder.clone())
     }
 }

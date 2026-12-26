@@ -16,6 +16,20 @@ namespace PetstoreClient.Auth;
 /// </summary>
 public abstract class BaseAuthenticator : IAuthenticator
 {
+    /// <summary>The state of the challenge callback, which a scoped view shares with its parent.</summary>
+    internal ChallengeResponder ChallengeResponder { get; init; } = new();
+
+    /// <summary>
+    /// Sets the callback that answers the challenge of a call the API refused with 401 or 403.
+    /// When it returns new credentials the call is sent once more with them, and later calls use
+    /// them too. Setting a callback goes back to the credentials of this authenticator.
+    /// </summary>
+    /// <param name="callback">The callback, or null to remove it.</param>
+    public void SetChallengeCallback(ChallengeCallback? callback)
+    {
+        ChallengeResponder.SetCallback(callback);
+    }
+
     /// <inheritdoc/>
     public abstract string GetHost();
 

@@ -9,6 +9,7 @@ import {{invokerPackage}}.ResponseHeaders
 import {{invokerPackage}}.SystemClock
 import {{invokerPackage}}.errors.OAuth2TokenException
 import {{invokerPackage}}.errors.SerializationException
+import {{invokerPackage}}.auth.BaseAuthenticator
 import {{invokerPackage}}.auth.HttpAwareAuthenticator
 import java.security.SecureRandom
 import kotlin.time.Duration.Companion.seconds
@@ -74,7 +75,7 @@ open class OpenIdConnectAuthenticator(
     private val clientSecret: String,
     private val redirectUri: String,
     scopes: List<String>
-) : HttpAwareAuthenticator {
+) : BaseAuthenticator(), HttpAwareAuthenticator {
 
     /** OpenID Connect Core 3.1.2.1: the scope parameter must contain `openid`. */
     private val scopes: List<String> = listOf("openid") + scopes.filter { it != "openid" }

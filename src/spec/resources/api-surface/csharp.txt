@@ -2176,6 +2176,24 @@ PetstoreClient.Auth.ApiKeyLocation: Query = 1
 PetstoreClient.Auth.ApiKeyQueryAuthenticator: public .ctor(string host, string? apiKey = null)
 PetstoreClient.Auth.ApiKeySchemeAuthenticator: public .ctor(string host, string? apiKey = null)
 PetstoreClient.Auth.ArchiveDigestAuthenticator: public .ctor(string host, string? username = null, string? password = null)
+PetstoreClient.Auth.AuthenticationChallenge: public .ctor(string Scheme, string? Realm, string? Error, string? ErrorDescription, string? Scope, string? AcrValues, int? MaxAge, System.Collections.Generic.IReadOnlyDictionary<string, string> Parameters, string RawHeader)
+PetstoreClient.Auth.AuthenticationChallenge: public System.Collections.Generic.IReadOnlyDictionary<string, string> Parameters { get; init; }
+PetstoreClient.Auth.AuthenticationChallenge: public bool Equals(PetstoreClient.Auth.AuthenticationChallenge? other)
+PetstoreClient.Auth.AuthenticationChallenge: public int? MaxAge { get; init; }
+PetstoreClient.Auth.AuthenticationChallenge: public override bool Equals(object? obj)
+PetstoreClient.Auth.AuthenticationChallenge: public override int GetHashCode()
+PetstoreClient.Auth.AuthenticationChallenge: public override string ToString()
+PetstoreClient.Auth.AuthenticationChallenge: public static System.Collections.Generic.IReadOnlyList<PetstoreClient.Auth.AuthenticationChallenge> Parse(string header)
+PetstoreClient.Auth.AuthenticationChallenge: public static bool op_Equality(PetstoreClient.Auth.AuthenticationChallenge? left, PetstoreClient.Auth.AuthenticationChallenge? right)
+PetstoreClient.Auth.AuthenticationChallenge: public static bool op_Inequality(PetstoreClient.Auth.AuthenticationChallenge? left, PetstoreClient.Auth.AuthenticationChallenge? right)
+PetstoreClient.Auth.AuthenticationChallenge: public string RawHeader { get; init; }
+PetstoreClient.Auth.AuthenticationChallenge: public string Scheme { get; init; }
+PetstoreClient.Auth.AuthenticationChallenge: public string? AcrValues { get; init; }
+PetstoreClient.Auth.AuthenticationChallenge: public string? Error { get; init; }
+PetstoreClient.Auth.AuthenticationChallenge: public string? ErrorDescription { get; init; }
+PetstoreClient.Auth.AuthenticationChallenge: public string? Realm { get; init; }
+PetstoreClient.Auth.AuthenticationChallenge: public string? Scope { get; init; }
+PetstoreClient.Auth.AuthenticationChallenge: public void Deconstruct(out string Scheme, out string Realm, out string Error, out string ErrorDescription, out string Scope, out string AcrValues, out int? MaxAge, out System.Collections.Generic.IReadOnlyDictionary<string, string> Parameters, out string RawHeader)
 PetstoreClient.Auth.BaseAuthenticator: protected .ctor()
 PetstoreClient.Auth.BaseAuthenticator: protected static System.Uri ResolveUri(System.Uri? explicitValue, string environmentVariable)
 PetstoreClient.Auth.BaseAuthenticator: protected static string ResolveCredential(string? explicitValue, string environmentVariable)
@@ -2185,6 +2203,7 @@ PetstoreClient.Auth.BaseAuthenticator: public virtual System.Collections.Generic
 PetstoreClient.Auth.BaseAuthenticator: public virtual System.Collections.Generic.Dictionary<string, string> GetQueryParams()
 PetstoreClient.Auth.BaseAuthenticator: public virtual System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>> GetAuthHeadersAsync()
 PetstoreClient.Auth.BaseAuthenticator: public virtual System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string, string>> GetAuthHeadersAsync(System.Threading.CancellationToken cancellationToken)
+PetstoreClient.Auth.BaseAuthenticator: public void SetChallengeCallback(PetstoreClient.Auth.ChallengeCallback? callback)
 PetstoreClient.Auth.BasicAuthenticator: public .ctor(string host, string username, PetstoreClient.SecretString password)
 PetstoreClient.Auth.BasicAuthenticator: public .ctor(string host, string username, string password)
 PetstoreClient.Auth.BasicAuthenticator: public override System.Collections.Generic.Dictionary<string, string> GetAuthHeaders()
@@ -2214,6 +2233,8 @@ PetstoreClient.Auth.IInvalidatableAuthenticator: public void InvalidateAccessTok
 PetstoreClient.Auth.InternalApiKeyAuthenticator: public .ctor(string host, string? apiKey = null)
 PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator: public .ctor(string host, string? clientId = null, string? clientSecret = null, System.Uri? redirectUri = null)
 PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator: public .ctor(string host, string? clientId = null, string? clientSecret = null)
+PetstoreClient.Auth.OAuth.AuthServerClient: public .ctor(PetstoreClient.IApiClient apiClient)
+PetstoreClient.Auth.OAuth.AuthServerClient: public System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string, object?>> PostFormAsync(System.Uri url, System.Collections.Generic.IReadOnlyDictionary<string, string> fields, System.Threading.CancellationToken cancellationToken = default)
 PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator: public .ctor(string host, string? clientId = null)
 PetstoreClient.Auth.OAuth.ClientAuthMethod: Basic = 1
 PetstoreClient.Auth.OAuth.ClientAuthMethod: Body = 0
@@ -6223,6 +6244,7 @@ public class PetstoreClient.Models.TitledMembers : PetstoreClient.IOneOfWrapper,
 public class PetstoreClient.Models.TracingConfiguration : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.TracingConfiguration>
 public class PetstoreClient.Models.TreatmentChoice : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.TreatmentChoice>
 public delegate PetstoreClient.Errors.ApiException PetstoreClient.Errors.ErrorFactory(string requestMethod, string requestPath, int statusCode, PetstoreClient.ResponseHeaders responseHeaders, string responseBody)
+public delegate System.Threading.Tasks.Task<PetstoreClient.Auth.IAuthenticator> PetstoreClient.Auth.ChallengeCallback(PetstoreClient.Auth.AuthenticationChallenge challenge, PetstoreClient.CallInfo call, PetstoreClient.Auth.OAuth.AuthServerClient authServer, System.Threading.CancellationToken cancellationToken)
 public enum PetstoreClient.Auth.ApiKeyLocation : int
 public enum PetstoreClient.Auth.OAuth.ClientAuthMethod : int
 public enum PetstoreClient.Models.Adoption.ClassEnum : int
@@ -6638,6 +6660,7 @@ public sealed class PetstoreClient.Auth.ArchiveDigestAuthenticator : PetstoreCli
 public sealed class PetstoreClient.Auth.InternalApiKeyAuthenticator : PetstoreClient.Auth.ApiKeyAuthenticator
 public sealed class PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator : PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator
 public sealed class PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator : PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator
+public sealed class PetstoreClient.Auth.OAuth.AuthServerClient
 public sealed class PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator : PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator
 public sealed class PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator : PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator
 public sealed class PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator : PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator
@@ -6676,6 +6699,7 @@ public sealed class PetstoreClient.SseStream<T> : System.Collections.Generic.IAs
 public sealed class PetstoreClient.StreamOptions
 public sealed class PetstoreClient.TransportOptions
 public sealed class PetstoreClient.TransportOptionsBuilder
+public sealed record PetstoreClient.Auth.AuthenticationChallenge : System.IEquatable<PetstoreClient.Auth.AuthenticationChallenge>
 public sealed record PetstoreClient.Auth.OAuth.DeviceAuthorization : System.IEquatable<PetstoreClient.Auth.OAuth.DeviceAuthorization>
 public sealed record PetstoreClient.Auth.OAuth.OAuth2Token : System.IEquatable<PetstoreClient.Auth.OAuth.OAuth2Token>
 public sealed record PetstoreClient.BuiltRequest : System.IEquatable<PetstoreClient.BuiltRequest>

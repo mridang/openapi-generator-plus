@@ -1,0 +1,162 @@
+{{>api_info}}
+
+defmodule {{moduleName}}.Auth.AuthenticationChallenge do
+  @moduledoc """
+  One challenge of a `WWW-Authenticate` header (RFC 9110): what the server asks for before it
+  accepts the call.
+
+  * `scheme` - The scheme as the server wrote it, such as `Bearer`.
+  * `realm` - The `realm`, or `nil` when absent.
+  * `error` - The `error` (RFC 6750), such as `insufficient_scope`, or `nil`.
+  * `error_description` - The `error_description`, or `nil`.
+  * `scope` - The `scope`, the scopes that are needed separated by spaces, or `nil`.
+  * `acr_values` - The `acr_values` (RFC 9470), the accepted authentication methods separated by
+    spaces, or `nil`.
+  * `max_age` - The `max_age` (RFC 9470) in seconds, or `nil` when absent or no number.
+  * `parameters` - Every parameter by its lower-case name.
+  * `raw_header` - The whole header the challenge was read from.
+
+  The header is a sensitive one, so `inspect/1` shows only the scheme and the error.
+  """
+
+  @derive {Inspect, only: [:scheme, :error]}
+  @enforce_keys [:scheme, :raw_header]
+  defstruct [
+    :scheme,
+    :realm,
+    :error,
+    :error_description,
+    :scope,
+    :acr_values,
+    :max_age,
+    :raw_header,
+    parameters: %{}
+  ]
+
+  @type t :: %__MODULE__{
+          scheme: String.t(),
+          realm: String.t() | nil,
+          error: String.t() | nil,
+          error_description: String.t() | nil,
+          scope: String.t() | nil,
+          acr_values: String.t() | nil,
+          max_age: non_neg_integer() | nil,
+          parameters: %{optional(String.t()) => String.t()},
+          raw_header: String.t()
+        }
+
+  @typedoc """
+  Answers the challenge of a refused call with new credentials, for step-up authentication
+  (RFC 9470), more scopes (RFC 6750) or a sign-in on another device. Set it with the
+  `set_challenge_callback/2` of an authenticator.
+
+  It is given the first challenge of the response that names an error, else the first one, the
+  refused call with the clock of the client, and a client that posts forms to the authorization
+  server over the transport of the client. It returns the authenticator to send the call with once
+  more and to keep for later calls, or `nil` to leave the caller the error of the API.
+
+  It runs in the process of the refused call and may take as long as it needs. An exception it
+  raises, or anything it throws, ends the call and reaches the caller. When that process ends
+  first, a call that waited runs the callback itself. It must not use the client it answers for. An
+  authenticator that starts a process, such as an OAuth 2 one, is linked to the process that
+  creates it, so create it where the client is created and return it from the callback.
+  """
+  @type callback ::
+          (t(), {{moduleName}}.CallInfo.t(), {{moduleName}}.Auth.OAuth.AuthServerClient.t() -> struct() | nil)
+
+  @token ~r/\A[A-Za-z0-9!#$%&'*+\-.^_`|~]+/
+  @bare_value ~r/\A[^, \t]*/
+  @token68 ~r/\A[A-Za-z0-9\-._~+\/]+=*[ \t]*(?=,|\z)/
+
+  @doc """
+  Reads the challenges of a `WWW-Authenticate` header, in the order of the header. Join several
+  header lines with a comma. It never fails: a malformed header gives what could be read of it.
+  """
+  @spec parse(String.t()) :: [t()]
+  def parse(header) when is_binary(header) do
+    header
+    |> scan(true, [])
+    |> Enum.reverse()
+    |> Enum.map(fn {scheme, parameters} -> challenge(scheme, parameters, header) end)
+  end
+
+  defp challenge(scheme, parameters, header) do
+    %__MODULE__{
+      scheme: scheme,
+      realm: parameters["realm"],
+      error: parameters["error"],
+      error_description: parameters["error_description"],
+      scope: parameters["scope"],
+      acr_values: parameters["acr_values"],
+      max_age: seconds(parameters["max_age"]),
+      parameters: parameters,
+      raw_header: header
+    }
+  end
+
+  defp seconds(nil), do: nil
+  defp seconds(text), do: if(text =~ ~r/\A[0-9]{1,9}\z/, do: String.to_integer(text))
+
+  # Reads the header from left to right. A scheme may start at the beginning and after a comma. The
+  # challenges read so far are `{scheme, parameters}` pairs, the last one first.
+  defp scan("", _scheme_may_start, read), do: read
+  defp scan("," <> rest, _scheme_may_start, read), do: scan(rest, true, read)
+
+  defp scan("\"" <> rest, scheme_may_start, read) do
+    {_text, rest} = quoted(rest, "")
+    scan(rest, scheme_may_start, read)
+  end
+
+  defp scan(text, scheme_may_start, read) do
+    case Regex.run(@token, text) do
+      nil ->
+        <<_other, rest::binary>> = text
+        scan(rest, scheme_may_start, read)
+
+      [name] ->
+        after_token(name, text |> after_prefix(name) |> skip_spaces(), scheme_may_start, read)
+    end
+  end
+
+  defp after_token(name, "=" <> rest, _scheme_may_start, read) do
+    {value, rest} = rest |> skip_spaces() |> parameter_value()
+    scan(rest, false, with_parameter(read, String.downcase(name, :ascii), value))
+  end
+
+  defp after_token(scheme, rest, true, read), do: rest |> skip_token68() |> scan(false, [{scheme, %{}} | read])
+  defp after_token(_word, rest, false, read), do: scan(rest, false, read)
+
+  # A parameter before the first scheme belongs to nothing, and the first one of a name wins.
+  defp with_parameter([], _name, _value), do: []
+
+  defp with_parameter([{scheme, parameters} | earlier], name, value),
+    do: [{scheme, Map.put_new(parameters, name, value)} | earlier]
+
+  defp parameter_value("\"" <> rest), do: quoted(rest, "")
+
+  defp parameter_value(text) do
+    [value] = Regex.run(@bare_value, text)
+    {value, after_prefix(text, value)}
+  end
+
+  # The text up to the closing quote, or to the end of the header when the quote is never closed,
+  # and what follows it.
+  defp quoted("", value), do: {value, ""}
+  defp quoted("\"" <> rest, value), do: {value, rest}
+  defp quoted(<<?\\, next, rest::binary>>, value), do: quoted(rest, <<value::binary, next>>)
+  defp quoted(<<next, rest::binary>>, value), do: quoted(rest, <<value::binary, next>>)
+
+  # Skips the token68 of a scheme such as Negotiate, which only a comma or the end of the header may
+  # follow.
+  defp skip_token68(text) do
+    case Regex.run(@token68, text) do
+      [token68] -> after_prefix(text, token68)
+      nil -> text
+    end
+  end
+
+  defp skip_spaces(<<space, rest::binary>>) when space in [?\s, ?\t], do: skip_spaces(rest)
+  defp skip_spaces(text), do: text
+
+  defp after_prefix(text, prefix), do: binary_part(text, byte_size(prefix), byte_size(text) - byte_size(prefix))
+end

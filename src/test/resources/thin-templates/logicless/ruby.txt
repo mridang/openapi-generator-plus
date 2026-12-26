@@ -29,9 +29,12 @@ template ruby/auth/all_of_authenticator.mustache
 template ruby/auth/all_of_http_aware_authenticator.mustache
 template ruby/auth/api_key_authenticator.mustache
 template ruby/auth/api_key_location.mustache
+template ruby/auth/auth_server_client.mustache
+template ruby/auth/authentication_challenge.mustache
 template ruby/auth/base_authenticator.mustache
 template ruby/auth/basic_authenticator.mustache
 template ruby/auth/bearer_authenticator.mustache
+template ruby/auth/challenge_responder.mustache
 template ruby/auth/digest_authenticator.mustache
 template ruby/auth/http_aware_authenticator.mustache
 template ruby/auth/oauth/client_auth_method.mustache
@@ -117,6 +120,8 @@ template ruby/paginator.mustache
 template ruby/rakefile.mustache
 template ruby/rbi.mustache
 template ruby/readme.mustache
+template ruby/recipes/backchannel_sign_in.mustache
+template ruby/recipes/step_up.mustache
 template ruby/request_options.mustache
 template ruby/response_headers.mustache
 template ruby/retry_info.mustache
@@ -175,6 +180,7 @@ template ruby/value_serializer.mustache
 template ruby/vendor_rbs.mustache
 template ruby/version.mustache
 template ruby/yardopts.mustache
+loop challenges.cases
 loop idempotency.safeMethods
 loop rbiDeclarations
 loop rbiGaps

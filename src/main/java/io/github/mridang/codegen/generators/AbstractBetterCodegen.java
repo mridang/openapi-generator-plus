@@ -9,6 +9,7 @@ import io.github.mridang.codegen.generators.operation.LifecycleNotes;
 import io.github.mridang.codegen.generators.operation.ReferencePage;
 import io.github.mridang.codegen.generators.operation.ReferenceSyntax;
 import io.github.mridang.codegen.generators.operation.QueryStringEncoding;
+import io.github.mridang.codegen.generators.auth.ChallengeRules;
 import io.github.mridang.codegen.generators.auth.SecurityRequirements;
 import io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
@@ -926,6 +927,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put(TransportDefaults.KEY, new TransportDefaults());
         additionalProperties.put(IdempotencyRules.KEY, new IdempotencyRules());
         additionalProperties.put(RequestControls.KEY, new RequestControls());
+        additionalProperties.put(ChallengeRules.KEY, new ChallengeRules());
         additionalProperties.put(CallLogFields.KEY, new CallLogFields());
         additionalProperties.put(DecodePathSyntax.KEY, new DecodePathSyntax());
         additionalProperties.put("hasUnitTests", emitUnitTests());
@@ -1795,6 +1797,35 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // No authenticator tests by default.
     }
 
+    /**
+     * Declares the files of the challenge callback (D1124), which every SDK has whatever schemes its
+     * document declares. A language that needs a file of its own for the callback type adds it here.
+     */
+    protected void planChallengeFiles() {
+        filePlan.add(
+                "auth/authentication_challenge.mustache",
+                getAuthDir(),
+                toAuthFilename("authentication_challenge"));
+        filePlan.add(
+                "auth/challenge_responder.mustache",
+                getAuthDir(),
+                toAuthFilename("challenge_responder"));
+        filePlan.add(
+                getAuthServerClientTemplate(),
+                getAuthServerClientDir(),
+                toAuthFilename("auth_server_client"));
+    }
+
+    /** The template of the client for the authorization server, which the token manager sends its requests with. */
+    protected String getAuthServerClientTemplate() {
+        return "auth/auth_server_client.mustache";
+    }
+
+    /** The directory of the client for the authorization server. */
+    protected String getAuthServerClientDir() {
+        return getAuthDir();
+    }
+
     /** Declares the files that depend on the security schemes: the runtime classes and their tests. */
     protected void planAuthFiles() {
         if (emitsBaseAuthenticator()) {
@@ -1819,6 +1850,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 "auth/bearer_authenticator.mustache",
                 getAuthDir(),
                 toAuthFilename("bearer_authenticator"));
+        planChallengeFiles();
         filePlan.when(FileCondition.DIGEST, () -> {
             filePlan.add(
                     "auth/digest_authenticator.mustache",

@@ -15,6 +15,9 @@ template rust/built_request.mustache
 template rust/api_stream_response.mustache
 template rust/auth/api_key_authenticator.mustache
 template rust/auth/api_key_location.mustache
+template rust/auth/auth_server_client.mustache
+template rust/auth/authentication_challenge.mustache
+template rust/auth/challenge_responder.mustache
 template rust/auth/base_authenticator.mustache
 template rust/auth/basic_authenticator.mustache
 template rust/auth/bearer_authenticator.mustache
@@ -110,6 +113,8 @@ template rust/platform_native.mustache
 template rust/platform_wasm.mustache
 template rust/proto_duration.mustache
 template rust/raw_enum.mustache
+template rust/recipes/backchannel_sign_in.mustache
+template rust/recipes/step_up.mustache
 template rust/readme.mustache
 template rust/request_options.mustache
 template rust/rustfmt_toml.mustache
@@ -160,6 +165,7 @@ template rust/value_serializer.mustache
 loop idempotency.safeMethods
 loop bytesList
 loop bytesScalar
+loop challenges.cases
 loop checks
 loop closing
 loop cookieParams

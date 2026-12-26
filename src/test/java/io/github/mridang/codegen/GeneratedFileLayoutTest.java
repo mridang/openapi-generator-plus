@@ -306,6 +306,13 @@ class GeneratedFileLayoutTest {
           "the injectable clock (D232); C# uses System.TimeProvider and PHP the PSR-20 ClockInterface, so they ship no clock interface");
     }
     allow(ALLOWED_EXTRA, "swift", "sdkclock", "the injectable clock (D232), named SDKClock so it does not shadow Swift's Clock");
+    allow(ALLOWED_EXTRA, "java", "challengecallback", "the challenge callback interface (D1124) in its own file, one public type per Java file");
+    allow(ALLOWED_EXTRA, "csharp", "challengecallback", "the challenge callback delegate (D1124) in its own file, one public type per C# file");
+    allow(ALLOWED_EXTRA, "kotlin", "challengecallback", "the challenge callback interface (D1124) in its own file, as CallHook is");
+    allow(ALLOWED_EXTRA, "python", "challengecallback", "the challenge callback type (D1124) is public, while the responder is the private module _challenge_responder");
+    allow(ALLOWED_EXTRA, "go", "callinfo", "the auth package cannot import the root package (an import cycle), so CallInfo is declared in pkg/internal/callinfo and the root package names it as an alias");
+    allow(ALLOWED_EXTRA, "go", "authform", "the form request that the oauth and auth packages share, internal to the module because oauth imports auth");
+    allow(ALLOWED_EXTRA, "go", "challengeseam", "how the root package reaches the unexported callback state of the auth package, internal to the module");
     allow(ALLOWED_EXTRA, "php", "securityrequirement", "one scheme of a security alternative (D1140), one public type per PHP file");
     allow(ALLOWED_EXTRA, "php", "operationdetails", "the attribute that carries the metadata of an operation (D1140)");
     allow(ALLOWED_EXTRA, "java", "securityrequirement", "one scheme of a security alternative (D1140), one public type per Java file");

@@ -95,11 +95,148 @@ Name an idempotency header in the transport options and the SDK adds one generat
 
 ### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again unless a challenge callback gives new credentials, and a call that carries its own `Authorization` header is never sent again.
 
 ### Saving and revoking a token
 
 An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `set_token_listener` hands you after every grant and refresh, and give it to `restore_token` before the first call. `set_token_params` adds parameters such as `audience` to every token request. `revoke_token` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
+### Step-up authentication
+
+An API can refuse a call and say what would make it succeed: `insufficient_user_authentication` asks the user to sign in again, with a stronger method or more recently (RFC 9470), and `insufficient_scope` asks for a token with more scopes (RFC 6750). Set a challenge callback on the authenticator to answer it. The callback is given the challenge of the `WWW-Authenticate` header, the description of the call and a client for the authorization server. When it returns an authenticator, the SDK sends the call once more with those credentials and keeps them for later calls. When it returns nothing, the caller gets the error of the API.
+
+```rust file
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::Arc;
+
+use petstore::auth::{Authenticator, BearerAuthenticator};
+use petstore::Error;
+use petstore::Client;
+
+/// Your own sign-in: it sends the user to the authorization server and returns the new access token.
+type SignIn = Arc<
+    dyn Fn(
+            Option<String>,
+            Option<u32>,
+            Option<String>,
+        ) -> Pin<Box<dyn Future<Output = Result<String, Error>> + Send>>
+        + Send
+        + Sync,
+>;
+
+fn create_step_up_client(host: &str, token: &str, sign_in: SignIn) -> Result<Client, Error> {
+    let authenticator = BearerAuthenticator::new(host, token)?;
+    let host = host.to_string();
+    authenticator.set_challenge_callback(Some(Arc::new(move |challenge, _call, _auth_server| {
+        let (host, sign_in) = (host.clone(), sign_in.clone());
+        Box::pin(async move {
+            let error = challenge.error.as_deref();
+            // Any other challenge keeps its error.
+            if !matches!(error, Some("insufficient_user_authentication" | "insufficient_scope")) {
+                return Ok(None);
+            }
+            let new_token = sign_in(challenge.acr_values, challenge.max_age, challenge.scope).await?;
+            Ok(Some(Arc::new(BearerAuthenticator::new(&host, new_token)?) as Arc<dyn Authenticator>))
+        })
+    })));
+    Ok(Client::new(Box::new(authenticator), None))
+}
+```
+
+Calls that meet the same challenge at the same time wait for one run of the callback and share its answer, and the time it takes does not count against the timeout of the call. An error it raises reaches the caller. A call is sent again once at most, and never when its body can be sent only once or when it carries its own `Authorization` header. When the API later refuses the new credentials with 401 and the callback returns nothing, the authenticator goes back to its own. The callback must not use the client it answers for.
+
+### Client-initiated backchannel authentication (CIBA)
+
+With CIBA the user approves a sign-in on another device, such as a phone, while the call waits. The SDK has no authenticator for it, because an OpenAPI document cannot describe it, but a challenge callback is enough to build one. The callback below asks the authorization server to contact the user, then polls the token endpoint at the pace the server sets and returns the new token. Set it on the authenticator as in the section above. The client it is given posts forms over the transport of the SDK, with its proxy, TLS and timeout settings, sends each form once and raises the OAuth 2 server error for a refusal. The recipe waits through the call, so a test can replace the wait.
+
+```rust file
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::time::Duration;
+
+use petstore::auth::{
+    AuthServerClient, AuthenticationChallenge, Authenticator, BearerAuthenticator, ChallengeCallback,
+};
+use petstore::{CallInfo, Error, JsonValue};
+
+struct BackchannelSignIn {
+    host: String,
+    backchannel_url: String,
+    token_url: String,
+    client_id: String,
+    client_secret: String,
+    login_hint: String,
+}
+
+impl BackchannelSignIn {
+    fn callback(self) -> ChallengeCallback {
+        let sign_in = Arc::new(self);
+        Arc::new(move |challenge, call, auth_server| {
+            let sign_in = sign_in.clone();
+            Box::pin(async move { Ok(sign_in.answer(challenge, call, auth_server).await?) })
+        })
+    }
+
+    async fn answer(
+        &self,
+        challenge: AuthenticationChallenge,
+        call: CallInfo,
+        auth_server: AuthServerClient,
+    ) -> Result<Option<Arc<dyn Authenticator>>, Error> {
+        // Any other challenge keeps its error.
+        if challenge.error.as_deref() != Some("insufficient_user_authentication") {
+            return Ok(None);
+        }
+
+        // Ask the authorization server to contact the user.
+        let mut request = HashMap::from([
+            ("client_id".to_string(), self.client_id.clone()),
+            ("client_secret".to_string(), self.client_secret.clone()),
+            ("login_hint".to_string(), self.login_hint.clone()),
+            ("scope".to_string(), "openid".to_string()),
+            ("binding_message".to_string(), format!("Approve {}", call.operation_id)),
+        ]);
+        if let Some(acr_values) = challenge.acr_values {
+            request.insert("acr_values".to_string(), acr_values);
+        }
+        let started = auth_server.post_form(&self.backchannel_url, &request).await?;
+
+        // Poll the token endpoint until the user has answered.
+        let text = |value: Option<&JsonValue>| value.and_then(JsonValue::as_str).unwrap_or_default().to_string();
+        let poll = HashMap::from([
+            ("grant_type".to_string(), "urn:openid:params:grant-type:ciba".to_string()),
+            ("auth_req_id".to_string(), text(started.get("auth_req_id"))),
+            ("client_id".to_string(), self.client_id.clone()),
+            ("client_secret".to_string(), self.client_secret.clone()),
+        ]);
+        let interval = started.get("interval").and_then(JsonValue::as_i64);
+        let mut interval = interval.and_then(|seconds| u64::try_from(seconds).ok()).unwrap_or(5);
+        loop {
+            call.clock.sleep(Duration::from_secs(interval)).await;
+            let refusal = match auth_server.post_form(&self.token_url, &poll).await {
+                Ok(token) => {
+                    let new_token = text(token.get("access_token"));
+                    return Ok(Some(Arc::new(BearerAuthenticator::new(&self.host, new_token)?)));
+                }
+                Err(Error::OAuth2Server(refusal)) => refusal,
+                Err(error) => return Err(error),
+            };
+            let code = refusal.code().unwrap_or_default();
+            if code == "slow_down" {
+                // The server asks for five more seconds between two polls.
+                interval += 5;
+            } else if code == "expired_token" {
+                // The user did not answer in time, so the caller gets the error of the API.
+                return Ok(None);
+            } else if code != "authorization_pending" {
+                // Any other refusal, such as access_denied, reaches the caller.
+                return Err(Error::OAuth2Server(refusal));
+            }
+        }
+    }
+}
+```
 
 ### Request id
 

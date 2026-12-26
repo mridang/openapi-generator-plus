@@ -4,6 +4,7 @@ package {{invokerPackage}}.auth.oauth;
 
 import {{invokerPackage}}.SecretString;
 import {{invokerPackage}}.ApiClient;
+import {{invokerPackage}}.auth.BaseAuthenticator;
 import {{invokerPackage}}.auth.HttpAwareAuthenticator;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -27,7 +28,7 @@ import javax.annotation.Nullable;
  *   <li>Use the authenticator normally</li>
  * </ol>
  */
-public class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator {
+public class OAuth2ImplicitAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator {
 
     private final String       host;
     private final String       clientId;

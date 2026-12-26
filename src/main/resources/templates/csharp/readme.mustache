@@ -102,11 +102,35 @@ TransportOptions transport = TransportOptions.Builder()
 
 ### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again unless a challenge callback gives new credentials, and a call that carries its own `Authorization` header is never sent again.
 
 ### Saving and revoking a token
 
 An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `SetTokenListener` hands you after every grant and refresh, and give it to `RestoreToken` before the first call. `SetTokenParams` adds parameters such as `audience` to every token request. `RevokeTokenAsync` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
+### Step-up authentication
+
+{{{challenges.stepUpText}}}
+
+```csharp file
+using {{packageName}};
+using {{packageName}}.Auth;
+
+{{>recipes/step_up}}
+```
+
+{{{challenges.limitsText}}}
+
+### Client-initiated backchannel authentication (CIBA)
+
+{{{challenges.cibaText}}}
+
+```csharp file
+using {{packageName}}.Auth;
+using {{packageName}}.Errors;
+
+{{>recipes/backchannel_sign_in}}
+```
 
 ### Request id
 

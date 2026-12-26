@@ -1,0 +1,56 @@
+fun backchannelSignIn(
+    host: String,
+    backchannelUrl: String,
+    tokenUrl: String,
+    clientId: String,
+    clientSecret: String,
+    loginHint: String,
+): ChallengeCallback =
+    callback@{ challenge, call, authServer ->
+        // Any other challenge keeps its error.
+        if (challenge.error != "insufficient_user_authentication") {
+            return@callback null
+        }
+
+        // Ask the authorization server to contact the user.
+        val request =
+            mutableMapOf(
+                "client_id" to clientId,
+                "client_secret" to clientSecret,
+                "login_hint" to loginHint,
+                "scope" to "openid",
+                "binding_message" to "Approve ${call.operationId}",
+            )
+        challenge.acrValues?.let { request["acr_values"] = it }
+        val started = authServer.postForm(backchannelUrl, request)
+
+        // Poll the token endpoint until the user has answered.
+        val poll =
+            mapOf(
+                "grant_type" to "urn:openid:params:grant-type:ciba",
+                "auth_req_id" to started["auth_req_id"].toString(),
+                "client_id" to clientId,
+                "client_secret" to clientSecret,
+            )
+        var interval = (started["interval"] as? Number)?.toInt() ?: 5
+        var token: Map<String, Any?>? = null
+        while (token == null) {
+            call.clock.sleep(interval.seconds)
+            try {
+                token = authServer.postForm(tokenUrl, poll)
+            } catch (refusal: OAuth2ServerException) {
+                val code = refusal.code
+                if (code == "slow_down") {
+                    // The server asks for five more seconds between two polls.
+                    interval += 5
+                } else if (code == "expired_token") {
+                    // The user did not answer in time, so the caller gets the error of the API.
+                    return@callback null
+                } else if (code != "authorization_pending") {
+                    // Any other refusal, such as access_denied, reaches the caller.
+                    throw refusal
+                }
+            }
+        }
+        BearerAuthenticator(host, token["access_token"].toString())
+    }

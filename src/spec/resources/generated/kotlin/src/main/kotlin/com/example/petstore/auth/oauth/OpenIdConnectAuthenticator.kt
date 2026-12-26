@@ -13,6 +13,7 @@ import com.example.petstore.ApiClient
 import com.example.petstore.Clock
 import com.example.petstore.ResponseHeaders
 import com.example.petstore.SystemClock
+import com.example.petstore.auth.BaseAuthenticator
 import com.example.petstore.auth.HttpAwareAuthenticator
 import com.example.petstore.errors.ApiException
 import com.example.petstore.errors.OAuth2TokenException
@@ -81,7 +82,8 @@ open class OpenIdConnectAuthenticator(
     private val clientSecret: String,
     private val redirectUri: String,
     scopes: List<String>,
-) : HttpAwareAuthenticator {
+) : BaseAuthenticator(),
+    HttpAwareAuthenticator {
     /** OpenID Connect Core 3.1.2.1: the scope parameter must contain `openid`. */
     private val scopes: List<String> = listOf("openid") + scopes.filter { it != "openid" }
 

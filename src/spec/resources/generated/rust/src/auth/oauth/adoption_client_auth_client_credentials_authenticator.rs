@@ -146,6 +146,10 @@ impl crate::auth::Authenticator for AdoptionClientAuthClientCredentialsAuthentic
         self.0.accept_challenge(www_authenticate)
     }
 
+    fn challenge_responder(&self) -> Option<std::sync::Arc<crate::auth::ChallengeResponder>> {
+        self.0.challenge_responder()
+    }
+
     fn as_http_aware_mut(&mut self) -> Option<&mut dyn crate::auth::HttpAwareAuthenticator> {
         self.0.as_http_aware_mut()
     }

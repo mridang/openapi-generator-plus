@@ -4,6 +4,7 @@
 #[non_exhaustive] struct petstore::CallOutcome<'a>
 #[non_exhaustive] struct petstore::RetryInfo<'a>
 #[non_exhaustive] struct petstore::SecurityRequirement
+#[non_exhaustive] struct petstore::auth::AuthenticationChallenge
 async fn petstore::ApiStreamResponse::read_bounded(self, usize) -> petstore::ApiHttpResponse
 async fn petstore::BodySource::open(&self) -> Result<(petstore::body_source::BodyChunks, Option<u64>)>
 async fn petstore::ByteStream::read_all(&mut self) -> Result<Vec<u8>, Box<dyn Error + Send + Sync>>
@@ -439,6 +440,7 @@ async fn petstore::api::TasksApi::get_current_task(&self, Option<&petstore::api:
 async fn petstore::api::TasksApi::get_current_task_as_request(&self, Option<&petstore::api::options::GetCurrentTaskOptions>) -> Result<petstore::BuiltRequest, petstore::errors::Error>
 async fn petstore::api::TasksApi::get_current_task_with_http_info(&self, Option<&petstore::api::options::GetCurrentTaskOptions>) -> Result<petstore::ApiResult<petstore::models::Task>, petstore::errors::Error>
 async fn petstore::api::TasksApi::get_current_task_with_streaming_response(&self, Option<&petstore::api::options::GetCurrentTaskOptions>) -> Result<petstore::ByteStream, petstore::errors::Error>
+async fn petstore::auth::AuthServerClient::post_form(&self, &str, &HashMap<String, String>) -> Result<HashMap<String, petstore::JsonValue>, petstore::errors::Error>
 async fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::exchange_code(&self, &str) -> Result<(), Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::restore_token(&self, petstore::auth::oauth::OAuth2Token)
 async fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::revoke_token(&self, &str) -> Result<(), Box<dyn Error + Send + Sync>>
@@ -1664,6 +1666,15 @@ field petstore::api_client::RequestOptions::max_retries: Option<u32>
 field petstore::api_client::RequestOptions::no_default_headers: bool
 field petstore::api_client::RequestOptions::no_redirect: bool
 field petstore::api_client::RequestOptions::omit_default_headers: Vec<String>
+field petstore::auth::AuthenticationChallenge::acr_values: Option<String>
+field petstore::auth::AuthenticationChallenge::error: Option<String>
+field petstore::auth::AuthenticationChallenge::error_description: Option<String>
+field petstore::auth::AuthenticationChallenge::max_age: Option<u32>
+field petstore::auth::AuthenticationChallenge::parameters: HashMap<String, String>
+field petstore::auth::AuthenticationChallenge::raw_header: String
+field petstore::auth::AuthenticationChallenge::realm: Option<String>
+field petstore::auth::AuthenticationChallenge::scheme: String
+field petstore::auth::AuthenticationChallenge::scope: Option<String>
 field petstore::auth::oauth::DeviceAuthorization::device_code: String
 field petstore::auth::oauth::DeviceAuthorization::expires_in: u64
 field petstore::auth::oauth::DeviceAuthorization::interval: u64
@@ -2255,8 +2266,10 @@ fn petstore::Authenticator::accept_challenge(&self, &str) -> bool (provided)
 fn petstore::Authenticator::as_http_aware_mut(&mut self) -> Option<&mut dyn petstore::auth::HttpAwareAuthenticator> (provided)
 fn petstore::Authenticator::auth_headers<'a>(self: &'a Self) -> Pin<Box<dyn Future<Output = HashMap<String, String>> + Send + 'a>>
 fn petstore::Authenticator::challenge_authorization(&self, &str, &str) -> Option<String> (provided)
+fn petstore::Authenticator::challenge_responder(&self) -> Option<Arc<petstore::auth::ChallengeResponder>> (provided)
 fn petstore::Authenticator::cookie_order(&self) -> Vec<String> (provided)
 fn petstore::Authenticator::cookie_params(&self) -> HashMap<String, String> (provided)
+fn petstore::Authenticator::current_credentials(&self) -> Option<Arc<dyn petstore::Authenticator>> (provided)
 fn petstore::Authenticator::host(&self) -> &str
 fn petstore::Authenticator::inject_api_client(&self, Arc<dyn petstore::ApiClient>) (provided)
 fn petstore::Authenticator::invalidate_access_token<'a>(self: &'a Self) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> (provided)
@@ -4090,15 +4103,21 @@ fn petstore::api_client::RequestOptions::omit_default_headers(self, &[&str]) -> 
 fn petstore::api_client::ordered_multipart_part(petstore::api_client::MultipartValue, usize, &[petstore::api_client::PartEncoding], Option<&petstore::api_client::PartEncoding>) -> petstore::api_client::MultipartValue
 fn petstore::auth::AdminBasicAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ApiKeyAuthenticator::new(&str, &str, impl Into<petstore::SecretString>, petstore::auth::ApiKeyLocation) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::ApiKeyAuthenticator::set_challenge_callback(&self, Option<petstore::auth::ChallengeCallback>)
 fn petstore::auth::ApiKeyAuthenticator::with_key_provider(&str, &str, petstore::auth::ApiKeyProvider, petstore::auth::ApiKeyLocation) -> Self
 fn petstore::auth::ApiKeyHeaderAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ApiKeyQueryAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ApiKeySchemeAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::ArchiveDigestAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::AuthServerClient::new(Arc<dyn petstore::ApiClient>) -> Self
+fn petstore::auth::AuthenticationChallenge::parse(&str) -> Vec<Self>
 fn petstore::auth::BasicAuthenticator::new(&str, &str, impl Into<petstore::SecretString>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::BasicAuthenticator::set_challenge_callback(&self, Option<petstore::auth::ChallengeCallback>)
 fn petstore::auth::BearerAuthenticator::new(&str, impl Into<petstore::SecretString>) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::BearerAuthenticator::set_challenge_callback(&self, Option<petstore::auth::ChallengeCallback>)
 fn petstore::auth::BearerAuthenticator::with_token_provider(&str, petstore::auth::TokenProvider) -> Self
 fn petstore::auth::DigestAuthenticator::new(&str, &str, &str) -> Result<Self, petstore::errors::ConfigurationException>
+fn petstore::auth::DigestAuthenticator::set_challenge_callback(&self, Option<petstore::auth::ChallengeCallback>)
 fn petstore::auth::DigestAuthenticator::with_cnonce(self, &str) -> Self
 fn petstore::auth::HttpAwareAuthenticator::set_api_client(&mut self, Arc<dyn petstore::ApiClient>)
 fn petstore::auth::InternalApiKeyAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
@@ -4116,19 +4135,24 @@ fn petstore::auth::oauth::LegacyAuthPasswordAuthenticator::new(&str, Option<&str
 fn petstore::auth::oauth::MachineAuthClientCredentialsAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::build_authorization_url(&self, &str) -> String
 fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::new(&str, &str, &str, &str, &str, &str, Vec<String>, &str) -> Self
+fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::set_challenge_callback(&self, Option<petstore::auth::ChallengeCallback>)
 fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::set_token_listener(&self, Option<petstore::auth::oauth::TokenListener>)
 fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::set_token_params(&self, HashMap<String, String>)
 fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::new(&str, &str, &str, &str, Vec<String>) -> Self
+fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::set_challenge_callback(&self, Option<petstore::auth::ChallengeCallback>)
 fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::set_token_listener(&self, Option<petstore::auth::oauth::TokenListener>)
 fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::set_token_params(&self, HashMap<String, String>)
 fn petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator::with_client_auth_method(self, petstore::auth::oauth::ClientAuthMethod) -> Self
 fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::new(&str, &str, &str, &str, Vec<String>, &str) -> Self
+fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::set_challenge_callback(&self, Option<petstore::auth::ChallengeCallback>)
 fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::set_token_listener(&self, Option<petstore::auth::oauth::TokenListener>)
 fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::set_token_params(&self, HashMap<String, String>)
 fn petstore::auth::oauth::OAuth2ImplicitAuthenticator::build_authorization_url(&self, &str) -> String
 fn petstore::auth::oauth::OAuth2ImplicitAuthenticator::new(&str, &str, &str, Vec<String>) -> Self
 fn petstore::auth::oauth::OAuth2ImplicitAuthenticator::set_access_token(&self, &str) -> Result<(), petstore::errors::ConfigurationException>
+fn petstore::auth::oauth::OAuth2ImplicitAuthenticator::set_challenge_callback(&self, Option<petstore::auth::ChallengeCallback>)
 fn petstore::auth::oauth::OAuth2PasswordAuthenticator::new(&str, &str, &str, &str, &str, &str, Vec<String>, &str) -> Self
+fn petstore::auth::oauth::OAuth2PasswordAuthenticator::set_challenge_callback(&self, Option<petstore::auth::ChallengeCallback>)
 fn petstore::auth::oauth::OAuth2PasswordAuthenticator::set_token_listener(&self, Option<petstore::auth::oauth::TokenListener>)
 fn petstore::auth::oauth::OAuth2PasswordAuthenticator::set_token_params(&self, HashMap<String, String>)
 fn petstore::auth::oauth::OAuth2PasswordAuthenticator::with_client_auth_method(self, petstore::auth::oauth::ClientAuthMethod) -> Self
@@ -4141,6 +4165,7 @@ fn petstore::auth::oauth::OAuth2TokenManager::set_token_listener(&self, Option<p
 fn petstore::auth::oauth::OAuth2TokenManager::set_token_params(&self, HashMap<String, String>)
 fn petstore::auth::oauth::OAuth2TokenManager::stop(&self)
 fn petstore::auth::oauth::OpenIdConnectAuthenticator::new(&str, &str, &str, &str, &str, Vec<String>) -> Self
+fn petstore::auth::oauth::OpenIdConnectAuthenticator::set_challenge_callback(&self, Option<petstore::auth::ChallengeCallback>)
 fn petstore::auth::oauth::OpenIdConnectAuthenticator::set_token_listener(&self, Option<petstore::auth::oauth::TokenListener>)
 fn petstore::auth::oauth::OpenIdConnectAuthenticator::set_token_params(&self, HashMap<String, String>)
 fn petstore::auth::oauth::PartnerAuthClientCredentialsAuthenticator::new(&str, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationException>
@@ -5226,6 +5251,8 @@ impl Clone for petstore::api_client::PartEncoding
 impl Clone for petstore::api_client::RequestBody
 impl Clone for petstore::api_client::RequestOptions
 impl Clone for petstore::auth::ApiKeyLocation
+impl Clone for petstore::auth::AuthServerClient
+impl Clone for petstore::auth::AuthenticationChallenge
 impl Clone for petstore::auth::oauth::ClientAuthMethod
 impl Clone for petstore::auth::oauth::DeviceAuthorization
 impl Clone for petstore::auth::oauth::OAuth2Token
@@ -5252,6 +5279,8 @@ impl Clone for petstore::errors::NotFoundException
 impl Clone for petstore::errors::NotImplementedException
 impl Clone for petstore::errors::NotImplementedModelException
 impl Clone for petstore::errors::OAuth2AuthorizationCodeException
+impl Clone for petstore::errors::OAuth2ServerException
+impl Clone for petstore::errors::OAuth2TokenException
 impl Clone for petstore::errors::PaginationException
 impl Clone for petstore::errors::PayloadTooLargeException
 impl Clone for petstore::errors::PaymentRequiredException
@@ -5737,6 +5766,7 @@ impl Debug for petstore::auth::ApiKeyLocation
 impl Debug for petstore::auth::ApiKeyQueryAuthenticator
 impl Debug for petstore::auth::ApiKeySchemeAuthenticator
 impl Debug for petstore::auth::ArchiveDigestAuthenticator
+impl Debug for petstore::auth::AuthenticationChallenge
 impl Debug for petstore::auth::BasicAuthenticator
 impl Debug for petstore::auth::BearerAuthenticator
 impl Debug for petstore::auth::DigestAuthenticator
@@ -6610,6 +6640,7 @@ impl Eq for petstore::SecretString
 impl Eq for petstore::SecurityRequirement
 impl Eq for petstore::StreamOptions
 impl Eq for petstore::auth::ApiKeyLocation
+impl Eq for petstore::auth::AuthenticationChallenge
 impl Eq for petstore::auth::oauth::ClientAuthMethod
 impl Eq for petstore::auth::oauth::DeviceAuthorization
 impl Eq for petstore::auth::oauth::OAuth2Token
@@ -7182,6 +7213,7 @@ impl PartialEq for petstore::api::options::OptionsMemoResponseHeaders
 impl PartialEq for petstore::api::options::PatchMemoResponseHeaders
 impl PartialEq for petstore::api::options::SubmitTicketResponseHeaders
 impl PartialEq for petstore::auth::ApiKeyLocation
+impl PartialEq for petstore::auth::AuthenticationChallenge
 impl PartialEq for petstore::auth::oauth::ClientAuthMethod
 impl PartialEq for petstore::auth::oauth::DeviceAuthorization
 impl PartialEq for petstore::auth::oauth::OAuth2Token
@@ -7491,6 +7523,7 @@ impl StructuralPartialEq for petstore::api::options::OptionsMemoResponseHeaders
 impl StructuralPartialEq for petstore::api::options::PatchMemoResponseHeaders
 impl StructuralPartialEq for petstore::api::options::SubmitTicketResponseHeaders
 impl StructuralPartialEq for petstore::auth::ApiKeyLocation
+impl StructuralPartialEq for petstore::auth::AuthenticationChallenge
 impl StructuralPartialEq for petstore::auth::oauth::ClientAuthMethod
 impl StructuralPartialEq for petstore::auth::oauth::DeviceAuthorization
 impl StructuralPartialEq for petstore::auth::oauth::OAuth2Token
@@ -8849,8 +8882,10 @@ struct petstore::auth::ApiKeyHeaderAuthenticator(_)
 struct petstore::auth::ApiKeyQueryAuthenticator(_)
 struct petstore::auth::ApiKeySchemeAuthenticator(_)
 struct petstore::auth::ArchiveDigestAuthenticator(_)
+struct petstore::auth::AuthServerClient
 struct petstore::auth::BasicAuthenticator
 struct petstore::auth::BearerAuthenticator
+struct petstore::auth::ChallengeResponder
 struct petstore::auth::DigestAuthenticator
 struct petstore::auth::InternalApiKeyAuthenticator(_)
 struct petstore::auth::PetStoreBasicAuthenticator(_)
@@ -9147,6 +9182,7 @@ type petstore::ClientTrait::Store: petstore::api::StoreApiTrait
 type petstore::ClientTrait::Tasks: petstore::api::TasksApiTrait
 type petstore::ContentDecoder = Arc<dyn Fn(&[u8]) -> Result<Vec<u8>> + Send + Sync>
 type petstore::auth::ApiKeyProvider = Arc<dyn Fn() -> Result<String, Box<dyn Error + Send + Sync>> + Send + Sync>
+type petstore::auth::ChallengeCallback = Arc<dyn Fn(petstore::auth::AuthenticationChallenge, petstore::CallInfo, petstore::auth::AuthServerClient) -> Pin<Box<dyn Future<Output = Result<Option<Arc<dyn petstore::Authenticator>>, Box<dyn Error + Send + Sync>>> + Send>> + Send + Sync>
 type petstore::auth::TokenProvider = Arc<dyn Fn() -> Result<String, Box<dyn Error + Send + Sync>> + Send + Sync>
 type petstore::auth::oauth::TokenListener = Arc<dyn Fn(petstore::auth::oauth::OAuth2Token) -> Pin<Box<dyn Future<Output = Result<(), Box<dyn Error + Send + Sync>>> + Send>> + Send + Sync>
 type petstore::body_source::BodyChunks = Pin<Box<dyn futures_core::Stream<Item = Result<bytes::Bytes>> + Send>>

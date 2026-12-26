@@ -11,22 +11,10 @@
 
 package petstore
 
+import "petstore/pkg/auth"
+
 // Authenticator is the interface for providing authentication credentials to
 // the API client. Implementations supply the API host URL and authorization
-// headers.
-type Authenticator interface {
-	/* Host returns the base URL of the API. */
-	Host() string
-
-	/* AuthHeaders returns the authentication headers to include in every
-	 * request, keyed by header name. */
-	AuthHeaders() map[string]string
-
-	/* QueryParams returns query parameters to include for authentication,
-	 * keyed by parameter name. */
-	QueryParams() map[string]string
-
-	/* CookieParams returns cookie parameters to include for authentication,
-	 * keyed by cookie name. */
-	CookieParams() map[string]string
-}
+// headers. It is the interface of the auth package, which the challenge callback
+// names too.
+type Authenticator = auth.Authenticator

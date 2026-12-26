@@ -91,7 +91,10 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator
             wanted.containsAll(configured))) {
       return this;
     }
-    return OAuth2PasswordAuthenticator._scoped(this, scopes);
+    return sharingChallenges(
+      OAuth2PasswordAuthenticator._scoped(this, scopes),
+      this,
+    );
   }
 
   @override

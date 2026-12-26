@@ -56,9 +56,18 @@ module Petstore::Client
       # A call as it stands before the call hook starts: its full URL, the headers
       # every attempt is built from, its credential, the headers of the caller, the
       # default headers it leaves out, the body with the per-call raw body merged
-      # in, and the name of the header that carries the attempt number.
-      PreparedCall = Struct.new(:url, :headers, :auth, :own_headers, :omitted, :merged_body, :attempt_header)
-      private_constant :CallDescription, :PreparedCall
+      # in, and the name of the header that carries the attempt number. +credentials+
+      # are those whose headers the next send carries, which a challenge callback may
+      # replace, and +challenged+ is set when there is such a callback.
+      PreparedCall = Struct.new(:url, :headers, :auth, :own_headers, :omitted, :merged_body, :attempt_header,
+                                :credentials, :challenged)
+
+      # The authenticator of a call whose challenge callback is set, and the state it
+      # was sent in: the +configured+ authenticator of the call, which may be the
+      # composite of several, the +responder+ of the callback, the credentials the
+      # callback had +given+ and the number of its finished +runs+.
+      ChallengedCall = Data.define(:configured, :responder, :given, :runs)
+      private_constant :CallDescription, :PreparedCall, :ChallengedCall
 
       # The methods a +request+ call accepts.
       REQUEST_METHODS = 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS, TRACE'.split(', ').freeze
@@ -196,10 +205,15 @@ module Petstore::Client
         # A 401 to the caller's own Authorization says nothing about the
         # authenticator's credential, so nothing is renewed and nothing is sent again.
         # @type var renewable_auth: untyped
-        renewable_auth = call.own_headers.keys.any? { |name| name.casecmp?('Authorization') } ? nil : call.auth
+        renewable_auth = nil
+        challenged = nil
+        if call.own_headers.keys.none? { |name| name.casecmp?('Authorization') }
+          renewable_auth = call.auth
+          challenged = call.challenged
+        end
         # The number of the attempt under way. It starts again at 1 in the replay after a 401.
         attempt = 1
-        request_headers = authenticated_headers(attempt_headers(call, attempt), call.auth, method, url, call.own_headers)
+        request_headers = authenticated_headers(attempt_headers(call, attempt), call, method)
         # The hook starts once per call, right after the trace context is in the
         # headers, and may edit them. Every retry and replay is a fresh request
         # whose headers are rebuilt, so what the hook changed is kept as a delta
@@ -209,8 +223,9 @@ module Petstore::Client
         # @type var observer: untyped
         observer = nil
         before = nil
+        called_operation = spec_operation_id || operation_id || self.class.name.to_s
         if call_hook
-          info = call_info_of(method, url, spec_operation_id || operation_id || self.class.name.to_s, url_template, metadata)
+          info = call_info_of(method, url, called_operation, url_template, metadata)
           before = request_headers.dup
           observer = call_hook.start(info, request_headers)
         end
@@ -228,11 +243,10 @@ module Petstore::Client
           # rebuilt from the same inputs.
           sent_headers = request_headers
           retries = 0
-          fresh_headers = lambda do |replay = false|
+          fresh_headers = lambda do |replay = false, keep_hooked = false|
             retries += 1 unless replay
             attempt = replay ? 1 : attempt + 1
-            sent_headers = rebuilt_headers(attempt_headers(call, attempt), call.auth, serialized_body.nil?, hook_delta, replay,
-                                           method, url, call.own_headers)
+            sent_headers = rebuilt_headers(attempt_headers(call, attempt), call, serialized_body.nil?, hook_delta, keep_hooked || !replay, method)
             sent_headers['Content-Encoding'] = 'gzip' if compressed
             sent_headers
           end
@@ -253,7 +267,25 @@ module Petstore::Client
           sent_at = ::Petstore::Client.clock_of(@api_client).monotonic
           response = send_call(stream, method, url, request_headers, compressed || serialized_body, fresh_headers, call_options)
           call_options = call_options.except(:plain_body) unless compressed
-          if response.status_code == 401 && renewable_auth.respond_to?(:invalidate_access_token) && replayable_body?(serialized_body)
+          answered = nil
+          if challenged
+            # A challenge callback is asked first (D1124), and a call is sent
+            # again once at most. An error it raises closes the refused stream.
+            asked_at = ::Petstore::Client.clock_of(@api_client).monotonic
+            given = closing_on_error(stream ? response : nil) do
+              answered_by_callback?(challenged, response, serialized_body,
+                                    call_info_of(method, url, called_operation, url_template, metadata))
+            end
+            # A person may have had to answer, so the wait is no part of the time of the call.
+            sent_at += ::Petstore::Client.clock_of(@api_client).monotonic - asked_at
+            answered = closing_on_error(stream ? response : nil) { answered_headers(call, challenged, fresh_headers) } if given
+          end
+          if answered
+            # The refused response is closed unread before the replay.
+            response.close if stream
+            response = send_call(stream, method, url, answered, compressed || serialized_body, fresh_headers,
+                                 replay_options(call_options, sent_at, retries))
+          elsif response.status_code == 401 && renewable_auth.respond_to?(:invalidate_access_token) && replayable_body?(serialized_body)
             # A revoked or rotated token keeps failing while it is cached. Drop it,
             # obtain a new one (a refresh grant first) and replay the request
             # once. A body that cannot be replayed (a single-use stream, or a
@@ -583,6 +615,11 @@ module Petstore::Client
         # A per-call credential that needs HTTP (an OAuth2 token exchange, a discovery
         # request) is handed the API's client here, as the client-level one is at construction.
         effective_auth.api_client = @api_client if effective_auth.is_a?(::Petstore::Client::Auth::HttpAwareAuthenticator)
+        # The credentials a challenge callback gave are sent in place of their
+        # authenticator, and everything below looks at those. The state is noted
+        # before they are read.
+        challenged = challenged_call(effective_auth)
+        effective_auth = current_credentials(effective_auth) if challenged
         effective_auth&.query_params&.each { |k, v| query_params[k] = v }
 
         query_string = build_query_string(query_params)
@@ -605,7 +642,7 @@ module Petstore::Client
         merge_call_headers(headers, call_headers) if call_headers
         add_idempotency_key(headers, method, omitted)
         PreparedCall.new(url, headers, effective_auth, call_headers || {}, omitted, merged_body,
-                         attempt_header_for(headers, omitted))
+                         attempt_header_for(headers, omitted), effective_auth, challenged)
       end
 
       # The headers every attempt is built from, with the number of this attempt
@@ -665,7 +702,7 @@ module Petstore::Client
           header_params['Last-Event-ID'] = last_event_id unless last_event_id.empty?
         end
         prepared = prepare_call(method, path, query_params, header_params, body, accepts, content_type, call.auth, raw_body, options)
-        headers = authenticated_headers(attempt_headers(prepared, 1), prepared.auth, method, prepared.url, prepared.own_headers)
+        headers = authenticated_headers(attempt_headers(prepared, 1), prepared, method)
         serialized_body, compressed = encode_body(prepared, headers, body, content_type, raw_body)
         if serialized_body.is_a?(Hash) || serialized_body.is_a?(::Petstore::Client::ValueSerializer::OrderedParts)
           client = @api_client
@@ -791,27 +828,100 @@ module Petstore::Client
         )
       end
 
-      # The request headers: +base_headers+ plus what +effective_auth+ adds
-      # (its headers and cookies) and the trace context, as a new Hash.
-      def authenticated_headers(base_headers, effective_auth, method, url, own_headers)
-        headers = credentialed_headers(base_headers, effective_auth, method, url, own_headers)
+      # The authenticator of a call that has a challenge callback, with its state now,
+      # or nil when it has none. Of a composite it is the first part that has one.
+      def challenged_call(configured)
+        parts = configured.is_a?(::Petstore::Client::Auth::AllOfAuthenticator) ? configured.__send__(:parts) : [configured]
+        parts.each do |part|
+          responder = challenge_responder_of(part)
+          next unless responder&.active?
+
+          runs = responder.runs
+          return ChallengedCall.new(configured: configured, responder: responder, given: responder.given, runs: runs)
+        end
+        nil
+      end
+
+      def challenge_responder_of(authenticator)
+        authenticator.__send__(:challenge_responder) if authenticator.is_a?(::Petstore::Client::Auth::BaseAuthenticator)
+      end
+
+      # The credentials to send now: those a challenge callback gave in place of
+      # their authenticator.
+      def current_credentials(configured)
+        return ::Petstore::Client::Auth::AllOfAuthenticator.of(configured.__send__(:parts).map { |part| current_credentials(part) }) if configured.is_a?(::Petstore::Client::Auth::AllOfAuthenticator)
+
+        # @type var given: untyped
+        given = challenge_responder_of(configured)&.given
+        given.api_client = @api_client if given.is_a?(::Petstore::Client::Auth::HttpAwareAuthenticator)
+        given || configured
+      end
+
+      # Gives the challenge of a refused call to the callback of its authenticator.
+      # True when there are new credentials to send the call with once more; false
+      # leaves the response as the answer of a client without a callback.
+      def answered_by_callback?(challenged, response, body, info)
+        status = response.status_code
+        return false unless [401, 403].include?(status)
+
+        responder = challenged.responder
+        # A server may send one line per scheme, so every line is read, joined as one value.
+        challenge = responder.to_answer(response.headers.get_fields('WWW-Authenticate').join(', '))
+        if challenge && replayable_body?(body)
+          auth_server = ::Petstore::Client::Auth::AuthServerClient.new(@api_client)
+          return true if responder.answer(challenge, info, auth_server, challenged.runs)
+        end
+        refused = challenged.given
+        responder.forget(refused) if status == 401 && refused
+        false
+      end
+
+      # The headers of the call with the credentials a challenge callback gave, or nil
+      # when they cannot be read, which leaves the refused response as the answer.
+      def answered_headers(call, challenged, fresh_headers)
+        call.credentials = current_credentials(challenged.configured)
+        fresh_headers.call(true, true)
+      rescue ::Petstore::Client::Errors::OpenAPIException
+        call.credentials = call.auth
+        nil
+      end
+
+      # Runs the block, and closes +response+, when there is one, if the block does
+      # not end: nobody else can close a stream that the caller never gets.
+      def closing_on_error(response)
+        ended = false
+        result = yield
+        ended = true
+        result
+      ensure
+        response&.close unless ended
+      end
+
+      # The request headers: +base_headers+ plus what the credentials of the call
+      # add (their headers and cookies) and the trace context, as a new Hash.
+      def authenticated_headers(base_headers, call, method)
+        headers = credentialed_headers(base_headers, call, method)
         ::Petstore::Client::TraceContextUtil.inject_trace_context(headers)
         headers
       end
 
-      # +base_headers+ plus what +effective_auth+ adds (its headers and cookies),
-      # as a new Hash. A digest authenticator answers its remembered challenge
-      # for this method and request target (D192), once it has one.
-      def credentialed_headers(base_headers, effective_auth, method, url, own_headers)
+      # +base_headers+ plus what the credentials of the call add (their headers and
+      # cookies), as a new Hash. A digest authenticator answers its remembered
+      # challenge for this method and request target (D192), once it has one. New
+      # credentials of a challenge callback replace the headers only: the cookies and
+      # the query of the call stay those of the credentials it was first sent with.
+      def credentialed_headers(base_headers, call, method)
         headers = base_headers.dup
-        headers.merge!(effective_auth.auth_headers) if effective_auth
-        if effective_auth.respond_to?(:accept_challenge)
-          answer = effective_auth.authorization(method.to_s.upcase, request_target_of(url))
+        credentials = call.credentials
+        # They replace a default header of the same name, whatever its casing.
+        credentials&.auth_headers&.each { |name, value| replace_header(headers, name, value) }
+        if credentials.respond_to?(:accept_challenge)
+          answer = credentials.authorization(method.to_s.upcase, request_target_of(call.url))
           headers['Authorization'] = answer unless answer.nil?
         end
         # A header of the caller replaces the one of the authenticator (D21).
-        merge_call_headers(headers, own_headers)
-        cookies = effective_auth&.cookie_params || {}
+        merge_call_headers(headers, call.own_headers)
+        cookies = call.auth&.cookie_params || {}
         unless cookies.empty?
           # RFC 6265 — don't URL-encode cookie name/value; most cookie
           # parsers don't URL-decode, so `=` (base64 padding) would
@@ -835,13 +945,14 @@ module Petstore::Client
 
       # The headers of a retry or of the replay after a 401, built again from the
       # same inputs: the headers of the call, the credentials as they are now
-      # and the trace context, with what the call hook changed put back. A retry
-      # keeps every hook change. A replay carries fresh credentials, so a
-      # header the credentials set replaces a hook header of the same name.
-      def rebuilt_headers(base, effective_auth, no_body, hook_delta, replay, method, url, own_headers)
-        credentialed = credentialed_headers(base, effective_auth, method, url, own_headers)
+      # and the trace context, with what the call hook changed put back. A retry,
+      # and the replay with the credentials of a challenge callback, keeps every hook
+      # change (+hook_wins+). The replay with a renewed token does not: a header the
+      # credentials set replaces a hook header of the same name.
+      def rebuilt_headers(base, call, no_body, hook_delta, hook_wins, method)
+        credentialed = credentialed_headers(base, call, method)
         credential_names = [] # : Array[String]
-        credential_names = credentialed.keys.reject { |name| credentialed[name] == base[name] } if replay
+        credential_names = credentialed.keys.reject { |name| credentialed[name] == base[name] } unless hook_wins
         ::Petstore::Client::TraceContextUtil.inject_trace_context(credentialed)
         apply_header_delta(credentialed, hook_delta, credential_names) if hook_delta
         credentialed.delete('Content-Type') if no_body
@@ -874,8 +985,8 @@ module Petstore::Client
 
       # Puts a hook's changes onto +headers+, leaving alone the +skip+ names.
       def apply_header_delta(headers, delta, skip)
-        delta[:removed].each { |name| headers.delete(name) unless skip.include?(name) }
-        delta[:set].each { |name, value| headers[name] = value unless skip.include?(name) }
+        delta[:removed].each { |name| headers.delete_if { |existing, _| existing.casecmp?(name) } unless skip.include?(name) }
+        delta[:set].each { |name, value| replace_header(headers, name, value) unless skip.include?(name) }
       end
 
       # The call hook's view of a call: the spec operation id and path template
@@ -1163,10 +1274,13 @@ module Petstore::Client
       def merge_call_headers(headers, extra)
         raise ArgumentError, "Invalid headers: must be a Hash of String names to String values (got #{extra.inspect})" unless extra.is_a?(Hash) && extra.all? { |name, value| name.is_a?(String) && value.is_a?(String) }
 
-        extra.each do |name, value|
-          headers.delete_if { |existing, _| existing.casecmp?(name) }
-          headers[name] = value
-        end
+        extra.each { |name, value| replace_header(headers, name, value) }
+      end
+
+      # Sets one header in place of those of the same name in any casing.
+      def replace_header(headers, name, value)
+        headers.delete_if { |existing, _| existing.casecmp?(name) }
+        headers[name] = value
       end
 
       # The path of +url+ without its scheme, host and query string.

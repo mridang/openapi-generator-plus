@@ -1,0 +1,28 @@
+/// Your own sign-in: it sends the user to the authorization server and returns the new access token.
+type SignIn = Arc<
+    dyn Fn(
+            Option<String>,
+            Option<u32>,
+            Option<String>,
+        ) -> Pin<Box<dyn Future<Output = Result<String, Error>> + Send>>
+        + Send
+        + Sync,
+>;
+
+fn create_step_up_client(host: &str, token: &str, sign_in: SignIn) -> Result<{{clientClassName}}, Error> {
+    let authenticator = BearerAuthenticator::new(host, token)?;
+    let host = host.to_string();
+    authenticator.set_challenge_callback(Some(Arc::new(move |challenge, _call, _auth_server| {
+        let (host, sign_in) = (host.clone(), sign_in.clone());
+        Box::pin(async move {
+            let error = challenge.error.as_deref();
+            // Any other challenge keeps its error.
+            if !matches!(error, Some("insufficient_user_authentication" | "insufficient_scope")) {
+                return Ok(None);
+            }
+            let new_token = sign_in(challenge.acr_values, challenge.max_age, challenge.scope).await?;
+            Ok(Some(Arc::new(BearerAuthenticator::new(&host, new_token)?) as Arc<dyn Authenticator>))
+        })
+    })));
+    Ok({{clientClassName}}::new(Box::new(authenticator), None))
+}

@@ -249,6 +249,7 @@ ApiKeyAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 ApiKeyAuthenticator.getCookieParams(): Record<string, string>
 ApiKeyAuthenticator.getHost(): string
 ApiKeyAuthenticator.getQueryParams(): Record<string, string>
+ApiKeyAuthenticator.setChallengeCallback(callback: ChallengeCallback | null): void
 ApiKeyAuthenticator.toJSON(): Record<string, string>
 ApiKeyHeaderAuthenticator.constructor(host: string, apiKey?: string | SecretString | CredentialProvider)
 ApiKeyLocation.COOKIE = "cookie"
@@ -352,6 +353,20 @@ Audit.static readonly __requiredNullableFields: ReadonlySet<string>
 Audit.static readonly __stringDecimalFields: ReadonlySet<string>
 Audit.static readonly __uuidFields: ReadonlySet<string>
 Audit.with(patch: Partial<Audit>): Audit
+AuthServerClient.constructor(apiClient: ApiClient)
+AuthServerClient.postForm(url: string, fields: Readonly<Record<string, string>>): Promise<Record<string, unknown>>
+AuthenticationChallenge.readonly acrValues: string | null
+AuthenticationChallenge.readonly error: string | null
+AuthenticationChallenge.readonly errorDescription: string | null
+AuthenticationChallenge.readonly maxAge: number | null
+AuthenticationChallenge.readonly parameters: Readonly<Record<string, string | undefined>>
+AuthenticationChallenge.readonly rawHeader: string
+AuthenticationChallenge.readonly realm: string | null
+AuthenticationChallenge.readonly scheme: string
+AuthenticationChallenge.readonly scope: string | null
+AuthenticationChallenge.static parse(header: string): AuthenticationChallenge[]
+AuthenticationChallenge.toJSON(): Record<string, string | null>
+AuthenticationChallenge.toString(): string
 Authenticator.getAuthHeaders(): Record<string, string>
 Authenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 Authenticator.getCookieParams(): Record<string, string>
@@ -365,6 +380,7 @@ BasicAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 BasicAuthenticator.getCookieParams(): Record<string, string>
 BasicAuthenticator.getHost(): string
 BasicAuthenticator.getQueryParams(): Record<string, string>
+BasicAuthenticator.setChallengeCallback(callback: ChallengeCallback | null): void
 BasicAuthenticator.toJSON(): Record<string, string>
 BearerAuthenticator.constructor(host: string, token?: string | SecretString | CredentialProvider)
 BearerAuthenticator.getAuthHeaders(): Record<string, string>
@@ -372,6 +388,7 @@ BearerAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 BearerAuthenticator.getCookieParams(): Record<string, string>
 BearerAuthenticator.getHost(): string
 BearerAuthenticator.getQueryParams(): Record<string, string>
+BearerAuthenticator.setChallengeCallback(callback: ChallengeCallback | null): void
 BearerAuthenticator.toJSON(): Record<string, string>
 BinaryVault.__validate(): void
 BinaryVault.constructor(data?: Partial<BinaryVault>)
@@ -795,6 +812,7 @@ DigestAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 DigestAuthenticator.getCookieParams(): Record<string, string>
 DigestAuthenticator.getHost(): string
 DigestAuthenticator.getQueryParams(): Record<string, string>
+DigestAuthenticator.setChallengeCallback(callback: ChallengeCallback | null): void
 DigestAuthenticator.toJSON(): Record<string, string>
 DocumentShapes.__validate(): void
 DocumentShapes.constructor(data?: Partial<DocumentShapes>)
@@ -1742,6 +1760,7 @@ OAuth2AuthorizationCodeAuthenticator.invalidateRefusedToken(refusedToken: string
 OAuth2AuthorizationCodeAuthenticator.restoreToken(token: OAuth2Token): void
 OAuth2AuthorizationCodeAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2AuthorizationCodeAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2AuthorizationCodeAuthenticator.setChallengeCallback(callback: ChallengeCallback | null): void
 OAuth2AuthorizationCodeAuthenticator.setTokenListener(listener: TokenListener | null): void
 OAuth2AuthorizationCodeAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2AuthorizationCodeAuthenticator.toJSON(): Record<string, string>
@@ -1756,6 +1775,7 @@ OAuth2ClientCredentialsAuthenticator.invalidateRefusedToken(refusedToken: string
 OAuth2ClientCredentialsAuthenticator.restoreToken(token: OAuth2Token): void
 OAuth2ClientCredentialsAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2ClientCredentialsAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2ClientCredentialsAuthenticator.setChallengeCallback(callback: ChallengeCallback | null): void
 OAuth2ClientCredentialsAuthenticator.setTokenListener(listener: TokenListener | null): void
 OAuth2ClientCredentialsAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2ClientCredentialsAuthenticator.toJSON(): Record<string, string>
@@ -1773,6 +1793,7 @@ OAuth2DeviceAuthorizationAuthenticator.requestDeviceAuthorization(): Promise<Dev
 OAuth2DeviceAuthorizationAuthenticator.restoreToken(token: OAuth2Token): void
 OAuth2DeviceAuthorizationAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2DeviceAuthorizationAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2DeviceAuthorizationAuthenticator.setChallengeCallback(callback: ChallengeCallback | null): void
 OAuth2DeviceAuthorizationAuthenticator.setTokenListener(listener: TokenListener | null): void
 OAuth2DeviceAuthorizationAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2DeviceAuthorizationAuthenticator.toJSON(): Record<string, string>
@@ -1785,6 +1806,7 @@ OAuth2ImplicitAuthenticator.getHost(): string
 OAuth2ImplicitAuthenticator.getQueryParams(): Record<string, string>
 OAuth2ImplicitAuthenticator.setAccessToken(token: string): void
 OAuth2ImplicitAuthenticator.setApiClient(_apiClient: ApiClient): void
+OAuth2ImplicitAuthenticator.setChallengeCallback(callback: ChallengeCallback | null): void
 OAuth2ImplicitAuthenticator.toJSON(): Record<string, unknown>
 OAuth2PasswordAuthenticator.constructor(host: string, clientId: string, clientSecret: string, tokenUrl: string, username: string, password: string, scopes: string[], refreshUrl?: string | null, clientAuthMethod?: ClientAuthMethod)
 OAuth2PasswordAuthenticator.getAuthHeaders(): Record<string, string>
@@ -1797,6 +1819,7 @@ OAuth2PasswordAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OAuth2PasswordAuthenticator.restoreToken(token: OAuth2Token): void
 OAuth2PasswordAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OAuth2PasswordAuthenticator.setApiClient(apiClient: ApiClient): void
+OAuth2PasswordAuthenticator.setChallengeCallback(callback: ChallengeCallback | null): void
 OAuth2PasswordAuthenticator.setTokenListener(listener: TokenListener | null): void
 OAuth2PasswordAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OAuth2PasswordAuthenticator.toJSON(): Record<string, string>
@@ -1827,6 +1850,7 @@ OpenIdConnectAuthenticator.protected now(): number
 OpenIdConnectAuthenticator.restoreToken(token: OAuth2Token): void
 OpenIdConnectAuthenticator.revokeToken(revocationUrl: string, options?: { readonly signal?: AbortSignal; }): Promise<void>
 OpenIdConnectAuthenticator.setApiClient(apiClient: ApiClient): void
+OpenIdConnectAuthenticator.setChallengeCallback(callback: ChallengeCallback | null): void
 OpenIdConnectAuthenticator.setTokenListener(listener: TokenListener | null): void
 OpenIdConnectAuthenticator.setTokenParams(params: Readonly<Record<string, string>>): void
 OpenIdConnectAuthenticator.toJSON(): Record<string, string>
@@ -4389,6 +4413,8 @@ class ArchiveDigestAuthenticator extends DigestAuthenticator
 class AttachPetFilesRequest
 class AttachPetImageRequest
 class Audit
+class AuthServerClient
+class AuthenticationChallenge
 class BadGatewayException<T = unknown> extends ServerException<T>
 class BadRequestException<T = unknown> extends ClientException<T>
 class BasicAuthenticator extends BaseAuthenticator
@@ -4516,15 +4542,15 @@ class NoticesApi extends BaseApi implements NoticesApiInterface
 class NullableBalance
 class NullableContainers
 class NumberChoice
-class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthenticator
-class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthenticator
-class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenticator
-class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator
-class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator
+class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator
+class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator
+class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator
+class OAuth2ImplicitAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator
+class OAuth2PasswordAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator
 class OAuth2ServerException extends OpenAPIException
 class OAuth2TokenException extends OpenAPIException
 class OpenAPIException extends Error
-class OpenIdConnectAuthenticator implements HttpAwareAuthenticator
+class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator
 class OptionsMemoResponseHeaders
 class Order
 class PackageRoots
@@ -4884,6 +4910,7 @@ type BodyStreamFactory = () => BodyStream | Promise<BodyStream>
 type Bucket = (typeof Bucket)[keyof typeof Bucket]
 type CallLogFields = Readonly<Record<string, string | number>>
 type CatalogEntryType = TrackEntry | EpisodeEntry
+type ChallengeCallback = (challenge: AuthenticationChallenge, call: CallInfo, authServer: AuthServerClient,) => Authenticator | null | undefined | Promise<Authenticator | null | undefined>
 type Color = (typeof Color)[keyof typeof Color]
 type ConstChildAObjectEnum = (typeof ConstChildAObjectEnum)[keyof typeof ConstChildAObjectEnum]
 type ConstChildBObjectEnum = (typeof ConstChildBObjectEnum)[keyof typeof ConstChildBObjectEnum]

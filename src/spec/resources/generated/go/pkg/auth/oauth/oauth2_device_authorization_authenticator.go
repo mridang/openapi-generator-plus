@@ -95,6 +95,7 @@ func NewOAuth2DeviceAuthorizationAuthenticator(host, clientID, deviceAuthorizati
 		refreshURL = tokenURL
 	}
 	return &OAuth2DeviceAuthorizationAuthenticator{
+		BaseAuthenticator:      auth.NewBaseAuthenticator(),
 		host:                   host,
 		clientID:               clientID,
 		deviceAuthorizationURL: deviceAuthorizationURL,
@@ -200,30 +201,15 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) RequestDeviceAuthorization() (*
 // RequestDeviceAuthorizationContext is RequestDeviceAuthorization with a context:
 // cancelling ctx aborts the request.
 func (a *OAuth2DeviceAuthorizationAuthenticator) RequestDeviceAuthorizationContext(ctx context.Context) (*DeviceAuthorization, error) {
-	client := a.tokenManager.client()
-	if client == nil {
-		return nil, ErrApiClientNotInjected
-	}
-	params := [][2]string{
-		{"client_id", a.clientID},
-	}
+	params := map[string]string{"client_id": a.clientID}
 	if len(a.scopes) > 0 {
-		params = append(params, [2]string{"scope", strings.Join(a.scopes, " ")})
+		params["scope"] = strings.Join(a.scopes, " ")
 	}
-	headers := map[string]string{
-		"Content-Type": "application/x-www-form-urlencoded",
-		"Accept":       "application/json",
-	}
-	resp, err := client.SendRequestWithOptions(
-		"POST", a.deviceAuthorizationURL, headers, []byte(encodeOrderedQuery(params)),
-		&auth.RequestOptions{NoRedirect: true, Context: ctx})
+	body, err := a.tokenManager.postForm(ctx, a.deviceAuthorizationURL, params, nil)
 	if err != nil {
 		return nil, err
 	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, parseOAuth2ServerException(resp.StatusCode, resp.Body)
-	}
-	return parseDeviceAuthorization(resp.Body)
+	return parseDeviceAuthorization(body)
 }
 
 // parseDeviceAuthorization reads a 2xx device authorization response. The

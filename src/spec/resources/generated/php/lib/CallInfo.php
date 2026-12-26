@@ -19,7 +19,8 @@ namespace PetstoreClient;
 use Psr\Clock\ClockInterface;
 
 /**
- * What an operation call is about to do, handed to {@see CallHook::start()}.
+ * What an operation call is about to do, handed to {@see CallHook::start()}
+ * and to a challenge callback.
  *
  * @category Class
  * @package  PetstoreClient
@@ -41,6 +42,8 @@ final readonly class CallInfo
      * @param list<list<SecurityRequirement>> $security the security alternatives, each the schemes that are
      *                                            needed together
      * @param array<string, string> $extensions   the vendor extensions of the operation, each value as JSON text
+     * @param Sleeper              $sleeper       the wait of the client, or a real wait when it was given
+     *                                            none; a PSR-20 clock cannot wait
      */
     public function __construct(
         public string $operationId,
@@ -54,6 +57,7 @@ final readonly class CallInfo
         public bool $deprecated = false,
         public array $security = [],
         public array $extensions = [],
+        public Sleeper $sleeper = new SystemSleeper(),
     ) {
     }
 }

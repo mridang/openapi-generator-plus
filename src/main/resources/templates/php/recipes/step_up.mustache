@@ -1,0 +1,21 @@
+/**
+ * @param \Closure(?string, ?int, ?string): string $signIn Your own sign-in: it sends the user to the authorization server and returns the new access token.
+ */
+function createStepUpClient(string $host, string $token, \Closure $signIn): {{clientClassName}}
+{
+    $authenticator = new BearerAuthenticator($host, $token);
+    $authenticator->setChallengeCallback(
+        static function (AuthenticationChallenge $challenge) use ($host, $signIn): ?Authenticator {
+            $error = $challenge->error;
+            // Any other challenge keeps its error.
+            if ($error !== 'insufficient_user_authentication' && $error !== 'insufficient_scope') {
+                return null;
+            }
+            $newToken = $signIn($challenge->acrValues, $challenge->maxAge, $challenge->scope);
+
+            return new BearerAuthenticator($host, $newToken);
+        }
+    );
+
+    return {{clientClassName}}::withAuthenticator($authenticator);
+}

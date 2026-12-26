@@ -1,0 +1,68 @@
+internal static class BackchannelSignIn
+{
+    public static ChallengeCallback Callback(
+        string host, {{builtin.Uri}} backchannelUrl, {{builtin.Uri}} tokenUrl, string clientId, string clientSecret, string loginHint)
+    {
+        return async (challenge, call, authServer, cancellationToken) =>
+        {
+            // Any other challenge keeps its error.
+            if (challenge.Error != "insufficient_user_authentication")
+            {
+                return null;
+            }
+
+            // Ask the authorization server to contact the user.
+            var request = new Dictionary<string, string>
+            {
+                ["client_id"] = clientId,
+                ["client_secret"] = clientSecret,
+                ["login_hint"] = loginHint,
+                ["scope"] = "openid",
+                ["binding_message"] = $"Approve {call.OperationId}",
+            };
+            if (challenge.AcrValues is not null)
+            {
+                request["acr_values"] = challenge.AcrValues;
+            }
+            var started = await authServer.PostFormAsync(backchannelUrl, request, cancellationToken);
+
+            // Poll the token endpoint until the user has answered.
+            var poll = new Dictionary<string, string>
+            {
+                ["grant_type"] = "urn:openid:params:grant-type:ciba",
+                ["auth_req_id"] = $"{started["auth_req_id"]}",
+                ["client_id"] = clientId,
+                ["client_secret"] = clientSecret,
+            };
+            long interval = started.GetValueOrDefault("interval") is long seconds ? seconds : 5;
+            while (true)
+            {
+                await {{builtin.Task}}.Delay(TimeSpan.FromSeconds(interval), call.Clock, cancellationToken);
+                try
+                {
+                    var token = await authServer.PostFormAsync(tokenUrl, poll, cancellationToken);
+                    return new BearerAuthenticator(host, $"{token["access_token"]}");
+                }
+                catch (OAuth2ServerException refusal)
+                {
+                    string? code = refusal.Code;
+                    if (code == "slow_down")
+                    {
+                        // The server asks for five more seconds between two polls.
+                        interval += 5;
+                    }
+                    else if (code == "expired_token")
+                    {
+                        // The user did not answer in time, so the caller gets the error of the API.
+                        return null;
+                    }
+                    else if (code != "authorization_pending")
+                    {
+                        // Any other refusal, such as access_denied, reaches the caller.
+                        throw;
+                    }
+                }
+            }
+        };
+    }
+}

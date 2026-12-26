@@ -1,0 +1,76 @@
+struct BackchannelSignIn {
+    host: String,
+    backchannel_url: String,
+    token_url: String,
+    client_id: String,
+    client_secret: String,
+    login_hint: String,
+}
+
+impl BackchannelSignIn {
+    fn callback(self) -> ChallengeCallback {
+        let sign_in = Arc::new(self);
+        Arc::new(move |challenge, call, auth_server| {
+            let sign_in = sign_in.clone();
+            Box::pin(async move { Ok(sign_in.answer(challenge, call, auth_server).await?) })
+        })
+    }
+
+    async fn answer(
+        &self,
+        challenge: AuthenticationChallenge,
+        call: CallInfo,
+        auth_server: AuthServerClient,
+    ) -> Result<Option<Arc<dyn Authenticator>>, Error> {
+        // Any other challenge keeps its error.
+        if challenge.error.as_deref() != Some("insufficient_user_authentication") {
+            return Ok(None);
+        }
+
+        // Ask the authorization server to contact the user.
+        let mut request = HashMap::from([
+            ("client_id".to_string(), self.client_id.clone()),
+            ("client_secret".to_string(), self.client_secret.clone()),
+            ("login_hint".to_string(), self.login_hint.clone()),
+            ("scope".to_string(), "openid".to_string()),
+            ("binding_message".to_string(), format!("Approve {}", call.operation_id)),
+        ]);
+        if let Some(acr_values) = challenge.acr_values {
+            request.insert("acr_values".to_string(), acr_values);
+        }
+        let started = auth_server.post_form(&self.backchannel_url, &request).await?;
+
+        // Poll the token endpoint until the user has answered.
+        let text = |value: Option<&JsonValue>| value.and_then(JsonValue::as_str).unwrap_or_default().to_string();
+        let poll = HashMap::from([
+            ("grant_type".to_string(), "urn:openid:params:grant-type:ciba".to_string()),
+            ("auth_req_id".to_string(), text(started.get("auth_req_id"))),
+            ("client_id".to_string(), self.client_id.clone()),
+            ("client_secret".to_string(), self.client_secret.clone()),
+        ]);
+        let interval = started.get("interval").and_then(JsonValue::as_i64);
+        let mut interval = interval.and_then(|seconds| u64::try_from(seconds).ok()).unwrap_or(5);
+        loop {
+            call.clock.sleep(Duration::from_secs(interval)).await;
+            let refusal = match auth_server.post_form(&self.token_url, &poll).await {
+                Ok(token) => {
+                    let new_token = text(token.get("access_token"));
+                    return Ok(Some(Arc::new(BearerAuthenticator::new(&self.host, new_token)?)));
+                }
+                Err(Error::OAuth2Server(refusal)) => refusal,
+                Err(error) => return Err(error),
+            };
+            let code = refusal.code().unwrap_or_default();
+            if code == "slow_down" {
+                // The server asks for five more seconds between two polls.
+                interval += 5;
+            } else if code == "expired_token" {
+                // The user did not answer in time, so the caller gets the error of the API.
+                return Ok(None);
+            } else if code != "authorization_pending" {
+                // Any other refusal, such as access_denied, reaches the caller.
+                return Err(Error::OAuth2Server(refusal));
+            }
+        }
+    }
+}

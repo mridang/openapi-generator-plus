@@ -21,6 +21,7 @@ import {{invokerPackage}}.auth.ApiKeyAuthenticator;
 import {{invokerPackage}}.auth.ApiKeyLocation;
 import {{invokerPackage}}.auth.Authenticator;
 import {{invokerPackage}}.auth.BearerAuthenticator;
+import {{invokerPackage}}.auth.ChallengeCallback;
 import {{invokerPackage}}.errors.BadGatewayException;
 import {{invokerPackage}}.errors.BadRequestException;
 import {{invokerPackage}}.errors.ClientException;
@@ -28,6 +29,7 @@ import {{invokerPackage}}.errors.ConflictException;
 import {{invokerPackage}}.errors.ForbiddenException;
 import {{invokerPackage}}.errors.InternalServerErrorException;
 import {{invokerPackage}}.errors.NotFoundException;
+import {{invokerPackage}}.errors.OAuth2ServerException;
 import {{invokerPackage}}.errors.SerializationException;
 import {{invokerPackage}}.errors.ServerException;
 import {{invokerPackage}}.errors.TooManyRequestsException;
@@ -41,6 +43,7 @@ import {{apiPackage}}.options.GetPetByNoteOptions;
 import {{apiPackage}}.options.GetPetTagOptions;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -117,6 +120,10 @@ public class BaseApiTest {
 
         TestableApi(ApiClient apiClient, String baseUrl, @Nullable Authenticator authenticator) {
             super(apiClient, new Configuration(baseUrl, Map.of()), authenticator);
+        }
+
+        @Nullable Authenticator firstRequirement(String... schemes) {
+            return resolveRequirementAuth(schemes);
         }
 
         @Nullable Authenticator firstHeld(String... schemes) {
@@ -816,6 +823,748 @@ public class BaseApiTest {
         }
     }
 {{/decided.clientWhen.hasDigestAuth}}
+
+    /* The two recipes of the README, run by the tests of the challenge callback. */
+    static {{>recipes/step_up}}
+
+    static {{>recipes/backchannel_sign_in}}
+
+    /** An API and an authorization server on the shared server; a function answers each request. */
+    static final class ChallengingServer implements AutoCloseable {
+
+        /** A received request. */
+        record Received(
+                String method, String path, @Nullable String query, @Nullable String authorization, String body,
+                com.sun.net.httpserver.Headers headers) {}
+
+        /** An answer, with the lines of its {@code WWW-Authenticate} header. */
+        record Answer(int status, String body, List<String> challenges) {
+            Answer(int status, String body, String... challenges) {
+                this(status, body, List.of(challenges));
+            }
+        }
+
+        final List<Received> requests = new java.util.concurrent.CopyOnWriteArrayList<>();
+        final String url;
+        private final ChasmContainer.Mount server;
+
+        ChallengingServer(java.util.function.Function<Received, Answer> answers) {
+            server = ChasmContainer.mount(exchange -> {
+                Received received =
+                        new Received(
+                                exchange.getRequestMethod(),
+                                exchange.getRequestURI()
+                                        .getPath()
+                                        .substring(exchange.getHttpContext().getPath().length()),
+                                exchange.getRequestURI().getRawQuery(),
+                                exchange.getRequestHeaders().getFirst("Authorization"),
+                                new String(
+                                        exchange.getRequestBody().readAllBytes(),
+                                        java.nio.charset.StandardCharsets.UTF_8),
+                                exchange.getRequestHeaders());
+                requests.add(received);
+                Answer answer = answers.apply(received);
+                byte[] body = answer.body().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", "application/json");
+                for (String challenge : answer.challenges()) {
+                    exchange.getResponseHeaders().add("WWW-Authenticate", challenge);
+                }
+                exchange.sendResponseHeaders(answer.status(), body.length);
+                exchange.getResponseBody().write(body);
+                exchange.close();
+            });
+            url = server.url();
+        }
+
+        /** The credentials of the requests to a path, in the order they arrived. */
+        List<String> sent(String path) {
+            return requests.stream()
+                    .filter(received -> received.path().equals(path))
+                    .map(received -> String.valueOf(received.authorization()))
+                    .toList();
+        }
+
+        /** The form bodies posted to a path, in the order they arrived. */
+        List<String> forms(String path) {
+            return requests.stream()
+                    .filter(received -> received.path().equals(path))
+                    .map(Received::body)
+                    .toList();
+        }
+
+        @Override
+        public void close() {
+            server.close();
+        }
+    }
+
+    @Nested
+    @DisplayName("challenge callback")
+    class ChallengeCallbacks {
+
+        private static final String STEP_UP =
+                "Bearer error=\"insufficient_user_authentication\", acr_values=\"urn:mfa\", max_age=\"300\"";
+        private static final String MORE_SCOPE =
+                "Bearer error=\"insufficient_scope\", scope=\"items:read items:write\"";
+
+        private final java.util.concurrent.atomic.AtomicInteger runs =
+                new java.util.concurrent.atomic.AtomicInteger();
+
+        /** Accepts one token and refuses every other one with a challenge. */
+        private static ChallengingServer.Answer accepting(
+                ChallengingServer.Received received, String token, int status, String... challenges) {
+            return ("Bearer " + token).equals(received.authorization())
+                    ? new ChallengingServer.Answer(200, "{\"ok\":true}")
+                    : new ChallengingServer.Answer(status, "{}", challenges);
+        }
+
+        private BearerAuthenticator answering(String host, @Nullable String newToken) {
+            BearerAuthenticator authenticator = new BearerAuthenticator(host, "old");
+            authenticator.setChallengeCallback((challenge, call, authServer) -> {
+                runs.incrementAndGet();
+                return newToken == null ? null : new BearerAuthenticator(host, newToken);
+            });
+            return authenticator;
+        }
+
+        private TestableApi api(ChallengingServer server, Authenticator authenticator) {
+            return new TestableApi(new DefaultApiClient(instantRetries().build()), server.url, authenticator);
+        }
+
+        private {{invokerPackage}}.ApiResult<JsonNode> get(TestableApi api) {
+            return api.hooked("GET", "/items/7", "/items/{id}", new HashMap<>(), null, null);
+        }
+
+        @Test
+        @Tag("challenge001")
+        @DisplayName("a challenge header is read the same way by every SDK and a malformed one never fails")
+        void challengeHeaderIsReadTheSameWayByEverySdkAndAMalformedOneNeverFails() {
+            Map<String, String> cases = new LinkedHashMap<>();
+{{#challenges.cases}}
+            cases.put({{{headerLiteral}}}, {{{expectedLiteral}}});
+{{/challenges.cases}}
+            cases.forEach((header, expected) -> {
+                List<String> read = new java.util.ArrayList<>();
+                for (var challenge : {{invokerPackage}}.auth.AuthenticationChallenge.parse(header)) {
+                    assertEquals(header, challenge.rawHeader());
+                    assertEquals(challenge.error(), challenge.parameters().get("error"));
+                    read.add(
+                            Stream.of(
+                                            challenge.scheme(),
+                                            challenge.realm(),
+                                            challenge.error(),
+                                            challenge.errorDescription(),
+                                            challenge.scope(),
+                                            challenge.acrValues(),
+                                            challenge.maxAge())
+                                    .map(value -> value == null ? "-" : value.toString())
+                                    .collect(java.util.stream.Collectors.joining("|")));
+                }
+                assertEquals(expected, String.join(";", read), header);
+            });
+        }
+
+        @Test
+        @Tag("challenge002")
+        @DisplayName("new credentials from the callback are sent once more and kept for later calls")
+        void newCredentialsFromTheCallbackAreSentOnceMoreAndKeptForLaterCalls() throws Exception {
+            try (var server = new ChallengingServer(
+                    received -> accepting(received, "new", 401, "Basic realm=\"items\"", STEP_UP))) {
+                var authenticator = new BearerAuthenticator(server.url, "old");
+                List<String> asked = new java.util.ArrayList<>();
+                authenticator.setChallengeCallback((challenge, call, authServer) -> {
+                    asked.add(
+                            String.join(
+                                    " ", challenge.scheme(), challenge.error(), challenge.acrValues(),
+                                    String.valueOf(challenge.maxAge()), call.operationId(), call.method(),
+                                    call.urlTemplate(), call.url()));
+                    return new BearerAuthenticator(server.url, "new");
+                });
+                TestableApi api = api(server, authenticator);
+
+                assertEquals(200, get(api).statusCode());
+                assertEquals(200, get(api).statusCode());
+
+                assertEquals(List.of("Bearer old", "Bearer new", "Bearer new"), server.sent("/items/7"));
+                assertEquals(
+                        List.of(
+                                "Bearer insufficient_user_authentication urn:mfa 300 echo_operation GET /items/{id} "
+                                        + server.url + "/items/7"),
+                        asked);
+            }
+        }
+
+        @Test
+        @Tag("challenge003")
+        @DisplayName("a callback that gives nothing leaves the error and sends nothing more")
+        void callbackThatGivesNothingLeavesTheErrorAndSendsNothingMore() throws Exception {
+            try (var server = new ChallengingServer(received -> accepting(received, "new", 401, STEP_UP))) {
+                TestableApi api = api(server, answering(server.url, null));
+                UnauthorizedException refused = assertThrowsExactly(UnauthorizedException.class, () -> get(api));
+                assertEquals(List.of(STEP_UP), refused.getResponseHeaders().allValues("www-authenticate"));
+                assertEquals(1, runs.get());
+                assertEquals(1, server.requests.size());
+            }
+        }
+
+        @Test
+        @Tag("challenge004")
+        @DisplayName("without a callback a challenge is the error it was before")
+        void withoutACallbackAChallengeIsTheErrorItWasBefore() throws Exception {
+            try (var server = new ChallengingServer(received -> accepting(received, "new", 403, MORE_SCOPE))) {
+                TestableApi api = api(server, new BearerAuthenticator(server.url, "old"));
+                ForbiddenException refused = assertThrowsExactly(ForbiddenException.class, () -> get(api));
+                assertEquals(List.of(MORE_SCOPE), refused.getResponseHeaders().allValues("www-authenticate"));
+                assertEquals(1, server.requests.size());
+            }
+        }
+
+        @Test
+        @Tag("challenge005")
+        @DisplayName("a second refusal is reported and the callback is not asked again")
+        void secondRefusalIsReportedAndTheCallbackIsNotAskedAgain() throws Exception {
+            try (var server = new ChallengingServer(received -> accepting(received, "other", 401, STEP_UP))) {
+                TestableApi api = api(server, answering(server.url, "new"));
+                assertThrowsExactly(UnauthorizedException.class, () -> get(api));
+                assertEquals(1, runs.get());
+                assertEquals(List.of("Bearer old", "Bearer new"), server.sent("/items/7"));
+            }
+        }
+
+        @Test
+        @Tag("challenge006")
+        @DisplayName("a body that can be sent only once is not sent again and the callback is not asked")
+        void bodyThatCanBeSentOnlyOnceIsNotSentAgainAndTheCallbackIsNotAsked() throws Exception {
+            try (var server = new ChallengingServer(received -> accepting(received, "new", 401, STEP_UP))) {
+                TestableApi api = api(server, answering(server.url, "new"));
+                assertThrowsExactly(
+                        UnauthorizedException.class,
+                        () ->
+                                api.call(
+                                        "POST", "/items", new HashMap<>(), new HashMap<>(),
+                                        BodySource.once(new java.io.ByteArrayInputStream(new byte[] {1, 2, 3})),
+                                        new String[] {"application/json"}, "application/octet-stream", null, null));
+                assertEquals(0, runs.get());
+                assertEquals(1, server.requests.size());
+            }
+        }
+
+        @Test
+        @Tag("challenge007")
+        @DisplayName("concurrent calls that meet one challenge run the callback once and share its answer")
+        void concurrentCallsThatMeetOneChallengeRunTheCallbackOnceAndShareItsAnswer() throws Exception {
+            int calls = 8;
+            var refused = new java.util.concurrent.CountDownLatch(calls);
+            try (var server = new ChallengingServer(received -> {
+                var answer = accepting(received, "new", 401, STEP_UP);
+                if (answer.status() == 401) {
+                    refused.countDown();
+                }
+                return answer;
+            })) {
+                var authenticator = new BearerAuthenticator(server.url, "old");
+                authenticator.setChallengeCallback((challenge, call, authServer) -> {
+                    /* Every call has been sent with the old token before the first answer is given. */
+                    assertTrue(refused.await(30, java.util.concurrent.TimeUnit.SECONDS));
+                    runs.incrementAndGet();
+                    return new BearerAuthenticator(server.url, "new");
+                });
+                TestableApi api = api(server, authenticator);
+                List<java.util.concurrent.Callable<Integer>> work =
+                        java.util.Collections.nCopies(calls, () -> get(api).statusCode());
+                var threads = java.util.concurrent.Executors.newFixedThreadPool(calls);
+                try {
+                    for (var result : threads.invokeAll(work)) {
+                        assertEquals(200, result.get());
+                    }
+                } finally {
+                    threads.shutdownNow();
+                }
+                assertEquals(1, runs.get());
+                assertEquals(2 * calls, server.requests.size());
+            }
+        }
+
+        @Test
+        @Tag("challenge008")
+        @DisplayName("a 403 challenge is answered and a refusal without a challenge is not")
+        void challengeOfA403IsAnsweredAndARefusalWithoutAChallengeIsNot() throws Exception {
+            try (var server = new ChallengingServer(received -> accepting(received, "new", 403, MORE_SCOPE))) {
+                assertEquals(200, get(api(server, answering(server.url, "new"))).statusCode());
+                assertEquals(1, runs.get());
+            }
+            for (int status : new int[] {401, 403}) {
+                try (var server = new ChallengingServer(received -> accepting(received, "new", status))) {
+                    TestableApi api = api(server, answering(server.url, "new"));
+                    assertThrows(ClientException.class, () -> get(api));
+                    assertEquals(1, server.requests.size());
+                }
+            }
+            assertEquals(1, runs.get());
+        }
+
+        @Test
+        @Tag("challenge009")
+        @DisplayName("the callback is asked before a token is renewed and the token is renewed when it gives nothing")
+        void callbackIsAskedBeforeATokenIsRenewedAndTheTokenIsRenewedWhenItGivesNothing() throws Exception {
+            var issued = new java.util.concurrent.atomic.AtomicInteger();
+            try (var server = new ChallengingServer(received ->
+                    received.path().equals("/token")
+                            ? new ChallengingServer.Answer(
+                                    200, "{\"access_token\":\"t" + issued.incrementAndGet() + "\"}")
+                            : accepting(received, "t2", 401, "Bearer error=\"invalid_token\""))) {
+                var authenticator =
+                        new {{invokerPackage}}.auth.oauth.OAuth2ClientCredentialsAuthenticator(
+                                server.url, "id", "secret", server.url + "/token", List.of());
+                List<String> asked = new java.util.ArrayList<>();
+                authenticator.setChallengeCallback((challenge, call, authServer) -> {
+                    asked.add(challenge.error() + " " + issued.get());
+                    return null;
+                });
+                var transport = new DefaultApiClient(instantRetries().build());
+                authenticator.setApiClient(transport);
+                assertEquals(200, get(new TestableApi(transport, server.url, authenticator)).statusCode());
+                assertEquals(List.of("invalid_token 1"), asked);
+                assertEquals(List.of("Bearer t1", "Bearer t2"), server.sent("/items/7"));
+            }
+        }
+
+        @Test
+        @Tag("challenge010")
+        @DisplayName("a streamed call is answered like a buffered one")
+        void streamedCallIsAnsweredLikeABufferedOne() throws Exception {
+            try (var server = new ChallengingServer(received -> accepting(received, "new", 401, STEP_UP))) {
+                TestableApi api = api(server, answering(server.url, "new"));
+                try (var stream = api.stream("GET", "/items/7").data()) {
+                    assertEquals("{\"ok\":true}", new String(
+                            stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+                }
+                assertEquals(1, runs.get());
+                assertEquals(2, server.requests.size());
+            }
+        }
+
+        @Test
+        @Tag("challenge011")
+        @DisplayName("an error of the callback ends the call and reaches the caller")
+        void errorOfTheCallbackEndsTheCallAndReachesTheCaller() throws Exception {
+            try (var server = new ChallengingServer(received -> accepting(received, "new", 401, STEP_UP))) {
+                var authenticator = new BearerAuthenticator(server.url, "old");
+                var failure = new IllegalStateException("the user said no");
+                authenticator.setChallengeCallback((challenge, call, authServer) -> {
+                    throw failure;
+                });
+                TestableApi api = api(server, authenticator);
+                assertSame(failure, assertThrowsExactly(IllegalStateException.class, () -> get(api)));
+                assertEquals(1, server.requests.size());
+
+                /* A streamed call closes the refused response, which nobody else can. */
+                var body = new CloseTrackingBody(new byte[0]);
+                var streaming =
+                        new ApiClient() {
+                            @Override
+                            public ApiHttpResponse sendRequest(
+                                    String method, String url, Map<String, String> headers, @Nullable Object sent) {
+                                throw new UnsupportedOperationException();
+                            }
+
+                            @Override
+                            public ApiStreamResponse sendStreaming(
+                                    String method,
+                                    String url,
+                                    Map<String, String> headers,
+                                    @Nullable Object sent,
+                                    @Nullable Integer timeoutMillis,
+                                    @Nullable Integer maxRetries,
+                                    @Nullable Integer idleTimeoutMillis) {
+                                return new ApiStreamResponse(
+                                        401,
+                                        ApiHttpResponse.ResponseHeaders.of(
+                                                Map.of("WWW-Authenticate", List.of(STEP_UP))),
+                                        body);
+                            }
+                        };
+                TestableApi streamed = new TestableApi(streaming, server.url, authenticator);
+                assertSame(
+                        failure,
+                        assertThrowsExactly(IllegalStateException.class, () -> streamed.stream("GET", "/items/7")));
+                assertTrue(body.closed);
+            }
+        }
+
+        @Test
+        @Tag("challenge012")
+        @DisplayName("the time of the callback does not count against the timeout of the call")
+        void timeOfTheCallbackDoesNotCountAgainstTheTimeoutOfTheCall() throws Exception {
+            try (var server = new ChallengingServer(received -> accepting(received, "new", 401, STEP_UP))) {
+                var authenticator = new BearerAuthenticator(server.url, "old");
+                authenticator.setChallengeCallback((challenge, call, authServer) -> {
+                    call.clock().sleep(java.time.Duration.ofMinutes(10));
+                    return new BearerAuthenticator(server.url, "new");
+                });
+                assertEquals(200, api(server, authenticator).timed(null, 30_000).statusCode());
+                assertEquals(2, server.requests.size());
+            }
+        }
+
+        @Test
+        @Tag("challenge013")
+        @DisplayName("credentials of the callback that a 401 refuses later are dropped for the authenticators own")
+        void credentialsOfTheCallbackThatA401RefusesLaterAreDroppedForTheAuthenticatorsOwn() throws Exception {
+            var accepted = new java.util.concurrent.atomic.AtomicReference<>("new");
+            try (var server = new ChallengingServer(
+                    received -> accepting(received, accepted.get(), 401, STEP_UP))) {
+                var authenticator = new BearerAuthenticator(server.url, "old");
+                authenticator.setChallengeCallback((challenge, call, authServer) ->
+                        runs.incrementAndGet() == 1 ? new BearerAuthenticator(server.url, "new") : null);
+                TestableApi api = api(server, authenticator);
+                get(api);
+                accepted.set("old");
+                assertThrowsExactly(UnauthorizedException.class, () -> get(api));
+                assertEquals(200, get(api).statusCode());
+                assertEquals(
+                        List.of("Bearer old", "Bearer new", "Bearer new", "Bearer old"), server.sent("/items/7"));
+            }
+        }
+
+        @Test
+        @Tag("challenge014")
+        @DisplayName("the callback works on a credential of a security scheme that is sent together with another")
+        void callbackWorksOnACredentialOfASecuritySchemeThatIsSentTogetherWithAnother() throws Exception {
+            try (var server = new ChallengingServer(received -> accepting(received, "new", 401, STEP_UP))) {
+                var key = new ApiKeyAuthenticator(server.url, "X-Api-Key", "k", ApiKeyLocation.HEADER);
+                var api =
+                        new TestableApi(
+                                new DefaultApiClient(instantRetries().build()),
+                                new Configuration(server.url, Map.of()),
+                                Map.of("key", key, "token", answering(server.url, "new")));
+                assertEquals(
+                        200,
+                        api.hooked(
+                                        "GET", "/items/7", "/items/{id}", new HashMap<>(), null,
+                                        api.firstRequirement("key", "token"))
+                                .statusCode());
+                assertEquals(List.of("Bearer old", "Bearer new"), server.sent("/items/7"));
+                assertEquals("k", server.requests.get(1).headers().getFirst("X-Api-Key"));
+            }
+        }
+
+        @Test
+        @Tag("challenge015")
+        @DisplayName("the client for the authorization server posts one form over the transport without its default headers")
+        void clientForTheAuthorizationServerPostsOneFormOverTheTransportWithoutItsDefaultHeaders() throws Exception {
+            try (var server = new ChallengingServer(received -> {
+                if (received.path().equals("/ok")) {
+                    return new ChallengingServer.Answer(200, "{\"interval\":2,\"id\":\"a\"}");
+                }
+                if (received.path().equals("/list")) {
+                    return new ChallengingServer.Answer(200, "[\"secret-token\"]");
+                }
+                return new ChallengingServer.Answer(
+                        503, "{\"error\":\"busy\",\"error_description\":\"later\"}");
+            })) {
+                var authServer =
+                        new {{invokerPackage}}.auth.oauth.AuthServerClient(
+                                new DefaultApiClient(
+                                        instantRetries().defaultHeaders(Map.of("X-Internal", "secret")).build()));
+
+                Map<String, Object> answer =
+                        authServer.postForm(server.url + "/ok", Map.of("scope", "a b", "client_id", "c&d"));
+                assertEquals(Map.of("interval", 2, "id", "a"), answer);
+                var sent = server.requests.get(0);
+                assertEquals("POST", sent.method());
+                assertEquals("client_id=c%26d&scope=a+b", sent.body());
+                assertEquals("application/x-www-form-urlencoded", sent.headers().getFirst("Content-Type"));
+                assertNull(sent.headers().getFirst("X-Internal"));
+
+                var busy =
+                        assertThrowsExactly(
+                                {{invokerPackage}}.errors.OAuth2ServerException.class,
+                                () -> authServer.postForm(server.url + "/busy", Map.of()));
+                assertEquals(503, busy.getStatusCode());
+                assertEquals("busy", busy.getCode());
+                assertEquals("later", busy.getDescription());
+                assertEquals(2, server.requests.size());
+
+                var list =
+                        assertThrowsExactly(
+                                {{invokerPackage}}.errors.OAuth2TokenException.class,
+                                () -> authServer.postForm(server.url + "/list", Map.of()));
+                assertEquals("{{{challenges.notAnObjectMessage}}}", list.getMessage());
+            }
+        }
+
+        @Test
+        @Tag("challenge016")
+        @DisplayName("the step up recipe of the README signs the user in again for more authentication and more scopes")
+        void stepUpRecipeOfTheReadmeSignsTheUserInAgain() throws Exception {
+            for (String challenge : List.of(STEP_UP, MORE_SCOPE, "Bearer error=\"invalid_token\"")) {
+                int status = challenge.equals(MORE_SCOPE) ? 403 : 401;
+                try (var server = new ChallengingServer(
+                        received -> accepting(received, "stronger", status, challenge))) {
+                    List<String> signIns = new java.util.ArrayList<>();
+                    try ({{clientClassName}} client =
+                            StepUp.createClient(server.url, "weak", (acrValues, maxAge, scope) -> {
+                                signIns.add(acrValues + " " + maxAge + " " + scope);
+                                return "stronger";
+                            })) {
+                        if (challenge.contains("invalid_token")) {
+                            assertThrowsExactly(
+                                    UnauthorizedException.class,
+                                    () -> client.request("GET", "/items/7", null, null, null, null));
+                            assertEquals(List.of(), signIns);
+                            continue;
+                        }
+                        assertEquals(200, client.request("GET", "/items/7", null, null, null, null).statusCode());
+                    }
+                    assertEquals(
+                            List.of(status == 403 ? "null null items:read items:write" : "urn:mfa 300 null"), signIns);
+                    assertEquals(List.of("Bearer weak", "Bearer stronger"), server.sent("/items/7"));
+                }
+            }
+        }
+
+        /** Runs the CIBA recipe against a server that gives the scripted answers to the polls. */
+        private ChallengingServer backchannelServer(String... pollAnswers) {
+            var polls = new java.util.concurrent.atomic.AtomicInteger();
+            return new ChallengingServer(received -> {
+                if (received.path().equals("/bc-authorize")) {
+                    return new ChallengingServer.Answer(
+                            200, "{\"auth_req_id\":\"req-1\",\"expires_in\":120,\"interval\":2}");
+                }
+                if (!received.path().equals("/token")) {
+                    return accepting(received, "approved", 401, STEP_UP);
+                }
+                String answer = pollAnswers[polls.getAndIncrement()];
+                return answer.startsWith("token:")
+                        ? new ChallengingServer.Answer(
+                                200, "{\"access_token\":\"" + answer.substring(6) + "\"}")
+                        : new ChallengingServer.Answer(400, "{\"error\":\"" + answer + "\"}");
+            });
+        }
+
+        private {{clientClassName}} backchannelClient(ChallengingServer server, Clock clock) {
+            var authenticator = new BearerAuthenticator(server.url, "old");
+            authenticator.setChallengeCallback(
+                    BackchannelSignIn.callback(
+                            server.url, server.url + "/bc-authorize", server.url + "/token", "my-client",
+                            "my-secret", "ada@example.com"));
+            return {{clientClassName}}.withAuthenticator(
+                    authenticator, TransportOptions.builder().clock(clock).build());
+        }
+
+        @Test
+        @Tag("challenge017")
+        @DisplayName("the CIBA recipe of the README polls at the pace of the server and sends the call with the new token")
+        void cibaRecipeOfTheReadmePollsAtThePaceOfTheServerAndSendsTheCallWithTheNewToken() throws Exception {
+            var clock = new ManualClock();
+            try (var server = backchannelServer("authorization_pending", "slow_down", "token:approved");
+                    var client = backchannelClient(server, clock)) {
+                assertEquals(200, client.request("GET", "/items/7", null, null, null, null).statusCode());
+
+                assertEquals(
+                        List.of(
+                                "client_id=my-client&client_secret=my-secret&scope=openid&acr_values=urn%3Amfa"
+                                        + "&binding_message=Approve+request&login_hint=ada%40example.com"),
+                        server.forms("/bc-authorize"));
+                String poll =
+                        "grant_type=urn%3Aopenid%3Aparams%3Agrant-type%3Aciba&client_id=my-client"
+                                + "&client_secret=my-secret&auth_req_id=req-1";
+                assertEquals(List.of(poll, poll, poll), server.forms("/token"));
+                assertEquals(List.of("Bearer old", "Bearer approved"), server.sent("/items/7"));
+                assertEquals(java.time.Duration.ofSeconds(2 + 2 + 7).toNanos(), clock.nanoTime());
+            }
+        }
+
+        @Test
+        @Tag("challenge018")
+        @DisplayName("the CIBA recipe of the README leaves the error of the API when the user does not answer in time")
+        void cibaRecipeOfTheReadmeLeavesTheErrorOfTheApiWhenTheUserDoesNotAnswerInTime() throws Exception {
+            try (var server = backchannelServer("authorization_pending", "expired_token", "access_denied");
+                    var client = backchannelClient(server, new ManualClock())) {
+                assertThrowsExactly(
+                        UnauthorizedException.class,
+                        () -> client.request("GET", "/items/7", null, null, null, null));
+                assertEquals(2, server.forms("/token").size());
+
+                var denied =
+                        assertThrowsExactly(
+                                {{invokerPackage}}.errors.OAuth2ServerException.class,
+                                () -> client.request("GET", "/items/7", null, null, null, null));
+                assertEquals("access_denied", denied.getCode());
+                assertEquals(List.of("Bearer old", "Bearer old"), server.sent("/items/7"));
+            }
+        }
+
+        @Test
+        @Tag("challenge020")
+        @DisplayName("a header that the call hook changed stays when the call is sent with new credentials")
+        void headerThatTheCallHookChangedStaysWhenTheCallIsSentWithNewCredentials() throws Exception {
+            try (var server = new ChallengingServer(received -> accepting(received, "new", 401, STEP_UP))) {
+                var hook = new RecordingHook();
+                hook.edit = headers -> headers.put("Authorization", "Bearer hooked");
+                var api =
+                        new TestableApi(
+                                new DefaultApiClient(instantRetries().build()),
+                                new Configuration(server.url, Map.of(), hook),
+                                answering(server.url, "new"));
+                assertThrowsExactly(UnauthorizedException.class, () -> get(api));
+                assertEquals(1, runs.get());
+                assertEquals(List.of("Bearer hooked", "Bearer hooked"), server.sent("/items/7"));
+            }
+        }
+
+        @Test
+        @Tag("challenge021")
+        @DisplayName("new credentials that cannot be read leave the error of the API")
+        void newCredentialsThatCannotBeReadLeaveTheErrorOfTheApi() throws Exception {
+            try (var server = new ChallengingServer(received ->
+                    received.path().equals("/token")
+                            ? new ChallengingServer.Answer(400, "{\"error\":\"invalid_client\"}")
+                            : accepting(received, "new", 401, STEP_UP))) {
+                var authenticator = new BearerAuthenticator(server.url, "old");
+                authenticator.setChallengeCallback((challenge, call, authServer) ->
+                        new {{invokerPackage}}.auth.oauth.OAuth2ClientCredentialsAuthenticator(
+                                server.url, "id", "secret", server.url + "/token", List.of()));
+                assertThrowsExactly(UnauthorizedException.class, () -> get(api(server, authenticator)));
+                assertEquals(List.of("Bearer old"), server.sent("/items/7"));
+                assertEquals(1, server.forms("/token").size());
+            }
+        }
+
+{{#decided.clientWhen.hasDigestAuth}}
+        @Test
+        @Tag("challenge022")
+        @DisplayName("new credentials replace the answer that a Digest authenticator sent up front")
+        void newCredentialsReplaceTheAnswerThatADigestAuthenticatorSentUpFront() throws Exception {
+            try (var server = new ChallengingServer(received -> {
+                String sent = String.valueOf(received.authorization());
+                if (sent.startsWith("Digest") && !sent.contains("nc=00000002")) {
+                    return new ChallengingServer.Answer(200, "{}");
+                }
+                return sent.startsWith("Digest")
+                        ? new ChallengingServer.Answer(401, "{}", STEP_UP)
+                        : accepting(received, "new", 401, "Digest realm=\"items\", nonce=\"n\", qop=\"auth\"");
+            })) {
+                var authenticator = new {{invokerPackage}}.auth.DigestAuthenticator(server.url, "ada", "secret");
+                authenticator.setChallengeCallback((challenge, call, authServer) ->
+                        challenge.error() == null ? null : new BearerAuthenticator(server.url, "new"));
+                TestableApi api = api(server, authenticator);
+                get(api);
+                get(api);
+                assertEquals(
+                        List.of("null", "Digest", "Digest", "Bearer new"),
+                        server.sent("/items/7").stream()
+                                .map(sent -> sent.startsWith("Digest") ? "Digest" : sent)
+                                .toList());
+            }
+        }
+
+{{/decided.clientWhen.hasDigestAuth}}
+        @Test
+        @Tag("challenge023")
+        @DisplayName("a callback that returns the authenticator itself sends its own credentials with the scopes of the call")
+        void callbackThatReturnsTheAuthenticatorItselfSendsItsOwnCredentialsWithTheScopesOfTheCall() throws Exception {
+            try (var server = new ChallengingServer(received ->
+                    received.path().equals("/token")
+                            ? new ChallengingServer.Answer(200, "{\"access_token\":\"issued\"}")
+                            : accepting(received, "restored", 401, STEP_UP))) {
+                var authenticator =
+                        new {{invokerPackage}}.auth.oauth.OAuth2ClientCredentialsAuthenticator(
+                                server.url, "id", "secret", server.url + "/token", List.of("items:read"));
+                List<String> scopes = List.of("items:write");
+                authenticator.setChallengeCallback((challenge, call, authServer) -> {
+                    runs.incrementAndGet();
+                    authenticator.restoreToken(
+                            new {{invokerPackage}}.auth.oauth.OAuth2Token(
+                                    new {{secretTypeName}}("restored"), null, null, scopes));
+                    return authenticator;
+                });
+                TestableApi api = api(server, authenticator);
+                for (int call = 0; call < 2; call++) {
+                    api.hooked(
+                            "GET", "/items/7", "/items/{id}", new HashMap<>(), null,
+                            authenticator.withScopes(scopes));
+                }
+                assertEquals(1, runs.get());
+                assertEquals(
+                        List.of("Bearer issued", "Bearer restored", "Bearer restored"), server.sent("/items/7"));
+                assertEquals(1, server.forms("/token").size());
+            }
+        }
+
+        @Test
+        @Tag("challenge024")
+        @DisplayName("new credentials replace a default header of the same name and remove the header of the old ones")
+        void newCredentialsReplaceADefaultHeaderOfTheSameNameAndRemoveTheHeaderOfTheOldOnes() throws Exception {
+            try (var server = new ChallengingServer(received ->
+                    "secret".equals(received.headers().getFirst("X-Api-Key"))
+                            ? new ChallengingServer.Answer(200, "{}")
+                            : new ChallengingServer.Answer(401, "{}", STEP_UP))) {
+                var authenticator = new BearerAuthenticator(server.url, "old");
+                authenticator.setChallengeCallback((challenge, call, authServer) ->
+                        new ApiKeyAuthenticator(server.url, "X-Api-Key", "secret", ApiKeyLocation.HEADER));
+                var api =
+                        new TestableApi(
+                                new DefaultApiClient(instantRetries().build()),
+                                new Configuration(server.url, Map.of("X-Api-Key", "public")),
+                                authenticator);
+                assertEquals(200, get(api).statusCode());
+                assertEquals(
+                        List.of("public", "secret"),
+                        server.requests.stream()
+                                .map(received -> received.headers().getFirst("X-Api-Key"))
+                                .toList());
+                assertEquals(List.of("Bearer old", "null"), server.sent("/items/7"));
+            }
+        }
+
+        @Test
+        @Tag("challenge025")
+        @DisplayName("the replay takes the headers of new credentials only and a later call their query as well")
+        void replayTakesTheHeadersOfNewCredentialsOnlyAndALaterCallTheirQueryAsWell() throws Exception {
+            var requests = new java.util.concurrent.atomic.AtomicInteger();
+            try (var server = new ChallengingServer(received ->
+                    requests.incrementAndGet() == 1
+                            ? new ChallengingServer.Answer(401, "{}", STEP_UP)
+                            : new ChallengingServer.Answer(200, "{}"))) {
+                var authenticator = new ApiKeyAuthenticator(server.url, "key", "old", ApiKeyLocation.QUERY);
+                authenticator.setChallengeCallback((challenge, call, authServer) ->
+                        new ApiKeyAuthenticator(server.url, "key", "new", ApiKeyLocation.QUERY));
+                TestableApi api = api(server, authenticator);
+                get(api);
+                get(api);
+                assertEquals(
+                        List.of("key=old", "key=old", "key=new"),
+                        server.requests.stream().map(ChallengingServer.Received::query).toList());
+            }
+        }
+
+        @Test
+        @Tag("challenge026")
+        @DisplayName("a callback that is replaced while it runs gives nothing")
+        void callbackThatIsReplacedWhileItRunsGivesNothing() throws Exception {
+            try (var server = new ChallengingServer(received -> accepting(received, "new", 401, STEP_UP))) {
+                var authenticator = new BearerAuthenticator(server.url, "old");
+                authenticator.setChallengeCallback((challenge, call, authServer) -> {
+                    authenticator.setChallengeCallback(null);
+                    return new BearerAuthenticator(server.url, "new");
+                });
+                TestableApi api = api(server, authenticator);
+                assertThrowsExactly(UnauthorizedException.class, () -> get(api));
+                assertEquals(List.of("Bearer old"), server.sent("/items/7"));
+            }
+        }
+
+        @Test
+        @Tag("challenge019")
+        @DisplayName("the string form of a challenge names its scheme and error and nothing else")
+        void stringFormOfAChallengeNamesItsSchemeAndErrorAndNothingElse() {
+            assertEquals(
+                    "AuthenticationChallenge(scheme=Bearer, error=insufficient_user_authentication)",
+                    {{invokerPackage}}.auth.AuthenticationChallenge.parse(STEP_UP).get(0).toString());
+        }
+    }
 
     private TestableApi api() {
         return new TestableApi(ChasmContainer.getBaseUrl());

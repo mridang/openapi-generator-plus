@@ -17,7 +17,7 @@ use std::sync::{Arc, Mutex};
 
 use crate::api_client::ApiClient;
 use crate::auth::http_aware_authenticator::HttpAwareAuthenticator;
-use crate::auth::Authenticator;
+use crate::auth::{Authenticator, ChallengeCallback, ChallengeResponder};
 use crate::errors::configuration_exception::ConfigurationException;
 
 /// Authenticator for the OAuth2 Implicit flow.
@@ -40,6 +40,7 @@ pub struct OAuth2ImplicitAuthenticator {
      * `&self` + Mutex pattern used by OpenIdConnectAuthenticator. This lets a
      * shared `&` reference set the token without requiring a `&mut` binding. */
     access_token: Mutex<String>,
+    challenge_responder: Arc<ChallengeResponder>,
 }
 
 impl OAuth2ImplicitAuthenticator {
@@ -55,6 +56,7 @@ impl OAuth2ImplicitAuthenticator {
             authorization_url: authorization_url.to_string(),
             scopes,
             access_token: Mutex::new(String::new()),
+            challenge_responder: ChallengeResponder::new(),
         }
     }
 
@@ -113,6 +115,14 @@ impl OAuth2ImplicitAuthenticator {
             separator,
             params.join("&")
         )
+    }
+
+    /// Sets the callback that answers the challenge of a call the API refused with
+    /// 401 or 403. When it returns new credentials the call is sent once more with
+    /// them, and later calls use them too. Setting a callback goes back to the credentials
+    /// of this authenticator. `None` removes it.
+    pub fn set_challenge_callback(&self, callback: Option<ChallengeCallback>) {
+        self.challenge_responder.set_callback(callback);
     }
 }
 
@@ -182,6 +192,10 @@ impl Authenticator for OAuth2ImplicitAuthenticator {
 
     fn as_http_aware_mut(&mut self) -> Option<&mut dyn HttpAwareAuthenticator> {
         Some(self)
+    }
+
+    fn challenge_responder(&self) -> Option<Arc<ChallengeResponder>> {
+        Some(self.challenge_responder.clone())
     }
 }
 

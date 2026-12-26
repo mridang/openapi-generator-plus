@@ -13,47 +13,24 @@ package petstore
 
 import (
 	"context"
-	"encoding/json"
 	"maps"
 	"net/url"
 	"strings"
 	"time"
 
+	"petstore/pkg/internal/callinfo"
 	"petstore/pkg/internal/clock"
 )
 
 // CallInfo says what a call is. It is handed to CallHook.Start once per
-// operation call.
-type CallInfo struct {
-	// OperationID is the operation id exactly as written in the spec.
-	OperationID string
-	// Method is the upper-case HTTP method.
-	Method string
-	// URLTemplate is the spec path template of the operation without the server
-	// base path.
-	URLTemplate string
-	// URL is the request URL without its query string and fragment.
-	URL string
-	// ServerAddress is the lower-case host of the request URL, without port and
-	// without the brackets of an IPv6 literal.
-	ServerAddress string
-	// Clock is the clock the client was built with: the one the SDK reads for its
-	// deadlines and retries, the system clock when the caller gave none. A hook
-	// that needs the start of a call reads it here, at Start.
-	Clock Clock
-	// Tags are the tags of the operation, in document order.
-	Tags []string
-	// Summary is the summary of the operation, empty when it has none.
-	Summary string
-	// Deprecated says whether the operation is deprecated.
-	Deprecated bool
-	// Security holds one entry per alternative of the security requirements, each
-	// the schemes that are needed together.
-	Security [][]SecurityRequirement
-	// Extensions holds the vendor extensions of the operation, each value as JSON
-	// text.
-	Extensions map[string]json.RawMessage
-}
+// operation call, and to an auth.ChallengeCallback. Its fields are OperationID (the
+// operation id exactly as written in the spec), Method (upper case), URLTemplate
+// (the spec path template without the server base path), URL (without its query
+// string and fragment), ServerAddress (the lower-case host, without port and
+// without the brackets of an IPv6 literal), Clock (the clock the client was
+// built with, the system clock when the caller gave none) and what the spec says
+// about the operation: Tags, Summary, Deprecated, Security and Extensions.
+type CallInfo = callinfo.CallInfo
 
 // CallOutcome says how a call ended. It is handed to CallObserver.Finish.
 type CallOutcome struct {

@@ -113,6 +113,58 @@ internal partial class ObjectSerializer
     }
 
     /// <summary>
+    /// Reads JSON whose shape is not known as plain values: maps, lists, strings, numbers
+    /// (<see cref="long"/>, else <see cref="double"/>), booleans or null. It needs no type metadata.
+    /// </summary>
+    /// <param name="text">The JSON text.</param>
+    /// <returns>The value.</returns>
+    /// <exception cref="JsonException">The text is not JSON or is nested too deeply.</exception>
+    internal static object? ReadPlain(string text)
+    {
+        using JsonDocument document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = MaxJsonDepth });
+        return Plain(document.RootElement);
+    }
+
+    private static object? Plain(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            Dictionary<string, object?> map = new(StringComparer.Ordinal);
+            foreach (JsonProperty property in element.EnumerateObject())
+            {
+                map[property.Name] = Plain(property.Value);
+            }
+            return map;
+        }
+        if (element.ValueKind == JsonValueKind.Array)
+        {
+            List<object?> list = [];
+            foreach (JsonElement item in element.EnumerateArray())
+            {
+                list.Add(Plain(item));
+            }
+            return list;
+        }
+        if (element.ValueKind == JsonValueKind.String)
+        {
+            return element.GetString();
+        }
+        if (element.ValueKind == JsonValueKind.Number)
+        {
+            if (element.TryGetInt64(out long whole))
+            {
+                return whole;
+            }
+            return element.GetDouble();
+        }
+        if (element.ValueKind is JsonValueKind.True or JsonValueKind.False)
+        {
+            return element.GetBoolean();
+        }
+        return null;
+    }
+
+    /// <summary>
     /// Deserialize a JSON string to an object of the specified type.
     /// </summary>
     /// <exception cref="SerializationException">

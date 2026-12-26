@@ -6,9 +6,12 @@ template swift/api_result.mustache
 template swift/api_stream_response.mustache
 template swift/auth/api_key_authenticator.mustache
 template swift/auth/api_key_location.mustache
+template swift/auth/auth_server_client.mustache
+template swift/auth/authentication_challenge.mustache
 template swift/auth/base_authenticator.mustache
 template swift/auth/basic_authenticator.mustache
 template swift/auth/bearer_authenticator.mustache
+template swift/auth/challenge_responder.mustache
 template swift/auth/digest_authenticator.mustache
 template swift/auth/http_aware_authenticator.mustache
 template swift/auth/oauth/client_auth_method.mustache
@@ -301,6 +304,7 @@ loop swiftClient.bearerSchemes
 template swift/test/BearerAuthenticatorTests.mustache
 loop swiftClient.firstBearerSchemes
 loop calls
+loop challenges.cases
 template swift/readme.mustache
 template swift/retry_info.mustache
 loop swiftClient.sections.hasInfoBlock
@@ -441,6 +445,8 @@ loop swiftExamples
 loop matches
 loop matchCases
 template swift/models/union_match.mustache
+template swift/recipes/backchannel_sign_in.mustache
+template swift/recipes/step_up.mustache
 template swift/api/operation_metadata.mustache
 template swift/api/operation_metadata_doc.mustache
 template swift/operation_metadata.mustache

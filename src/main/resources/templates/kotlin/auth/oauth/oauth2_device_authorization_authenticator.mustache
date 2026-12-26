@@ -5,6 +5,7 @@ package {{invokerPackage}}.auth.oauth
 import {{invokerPackage}}.ApiClient
 import {{invokerPackage}}.Clock
 import {{invokerPackage}}.SystemClock
+import {{invokerPackage}}.auth.BaseAuthenticator
 import {{invokerPackage}}.auth.HttpAwareAuthenticator
 import {{invokerPackage}}.errors.OAuth2ServerException
 import {{invokerPackage}}.errors.OAuth2TokenException
@@ -42,7 +43,7 @@ open class OAuth2DeviceAuthorizationAuthenticator(
     private val tokenUrl: String,
     private val scopes: List<String>,
     private val refreshUrl: String? = null,
-) : HttpAwareAuthenticator {
+) : BaseAuthenticator(), HttpAwareAuthenticator {
 
     /**
      * The answer of the device authorization endpoint (RFC 8628 section 3.2).

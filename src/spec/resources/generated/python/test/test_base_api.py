@@ -51,22 +51,34 @@ from petstore_client.models.allowance_badge import AllowanceBadge
 from petstore_client.models.allowance_tier import AllowanceTier
 from petstore_client.models.pet import Pet
 from petstore_client.call_hook import (
+    CallHook,
     CallInfo,
     CallObserver,
     CallOutcome,
     RetryInfo,
     chain,
 )
-from petstore_client.operation_metadata import SecurityRequirement
+from petstore_client.operation_metadata import OperationMetadata, SecurityRequirement
 from petstore_client.configuration import Configuration
 from petstore_client.default_api_client import DefaultApiClient
 from petstore_client.transport_options import TransportOptions
 from petstore_client.value_serializer import ValueSerializer
 from petstore_client.api_client import ApiClient
+from petstore_client.auth import (
+    ApiKeyAuthenticator,
+    ApiKeyLocation,
+    AuthenticationChallenge,
+    AuthServerClient,
+    BearerAuthenticator,
+    ChallengeCallback,
+)
 from petstore_client.auth.authenticator import Authenticator
+from petstore_client.client import Client
 from petstore_client.auth.oauth.oauth2_client_credentials_authenticator import (
     OAuth2ClientCredentialsAuthenticator,
 )
+from petstore_client.secret_string import SecretString
+from petstore_client.auth.oauth.oauth2_token import OAuth2Token
 import re
 from petstore_client.auth.digest_authenticator import DigestAuthenticator
 from petstore_client.auth.http_aware_authenticator import HttpAwareAuthenticator
@@ -85,6 +97,8 @@ from petstore_client.errors.unsupported_media_type_exception import (
 )
 from petstore_client.errors.unauthorized_exception import UnauthorizedException
 from petstore_client.errors.forbidden_exception import ForbiddenException
+from petstore_client.errors.oauth2_server_exception import OAuth2ServerException
+from petstore_client.errors.oauth2_token_exception import OAuth2TokenException
 from petstore_client.errors.not_found_exception import NotFoundException
 from petstore_client.errors.conflict_exception import ConflictException
 from petstore_client.errors.too_many_requests_exception import TooManyRequestsException
@@ -5833,6 +5847,1090 @@ class TestDigestChallenge:
         assert re.fullmatch(
             _digest_answer("00000002"), server.requests[2]["authorization"]
         )
+
+
+# The two recipes of the README, run by the tests of the challenge callback.
+# Your own sign-in: it sends the user to the authorization server and returns the new access token.
+SignIn = Callable[[Optional[str], Optional[int], Optional[str]], str]
+
+
+def create_step_up_client(host: str, token: str, sign_in: SignIn) -> Client:
+    def on_challenge(
+        challenge: AuthenticationChallenge,
+        call: CallInfo,
+        auth_server: AuthServerClient,
+    ) -> Optional[Authenticator]:
+        error = challenge.error
+        # Any other challenge keeps its error.
+        if error not in ("insufficient_user_authentication", "insufficient_scope"):
+            return None
+        new_token = sign_in(challenge.acr_values, challenge.max_age, challenge.scope)
+        return BearerAuthenticator(host, new_token)
+
+    authenticator = BearerAuthenticator(host, token)
+    authenticator.set_challenge_callback(on_challenge)
+    return Client(authenticator)
+
+
+def backchannel_sign_in(
+    host: str,
+    backchannel_url: str,
+    token_url: str,
+    client_id: str,
+    client_secret: str,
+    login_hint: str,
+) -> ChallengeCallback:
+    def on_challenge(
+        challenge: AuthenticationChallenge,
+        call: CallInfo,
+        auth_server: AuthServerClient,
+    ) -> Optional[Authenticator]:
+        # Any other challenge keeps its error.
+        if challenge.error != "insufficient_user_authentication":
+            return None
+
+        # Ask the authorization server to contact the user.
+        request = {
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "login_hint": login_hint,
+            "scope": "openid",
+            "binding_message": f"Approve {call.operation_id}",
+        }
+        if challenge.acr_values is not None:
+            request["acr_values"] = challenge.acr_values
+        started = auth_server.post_form(backchannel_url, request)
+
+        # Poll the token endpoint until the user has answered.
+        poll = {
+            "grant_type": "urn:openid:params:grant-type:ciba",
+            "auth_req_id": started["auth_req_id"],
+            "client_id": client_id,
+            "client_secret": client_secret,
+        }
+        interval = started.get("interval", 5)
+        while True:
+            call.clock.sleep(interval)
+            try:
+                token = auth_server.post_form(token_url, poll)
+                return BearerAuthenticator(host, token["access_token"])
+            except OAuth2ServerException as refusal:
+                code = refusal.code
+                if code == "slow_down":
+                    # The server asks for five more seconds between two polls.
+                    interval += 5
+                elif code == "expired_token":
+                    # The user did not answer in time, so the caller gets the error of the API.
+                    return None
+                elif code != "authorization_pending":
+                    # Any other refusal, such as access_denied, reaches the caller.
+                    raise
+
+    return on_challenge
+
+
+@dataclass
+class _Received:
+    """A request that the challenging server got."""
+
+    method: str
+    path: str
+    headers: dict[str, str]
+    body: str
+
+    @property
+    def authorization(self) -> str:
+        return self.headers.get("authorization", "")
+
+
+class _ChallengingAnswer:
+    """An answer, with the lines of its ``WWW-Authenticate`` header."""
+
+    def __init__(self, status: int, body: str, *challenges: str) -> None:
+        self.status = status
+        self.body = body
+        self.challenges = challenges
+
+
+class _ChallengingServer:
+    """An API and an authorization server on the shared server; a function answers each request."""
+
+    def __init__(
+        self,
+        answers: Callable[[_Received], _ChallengingAnswer],
+        mount: Callable[[type], str],
+    ) -> None:
+        self.requests: list[_Received] = []
+        owner = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def handle_any(self) -> None:
+                length = int(self.headers.get("Content-Length") or 0)
+                received = _Received(
+                    self.command,
+                    self.path,
+                    {name.lower(): value for name, value in self.headers.items()},
+                    self.rfile.read(length).decode("utf-8", errors="replace"),
+                )
+                owner.requests.append(received)
+                answer = answers(received)
+                payload = answer.body.encode("utf-8")
+                self.send_response(answer.status)
+                self.send_header("Content-Type", "application/json")
+                for challenge in answer.challenges:
+                    self.send_header("WWW-Authenticate", challenge)
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
+            do_GET = handle_any
+            do_POST = handle_any
+
+            def log_message(self, format: str, *args: object) -> None:
+                pass
+
+        self.url = mount(Handler)
+
+    def sent(self, path: str) -> list[str]:
+        """The credentials of the requests to a path, in the order they arrived."""
+        return [
+            received.authorization
+            for received in self.requests
+            if received.path == path
+        ]
+
+    def forms(self, path: str) -> list[str]:
+        """The form bodies posted to a path, in the order they arrived."""
+        return [received.body for received in self.requests if received.path == path]
+
+
+_STEP_UP = 'Bearer error="insufficient_user_authentication", acr_values="urn:mfa", max_age="300"'
+_MORE_SCOPE = 'Bearer error="insufficient_scope", scope="items:read items:write"'
+
+
+def _accepting(
+    received: _Received, token: str, status: int, *challenges: str
+) -> _ChallengingAnswer:
+    """Accepts one token and refuses every other one with a challenge."""
+    if received.authorization == f"Bearer {token}":
+        return _ChallengingAnswer(200, '{"ok":true}')
+    return _ChallengingAnswer(status, "{}", *challenges)
+
+
+@pytest.fixture
+def challenging(mount: Any) -> Any:
+    return lambda answers: _ChallengingServer(answers, mount)
+
+
+def _challenge_transport(
+    clock: Any = None, on_loop: bool = False, headers: Optional[dict[str, str]] = None
+) -> DefaultApiClient:
+    options = (
+        TransportOptions.builder()
+        .async_transport(on_loop)
+        .default_headers(headers or {})
+        .build()
+    )
+    if on_loop:
+        from petstore_client._httpx_api_client import HttpxApiClient
+
+        return HttpxApiClient(options, clock)
+    return DefaultApiClient(options, clock=clock)
+
+
+def _challenge_api(
+    server: _ChallengingServer,
+    authenticator: Authenticator,
+    default_headers: Optional[dict[str, str]] = None,
+    **options: Any,
+) -> StubApi:
+    return StubApi(
+        api_client=_challenge_transport(**options),
+        config=Configuration(
+            base_url=server.url, default_headers=default_headers or {}
+        ),
+        authenticator=authenticator,
+    )
+
+
+def _item_call(
+    auth: Optional[Authenticator] = None, timeout: Optional[int] = None
+) -> _ApiCall:
+    return _ApiCall(
+        "GET",
+        "/items/7",
+        {},
+        {},
+        None,
+        ["application/json"],
+        "application/json",
+        "object",
+        auth,
+        metadata=OperationMetadata("getItem", "GET", "/items/{id}"),
+        request_options=_RequestCall(timeout=timeout),
+    )
+
+
+async def _get_item(api: StubApi, **settings: Any) -> int:
+    return (await api._invoke_api_for_result(_item_call(**settings))).status_code
+
+
+# The rules of the callback hold for the urllib3 transport and for the one on the event loop.
+_both_transports = pytest.mark.parametrize(
+    "on_loop", [False, True], ids=["urllib3", "httpx"]
+)
+
+
+class TestChallengeCallback:
+    def _answering(
+        self, host: str, new_token: Optional[str]
+    ) -> tuple[BearerAuthenticator, list[str]]:
+        """An authenticator whose callback gives one token, or nothing, and the errors it was asked for."""
+        runs: list[str] = []
+        authenticator = BearerAuthenticator(host, "old")
+
+        def on_challenge(
+            challenge: Any, call: Any, auth_server: Any
+        ) -> Optional[Authenticator]:
+            runs.append(str(challenge.error))
+            return None if new_token is None else BearerAuthenticator(host, new_token)
+
+        authenticator.set_challenge_callback(on_challenge)
+        return authenticator, runs
+
+    @pytest.mark.bhv("challenge001")
+    def test_a_challenge_header_is_read_the_same_way_by_every_sdk_and_a_malformed_one_never_fails(
+        self,
+    ) -> None:
+        cases = [
+            (
+                'Bearer error="insufficient_user_authentication", error_description="Sign in again", acr_values="urn:mfa urn:hardware", max_age="300"',
+                "Bearer|-|insufficient_user_authentication|Sign in again|-|urn:mfa urn:hardware|300",
+            ),
+            (
+                'Bearer realm="orders", error="insufficient_scope", scope="orders:read orders:write"',
+                "Bearer|orders|insufficient_scope|-|orders:read orders:write|-|-",
+            ),
+            (
+                "Bearer realm=orders, error=invalid_token, max_age=60",
+                "Bearer|orders|invalid_token|-|-|-|60",
+            ),
+            (
+                'bEaReR ERROR="insufficient_scope", Scope="a"',
+                "bEaReR|-|insufficient_scope|-|a|-|-",
+            ),
+            (
+                'Basic realm="files", Bearer error="insufficient_scope", scope="a"',
+                "Basic|files|-|-|-|-|-;Bearer|-|insufficient_scope|-|a|-|-",
+            ),
+            (
+                'Negotiate, Basic realm="files"',
+                "Negotiate|-|-|-|-|-|-;Basic|files|-|-|-|-|-",
+            ),
+            (
+                'Negotiate YIIB/a+b==, Bearer error="invalid_token"',
+                "Negotiate|-|-|-|-|-|-;Bearer|-|invalid_token|-|-|-|-",
+            ),
+            (
+                'Bearer realm="a \\"quoted\\" name, with a comma", error="invalid_token"',
+                'Bearer|a "quoted" name, with a comma|invalid_token|-|-|-|-',
+            ),
+            (
+                'Bearer realm = "spaced" ,, error = invalid_token',
+                "Bearer|spaced|invalid_token|-|-|-|-",
+            ),
+            (
+                'Bearer realm="no commas" error="invalid_token" scope="a b"',
+                "Bearer|no commas|invalid_token|-|a b|-|-",
+            ),
+            ('Bearer error="first", error="second"', "Bearer|-|first|-|-|-|-"),
+            ('Bearer error="", scope="a"', "Bearer|-||-|a|-|-"),
+            ('Bearer max_age="soon"', "Bearer|-|-|-|-|-|-"),
+            ('Bearer max_age="-1"', "Bearer|-|-|-|-|-|-"),
+            ('Bearer max_age="4000000000"', "Bearer|-|-|-|-|-|-"),
+            (
+                'Bearer error="never closed, scope=a',
+                "Bearer|-|never closed, scope=a|-|-|-|-",
+            ),
+            (
+                'Bearer error="ends with a backslash\\',
+                "Bearer|-|ends with a backslash\\|-|-|-|-",
+            ),
+            ('Bearer @ error="invalid_token"', "Bearer|-|invalid_token|-|-|-|-"),
+            ('error="no scheme", Bearer scope="a"', "Bearer|-|-|-|a|-|-"),
+            ('="stray", Bearer scope="a"', "Bearer|-|-|-|a|-|-"),
+            ("Bearer", "Bearer|-|-|-|-|-|-"),
+            (" , ,", ""),
+            ("", ""),
+        ]
+        for header, expected in cases:
+            read = []
+            for challenge in AuthenticationChallenge.parse(header):
+                assert challenge.raw_header == header
+                assert challenge.parameters.get("error") == challenge.error
+                values = (
+                    challenge.scheme,
+                    challenge.realm,
+                    challenge.error,
+                    challenge.error_description,
+                    challenge.scope,
+                    challenge.acr_values,
+                    challenge.max_age,
+                )
+                read.append(
+                    "|".join("-" if value is None else str(value) for value in values)
+                )
+            assert ";".join(read) == expected, header
+
+    @_both_transports
+    @pytest.mark.bhv("challenge002")
+    async def test_new_credentials_from_the_callback_are_sent_once_more_and_kept_for_later_calls(
+        self, challenging: Any, on_loop: bool
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(
+                received, "new", 401, 'Basic realm="items"', _STEP_UP
+            )
+        )
+        authenticator = BearerAuthenticator(server.url, "old")
+        asked: list[tuple[Any, ...]] = []
+
+        def on_challenge(
+            challenge: Any, call: CallInfo, auth_server: AuthServerClient
+        ) -> Authenticator:
+            asked.append(
+                (
+                    challenge.scheme,
+                    challenge.error,
+                    challenge.acr_values,
+                    challenge.max_age,
+                    call.operation_id,
+                    call.method,
+                    call.url_template,
+                    call.url,
+                )
+            )
+            return BearerAuthenticator(server.url, "new")
+
+        authenticator.set_challenge_callback(on_challenge)
+        api = _challenge_api(server, authenticator, on_loop=on_loop)
+
+        assert await _get_item(api) == 200
+        assert await _get_item(api) == 200
+
+        assert server.sent("/items/7") == ["Bearer old", "Bearer new", "Bearer new"]
+        assert asked == [
+            (
+                "Bearer",
+                "insufficient_user_authentication",
+                "urn:mfa",
+                300,
+                "getItem",
+                "GET",
+                "/items/{id}",
+                server.url + "/items/7",
+            )
+        ]
+
+    @pytest.mark.bhv("challenge003")
+    async def test_a_callback_that_gives_nothing_leaves_the_error_and_sends_nothing_more(
+        self, challenging: Any
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(received, "new", 401, _STEP_UP)
+        )
+        authenticator, runs = self._answering(server.url, None)
+        with pytest.raises(UnauthorizedException) as refused:
+            await _get_item(_challenge_api(server, authenticator))
+        assert refused.value.response_headers is not None
+        assert refused.value.response_headers.get_all("www-authenticate") == (_STEP_UP,)
+        assert len(runs) == 1
+        assert len(server.requests) == 1
+
+    @pytest.mark.bhv("challenge004")
+    async def test_without_a_callback_a_challenge_is_the_error_it_was_before(
+        self, challenging: Any
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(received, "new", 403, _MORE_SCOPE)
+        )
+        with pytest.raises(ForbiddenException) as refused:
+            await _get_item(
+                _challenge_api(server, BearerAuthenticator(server.url, "old"))
+            )
+        assert refused.value.response_headers is not None
+        assert refused.value.response_headers.get_all("www-authenticate") == (
+            _MORE_SCOPE,
+        )
+        assert len(server.requests) == 1
+
+    @pytest.mark.bhv("challenge005")
+    async def test_a_second_refusal_is_reported_and_the_callback_is_not_asked_again(
+        self, challenging: Any
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(received, "other", 401, _STEP_UP)
+        )
+        authenticator, runs = self._answering(server.url, "new")
+        with pytest.raises(UnauthorizedException):
+            await _get_item(_challenge_api(server, authenticator))
+        assert len(runs) == 1
+        assert server.sent("/items/7") == ["Bearer old", "Bearer new"]
+
+    @pytest.mark.bhv("challenge006")
+    async def test_a_body_that_can_be_sent_only_once_is_not_sent_again_and_the_callback_is_not_asked(
+        self, challenging: Any
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(received, "new", 401, _STEP_UP)
+        )
+        authenticator, runs = self._answering(server.url, "new")
+        with pytest.raises(UnauthorizedException):
+            await _challenge_api(server, authenticator).call(
+                "POST",
+                "/items",
+                {},
+                {},
+                BodySource.once(io.BytesIO(b"\x01\x02\x03")),
+                ["application/json"],
+                "application/octet-stream",
+                None,
+            )
+        assert runs == []
+        assert len(server.requests) == 1
+
+    @_both_transports
+    @pytest.mark.bhv("challenge007")
+    async def test_concurrent_calls_that_meet_one_challenge_run_the_callback_once_and_share_its_answer(
+        self, challenging: Any, on_loop: bool
+    ) -> None:
+        # More calls than the default executor has threads, so a wait on a worker thread would block the rest.
+        calls = 40
+        refused = threading.Semaphore(0)
+        runs: list[int] = []
+
+        def answers(received: _Received) -> _ChallengingAnswer:
+            answer = _accepting(received, "new", 401, _STEP_UP)
+            if answer.status == 401:
+                refused.release()
+            return answer
+
+        server = challenging(answers)
+        authenticator = BearerAuthenticator(server.url, "old")
+
+        def on_challenge(challenge: Any, call: Any, auth_server: Any) -> Authenticator:
+            # Every call has been sent with the old token before the first answer is given.
+            for _ in range(calls):
+                assert refused.acquire(timeout=30)
+            runs.append(1)
+            return BearerAuthenticator(server.url, "new")
+
+        authenticator.set_challenge_callback(on_challenge)
+        api = _challenge_api(server, authenticator, on_loop=on_loop)
+
+        assert (
+            await asyncio.gather(*(_get_item(api) for _ in range(calls)))
+            == [200] * calls
+        )
+        assert len(runs) == 1
+        assert len(server.requests) == 2 * calls
+
+    @pytest.mark.bhv("langpython871")
+    async def test_a_cancelled_call_leaves_the_run_to_the_others_and_a_cancelled_run_is_no_outcome(
+        self, challenging: Any
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(received, "new", 401, _STEP_UP)
+        )
+        authenticator = BearerAuthenticator(server.url, "old")
+        asked, go_on = threading.Event(), threading.Event()
+        runs: list[int] = []
+
+        def on_challenge(challenge: Any, call: Any, auth_server: Any) -> Authenticator:
+            runs.append(1)
+            asked.set()
+            assert go_on.wait(30)
+            if len(runs) == 1:
+                raise asyncio.CancelledError
+            return BearerAuthenticator(server.url, "new")
+
+        authenticator.set_challenge_callback(on_challenge)
+        api = _challenge_api(server, authenticator)
+        first = asyncio.ensure_future(_get_item(api))
+        assert await asyncio.to_thread(asked.wait, 30)
+        others = [asyncio.ensure_future(_get_item(api)) for _ in range(3)]
+        while len(server.requests) < 4:
+            await asyncio.sleep(0)
+        first.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        go_on.set()
+
+        assert await asyncio.gather(*others) == [200, 200, 200]
+        assert len(runs) == 2, (
+            "the calls that waited for the cancelled run share the next one"
+        )
+
+    @pytest.mark.bhv("challenge008")
+    async def test_a_403_challenge_is_answered_and_a_refusal_without_a_challenge_is_not(
+        self, challenging: Any
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(received, "new", 403, _MORE_SCOPE)
+        )
+        authenticator, runs = self._answering(server.url, "new")
+        assert await _get_item(_challenge_api(server, authenticator)) == 200
+        assert runs == ["insufficient_scope"]
+
+        for status in (401, 403):
+            silent = challenging(
+                lambda received, status=status: _accepting(received, "new", status)
+            )
+            authenticator, runs = self._answering(silent.url, "new")
+            with pytest.raises(ClientException):
+                await _get_item(_challenge_api(silent, authenticator))
+            assert runs == []
+            assert len(silent.requests) == 1
+
+    @pytest.mark.bhv("challenge009")
+    async def test_the_callback_is_asked_before_a_token_is_renewed_and_the_token_is_renewed_when_it_gives_nothing(
+        self, challenging: Any
+    ) -> None:
+        issued: list[str] = []
+
+        def answers(received: _Received) -> _ChallengingAnswer:
+            if received.path != "/token":
+                return _accepting(received, "t2", 401, 'Bearer error="invalid_token"')
+            issued.append(f"t{len(issued) + 1}")
+            return _ChallengingAnswer(200, '{"access_token":"' + issued[-1] + '"}')
+
+        server = challenging(answers)
+        authenticator = OAuth2ClientCredentialsAuthenticator(
+            server.url, "id", "secret", server.url + "/token"
+        )
+        # The view for the scopes of an operation answers with a callback that is set later on its parent.
+        scoped = authenticator.with_scopes(["items:read"])
+        asked: list[tuple[Optional[str], int]] = []
+        authenticator.set_challenge_callback(
+            lambda challenge, call, auth_server: asked.append(
+                (challenge.error, len(issued))
+            )
+        )
+        api = _challenge_api(server, scoped)
+        authenticator.set_api_client(api._api_client)
+
+        assert await _get_item(api) == 200
+        assert asked == [("invalid_token", 1)]
+        assert server.sent("/items/7") == ["Bearer t1", "Bearer t2"]
+
+    @_both_transports
+    @pytest.mark.bhv("challenge010")
+    async def test_a_streamed_call_is_answered_like_a_buffered_one(
+        self, challenging: Any, on_loop: bool
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(received, "new", 401, _STEP_UP)
+        )
+        authenticator, runs = self._answering(server.url, "new")
+        result = await _challenge_api(
+            server, authenticator, on_loop=on_loop
+        )._invoke_api_for_stream(_item_call())
+        assert result.data is not None
+        assert await result.data.read_all() == b'{"ok":true}'
+        assert len(runs) == 1
+        assert len(server.requests) == 2
+
+    @pytest.mark.bhv("challenge011")
+    async def test_an_error_of_the_callback_ends_the_call_and_reaches_the_caller(
+        self, challenging: Any
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(received, "new", 401, _STEP_UP)
+        )
+        authenticator = BearerAuthenticator(server.url, "old")
+        failure = LookupError("the user said no")
+
+        def on_challenge(challenge: Any, call: Any, auth_server: Any) -> Authenticator:
+            raise failure
+
+        authenticator.set_challenge_callback(on_challenge)
+        with pytest.raises(LookupError) as raised:
+            await _get_item(_challenge_api(server, authenticator))
+        assert raised.value is failure
+        assert len(server.requests) == 1
+
+    @_both_transports
+    @pytest.mark.bhv("challenge012")
+    async def test_the_time_of_the_callback_does_not_count_against_the_timeout_of_the_call(
+        self, challenging: Any, fake_clock: Any, on_loop: bool
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(received, "new", 401, _STEP_UP)
+        )
+        authenticator = BearerAuthenticator(server.url, "old")
+
+        def on_challenge(
+            challenge: Any, call: CallInfo, auth_server: Any
+        ) -> Authenticator:
+            call.clock.sleep(600)
+            return BearerAuthenticator(server.url, "new")
+
+        authenticator.set_challenge_callback(on_challenge)
+        api = _challenge_api(server, authenticator, clock=fake_clock, on_loop=on_loop)
+        assert await _get_item(api, timeout=30_000) == 200
+        assert len(server.requests) == 2
+
+    @pytest.mark.bhv("challenge013")
+    async def test_credentials_of_the_callback_that_a_401_refuses_later_are_dropped_for_the_authenticators_own(
+        self, challenging: Any
+    ) -> None:
+        accepted = ["new"]
+        server = challenging(
+            lambda received: _accepting(received, accepted[-1], 401, _STEP_UP)
+        )
+        authenticator = BearerAuthenticator(server.url, "old")
+        answers: list[Optional[Authenticator]] = [
+            None,
+            BearerAuthenticator(server.url, "new"),
+        ]
+        authenticator.set_challenge_callback(
+            lambda challenge, call, auth_server: answers.pop()
+        )
+        api = _challenge_api(server, authenticator)
+
+        await _get_item(api)
+        accepted.append("old")
+        with pytest.raises(UnauthorizedException):
+            await _get_item(api)
+        assert await _get_item(api) == 200
+        assert server.sent("/items/7") == [
+            "Bearer old",
+            "Bearer new",
+            "Bearer new",
+            "Bearer old",
+        ]
+
+    @pytest.mark.bhv("challenge014")
+    async def test_the_callback_works_on_a_credential_of_a_security_scheme_that_is_sent_together_with_another(
+        self, challenging: Any
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(received, "new", 401, _STEP_UP)
+        )
+        token, _ = self._answering(server.url, "new")
+        key = ApiKeyAuthenticator(server.url, "X-Api-Key", "k", ApiKeyLocation.HEADER)
+        api = StubApi(
+            api_client=_challenge_transport(),
+            config=Configuration(base_url=server.url),
+            scheme_authenticators={"key": key, "token": token},
+        )
+        assert (
+            await _get_item(api, auth=api._requirement_authenticator(["key", "token"]))
+            == 200
+        )
+        assert server.sent("/items/7") == ["Bearer old", "Bearer new"]
+        assert server.requests[1].headers["x-api-key"] == "k"
+
+    @pytest.mark.bhv("challenge015")
+    def test_the_client_for_the_authorization_server_posts_one_form_over_the_transport_without_its_default_headers(
+        self, challenging: Any
+    ) -> None:
+        replies = {
+            "/ok": _ChallengingAnswer(200, '{"interval":2,"id":"a"}'),
+            "/list": _ChallengingAnswer(200, '["secret-token"]'),
+            "/busy": _ChallengingAnswer(
+                503, '{"error":"busy","error_description":"later"}'
+            ),
+        }
+        server = challenging(lambda received: replies[received.path])
+        auth_server = AuthServerClient(
+            _challenge_transport(headers={"X-Internal": "secret"})
+        )
+
+        answer = auth_server.post_form(
+            server.url + "/ok", {"scope": "a b", "client_id": "c&d"}
+        )
+        assert answer == {"interval": 2, "id": "a"}
+        sent = server.requests[0]
+        assert sent.method == "POST"
+        assert sent.body == "client_id=c%26d&scope=a+b"
+        assert sent.headers["content-type"] == "application/x-www-form-urlencoded"
+        assert "x-internal" not in sent.headers
+
+        with pytest.raises(OAuth2ServerException) as busy:
+            auth_server.post_form(server.url + "/busy", {})
+        assert (busy.value.status_code, busy.value.code, busy.value.description) == (
+            503,
+            "busy",
+            "later",
+        )
+        assert len(server.requests) == 2
+
+        with pytest.raises(OAuth2TokenException) as unusable:
+            auth_server.post_form(server.url + "/list", {})
+        assert (
+            str(unusable.value)
+            == "The authorization server did not answer with a JSON object"
+        )
+
+    @pytest.mark.parametrize(
+        "challenge, status, expected",
+        [
+            (_STEP_UP, 401, ("urn:mfa", 300, None)),
+            (_MORE_SCOPE, 403, (None, None, "items:read items:write")),
+            ('Bearer error="invalid_token"', 401, None),
+        ],
+    )
+    @pytest.mark.bhv("challenge016")
+    async def test_the_step_up_recipe_of_the_readme_signs_the_user_in_again_for_more_authentication_and_more_scopes(
+        self,
+        challenging: Any,
+        challenge: str,
+        status: int,
+        expected: Optional[tuple[Any, ...]],
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(received, "stronger", status, challenge)
+        )
+        sign_ins: list[tuple[Any, ...]] = []
+
+        def sign_in(
+            acr_values: Optional[str], max_age: Optional[int], scope: Optional[str]
+        ) -> str:
+            sign_ins.append((acr_values, max_age, scope))
+            return "stronger"
+
+        with create_step_up_client(server.url, "weak", sign_in) as client:
+            if expected is None:
+                with pytest.raises(UnauthorizedException):
+                    await client.request("GET", "/items/7")
+                assert sign_ins == []
+                return
+            assert (await client.request("GET", "/items/7")).status_code == 200
+        assert sign_ins == [expected]
+        assert server.sent("/items/7") == ["Bearer weak", "Bearer stronger"]
+
+    @staticmethod
+    def _backchannel_answers(*polls: str) -> Callable[[_Received], _ChallengingAnswer]:
+        """The answers of a server for the CIBA recipe that gives the scripted answers to the polls."""
+        left = list(polls)
+
+        def answers(received: _Received) -> _ChallengingAnswer:
+            if received.path == "/bc-authorize":
+                return _ChallengingAnswer(
+                    200, '{"auth_req_id":"req-1","expires_in":120,"interval":2}'
+                )
+            if received.path != "/token":
+                return _accepting(received, "approved", 401, _STEP_UP)
+            kind, _, token = left.pop(0).partition(":")
+            if kind == "token":
+                return _ChallengingAnswer(200, '{"access_token":"' + token + '"}')
+            return _ChallengingAnswer(400, '{"error":"' + kind + '"}')
+
+        return answers
+
+    @staticmethod
+    def _backchannel_client(server: _ChallengingServer, clock: Any) -> Client:
+        authenticator = BearerAuthenticator(server.url, "old")
+        authenticator.set_challenge_callback(
+            backchannel_sign_in(
+                server.url,
+                server.url + "/bc-authorize",
+                server.url + "/token",
+                "my-client",
+                "my-secret",
+                "ada@example.com",
+            )
+        )
+        return Client(authenticator, clock=clock)
+
+    @pytest.mark.bhv("challenge017")
+    async def test_the_ciba_recipe_of_the_readme_polls_at_the_pace_of_the_server_and_sends_the_call_with_the_new_token(
+        self, challenging: Any, fake_clock: Any
+    ) -> None:
+        server = challenging(
+            self._backchannel_answers(
+                "authorization_pending", "slow_down", "token:approved"
+            )
+        )
+        with self._backchannel_client(server, fake_clock) as client:
+            assert (await client.request("GET", "/items/7")).status_code == 200
+
+        assert server.forms("/bc-authorize") == [
+            "client_id=my-client&client_secret=my-secret&scope=openid&acr_values=urn%3Amfa"
+            "&binding_message=Approve+request&login_hint=ada%40example.com"
+        ]
+        assert (
+            server.forms("/token")
+            == [
+                "grant_type=urn%3Aopenid%3Aparams%3Agrant-type%3Aciba&client_id=my-client"
+                "&client_secret=my-secret&auth_req_id=req-1"
+            ]
+            * 3
+        )
+        assert server.sent("/items/7") == ["Bearer old", "Bearer approved"]
+        assert fake_clock.sleeps == [2, 2, 7]
+
+    @pytest.mark.bhv("challenge018")
+    async def test_the_ciba_recipe_of_the_readme_leaves_the_error_of_the_api_when_the_user_does_not_answer_in_time(
+        self, challenging: Any, fake_clock: Any
+    ) -> None:
+        server = challenging(
+            self._backchannel_answers(
+                "authorization_pending", "expired_token", "access_denied"
+            )
+        )
+        with self._backchannel_client(server, fake_clock) as client:
+            with pytest.raises(UnauthorizedException):
+                await client.request("GET", "/items/7")
+            assert len(server.forms("/token")) == 2
+
+            with pytest.raises(OAuth2ServerException) as denied:
+                await client.request("GET", "/items/7")
+        assert denied.value.code == "access_denied"
+        assert server.sent("/items/7") == ["Bearer old", "Bearer old"]
+
+    @pytest.mark.bhv("challenge020")
+    async def test_a_header_that_the_call_hook_changed_stays_when_the_call_is_sent_with_new_credentials(
+        self, challenging: Any
+    ) -> None:
+        class Hooked(CallHook):
+            def start(
+                self, info: CallInfo, headers: dict[str, str]
+            ) -> Optional[CallObserver]:
+                headers["Authorization"] = "Bearer hooked"
+                return None
+
+        server = challenging(
+            lambda received: _accepting(received, "new", 401, _STEP_UP)
+        )
+        authenticator, runs = self._answering(server.url, "new")
+        api = StubApi(
+            api_client=_challenge_transport(),
+            config=Configuration(base_url=server.url, call_hook=Hooked()),
+            authenticator=authenticator,
+        )
+        with pytest.raises(UnauthorizedException):
+            await _get_item(api)
+        assert len(runs) == 1
+        assert server.sent("/items/7") == ["Bearer hooked", "Bearer hooked"]
+
+    @pytest.mark.bhv("challenge021")
+    async def test_new_credentials_that_cannot_be_read_leave_the_error_of_the_api(
+        self, challenging: Any
+    ) -> None:
+        server = challenging(
+            lambda received: (
+                _ChallengingAnswer(400, '{"error":"invalid_client"}')
+                if received.path == "/token"
+                else _accepting(received, "new", 401, _STEP_UP)
+            )
+        )
+        unreadable = OAuth2ClientCredentialsAuthenticator(
+            server.url, "id", "secret", server.url + "/token", []
+        )
+        authenticator = BearerAuthenticator(server.url, "old")
+        authenticator.set_challenge_callback(
+            lambda challenge, call, auth_server: unreadable
+        )
+        with pytest.raises(UnauthorizedException):
+            await _get_item(_challenge_api(server, authenticator))
+        assert server.sent("/items/7") == ["Bearer old"]
+        assert len(server.forms("/token")) == 1
+
+    @pytest.mark.bhv("challenge022")
+    async def test_new_credentials_replace_the_answer_that_a_digest_authenticator_sent_up_front(
+        self, challenging: Any
+    ) -> None:
+        def answers(received: _Received) -> _ChallengingAnswer:
+            if not received.authorization.startswith("Digest"):
+                return _accepting(
+                    received, "new", 401, 'Digest realm="items", nonce="n", qop="auth"'
+                )
+            if "nc=00000002" in received.authorization:
+                return _ChallengingAnswer(401, "{}", _STEP_UP)
+            return _ChallengingAnswer(200, "{}")
+
+        server = challenging(answers)
+        authenticator = DigestAuthenticator(server.url, "ada", "".join(["sec", "ret"]))
+        authenticator.set_challenge_callback(
+            lambda challenge, call, auth_server: (
+                BearerAuthenticator(server.url, "new") if challenge.error else None
+            )
+        )
+        api = _challenge_api(server, authenticator)
+        await _get_item(api)
+        await _get_item(api)
+        sent = [
+            sent if sent.startswith("Bearer") else sent.partition(" ")[0]
+            for sent in server.sent("/items/7")
+        ]
+        assert sent == ["", "Digest", "Digest", "Bearer new"]
+
+    @_both_transports
+    @pytest.mark.bhv("challenge023")
+    async def test_a_callback_that_returns_the_authenticator_itself_sends_its_own_credentials_with_the_scopes_of_the_call(
+        self, challenging: Any, on_loop: bool
+    ) -> None:
+        for returns_a_view in (False, True):
+            server = challenging(
+                lambda received: (
+                    _ChallengingAnswer(200, '{"access_token":"issued"}')
+                    if received.path == "/token"
+                    else _accepting(received, "restored", 401, _STEP_UP)
+                )
+            )
+            authenticator = OAuth2ClientCredentialsAuthenticator(
+                server.url, "id", "secret", server.url + "/token", ["items:read"]
+            )
+            scopes = ("items:write",)
+            runs: list[int] = []
+
+            def on_challenge(
+                challenge: Any, call: Any, auth_server: Any
+            ) -> Authenticator:
+                runs.append(1)
+                authenticator.restore_token(
+                    OAuth2Token(access_token=SecretString("restored"), scopes=scopes)
+                )
+                return (
+                    authenticator.with_scopes(["items:read", "items:admin"])
+                    if returns_a_view
+                    else authenticator
+                )
+
+            authenticator.set_challenge_callback(on_challenge)
+            api = _challenge_api(server, authenticator, on_loop=on_loop)
+            for _ in range(2):
+                assert (
+                    await _get_item(api, auth=authenticator.with_scopes(scopes)) == 200
+                )
+            assert len(runs) == 1
+            assert server.sent("/items/7") == [
+                "Bearer issued",
+                "Bearer restored",
+                "Bearer restored",
+            ]
+            assert len(server.forms("/token")) == 1
+
+    @_both_transports
+    @pytest.mark.bhv("challenge024")
+    async def test_new_credentials_replace_a_default_header_of_the_same_name_and_remove_the_header_of_the_old_ones(
+        self, challenging: Any, on_loop: bool
+    ) -> None:
+        server = challenging(
+            lambda received: (
+                _ChallengingAnswer(200, "{}")
+                if received.headers.get("x-api-key") == "secret"
+                else _ChallengingAnswer(401, "{}", _STEP_UP)
+            )
+        )
+        authenticator = BearerAuthenticator(server.url, "old")
+        authenticator.set_challenge_callback(
+            lambda challenge, call, auth_server: ApiKeyAuthenticator(
+                server.url, "X-Api-Key", "secret", ApiKeyLocation.HEADER
+            )
+        )
+        api = _challenge_api(
+            server,
+            authenticator,
+            default_headers={"x-api-key": "public"},
+            on_loop=on_loop,
+        )
+        assert await _get_item(api) == 200
+        assert [received.headers["x-api-key"] for received in server.requests] == [
+            "public",
+            "secret",
+        ]
+        assert server.sent("/items/7") == ["Bearer old", ""]
+
+    @_both_transports
+    @pytest.mark.parametrize("location", [ApiKeyLocation.QUERY, ApiKeyLocation.COOKIE])
+    @pytest.mark.bhv("challenge025")
+    async def test_the_replay_takes_the_headers_of_new_credentials_only_and_a_later_call_their_query_as_well(
+        self, challenging: Any, on_loop: bool, location: ApiKeyLocation
+    ) -> None:
+        answers = [_ChallengingAnswer(200, "{}")] * 2 + [
+            _ChallengingAnswer(401, "{}", _STEP_UP)
+        ]
+        server = challenging(lambda received: answers.pop())
+        authenticator = ApiKeyAuthenticator(server.url, "key", "old", location)
+        new = ApiKeyAuthenticator(server.url, "key", "new", location)
+        authenticator.set_challenge_callback(lambda challenge, call, auth_server: new)
+        api = _challenge_api(server, authenticator, on_loop=on_loop)
+        await _get_item(api)
+        await _get_item(api)
+        sent = [
+            received.path.partition("?")[2] or received.headers["cookie"]
+            for received in server.requests
+        ]
+        assert sent == ["key=old", "key=old", "key=new"]
+
+    @_both_transports
+    @pytest.mark.bhv("challenge026")
+    async def test_a_callback_that_is_replaced_while_it_runs_gives_nothing(
+        self, challenging: Any, on_loop: bool
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(received, "new", 401, _STEP_UP)
+        )
+        authenticator = BearerAuthenticator(server.url, "old")
+        failure = LookupError("the user said no")
+
+        def gives(challenge: Any, call: Any, auth_server: Any) -> Authenticator:
+            authenticator.set_challenge_callback(raises)
+            return BearerAuthenticator(server.url, "new")
+
+        def raises(challenge: Any, call: Any, auth_server: Any) -> Authenticator:
+            authenticator.set_challenge_callback(None)
+            raise failure
+
+        authenticator.set_challenge_callback(gives)
+        api = _challenge_api(server, authenticator, on_loop=on_loop)
+        with pytest.raises(UnauthorizedException):
+            await _get_item(api)
+        assert server.sent("/items/7") == ["Bearer old"]
+
+        with pytest.raises(LookupError) as raised:
+            await _get_item(api)
+        assert raised.value is failure
+        assert server.sent("/items/7") == ["Bearer old", "Bearer old"]
+
+    @_both_transports
+    @pytest.mark.parametrize("on_loop_of_the_call", [False, True])
+    @pytest.mark.bhv("langpython870")
+    async def test_a_callback_that_uses_the_client_it_answers_for_gets_the_error_of_the_api(
+        self, challenging: Any, on_loop: bool, on_loop_of_the_call: bool
+    ) -> None:
+        server = challenging(
+            lambda received: _accepting(received, "new", 401, _STEP_UP)
+        )
+        authenticator = BearerAuthenticator(server.url, "old")
+        api = _challenge_api(server, authenticator, on_loop=on_loop)
+        loop = asyncio.get_running_loop()
+        runs: list[int] = []
+
+        def on_challenge(challenge: Any, call: Any, auth_server: Any) -> Authenticator:
+            runs.append(1)
+            with pytest.raises(UnauthorizedException):
+                if on_loop_of_the_call:
+                    asyncio.run_coroutine_threadsafe(_get_item(api), loop).result(30)
+                else:
+                    asyncio.run(asyncio.wait_for(_get_item(api), 30))
+            return BearerAuthenticator(server.url, "new")
+
+        authenticator.set_challenge_callback(on_challenge)
+        assert await _get_item(api) == 200
+        assert len(runs) == 1
+        assert server.sent("/items/7") == ["Bearer old", "Bearer old", "Bearer new"]
+
+    @pytest.mark.bhv("challenge019")
+    def test_the_string_form_of_a_challenge_names_its_scheme_and_error_and_nothing_else(
+        self,
+    ) -> None:
+        challenge = AuthenticationChallenge.parse(_STEP_UP)[0]
+        expected = "AuthenticationChallenge(scheme='Bearer', error='insufficient_user_authentication')"
+        assert (str(challenge), repr(challenge)) == (expected, expected)
 
 
 class _SlowAuthenticator(StubAuthenticator):

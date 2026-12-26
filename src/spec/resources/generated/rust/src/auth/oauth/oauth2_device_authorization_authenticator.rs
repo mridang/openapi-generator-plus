@@ -22,7 +22,7 @@ use crate::auth::oauth::oauth2_token::{OAuth2Token, TokenListener};
 use crate::auth::oauth::oauth2_token_manager::{
     parse_expires_in, OAuth2TokenManager, MAX_EXPIRES_IN_SECONDS,
 };
-use crate::auth::Authenticator;
+use crate::auth::{Authenticator, ChallengeCallback, ChallengeResponder};
 use crate::errors::oauth2_authorization_code_exception::OAuth2AuthorizationCodeException;
 use crate::errors::oauth2_server_exception::OAuth2ServerException;
 use crate::errors::oauth2_token_exception::OAuth2TokenException;
@@ -76,6 +76,7 @@ pub struct OAuth2DeviceAuthorizationAuthenticator {
     refresh_url: String,
     scopes: Vec<String>,
     token_manager: Arc<OAuth2TokenManager>,
+    challenge_responder: Arc<ChallengeResponder>,
 }
 
 impl OAuth2DeviceAuthorizationAuthenticator {
@@ -107,6 +108,7 @@ impl OAuth2DeviceAuthorizationAuthenticator {
             refresh_url: effective_refresh_url,
             scopes,
             token_manager: Arc::new(OAuth2TokenManager::new()),
+            challenge_responder: ChallengeResponder::new(),
         }
     }
 
@@ -122,6 +124,14 @@ impl OAuth2DeviceAuthorizationAuthenticator {
     /// removes it.
     pub fn set_token_listener(&self, listener: Option<TokenListener>) {
         self.token_manager.set_token_listener(listener);
+    }
+
+    /// Sets the callback that answers the challenge of a call the API refused with
+    /// 401 or 403. When it returns new credentials the call is sent once more with
+    /// them, and later calls use them too. Setting a callback goes back to the credentials
+    /// of this authenticator. `None` removes it.
+    pub fn set_challenge_callback(&self, callback: Option<ChallengeCallback>) {
+        self.challenge_responder.set_callback(callback);
     }
 
     /// Makes the authenticator use a token saved earlier, as if it had obtained
@@ -361,6 +371,10 @@ impl Authenticator for OAuth2DeviceAuthorizationAuthenticator {
 
     fn as_http_aware_mut(&mut self) -> Option<&mut dyn HttpAwareAuthenticator> {
         Some(self)
+    }
+
+    fn challenge_responder(&self) -> Option<Arc<ChallengeResponder>> {
+        Some(self.challenge_responder.clone())
     }
 }
 

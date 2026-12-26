@@ -8,6 +8,7 @@
 #   separator, text, project, lambda  no template needs one today
 
 # Standard collections the templates iterate: a loop, not a decision.
+collection challenges.cases
 collection defaultAttributes
 collection requirements
 collection vendorExtensions.dartOp.metadataDocBlocks
@@ -706,6 +707,7 @@ collection go.metadataUrls
 collection go.parameters
 collection go.resolvedParameters
 collection go.superArguments
+collection goClient.clientCredentials
 collection goClient.digest
 collection goClient.errorSchemaTests
 collection goClient.firstApiGroups
@@ -2551,6 +2553,7 @@ collection vendorExtensions.go.streamInterfaceLines
 
 # Texts, values and blocks the java views decide.
 collection javaFiles.challengeImport
+collection javaFiles.digestCredentialTests
 collection javaFiles.closeAssertLines
 collection javaFiles.deviceAuthorizationLines
 collection javaFiles.digestAuthLines

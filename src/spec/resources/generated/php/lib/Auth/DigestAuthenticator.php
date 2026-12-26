@@ -163,10 +163,11 @@ class DigestAuthenticator extends BaseAuthenticator
      */
     public function acceptChallenge(string $wwwAuthenticate): bool
     {
-        foreach ($this->parseChallenges($wwwAuthenticate) as [$scheme, $params]) {
-            if (strtolower($scheme) !== 'digest') {
+        foreach (AuthenticationChallenge::parse($wwwAuthenticate) as $parsed) {
+            if (strtolower($parsed->scheme) !== 'digest') {
                 continue;
             }
+            $params = $parsed->parameters;
             $qop = $params['qop'] ?? null;
             if (
                 $qop !== null
@@ -198,78 +199,6 @@ class DigestAuthenticator extends BaseAuthenticator
     private function quote(string $value): string
     {
         return '"' . addcslashes($value, '\\"') . '"';
-    }
-
-    /**
-     * Every challenge of a `WWW-Authenticate` value, as its scheme and its parameters (names in
-     * lower case). A parameter is `name=token` or `name="quoted"` with backslash escapes.
-     *
-     * @return list<array{0: string, 1: array<string, string>}>
-     */
-    private function parseChallenges(string $header): array
-    {
-        $challenges = [];
-        $current = null;
-        $n = strlen($header);
-        $i = 0;
-        $space = " \t\r\n";
-        while ($i < $n) {
-            while ($i < $n && ($header[$i] === ',' || str_contains($space, $header[$i]))) {
-                $i++;
-            }
-            $start = $i;
-            while ($i < $n && !str_contains($space . ',=', $header[$i])) {
-                $i++;
-            }
-            $token = substr($header, $start, $i - $start);
-            if ($token === '') {
-                /* A stray '=' with no name before it. */
-                $i++;
-                continue;
-            }
-            $j = $i;
-            while ($j < $n && str_contains($space, $header[$j])) {
-                $j++;
-            }
-            if ($j >= $n || $header[$j] !== '=') {
-                if ($current !== null) {
-                    $challenges[] = $current;
-                }
-                $current = [$token, []];
-                continue;
-            }
-            $i = $j + 1;
-            while ($i < $n && str_contains($space, $header[$i])) {
-                $i++;
-            }
-            $value = '';
-            if ($i < $n && $header[$i] === '"') {
-                $i++;
-                while ($i < $n && $header[$i] !== '"') {
-                    if ($header[$i] === '\\' && $i + 1 < $n) {
-                        $i++;
-                    }
-                    $value .= $header[$i];
-                    $i++;
-                }
-                $i++;
-            } else {
-                $valueStart = $i;
-                while ($i < $n && $header[$i] !== ',' && !str_contains($space, $header[$i])) {
-                    $i++;
-                }
-                $value = substr($header, $valueStart, $i - $valueStart);
-            }
-            $name = strtolower($token);
-            if ($current !== null && !array_key_exists($name, $current[1])) {
-                $current[1][$name] = $value;
-            }
-        }
-        if ($current !== null) {
-            $challenges[] = $current;
-        }
-
-        return $challenges;
     }
 
     /**

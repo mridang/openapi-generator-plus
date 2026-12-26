@@ -1,0 +1,48 @@
+def backchannel_sign_in(
+    host: str, backchannel_url: str, token_url: str, client_id: str, client_secret: str, login_hint: str
+) -> ChallengeCallback:
+    def on_challenge(
+        challenge: AuthenticationChallenge, call: CallInfo, auth_server: AuthServerClient
+    ) -> Optional[Authenticator]:
+        # Any other challenge keeps its error.
+        if challenge.error != "insufficient_user_authentication":
+            return None
+
+        # Ask the authorization server to contact the user.
+        request = {
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "login_hint": login_hint,
+            "scope": "openid",
+            "binding_message": f"Approve {call.operation_id}",
+        }
+        if challenge.acr_values is not None:
+            request["acr_values"] = challenge.acr_values
+        started = auth_server.post_form(backchannel_url, request)
+
+        # Poll the token endpoint until the user has answered.
+        poll = {
+            "grant_type": "urn:openid:params:grant-type:ciba",
+            "auth_req_id": started["auth_req_id"],
+            "client_id": client_id,
+            "client_secret": client_secret,
+        }
+        interval = started.get("interval", 5)
+        while True:
+            call.clock.sleep(interval)
+            try:
+                token = auth_server.post_form(token_url, poll)
+                return BearerAuthenticator(host, token["access_token"])
+            except OAuth2ServerException as refusal:
+                code = refusal.code
+                if code == "slow_down":
+                    # The server asks for five more seconds between two polls.
+                    interval += 5
+                elif code == "expired_token":
+                    # The user did not answer in time, so the caller gets the error of the API.
+                    return None
+                elif code != "authorization_pending":
+                    # Any other refusal, such as access_denied, reaches the caller.
+                    raise
+
+    return on_challenge

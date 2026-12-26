@@ -14,6 +14,20 @@ package com.example.petstore.auth
  * [Authenticator] methods. Concrete authenticators should extend this class.
  */
 abstract class BaseAuthenticator : Authenticator {
+    /** The state of the challenge callback; a view of the same credentials shares that of its parent. */
+    internal var challengeResponder = ChallengeResponder()
+
+    /**
+     * Sets the callback that answers the challenge of a call the API refused with 401 or 403. When it
+     * returns new credentials the call is sent once more with them, and later calls use them too.
+     * Setting a callback goes back to the credentials of this authenticator.
+     *
+     * @param callback the callback, or null to remove it
+     */
+    fun setChallengeCallback(callback: ChallengeCallback?) {
+        challengeResponder.setCallback(callback)
+    }
+
     abstract override fun getHost(): String
 
     abstract override suspend fun getAuthHeaders(): Map<String, String>

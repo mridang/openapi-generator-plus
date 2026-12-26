@@ -12,6 +12,7 @@ package com.example.petstore.auth.oauth
 import com.example.petstore.ApiClient
 import com.example.petstore.Clock
 import com.example.petstore.SystemClock
+import com.example.petstore.auth.BaseAuthenticator
 import com.example.petstore.auth.HttpAwareAuthenticator
 import com.example.petstore.errors.OAuth2ServerException
 import com.example.petstore.errors.OAuth2TokenException
@@ -49,7 +50,8 @@ open class OAuth2DeviceAuthorizationAuthenticator(
     private val tokenUrl: String,
     private val scopes: List<String>,
     private val refreshUrl: String? = null,
-) : HttpAwareAuthenticator {
+) : BaseAuthenticator(),
+    HttpAwareAuthenticator {
     /**
      * The answer of the device authorization endpoint (RFC 8628 section 3.2).
      *

@@ -9,7 +9,6 @@
 
 package com.example.petstore.auth.oauth
 
-import java.net.URLEncoder
 import java.util.Base64
 
 /**
@@ -48,14 +47,3 @@ enum class ClientAuthMethod {
         return mapOf("Authorization" to "Basic $credentials")
     }
 }
-
-/**
- * The application/x-www-form-urlencoded form of [text], where a space is '+'. URLEncoder keeps '*'
- * literal and escapes '~' to %7E, the reverse of the RFC 3986 unreserved set (A-Za-z0-9-._~), so
- * both are normalised and every SDK sends the same bytes.
- */
-internal fun formEncode(text: String): String =
-    URLEncoder
-        .encode(text, "UTF-8")
-        .replace("*", "%2A")
-        .replace("%7E", "~")

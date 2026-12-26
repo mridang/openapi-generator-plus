@@ -153,9 +153,10 @@ public class DigestAuthenticator : BaseAuthenticator, IChallengeAuthenticator
     /// <inheritdoc/>
     bool IChallengeAuthenticator.AcceptChallenge(string wwwAuthenticate)
     {
-        foreach ((string scheme, Dictionary<string, string> parameters) in ParseChallenges(wwwAuthenticate))
+        foreach (AuthenticationChallenge offered in AuthenticationChallenge.Parse(wwwAuthenticate))
         {
-            if (!IsAnswerable(scheme, parameters))
+            IReadOnlyDictionary<string, string> parameters = offered.Parameters;
+            if (!IsAnswerable(offered.Scheme, parameters))
             {
                 continue;
             }
@@ -191,7 +192,7 @@ public class DigestAuthenticator : BaseAuthenticator, IChallengeAuthenticator
     }
 
     /* A Digest challenge offering qop=auth or no qop at all, with a supported algorithm or none. */
-    private static bool IsAnswerable(string scheme, Dictionary<string, string> parameters)
+    private static bool IsAnswerable(string scheme, IReadOnlyDictionary<string, string> parameters)
     {
         if (!string.Equals(scheme, "Digest", StringComparison.OrdinalIgnoreCase))
         {
@@ -320,92 +321,6 @@ public class DigestAuthenticator : BaseAuthenticator, IChallengeAuthenticator
             }
         }
         return digest;
-    }
-
-    private static bool IsDelimiter(char c)
-    {
-        return c is ',' or '=' or '"' || char.IsWhiteSpace(c);
-    }
-
-    private static int SkipWhitespace(string header, int from)
-    {
-        int i = from;
-        while (i < header.Length && char.IsWhiteSpace(header[i]))
-        {
-            i++;
-        }
-        return i;
-    }
-
-    /* A token or a quoted string (backslash escapes) starting at from, and the index after it. */
-    private static (string Value, int End) ReadValue(string header, int from)
-    {
-        StringBuilder value = new();
-        int i = from;
-        if (i < header.Length && header[i] == '"')
-        {
-            i++;
-            while (i < header.Length && header[i] != '"')
-            {
-                if (header[i] == '\\' && i + 1 < header.Length)
-                {
-                    i++;
-                }
-                _ = value.Append(header[i]);
-                i++;
-            }
-            i++;
-        }
-        else
-        {
-            while (i < header.Length && header[i] != ',' && !char.IsWhiteSpace(header[i]))
-            {
-                _ = value.Append(header[i]);
-                i++;
-            }
-        }
-        return (value.ToString(), i);
-    }
-
-    /* Splits a WWW-Authenticate value into its challenges: a scheme name followed by
-       name=token or name="quoted" parameters (backslash escapes), separated by commas.
-       Parameter names are matched without regard to case. */
-    private static List<(string Scheme, Dictionary<string, string> Parameters)> ParseChallenges(string header)
-    {
-        List<(string Scheme, Dictionary<string, string> Parameters)> challenges = [];
-        Dictionary<string, string>? current = null;
-        int i = 0;
-        while (i < header.Length)
-        {
-            if (header[i] == ',' || char.IsWhiteSpace(header[i]))
-            {
-                i++;
-                continue;
-            }
-            int start = i;
-            while (i < header.Length && !IsDelimiter(header[i]))
-            {
-                i++;
-            }
-            string token = header[start..i];
-            int equals = SkipWhitespace(header, i);
-            if (token.Length == 0)
-            {
-                i++;
-            }
-            else if (equals >= header.Length || header[equals] != '=')
-            {
-                current = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                challenges.Add((token, current));
-            }
-            else
-            {
-                (string value, int end) = ReadValue(header, SkipWhitespace(header, equals + 1));
-                _ = current?.TryAdd(token, value);
-                i = end;
-            }
-        }
-        return challenges;
     }
 
     private sealed record Challenge(string Realm, string Nonce, string? Opaque, string? Algorithm, bool Qop);

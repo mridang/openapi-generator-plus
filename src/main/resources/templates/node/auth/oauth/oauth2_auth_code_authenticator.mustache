@@ -1,6 +1,7 @@
 {{>api_info}}
 
 import type { ApiClient } from '../../api-client{{importFileExtension}}';
+import { BaseAuthenticator } from '../base-authenticator{{importFileExtension}}';
 import type { HttpAwareAuthenticator } from '../http-aware-authenticator{{importFileExtension}}';
 import { OAuth2TokenManager } from './oauth2-token-manager{{importFileExtension}}';
 import type { OAuth2Token, TokenListener } from './oauth2-token{{importFileExtension}}';
@@ -106,7 +107,7 @@ export interface PkceState {
  * 3. After the callback, call {@link exchangeCode} with the auth code
  * 4. Use the authenticator normally -- tokens are managed automatically
  */
-export class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthenticator {
+export class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator {
   private readonly host: string;
   private readonly clientId: string;
   private readonly clientSecret: string;
@@ -148,6 +149,7 @@ export class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
     tokenManager?: OAuth2TokenManager,
     pkce?: PkceState
   ) {
+    super();
     this.host = host;
     this.clientId = clientId;
     this.clientSecret = clientSecret;

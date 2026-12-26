@@ -2,6 +2,9 @@
 from {{packageName}}.auth.authenticator import Authenticator as Authenticator
 from {{packageName}}.auth.base_authenticator import BaseAuthenticator as BaseAuthenticator
 from {{packageName}}.auth.http_aware_authenticator import HttpAwareAuthenticator as HttpAwareAuthenticator
+from {{packageName}}.auth.auth_server_client import AuthServerClient as AuthServerClient
+from {{packageName}}.auth.authentication_challenge import AuthenticationChallenge as AuthenticationChallenge
+from {{packageName}}.auth.challenge_callback import ChallengeCallback as ChallengeCallback
 {{#pySdk.basicAuthImportLines}}
 {{{.}}}
 {{/pySdk.basicAuthImportLines}}
@@ -18,6 +21,9 @@ __all__ = [
     'Authenticator',
     'BaseAuthenticator',
     'HttpAwareAuthenticator',
+    'AuthServerClient',
+    'AuthenticationChallenge',
+    'ChallengeCallback',
 {{#pySdk.basicAuthExportLines}}
     'BasicAuthenticator',
 {{/pySdk.basicAuthExportLines}}

@@ -1133,6 +1133,16 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     @Override
+    protected String getAuthServerClientTemplate() {
+        return "auth/oauth/auth_server_client.mustache";
+    }
+
+    @Override
+    protected String getAuthServerClientDir() {
+        return getOAuthDir();
+    }
+
+    @Override
     protected String toAuthFilename(String stem) {
         return stem + ".ex";
     }

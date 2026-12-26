@@ -33,9 +33,12 @@ import com.example.petstore.StreamOptions
 import com.example.petstore.TraceContextUtil
 import com.example.petstore.ValueSerializer
 import com.example.petstore.auth.Authenticator
+import com.example.petstore.auth.BaseAuthenticator
+import com.example.petstore.auth.ChallengeResponder
 import com.example.petstore.auth.DigestAuthenticator
 import com.example.petstore.auth.HttpAwareAuthenticator
 import com.example.petstore.auth.NoAuth
+import com.example.petstore.auth.oauth.AuthServerClient
 import com.example.petstore.errors.ApiException
 import com.example.petstore.finishedRequest
 import com.example.petstore.generateRequestId
@@ -49,9 +52,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.longOrNull
 
 /** The most of an error body that a stream call reads before it raises the error. */
 private const val STREAM_ERROR_BODY_LIMIT = 64 * 1024
@@ -405,6 +405,10 @@ abstract class BaseApi {
         val operation: String = "",
         val metadata: com.example.petstore.OperationMetadata = com.example.petstore.OperationMetadata("", method, ""),
     ) {
+        /** Whether the caller gave this call an `Authorization` header, which is then never replaced. */
+        val ownAuthorization: Boolean
+            get() = headers?.keys?.any { it.equals("Authorization", ignoreCase = true) } == true
+
         /**
          * This call for the page that a next link named, or this call itself when [pageUrl] is null,
          * which is the first page. The link holds the whole query, and the paginator has checked that
@@ -428,12 +432,36 @@ abstract class BaseApi {
     private class OutgoingRequest(
         val call: DescribedCall,
         val url: String,
-        val headers: MutableMap<String, String>,
-        val auth: Authenticator?,
-        val authHeaders: Map<String, String>,
+        headers: MutableMap<String, String>,
+        auth: Authenticator?,
+        authHeaders: Map<String, String>,
+        /** What answers a challenge of the API with new credentials; null when no callback is set. */
+        val challenged: Challenged?,
         /** The header that numbers the attempts; null when the option is off or the caller sends one. */
         val attemptHeader: String?,
     ) {
+        var headers: MutableMap<String, String> = headers
+            private set
+
+        /** The credentials the call is sent with. */
+        var auth: Authenticator? = auth
+            private set
+
+        /** What [auth] gave for the headers. */
+        var authHeaders: Map<String, String> = authHeaders
+            private set
+
+        /** Puts other credentials in the place of the refused ones. */
+        fun renew(
+            auth: Authenticator,
+            authHeaders: Map<String, String>,
+            headers: MutableMap<String, String>,
+        ) {
+            this.auth = auth
+            this.authHeaders = authHeaders
+            this.headers = headers
+        }
+
         /** The body as the transport takes it. */
         var body: Any? = null
             private set
@@ -469,6 +497,40 @@ abstract class BaseApi {
                 .use { it.write(text.toByteArray(Charsets.UTF_8)) }
             return compressed.toByteArray()
         }
+    }
+
+    /**
+     * The credentials of a call one of which has a challenge callback, held by [responder], and the
+     * state in which the call was sent.
+     */
+    private class Challenged(
+        val configured: Authenticator,
+        val responder: ChallengeResponder,
+    ) {
+        /** The finished runs of the callback, read before the credentials are. */
+        val runs: Long = responder.runs
+
+        /** The credentials of the callback that the call was sent with; null for the configured ones. */
+        val given: Authenticator? = responder.given
+    }
+
+    /** The first credential of a call that has a challenge callback, or null when none has. */
+    private fun challengedOf(configured: Authenticator?): Challenged? {
+        val parts = if (configured is AllOfAuthenticator) configured.parts else listOfNotNull(configured)
+        val responder = parts.filterIsInstance<BaseAuthenticator>().map { it.challengeResponder }.firstOrNull { it.isActive }
+        return if (configured == null || responder == null) null else Challenged(configured, responder)
+    }
+
+    /** The credentials to send now: those a challenge callback gave in place of their authenticator. */
+    private fun currentCredentials(configured: Authenticator): Authenticator {
+        if (configured is AllOfAuthenticator) {
+            return AllOfAuthenticator.of(configured.parts.map { currentCredentials(it) })
+        }
+        val given = (configured as? BaseAuthenticator)?.challengeResponder?.given
+        if (given is HttpAwareAuthenticator) {
+            given.setApiClient(apiClient)
+        }
+        return given ?: configured
     }
 
     /** Sends a call and returns its decoded result. */
@@ -733,7 +795,7 @@ abstract class BaseApi {
         val request = prepareCall(call)
         // What the call hook changes is kept by a retry, as the per-call headers are.
         val beforeHook = request.headers.toMap()
-        tracker.start({ callInfo(call.metadata, call.method, request.url) }, request.headers)
+        tracker.start({ callInfoOf(request) }, request.headers)
         try {
             encodeBody(request)
             tracker.bodyEncoded(request.plainBody ?: request.body)
@@ -792,7 +854,7 @@ abstract class BaseApi {
          *   - auth is a real value   -> the credential of the first scheme the
          *                               operation accepts that the client holds.
          */
-        val effectiveAuth =
+        val configuredAuth =
             when {
                 auth === NoAuth -> null
                 auth != null -> auth
@@ -803,12 +865,16 @@ abstract class BaseApi {
          * the client facade, so it has no transport yet. Hand it this API's, so its
          * token requests use the same proxy, TLS and timeout settings as the call
          * it authenticates. */
-        if (auth != null && auth !== NoAuth && effectiveAuth is HttpAwareAuthenticator) {
-            effectiveAuth.setApiClient(apiClient)
+        if (auth != null && auth !== NoAuth && configuredAuth is HttpAwareAuthenticator) {
+            configuredAuth.setApiClient(apiClient)
         }
+        /* The credentials a challenge callback gave stand in for their authenticator, so everything
+         * below sees the real ones (D1124). */
+        val challenged = challengedOf(configuredAuth)
+        val effectiveAuth = if (challenged == null) configuredAuth else currentCredentials(challenged.configured)
         /* The auth headers are fetched first: an authenticator whose credential comes from a
          * provider refreshes it here, and its query and cookie values follow that refresh. */
-        val authHeaders = effectiveAuth?.getAuthHeaders().orEmpty()
+        val authHeaders = LinkedHashMap(effectiveAuth?.getAuthHeaders().orEmpty())
         if (effectiveAuth != null) {
             for ((key, value) in effectiveAuth.getQueryParams()) {
                 queryParams[key] = value
@@ -846,6 +912,7 @@ abstract class BaseApi {
                 effectiveAuth.authorization(call.method.uppercase(java.util.Locale.ROOT), requestTargetOf(url))?.let { answer ->
                     headers.keys.removeAll { it.equals("Authorization", ignoreCase = true) }
                     headers["Authorization"] = answer
+                    authHeaders["Authorization"] = answer
                 }
             }
             val cookies = effectiveAuth.getCookieParams()
@@ -889,7 +956,15 @@ abstract class BaseApi {
         if (attemptHeader != null) {
             headers[attemptHeader] = "1"
         }
-        return OutgoingRequest(call, url, headers, effectiveAuth, authHeaders, attemptHeader)
+        return OutgoingRequest(
+            call,
+            url,
+            headers,
+            effectiveAuth,
+            authHeaders,
+            challenged.takeUnless { call.ownAuthorization },
+            attemptHeader,
+        )
     }
 
     /**
@@ -991,8 +1066,9 @@ abstract class BaseApi {
         }
 
     /**
-     * Sends a request, once more after a 401 that a renewed credential can answer, and checks the
-     * status. Everything here runs inside the call hook.
+     * Sends a request, once more after a refusal that a challenge callback or a renewed credential can
+     * answer, and checks the status. The callback is asked first (D1124), and a call is sent again once
+     * at most. Everything here runs inside the call hook.
      */
     private suspend fun <R> sendCall(
         request: OutgoingRequest,
@@ -1006,6 +1082,7 @@ abstract class BaseApi {
         val headers = request.headers
         val effectiveAuth = request.auth
         val requestPath = requestPathOf(request.url)
+        val kept = keptHeaders(request, beforeHook)
         // The replay after a 401 is part of the call, so every send draws from one budget (D137, D1061).
         val callBudget = CallBudget()
 
@@ -1016,7 +1093,7 @@ abstract class BaseApi {
                         call.timeout,
                         call.maxRetries,
                         idleTimeout,
-                        retryHeadersOf(request, beforeHook),
+                        retryHeadersOf(request, kept),
                         retryListener,
                         call.omitHeaders.orEmpty(),
                         request.attemptHeader,
@@ -1049,10 +1126,22 @@ abstract class BaseApi {
 
         /* A 401 to the caller's own Authorization says nothing about the authenticator's credential,
          * so nothing is renewed and nothing is sent again. */
-        val ownAuthorization = call.headers?.keys?.any { it.equals("Authorization", ignoreCase = true) } == true
+        val ownAuthorization = call.ownAuthorization
+        val answered =
+            try {
+                answeredByCallback(request, transport.statusOf(response), transport.headersOf(response), kept, callBudget)
+            } catch (e: Throwable) {
+                // The call ends here, so a streamed response must not keep its connection.
+                transport.discard(response)
+                throw e
+            }
+        if (answered) {
+            transport.discard(response)
+            response = send(request.headers)
+        }
         /* A Digest authenticator answers the server's challenge and the request is replayed once
          * under the same rules as the token replay below; a second 401 stands (D192). */
-        if (transport.statusOf(response) == 401 && effectiveAuth is DigestAuthenticator) {
+        if (!answered && transport.statusOf(response) == 401 && effectiveAuth is DigestAuthenticator) {
             // A server may send one line per scheme, so every line is read, joined as one value.
             val challenge =
                 transport
@@ -1075,7 +1164,7 @@ abstract class BaseApi {
                 }
             }
         }
-        if (transport.statusOf(response) == 401 && effectiveAuth is HttpAwareAuthenticator && !ownAuthorization) {
+        if (!answered && transport.statusOf(response) == 401 && effectiveAuth is HttpAwareAuthenticator && !ownAuthorization) {
             /* The request is replayed once with a freshly obtained token (a refresh grant first when
              * a refresh token is held). A single-use body, or a multipart body holding one, is not
              * replayed, and a re-authentication that fails leaves the 401 as the answer. A second 401
@@ -1119,6 +1208,102 @@ abstract class BaseApi {
     }
 
     /**
+     * Gives the challenge of a refused call to the callback of its authenticator, and puts the new
+     * credentials on the request. False leaves the response as the answer of a client without a
+     * callback.
+     */
+    private suspend fun answeredByCallback(
+        request: OutgoingRequest,
+        status: Int,
+        responseHeaders: ResponseHeaders,
+        kept: Set<String>,
+        budget: CallBudget,
+    ): Boolean {
+        val challenged = request.challenged
+        if (challenged == null || (status != 401 && status != 403)) {
+            return false
+        }
+        val challenge = ChallengeResponder.toAnswer(responseHeaders.getAll("WWW-Authenticate").joinToString(", "))
+        var given = false
+        if (challenge != null && isReplayableRequestBody(request.body)) {
+            val askedAt = apiClient.clock.markNow()
+            given =
+                challenged.responder.answer(
+                    challenge,
+                    callInfoOf(request),
+                    AuthServerClient(apiClient),
+                    challenged.runs,
+                )
+            budget.leaveOut(askedAt.elapsedNow())
+        }
+        if (!given) {
+            if (status == 401 && challenged.given != null) {
+                challenged.responder.forget(challenged.given)
+            }
+            return false
+        }
+        val renewed = currentCredentials(challenged.configured)
+        val fresh =
+            try {
+                LinkedHashMap(renewed.getAuthHeaders())
+            } catch (_: com.example.petstore.errors.OpenAPIException) {
+                // Credentials that cannot be read leave the refused response as the answer.
+                return false
+            }
+        // A Digest authenticator that remembers a challenge answers it here as well (D192).
+        if (renewed is DigestAuthenticator) {
+            val method = request.call.method.uppercase(java.util.Locale.ROOT)
+            renewed.authorization(method, requestTargetOf(request.url))?.let { fresh["Authorization"] = it }
+        }
+        request.renew(renewed, fresh, withAuthHeaders(request, fresh, kept))
+        return true
+    }
+
+    /**
+     * The names, in lower case, of the headers that no renewed credential replaces: the ones the caller
+     * gave for this call and the ones that the call hook changed.
+     */
+    private fun keptHeaders(
+        request: OutgoingRequest,
+        beforeHook: Map<String, String>,
+    ): Set<String> {
+        val finalHeaders = request.headers
+        return (
+            request.call.headers
+                ?.keys
+                .orEmpty() + (beforeHook.keys + finalHeaders.keys).filter { beforeHook[it] != finalHeaders[it] }
+        ).map { it.lowercase(java.util.Locale.ROOT) }
+            .toSet()
+    }
+
+    /**
+     * The headers of the request with the authentication headers [fresh] in the place of the ones it
+     * was sent with. A header in [kept] keeps its value.
+     */
+    private fun withAuthHeaders(
+        request: OutgoingRequest,
+        fresh: Map<String, String>,
+        kept: Set<String>,
+    ): MutableMap<String, String> {
+        val authNames =
+            request.authHeaders.keys
+                .map { it.lowercase(java.util.Locale.ROOT) }
+                .toSet()
+        val rebuilt = request.headers.toMutableMap()
+        rebuilt.keys.removeAll { name ->
+            val lower = name.lowercase(java.util.Locale.ROOT)
+            lower in authNames && lower !in kept
+        }
+        for ((name, value) in fresh) {
+            if (name.lowercase(java.util.Locale.ROOT) !in kept) {
+                rebuilt.keys.removeAll { it.equals(name, ignoreCase = true) }
+                rebuilt[name] = value
+            }
+        }
+        return rebuilt
+    }
+
+    /**
      * Gives the headers of a retry: this call's final headers, the authentication headers rebuilt from
      * the authenticator now. A header the caller gave for this call, or that the call hook changed,
      * keeps its value. The rebuild runs outside this call's settings, so a token request it makes is
@@ -1126,35 +1311,16 @@ abstract class BaseApi {
      */
     private fun retryHeadersOf(
         request: OutgoingRequest,
-        beforeHook: Map<String, String>,
+        kept: Set<String>,
     ): (suspend () -> Map<String, String>)? {
         val auth = request.auth ?: return null
-        val finalHeaders = request.headers.toMap()
-        val kept =
-            (
-                request.call.headers
-                    ?.keys
-                    .orEmpty() + (beforeHook.keys + finalHeaders.keys).filter { beforeHook[it] != finalHeaders[it] }
-            ).map { it.lowercase(java.util.Locale.ROOT) }
-                .toSet()
-        val authNames =
-            request.authHeaders.keys
-                .map { it.lowercase(java.util.Locale.ROOT) }
-                .toSet()
+        // A retry repeats the answer of a Digest authenticator, which is no header it can give again.
+        if (auth is DigestAuthenticator) {
+            return null
+        }
         return {
             val fresh = withContext(CallSettings(null, null, null)) { auth.getAuthHeaders() }
-            val rebuilt = finalHeaders.toMutableMap()
-            rebuilt.keys.removeAll { name ->
-                val lower = name.lowercase(java.util.Locale.ROOT)
-                lower in authNames && lower !in kept
-            }
-            for ((name, value) in fresh) {
-                if (name.lowercase(java.util.Locale.ROOT) !in kept) {
-                    rebuilt.keys.removeAll { it.equals(name, ignoreCase = true) }
-                    rebuilt[name] = value
-                }
-            }
-            rebuilt
+            withAuthHeaders(request, fresh, kept)
         }
     }
 
@@ -1175,13 +1341,10 @@ abstract class BaseApi {
         headers[name] = generateRequestId()
     }
 
-    /** What the hook is told about the call: the operation, the method, the URL and its host. */
-    private fun callInfo(
-        metadata: com.example.petstore.OperationMetadata,
-        method: String,
-        url: String,
-    ): CallInfo {
-        val stripped = url.substringBefore('#').substringBefore('?')
+    /** What a call hook and a challenge callback are told of a call. */
+    private fun callInfoOf(request: OutgoingRequest): CallInfo {
+        val metadata = request.call.metadata
+        val stripped = request.url.substringBefore('#').substringBefore('?')
         val host =
             try {
                 java.net
@@ -1193,7 +1356,7 @@ abstract class BaseApi {
             }
         return CallInfo(
             metadata.operationId,
-            method.uppercase(),
+            request.call.method.uppercase(),
             metadata.urlTemplate,
             stripped,
             host.removePrefix("[").removeSuffix("]").lowercase(),
@@ -1317,20 +1480,6 @@ abstract class BaseApi {
             else -> JsonPrimitive(value.toString())
         }
 
-    /** The untyped value of a JSON value: a map, a list, a string, a number, a boolean or null. */
-    private fun untypedOf(element: JsonElement): Any? =
-        when (element) {
-            is JsonNull -> null
-            is JsonPrimitive ->
-                if (element.isString) {
-                    element.content
-                } else {
-                    element.booleanOrNull ?: element.longOrNull ?: element.doubleOrNull ?: element.content
-                }
-            is JsonObject -> element.mapValues { untypedOf(it.value) }
-            is JsonArray -> element.map { untypedOf(it) }
-        }
-
     /**
      * Sends a request to an endpoint the document does not describe (D405) through the same
      * pipeline as a documented call: the authenticator, the default headers, the call hook, the
@@ -1386,7 +1535,7 @@ abstract class BaseApi {
         val data: Any? =
             try {
                 if (response.body.isNotEmpty() && headerSelector.isJsonMime(response.headers["content-type"])) {
-                    untypedOf(objectSerializer.parseToJsonElement(response.body))
+                    ObjectSerializer.untypedOf(objectSerializer.parseToJsonElement(response.body))
                 } else {
                     null
                 }
@@ -2123,7 +2272,7 @@ abstract class BaseApi {
 
 /** The credentials of every scheme one security requirement names together: all of them are sent. */
 private open class AllOfAuthenticator(
-    protected val parts: List<Authenticator>,
+    val parts: List<Authenticator>,
 ) : Authenticator {
     override fun getHost(): String = parts.first().getHost()
 

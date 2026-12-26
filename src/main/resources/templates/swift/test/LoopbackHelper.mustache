@@ -464,6 +464,8 @@ struct LoopbackResponse: Sendable {
     var body: Data = Data()
     /// Seconds to wait before answering.
     var delay: TimeInterval = 0
+    /// The lines of its `WWW-Authenticate` header.
+    var challenges: [String] = []
 
     static func ok(_ text: String = "{}") -> LoopbackResponse {
         return LoopbackResponse(
@@ -624,6 +626,7 @@ final class LoopbackServer: @unchecked Sendable {
         if response.status == 0 { return }
         var head = "HTTP/1.1 \(response.status) Status\r\n"
         for (name, value) in response.headers { head += "\(name): \(value)\r\n" }
+        for challenge in response.challenges { head += "WWW-Authenticate: \(challenge)\r\n" }
         head += "Content-Length: \(response.body.count)\r\n"
         head += "Connection: close\r\n\r\n"
         LoopbackServer.write(client, Data(head.utf8) + response.body)

@@ -14,6 +14,7 @@ import {
   OAuth2TokenException,
   SerializationException,
 } from "../../errors/index.js";
+import { BaseAuthenticator } from "../base-authenticator.js";
 import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
 import type { ResponseHeaders } from "../../response-headers.js";
 import {
@@ -41,7 +42,10 @@ import { base64UrlDecode, base64UrlEncode } from "../../bytes.js";
  * {@link ApiClient} with the same transport configuration (proxy, TLS,
  * timeouts) as regular API calls.
  */
-export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
+export class OpenIdConnectAuthenticator
+  extends BaseAuthenticator
+  implements HttpAwareAuthenticator
+{
   private readonly host: string;
   private readonly openIdConnectUrl: string;
   private readonly clientId: string;
@@ -98,6 +102,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     redirectUri: string,
     scopes: string[],
   ) {
+    super();
     this.host = host;
     this.openIdConnectUrl = openIdConnectUrl;
     this.clientId = clientId;

@@ -1,0 +1,61 @@
+func backchannelSignIn(host, backchannelURL, tokenURL, clientID, clientSecret, loginHint string) auth.ChallengeCallback {
+	return func(ctx context.Context, challenge auth.AuthenticationChallenge, call {{packageName}}.CallInfo, authServer *auth.AuthServerClient) (auth.Authenticator, error) {
+		// Any other challenge keeps its error.
+		if challenge.Error != "insufficient_user_authentication" {
+			return nil, nil
+		}
+
+		// Ask the authorization server to contact the user.
+		request := map[string]string{
+			"client_id":       clientID,
+			"client_secret":   clientSecret,
+			"login_hint":      loginHint,
+			"scope":           "openid",
+			"binding_message": "Approve " + call.OperationID,
+		}
+		if challenge.AcrValues != "" {
+			request["acr_values"] = challenge.AcrValues
+		}
+		started, err := authServer.PostForm(ctx, backchannelURL, request)
+		if err != nil {
+			return nil, err
+		}
+
+		// Poll the token endpoint until the user has answered.
+		poll := map[string]string{
+			"grant_type":    "urn:openid:params:grant-type:ciba",
+			"auth_req_id":   fmt.Sprint(started["auth_req_id"]),
+			"client_id":     clientID,
+			"client_secret": clientSecret,
+		}
+		interval := 5 * time.Second
+		if seconds, ok := started["interval"].(float64); ok {
+			interval = time.Duration(seconds) * time.Second
+		}
+		for {
+			if err := call.Clock.Sleep(ctx, interval); err != nil {
+				return nil, err
+			}
+			token, err := authServer.PostForm(ctx, tokenURL, poll)
+			if err == nil {
+				return auth.NewBearerAuthenticator(host, fmt.Sprint(token["access_token"]))
+			}
+			var refusal *{{packageName}}.OAuth2ServerException
+			if !errors.As(err, &refusal) {
+				return nil, err
+			}
+			switch refusal.Code() {
+			case "slow_down":
+				// The server asks for five more seconds between two polls.
+				interval += 5 * time.Second
+			case "expired_token":
+				// The user did not answer in time, so the caller gets the error of the API.
+				return nil, nil
+			case "authorization_pending":
+			default:
+				// Any other refusal, such as access_denied, reaches the caller.
+				return nil, err
+			}
+		}
+	}
+}

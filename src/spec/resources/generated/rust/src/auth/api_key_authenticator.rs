@@ -14,7 +14,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use super::Authenticator;
+use super::{Authenticator, ChallengeCallback, ChallengeResponder};
 use crate::auth::api_key_location::ApiKeyLocation;
 use crate::errors::configuration_exception::ConfigurationException;
 use crate::secret_string::SecretString;
@@ -27,6 +27,7 @@ pub struct ApiKeyAuthenticator {
     api_key: SecretString,
     provider: Option<ApiKeyProvider>,
     location: ApiKeyLocation,
+    challenge_responder: Arc<ChallengeResponder>,
 }
 
 /// A callback that returns the current API key. It is called for every request,
@@ -66,6 +67,7 @@ impl ApiKeyAuthenticator {
             api_key,
             provider: None,
             location,
+            challenge_responder: ChallengeResponder::new(),
         })
     }
 
@@ -83,6 +85,7 @@ impl ApiKeyAuthenticator {
             api_key: SecretString::from(""),
             provider: Some(provider),
             location,
+            challenge_responder: ChallengeResponder::new(),
         }
     }
 
@@ -96,6 +99,14 @@ impl ApiKeyAuthenticator {
                 Ok(key)
             }
         }
+    }
+
+    /// Sets the callback that answers the challenge of a call the API refused with
+    /// 401 or 403. When it returns new credentials the call is sent once more with
+    /// them, and later calls use them too. Setting a callback goes back to the credentials
+    /// of this authenticator. `None` removes it.
+    pub fn set_challenge_callback(&self, callback: Option<ChallengeCallback>) {
+        self.challenge_responder.set_callback(callback);
     }
 }
 
@@ -212,5 +223,9 @@ impl Authenticator for ApiKeyAuthenticator {
             }
         }
         result
+    }
+
+    fn challenge_responder(&self) -> Option<Arc<ChallengeResponder>> {
+        Some(self.challenge_responder.clone())
     }
 }

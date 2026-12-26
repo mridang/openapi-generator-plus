@@ -15,16 +15,13 @@ import (
 	"encoding/json"
 	"maps"
 	"slices"
+
+	"petstore/pkg/internal/callinfo"
 )
 
 // SecurityRequirement is one security scheme of an alternative of the security
 // requirements of an operation, with the scopes it needs.
-type SecurityRequirement struct {
-	// Scheme is the name of the security scheme as the specification writes it.
-	Scheme string
-	// Scopes are the scopes the operation needs of the scheme.
-	Scopes []string
-}
+type SecurityRequirement = callinfo.SecurityRequirement
 
 // extensionValues are the vendor extensions of one operation by name.
 type extensionValues = map[string]json.RawMessage

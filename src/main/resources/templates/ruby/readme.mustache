@@ -72,11 +72,33 @@ Name an idempotency header in the transport options and the SDK adds one generat
 
 ### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again unless a challenge callback gives new credentials, and a call that carries its own `Authorization` header is never sent again.
 
 ### Saving and revoking a token
 
 An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `token_listener=` hands you after every grant and refresh, and give it to `restore_token` before the first call. `token_params=` adds parameters such as `audience` to every token request. `revoke_token` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
+### Step-up authentication
+
+{{{challenges.stepUpText}}}
+
+```ruby file
+require '{{gemName}}'
+
+{{>recipes/step_up}}
+```
+
+{{{challenges.limitsText}}}
+
+### Client-initiated backchannel authentication (CIBA)
+
+{{{challenges.cibaText}}}
+
+```ruby file
+require '{{gemName}}'
+
+{{>recipes/backchannel_sign_in}}
+```
 
 ### Request id
 

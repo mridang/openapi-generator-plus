@@ -1,0 +1,18 @@
+/** Your own sign-in: it sends the user to the authorization server and returns the new access token. */
+fun interface SignIn {
+    suspend fun signIn(acrValues: String?, maxAge: Int?, scope: String?): String
+}
+
+fun createStepUpClient(host: String, token: String, signIn: SignIn): {{clientClassName}} {
+    val authenticator = BearerAuthenticator(host, token)
+    authenticator.setChallengeCallback { challenge, _, _ ->
+        val error = challenge.error
+        // Any other challenge keeps its error.
+        if (error != "insufficient_user_authentication" && error != "insufficient_scope") {
+            return@setChallengeCallback null
+        }
+        val newToken = signIn.signIn(challenge.acrValues, challenge.maxAge, challenge.scope)
+        BearerAuthenticator(host, newToken)
+    }
+    return {{clientClassName}}.withAuthenticator(authenticator)
+}

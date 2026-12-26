@@ -21,7 +21,7 @@ use crate::api_client::{
 use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
 use crate::api_result::ApiResult;
 use crate::api_stream_response::ApiStreamResponse;
-use crate::auth::Authenticator;
+use crate::auth::{AuthServerClient, AuthenticationChallenge, Authenticator, ChallengeResponder};
 use crate::body_source::BodySource;
 use crate::built_request::BuiltRequest;
 use crate::byte_stream::ByteStream;
@@ -131,6 +131,96 @@ impl Authenticator for CombinedAuthenticator {
             any
         })
     }
+
+    fn challenge_responder(&self) -> Option<Arc<ChallengeResponder>> {
+        self.parts
+            .iter()
+            .filter_map(|part| part.challenge_responder())
+            .find(|responder| responder.is_active())
+    }
+
+    fn current_credentials(&self) -> Option<Arc<dyn Authenticator>> {
+        let current = |part: &Arc<dyn Authenticator>| {
+            part.current_credentials().unwrap_or_else(|| part.clone())
+        };
+        Some(Arc::new(CombinedAuthenticator {
+            parts: self.parts.iter().map(current).collect(),
+        }))
+    }
+}
+
+/// The authenticator of a call whose challenge callback is set, and the state the call was
+/// sent in.
+struct Challenged<'a> {
+    configured: &'a dyn Authenticator,
+    responder: Arc<ChallengeResponder>,
+    /// The credentials of the callback the call was sent with, if any.
+    given: Option<Arc<dyn Authenticator>>,
+    /// The number of finished runs of the callback before the credentials were read.
+    runs: u64,
+    /// The names of the headers the credentials set.
+    credential_headers: Vec<String>,
+    /// The headers the call hook changed.
+    changed_by_hook: KeptHeaders,
+}
+
+impl<'a> Challenged<'a> {
+    /// The callback of the authenticator of a call, or `None` when none is set.
+    fn of(configured: &'a dyn Authenticator) -> Option<Self> {
+        let responder = configured
+            .challenge_responder()
+            .filter(|responder| responder.is_active())?;
+        let runs = responder.runs();
+        Some(Self {
+            configured,
+            given: responder.given(),
+            responder,
+            runs,
+            credential_headers: Vec::new(),
+            changed_by_hook: Vec::new(),
+        })
+    }
+}
+
+/// The refusal of a call, as the challenge callback is told of it.
+struct Refusal {
+    status: u16,
+    /// The challenge to answer, `None` when there is none or when the body of the call
+    /// cannot be sent again.
+    challenge: Option<AuthenticationChallenge>,
+    call: CallInfo,
+}
+
+impl Refusal {
+    fn of(response: &Delivered, replayable: bool, call: CallInfo) -> Self {
+        /* A server may send several lines, so every line is read, joined as one value. */
+        let header = response.headers().get_all("www-authenticate").join(", ");
+        Self {
+            status: response.status_code(),
+            challenge: ChallengeResponder::to_answer(&header).filter(|_| replayable),
+            call,
+        }
+    }
+}
+
+/// Headers that stay as they are when credentials are renewed: their value, or `None` for
+/// one that stays absent.
+type KeptHeaders = Vec<(String, Option<String>)>;
+
+fn is_kept(kept: &KeptHeaders, name: &str) -> bool {
+    kept.iter().any(|(held, _)| held.eq_ignore_ascii_case(name))
+}
+
+/// The headers that a call hook changed or removed.
+fn hook_changes(before: &HashMap<String, String>, after: &HashMap<String, String>) -> KeptHeaders {
+    let changed = after
+        .iter()
+        .filter(|(name, value)| before.get(*name) != Some(*value));
+    let removed = before.keys().filter(|name| !after.contains_key(*name));
+    changed
+        .map(|(name, value)| (name.clone(), Some(value.clone())))
+        .chain(removed.map(|name| (name.clone(), None)))
+        .collect()
 }
 
 /// Sentinel authenticator that marks an operation as explicitly unauthenticated.
@@ -827,11 +917,28 @@ impl BaseApi {
          * instance is the credential of the scheme the operation requires.
          * Identity comparison against the sentinel -- never equals. */
         let mut query_params = params.query_params;
-        let effective_auth: Option<&dyn Authenticator> = match params.auth {
+        let configured_auth: Option<&dyn Authenticator> = match params.auth {
             Some(a) if is_no_auth(a) => None,
             Some(a) => Some(a),
             None => self.authenticator.as_ref().map(|a| a.as_ref()),
         };
+        /* A 401 to the caller's own Authorization says nothing about the
+         * authenticator's credential, so nothing is renewed and nothing is sent again. */
+        let own_authorization = params
+            .call
+            .headers
+            .keys()
+            .any(|name| name.eq_ignore_ascii_case("authorization"));
+        /* The credentials a challenge callback gave are sent in place of their
+         * authenticator, and everything below looks at those. The state of the
+         * callback is read before them. */
+        let mut challenged = configured_auth
+            .filter(|_| !own_authorization)
+            .and_then(Challenged::of);
+        let mut given_auth = configured_auth.and_then(|auth| auth.current_credentials());
+        let effective_auth = given_auth.as_deref().or(configured_auth);
+        /* The headers the credentials are sent in, for new ones to replace. */
+        let mut credential_headers: Vec<String> = Vec::new();
         if let Some(auth) = effective_auth {
             /* A per-call authenticator never met the client's constructor, so it
              * gets this API's transport before it is asked for headers. An
@@ -902,6 +1009,7 @@ impl BaseApi {
              * produce credentials must fail the call rather than let the
              * request go out unauthenticated. */
             for (k, v) in auth.try_auth_headers().await? {
+                credential_headers.push(k.clone());
                 insert_header(&mut headers, k, v);
             }
             /* A challenge authenticator (HTTP Digest) answers the challenge it
@@ -910,6 +1018,7 @@ impl BaseApi {
             if let Some(answer) =
                 auth.challenge_authorization(params.method, &request_target_of(&request_url))
             {
+                credential_headers.push("Authorization".to_string());
                 insert_header(&mut headers, "Authorization".to_string(), answer);
             }
             /* A header of the caller replaces the one of the authenticator (D21). */
@@ -993,7 +1102,8 @@ impl BaseApi {
             .config
             .call_hook()
             .filter(|_| delivery != Delivery::Unsent);
-        scope.begin(hook, &mut headers, &clock, || CallInfo {
+        /* What the call hook and a challenge callback are told of the call. */
+        let call_info = || CallInfo {
             operation_id: params.operation_id.to_string(),
             method: params.method.to_ascii_uppercase(),
             url_template: params.url_template.to_string(),
@@ -1005,12 +1115,24 @@ impl BaseApi {
             deprecated: params.metadata.deprecated,
             security: params.metadata.security,
             extensions: params.metadata.extensions,
-        });
+        };
+        let before_hook = challenged
+            .as_ref()
+            .and(hook)
+            .map(|_| headers.clone())
+            .unwrap_or_default();
+        scope.begin(hook, &mut headers, &clock, call_info);
         let hooked = scope.is_hooked();
+        if let Some(challenged) = &mut challenged {
+            challenged.credential_headers = credential_headers;
+            if hooked {
+                challenged.changed_by_hook = hook_changes(&before_hook, &headers);
+            }
+        }
         /* A number the hook replaced or removed stays as the hook left it. */
         numbered = numbered.filter(|name| headers.get(name).is_some_and(|value| value == "1"));
         /* What the hook left in the per-call headers is what a retry repeats. */
-        let own_headers: HashMap<String, String> = headers
+        let mut kept_headers: KeptHeaders = headers
             .iter()
             .filter(|(name, _)| {
                 params
@@ -1019,7 +1141,7 @@ impl BaseApi {
                     .keys()
                     .any(|own| own.eq_ignore_ascii_case(name))
             })
-            .map(|(name, value)| (name.clone(), value.clone()))
+            .map(|(name, value)| (name.clone(), Some(value.clone())))
             .collect();
 
         /* Serialize body. For multipart/form-data we hand the structured
@@ -1170,14 +1292,16 @@ impl BaseApi {
             .cancellation_token(params.call.cancellation_token.clone());
         send_options.omit_default_headers = params.call.omit_headers.clone();
         let mut attempt: u32 = 0;
-        /* The retries spent before the replay after a 401, which an observer is told
-         * the attempts of from one again. */
+        /* The retries spent before the replay with other credentials, which an observer
+         * is told the attempts of from one again. */
         let mut spent: u32 = 0;
-        let mut renewed_after_401 = false;
+        /* Whether a refusal has been answered: a call is replayed once at most. */
+        let mut answered = false;
         /* The caller's decision, when there is one, is asked last and takes the place of
          * the SDK's own rule, which is `by_default`. */
         let should_retry_of = params.call.should_retry.as_ref();
         let response = loop {
+            let effective_auth = given_auth.as_deref().or(configured_auth);
             /* A stream call is sent through `send_streaming`: the retries, the
              * replay after a 401 and the error contract below run on the headers
              * it returns, and a response that is retried or replayed is dropped
@@ -1220,7 +1344,7 @@ impl BaseApi {
                     {
                         let delay =
                             retry_delay(attempt, None, jitter_sample(self.api_client.jitter()));
-                        if fits_budget(clock.as_ref(), deadline, delay)
+                        if fits_budget(clock.as_ref(), send_options.deadline, delay)
                             && should_retry_of.is_none_or(|asked| {
                                 asked.decide(
                                     attempt - spent + 1,
@@ -1233,7 +1357,7 @@ impl BaseApi {
                             && refresh_request_headers(
                                 effective_auth,
                                 &mut headers,
-                                &own_headers,
+                                &kept_headers,
                                 trace,
                                 hooked,
                                 params.method,
@@ -1258,7 +1382,7 @@ impl BaseApi {
                 if refresh_request_headers(
                     effective_auth,
                     &mut headers,
-                    &own_headers,
+                    &kept_headers,
                     trace,
                     hooked,
                     params.method,
@@ -1270,25 +1394,37 @@ impl BaseApi {
                 }
             }
 
+            /* A challenge callback is asked before the credential is renewed (D1124). */
+            if response.status_code() == 401 && !answered {
+                if let Some(challenged) = &challenged {
+                    let refusal = Refusal::of(&response, replayable, call_info());
+                    if let Some(given) = self
+                        .answer_challenge(
+                            challenged,
+                            refusal,
+                            &request_url,
+                            &mut headers,
+                            &mut kept_headers,
+                            &mut send_options.deadline,
+                        )
+                        .await?
+                    {
+                        given_auth = given;
+                        answered = true;
+                        spent = attempt;
+                        continue;
+                    }
+                }
+            }
+
             /* A 401 on a request signed by a token flow means the cached token
              * was revoked or rotated: drop it, get a new one (a refresh grant
              * first) and replay the request once. A multipart body with a
              * single-use file part is not replayed, and a failure to
              * re-authenticate leaves the original 401 to be reported, unless the
              * failure is an error of the caller's own. */
-            /* A 401 to the caller's own Authorization says nothing about the
-             * authenticator's credential, so nothing is renewed and nothing is sent again. */
-            let own_authorization = params
-                .call
-                .headers
-                .keys()
-                .any(|name| name.eq_ignore_ascii_case("authorization"));
-            if response.status_code() == 401
-                && !renewed_after_401
-                && replayable
-                && !own_authorization
-            {
-                renewed_after_401 = true;
+            if response.status_code() == 401 && !answered && replayable && !own_authorization {
+                answered = true;
                 if let Some(auth) = effective_auth {
                     /* A 401 with a challenge the challenge authenticator (HTTP
                      * Digest) accepts is answered: the request is replayed once
@@ -1338,14 +1474,14 @@ impl BaseApi {
                     retry_after,
                     jitter_sample(self.api_client.jitter()),
                 );
-                if fits_budget(clock.as_ref(), deadline, delay)
+                if fits_budget(clock.as_ref(), send_options.deadline, delay)
                     && should_retry_of.is_none_or(|asked| {
                         asked.decide(attempt - spent + 1, delay, status, None, by_default)
                     })
                     && refresh_request_headers(
                         effective_auth,
                         &mut headers,
-                        &own_headers,
+                        &kept_headers,
                         trace,
                         hooked,
                         params.method,
@@ -1357,6 +1493,28 @@ impl BaseApi {
                     clock.sleep(delay).await;
                     attempt += 1;
                     continue;
+                }
+            }
+            /* The callback sees a 403 that no retry is left for. */
+            if status == 403 && !answered {
+                if let Some(challenged) = &challenged {
+                    let refusal = Refusal::of(&response, replayable, call_info());
+                    if let Some(given) = self
+                        .answer_challenge(
+                            challenged,
+                            refusal,
+                            &request_url,
+                            &mut headers,
+                            &mut kept_headers,
+                            &mut send_options.deadline,
+                        )
+                        .await?
+                    {
+                        given_auth = given;
+                        answered = true;
+                        spent = attempt;
+                        continue;
+                    }
                 }
             }
             break response;
@@ -1380,6 +1538,83 @@ impl BaseApi {
         }
 
         Ok(Outcome::Answered(response))
+    }
+
+    /// Gives the challenge of a refused call to the callback of its authenticator (D1124). When
+    /// it gives new credentials, their headers are put on the call in place of the refused
+    /// ones and the credentials are returned, or `Some(None)` when the authenticator itself
+    /// is to be asked again. `None` leaves the response as the answer of a client without a
+    /// callback. The time the callback takes is no part of the time of the
+    /// call, because a person may have to answer.
+    async fn answer_challenge(
+        &self,
+        challenged: &Challenged<'_>,
+        refusal: Refusal,
+        request_url: &str,
+        headers: &mut HashMap<String, String>,
+        kept: &mut KeptHeaders,
+        deadline: &mut Option<std::time::Instant>,
+    ) -> Result<Option<Option<Arc<dyn Authenticator>>>, Box<dyn std::error::Error + Send + Sync>>
+    {
+        let method = refusal.call.method.clone();
+        let clock = refusal.call.clock.clone();
+        let is_answered = match refusal.challenge {
+            None => false,
+            Some(challenge) => {
+                let asked_at = clock.instant();
+                let auth_server = AuthServerClient::new(self.api_client.clone());
+                let answer = challenged
+                    .responder
+                    .answer(challenge, refusal.call, auth_server, challenged.runs)
+                    .await?;
+                *deadline = deadline
+                    .map(|deadline| deadline + clock.instant().saturating_duration_since(asked_at));
+                answer
+            }
+        };
+        if !is_answered {
+            if let Some(refused) = challenged.given.as_ref().filter(|_| refusal.status == 401) {
+                challenged.responder.forget(refused);
+            }
+            return Ok(None);
+        }
+        let given = challenged.configured.current_credentials();
+        let renewed = given.as_deref().unwrap_or(challenged.configured);
+        renewed.inject_api_client(self.api_client.clone());
+        let mut fresh = match renewed.try_auth_headers().await {
+            Ok(fresh) => fresh,
+            /* Credentials that cannot be read leave the refused response as the answer. */
+            Err(error) => return callers_error(error).map(|()| None),
+        };
+        if let Some(answer) =
+            renewed.challenge_authorization(&method, &request_target_of(request_url))
+        {
+            fresh.insert("Authorization".to_string(), answer);
+        }
+        let is_credential = |name: &str| {
+            fresh
+                .keys()
+                .chain(&challenged.credential_headers)
+                .any(|held| held.eq_ignore_ascii_case(name))
+        };
+        kept.extend(
+            challenged
+                .changed_by_hook
+                .iter()
+                .filter(|(name, _)| is_credential(name))
+                .cloned(),
+        );
+        for name in challenged
+            .credential_headers
+            .iter()
+            .filter(|name| !is_kept(kept, name))
+        {
+            remove_header(headers, name);
+        }
+        for (name, value) in fresh.into_iter().filter(|(name, _)| !is_kept(kept, name)) {
+            insert_header(headers, name, value);
+        }
+        Ok(Some(given))
     }
 
     /// Invokes an operation and returns its response once the headers have arrived,
@@ -2149,7 +2384,7 @@ fn callers_error(
 async fn refresh_request_headers(
     auth: Option<&dyn Authenticator>,
     headers: &mut HashMap<String, String>,
-    call_headers: &HashMap<String, String>,
+    kept: &KeptHeaders,
     trace: &trace_context_util::TraceContext,
     hooked: bool,
     method: &str,
@@ -2173,8 +2408,11 @@ async fn refresh_request_headers(
             insert_header(headers, "Authorization".to_string(), answer);
         }
         /* A header of the caller replaces the one of the authenticator (D21). */
-        for (k, v) in call_headers {
-            insert_header(headers, k.clone(), v.clone());
+        for (k, v) in kept {
+            match v {
+                Some(v) => insert_header(headers, k.clone(), v.clone()),
+                None => remove_header(headers, k),
+            }
         }
     }
     /* With a call hook the headers already carry the trace context as the hook

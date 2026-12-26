@@ -11,7 +11,6 @@
 package com.example.petstore.auth.oauth;
 
 import com.example.petstore.ApiClient;
-import com.example.petstore.ApiHttpResponse;
 import com.example.petstore.Clock;
 import com.example.petstore.SecretString;
 import com.example.petstore.SystemClock;
@@ -20,17 +19,12 @@ import com.example.petstore.errors.OAuth2TokenException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.StringJoiner;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -684,101 +678,7 @@ public class OAuth2TokenManager {
               + "on HttpAwareAuthenticator before making API requests.");
     }
 
-    StringJoiner body = new StringJoiner("&");
-    for (Map.Entry<String, String> entry : orderedParams(params)) {
-      body.add(formEncode(entry.getKey()) + "=" + formEncode(entry.getValue()));
-    }
-
-    Map<String, String> headers = new HashMap<>();
-    headers.put("Content-Type", "application/x-www-form-urlencoded");
-    headers.put("Accept", "application/json");
-    headers.putAll(extraHeaders);
-
-    /* Bucket 3.2: refuse to follow 307/308 (and other 3xx) redirects on
-     * OAuth2 token POSTs. The token endpoint receives the client's
-     * credentials (or refresh token) in the request body — replaying
-     * that body to an attacker-controlled Location target would leak
-     * the credential. The ApiClient honours noRedirect=true by
-     * surfacing the first 3xx straight to us. A transport failure
-     * propagates unchanged as NetworkException / NetworkTimeoutException. */
-    ApiHttpResponse response = apiClient.sendTokenRequest("POST", url, headers, body.toString());
-    if (response.statusCode() < 200 || response.statusCode() >= 300) {
-      /* Any non-2xx answer, a refused 3xx included, is an
-       * OAuth2ServerException. RFC 6749 §5.2: OAuth2 error responses
-       * are JSON bodies with `error` (required), `error_description`,
-       * `error_uri`. Parse them into the typed fields so callers can
-       * recover. Fall back to the raw body when the response is not a
-       * valid error object. */
-      throw parseOAuth2ServerError(response.statusCode(), response.body());
-    }
-    return response.body();
-  }
-
-  /**
-   * Token-request parameters go on the wire in one fixed order shared by every SDK; any key outside
-   * the list follows, sorted by key.
-   */
-  private static List<Map.Entry<String, String>> orderedParams(Map<String, String> params) {
-    List<String> order =
-        List.of(
-            "grant_type",
-            "code",
-            "refresh_token",
-            "username",
-            "password",
-            "client_id",
-            "client_secret",
-            "redirect_uri",
-            "scope");
-    List<Map.Entry<String, String>> known = new ArrayList<>();
-    List<Map.Entry<String, String>> rest = new ArrayList<>();
-    for (Map.Entry<String, String> entry : params.entrySet()) {
-      if (order.contains(entry.getKey())) {
-        known.add(entry);
-      } else {
-        rest.add(entry);
-      }
-    }
-    known.sort(Comparator.comparingInt((Map.Entry<String, String> e) -> order.indexOf(e.getKey())));
-    rest.sort(Map.Entry.comparingByKey());
-    known.addAll(rest);
-    return known;
-  }
-
-  /**
-   * Percent-encode an application/x-www-form-urlencoded token-request field.
-   *
-   * <p>A space stays '+' (the form convention). URLEncoder keeps '*' literal and escapes '~' to %7E
-   * — the reverse of the RFC 3986 unreserved set ({@code A-Za-z0-9-._~}) — so normalise both ('*'
-   * -> %2A, %7E -> '~') to emit byte-identical output across every SDK.
-   */
-  static String formEncode(String value) {
-    return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("*", "%2A").replace("%7E", "~");
-  }
-
-  /**
-   * Parse an RFC 6749 §5.2 OAuth2 error response body into a typed {@link OAuth2ServerException}.
-   * Falls back to a generic error using the raw body when the body is not a valid OAuth2 error
-   * object.
-   */
-  private OAuth2ServerException parseOAuth2ServerError(int statusCode, String body) {
-    try {
-      JsonNode root = objectMapper.readTree(body);
-      JsonNode errorNode = root.get("error");
-      if (errorNode != null && errorNode.isTextual() && !errorNode.asText().isEmpty()) {
-        JsonNode descNode = root.get("error_description");
-        JsonNode uriNode = root.get("error_uri");
-        return new OAuth2ServerException(
-            statusCode,
-            errorNode.asText(),
-            descNode != null && descNode.isTextual() ? descNode.asText() : null,
-            uriNode != null && uriNode.isTextual() ? uriNode.asText() : null,
-            body);
-      }
-    } catch (IOException ignored) {
-      /* Not a JSON body; fall through and report the raw body. */
-    }
-    return new OAuth2ServerException(statusCode, null, null, null, body);
+    return AuthServerClient.post(apiClient, url, params, extraHeaders);
   }
 
   /**
