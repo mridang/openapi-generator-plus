@@ -9,6 +9,7 @@ import { EncodedPart } from '../src/value-serializer{{importFileExtension}}';
 import { ServerConfiguration, ServerVariable } from '../src/server-configuration{{importFileExtension}}';
 import type { Authenticator } from '../src/auth/authenticator{{importFileExtension}}';
 import { NO_AUTH } from '../src/auth/authenticator{{importFileExtension}}';
+import { operationMetadata, type OperationMetadata } from '../src/operation-metadata{{importFileExtension}}';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import * as http from 'node:http';
 import * as net from 'node:net';
@@ -77,6 +78,8 @@ class CapturingApiClient implements ApiClient {
   }
 }
 
+const getItem = operationMetadata({ operationId: 'getItem', method: 'GET', urlTemplate: '/items/{id}' });
+
 class TestableApi extends BaseApi {
   constructor(
     apiClient?: ApiClient,
@@ -138,12 +141,11 @@ class TestableApi extends BaseApi {
     returnType: ((json: unknown) => T) | null,
     auth?: Authenticator | null,
     requestOptions?: RequestOptions,
-    operationId?: string,
-    urlTemplate?: string
+    metadata?: OperationMetadata
   ): Promise<ApiResult<T>> {
     return this.invokeApiForResult(
       method, path, queryParams, headerParams, body,
-      accepts, contentType, returnType, auth, false, undefined, '', requestOptions, undefined, operationId, urlTemplate);
+      accepts, contentType, returnType, auth, false, undefined, '', requestOptions, undefined, metadata);
   }
 
   async streamed(args: Parameters<BaseApi['invokeApiForStream']>): Promise<ApiResult<ByteStream>> {
@@ -2612,7 +2614,7 @@ describe('BaseApi call hook', () => {
   }
 
   const get = (testable: TestableApi, path = '/items/7', options?: RequestOptions, returnType: ((json: unknown) => unknown) | null = null, query: Record<string, unknown> = {}) =>
-    testable.callForResult('GET', path, query, {}, null, ['application/json'], 'application/json', returnType, undefined, options, 'getItem', '/items/{id}');
+    testable.callForResult('GET', path, query, {}, null, ['application/json'], 'application/json', returnType, undefined, options, getItem);
 
   // bhv: hooks001
   test('without a hook set a call sends the same headers and returns the same result as before', async () => {
@@ -2631,7 +2633,7 @@ describe('BaseApi call hook', () => {
     const { client } = scripted({ status: 200 });
     const { hook, seen } = recording();
 
-    await hooked({ ...client, clock }, hook).callForResult('get', '/items/7', { a: 1 }, {}, null, ['application/json'], 'application/json', null, undefined, undefined, 'getItem', '/items/{id}');
+    await hooked({ ...client, clock }, hook).callForResult('get', '/items/7', { a: 1 }, {}, null, ['application/json'], 'application/json', null, undefined, undefined, getItem);
 
     expect(seen.infos).toMatchObject([
       { operationId: 'getItem', method: 'GET', urlTemplate: '/items/{id}', url: 'https://api.example.com/items/7', serverAddress: 'api.example.com' }
@@ -3499,7 +3501,8 @@ describe('BaseApi binary streams', () => {
     stream(path: string): Promise<ApiResult<ByteStream>> {
       return this.invokeApiForStream(
         'GET', path, {}, {}, null, ['application/octet-stream'], 'application/json', undefined, false, 'downloadOperation',
-        undefined, undefined, 'download_operation', path);
+        undefined, undefined,
+        operationMetadata({ operationId: 'download_operation', method: 'GET', urlTemplate: path }));
     }
   }
 
@@ -3698,7 +3701,8 @@ describe('BaseApi event streams', () => {
     events(headerParams: Record<string, string>, streamOptions?: StreamOptions): Promise<SseStream<string>> {
       return this.invokeApiForSse<string>(
         'GET', '/items/events', {}, headerParams, null, ['text/event-stream'], 'application/json', undefined, false,
-        null, null, streamOptions, undefined, 'watchEvents', 'watch_events', '/items/events');
+        null, null, streamOptions, undefined, 'watchEvents',
+        operationMetadata({ operationId: 'watch_events', method: 'GET', urlTemplate: '/items/events' }));
     }
   }
 

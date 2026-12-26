@@ -1,0 +1,13 @@
+{{#vendorExtensions.op.metadataDeclarations}}
+
+const {{{vendorExtensions.nodeView.metadataName}}} = operationMetadata({
+  operationId: "{{{operationId}}}",
+  method: "{{{method}}}",
+  urlTemplate: "{{{urlTemplate}}}",
+  tags: [{{#tags}}{{lead}}"{{{value}}}"{{/tags}}],
+  summary: "{{{summary}}}",
+  deprecated: {{deprecated}},
+  security: [{{#security}}{{lead}}[{{#requirements}}{{lead}}{ scheme: "{{{scheme}}}", scopes: [{{#scopes}}{{lead}}"{{{value}}}"{{/scopes}}] }{{/requirements}}]{{/security}}],
+  extensions: { {{#extensions}}{{lead}}"{{{name}}}": "{{{value}}}"{{/extensions}} }
+});
+{{/vendorExtensions.op.metadataDeclarations}}

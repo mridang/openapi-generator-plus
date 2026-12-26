@@ -43,8 +43,9 @@ export function createLoggingCallHook(logger?: CallLogger): CallHook {
       if (logger === undefined) {
         return;
       }
+      const tags = info.tags?.join(',') || undefined;
+      const operation = { '{{callLog.operation}}': info.operationId };
       const described = {
-        '{{callLog.operation}}': info.operationId,
         '{{callLog.method}}': info.method,
         '{{callLog.host}}': info.serverAddress,
         '{{callLog.template}}': info.urlTemplate
@@ -57,6 +58,7 @@ export function createLoggingCallHook(logger?: CallLogger): CallHook {
           logger.warn(
             '{{callLog.retryMessage}}',
             present({
+              ...operation,
               ...described,
               '{{callLog.retryReason}}': retryReasonOf(retry),
               '{{callLog.retryAttempt}}': retry.attempt,
@@ -70,6 +72,8 @@ export function createLoggingCallHook(logger?: CallLogger): CallHook {
           logger.debug(
             '{{callLog.finishedMessage}}',
             present({
+              ...operation,
+              '{{callLog.tags}}': tags,
               ...described,
               '{{callLog.status}}': outcome.statusCode > 0 ? outcome.statusCode : undefined,
               '{{callLog.duration}}': secondsOf(outcome.duration),

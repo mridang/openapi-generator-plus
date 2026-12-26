@@ -390,6 +390,55 @@ const traced = new Client(authenticator, undefined, {
 
 The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications. In TypeScript it is the optional method `retry(info)` of `CallObserver`; `info` is a `RetryInfo` with `attempt`, `delay` (a `Temporal.Duration`), `statusCode` and `error`.
 
+### Operation metadata
+
+Every operation carries what the specification says about it: the operation id, the HTTP method, the path template, the tags, the summary, the deprecated flag, the security requirements (the schemes and scopes of each alternative) and the vendor extensions (`x-...`), each value as JSON text.
+
+- **Call hook.** The call information that a hook is told holds these values: `operationId`, `method`, `urlTemplate`, `tags`, `summary`, `deprecated`, `security` and `extensions`.
+- **Documentation.** The documentation comment of every operation method shows its tags, deprecation, security and extensions.
+- **Annotation.** Every operation method carries `@operationDetails` with the same values, readable with reflection.
+
+To refuse the calls of operations with a tag such as `unsafe`, add a hook that throws when the call starts. Nothing is sent, and the caller receives the error.
+
+```typescript file
+import { BearerAuthenticator, Client, type CallHook } from "petstore-client";
+
+const refuseUnsafe: CallHook = {
+  start(info) {
+    if (info.tags?.includes("unsafe")) {
+      throw new Error(`${info.operationId} is tagged unsafe`);
+    }
+  },
+};
+
+const authenticator = new BearerAuthenticator(
+  "https://api.example.com",
+  "your-token",
+);
+const client = new Client(authenticator, undefined, { callHook: refuseUnsafe });
+```
+
+To read the annotation:
+
+```typescript file
+import {
+  BearerAuthenticator,
+  Client,
+  operationMetadataOf,
+} from "petstore-client";
+
+const client = new Client(
+  new BearerAuthenticator("https://api.example.com", "your-token"),
+);
+const api = client.documents;
+for (const name of Object.getOwnPropertyNames(Object.getPrototypeOf(api))) {
+  const operation = operationMetadataOf(Reflect.get(api, name));
+  if (operation !== undefined) {
+    console.log(operation.operationId, operation.tags.join(","));
+  }
+}
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
