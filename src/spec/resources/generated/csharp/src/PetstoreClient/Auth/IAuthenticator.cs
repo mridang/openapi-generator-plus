@@ -75,7 +75,8 @@ public interface IAuthenticator
 /// cached access token. When the API answers 401 the generated client calls
 /// <see cref="InvalidateRefusedToken"/>, rebuilds the authentication headers
 /// and replays the request once. API-key, basic and bearer authenticators do
-/// not implement it and their requests are never replayed.
+/// not implement it: their requests are replayed only with the credentials a
+/// challenge callback gives.
 /// </summary>
 public interface IInvalidatableAuthenticator : IAuthenticator
 {

@@ -91,6 +91,7 @@ public class OAuth2PasswordAuthenticator
         )
         {
             _tokenManager = _tokenManager.ForScopes(scopes),
+            ChallengeResponder = ChallengeResponder,
         };
     }
 
