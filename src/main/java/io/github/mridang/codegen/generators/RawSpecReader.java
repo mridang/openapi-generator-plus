@@ -247,6 +247,18 @@ public final class RawSpecReader {
             deviceScopes = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(deviceScopes));
         }
 
+        /** A scheme without an {@code x-revocation-url}. */
+        public RawSecurityScheme(
+                boolean deprecated,
+                @Nullable String oauth2MetadataUrl,
+                @Nullable String deviceAuthorizationUrl,
+                @Nullable String deviceTokenUrl,
+                @Nullable String deviceRefreshUrl,
+                Map<String, String> deviceScopes) {
+            this(deprecated, oauth2MetadataUrl, deviceAuthorizationUrl, deviceTokenUrl, deviceRefreshUrl,
+                    deviceScopes, null);
+        }
+
         /** Whether the scheme declares a device authorization flow with both of its URLs. */
         public boolean hasDeviceFlow() {
             return deviceAuthorizationUrl != null && deviceTokenUrl != null;
