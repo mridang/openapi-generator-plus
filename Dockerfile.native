@@ -1,7 +1,7 @@
 # The command line as a GraalVM native binary in an image without a JVM or a shell. The Dockerfile beside this one
 # builds the JVM image. Build it with: docker build -f Dockerfile.native .
 
-FROM gradle:9.1.0-jdk25-corretto AS gradle
+FROM gradle:9.9.4-jdk25-corretto AS gradle
 
 # GraalVM has the static musl libraries for x64 only, so the arm64 binary is linked against glibc.
 FROM container-registry.oracle.com/graalvm/native-image:25.0.4-muslib AS graalvm-amd64

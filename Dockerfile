@@ -1,4 +1,4 @@
-FROM gradle:9.1.0-jdk25-corretto AS builder
+FROM gradle:9.9.4-jdk25-corretto AS builder
 
 WORKDIR /app
 
