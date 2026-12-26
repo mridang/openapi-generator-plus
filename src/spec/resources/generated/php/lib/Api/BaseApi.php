@@ -203,12 +203,11 @@ class BaseApi
      *
      * @return array{
      *     configured: Authenticator,
-     *     owner: Authenticator,
      *     responder: ChallengeResponder,
      *     given: Authenticator|null,
      *     runs: int
-     * }|null the authenticator of the call, the part of it the callback is set on, the state of the
-     *     callback, the credentials it gave before the call and the number of its runs until then
+     * }|null the authenticator of the call, the state of the callback of its first part that has one,
+     *     the credentials it gave before the call and the number of its runs until then
      */
     private function challengedOf(?Authenticator $configured): ?array
     {
@@ -221,7 +220,6 @@ class BaseApi
 
                 return [
                     'configured' => $configured,
-                    'owner' => $part,
                     'responder' => $responder,
                     'given' => $responder->given(),
                     'runs' => $responder->runs(),
@@ -251,7 +249,6 @@ class BaseApi
      *
      * @param array{
      *     configured: Authenticator,
-     *     owner: Authenticator,
      *     responder: ChallengeResponder,
      *     given: Authenticator|null,
      *     runs: int
@@ -275,7 +272,6 @@ class BaseApi
                 $challenge,
                 $callInfo,
                 new AuthServerClient($this->apiClient),
-                $challenged['owner'],
                 $challenged['runs']
             );
         if (!$given && $status === 401 && $challenged['given'] !== null) {
@@ -2057,11 +2053,10 @@ class BaseApi
      */
     private function applyHeaderEdits(array $fresh, array $before, array $after): array
     {
-        foreach (array_keys($before) as $name) {
-            if (!array_key_exists($name, $after)) {
-                unset($fresh[$name]);
-            }
-        }
+        $fresh = AbstractApiClient::withoutHeaders(
+            $fresh,
+            array_map(strval(...), array_keys(array_diff_key($before, $after)))
+        );
         foreach ($after as $name => $value) {
             if (array_key_exists($name, $before) && $before[$name] === $value) {
                 continue;

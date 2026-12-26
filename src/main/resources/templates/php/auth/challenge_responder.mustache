@@ -7,9 +7,10 @@ use {{invokerPackage}}\Errors\CancelledException;
 /**
  * The challenge callback of an authenticator and the credentials it gave.
  *
- * A PHP process runs one call at a time, so there is no lock. A call can still be under way while
- * another one runs the callback, in a call hook or in another fiber. It then takes the outcome of that
- * run, which is what the number of finished runs is for.
+ * Fibers and call hooks can interleave calls, so one run goes on at a time. A call that was sent before
+ * a run ended takes the outcome of that run, which is what the number of finished runs is for. PHP
+ * cannot wait for another fiber without an event loop, so a call that is refused while a run goes on
+ * gets nothing. The same holds for a call that the callback itself makes with the client it answers for.
  *
  * @internal Use {@see BaseAuthenticator::setChallengeCallback()}.
  */
@@ -22,6 +23,12 @@ final class ChallengeResponder
 
     private int $runs = 0;
 
+    /** Whether the callback is running now. */
+    private bool $running = false;
+
+    /** How often the callback was set, which tells a run of an earlier one. */
+    private int $settings = 0;
+
     /**
      * @var array<string, array{run: int, given: bool, failure: \Throwable|null}> how the last run for
      *     each challenge ended, and its number
@@ -32,6 +39,7 @@ final class ChallengeResponder
     public function setCallback(?\Closure $callback): void
     {
         $this->callback = $callback;
+        $this->settings++;
         $this->given = null;
         $this->answers = [];
     }
@@ -92,7 +100,6 @@ final class ChallengeResponder
      * @param AuthenticationChallenge $challenge    the challenge of the refused call
      * @param CallInfo                $call         the refused call
      * @param AuthServerClient        $authServer   the client handed to the callback
-     * @param Authenticator           $owner        the authenticator the callback is set on
      * @param int                     $runsWhenSent what {@see runs()} was before the call was sent
      *
      * @return bool whether there are new credentials to send the call with
@@ -103,7 +110,6 @@ final class ChallengeResponder
         AuthenticationChallenge $challenge,
         CallInfo $call,
         AuthServerClient $authServer,
-        Authenticator $owner,
         int $runsWhenSent
     ): bool {
         /* A challenge is the same one when the server asks for the same thing. The description and any
@@ -124,32 +130,45 @@ final class ChallengeResponder
 
             return $earlier['given'];
         }
-        if (!$this->callback instanceof \Closure) {
+        if ($this->running || !$this->callback instanceof \Closure) {
             return false;
         }
+        $setting = $this->settings;
+        $this->running = true;
         try {
-            $answer = ($this->callback)($challenge, $call, $authServer);
+            return $this->remember($asked, $setting, ($this->callback)($challenge, $call, $authServer), null);
         } catch (CancelledException $cancelled) {
             /* The caller of this one call gave up, which answers nothing for the others. */
             throw $cancelled;
         } catch (\Throwable $failure) {
-            $this->remember($asked, false, $failure);
+            $this->remember($asked, $setting, null, $failure);
             throw $failure;
+        } finally {
+            $this->running = false;
         }
-        if ($answer instanceof Authenticator) {
-            $this->given = $answer === $owner ? null : $answer;
-        }
-        $this->remember($asked, $answer instanceof Authenticator, null);
-
-        return $answer instanceof Authenticator;
     }
 
-    private function remember(string $asked, bool $given, ?\Throwable $failure): void
+    /**
+     * Keeps how a run ended, and tells whether there are new credentials. A run of a callback that was
+     * replaced meanwhile gives nothing.
+     */
+    private function remember(string $asked, int $setting, ?Authenticator $answer, ?\Throwable $failure): bool
     {
+        if ($setting !== $this->settings) {
+            return false;
+        }
+        $given = $answer instanceof Authenticator;
+        if ($given) {
+            /* The authenticator itself, or a view of it, means that its own credentials are good again. */
+            $itself = $answer instanceof BaseAuthenticator && $answer->challengeResponder() === $this;
+            $this->given = $itself ? null : $answer;
+        }
         /* A server that names a new scope on every call must not make this grow. */
         if (count($this->answers) >= {{{challenges.rememberedAnswers}}}) {
             $this->answers = [];
         }
         $this->answers[$asked] = ['run' => ++$this->runs, 'given' => $given, 'failure' => $failure];
+
+        return $given;
     }
 }
