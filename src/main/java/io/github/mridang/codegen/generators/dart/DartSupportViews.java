@@ -584,6 +584,8 @@ public final class DartSupportViews {
     public static void decideScheme(Map<String, Object> context) {
         context.put("dartDeprecations", OptionalBlock.when(OptionalBlock.isSet(context.get("schemeDeprecated"))));
         context.put("dartMetadataUrls", OptionalBlock.when(OptionalBlock.isSet(context.get("hasOAuth2MetadataUrl"))));
-        context.put("dartRevocation", OptionalBlock.when(OptionalBlock.isSet(context.get("hasRevocationUrl"))));
+        final boolean revocation = OptionalBlock.isSet(context.get("hasRevocationUrl"));
+        context.put("dartRevocation", OptionalBlock.when(revocation));
+        context.put("dartPlainConstruction", OptionalBlock.when(!revocation));
     }
 }
