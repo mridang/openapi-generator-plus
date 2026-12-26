@@ -52,7 +52,7 @@ auth050 | The client-credentials grant posts grant_type client_credentials with 
 auth051 | The password grant posts to the declared token URL and refreshes at the declared refresh URL with the declared scopes.
 auth052 | An OAuth authenticator that holds no token refuses to produce auth headers, both synchronously and asynchronously.
 auth053 | Exchanging a code discards any refresh token previously held.
-auth054 | A non-success token endpoint response surfaces as an OAuth2 server error that names the status and the response body, not as an API error.
+auth054 | A non-success token endpoint response surfaces as an OAuth2 server error that carries the status and the response body, not as an API error.
 auth055 | A network failure during a token request reaches the caller unchanged.
 auth056 | An expires_in value is honoured only as a decimal number, with padding allowed; any other value marks the token as stale.
 auth057 | A refresh attempt that is rejected, unreachable or returns a malformed response falls back to the original grant.
@@ -269,11 +269,11 @@ authoauthtwotokenmgr038 | Token type other than bearer is refused without echoin
 authoauthtwotokenmgr039 | Token without expires in is cached indefinitely
 authoauthtwotokenmgr040 | Unusable token response has the canonical message and no cause
 authoauthtwotokenmgr041 | A 2xx token response that is not a JSON object is refused with the canonical error, and a non-JSON token body is not echoed into the error message
-authoauthtwotokenmgr042 | A token server error message names the status and, when present, the error code and description
+authoauthtwotokenmgr042 | A token server error shows the words of the server as its message, the description before the error code
 authoauthtwotokenmgr043 | The token request body is serialised with the parameters in a fixed shared key order
 authoauthtwotokenmgr045 | A padded decimal string expires_in is accepted as a lifetime so the token is cached
 authoauthtwotokenmgr046 | A string expires_in outside the plain decimal grammar leaves the token stale
-authoauthtwotokenmgr047 | An OAuth2 server error without an error code names the status and the raw body
+authoauthtwotokenmgr047 | An OAuth2 server error without an error code takes its message from the raw body
 authoauthtwotokenmgr048 | An exchange waits for a token request in flight, and the session it brings is the one that is kept
 authoauthtwotokenmgr049 | Only the refused access token is dropped, and a newer token that another call obtained meanwhile is kept
 authoauthtwotokenmgr800 | An injected clock decides when a cached token expires: a token with expires_in 60 is fetched once, reused after the clock moves 29 s, and fetched again after 2 s more
@@ -444,10 +444,10 @@ errors042 | Surfaces ApiError for an unsupported Content-Encoding
 errors043 | Wraps a body-read failure in NetworkException
 errors044 | Every error lives in src/errors and the package root exports it
 errors045 | The OAuth2 errors are rooted at the branded base, not at ApiError
-errors046 | Oauth2 server exception message has three forms
+errors046 | Oauth2 server exception message has three forms: the words of the server, the error code and the default text
 errors047 | A typed internal server error is an ApiError, a ServerError and the branded root of the SDK error family
 errors048 | A 418 response raises the generic client exception
-errors049 | An OAuth2 server error message names the status and the error code
+errors049 | An OAuth2 server error with no description takes the error code as its message
 errors050 | Response headers render in the error text as compact JSON with sorted keys and unescaped slashes
 errors051 | An empty error message falls back to the generic error line
 errors052 | A typed client error is caught by a base API error catch and chains to the API error root
@@ -503,6 +503,11 @@ errors205 | A decode failure of a response carries the status, the headers and t
 errors206 | A response body that fails to decode inside a nested property names the path of that property in the error text, such as items[2].price
 errors207 | A property name or map key outside letters, digits, underscore and hyphen is written as a quoted key in the path of a decode error
 errors208 | A decode failure of the whole body carries no path, and its text is the same as before
+errors209 | The message of an API error is the words of the server, read from the members of a JSON body in one fixed order
+errors210 | A short line of plain text is the message of its error, and markup, broken JSON and a long text are not
+errors211 | A message taken from a response is one line of at most 512 bytes and is never cut inside a character
+errors212 | The member a declared error schema marks as its message is read before every other member
+errors213 | An error whose response has no words takes the description of the declared response as its message
 examples001 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
 examples002 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
 examples003 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
@@ -576,6 +581,7 @@ hooks025 | When a later hook of a chain throws from start, the observers already
 hooks026 | The observer of a call hook is told of each retry before its wait with the number of the attempt that failed, the wait in milliseconds, the status code (0 when no response arrived) and the error, once per retry and before finish
 hooks027 | A call that is not retried, the replay after a 401 and a redirect give no retry notification, and a retry the time budget refuses gives none
 hooks028 | An error thrown by the retry notification is swallowed and the call goes on, and chain tells the observers of a retry in the order of the hooks
+hooks029 | finish gets the size of the encoded request body in bytes, not in characters
 langcsharp001 | Constructing a model with an unknown enum value keeps that value without throwing
 langcsharp002 | Malformed JSON raises the library serialization error and no native parser error escapes
 langcsharp003 | A null in a free-form field stays null after decoding
@@ -2123,6 +2129,9 @@ lifecycle042 | A client constructed with a caller-supplied HTTP transport, adapt
 lifecycle043 | After the client is closed, a new request fails with a closed-client error and does not reach the network.
 lifecycle044 | A request that is already in flight when the client is closed, including its retries, still completes successfully.
 lifecycle045 | Closing the SDK client does not close an HTTP client or session the caller supplied, which keeps sending requests afterwards.
+logging001 | The logging hook writes one debug record for a finished call, with the agreed field names
+logging002 | No record of the logging hook holds a query string, a header value or a credential
+logging003 | The logging hook writes one warning record for a retry, with its reason, attempt and wait
 metadata001 | The README carries an API information section with the spec metadata.
 metadata040 | The Makefile has the target names that every SDK shares
 misc001 | Replacing the access token while other callers read authentication headers is race-free, and each read gets one complete token that was set, which is then the token used.
@@ -2408,7 +2417,7 @@ misc282 | A network failure raised after the connection drops keeps the underlyi
 misc283 | The package's root module re-exports every error type in the error tree.
 misc284 | A generated call that receives a status with a typed error, such as 400, 403, 404, 409, 422, 429, 500 or 502, raises that typed error.
 misc285 | A response with a content encoding the SDK cannot decode is refused with the exact unsupported-encoding message.
-misc286 | An OAuth server error's message names both its HTTP status and its OAuth error code.
+misc286 | An OAuth server error keeps both its HTTP status and its OAuth error code.
 misc287 | A wire key literally named additional_properties is kept as an undeclared extra rather than clashing with the extras container.
 misc288 | A snake_case name used as an input key, at the top level of an object, is captured as an undeclared extra.
 misc289 | A snake_case name used as an input key inside a list element is captured as an undeclared extra.

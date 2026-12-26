@@ -9,13 +9,14 @@
 
 from typing import Optional
 
-from petstore_client.errors import OpenAPIException
+from petstore_client.errors import OpenAPIException, _message_of
 
 
 class OAuth2ServerException(OpenAPIException):
     """Raised when the OAuth2 token endpoint answers with a non-2xx status,
     including a 3xx redirect, which the token POST never follows. Typed
-    representation of an RFC 6749 §5.2 OAuth2 error response.
+    representation of an RFC 6749 §5.2 OAuth2 error response. The message is the
+    server's own words, such as ``description``, by the rule of ``ApiException``.
 
     The fields are exposed as read-only properties, each documented on its getter.
     """
@@ -28,13 +29,7 @@ class OAuth2ServerException(OpenAPIException):
         uri: Optional[str],
         raw_body: str,
     ) -> None:
-        if code is None:
-            message = f"Token request failed with status {status_code}: {raw_body}"
-        elif description is not None:
-            message = f"Token request failed with status {status_code}: {code} -- {description}"
-        else:
-            message = f"Token request failed with status {status_code}: {code}"
-        super().__init__(message)
+        super().__init__(_message_of(status_code, raw_body, None, description or code))
         # Stored privately and exposed via read-only @property getters so a
         # caught error's fields cannot be reassigned after construction.
         self._status_code = status_code

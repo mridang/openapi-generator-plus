@@ -1892,6 +1892,8 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "DELETE",
             path,
@@ -1906,6 +1908,10 @@ class StoreApi(BaseApi):
             operation_id="deleteOrder",
             url_template="/store/order/{orderId}",
             request_options=options,
+            error_schemas={
+                "400": _errors.ApiException._described_factory("Invalid ID supplied"),
+                "404": _errors.ApiException._described_factory("Order not found"),
+            },
         )
 
     async def delete_order_as_request(
@@ -3468,6 +3474,8 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -3482,6 +3490,12 @@ class StoreApi(BaseApi):
             operation_id="getMemo",
             url_template="/store/memos/{memoId}",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory(
+                    "The memo does not exist"
+                ),
+                "5XX": _errors.ApiException._described_factory("The server failed"),
+            },
         )
 
     async def get_memo_as_request(
@@ -3893,6 +3907,8 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -3907,6 +3923,10 @@ class StoreApi(BaseApi):
             operation_id="getOrderById",
             url_template="/store/order/{orderId}",
             request_options=options,
+            error_schemas={
+                "400": _errors.ApiException._described_factory("Invalid ID supplied"),
+                "404": _errors.ApiException._described_factory("Order not found"),
+            },
         )
 
     async def get_order_by_id_as_request(
@@ -5402,6 +5422,8 @@ class StoreApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = order
+        from .. import errors as _errors
+
         return _ApiCall(
             "POST",
             path,
@@ -5416,6 +5438,9 @@ class StoreApi(BaseApi):
             operation_id="placeOrder",
             url_template="/store/order",
             request_options=options,
+            error_schemas={
+                "400": _errors.ApiException._described_factory("Invalid Order"),
+            },
         )
 
     async def place_order_as_request(
@@ -5632,6 +5657,8 @@ class StoreApi(BaseApi):
                 )
             return self._object_serializer.deserialize(body, "ReserveStockResponse")
 
+        from .. import errors as _errors
+
         return _ApiCall(
             "POST",
             path,
@@ -5647,6 +5674,9 @@ class StoreApi(BaseApi):
             url_template="/store/reservation",
             request_options=options,
             decode_success=decode_success,
+            error_schemas={
+                "400": _errors.ApiException._described_factory("Invalid reservation"),
+            },
         )
 
     async def reserve_stock_as_request(
@@ -6008,9 +6038,15 @@ class StoreApi(BaseApi):
             url_template="/store/tickets",
             request_options=options,
             error_schemas={
-                "403": _errors.AccessRefusalException.from_error_response,
-                "501": _errors.NotImplementedModelException.from_error_response,
-                "503": _errors.ResponseTooLargeModelException.from_error_response,
+                "403": _errors.AccessRefusalException._described_factory(
+                    "The caller may not submit tickets"
+                ),
+                "501": _errors.NotImplementedModelException._described_factory(
+                    "Tickets are not supported here"
+                ),
+                "503": _errors.ResponseTooLargeModelException._described_factory(
+                    "The answer of the ticket system is too large"
+                ),
             },
         )
 

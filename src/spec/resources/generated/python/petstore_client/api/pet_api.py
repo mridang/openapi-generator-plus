@@ -2051,6 +2051,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = pet
+        from .. import errors as _errors
+
         return _ApiCall(
             "POST",
             path,
@@ -2065,6 +2067,9 @@ class PetApi(BaseApi):
             operation_id="addPet",
             url_template="/pet",
             request_options=options,
+            error_schemas={
+                "400": _errors.ApiException._described_factory("Invalid input"),
+            },
         )
 
     async def add_pet_as_request(
@@ -2179,6 +2184,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = pet_label
+        from .. import errors as _errors
+
         return _ApiCall(
             "POST",
             path,
@@ -2193,6 +2200,9 @@ class PetApi(BaseApi):
             operation_id="addPetLabel",
             url_template="/pet/{petId}/label",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def add_pet_label_as_request(
@@ -2284,6 +2294,8 @@ class PetApi(BaseApi):
         body: Dict[str, Any] = {}
         if options is not None:
             body["label"] = options.label
+        from .. import errors as _errors
+
         return _ApiCall(
             "POST",
             path,
@@ -2298,6 +2310,9 @@ class PetApi(BaseApi):
             operation_id="addPetLabel_form",
             url_template="/pet/{petId}/label",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def add_pet_label_form_as_request(
@@ -2408,6 +2423,8 @@ class PetApi(BaseApi):
             body["metadata"] = ValueSerializer.encoded_part(
                 options.metadata, "application/json", {}, None
             )
+        from .. import errors as _errors
+
         return _ApiCall(
             "POST",
             path,
@@ -2422,6 +2439,9 @@ class PetApi(BaseApi):
             operation_id="addPetPhotos",
             url_template="/pet/{petId}/photos",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def add_pet_photos_as_request(
@@ -3194,6 +3214,8 @@ class PetApi(BaseApi):
         if cookie_parts:
             header_params["Cookie"] = "; ".join(cookie_parts)
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "DELETE",
             path,
@@ -3214,6 +3236,9 @@ class PetApi(BaseApi):
             operation_id="deletePet",
             url_template="/pet/{petId}",
             request_options=options,
+            error_schemas={
+                "400": _errors.ApiException._described_factory("Invalid pet value"),
+            },
         )
 
     async def delete_pet_as_request(
@@ -3328,6 +3353,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -3341,6 +3368,9 @@ class PetApi(BaseApi):
             operation_id="downloadPetDocument",
             url_template="/pet/{petId}/documents/{documentId}",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Document not found"),
+            },
         )
 
     async def download_pet_document_as_request(
@@ -3620,6 +3650,8 @@ class PetApi(BaseApi):
                 )
             )
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -3634,6 +3666,9 @@ class PetApi(BaseApi):
             operation_id="findPetsByStatus",
             url_template="/pet/findByStatus",
             request_options=options,
+            error_schemas={
+                "400": _errors.ApiException._described_factory("Invalid status value"),
+            },
         )
 
     async def find_pets_by_status_as_request(
@@ -4025,6 +4060,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -4038,6 +4075,9 @@ class PetApi(BaseApi):
             operation_id="getPetAvatar",
             url_template="/pet/{petId}/avatar",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def get_pet_avatar_as_request(
@@ -4132,6 +4172,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -4146,6 +4188,9 @@ class PetApi(BaseApi):
             operation_id="getPetAvatarThumbnail",
             url_template="/pet/{petId}/avatar/thumbnail",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def get_pet_avatar_thumbnail_as_request(
@@ -4287,6 +4332,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -4301,6 +4348,10 @@ class PetApi(BaseApi):
             operation_id="getPetById",
             url_template="/pet/{petId}",
             request_options=options,
+            error_schemas={
+                "400": _errors.ApiException._described_factory("Invalid ID supplied"),
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def get_pet_by_id_as_request(
@@ -4728,6 +4779,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -4742,6 +4795,9 @@ class PetApi(BaseApi):
             operation_id="getPetPassport",
             url_template="/pet/{petId}/passport",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def get_pet_passport_as_request(
@@ -4875,6 +4931,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -4888,6 +4946,9 @@ class PetApi(BaseApi):
             operation_id="getPetPhoto",
             url_template="/pet/{petId}/photos/{photoId}",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Photo not found"),
+            },
         )
 
     async def get_pet_photo_as_request(
@@ -5004,6 +5065,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -5017,6 +5080,9 @@ class PetApi(BaseApi):
             operation_id="getPetPhoto_jpeg",
             url_template="/pet/{petId}/photos/{photoId}",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Photo not found"),
+            },
         )
 
     async def get_pet_photo_jpeg_as_request(
@@ -5133,6 +5199,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -5146,6 +5214,9 @@ class PetApi(BaseApi):
             operation_id="getPetPhoto_png",
             url_template="/pet/{petId}/photos/{photoId}",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Photo not found"),
+            },
         )
 
     async def get_pet_photo_png_as_request(
@@ -5309,6 +5380,8 @@ class PetApi(BaseApi):
         if cookie_parts:
             header_params["Cookie"] = "; ".join(cookie_parts)
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -5323,6 +5396,9 @@ class PetApi(BaseApi):
             operation_id="getPetSummary",
             url_template="/pet/{petId}/summary/{asOf}",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def get_pet_summary_as_request(
@@ -7596,6 +7672,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -7615,6 +7693,9 @@ class PetApi(BaseApi):
             operation_id="readPetAsMachine",
             url_template="/pet/{petId}/machine-read",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def read_pet_as_machine_as_request(
@@ -8026,6 +8107,8 @@ class PetApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = pet_label
+        from .. import errors as _errors
+
         return _ApiCall(
             "POST",
             path,
@@ -8040,6 +8123,9 @@ class PetApi(BaseApi):
             operation_id="schedulePetReminder",
             url_template="/pet/{petId}/reminder",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def schedule_pet_reminder_as_request(
@@ -8362,6 +8448,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = set_pet_avatar_request
+        from .. import errors as _errors
+
         return _ApiCall(
             "PUT",
             path,
@@ -8376,6 +8464,9 @@ class PetApi(BaseApi):
             operation_id="setPetAvatar",
             url_template="/pet/{petId}/avatar",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def set_pet_avatar_as_request(
@@ -8472,6 +8563,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = body
+        from .. import errors as _errors
+
         return _ApiCall(
             "PUT",
             path,
@@ -8487,6 +8580,9 @@ class PetApi(BaseApi):
             operation_id="setPetAvatar_jpeg",
             url_template="/pet/{petId}/avatar",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def set_pet_avatar_jpeg_as_request(
@@ -8583,6 +8679,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = body
+        from .. import errors as _errors
+
         return _ApiCall(
             "PUT",
             path,
@@ -8598,6 +8696,9 @@ class PetApi(BaseApi):
             operation_id="setPetAvatar_png",
             url_template="/pet/{petId}/avatar",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def set_pet_avatar_png_as_request(
@@ -8694,6 +8795,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = set_pet_avatar_thumbnail_request
+        from .. import errors as _errors
+
         return _ApiCall(
             "PUT",
             path,
@@ -8708,6 +8811,9 @@ class PetApi(BaseApi):
             operation_id="setPetAvatarThumbnail",
             url_template="/pet/{petId}/avatar/thumbnail",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def set_pet_avatar_thumbnail_as_request(
@@ -8854,6 +8960,8 @@ class PetApi(BaseApi):
             body["labels"] = ValueSerializer.encoded_part(
                 options.labels, "application/json", {}, None
             )
+        from .. import errors as _errors
+
         return _ApiCall(
             "POST",
             path,
@@ -8868,6 +8976,9 @@ class PetApi(BaseApi):
             operation_id="setPetPreferences",
             url_template="/pet/{petId}/preferences",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def set_pet_preferences_as_request(
@@ -8994,6 +9105,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = pet
+        from .. import errors as _errors
+
         return _ApiCall(
             "PUT",
             path,
@@ -9008,6 +9121,10 @@ class PetApi(BaseApi):
             operation_id="updatePet",
             url_template="/pet/{petId}",
             request_options=options,
+            error_schemas={
+                "400": _errors.ApiException._described_factory("Invalid ID supplied"),
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def update_pet_as_request(
@@ -9241,6 +9358,8 @@ class PetApi(BaseApi):
         body: Dict[str, Any] = {}
         if options is not None:
             body["file"] = options.file
+        from .. import errors as _errors
+
         return _ApiCall(
             "POST",
             path,
@@ -9255,6 +9374,9 @@ class PetApi(BaseApi):
             operation_id="uploadPetCertificate",
             url_template="/pet/{petId}/certificate",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def upload_pet_certificate_as_request(
@@ -9387,6 +9509,8 @@ class PetApi(BaseApi):
             body["takenAt"] = options.taken_at
         if options is not None and options.swatch is not None:
             body["swatch"] = options.swatch
+        from .. import errors as _errors
+
         return _ApiCall(
             "POST",
             path,
@@ -9401,6 +9525,9 @@ class PetApi(BaseApi):
             operation_id="uploadPetDocument",
             url_template="/pet/{petId}/documents",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def upload_pet_document_as_request(
@@ -9526,6 +9653,8 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = body
+        from .. import errors as _errors
+
         return _ApiCall(
             "POST",
             path,
@@ -9541,6 +9670,9 @@ class PetApi(BaseApi):
             operation_id="uploadPetDocument_octet",
             url_template="/pet/{petId}/documents",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def upload_pet_document_octet_as_request(
@@ -9708,6 +9840,8 @@ class PetApi(BaseApi):
                     f"upload_pet_scan; declared types are [{', '.join(_declared_consumes)}]"
                 )
             content_type = request_content_type
+        from .. import errors as _errors
+
         return _ApiCall(
             "PUT",
             path,
@@ -9722,6 +9856,9 @@ class PetApi(BaseApi):
             operation_id="uploadPetScan",
             url_template="/pet/{petId}/scan",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Pet not found"),
+            },
         )
 
     async def upload_pet_scan_as_request(

@@ -431,6 +431,8 @@ class AdoptionsApi(BaseApi):
                 )
             )
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -445,6 +447,9 @@ class AdoptionsApi(BaseApi):
             operation_id="findPetsByStatus",
             url_template="/pet/findByStatus",
             request_options=options,
+            error_schemas={
+                "400": _errors.ApiException._described_factory("Invalid status value"),
+            },
         )
 
     async def find_pets_by_status_as_request(
@@ -596,6 +601,8 @@ class AdoptionsApi(BaseApi):
             )
         header_params: Dict[str, str] = {}
         body = None
+        from .. import errors as _errors
+
         return _ApiCall(
             "GET",
             path,
@@ -615,6 +622,9 @@ class AdoptionsApi(BaseApi):
             operation_id="getAdoption",
             url_template="/adoptions/{adoptionId}",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Adoption not found"),
+            },
         )
 
     async def get_adoption_as_request(
@@ -726,6 +736,8 @@ class AdoptionsApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = body
+        from .. import errors as _errors
+
         return _ApiCall(
             "PUT",
             path,
@@ -741,6 +753,9 @@ class AdoptionsApi(BaseApi):
             operation_id="uploadAdoptionContract",
             url_template="/adoptions/{adoptionId}/contract",
             request_options=options,
+            error_schemas={
+                "404": _errors.ApiException._described_factory("Adoption not found"),
+            },
         )
 
     async def upload_adoption_contract_as_request(

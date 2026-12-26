@@ -324,7 +324,10 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '400' => \PetstoreClient\Errors\ApiException::describedFactory('Invalid status value'),
+            ],
             'operationId' => 'findPetsByStatus',
             'urlTemplate' => '/pet/findByStatus',
             'cancellationToken' => $options?->cancellationToken,
@@ -502,7 +505,10 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['adoptionClientAuth' => ['adoptions:read']]],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Adoption not found'),
+            ],
             'operationId' => 'getAdoption',
             'urlTemplate' => '/adoptions/{adoptionId}',
             'cancellationToken' => $options?->cancellationToken,
@@ -641,7 +647,10 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
             'rawQuery' => $options?->rawQuery,
             'extraBody' => $options?->rawBody,
             'securityRequirements' => [['petStoreBasic'], ['petStoreBearer']],
-            'errorSchemas' => [],
+            'errorSchemas' => [
+
+                '404' => \PetstoreClient\Errors\ApiException::describedFactory('Adoption not found'),
+            ],
             'operationId' => 'uploadAdoptionContract',
             'urlTemplate' => '/adoptions/{adoptionId}/contract',
             'cancellationToken' => $options?->cancellationToken,

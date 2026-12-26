@@ -56,6 +56,9 @@ type CallOutcome struct {
 	// Finish runs. It covers building the request, authentication, retries, waits
 	// and reading the body; the time the hook's own Start takes is excluded.
 	Duration time.Duration
+	// RequestBodySize is the size of the encoded request body in bytes before any
+	// compression, or 0 when the call has no body or streams it (a source or a multipart body).
+	RequestBodySize int64
 }
 
 // CallObserver is returned by CallHook.Start and is told how the call ended.
@@ -206,6 +209,7 @@ type callState struct {
 	removed   []string
 	status    int
 	headers   ResponseHeaders
+	bodySize  int64
 }
 
 // begin runs the hook once, on the final headers of the first attempt, and
@@ -272,10 +276,11 @@ func (s *callState) end(failure *error) {
 		return
 	}
 	outcome := CallOutcome{
-		StatusCode: s.status,
-		Headers:    s.headers,
-		Error:      *failure,
-		Duration:   s.clk.Since(s.startedAt),
+		StatusCode:      s.status,
+		Headers:         s.headers,
+		Error:           *failure,
+		Duration:        s.clk.Since(s.startedAt),
+		RequestBodySize: s.bodySize,
 	}
 	observer := s.observer
 	s.observer = nil

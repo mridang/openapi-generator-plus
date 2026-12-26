@@ -11,7 +11,7 @@ from typing import Optional, cast
 
 from petstore_client.errors.client_exception import ClientException
 from petstore_client.api_http_response import ResponseHeaders
-from petstore_client.errors import ApiException
+from petstore_client.errors import ApiException, ErrorFactory
 from petstore_client.errors.serialization_exception import SerializationException
 from petstore_client.models.rejected_request import RejectedRequest
 
@@ -60,8 +60,47 @@ class RejectedRequestException(ClientException):
         A body that does not match the schema yields the status exception with
         the raw body and the decoding failure as its cause.
         """
-        status = ApiException.from_response(
-            status_code, headers, body, request_method, request_path
+        return RejectedRequestException._build(
+            status_code, headers, body, request_method, request_path, None
+        )
+
+    @staticmethod
+    def _described_factory(description: Optional[str]) -> ErrorFactory:
+        """The factory of a response declared with this schema. The message of
+        its exception is the description when the server sent no words."""
+
+        def build(
+            status_code: int,
+            headers: Optional[ResponseHeaders],
+            body: Optional[str],
+            request_method: Optional[str],
+            request_path: Optional[str],
+        ) -> ApiException:
+            return RejectedRequestException._build(
+                status_code, headers, body, request_method, request_path, description
+            )
+
+        return build
+
+    @staticmethod
+    def _build(
+        status_code: int,
+        headers: Optional[ResponseHeaders],
+        body: Optional[str],
+        request_method: Optional[str],
+        request_path: Optional[str],
+        description: Optional[str],
+    ) -> ApiException:
+        # The member of the body the document marks as the message, if it marks one.
+        marked_field: Optional[str] = None
+        status = ApiException._status_error(
+            status_code,
+            headers,
+            body,
+            request_method,
+            request_path,
+            marked_field,
+            description,
         )
         if not body:
             return status
@@ -69,7 +108,14 @@ class RejectedRequestException(ClientException):
             decoded = ApiException._decode_error_body(body, RejectedRequest)
         except SerializationException as error:
             return ApiException._status_fallback(
-                status_code, headers, body, request_method, request_path, error
+                status_code,
+                headers,
+                body,
+                request_method,
+                request_path,
+                marked_field,
+                description,
+                error,
             )
         return RejectedRequestException(
             status_code=status_code,

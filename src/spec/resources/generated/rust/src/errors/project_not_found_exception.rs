@@ -55,8 +55,37 @@ impl ProjectNotFoundException {
         request_method: Option<&str>,
         request_path: Option<&str>,
     ) -> Box<dyn std::error::Error + Send + Sync> {
-        let base =
-            ApiException::for_response(status_code, headers, body, request_method, request_path);
+        Self::from_described_response(
+            status_code,
+            headers,
+            body,
+            request_method,
+            request_path,
+            None,
+        )
+    }
+
+    /// As [`from_error_response`](Self::from_error_response), with the description the
+    /// document gives the response, which is the message when the server sent no words.
+    pub(crate) fn from_described_response(
+        status_code: u16,
+        headers: &ResponseHeaders,
+        body: &str,
+        request_method: Option<&str>,
+        request_path: Option<&str>,
+        description: Option<&str>,
+    ) -> Box<dyn std::error::Error + Send + Sync> {
+        /* The member of the body the document marks as the message, if it marks one. */
+        const MESSAGE_FIELD: Option<&str> = None;
+        let base = ApiException::for_response(
+            status_code,
+            headers,
+            body,
+            request_method,
+            request_path,
+            MESSAGE_FIELD,
+            description,
+        );
         if body.is_empty() {
             return ApiException::status_error(base);
         }

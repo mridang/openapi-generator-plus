@@ -1,3 +1,5 @@
+import logging
+from dataclasses import replace
 from datetime import timedelta
 from typing import Optional
 
@@ -8,9 +10,12 @@ from petstore_client.call_hook import (
     CallInfo,
     CallObserver,
     CallOutcome,
+    RetryInfo,
+    RetryObserver,
     chain,
 )
 from petstore_client.clock import SystemClock
+from petstore_client.logging_call_hook import LoggingCallHook
 
 
 class _Log:
@@ -219,3 +224,90 @@ class TestCallOutcome:
             ).headers
             is None
         )
+
+
+class _RecordingHandler(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__(level=1)
+        self.records: list[logging.LogRecord] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.records.append(record)
+
+
+def _recording_logger(level: int) -> tuple[logging.Logger, _RecordingHandler]:
+    logger = logging.Logger("recording", level)
+    handler = _RecordingHandler()
+    logger.addHandler(handler)
+    return logger, handler
+
+
+def _logged(level: int) -> list[logging.LogRecord]:
+    """The records of the logging hook around a failed call with a query string, a credential and a cookie."""
+    logger, handler = _recording_logger(level)
+    headers = {
+        "Authorization": "Bearer hidden-value",
+        "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+    }
+    info = replace(_INFO, url="https://example.test/items/7?key=hidden-value")
+    observer = LoggingCallHook(logger).start(info, headers)
+    assert observer is not None
+    response = ResponseHeaders(
+        {
+            "Content-Type": "application/json; charset=utf-8",
+            "Content-Length": "12",
+            "X-Request-Id": "req-1",
+            "Set-Cookie": "session=hidden-value",
+        }
+    )
+    observer.finish(
+        CallOutcome(
+            404, response, RuntimeError("hidden-value"), timedelta(milliseconds=250), 9
+        )
+    )
+    return handler.records
+
+
+class TestLoggingCallHook:
+    @pytest.mark.bhv("logging001")
+    def test_the_logging_hook_writes_one_debug_record_with_the_agreed_fields(
+        self,
+    ) -> None:
+        records = _logged(logging.DEBUG)
+
+        assert [record.levelno for record in records] == [logging.DEBUG]
+        fields = [
+            name for name in vars(records[0]) if "." in name or name == "trace_id"
+        ]
+        assert (
+            ",".join(fields)
+            == "operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id"
+        )
+
+    @pytest.mark.bhv("logging002")
+    def test_no_record_of_the_logging_hook_holds_a_query_string_a_header_value_or_a_credential(
+        self,
+    ) -> None:
+        assert "hidden-value" not in "".join(
+            f"{record.getMessage()} {vars(record)}" for record in _logged(1)
+        )
+
+    @pytest.mark.bhv("logging003")
+    def test_the_logging_hook_writes_one_warning_record_for_a_retry(self) -> None:
+        logger, handler = _recording_logger(logging.DEBUG)
+        observer = LoggingCallHook(logger).start(_INFO, {})
+        assert isinstance(observer, RetryObserver)
+
+        observer.retry(RetryInfo(1, timedelta(milliseconds=500), 429, None))
+
+        fields = vars(handler.records[0])
+        assert handler.records[0].levelno == logging.WARNING
+        assert [
+            fields["retry.reason"],
+            fields["retry.attempt"],
+            fields["retry.delay"],
+        ] == [
+            "rate_limit",
+            1,
+            0.5,
+        ]

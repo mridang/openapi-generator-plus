@@ -1,0 +1,2 @@
+# Public C# signatures allowed to name a third-party type: <signature> | <reason>
+PetstoreClient.LoggingCallHook: public .ctor(Microsoft.Extensions.Logging.ILogger logger) | the logging hook writes to the ILogger that the caller hands it (D1123)

@@ -294,7 +294,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     /**
-     * Lets an argument of the operation that takes a model also take its dict form (D1124): the
+     * Lets an argument of the operation that takes a model also take its dict form (D1125): the
      * signature accepts the wider type, and the call converts the value before it reads it. The
      * argument keeps its type, which the examples and the reference page are written with.
      */
@@ -743,6 +743,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             filePlan.add("trace_context_util.mustache", packagePath, "trace_context_util.py");
             filePlan.add("call_hook.mustache", packagePath, "call_hook.py");
             filePlan.add("opentelemetry_call_hook.mustache", packagePath, "opentelemetry_call_hook.py");
+            filePlan.add("logging_call_hook.mustache", packagePath, "logging_call_hook.py");
             filePlan.add("_httpx_api_client.mustache", packagePath, "_httpx_api_client.py");
             filePlan.add("transport_options.mustache", packagePath, "transport_options.py");
             filePlan.add("server_configuration.mustache", packagePath, "server_configuration.py");

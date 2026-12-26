@@ -514,6 +514,10 @@ Why: a new method on the `CallObserver` protocol would fail the type check of ev
 Where: `call_hook.mustache`, `base_api.mustache`, `__init__.mustache`.
 Test: `test_base_api.mustache` (`TestRetryNotification`, hooks026 to 028).
 
+### The logging call hook (D1123)
+
+`logging_call_hook.mustache` emits `LoggingCallHook(logger=None)`. The pairs are the `extra` of the record and also its text, because the default formatter prints no `extra`. The trace level is 5.
+
 ### Default query, retry decision and retry switch (D1100 to D1103)
 Rule (D1100): `BaseApi._with_default_query` appends the defaults after the query of the call and before its raw query, so before the Digest answer is computed; `_present_query` drops the `None` values for it and for `request`. The client argument is the last positional one, after `clock`, so no existing call moves. Rule (D1101): `should_retry` is a plain `Callable[[RetryInfo, bool], bool]`, called on the event loop in `BaseApi._send_with_retries` after the budget check and before the notification. A held response is let go of when it raises. Rule (D1102): `PythonOperationView.maxRetriesArgument` prints `max_retries=0` on the `_ApiCall`, so every method of the operation gets it, and it wins over the Options object. Rule (D1103): Python has no `match` method on a union.
 Test: `test_pet_api`, `test_client`, `test_configuration` (options970 to options973), `test_base_api`, `test_store_api` (retries971 to retries977).
@@ -524,7 +528,7 @@ A decode helper that pydantic calls must raise `ValueError`: pydantic does not g
 Where: `object_serializer.mustache`, `_duration.mustache`, `models/model_objects.mustache`, `models/model_exclusive_unions.mustache`.
 Test: `test_object_serializer.mustache` (`TestDecodeFailurePath`, errors206 to 208).
 
-## Dict form of the models (D1124)
+## Dict form of the models (D1125)
 
 Rule: every object model has a `TypedDict` of its wire names beside it, a union has the union of its variants' dicts, and a signature that names such a model also accepts the dict. Where: `PythonDictTypes` decides the names and types, `models/model_dicts.mustache` prints them, `BetterPythonCodegen.acceptDictForms` and `completeOptions` widen the signatures, and `as_model` in `object_serializer.mustache` converts a value that holds a mapping. Never coerce a dict by hand. Test: `test/api/test_pet_api.mustache` (langpython261 to 263), `test_object_serializer.mustache` (`TestDictFormOfModels`).
 

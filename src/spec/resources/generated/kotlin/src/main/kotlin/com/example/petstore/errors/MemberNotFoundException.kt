@@ -58,18 +58,45 @@ open class MemberNotFoundException(
             statusCode: Int,
             responseHeaders: ResponseHeaders?,
             responseBody: String?,
+        ): ApiException = build(requestMethod, requestPath, statusCode, responseHeaders, responseBody, null)
+
+        /**
+         * The factory of a response declared with this schema. The message of its exception is the
+         * [description] when the server sent no words.
+         */
+        internal fun describedFactory(description: String?): ErrorFactory = ErrorFactory { method, path, status, headers, body -> build(method, path, status, headers, body, description) }
+
+        private fun build(
+            requestMethod: String?,
+            requestPath: String?,
+            statusCode: Int,
+            responseHeaders: ResponseHeaders?,
+            responseBody: String?,
+            description: String?,
         ): ApiException {
-            val status = ApiException.fromResponse(statusCode, responseHeaders, responseBody, requestMethod, requestPath)
+            // The member of the body the document marks as the message, or null when it marks none.
+            val messageField: String? = null
+
+            fun status(cause: Throwable?): ApiException =
+                ApiException.build(
+                    statusCode,
+                    responseHeaders,
+                    responseBody,
+                    requestMethod,
+                    requestPath,
+                    cause,
+                    messageField,
+                    description,
+                )
             if (responseBody.isNullOrEmpty()) {
-                return status
+                return status(null)
             }
-            val message = status.message ?: "API returned status code $statusCode"
             return try {
                 val decoded =
                     ObjectSerializer().deserialize<MemberNotFound>(responseBody)
                         ?: throw SerializationException("Error body is empty")
                 MemberNotFoundException(
-                    message,
+                    ApiException.messageOf(statusCode, responseBody, messageField, description),
                     responseHeaders,
                     responseBody,
                     decoded,
@@ -78,7 +105,7 @@ open class MemberNotFoundException(
                     requestPath,
                 )
             } catch (e: SerializationException) {
-                ApiException.statusFallback(statusCode, responseHeaders, responseBody, requestMethod, requestPath, e)
+                status(e)
             }
         }
     }

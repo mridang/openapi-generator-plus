@@ -9498,6 +9498,23 @@ void main() {
     );
 
     test(
+      'finish gets the size of the encoded request body in bytes',
+      tags: ['hooks029'],
+      () async {
+        final hook = _RecordingHook();
+
+        await _HookedApi(_ScriptedApiClient([_reply(200)]), hook).invokeApi(
+          method: 'POST',
+          path: '/x',
+          contentType: 'application/json',
+          body: <String, Object?>{'a': '\u00e9'},
+        );
+
+        expect(hook.outcomes.single.requestBodySize, equals(10));
+      },
+    );
+
+    test(
       'an error thrown by start reaches the caller unchanged with nothing sent',
       tags: ['hooks018'],
       () async {

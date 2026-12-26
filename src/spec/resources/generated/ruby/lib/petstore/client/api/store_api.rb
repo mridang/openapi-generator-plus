@@ -410,6 +410,10 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '400' => [::Petstore::Client::Errors::ApiException, 'Invalid ID supplied'],
+                '404' => [::Petstore::Client::Errors::ApiException, 'Order not found']
+              },
               operation_id: 'StoreApi.delete_order',
               spec_operation_id: 'deleteOrder',
               url_template: '/store/order/{orderId}',
@@ -1684,6 +1688,10 @@ module Petstore::Client
             ],
             ::Petstore::Client::Api::BaseApi::NO_AUTH,
             {
+              error_schemas: {
+                '404' => [::Petstore::Client::Errors::ApiException, 'The memo does not exist'],
+                '5XX' => [::Petstore::Client::Errors::ApiException, 'The server failed']
+              },
               operation_id: 'StoreApi.get_memo',
               spec_operation_id: 'getMemo',
               url_template: '/store/memos/{memoId}',
@@ -1986,6 +1994,10 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '400' => [::Petstore::Client::Errors::ApiException, 'Invalid ID supplied'],
+                '404' => [::Petstore::Client::Errors::ApiException, 'Order not found']
+              },
               operation_id: 'StoreApi.get_order_by_id',
               spec_operation_id: 'getOrderById',
               url_template: '/store/order/{orderId}',
@@ -3181,6 +3193,9 @@ module Petstore::Client
             ],
             scheme_authenticator('petStoreBasic', 'petStoreBearer'),
             {
+              error_schemas: {
+                '400' => [::Petstore::Client::Errors::ApiException, 'Invalid Order']
+              },
               operation_id: 'StoreApi.place_order',
               spec_operation_id: 'placeOrder',
               url_template: '/store/order',
@@ -3357,6 +3372,9 @@ module Petstore::Client
             ],
             ::Petstore::Client::Api::BaseApi::NO_AUTH,
             {
+              error_schemas: {
+                '400' => [::Petstore::Client::Errors::ApiException, 'Invalid reservation']
+              },
               operation_id: 'StoreApi.reserve_stock',
               spec_operation_id: 'reserveStock',
               url_template: '/store/reservation',
@@ -3637,9 +3655,9 @@ module Petstore::Client
             ::Petstore::Client::Api::BaseApi::NO_AUTH,
             {
               error_schemas: {
-                '403' => ::Petstore::Client::Errors::AccessRefusalException,
-                '501' => ::Petstore::Client::Errors::NotImplementedModelException,
-                '503' => ::Petstore::Client::Errors::ResponseTooLargeModelException
+                '403' => [::Petstore::Client::Errors::AccessRefusalException, 'The caller may not submit tickets'],
+                '501' => [::Petstore::Client::Errors::NotImplementedModelException, 'Tickets are not supported here'],
+                '503' => [::Petstore::Client::Errors::ResponseTooLargeModelException, 'The answer of the ticket system is too large']
               },
               operation_id: 'StoreApi.submit_ticket',
               spec_operation_id: 'submitTicket',

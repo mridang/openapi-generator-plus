@@ -270,7 +270,7 @@ public final class PythonModelView {
         return names.append(')').toString();
     }
 
-    /** What the dict form of the model prints (D1124), as no item or one. */
+    /** What the dict form of the model prints (D1125), as no item or one. */
     public List<Object> dicts() {
         final Object dicts = model.vendorExtensions.get("dicts");
         return dicts == null ? List.of() : List.of(dicts);

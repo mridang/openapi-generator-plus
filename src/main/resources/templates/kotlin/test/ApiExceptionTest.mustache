@@ -962,6 +962,83 @@ class ApiExceptionTest {
             ApiException.fromResponse(404, ResponseHeaders.of(emptyMap()), "{}", "GET", "/x", null)::class,
         )
     }
+
+    @Test
+    @Tag("errors209")
+    @DisplayName("the message of an API error is the words of the server read in one fixed order")
+    fun theMessageOfAnAPIErrorIsTheWordsOfTheServerReadInOneFixedOrder() {
+        for ((body, expected) in listOf(
+            "{\"message\":\"first\",\"error_description\":\"second\",\"error\":\"third\",\"detail\":\"fourth\",\"title\":\"fifth\"}" to "first",
+            "{\"title\":\"fifth\",\"detail\":\"fourth\",\"error\":\"third\",\"error_description\":\"second\"}" to "second",
+            "{\"title\":\"fifth\",\"detail\":\"fourth\",\"error\":\"third\"}" to "third",
+            "{\"error\":{\"code\":\"denied\",\"message\":\"nested words\"}}" to "nested words",
+            "{\"title\":\"fifth\",\"detail\":\"fourth\"}" to "fourth",
+            "{\"title\":\"fifth\"}" to "fifth",
+            "{\"message\":\" \",\"title\":\"fifth\"}" to "fifth",
+            "{\"message\":7,\"errors\":[]}" to "API returned status code 400",
+            "\"just words\"" to "just words",
+            "[\"words\"]" to "API returned status code 400",
+        )) {
+            assertEquals(expected, ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), body).message, body)
+        }
+    }
+
+    @Test
+    @Tag("errors210")
+    @DisplayName("a short line of plain text is the message of its error and markup is not")
+    fun aShortLineOfPlainTextIsTheMessageOfItsErrorAndMarkupIsNot() {
+        for ((body, expected) in listOf(
+            "gone\n" to "gone",
+            "<html>gone</html>" to "API returned status code 400",
+            "{\"message\":" to "API returned status code 400",
+            "one\ntwo" to "API returned status code 400",
+            "null" to "API returned status code 400",
+            "" to "API returned status code 400",
+        )) {
+            assertEquals(expected, ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), body).message, body)
+        }
+        assertEquals("API returned status code 400", ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "a".repeat(513)).message)
+    }
+
+    @Test
+    @Tag("errors211")
+    @DisplayName("a message taken from a response is one line and is cut at a fixed size")
+    fun aMessageTakenFromAResponseIsOneLineAndIsCutAtAFixedSize() {
+        fun messageOf(words: String) = ApiException.fromResponse(400, ResponseHeaders.of(emptyMap()), "{\"message\":\"$words\"}").message
+
+        assertEquals("a b", messageOf("a\\n\\t b"))
+        assertEquals("a".repeat(512), messageOf("a".repeat(512)))
+        assertEquals("a".repeat(512) + "...", messageOf("a".repeat(600)))
+        assertEquals("a".repeat(511) + "...", messageOf("a".repeat(511) + "\u00e9"))
+    }
+
+    @Test
+    @Tag("errors213")
+    @DisplayName("an error with no words from the server takes the description of its response")
+    fun anErrorWithNoWordsFromTheServerTakesTheDescriptionOfItsResponse() {
+        val factories = mapOf("404" to ApiException.describedFactory("The thing does not exist"))
+
+        for (body in listOf("", "{}", "<html></html>")) {
+            val ex = ApiException.fromResponse(404, ResponseHeaders.of(emptyMap()), body, "GET", "/x", factories)
+            assertEquals("The thing does not exist", ex.message, body)
+            assertTrue(ex is NotFoundException)
+        }
+        val sent = ApiException.fromResponse(404, ResponseHeaders.of(emptyMap()), "{\"message\":\"server words\"}", "GET", "/x", factories)
+        assertEquals("server words", sent.message)
+    }
+{{#markedErrorSchemas}}
+
+    @Test
+    @Tag("errors212")
+    @DisplayName("the member a declared error schema marks as its message is read first")
+    fun theMemberADeclaredErrorSchemaMarksAsItsMessageIsReadFirst() {
+        for (title in listOf("\"other\"", "7")) {
+            val body = "{\"title\":$title,\"{{messageField}}\":\"marked words\"}"
+            val ex = {{invokerPackage}}.errors.{{className}}.fromErrorResponse("GET", "/x", {{sampleStatus}}, ResponseHeaders.of(emptyMap()), body)
+            assertEquals("marked words", ex.message)
+        }
+    }
+{{/markedErrorSchemas}}
 {{#kotlinClient.firstErrorSchemas}}
 
     @Test

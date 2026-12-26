@@ -4,8 +4,7 @@
 {{#vendorExtensions.nodeView.errorDecoderBlocks}}
 {
 {{#decoders}}
-        '{{{status}}}': (statusCode, responseHeaders, responseBody, request) =>
-          {{{className}}}.fromErrorResponse(statusCode, responseHeaders, responseBody, request){{separator}}
+        '{{{status}}}': {{{className}}}.describedFactory({{{description}}}){{separator}}
 {{/decoders}}
       },
 {{/vendorExtensions.nodeView.errorDecoderBlocks}}

@@ -28,22 +28,36 @@ func (e *{{className}}) Unwrap() error {
 // error with the raw body and the decoding failure as its cause, so the real failure is
 // never masked. The method and path of the request are recorded, the path without its query.
 func New{{className}}FromResponse(method, path string, statusCode int, headers ResponseHeaders, body string) error {
+	return Described{{className}}("")(method, path, statusCode, headers, body)
+}
+
+// Described{{className}} returns the factory of a response declared with this schema. The
+// message of its error is the description when the server sent no words.
+func Described{{className}}(description string) ErrorFactory {
+	return func(method, path string, statusCode int, headers ResponseHeaders, body string) error {
+		return build{{className}}(method, path, statusCode, headers, body, description)
+	}
+}
+
+func build{{className}}(method, path string, statusCode int, headers ResponseHeaders, body, description string) error {
+	// The member of the body the document marks as the message, empty when it marks none.
+	const messageField = {{{messageFieldLiteral}}}
 	if body == "" {
-		return statusFallback(method, path, statusCode, headers, body, nil)
+		return statusFallback(method, path, statusCode, headers, body, messageField, description, nil)
 	}
 	var decoded models.{{schemaName}}
 	if err := unmarshalErrorBody([]byte(body), &decoded); err != nil {
-		return statusFallback(method, path, statusCode, headers, body, err)
+		return statusFallback(method, path, statusCode, headers, body, messageField, description, err)
 	}
 {{#familyParents}}
-	base := newApiErrorBase(statusCode, headers, body)
+	base := newApiErrorBase(statusCode, headers, body, messageField, description)
 	base.errorBody = &decoded
 	typed := &{{className}}{ {{parentClassName}}: new{{parentClassName}}FromBase(base), body: &decoded}
 {{/familyParents}}
 {{#statusParents}}
-	parent, ok := FromResponse(statusCode, headers, body).(*{{parentClassName}})
+	parent, ok := statusError(statusCode, headers, body, messageField, description).(*{{parentClassName}})
 	if !ok {
-		return statusFallback(method, path, statusCode, headers, body, nil)
+		return statusFallback(method, path, statusCode, headers, body, messageField, description, nil)
 	}
 	parent.errorBody = &decoded
 	typed := &{{className}}{ {{parentClassName}}: *parent, body: &decoded}

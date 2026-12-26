@@ -352,7 +352,10 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "400",
+                com.example.petstore.errors.ApiException.describedFactory("Invalid status value"))),
         "findPetsByStatus",
         "/pet/findByStatus",
         callRawQuery,
@@ -498,7 +501,10 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
             "adoptionClientAuth"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404",
+                com.example.petstore.errors.ApiException.describedFactory("Adoption not found"))),
         "getAdoption",
         "/adoptions/{adoptionId}",
         callRawQuery,
@@ -633,7 +639,10 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404",
+                com.example.petstore.errors.ApiException.describedFactory("Adoption not found"))),
         "uploadAdoptionContract",
         "/adoptions/{adoptionId}/contract",
         callRawQuery,

@@ -55,6 +55,7 @@ AccessRefusalError::final String? code
 AccessRefusalError::int get hashCode
 AccessRefusalException::AccessRefusal? get errorBody
 AccessRefusalException::AccessRefusalException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, AccessRefusal? errorBody, Object? cause, String? requestMethod, String? requestPath})
+AccessRefusalException::static ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode}) describedFactory(String? description)
 AccessRefusalException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 AccessTokenInvalidating::AccessTokenInvalidating()
 AccessTokenInvalidating::void invalidateAccessToken()
@@ -368,7 +369,9 @@ ApiException::final String? requestMethod
 ApiException::final String? requestPath
 ApiException::final String? responseBody
 ApiException::final int statusCode
-ApiException::static ApiException fromResponse(int statusCode, ResponseHeaders? responseHeaders, String? responseBody, {String? requestMethod, String? requestPath, Map<String, ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode})>? errorSchemas, Object? cause})
+ApiException::static ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode}) describedFactory(String? description)
+ApiException::static ApiException fromResponse(int statusCode, ResponseHeaders? responseHeaders, String? responseBody, {String? requestMethod, String? requestPath, Map<String, ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode})>? errorSchemas, Object? cause, String? messageField, String? description})
+ApiException::static String messageOf(int statusCode, String? responseBody, {String? messageField, String? description})
 ApiException::static String stripQuery(String path)
 ApiHttpResponse::ApiHttpResponse({required int statusCode, required String body, required ResponseHeaders headers})
 ApiHttpResponse::final ResponseHeaders headers
@@ -636,11 +639,12 @@ CallInfo::final String url
 CallInfo::final String urlTemplate
 CallObserver::CallObserver()
 CallObserver::void finish(CallOutcome outcome)
-CallOutcome::CallOutcome({required int statusCode, required ResponseHeaders? headers, required Object? error, Duration duration = Duration.zero})
+CallOutcome::CallOutcome({required int statusCode, required ResponseHeaders? headers, required Object? error, Duration duration = Duration.zero, int? requestBodySize})
 CallOutcome::final Duration duration
 CallOutcome::final Object? error
 CallOutcome::final ResponseHeaders? headers
 CallOutcome::final int statusCode
+CallOutcome::final int? requestBodySize
 CancellationToken::CancellationToken()
 CancellationToken::String toString()
 CancellationToken::bool get isCancelled
@@ -2386,6 +2390,8 @@ ListPetsAfterOptions::final int? limit
 ListPetsAfterOptions::final int? maxRetries
 ListPetsAfterOptions::final int? timeout
 LockedException::LockedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+LoggingCallHook::CallObserver start(CallInfo info, Map<String, String> headers)
+LoggingCallHook::LoggingCallHook([Logger? logger]) [uses logging:Logger]
 LookupAccountOptions::LookupAccountOptions({required SecretString passphrase, SecretString? xAccountPin, int? timeout, Map<String, String>? headers, List<String>? omitHeaders, int? maxRetries, bool Function(RetryInfo, bool)? shouldRetry, String? rawQuery, Map<String, Object?>? rawBody, String? requestUrl, CancellationToken? cancellationToken})
 LookupAccountOptions::final CancellationToken? cancellationToken
 LookupAccountOptions::final List<String>? omitHeaders
@@ -2437,6 +2443,7 @@ MemberNotFound::final int? code
 MemberNotFound::int get hashCode
 MemberNotFoundException::MemberNotFound? get errorBody
 MemberNotFoundException::MemberNotFoundException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, MemberNotFound? errorBody, Object? cause, String? requestMethod, String? requestPath})
+MemberNotFoundException::static ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode}) describedFactory(String? description)
 MemberNotFoundException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 Memo::Map<String, dynamic> toJson()
 Memo::Memo copyWith({String? memoId, Object? text = copyUnset, Object? roots = copyUnset, Object? quota = copyUnset})
@@ -2549,6 +2556,7 @@ NotImplemented::int get hashCode
 NotImplementedException::NotImplementedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 NotImplementedModelException::NotImplemented? get errorBody
 NotImplementedModelException::NotImplementedModelException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, NotImplemented? errorBody, Object? cause, String? requestMethod, String? requestPath})
+NotImplementedModelException::static ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode}) describedFactory(String? description)
 NotImplementedModelException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 Note::Map<String, dynamic> toJson()
 Note::Note copyWith({Object? text = copyUnset})
@@ -3843,6 +3851,7 @@ ProjectNotFound::final int? code
 ProjectNotFound::int get hashCode
 ProjectNotFoundException::ProjectNotFound? get errorBody
 ProjectNotFoundException::ProjectNotFoundException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, ProjectNotFound? errorBody, Object? cause, String? requestMethod, String? requestPath})
+ProjectNotFoundException::static ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode}) describedFactory(String? description)
 ProjectNotFoundException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 Quota::Map<String, dynamic> toJson()
 Quota::Quota copyWith({Object? rate = copyUnset, Object? history = copyUnset, Object? roles = copyUnset})
@@ -4006,6 +4015,7 @@ RejectedRequest::final int? code
 RejectedRequest::int get hashCode
 RejectedRequestException::RejectedRequest? get errorBody
 RejectedRequestException::RejectedRequestException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, RejectedRequest? errorBody, Object? cause, String? requestMethod, String? requestPath})
+RejectedRequestException::static ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode}) describedFactory(String? description)
 RejectedRequestException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 RequestOptions::RequestOptions({int? timeout, int? maxRetries, List<String> credentialOrigins = const [], List<String>? omitHeaders, bool Function(RetryInfo, bool)? shouldRetry, CancellationToken? cancellationToken})
 RequestOptions::final CancellationToken? cancellationToken
@@ -4104,6 +4114,7 @@ ResponseTooLargeException::bool get isRetryable
 ResponseTooLargeException::final int limit
 ResponseTooLargeModelException::ResponseTooLarge? get errorBody
 ResponseTooLargeModelException::ResponseTooLargeModelException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, ResponseTooLarge? errorBody, Object? cause, String? requestMethod, String? requestPath})
+ResponseTooLargeModelException::static ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode}) describedFactory(String? description)
 ResponseTooLargeModelException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 Result::Map<String, dynamic> toJson()
 Result::Result copyWith({Object? ok = copyUnset})
@@ -4523,6 +4534,7 @@ StateConflict::final int? code
 StateConflict::int get hashCode
 StateConflictException::StateConflict? get errorBody
 StateConflictException::StateConflictException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, StateConflict? errorBody, Object? cause, String? requestMethod, String? requestPath})
+StateConflictException::static ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode}) describedFactory(String? description)
 StateConflictException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 StockItem::Map<String, dynamic> toJson()
 StockItem::StockItem copyWith({Priority? priority, Object? availability = copyUnset, Object? matrix = copyUnset})
@@ -5368,6 +5380,7 @@ UnexpectedFailure::final int? code
 UnexpectedFailure::int get hashCode
 UnexpectedFailureException::UnexpectedFailure? get errorBody
 UnexpectedFailureException::UnexpectedFailureException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, UnexpectedFailure? errorBody, Object? cause, String? requestMethod, String? requestPath})
+UnexpectedFailureException::static ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode}) describedFactory(String? description)
 UnexpectedFailureException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 UniqueRanking::Map<String, dynamic> toJson()
 UniqueRanking::String toString()
@@ -5507,6 +5520,7 @@ UpstreamFailure::final int? code
 UpstreamFailure::int get hashCode
 UpstreamFailureException::UpstreamFailure? get errorBody
 UpstreamFailureException::UpstreamFailureException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, UpstreamFailure? errorBody, Object? cause, String? requestMethod, String? requestPath})
+UpstreamFailureException::static ApiException Function({String? requestMethod, String? requestPath, String? responseBody, ResponseHeaders? responseHeaders, required int statusCode}) describedFactory(String? description)
 UpstreamFailureException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 UserAuthAuthorizationCodeAuthenticator::UserAuthAuthorizationCodeAuthenticator({required String host, String? clientId, String? clientSecret, String? redirectUri, Map<String, String>? environment})
 UuidValue::String toString()
@@ -5911,6 +5925,7 @@ class ListPetOffsetsOptions
 class ListPetPageNumbersOptions
 class ListPetsAfterOptions
 class LockedException extends ClientException
+class LoggingCallHook implements CallHook
 class LookupAccountOptions
 class LooseListing
 class MachineAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator

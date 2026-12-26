@@ -880,7 +880,7 @@ public final class RustOperationView {
 
     /** The empty error schema list, printed when the operation has no error responses to map. */
     public List<String> emptyErrorSchemaLines() {
-        return OptionalBlock.of(!is(decided().opHasErrorSchemaResponses()) ? "error_schemas: &[]," : null);
+        return OptionalBlock.of(!is(decided().opHasErrorBuilders()) ? "error_schemas: &[]," : null);
     }
 
     /**

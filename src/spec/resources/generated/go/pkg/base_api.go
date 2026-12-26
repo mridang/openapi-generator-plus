@@ -827,6 +827,9 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				gzippedBody = gzipBytes(serializedBody)
 			}
 			bodyBuilt = true
+			if params.call != nil {
+				params.call.bodySize = int64(len(serializedBody))
+			}
 		}
 		if gzippedBody != nil {
 			headers["Content-Encoding"] = "gzip"

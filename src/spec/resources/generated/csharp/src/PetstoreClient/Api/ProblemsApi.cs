@@ -178,7 +178,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 RequestUrl = options?.RequestUrl,
                 ErrorSchemas = new Dictionary<string, ErrorFactory>
                 {
-                    ["default"] = UnexpectedFailureException.FromErrorResponse,
+                    ["default"] = UnexpectedFailureException.DescribedFactory("Any other failure"),
                 },
             }
         );
@@ -344,7 +344,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 RequestUrl = options?.RequestUrl,
                 ErrorSchemas = new Dictionary<string, ErrorFactory>
                 {
-                    ["404"] = MemberNotFoundException.FromErrorResponse,
+                    ["404"] = MemberNotFoundException.DescribedFactory("The member does not exist"),
                 },
             }
         );
@@ -506,7 +506,9 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 RequestUrl = options?.RequestUrl,
                 ErrorSchemas = new Dictionary<string, ErrorFactory>
                 {
-                    ["404"] = ProjectNotFoundException.FromErrorResponse,
+                    ["404"] = ProjectNotFoundException.DescribedFactory(
+                        "The project does not exist"
+                    ),
                 },
             }
         );
@@ -668,7 +670,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 RequestUrl = options?.RequestUrl,
                 ErrorSchemas = new Dictionary<string, ErrorFactory>
                 {
-                    ["4XX"] = RejectedRequestException.FromErrorResponse,
+                    ["4XX"] = RejectedRequestException.DescribedFactory("The request was rejected"),
                 },
             }
         );
@@ -832,7 +834,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 RequestUrl = options?.RequestUrl,
                 ErrorSchemas = new Dictionary<string, ErrorFactory>
                 {
-                    ["5XX"] = UpstreamFailureException.FromErrorResponse,
+                    ["5XX"] = UpstreamFailureException.DescribedFactory("The upstream failed"),
                 },
             }
         );
@@ -1000,8 +1002,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
                 RequestUrl = options?.RequestUrl,
                 ErrorSchemas = new Dictionary<string, ErrorFactory>
                 {
-                    ["409"] = StateConflictException.FromErrorResponse,
-                    ["423"] = StateConflictException.FromErrorResponse,
+                    ["409"] = StateConflictException.DescribedFactory(
+                        "The lock is in a conflicting state"
+                    ),
+                    ["423"] = StateConflictException.DescribedFactory("The lock is held elsewhere"),
                 },
             }
         );

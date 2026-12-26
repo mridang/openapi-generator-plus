@@ -42,6 +42,88 @@ typedef ErrorFactory = ApiException Function({
   String? requestPath,
 });
 
+/// The members of a JSON error body that hold a message, in the order they are
+/// read.
+const _messageFields = [{{#errorMessageFields}}'{{name}}'{{comma}}{{/errorMessageFields}}];
+
+/// The most UTF-8 bytes of a message taken from a response.
+const _maxMessageBytes = {{errorMessageMaxBytes}};
+
+final _blanks = RegExp(r'[\x00-\x20\x7f]+');
+
+/// One printable line that is not markup and not broken JSON, with the white
+/// space around it left out.
+final _plainLine = RegExp(
+    r'^[ \t\r\n]*([^\x00-\x20\x7f\uFFFD<{\[][^\x00-\x1f\x7f\uFFFD]*?)[ \t\r\n]*$');
+
+/// The words the server sent: a member of a JSON object, a JSON string or a
+/// short plain text body.
+String? _serverMessage(String? responseBody, String? markedField) {
+  final decoded = _decodeJson(responseBody);
+  if (decoded == null) {
+    return _plainText(responseBody);
+  }
+  if (decoded is! Map) {
+    return _words(decoded);
+  }
+  for (final name in [if (markedField != null) markedField, ..._messageFields]) {
+    final found = _words(decoded[name]);
+    if (found != null) {
+      return found;
+    }
+  }
+  return null;
+}
+
+/// A text, or the `message` of an object, on one line and cut at
+/// [_maxMessageBytes] bytes, never inside a character; null for any other value
+/// and for a blank text.
+String? _words(Object? value) {
+  final text = value is Map ? value['message'] : value;
+  if (text is! String) {
+    return null;
+  }
+  final line =
+      text.replaceAll(_blanks, ' ').replaceAll(RegExp(r'^ | $'), '');
+  final bytes = utf8.encode(line);
+  if (bytes.length <= _maxMessageBytes) {
+    return line.isEmpty ? null : line;
+  }
+  var end = _maxMessageBytes;
+  while (end > 0 && (bytes[end] & 0xC0) == 0x80) {
+    end--;
+  }
+  return '${utf8.decode(bytes.sublist(0, end))}...';
+}
+
+/// The body itself when it is one short line of plain text; a page of markup or
+/// broken JSON is not.
+String? _plainText(String? body) {
+  if (body == null || utf8.encode(body).length > _maxMessageBytes) {
+    return null;
+  }
+  final line = _plainLine
+      .firstMatch(body.startsWith('\uFEFF') ? body.substring(1) : body)
+      ?.group(1);
+  return line == 'null' ? null : line;
+}
+
+/// The JSON value of an error body, or null for an empty body and one that is
+/// not JSON.
+Object? _decodeJson(String? responseBody) {
+  if (responseBody == null || responseBody.isEmpty) {
+    return null;
+  }
+  try {
+    /* Route through parseJson so the nesting-depth cap refuses a
+     * deeply-nested error payload before it can recurse through the call
+     * stack. */
+    return parseJson(responseBody);
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Exception thrown when an API call fails.
 ///
 /// Carries the HTTP status code, response headers, and response body. Extends
@@ -119,7 +201,9 @@ class ApiException extends {{rootErrorClassName}} {
   /// returns the status exception of this method with the raw body, and the
   /// decoding failure as its [cause].
   ///
-  /// The message is always `API returned status code <n>`. [requestMethod] and
+  /// The message is the one of [messageOf]: [messageField] is the member of the
+  /// body the document marks as the message and [description] the text it gives
+  /// the declared response, when it has them. [requestMethod] and
   /// [requestPath] name the request that failed and are written on a `Request:`
   /// line by [toString], so the message never carries them. [requestPath] is
   /// cut at the first `?` or `#`, so a query string never reaches the text.
@@ -131,6 +215,8 @@ class ApiException extends {{rootErrorClassName}} {
     String? requestPath,
     Map<String, ErrorFactory>? errorSchemas,
     Object? cause,
+    String? messageField,
+    String? description,
   }) {
     final factory = _factoryFor(errorSchemas, statusCode);
     if (factory != null) {
@@ -143,16 +229,13 @@ class ApiException extends {{rootErrorClassName}} {
       );
     }
     final path = requestPath == null ? null : stripQuery(requestPath);
-    final message = 'API returned status code $statusCode';
-    Object? errorBody;
-    if (responseBody != null && responseBody.isNotEmpty) {
-      try {
-        /* Route through parseJson so the nesting-depth cap refuses a
-         * deeply-nested error payload before it can recurse through the call
-         * stack. */
-        errorBody = parseJson(responseBody);
-      } catch (_) {}
-    }
+    final message = messageOf(
+      statusCode,
+      responseBody,
+      messageField: messageField,
+      description: description,
+    );
+    final errorBody = _decodeJson(responseBody);
     switch (statusCode) {
       case 400:
         return BadRequestException(
@@ -380,6 +463,38 @@ class ApiException extends {{rootErrorClassName}} {
       requestPath: path,
     );
   }
+
+  /// The message of an error the API returned: the words the server sent, then
+  /// the [description] of the declared response, then
+  /// `API returned status code <n>`.
+  static String messageOf(
+    int statusCode,
+    String? responseBody, {
+    String? messageField,
+    String? description,
+  }) =>
+      _serverMessage(responseBody, messageField) ??
+      description ??
+      'API returned status code $statusCode';
+
+  /// The factory of an error response the document describes without a schema of
+  /// its own: it builds the status exception, whose message is the
+  /// [description] when the server sent no words.
+  static ErrorFactory describedFactory(String? description) => ({
+        required int statusCode,
+        ResponseHeaders? responseHeaders,
+        String? responseBody,
+        String? requestMethod,
+        String? requestPath,
+      }) =>
+          fromResponse(
+            statusCode,
+            responseHeaders,
+            responseBody,
+            requestMethod: requestMethod,
+            requestPath: requestPath,
+            description: description,
+          );
 
   /// The factory of [errorSchemas] for [statusCode]: the exact status, then
   /// the `4XX` or `5XX` range, then `default`; null when there is none.

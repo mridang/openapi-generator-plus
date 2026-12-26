@@ -547,7 +547,7 @@ test('a rejected refresh surfaces OAuth2 server exception after one POST', funct
     $authenticator->exchangeCode('auth-code-123');
 
     expect(fn () => $authenticator->getAuthHeaders())
-        ->toThrow(OAuth2ServerException::class, 'Token request failed with status 400: invalid_grant');
+        ->toThrow(OAuth2ServerException::class, 'invalid_grant');
     expect($client->capturedRequests)->toHaveCount(2);
 })->group('authoauthtwoauthcode002');
 

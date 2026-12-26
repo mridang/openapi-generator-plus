@@ -173,7 +173,7 @@ public final class PythonOperationView {
     }
 
     public boolean typedErrors() {
-        return flag("hasErrorSchemaResponses");
+        return flag("hasErrorBuilders");
     }
 
     public boolean scopeNotesFlag() {
@@ -635,7 +635,7 @@ public final class PythonOperationView {
     public boolean itemsFromProperty() {
         return !paged("itemsFromBody");
     }
-    /** The statements that convert the dict form of an argument into its model (D1124). */
+    /** The statements that convert the dict form of an argument into its model (D1125). */
     public List<?> dictConversions() {
         final Object lines = operation.vendorExtensions.get("dictConversions");
         return lines instanceof List<?> list ? list : List.of();

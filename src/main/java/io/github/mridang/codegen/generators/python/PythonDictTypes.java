@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 /**
- * The {@code TypedDict} form of the models (D1124). An object model has a dict of its wire names, a
+ * The {@code TypedDict} form of the models (D1125). An object model has a dict of its wire names, a
  * union has the dicts of its variants, and a discriminated base has its own dict and those of its
  * subtypes. A printed type that names one of them is widened so that the dict is accepted too.
  */

@@ -17,6 +17,7 @@ class CallOutcome {
     required this.headers,
     required this.error,
     this.duration = Duration.zero,
+    this.requestBodySize,
   });
 
   /// The HTTP status code, or 0 when no response arrived.
@@ -34,4 +35,8 @@ class CallOutcome {
   /// known, before [CallObserver.finish] runs. The time the hook spends in
   /// its own start is not part of it.
   final Duration duration;
+
+  /// The size of the encoded request body in bytes before any compression, or
+  /// null when the call has no body or streams it (a source or a multipart body).
+  final int? requestBodySize;
 }

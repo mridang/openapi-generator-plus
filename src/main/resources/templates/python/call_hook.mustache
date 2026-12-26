@@ -39,12 +39,15 @@ class CallOutcome:
     response. ``error`` is the very error the caller receives, or ``None`` when
     the call succeeded. ``duration`` is the time from the start of the call to
     its end, on the client's clock, and is set on every outcome.
+    ``request_body_size`` is the size of the encoded request body in bytes before
+    any compression, or ``None`` when the call has no body or streams it (a source or a multipart body).
     """
 
     status_code: int
     headers: Optional[ResponseHeaders]
     error: Optional[BaseException]
     duration: timedelta
+    request_body_size: Optional[int] = None
 
 
 @dataclass(frozen=True)
