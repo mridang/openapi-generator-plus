@@ -7,6 +7,20 @@ require 'stringio'
 require 'base64'
 require 'date'
 
+# A call hook that refuses the operations carrying a tag.
+class RefusingTagHook
+  def initialize(tag, refusal)
+    @tag = tag
+    @refusal = refusal
+  end
+
+  def start(info, _headers)
+    raise @refusal if info.tags.include?(@tag)
+
+    nil
+  end
+end
+
 # An ApiClient that records the URL, headers and body it is handed and answers
 # 200 with a minimal pet (or the given body), so the request an operation
 # builds can be inspected without a server.
@@ -2371,12 +2385,7 @@ describe {{moduleName}}::Api::PetApi do
   it 'a call hook refuses an operation by its tag and nothing is sent' do
     refusal = RuntimeError.new('refused')
     client = RecordingPetClient.new(body: '[]')
-    hook = Object.new
-    hook.define_singleton_method(:start) do |info, _headers|
-      raise refusal if info.tags.include?('adoptions')
-
-      nil
-    end
+    hook = RefusingTagHook.new('adoptions', refusal)
     config = {{moduleName}}::Configuration.builder.base_url('http://localhost').call_hook(hook).build
 
     caught = _ { {{moduleName}}::Api::PetApi.new(client, config).find_pets_by_status }.must_raise RuntimeError
