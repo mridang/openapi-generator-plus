@@ -6,7 +6,7 @@ from typing import Optional, cast
 {{{.}}}
 {{/pyOne.parentImportLines}}
 from {{packageName}}.api_http_response import ResponseHeaders
-from {{packageName}}.errors import ApiException
+from {{packageName}}.errors import ApiException, ErrorFactory
 from {{packageName}}.errors.serialization_exception import SerializationException
 from {{modelPackage}}.{{schemaFilename}} import {{schemaName}}
 
@@ -59,8 +59,39 @@ class {{className}}({{parentClassName}}):
         A body that does not match the schema yields the status exception with
         the raw body and the decoding failure as its cause.
         """
-        status = ApiException.from_response(
-            status_code, headers, body, request_method, request_path
+        return {{className}}._build(status_code, headers, body, request_method, request_path, None)
+
+    @staticmethod
+    def _described_factory(description: Optional[str]) -> ErrorFactory:
+        """The factory of a response declared with this schema. The message of
+        its exception is the description when the server sent no words."""
+
+        def build(
+            status_code: int,
+            headers: Optional[ResponseHeaders],
+            body: Optional[str],
+            request_method: Optional[str],
+            request_path: Optional[str],
+        ) -> ApiException:
+            return {{className}}._build(
+                status_code, headers, body, request_method, request_path, description
+            )
+
+        return build
+
+    @staticmethod
+    def _build(
+        status_code: int,
+        headers: Optional[ResponseHeaders],
+        body: Optional[str],
+        request_method: Optional[str],
+        request_path: Optional[str],
+        description: Optional[str],
+    ) -> ApiException:
+        # The member of the body the document marks as the message, if it marks one.
+        marked_field: Optional[str] = {{{messageFieldLiteral}}}
+        status = ApiException._status_error(
+            status_code, headers, body, request_method, request_path, marked_field, description
         )
         if not body:
             return status
@@ -68,7 +99,14 @@ class {{className}}({{parentClassName}}):
             decoded = ApiException._decode_error_body(body, {{schemaName}})
         except SerializationException as error:
             return ApiException._status_fallback(
-                status_code, headers, body, request_method, request_path, error
+                status_code,
+                headers,
+                body,
+                request_method,
+                request_path,
+                marked_field,
+                description,
+                error,
             )
         return {{className}}(
 {{#pyOne.statusCodeArgument}}

@@ -623,7 +623,16 @@
       attr_reader request_path: String?
       def self.from_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?, ?error_schemas: Hash[String, untyped]?) -> ApiException
       private def self.declared_error_class: (Hash[String, untyped]?, Integer) -> untyped
-      def self.status_fallback: (Integer, (ResponseHeaders | Hash[String, String])?, String?, Exception, ?request_method: String?, ?request_path: String?) -> ApiException
+      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?, ?description: String?) -> ApiException
+      def self.status_error: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?, ?marked_field: String?, ?description: String?) -> ApiException
+      def self.status_fallback: (Integer, (ResponseHeaders | Hash[String, String])?, String?, Exception, ?request_method: String?, ?request_path: String?, ?marked_field: String?, ?description: String?) -> ApiException
+      def self.message_of: (Integer, String?, ?marked_field: String?, ?description: String?) -> String
+      private def self.server_message: (String?, String?) -> String?
+      private def self.words: (untyped) -> String?
+      private def self.plain_text: (String?) -> String?
+      MESSAGE_FIELDS: Array[String]
+      MAX_MESSAGE_BYTES: Integer
+      PLAIN_LINE: Regexp
       private def self.parse_error_body: (String?) -> untyped
       def initialize: (?untyped) -> void
       def detail_message: () -> String
@@ -759,7 +768,8 @@
 
 {{#errorSchemas}}
     class {{className}} < {{parentClassName}}
-      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?) -> ApiException
+      MESSAGE_FIELD: String?
+      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?, ?description: String?) -> ApiException
       def error_body: () -> ::{{moduleName}}::Models::{{schemaName}}
     end
 
@@ -774,8 +784,6 @@
       attr_reader uri: String?
       attr_reader raw_body: String
       def initialize: (Integer, String?, String?, String?, String) -> void
-      private
-      def build_message: () -> String
     end
   end
 

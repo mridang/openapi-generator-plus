@@ -2240,7 +2240,7 @@ def PetstoreClient.Errors.AccessRefusalException.from_error_response/3 (integer(
 def PetstoreClient.Errors.AccessRefusalException.typed_error_body/1 (t()) :: PetstoreClient.Models.AccessRefusal.t() | nil
 def PetstoreClient.Errors.ApiException.api_error?/1 (term()) :: boolean()
 def PetstoreClient.Errors.ApiException.from_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
-def PetstoreClient.Errors.ApiException.from_response/4 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil, %{optional(String.t()) => module()}) :: Exception.t()
+def PetstoreClient.Errors.ApiException.from_response/4 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil, %{optional(String.t()) => module() | {module(), String.t() | nil}}) :: Exception.t()
 def PetstoreClient.Errors.ApiException.request_id/1 (term()) :: String.t() | nil
 def PetstoreClient.Errors.ApiException.retryable?/1 (term()) :: boolean()
 def PetstoreClient.Errors.ApiException.specialises?/2 (term(), module()) :: boolean()

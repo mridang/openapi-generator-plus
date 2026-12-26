@@ -415,6 +415,8 @@ loop vendorExtensions.op.successVariants
 loop kotlinInfo.constraintParts
 loop partModels
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop idempotency.safeMethods
 template kotlin/secret_string.mustache

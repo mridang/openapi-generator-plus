@@ -1537,6 +1537,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'400': ApiException.describedFactory('Invalid input')},
       ),
     );
   }
@@ -1654,6 +1655,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -1779,6 +1781,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
         cancellationToken: options.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -1919,6 +1922,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
         cancellationToken: options.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -2715,6 +2719,9 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '400': ApiException.describedFactory('Invalid pet value'),
+        },
       ),
     );
   }
@@ -2866,6 +2873,9 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '404': ApiException.describedFactory('Document not found'),
+        },
       ),
     );
   }
@@ -3152,6 +3162,9 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '400': ApiException.describedFactory('Invalid status value'),
+        },
       ),
     );
   }
@@ -3564,6 +3577,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -3682,6 +3696,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -3845,6 +3860,10 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '400': ApiException.describedFactory('Invalid ID supplied'),
+          '404': ApiException.describedFactory('Pet not found'),
+        },
       ),
     );
   }
@@ -4263,6 +4282,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -4417,6 +4437,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Photo not found')},
       ),
     );
   }
@@ -4560,6 +4581,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Photo not found')},
       ),
     );
   }
@@ -4703,6 +4725,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Photo not found')},
       ),
     );
   }
@@ -4892,6 +4915,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
         cancellationToken: options.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -6956,6 +6980,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -7383,6 +7408,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
         cancellationToken: options.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -7694,6 +7720,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -7800,6 +7827,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -7906,6 +7934,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -8017,6 +8046,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -8210,6 +8240,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
         cancellationToken: options.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -8338,6 +8369,10 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '400': ApiException.describedFactory('Invalid ID supplied'),
+          '404': ApiException.describedFactory('Pet not found'),
+        },
       ),
     );
   }
@@ -8595,6 +8630,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
         cancellationToken: options.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -8764,6 +8800,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options.rawBody,
         requestUrl: options.requestUrl,
         cancellationToken: options.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -8904,6 +8941,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }
@@ -9082,6 +9120,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'404': ApiException.describedFactory('Pet not found')},
       ),
     );
   }

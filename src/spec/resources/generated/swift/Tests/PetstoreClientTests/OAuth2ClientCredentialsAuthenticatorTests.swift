@@ -160,7 +160,7 @@ import Testing
     #expect(body.split(separator: "&").contains("scope=read+write"))
   }
 
-  /* A non-success token response surfaces as an OAuth2 server error that names the status and the body. */
+  /* A non-success token response surfaces as an OAuth2 server error that carries the status and the body. */
   // bhv: auth054
   @Test("a non success token response surfaces as an OAuth2 server error with status and body")
   func testANonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody() async throws {

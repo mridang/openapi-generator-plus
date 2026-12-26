@@ -708,13 +708,13 @@ class TestApiErrorRendering:
         assert (err.response_headers or ResponseHeaders({})).get("retry-after") == "5"
 
     @pytest.mark.bhv("misc286")
-    def test_an_oauth_server_error_message_names_both_its_http_status_and_its_oauth_error_code(
+    def test_an_oauth_server_error_keeps_both_its_http_status_and_its_oauth_error_code(
         self,
     ) -> None:
         err = OAuth2ServerException(401, "invalid_client", None, None, "{}")
 
-        assert "401" in str(err)
-        assert "invalid_client" in str(err)
+        assert err.status_code == 401
+        assert err.code == "invalid_client"
 
     @pytest.mark.bhv("errors065")
     def test_the_error_text_cuts_a_long_response_body_at_1_kib_and_counts_the_bytes_left_out(
@@ -965,6 +965,100 @@ class TestRequestContext:
             is ApiException
         )
 
+    @pytest.mark.bhv("errors209")
+    def test_the_message_of_an_api_error_is_the_words_of_the_server_read_in_one_fixed_order(
+        self,
+    ) -> None:
+        for body, expected in [
+            (
+                '{"message":"first","error_description":"second","error":"third","detail":"fourth","title":"fifth"}',
+                "first",
+            ),
+            (
+                '{"title":"fifth","detail":"fourth","error":"third","error_description":"second"}',
+                "second",
+            ),
+            ('{"title":"fifth","detail":"fourth","error":"third"}', "third"),
+            ('{"error":{"code":"denied","message":"nested words"}}', "nested words"),
+            ('{"title":"fifth","detail":"fourth"}', "fourth"),
+            ('{"title":"fifth"}', "fifth"),
+            ('{"message":" ","title":"fifth"}', "fifth"),
+            ('{"message":7,"errors":[]}', "API returned status code 400"),
+            ('"just words"', "just words"),
+            ('["words"]', "API returned status code 400"),
+        ]:
+            assert (
+                ApiException.from_response(400, ResponseHeaders({}), body).message
+                == expected
+            ), body
+
+    @pytest.mark.bhv("errors210")
+    def test_a_short_line_of_plain_text_is_the_message_of_its_error_and_markup_is_not(
+        self,
+    ) -> None:
+        for body, expected in [
+            ("gone\n", "gone"),
+            ("<html>gone</html>", "API returned status code 400"),
+            ('{"message":', "API returned status code 400"),
+            ("one\ntwo", "API returned status code 400"),
+            ("null", "API returned status code 400"),
+            ("", "API returned status code 400"),
+        ]:
+            assert (
+                ApiException.from_response(400, ResponseHeaders({}), body).message
+                == expected
+            ), body
+        long_text = ApiException.from_response(400, ResponseHeaders({}), "a" * 513)
+        assert long_text.message == "API returned status code 400"
+
+    @pytest.mark.bhv("errors211")
+    def test_a_message_taken_from_a_response_is_one_line_and_is_cut_at_a_fixed_size(
+        self,
+    ) -> None:
+        def message_of(words: str) -> Any:
+            body = '{"message":"' + words + '"}'
+            return ApiException.from_response(400, ResponseHeaders({}), body).message
+
+        assert message_of("a\\n\\t b") == "a b"
+        assert message_of("a" * 512) == "a" * 512
+        assert message_of("a" * 600) == "a" * 512 + "..."
+        assert message_of("a" * 511 + "\u00e9") == "a" * 511 + "..."
+
+    @pytest.mark.bhv("errors213")
+    def test_an_error_with_no_words_from_the_server_takes_the_description_of_its_response(
+        self,
+    ) -> None:
+        factories = {"404": ApiException._described_factory("The thing does not exist")}
+
+        for body in ["", "{}", "<html></html>"]:
+            err = ApiException.from_response(
+                404, ResponseHeaders({}), body, "GET", "/x", factories
+            )
+            assert err.message == "The thing does not exist", body
+            assert type(err) is NotFoundException
+        sent = ApiException.from_response(
+            404,
+            ResponseHeaders({}),
+            '{"message":"server words"}',
+            "GET",
+            "/x",
+            factories,
+        )
+        assert sent.message == "server words"
+
+    @pytest.mark.bhv("errors212")
+    def test_the_member_a_declared_error_schema_marks_as_its_message_is_read_first(
+        self,
+    ) -> None:
+        from petstore_client.errors import NotImplementedModelException
+
+        for title in ['"other"', "7"]:
+            body = '{"title":' + title + ',"reason":"marked words"}'
+            err = NotImplementedModelException.from_error_response(
+                501, ResponseHeaders({}), body, "GET", "/x"
+            )
+            assert err.message == "marked words"
+
     @pytest.mark.bhv("errors204")
     def test_a_body_that_does_not_match_its_declared_error_schema_keeps_the_raw_body_and_a_cause(
         self,
@@ -1072,8 +1166,7 @@ class TestRequestContext:
         )
 
         assert str(err) == (
-            "API returned status code 502\nHTTP status code: 502\nRequest: POST /items"
-            "\nResponse body: down"
+            "down\nHTTP status code: 502\nRequest: POST /items\nResponse body: down"
         )
 
     @pytest.mark.bhv("errors026")
@@ -1090,7 +1183,7 @@ class TestRequestContext:
 
         assert err.request_path == "/items"
         assert str(err) == (
-            "API returned status code 404\nHTTP status code: 404\nRequest: GET /items"
+            "missing\nHTTP status code: 404\nRequest: GET /items"
             '\nResponse headers: {"content-type":"application/json"}\nResponse body: missing'
         )
 
@@ -1154,28 +1247,23 @@ class TestOAuth2ServerExceptionMessage:
         assert err.raw_body == "upstream exploded"
 
     @pytest.mark.bhv("errors049")
-    def test_an_oauth2_server_error_message_names_the_status_and_the_error_code(
+    def test_an_oauth2_server_error_with_no_description_takes_the_error_code_as_its_message(
         self,
     ) -> None:
         err = OAuth2ServerException(400, "invalid_grant", None, None, "{}")
 
-        assert str(err) == "Token request failed with status 400: invalid_grant"
+        assert str(err) == "invalid_grant"
 
     @pytest.mark.parametrize(
         ("code", "description", "raw_body", "expected"),
         [
-            (None, None, "oops", "Token request failed with status 400: oops"),
-            (
-                "invalid_grant",
-                None,
-                "{}",
-                "Token request failed with status 400: invalid_grant",
-            ),
+            (None, None, "oops", "oops"),
+            ("invalid_grant", None, "{}", "invalid_grant"),
             (
                 "invalid_grant",
                 "refresh token expired",
                 "{}",
-                "Token request failed with status 400: invalid_grant -- refresh token expired",
+                "refresh token expired",
             ),
         ],
     )
@@ -1193,12 +1281,12 @@ class TestOAuth2ServerExceptionMessage:
         assert err.raw_body == raw_body
 
     @pytest.mark.bhv("authoauthtwotokenmgr047")
-    def test_an_oauth2_server_error_without_an_error_code_names_the_status_and_the_raw_body(
+    def test_an_oauth2_server_error_without_an_error_code_takes_its_message_from_the_raw_body(
         self,
     ) -> None:
         err = OAuth2ServerException(502, None, None, None, "Bad Gateway")
 
-        assert str(err) == "Token request failed with status 502: Bad Gateway"
+        assert str(err) == "Bad Gateway"
 
 
 class TestErrorBehaviours:

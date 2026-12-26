@@ -3177,7 +3177,10 @@ defmodule PetstoreClient.Api.StoreApi do
       return_type: nil,
       auth: auth,
       call: Keyword.put(call, :operation, {"deleteOrder", "/store/order/{orderId}"}),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid ID supplied"},
+        "404" => {PetstoreClient.Errors.ApiException, "Order not found"}
+      }
     })
   end
 
@@ -6434,7 +6437,10 @@ defmodule PetstoreClient.Api.StoreApi do
       return_type: "Memo",
       auth: auth,
       call: Keyword.put(call, :operation, {"getMemo", "/store/memos/{memoId}"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "The memo does not exist"},
+        "5XX" => {PetstoreClient.Errors.ApiException, "The server failed"}
+      }
     })
   end
 
@@ -7195,7 +7201,10 @@ defmodule PetstoreClient.Api.StoreApi do
       return_type: "Order",
       auth: auth,
       call: Keyword.put(call, :operation, {"getOrderById", "/store/order/{orderId}"}),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid ID supplied"},
+        "404" => {PetstoreClient.Errors.ApiException, "Order not found"}
+      }
     })
   end
 
@@ -10068,7 +10077,9 @@ defmodule PetstoreClient.Api.StoreApi do
       return_type: "Order",
       auth: auth,
       call: Keyword.put(call, :operation, {"placeOrder", "/store/order"}),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid Order"}
+      }
     })
   end
 
@@ -10477,7 +10488,9 @@ defmodule PetstoreClient.Api.StoreApi do
         {"ReserveStockResponse", [{"200", "Reservation"}, {"201", "ReservationReceipt"}]},
       auth: auth,
       call: Keyword.put(call, :operation, {"reserveStock", "/store/reservation"}),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid reservation"}
+      }
     })
   end
 
@@ -11143,9 +11156,13 @@ defmodule PetstoreClient.Api.StoreApi do
       auth: auth,
       call: Keyword.put(call, :operation, {"submitTicket", "/store/tickets"}),
       errors: %{
-        "403" => PetstoreClient.Errors.AccessRefusalException,
-        "501" => PetstoreClient.Errors.NotImplementedModelException,
-        "503" => PetstoreClient.Errors.ResponseTooLargeModelException
+        "403" =>
+          {PetstoreClient.Errors.AccessRefusalException, "The caller may not submit tickets"},
+        "501" =>
+          {PetstoreClient.Errors.NotImplementedModelException, "Tickets are not supported here"},
+        "503" =>
+          {PetstoreClient.Errors.ResponseTooLargeModelException,
+           "The answer of the ticket system is too large"}
       }
     })
   end

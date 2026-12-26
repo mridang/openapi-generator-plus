@@ -167,7 +167,7 @@ class SwiftOperationViewTest {
 
     @Test
     void onlyTheLastErrorSchemaHasNoComma() {
-        decorators.put("errorSchemaResponses", List.of(
+        decorators.put("errorBuilders", List.of(
                 Map.of("status", "400", "schemaClassName", "Bad", "isLast", false),
                 Map.of("status", "404", "schemaClassName", "Missing", "isLast", true)));
         assertEquals(",", view.errorSchemas().get(0).get("lineSeparator"));

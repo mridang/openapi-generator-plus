@@ -54,6 +54,11 @@ import org.openapitools.codegen.model.OperationsMap;
 @SuppressWarnings("unused")
 public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
+    @Override
+    protected String errorTextLiteral(@Nullable String text) {
+        return text == null ? "nil" : modelDescriptor().stringLiteral(text);
+    }
+
     /** Every Swift model decision is read from {@link SwiftModelDescriptor}. */
     @Override
     protected ModelDescriptor modelDescriptor() {

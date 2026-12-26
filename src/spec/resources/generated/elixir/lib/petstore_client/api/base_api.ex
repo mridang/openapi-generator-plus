@@ -632,7 +632,7 @@ defmodule PetstoreClient.Api.BaseApi do
     * `call` - Per-call settings (`:timeout`, `:headers`, `:max_retries`, `:raw_query`,
       `:raw_body`, `:omit_headers`, `:cancellation_token`, `:should_retry`), as built by `call_settings/2`. Defaults to none.
     * `errors` - The error module of each error schema the operation declares, by
-      declared status (`"404"`, `"4XX"`, `"5XX"` or `"default"`); see
+      declared status (`"404"`, `"4XX"`, `"5XX"` or `"default"`), as `{module, description}`; see
       `PetstoreClient.Errors.ApiException.from_response/4`. Defaults to none.
 
   ## Returns

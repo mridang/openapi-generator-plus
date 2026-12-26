@@ -13,6 +13,10 @@ module Petstore::Client
     # Error for a response whose body is a ProjectNotFound, declared under HTTP
     # 404. Its #error_body is the decoded ProjectNotFound.
     class ProjectNotFoundException < ::Petstore::Client::Errors::NotFoundException
+      # The member of the body the document marks as the message, or nil when it marks none.
+      MESSAGE_FIELD = nil
+      private_constant :MESSAGE_FIELD
+
       # Builds the error for a response, decoding the body as ProjectNotFound. A body
       # that does not match the schema never hides the real error: the result is
       # then the status error of ApiException.from_response with the raw body, and
@@ -23,10 +27,14 @@ module Petstore::Client
       # @param body [String, nil] the raw response body
       # @param request_method [String, nil] the HTTP method of the request
       # @param request_path [String, nil] the path of the request; a query string is dropped
+      # @param description [String, nil] the description of the response, the message when the
+      #   server sent no words
       # @return [ApiException] a ProjectNotFoundException, or the status error when the body does not decode
-      def self.from_error_response(status_code, headers, body, request_method: nil, request_path: nil)
-        status = ApiException.from_response(
-          status_code, headers, body, request_method: request_method, request_path: request_path
+      def self.from_error_response(status_code, headers, body, request_method: nil, request_path: nil, description: nil)
+        status = ApiException.status_error(
+          status_code, headers, body,
+          request_method: request_method, request_path: request_path,
+          marked_field: MESSAGE_FIELD, description: description
         )
         return status if body.nil? || body.empty?
 
@@ -43,7 +51,9 @@ module Petstore::Client
         )
       rescue SerializationException => e
         ApiException.status_fallback(
-          status_code, headers, body, e, request_method: request_method, request_path: request_path
+          status_code, headers, body, e,
+          request_method: request_method, request_path: request_path,
+          marked_field: MESSAGE_FIELD, description: description
         )
       end
     end

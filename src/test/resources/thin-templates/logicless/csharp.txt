@@ -64,7 +64,7 @@ loop vendorExtensions.cs.statusDecoders
 loop branches
 loop fallbacks
 loop tries
-loop vendorExtensions.decided.callErrorSchemaResponses
+loop vendorExtensions.decided.callErrorBuilders
 loop linkTexts
 loop exampleHeadings
 loop exampleValues
@@ -353,6 +353,8 @@ loop csParameters
 loop vendorExtensions.cs.pageArguments
 template csharp/api/declared_argument.mustache
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template csharp/secret_string.mustache

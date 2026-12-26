@@ -346,6 +346,8 @@ loop firstEnvVars
 loop emptyVariableTests
 loop swiftClient.groups
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop idempotency.safeMethods
 loop sensitiveHeaderWords

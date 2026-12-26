@@ -1309,12 +1309,53 @@ module Petstore::Client
           arg0: Integer,
           arg1: T.nilable(T.any(ResponseHeaders, T::Hash[String, String])),
           arg2: T.nilable(String),
-          arg3: Exception,
           request_method: T.nilable(String),
-          request_path: T.nilable(String)
+          request_path: T.nilable(String),
+          description: T.nilable(String)
         ).returns(ApiException)
       end
-      def self.status_fallback(arg0, arg1, arg2, arg3, request_method: T.unsafe(nil), request_path: T.unsafe(nil)); end
+      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil), description: T.unsafe(nil)); end
+
+      sig do
+        params(
+          arg0: Integer,
+          arg1: T.nilable(T.any(ResponseHeaders, T::Hash[String, String])),
+          arg2: T.nilable(String),
+          request_method: T.nilable(String),
+          request_path: T.nilable(String),
+          marked_field: T.nilable(String),
+          description: T.nilable(String)
+        ).returns(ApiException)
+      end
+      def self.status_error(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil), marked_field: T.unsafe(nil), description: T.unsafe(nil)); end
+
+      sig do
+        params(
+          arg0: Integer,
+          arg1: T.nilable(T.any(ResponseHeaders, T::Hash[String, String])),
+          arg2: T.nilable(String),
+          arg3: Exception,
+          request_method: T.nilable(String),
+          request_path: T.nilable(String),
+          marked_field: T.nilable(String),
+          description: T.nilable(String)
+        ).returns(ApiException)
+      end
+      def self.status_fallback(arg0, arg1, arg2, arg3, request_method: T.unsafe(nil), request_path: T.unsafe(nil), marked_field: T.unsafe(nil), description: T.unsafe(nil)); end
+
+      sig do
+        params(
+          arg0: Integer,
+          arg1: T.nilable(String),
+          marked_field: T.nilable(String),
+          description: T.nilable(String)
+        ).returns(String)
+      end
+      def self.message_of(arg0, arg1, marked_field: T.unsafe(nil), description: T.unsafe(nil)); end
+
+      MESSAGE_FIELDS = T.let(T.unsafe(nil), T::Array[String])
+      MAX_MESSAGE_BYTES = T.let(T.unsafe(nil), Integer)
+      PLAIN_LINE = T.let(T.unsafe(nil), Regexp)
 
       sig { params(arg0: T.untyped).void }
       def initialize(arg0 = T.unsafe(nil)); end
@@ -1691,144 +1732,171 @@ module Petstore::Client
     end
 
     class UnexpectedFailureException < ApiException
+      MESSAGE_FIELD = T.let(T.unsafe(nil), T.nilable(String))
+
       sig do
         params(
           arg0: Integer,
           arg1: T.nilable(T.any(ResponseHeaders, T::Hash[String, String])),
           arg2: T.nilable(String),
           request_method: T.nilable(String),
-          request_path: T.nilable(String)
+          request_path: T.nilable(String),
+          description: T.nilable(String)
         ).returns(ApiException)
       end
-      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil)); end
+      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil), description: T.unsafe(nil)); end
 
       sig { returns(::Petstore::Client::Models::UnexpectedFailure) }
       def error_body; end
     end
 
     class MemberNotFoundException < NotFoundException
+      MESSAGE_FIELD = T.let(T.unsafe(nil), T.nilable(String))
+
       sig do
         params(
           arg0: Integer,
           arg1: T.nilable(T.any(ResponseHeaders, T::Hash[String, String])),
           arg2: T.nilable(String),
           request_method: T.nilable(String),
-          request_path: T.nilable(String)
+          request_path: T.nilable(String),
+          description: T.nilable(String)
         ).returns(ApiException)
       end
-      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil)); end
+      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil), description: T.unsafe(nil)); end
 
       sig { returns(::Petstore::Client::Models::MemberNotFound) }
       def error_body; end
     end
 
     class ProjectNotFoundException < NotFoundException
+      MESSAGE_FIELD = T.let(T.unsafe(nil), T.nilable(String))
+
       sig do
         params(
           arg0: Integer,
           arg1: T.nilable(T.any(ResponseHeaders, T::Hash[String, String])),
           arg2: T.nilable(String),
           request_method: T.nilable(String),
-          request_path: T.nilable(String)
+          request_path: T.nilable(String),
+          description: T.nilable(String)
         ).returns(ApiException)
       end
-      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil)); end
+      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil), description: T.unsafe(nil)); end
 
       sig { returns(::Petstore::Client::Models::ProjectNotFound) }
       def error_body; end
     end
 
     class RejectedRequestException < ClientException
+      MESSAGE_FIELD = T.let(T.unsafe(nil), T.nilable(String))
+
       sig do
         params(
           arg0: Integer,
           arg1: T.nilable(T.any(ResponseHeaders, T::Hash[String, String])),
           arg2: T.nilable(String),
           request_method: T.nilable(String),
-          request_path: T.nilable(String)
+          request_path: T.nilable(String),
+          description: T.nilable(String)
         ).returns(ApiException)
       end
-      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil)); end
+      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil), description: T.unsafe(nil)); end
 
       sig { returns(::Petstore::Client::Models::RejectedRequest) }
       def error_body; end
     end
 
     class UpstreamFailureException < ServerException
+      MESSAGE_FIELD = T.let(T.unsafe(nil), T.nilable(String))
+
       sig do
         params(
           arg0: Integer,
           arg1: T.nilable(T.any(ResponseHeaders, T::Hash[String, String])),
           arg2: T.nilable(String),
           request_method: T.nilable(String),
-          request_path: T.nilable(String)
+          request_path: T.nilable(String),
+          description: T.nilable(String)
         ).returns(ApiException)
       end
-      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil)); end
+      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil), description: T.unsafe(nil)); end
 
       sig { returns(::Petstore::Client::Models::UpstreamFailure) }
       def error_body; end
     end
 
     class StateConflictException < ClientException
+      MESSAGE_FIELD = T.let(T.unsafe(nil), T.nilable(String))
+
       sig do
         params(
           arg0: Integer,
           arg1: T.nilable(T.any(ResponseHeaders, T::Hash[String, String])),
           arg2: T.nilable(String),
           request_method: T.nilable(String),
-          request_path: T.nilable(String)
+          request_path: T.nilable(String),
+          description: T.nilable(String)
         ).returns(ApiException)
       end
-      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil)); end
+      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil), description: T.unsafe(nil)); end
 
       sig { returns(::Petstore::Client::Models::StateConflict) }
       def error_body; end
     end
 
     class AccessRefusalException < ForbiddenException
+      MESSAGE_FIELD = T.let(T.unsafe(nil), T.nilable(String))
+
       sig do
         params(
           arg0: Integer,
           arg1: T.nilable(T.any(ResponseHeaders, T::Hash[String, String])),
           arg2: T.nilable(String),
           request_method: T.nilable(String),
-          request_path: T.nilable(String)
+          request_path: T.nilable(String),
+          description: T.nilable(String)
         ).returns(ApiException)
       end
-      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil)); end
+      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil), description: T.unsafe(nil)); end
 
       sig { returns(::Petstore::Client::Models::AccessRefusal) }
       def error_body; end
     end
 
     class NotImplementedModelException < NotImplementedException
+      MESSAGE_FIELD = T.let(T.unsafe(nil), T.nilable(String))
+
       sig do
         params(
           arg0: Integer,
           arg1: T.nilable(T.any(ResponseHeaders, T::Hash[String, String])),
           arg2: T.nilable(String),
           request_method: T.nilable(String),
-          request_path: T.nilable(String)
+          request_path: T.nilable(String),
+          description: T.nilable(String)
         ).returns(ApiException)
       end
-      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil)); end
+      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil), description: T.unsafe(nil)); end
 
       sig { returns(::Petstore::Client::Models::NotImplemented) }
       def error_body; end
     end
 
     class ResponseTooLargeModelException < ServiceUnavailableException
+      MESSAGE_FIELD = T.let(T.unsafe(nil), T.nilable(String))
+
       sig do
         params(
           arg0: Integer,
           arg1: T.nilable(T.any(ResponseHeaders, T::Hash[String, String])),
           arg2: T.nilable(String),
           request_method: T.nilable(String),
-          request_path: T.nilable(String)
+          request_path: T.nilable(String),
+          description: T.nilable(String)
         ).returns(ApiException)
       end
-      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil)); end
+      def self.from_error_response(arg0, arg1, arg2, request_method: T.unsafe(nil), request_path: T.unsafe(nil), description: T.unsafe(nil)); end
 
       sig { returns(::Petstore::Client::Models::ResponseTooLarge) }
       def error_body; end

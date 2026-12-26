@@ -62,6 +62,11 @@ import org.openapitools.codegen.model.OperationsMap;
 @SuppressWarnings("unused")
 public class BetterRubyCodegen extends AbstractBetterCodegen implements WithTypeSignatureSupport {
 
+    @Override
+    protected String errorTextLiteral(@Nullable String text) {
+        return text == null ? "nil" : modelDescriptor().stringLiteral(text);
+    }
+
     /** A character a Ruby constant cannot hold. */
     private static final Pattern NOT_A_CONSTANT_CHARACTER = Pattern.compile("[^A-Z0-9_]");
 

@@ -150,7 +150,7 @@ loop threeStateSections
 loop variants
 loop vendorExtensions.decided.callSignatureNoServer
 loop vendorExtensions.decided.callSignatureNoServerNoOptions
-loop vendorExtensions.op.errorSchemaResponses
+loop vendorExtensions.op.errorBuilders
 loop vendorExtensions.py.bodies
 loop vendorExtensions.py.consumes
 loop vendorExtensions.py.examples
@@ -292,6 +292,8 @@ template python/skills.mustache
 loop vendorExtensions.py.parents
 loop vendorExtensions.py.additionalTypes
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template python/secret_string.mustache

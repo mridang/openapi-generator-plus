@@ -1376,6 +1376,8 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Decision.** The message is `API returned status code 404`. The text has the HTTP status line, the `Request:` line without the query string, the response headers and the response body, in this order.
 
+**Consequences.** D1120 replaces the fixed message: it is now the default text, for a response in which the API sent no words. The order of the lines in the text is unchanged.
+
 ## D360: An operation parameter overrides a referenced path-level parameter
 
 **Context.** A parameter of an operation replaces the path-level parameter with the same `name` and `in`, but the stock generator compared a path-level `$ref` before following it, so the two stayed side by side or the wrong one won ([#833](https://github.com/mridang/kaminoid/issues/833)).
@@ -2311,7 +2313,18 @@ The native type in the sentence is `HttpClient` (Java, Kotlin, C#), `HttpMessage
 
 **Decision.** Option 2. The message of an error that the upstream API sent is the message the API sent, read from the field the document marks or from the description of the error response. When there is none, the message is the default text of D336. The rule is the same for every error status and in all twelve SDKs.
 
-**Consequences.** This replaces D336 for errors that carry a message. The work is tracked in #942, which stays open until all twelve SDKs and their tests follow the rule.
+**Consequences.** This replaces D336 for errors that carry a message. The shared generator class `ErrorMessages` holds the order and the limit, and every SDK applies them at the one place that maps a status to an error, so an operation, a stream, the OpenID Connect discovery and the token endpoint follow the same rule. The message is the first of these that has text:
+
+1. The property the error schema marks with `x-ms-primary-error-message: true` (the extension of Kiota), its own or one of an `allOf` part. A property with `format: password` is never read.
+2. The members `message`, `error_description`, `error`, `detail` and `title` of a JSON object, in this order. A member that holds an object gives the `message` of that object, as in `{"error": {"message": "..."}}`; a member of another type is passed over.
+3. A body that is a JSON string.
+4. A body that is one line of plain, printable text of at most 512 bytes. Markup, broken JSON and binary data are not used.
+5. The description of the response the operation declares for the status: the exact status, then `4XX` or `5XX`, then `default`.
+6. The default text of D336, `API returned status code 404`.
+
+The words of the server come before the description of the document, because every declared response has a description and the words of the server say what went wrong in this call. In a message from the document or from a JSON body, a run of white space or control characters is one space, and a text over 512 bytes of UTF-8 is cut between two characters and ends in `...`. The full error text still has the status, the request, the headers and the body.
+
+The message of the OAuth2 token error follows the same rule, so it no longer starts with `Token request failed with status 400:` and no longer holds the whole body: the status, the error code and the raw body are fields of the error. An error the SDK raises itself, such as a refused redirect or a body it cannot decode, keeps its own text.
 
 ## D1121: Unknown response fields stay out of the models
 

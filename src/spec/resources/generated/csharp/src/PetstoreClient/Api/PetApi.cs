@@ -464,6 +464,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["400"] = ApiException.DescribedFactory("Invalid input"),
+                },
             }
         );
     }
@@ -605,6 +609,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -744,6 +752,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -910,6 +922,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -1869,6 +1885,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["400"] = ApiException.DescribedFactory("Invalid pet value"),
+                },
             }
         );
     }
@@ -2013,6 +2033,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Document not found"),
+                },
             }
         );
     }
@@ -2355,6 +2379,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["400"] = ApiException.DescribedFactory("Invalid status value"),
+                },
             }
         );
     }
@@ -2847,6 +2875,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -2982,6 +3014,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -3166,6 +3202,11 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["400"] = ApiException.DescribedFactory("Invalid ID supplied"),
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -3739,6 +3780,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -3899,6 +3944,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Photo not found"),
+                },
             }
         );
     }
@@ -4048,6 +4097,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Photo not found"),
+                },
             }
         );
     }
@@ -4197,6 +4250,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Photo not found"),
+                },
             }
         );
     }
@@ -4443,6 +4500,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -7096,6 +7157,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -7587,6 +7652,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -7972,6 +8041,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -8095,6 +8168,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -8218,6 +8295,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -8345,6 +8426,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -8571,6 +8656,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -8733,6 +8822,11 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["400"] = ApiException.DescribedFactory("Invalid ID supplied"),
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -9028,6 +9122,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -9226,6 +9324,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -9391,6 +9493,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }
@@ -9598,6 +9704,10 @@ public class PetApi : BaseApi, IPetApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Pet not found"),
+                },
             }
         );
     }

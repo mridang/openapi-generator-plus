@@ -431,7 +431,9 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       rawBody: false,
       operationName: "findPetsByStatus",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "400": ApiException.describedFactory("Invalid status value"),
+      },
       operationId: "findPetsByStatus",
       urlTemplate: "/pet/findByStatus",
     });
@@ -597,7 +599,9 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       rawBody: false,
       operationName: "getAdoption",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Adoption not found"),
+      },
       operationId: "getAdoption",
       urlTemplate: "/adoptions/{adoptionId}",
     });
@@ -721,7 +725,9 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       rawBody: true,
       operationName: "uploadAdoptionContract",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("Adoption not found"),
+      },
       operationId: "uploadAdoptionContract",
       urlTemplate: "/adoptions/{adoptionId}/contract",
     });

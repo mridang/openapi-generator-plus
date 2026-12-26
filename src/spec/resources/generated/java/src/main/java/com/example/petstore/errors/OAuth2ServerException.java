@@ -18,7 +18,9 @@ import javax.annotation.Nullable;
  * response. The {@code code} field carries the OAuth2 error code (e.g. {@code invalid_grant},
  * {@code invalid_client}); {@code description} and {@code uri} are the optional human-readable
  * description and a URL to a page describing the error. {@code rawBody} preserves the original
- * response payload for diagnostics when the body is not a well-formed OAuth2 error object.
+ * response payload for diagnostics when the body is not a well-formed OAuth2 error object. The
+ * message is the server's own words, such as {@code description}, by the rule of {@link
+ * ApiException}.
  */
 @SuppressWarnings("checkstyle:AbbreviationAsWordInName")
 public class OAuth2ServerException extends OpenAPIException {
@@ -54,7 +56,9 @@ public class OAuth2ServerException extends OpenAPIException {
       @Nullable String description,
       @Nullable String uri,
       String rawBody) {
-    super(buildMessage(statusCode, code, description, rawBody));
+    super(
+        ApiException.messageOf(
+            statusCode, rawBody, null, description != null ? description : code));
     this.statusCode = statusCode;
     this.code = code;
     this.description = description;
@@ -108,16 +112,5 @@ public class OAuth2ServerException extends OpenAPIException {
    */
   public String getRawBody() {
     return rawBody;
-  }
-
-  private static String buildMessage(
-      int statusCode, @Nullable String code, @Nullable String description, String rawBody) {
-    if (code == null) {
-      return "Token request failed with status " + statusCode + ": " + rawBody;
-    }
-    if (description != null) {
-      return "Token request failed with status " + statusCode + ": " + code + " -- " + description;
-    }
-    return "Token request failed with status " + statusCode + ": " + code;
   }
 }
