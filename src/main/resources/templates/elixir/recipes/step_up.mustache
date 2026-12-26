@@ -1,0 +1,22 @@
+defmodule StepUp do
+  # Your own sign-in: it sends the user to the authorization server and returns the new access token.
+  @type sign_in ::
+          (acr_values :: String.t() | nil, max_age :: integer() | nil, scope :: String.t() | nil -> String.t())
+
+  @spec create_client(String.t(), String.t(), sign_in()) :: {{clientClassName}}.t()
+  def create_client(host, token, sign_in) do
+    authenticator = BearerAuthenticator.new(host, token)
+
+    authenticator =
+      BearerAuthenticator.set_challenge_callback(authenticator, fn challenge, _call, _auth_server ->
+        error = challenge.error
+        # Any other challenge keeps its error.
+        if error in ["insufficient_user_authentication", "insufficient_scope"] do
+          new_token = sign_in.(challenge.acr_values, challenge.max_age, challenge.scope)
+          BearerAuthenticator.new(host, new_token)
+        end
+      end)
+
+    {{clientClassName}}.with_authenticator(authenticator)
+  end
+end

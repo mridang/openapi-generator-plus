@@ -41,7 +41,8 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
           delegate: term() | nil,
           discovery_expiry: integer() | nil,
           discovery_cache: pid(),
-          token_manager: pid()
+          token_manager: pid(),
+          challenge_responder: pid() | nil
         }
 
   # Credential fields are masked as `***` in the Inspect representation (they stay
@@ -57,7 +58,8 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
     :delegate,
     :discovery_expiry,
     :discovery_cache,
-    :token_manager
+    :token_manager,
+    :challenge_responder
   ]
 
   defimpl Inspect do

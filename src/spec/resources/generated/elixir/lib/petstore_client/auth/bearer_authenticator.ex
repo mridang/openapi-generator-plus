@@ -17,12 +17,13 @@ defmodule PetstoreClient.Auth.BearerAuthenticator do
 
   @type t :: %__MODULE__{
           host: String.t(),
-          token: PetstoreClient.SecretString.t() | (-> String.t())
+          token: PetstoreClient.SecretString.t() | (-> String.t()),
+          challenge_responder: pid() | nil
         }
 
   # Credential fields are masked as `***` in the Inspect representation (they stay
   # visible but never leak into logs or stack traces); see the impl below.
-  defstruct [:host, :token]
+  defstruct [:host, :token, :challenge_responder]
 
   defimpl Inspect do
     def inspect(auth, opts), do: Inspect.Any.inspect(%{auth | token: mask(auth.token)}, opts)

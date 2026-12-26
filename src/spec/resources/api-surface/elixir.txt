@@ -933,21 +933,24 @@
 @type PetstoreClient.ApiResult.t() :: %PetstoreClient.ApiResult{data: term() | nil, headers: PetstoreClient.ResponseHeaders.t(), raw_body: String.t(), status_code: integer()}
 @type PetstoreClient.ApiStreamResponse.t() :: %PetstoreClient.ApiStreamResponse{body: Enumerable.t(), close: (-> :ok), headers: PetstoreClient.ResponseHeaders.t(), status_code: integer()}
 @type PetstoreClient.Auth.AllOfAuthenticator.t() :: %PetstoreClient.Auth.AllOfAuthenticator{parts: [term()]}
-@type PetstoreClient.Auth.ApiKeyAuthenticator.t() :: %PetstoreClient.Auth.ApiKeyAuthenticator{api_key: PetstoreClient.SecretString.t() | (-> String.t()), host: String.t(), key_param_name: String.t(), location: atom()}
-@type PetstoreClient.Auth.BasicAuthenticator.t() :: %PetstoreClient.Auth.BasicAuthenticator{host: String.t(), password: PetstoreClient.SecretString.t(), username: String.t()}
-@type PetstoreClient.Auth.BearerAuthenticator.t() :: %PetstoreClient.Auth.BearerAuthenticator{host: String.t(), token: PetstoreClient.SecretString.t() | (-> String.t())}
-@type PetstoreClient.Auth.DigestAuthenticator.t() :: %PetstoreClient.Auth.DigestAuthenticator{cnonce_source: (-> String.t()), host: String.t(), password: String.t(), state: pid(), username: String.t()}
+@type PetstoreClient.Auth.ApiKeyAuthenticator.t() :: %PetstoreClient.Auth.ApiKeyAuthenticator{api_key: PetstoreClient.SecretString.t() | (-> String.t()), challenge_responder: pid() | nil, host: String.t(), key_param_name: String.t(), location: atom()}
+@type PetstoreClient.Auth.AuthenticationChallenge.callback() :: (t(), PetstoreClient.CallInfo.t(), PetstoreClient.Auth.OAuth.AuthServerClient.t() -> struct() | nil)
+@type PetstoreClient.Auth.AuthenticationChallenge.t() :: %PetstoreClient.Auth.AuthenticationChallenge{acr_values: String.t() | nil, error: String.t() | nil, error_description: String.t() | nil, max_age: non_neg_integer() | nil, parameters: %{optional(String.t()) => String.t()}, raw_header: String.t(), realm: String.t() | nil, scheme: String.t(), scope: String.t() | nil}
+@type PetstoreClient.Auth.BasicAuthenticator.t() :: %PetstoreClient.Auth.BasicAuthenticator{challenge_responder: pid() | nil, host: String.t(), password: PetstoreClient.SecretString.t(), username: String.t()}
+@type PetstoreClient.Auth.BearerAuthenticator.t() :: %PetstoreClient.Auth.BearerAuthenticator{challenge_responder: pid() | nil, host: String.t(), token: PetstoreClient.SecretString.t() | (-> String.t())}
+@type PetstoreClient.Auth.DigestAuthenticator.t() :: %PetstoreClient.Auth.DigestAuthenticator{challenge_responder: pid() | nil, cnonce_source: (-> String.t()), host: String.t(), password: String.t(), state: pid(), username: String.t()}
+@type PetstoreClient.Auth.OAuth.AuthServerClient.t() :: %PetstoreClient.Auth.OAuth.AuthServerClient{api_client: term(), options: keyword()}
 @type PetstoreClient.Auth.OAuth.ClientAuthMethod.t() :: :body | :basic
 @type PetstoreClient.Auth.OAuth.DeviceAuthorization.t() :: %PetstoreClient.Auth.OAuth.DeviceAuthorization{device_code: String.t(), expires_in: non_neg_integer(), interval: non_neg_integer(), user_code: String.t(), verification_uri: String.t(), verification_uri_complete: String.t() | nil}
-@type PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.t() :: %PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator{authorization_url: String.t(), client_id: String.t(), client_secret: String.t(), host: String.t(), redirect_uri: String.t(), refresh_url: String.t(), scopes: [String.t()], token_manager: pid() | nil, token_url: String.t()}
-@type PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.t() :: %PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator{client_auth_method: PetstoreClient.Auth.OAuth.ClientAuthMethod.t(), client_id: String.t(), client_secret: String.t(), host: String.t(), scopes: [String.t()], token_manager: pid() | nil, token_url: String.t()}
-@type PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.t() :: %PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator{client_id: String.t(), device_authorization_url: String.t(), host: String.t(), refresh_url: String.t(), scopes: [String.t()], token_manager: pid() | nil, token_url: String.t()}
-@type PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.t() :: %PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator{access_token: String.t() | nil, authorization_url: String.t(), client_id: String.t(), host: String.t(), scopes: [String.t()]}
-@type PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.t() :: %PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator{client_auth_method: PetstoreClient.Auth.OAuth.ClientAuthMethod.t(), client_id: String.t(), client_secret: String.t(), host: String.t(), password: String.t(), refresh_url: String.t(), scopes: [String.t()], token_manager: pid() | nil, token_url: String.t(), username: String.t()}
+@type PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.t() :: %PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator{authorization_url: String.t(), challenge_responder: pid() | nil, client_id: String.t(), client_secret: String.t(), host: String.t(), redirect_uri: String.t(), refresh_url: String.t(), scopes: [String.t()], token_manager: pid() | nil, token_url: String.t()}
+@type PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.t() :: %PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator{challenge_responder: pid() | nil, client_auth_method: PetstoreClient.Auth.OAuth.ClientAuthMethod.t(), client_id: String.t(), client_secret: String.t(), host: String.t(), scopes: [String.t()], token_manager: pid() | nil, token_url: String.t()}
+@type PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.t() :: %PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator{challenge_responder: pid() | nil, client_id: String.t(), device_authorization_url: String.t(), host: String.t(), refresh_url: String.t(), scopes: [String.t()], token_manager: pid() | nil, token_url: String.t()}
+@type PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.t() :: %PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator{access_token: String.t() | nil, authorization_url: String.t(), challenge_responder: pid() | nil, client_id: String.t(), host: String.t(), scopes: [String.t()]}
+@type PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.t() :: %PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator{challenge_responder: pid() | nil, client_auth_method: PetstoreClient.Auth.OAuth.ClientAuthMethod.t(), client_id: String.t(), client_secret: String.t(), host: String.t(), password: String.t(), refresh_url: String.t(), scopes: [String.t()], token_manager: pid() | nil, token_url: String.t(), username: String.t()}
 @type PetstoreClient.Auth.OAuth.OAuth2Token.listener() :: (t() -> any())
 @type PetstoreClient.Auth.OAuth.OAuth2Token.t() :: %PetstoreClient.Auth.OAuth.OAuth2Token{access_token: PetstoreClient.SecretString.t(), expires_at: DateTime.t() | nil, refresh_token: PetstoreClient.SecretString.t() | nil, scopes: [String.t()]}
 @type PetstoreClient.Auth.OAuth.OAuth2TokenManager.state() :: %PetstoreClient.Auth.OAuth.OAuth2TokenManager{access_token: String.t() | nil, api_client: term() | nil, code_verifier: String.t() | nil, id_token: String.t() | nil, refresh_token: String.t() | nil, revoked: boolean(), scoped: %{optional(String.t()) => pid()}, scopes: [String.t()], token_exchanged: boolean(), token_expiry: integer() | {:wall, integer()} | nil, token_listener: PetstoreClient.Auth.OAuth.OAuth2Token.listener() | nil, token_params: %{optional(String.t()) => String.t()}}
-@type PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.t() :: %PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator{api_client: term() | nil, client_id: String.t(), client_secret: String.t(), delegate: term() | nil, discovery_cache: pid(), discovery_expiry: integer() | nil, host: String.t(), openid_connect_url: String.t(), redirect_uri: String.t(), scopes: [String.t()], token_manager: pid()}
+@type PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.t() :: %PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator{api_client: term() | nil, challenge_responder: pid() | nil, client_id: String.t(), client_secret: String.t(), delegate: term() | nil, discovery_cache: pid(), discovery_expiry: integer() | nil, host: String.t(), openid_connect_url: String.t(), redirect_uri: String.t(), scopes: [String.t()], token_manager: pid()}
 @type PetstoreClient.BodySource.kind() :: :bytes | :file | :factory | :once | :multipart
 @type PetstoreClient.BodySource.t() :: %PetstoreClient.BodySource{content_type: String.t() | nil, filename: String.t() | nil, kind: kind(), length: non_neg_integer() | nil, replayable: boolean(), source: term()}
 @type PetstoreClient.BuiltRequest.t() :: %PetstoreClient.BuiltRequest{body: binary() | PetstoreClient.BodySource.t() | nil, headers: %{optional(String.t()) => String.t()}, method: atom(), url: String.t()}
@@ -2093,6 +2096,7 @@ def PetstoreClient.ApiStreamResponse.read_bounded/2 (t(), non_neg_integer()) :: 
 def PetstoreClient.Auth.AdminBasicAuthenticator.new/3
 def PetstoreClient.Auth.AllOfAuthenticator.of/1 ([term()]) :: term()
 def PetstoreClient.Auth.ApiKeyAuthenticator.new/4 (String.t(), String.t(), String.t() | PetstoreClient.SecretString.t() | nil | (-> String.t()), atom()) :: t()
+def PetstoreClient.Auth.ApiKeyAuthenticator.set_challenge_callback/2 (struct(), PetstoreClient.Auth.AuthenticationChallenge.callback() | nil) :: struct()
 def PetstoreClient.Auth.ApiKeyHeaderAuthenticator.new/2
 def PetstoreClient.Auth.ApiKeyLocation.cookie/0
 def PetstoreClient.Auth.ApiKeyLocation.header/0
@@ -2100,15 +2104,21 @@ def PetstoreClient.Auth.ApiKeyLocation.query/0
 def PetstoreClient.Auth.ApiKeyQueryAuthenticator.new/2
 def PetstoreClient.Auth.ApiKeySchemeAuthenticator.new/2
 def PetstoreClient.Auth.ArchiveDigestAuthenticator.new/3
+def PetstoreClient.Auth.AuthenticationChallenge.parse/1 (String.t()) :: [t()]
 def PetstoreClient.Auth.BasicAuthenticator.new/3 (String.t(), String.t() | nil, String.t() | PetstoreClient.SecretString.t() | nil) :: t()
+def PetstoreClient.Auth.BasicAuthenticator.set_challenge_callback/2 (struct(), PetstoreClient.Auth.AuthenticationChallenge.callback() | nil) :: struct()
 def PetstoreClient.Auth.BearerAuthenticator.new/2 (String.t(), String.t() | PetstoreClient.SecretString.t() | nil | (-> String.t())) :: t()
+def PetstoreClient.Auth.BearerAuthenticator.set_challenge_callback/2 (struct(), PetstoreClient.Auth.AuthenticationChallenge.callback() | nil) :: struct()
 def PetstoreClient.Auth.DigestAuthenticator.accept_challenge/2 (t(), String.t() | [String.t()]) :: boolean()
 def PetstoreClient.Auth.DigestAuthenticator.auth_headers/1
 def PetstoreClient.Auth.DigestAuthenticator.authorization/3 (t(), String.t(), String.t()) :: String.t() | nil
 def PetstoreClient.Auth.DigestAuthenticator.new/3 (String.t(), String.t() | nil, String.t() | nil) :: t()
+def PetstoreClient.Auth.DigestAuthenticator.set_challenge_callback/2 (struct(), PetstoreClient.Auth.AuthenticationChallenge.callback() | nil) :: struct()
 def PetstoreClient.Auth.InternalApiKeyAuthenticator.new/2
 def PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator.new/4
 def PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator.new/3
+def PetstoreClient.Auth.OAuth.AuthServerClient.new/1 (term()) :: t()
+def PetstoreClient.Auth.OAuth.AuthServerClient.post_form/3 (t(), String.t(), %{optional(String.t()) => String.t()}) :: %{optional(String.t()) => term()}
 def PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator.new/2
 def PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator.new/2
 def PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator.new/5
@@ -2122,6 +2132,7 @@ def PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.invalidate_re
 def PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.new/8 (String.t(), String.t(), String.t(), String.t(), String.t(), String.t(), [String.t()], keyword()) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.restore_token/2 (t(), PetstoreClient.Auth.OAuth.OAuth2Token.t()) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.revoke_token/3 (t(), String.t(), keyword()) :: :ok
+def PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.set_challenge_callback/2 (struct(), PetstoreClient.Auth.AuthenticationChallenge.callback() | nil) :: struct()
 def PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.set_token_listener/2 (t(), PetstoreClient.Auth.OAuth.OAuth2Token.listener() | nil) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.set_token_params/2 (t(), %{optional(String.t()) => String.t()}) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.close/1
@@ -2130,6 +2141,7 @@ def PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.invalidate_re
 def PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.new/6 (String.t(), String.t(), String.t(), String.t(), [String.t()], keyword()) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.restore_token/2 (t(), PetstoreClient.Auth.OAuth.OAuth2Token.t()) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.revoke_token/3 (t(), String.t(), keyword()) :: :ok
+def PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_challenge_callback/2 (struct(), PetstoreClient.Auth.AuthenticationChallenge.callback() | nil) :: struct()
 def PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_token_listener/2 (t(), PetstoreClient.Auth.OAuth.OAuth2Token.listener() | nil) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.set_token_params/2 (t(), %{optional(String.t()) => String.t()}) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator.with_scopes/2 (t(), [String.t()]) :: t()
@@ -2141,17 +2153,20 @@ def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.poll_for_to
 def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.request_device_authorization/1 (t()) :: PetstoreClient.Auth.OAuth.DeviceAuthorization.t()
 def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.restore_token/2 (t(), PetstoreClient.Auth.OAuth.OAuth2Token.t()) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.revoke_token/3 (t(), String.t(), keyword()) :: :ok
+def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.set_challenge_callback/2 (struct(), PetstoreClient.Auth.AuthenticationChallenge.callback() | nil) :: struct()
 def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.set_token_listener/2 (t(), PetstoreClient.Auth.OAuth.OAuth2Token.listener() | nil) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator.set_token_params/2 (t(), %{optional(String.t()) => String.t()}) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.build_authorization_url/2 (t(), String.t() | nil) :: String.t()
 def PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.new/4 (String.t(), String.t(), String.t(), [String.t()]) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.set_access_token/2 (t(), String.t()) :: t()
+def PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.set_challenge_callback/2 (struct(), PetstoreClient.Auth.AuthenticationChallenge.callback() | nil) :: struct()
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.close/1
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.invalidate_access_token/1 (t()) :: :ok
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.invalidate_refused_token/2 (t(), String.t()) :: :ok
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.new/8 (String.t(), String.t(), String.t(), String.t(), String.t(), String.t(), [String.t()], keyword()) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.restore_token/2 (t(), PetstoreClient.Auth.OAuth.OAuth2Token.t()) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.revoke_token/3 (t(), String.t(), keyword()) :: :ok
+def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.set_challenge_callback/2 (struct(), PetstoreClient.Auth.AuthenticationChallenge.callback() | nil) :: struct()
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.set_token_listener/2 (t(), PetstoreClient.Auth.OAuth.OAuth2Token.listener() | nil) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.set_token_params/2 (t(), %{optional(String.t()) => String.t()}) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.with_scopes/2 (t(), [String.t()]) :: t()
@@ -2182,6 +2197,7 @@ def PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.invalidate_refused_toke
 def PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.new/6 (String.t(), String.t(), String.t(), String.t(), String.t(), [String.t()]) :: t()
 def PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.restore_token/2 (t(), PetstoreClient.Auth.OAuth.OAuth2Token.t()) :: t()
 def PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.revoke_token/3 (t(), String.t(), keyword()) :: :ok
+def PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_challenge_callback/2 (struct(), PetstoreClient.Auth.AuthenticationChallenge.callback() | nil) :: struct()
 def PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_token_listener/2 (t(), PetstoreClient.Auth.OAuth.OAuth2Token.listener() | nil) :: t()
 def PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_token_params/2 (t(), %{optional(String.t()) => String.t()}) :: t()
 def PetstoreClient.Auth.OAuth.PartnerAuthClientCredentialsAuthenticator.new/3
@@ -4198,6 +4214,7 @@ defmodule PetstoreClient.Auth.ApiKeyLocation
 defmodule PetstoreClient.Auth.ApiKeyQueryAuthenticator
 defmodule PetstoreClient.Auth.ApiKeySchemeAuthenticator
 defmodule PetstoreClient.Auth.ArchiveDigestAuthenticator
+defmodule PetstoreClient.Auth.AuthenticationChallenge
 defmodule PetstoreClient.Auth.Authenticator
 defmodule PetstoreClient.Auth.BaseAuthenticator
 defmodule PetstoreClient.Auth.BasicAuthenticator
@@ -4207,6 +4224,7 @@ defmodule PetstoreClient.Auth.HttpAwareAuthenticator
 defmodule PetstoreClient.Auth.InternalApiKeyAuthenticator
 defmodule PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator
 defmodule PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator
+defmodule PetstoreClient.Auth.OAuth.AuthServerClient
 defmodule PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator
 defmodule PetstoreClient.Auth.OAuth.ClientAuthMethod
 defmodule PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator
@@ -4615,19 +4633,21 @@ defstruct PetstoreClient.ApiHttpResponse [:body, :headers, :status_code]
 defstruct PetstoreClient.ApiResult [:data, :headers, :raw_body, :status_code]
 defstruct PetstoreClient.ApiStreamResponse [:body, :close, :headers, :status_code]
 defstruct PetstoreClient.Auth.AllOfAuthenticator [:parts]
-defstruct PetstoreClient.Auth.ApiKeyAuthenticator [:api_key, :host, :key_param_name, :location]
-defstruct PetstoreClient.Auth.BasicAuthenticator [:host, :password, :username]
-defstruct PetstoreClient.Auth.BearerAuthenticator [:host, :token]
-defstruct PetstoreClient.Auth.DigestAuthenticator [:cnonce_source, :host, :password, :state, :username]
+defstruct PetstoreClient.Auth.ApiKeyAuthenticator [:api_key, :challenge_responder, :host, :key_param_name, :location]
+defstruct PetstoreClient.Auth.AuthenticationChallenge [:acr_values, :error, :error_description, :max_age, :parameters, :raw_header, :realm, :scheme, :scope]
+defstruct PetstoreClient.Auth.BasicAuthenticator [:challenge_responder, :host, :password, :username]
+defstruct PetstoreClient.Auth.BearerAuthenticator [:challenge_responder, :host, :token]
+defstruct PetstoreClient.Auth.DigestAuthenticator [:challenge_responder, :cnonce_source, :host, :password, :state, :username]
+defstruct PetstoreClient.Auth.OAuth.AuthServerClient [:api_client, :options]
 defstruct PetstoreClient.Auth.OAuth.DeviceAuthorization [:device_code, :expires_in, :interval, :user_code, :verification_uri, :verification_uri_complete]
-defstruct PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator [:authorization_url, :client_id, :client_secret, :host, :redirect_uri, :refresh_url, :scopes, :token_manager, :token_url]
-defstruct PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator [:client_auth_method, :client_id, :client_secret, :host, :scopes, :token_manager, :token_url]
-defstruct PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator [:client_id, :device_authorization_url, :host, :refresh_url, :scopes, :token_manager, :token_url]
-defstruct PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator [:access_token, :authorization_url, :client_id, :host, :scopes]
-defstruct PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator [:client_auth_method, :client_id, :client_secret, :host, :password, :refresh_url, :scopes, :token_manager, :token_url, :username]
+defstruct PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator [:authorization_url, :challenge_responder, :client_id, :client_secret, :host, :redirect_uri, :refresh_url, :scopes, :token_manager, :token_url]
+defstruct PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator [:challenge_responder, :client_auth_method, :client_id, :client_secret, :host, :scopes, :token_manager, :token_url]
+defstruct PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator [:challenge_responder, :client_id, :device_authorization_url, :host, :refresh_url, :scopes, :token_manager, :token_url]
+defstruct PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator [:access_token, :authorization_url, :challenge_responder, :client_id, :host, :scopes]
+defstruct PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator [:challenge_responder, :client_auth_method, :client_id, :client_secret, :host, :password, :refresh_url, :scopes, :token_manager, :token_url, :username]
 defstruct PetstoreClient.Auth.OAuth.OAuth2Token [:access_token, :expires_at, :refresh_token, :scopes]
 defstruct PetstoreClient.Auth.OAuth.OAuth2TokenManager [:access_token, :api_client, :code_verifier, :id_token, :refresh_token, :revoked, :scoped, :scopes, :token_exchanged, :token_expiry, :token_listener, :token_params]
-defstruct PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator [:api_client, :client_id, :client_secret, :delegate, :discovery_cache, :discovery_expiry, :host, :openid_connect_url, :redirect_uri, :scopes, :token_manager]
+defstruct PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator [:api_client, :challenge_responder, :client_id, :client_secret, :delegate, :discovery_cache, :discovery_expiry, :host, :openid_connect_url, :redirect_uri, :scopes, :token_manager]
 defstruct PetstoreClient.BodySource [:content_type, :filename, :kind, :length, :replayable, :source]
 defstruct PetstoreClient.BuiltRequest [:body, :headers, :method, :url]
 defstruct PetstoreClient.ByteStream [:closer, :counters, :headers, :request_path, :source, :status_code]
