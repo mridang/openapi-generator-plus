@@ -1644,7 +1644,7 @@ type challengeReply struct {
 	challenges []string
 }
 
-// challengingServer is an API and an authorization server on one local port; a
+// challengingServer is an API and an authorization server on the shared server; a
 // function answers each request.
 type challengingServer struct {
 	*mountedServer
