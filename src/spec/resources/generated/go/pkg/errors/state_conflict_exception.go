@@ -38,14 +38,28 @@ func (e *StateConflictException) Unwrap() error {
 // error with the raw body and the decoding failure as its cause, so the real failure is
 // never masked. The method and path of the request are recorded, the path without its query.
 func NewStateConflictExceptionFromResponse(method, path string, statusCode int, headers ResponseHeaders, body string) error {
+	return DescribedStateConflictException("")(method, path, statusCode, headers, body)
+}
+
+// DescribedStateConflictException returns the factory of a response declared with this schema. The
+// message of its error is the description when the server sent no words.
+func DescribedStateConflictException(description string) ErrorFactory {
+	return func(method, path string, statusCode int, headers ResponseHeaders, body string) error {
+		return buildStateConflictException(method, path, statusCode, headers, body, description)
+	}
+}
+
+func buildStateConflictException(method, path string, statusCode int, headers ResponseHeaders, body, description string) error {
+	// The member of the body the document marks as the message, empty when it marks none.
+	const messageField = ""
 	if body == "" {
-		return statusFallback(method, path, statusCode, headers, body, nil)
+		return statusFallback(method, path, statusCode, headers, body, messageField, description, nil)
 	}
 	var decoded models.StateConflict
 	if err := unmarshalErrorBody([]byte(body), &decoded); err != nil {
-		return statusFallback(method, path, statusCode, headers, body, err)
+		return statusFallback(method, path, statusCode, headers, body, messageField, description, err)
 	}
-	base := newApiErrorBase(statusCode, headers, body)
+	base := newApiErrorBase(statusCode, headers, body, messageField, description)
 	base.errorBody = &decoded
 	typed := &StateConflictException{ClientException: newClientExceptionFromBase(base), body: &decoded}
 	typed.AttachRequest(method, path)

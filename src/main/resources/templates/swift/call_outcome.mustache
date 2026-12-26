@@ -20,11 +20,19 @@ public struct CallOutcome: Sendable {
     /// moved by, and the time the hook's own `start` takes is excluded.
     public let duration: Duration
 
+    /// The size of the encoded request body in bytes before any compression, or nil when the call
+    /// has no body or streams it (a source or a multipart body).
+    public let requestBodySize: Int?
+
     /// Creates the outcome of one call.
-    public init(statusCode: Int, headers: ResponseHeaders?, error: (any Error)?, duration: Duration = .zero) {
+    public init(
+        statusCode: Int, headers: ResponseHeaders?, error: (any Error)?, duration: Duration = .zero,
+        requestBodySize: Int? = nil
+    ) {
         self.statusCode = statusCode
         self.headers = headers
         self.error = error
         self.duration = duration
+        self.requestBodySize = requestBodySize
     }
 }

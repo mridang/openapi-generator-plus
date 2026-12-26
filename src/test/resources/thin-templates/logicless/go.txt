@@ -228,7 +228,7 @@ loop texts
 loop generatedFilePatterns
 loop threeStateSections
 loop variants
-loop vendorExtensions.decided.opErrorSchemaResponses
+loop vendorExtensions.decided.opErrorBuilders
 loop vendorExtensions.decided.opExposedExtensions
 loop vendorExtensions.decided.opSignatureArgs
 loop vendorExtensions.go.absentBodyLines
@@ -430,6 +430,8 @@ loop vendorExtensions.go.fixedContentTypes
 loop vendorExtensions.op.scopedCalls
 loop scopes
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop vendorExtensions.go.secretFields
@@ -456,6 +458,7 @@ template go/api/api_streaming_response_interface.mustache
 template go/built_request.mustache
 template go/codecs.mustache
 template go/code_samples.mustache
+template go/logging_call_hook.mustache
 template go/reference.mustache
 template go/reference_call.mustache
 loop vendorExtensions.go.orderedTable

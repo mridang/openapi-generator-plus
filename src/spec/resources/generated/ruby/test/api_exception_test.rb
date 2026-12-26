@@ -197,7 +197,7 @@ describe Petstore::Client::Errors::ApiException do
 
   # bhv: errors012
   it 'an error built from a response with no request keeps the plain message' do
-    err = Petstore::Client::Errors::ApiException.from_response(404, { 'x-id' => '1' }, 'gone')
+    err = Petstore::Client::Errors::ApiException.from_response(404, { 'x-id' => '1' }, nil)
 
     _(err.detail_message).must_equal('API returned status code 404')
     _(err.message).must_include("\nHTTP status code: 404")
@@ -323,9 +323,9 @@ describe Petstore::Client::Errors::ApiException do
     code = Petstore::Client::Errors::OAuth2ServerException.new(400, 'invalid_grant', nil, nil, '{}')
     described = Petstore::Client::Errors::OAuth2ServerException.new(400, 'invalid_grant', 'refresh token expired', nil, '{}')
 
-    _(raw.message).must_equal('Token request failed with status 502: <html>bad gateway</html>')
-    _(code.message).must_equal('Token request failed with status 400: invalid_grant')
-    _(described.message).must_equal('Token request failed with status 400: invalid_grant -- refresh token expired')
+    _(raw.message).must_equal('API returned status code 502')
+    _(code.message).must_equal('invalid_grant')
+    _(described.message).must_equal('refresh token expired')
   end
 
   # bhv: errors047
@@ -580,28 +580,30 @@ describe Petstore::Client::Errors::ApiException do
   it 'a token endpoint error with a non JSON body keeps its status and the raw body text' do
     err = Petstore::Client::Errors::OAuth2ServerException.new(502, nil, nil, nil, '<html>bad gateway</html>')
 
-    _(err.message).must_equal('Token request failed with status 502: <html>bad gateway</html>')
+    _(err.message).must_equal('API returned status code 502')
   end
 
   # bhv: authoauthtwotokenmgr047
-  it 'an OAuth2 server error without an error code names the status and the raw body' do
-    err = Petstore::Client::Errors::OAuth2ServerException.new(502, nil, nil, nil, '<html>bad gateway</html>')
+  it 'an OAuth2 server error without an error code takes its message from the raw body' do
+    err = Petstore::Client::Errors::OAuth2ServerException.new(502, nil, nil, nil, 'Bad Gateway')
 
-    _(err.message).must_equal('Token request failed with status 502: <html>bad gateway</html>')
+    _(err.message).must_equal('Bad Gateway')
   end
 
   # bhv: errors049
-  it 'an OAuth2 server error message names the status and the error code' do
+  it 'an OAuth2 server error with no description takes the error code as its message' do
     err = Petstore::Client::Errors::OAuth2ServerException.new(400, 'invalid_grant', nil, nil, '{}')
 
-    _(err.message).must_equal('Token request failed with status 400: invalid_grant')
+    _(err.message).must_equal('invalid_grant')
   end
 
   # bhv: misc286
-  it 'an OAuth server error message names both its HTTP status and its OAuth error code' do
+  it 'an OAuth server error keeps both its HTTP status and its OAuth error code' do
     err = Petstore::Client::Errors::OAuth2ServerException.new(400, 'invalid_grant', 'refresh token expired', nil, '{}')
 
-    _(err.message).must_equal('Token request failed with status 400: invalid_grant -- refresh token expired')
+    _(err.status_code).must_equal(400)
+    _(err.code).must_equal('invalid_grant')
+    _(err.message).must_equal('refresh token expired')
   end
 
   # bhv: errors044
@@ -846,6 +848,74 @@ describe Petstore::Client::Errors::ApiException do
     _(from.call(502, schemas).detail_message).must_equal 'default'
     _(from.call(502, {})).must_be_instance_of errors::BadGatewayException
     _(from.call(404, nil)).must_be_instance_of errors::NotFoundException
+  end
+
+  # bhv: errors209
+  it 'the message of an API error is the words of the server read in one fixed order' do
+    [
+      ['{"message":"first","error_description":"second","error":"third","detail":"fourth","title":"fifth"}', 'first'],
+      ['{"title":"fifth","detail":"fourth","error":"third","error_description":"second"}', 'second'],
+      ['{"title":"fifth","detail":"fourth","error":"third"}', 'third'],
+      ['{"error":{"code":"denied","message":"nested words"}}', 'nested words'],
+      ['{"title":"fifth","detail":"fourth"}', 'fourth'],
+      ['{"title":"fifth"}', 'fifth'],
+      ['{"message":" ","title":"fifth"}', 'fifth'],
+      ['{"message":7,"errors":[]}', 'API returned status code 400'],
+      ['"just words"', 'just words'],
+      ['["words"]', 'API returned status code 400']
+    ].each do |body, expected|
+      _(Petstore::Client::Errors::ApiException.from_response(400, {}, body).detail_message).must_equal expected
+    end
+  end
+
+  # bhv: errors210
+  it 'a short line of plain text is the message of its error and markup is not' do
+    [
+      ["gone\n", 'gone'],
+      ['<html>gone</html>', 'API returned status code 400'],
+      ['{"message":', 'API returned status code 400'],
+      ["one\ntwo", 'API returned status code 400'],
+      ['null', 'API returned status code 400'],
+      ['', 'API returned status code 400']
+    ].each do |body, expected|
+      _(Petstore::Client::Errors::ApiException.from_response(400, {}, body).detail_message).must_equal expected
+    end
+    long_text = Petstore::Client::Errors::ApiException.from_response(400, {}, 'a' * 513)
+    _(long_text.detail_message).must_equal 'API returned status code 400'
+  end
+
+  # bhv: errors211
+  it 'a message taken from a response is one line and is cut at a fixed size' do
+    message_of = lambda do |words|
+      Petstore::Client::Errors::ApiException.from_response(400, {}, "{\"message\":\"#{words}\"}").detail_message
+    end
+
+    _(message_of.call('a\n\t b')).must_equal 'a b'
+    _(message_of.call('a' * 512)).must_equal 'a' * 512
+    _(message_of.call('a' * 600)).must_equal "#{'a' * 512}..."
+    _(message_of.call("#{'a' * 511}\u00e9")).must_equal "#{'a' * 511}..."
+  end
+
+  # bhv: errors213
+  it 'an error with no words from the server takes the description of its response' do
+    schemas = { '404' => [Petstore::Client::Errors::ApiException, 'The thing does not exist'] }
+
+    ['', '{}', '<html></html>'].each do |body|
+      err = Petstore::Client::Errors::ApiException.from_response(404, {}, body, error_schemas: schemas)
+      _(err.detail_message).must_equal 'The thing does not exist'
+      _(err).must_be_instance_of Petstore::Client::Errors::NotFoundException
+    end
+    sent = Petstore::Client::Errors::ApiException.from_response(404, {}, '{"message":"server words"}', error_schemas: schemas)
+    _(sent.detail_message).must_equal 'server words'
+  end
+
+  # bhv: errors212
+  it 'the member a declared error schema marks as its message is read first' do
+    ['"other"', '7'].each do |title|
+      body = "{\"title\":#{title},\"reason\":\"marked words\"}"
+      err = Petstore::Client::Errors::NotImplementedModelException.from_error_response(501, {}, body)
+      _(err.detail_message).must_equal 'marked words'
+    end
   end
 
   # bhv: errors204

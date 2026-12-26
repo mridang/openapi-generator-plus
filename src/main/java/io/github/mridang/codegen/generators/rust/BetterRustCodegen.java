@@ -105,6 +105,12 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         + " 3000 models, into crates of about 2600)."));
     }
 
+    /** Rust writes a text the document may not have as an {@code Option}. */
+    @Override
+    protected String errorTextLiteral(@Nullable String text) {
+        return text == null ? "None" : "Some(" + modelDescriptor().stringLiteral(text) + ")";
+    }
+
     /** One entry per per-scheme authenticator, for the generated environment-variable tests. */
     private final List<Map<String, Object>> perSchemeAuthEntries = new ArrayList<>();
     /* Base classes whose catalogue-id test has been emitted once (see the per-scheme entries). */
@@ -425,6 +431,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "open_telemetry_call_hook.mustache",
                         "src",
                         "open_telemetry_call_hook.rs");
+                filePlan.add("logging_call_hook.mustache", "src", "logging_call_hook.rs");
                 filePlan.add("api_response.mustache", "src", "api_http_response.rs");
                 filePlan.add("api_result.mustache", "src", "api_result.rs");
                 filePlan.add("built_request.mustache", "src", "built_request.rs");

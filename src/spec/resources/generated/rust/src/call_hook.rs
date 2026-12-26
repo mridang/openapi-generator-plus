@@ -84,6 +84,9 @@ pub struct CallOutcome<'a> {
     /// the moment the outcome is known, on the client's clock; the hook's own
     /// time is excluded. Zero when a hook refused the call before it started.
     pub duration: TimeDelta,
+    /// The size of the encoded request body in bytes before any compression, or
+    /// `None` when the call has no body or streams it (a source or a multipart body).
+    pub request_body_size: Option<u64>,
 }
 
 /// One retry of a call, handed to [`CallObserver::retry`].
@@ -231,6 +234,7 @@ impl CallHook for ChainHook {
                             headers: None,
                             error: Some(&CallCancelled),
                             duration: TimeDelta::zero(),
+                            request_body_size: None,
                         },
                     );
                     resume_unwind(refusal);
@@ -285,6 +289,7 @@ pub(crate) struct CallScope {
     response: Option<(u16, ResponseHeaders)>,
     /// The clock the call is timed on, and the instant the call started.
     timing: Option<(Arc<dyn Clock>, Instant)>,
+    request_body_size: Option<u64>,
 }
 
 impl CallScope {
@@ -294,6 +299,7 @@ impl CallScope {
             observer: None,
             response: None,
             timing: None,
+            request_body_size: None,
         }
     }
 
@@ -329,6 +335,11 @@ impl CallScope {
             }
             None => TimeDelta::zero(),
         }
+    }
+
+    /// Remembers the size of the encoded request body.
+    pub(crate) fn record_request_body(&mut self, size: Option<u64>) {
+        self.request_body_size = size;
     }
 
     /// Remembers the response that arrived, with every line of its headers.
@@ -372,6 +383,7 @@ impl CallScope {
                 Err(err) => Some(&**err),
             };
             let duration = self.duration();
+            let request_body_size = self.request_body_size;
             finish_quietly(
                 observer,
                 &CallOutcome {
@@ -379,6 +391,7 @@ impl CallScope {
                     headers,
                     error,
                     duration,
+                    request_body_size,
                 },
             );
         }
@@ -400,6 +413,7 @@ impl Drop for CallScope {
                     headers,
                     error: Some(&CallCancelled),
                     duration,
+                    request_body_size: self.request_body_size,
                 },
             );
         }
@@ -485,6 +499,7 @@ mod tests {
             headers: None,
             error: None,
             duration: TimeDelta::zero(),
+            request_body_size: None,
         }
     }
 

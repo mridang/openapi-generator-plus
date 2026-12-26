@@ -44,6 +44,85 @@ fn parse_error_body(body: Option<&str>) -> Option<serde_json::Value> {
     }
 }
 
+/// The members of a JSON error body that hold a message, in the order they are read.
+const MESSAGE_FIELDS: &[&str] = &[{{#errorMessageFields}}"{{name}}"{{comma}}{{/errorMessageFields}}];
+
+/// The most bytes of a message taken from a response.
+const MAX_MESSAGE_BYTES: usize = {{errorMessageMaxBytes}};
+
+/// The message of an error the API returned: the words the server sent, then the
+/// `description` of the declared response, then the default text. `marked_field` is
+/// the member of the body the document marks as the message, if it marks one.
+pub(crate) fn message_of(
+    status_code: u16,
+    body: &str,
+    marked_field: Option<&str>,
+    description: Option<&str>,
+) -> String {
+    server_message(body, marked_field)
+        .or_else(|| description.map(str::to_string))
+        .unwrap_or_else(|| format!("API returned status code {}", status_code))
+}
+
+/// The words the server sent: a member of a JSON object, a JSON string or a short
+/// plain text body.
+fn server_message(body: &str, marked_field: Option<&str>) -> Option<String> {
+    match parse_error_body(Some(body)) {
+        None | Some(serde_json::Value::Null) => plain_text(body),
+        Some(serde_json::Value::Object(members)) => marked_field
+            .into_iter()
+            .chain(MESSAGE_FIELDS.iter().copied())
+            .find_map(|name| members.get(name).and_then(words)),
+        Some(other) => words(&other),
+    }
+}
+
+/// Whether a character is a space or an ASCII control character, a run of which
+/// is one space in a message.
+fn is_blank(c: char) -> bool {
+    c <= ' ' || c == '\u{7f}'
+}
+
+/// A text, or the `message` of an object, on one line and cut at
+/// [`MAX_MESSAGE_BYTES`] bytes, never inside a character; `None` for any other
+/// value and for a blank text.
+fn words(value: &serde_json::Value) -> Option<String> {
+    let text = match value {
+        serde_json::Value::Object(members) => members.get("message")?.as_str()?,
+        other => other.as_str()?,
+    };
+    let line = text
+        .split(is_blank)
+        .filter(|word| !word.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    if line.len() <= MAX_MESSAGE_BYTES {
+        return Some(line).filter(|line| !line.is_empty());
+    }
+    let mut end = MAX_MESSAGE_BYTES;
+    while !line.is_char_boundary(end) {
+        end -= 1;
+    }
+    Some(format!("{}...", &line[..end]))
+}
+
+/// The body itself when it is one short line of plain text; a page of markup or
+/// broken JSON is not.
+fn plain_text(body: &str) -> Option<String> {
+    if body.len() > MAX_MESSAGE_BYTES {
+        return None;
+    }
+    let line = body
+        .strip_prefix('\u{feff}')
+        .unwrap_or(body)
+        .trim_matches([' ', '\t', '\r', '\n']);
+    let refused = line.is_empty()
+        || line == "null"
+        || line.starts_with(['<', '{', '['])
+        || line.chars().any(|c| c < ' ' || c == '\u{7f}' || c == '\u{fffd}');
+    (!refused).then(|| line.to_string())
+}
+
 /// Deserializes a raw response body into `T` through the shared object
 /// serializer, surfacing the SDK's `SerializationException` (never
 /// `serde_json::Error`) on failure. Returns `Ok(None)` when there is no body to
@@ -236,6 +315,30 @@ impl ApiException {
             body,
             request_method,
             request_path,
+            None,
+            None,
+        ))
+    }
+
+    /// Builds the error of a response the document describes without a schema of its
+    /// own: the error of the status, whose message is the description when the
+    /// server sent no words.
+    pub(crate) fn from_described_response(
+        status_code: u16,
+        headers: &ResponseHeaders,
+        body: &str,
+        request_method: Option<&str>,
+        request_path: Option<&str>,
+        description: Option<&str>,
+    ) -> Box<dyn std::error::Error + Send + Sync> {
+        Self::status_error(Self::for_response(
+            status_code,
+            headers,
+            body,
+            request_method,
+            request_path,
+            None,
+            description,
         ))
     }
 
@@ -277,17 +380,20 @@ impl ApiException {
     }
 
     /// The [`ApiException`] for a response: the status, the headers and the raw
-    /// body, and the request when both its method and its path are known.
+    /// body, the message of `message_of`, and the request when both its method and
+    /// its path are known.
     pub(crate) fn for_response(
         status_code: u16,
         headers: &ResponseHeaders,
         body: &str,
         request_method: Option<&str>,
         request_path: Option<&str>,
+        marked_field: Option<&str>,
+        description: Option<&str>,
     ) -> ApiException {
         let mut base_err = Self::new(
             status_code,
-            format!("API returned status code {}", status_code),
+            message_of(status_code, body, marked_field, description),
             Some(headers.clone()),
             Some(body.to_string()),
         );
@@ -924,5 +1030,29 @@ pub trait ApiErrorInfo {
 impl ApiErrorInfo for ApiException {
     fn api_error(&self) -> &ApiException {
         self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    /* bhv: errors213 */
+    fn an_error_with_no_words_from_the_server_takes_the_description_of_its_response() {
+        let factories: &[(&str, ErrorFactory)] = &[("404", |status, headers, body, method, path| {
+            ApiException::from_described_response(status, headers, body, method, path, Some("The thing does not exist"))
+        })];
+        let headers = ResponseHeaders::default();
+        for (body, expected) in [
+            ("", "The thing does not exist"),
+            ("{}", "The thing does not exist"),
+            ("<html></html>", "The thing does not exist"),
+            ("{\"message\":\"server words\"}", "server words"),
+        ] {
+            let err = ApiException::from_response_with(404, &headers, body, None, None, factories);
+            let err = err.downcast_ref::<NotFoundException>().expect("the error of the status");
+            assert_eq!(err.api_error().message(), expected, "{}", body);
+        }
     }
 }

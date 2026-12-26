@@ -3896,6 +3896,8 @@ components:
       properties:
         reason:
           type: string
+          # D1120: the document names the property that holds the message.
+          x-ms-primary-error-message: true
     response_too_large:
       type: object
       properties:

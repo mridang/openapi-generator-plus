@@ -330,13 +330,14 @@ final class NodeOperationBlocks {
             }
             view.put("bodyTypeLiterals", types);
         }
-        final boolean decodes = on(decided.get("hasErrorSchemaResponses"));
+        final boolean decodes = on(decided.get("hasErrorBuilders"));
         view.put("absentErrorDecoderLines", OptionalBlock.of(decodes ? null : "undefined,"));
         final List<Map<String, Object>> decoders = new ArrayList<>();
-        for (final Object entry : decodes ? list(decided.get("errorSchemaResponses")) : List.of()) {
+        for (final Object entry : decodes ? list(decided.get("errorBuilders")) : List.of()) {
             final Map<?, ?> response = (Map<?, ?>) entry;
             decoders.add(Map.of("status", text(response.get("status")),
-                    "className", text(response.get("schemaClassName")),
+                    "className", text(response.get("builderClassName")),
+                    "description", text(response.get("descriptionLiteral")),
                     "separator", on(response.get("isLast")) ? "" : ","));
         }
         view.put("errorDecoderBlocks", decodes ? List.of(Map.of("decoders", decoders)) : List.of());

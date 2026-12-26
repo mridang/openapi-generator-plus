@@ -14,8 +14,13 @@ import org.openapitools.codegen.CodegenResponse;
 
 class DecidedErrorsTest {
 
+    /** Writes a text in quotes and no text as {@code null}. */
+    private static String literal(@Nullable String text) {
+        return text == null ? "null" : "'" + text + "'";
+    }
+
     private final DecidedErrors errors =
-            new DecidedErrors(stem -> stem + "Exception", name -> "file_of_" + name, "OpenAPIException");
+            new DecidedErrors(stem -> stem + "Exception", name -> "file_of_" + name, "OpenAPIException", DecidedErrorsTest::literal);
 
     private static CodegenResponse response(String code, @Nullable String model) {
         CodegenResponse response = new CodegenResponse();
@@ -52,6 +57,50 @@ class DecidedErrorsTest {
         assertEquals(List.of("404"), column(entries.get("errorSchemaResponses"), "status"));
         assertEquals(List.of(true), column(entries.get("errorSchemaResponses"), "isLast"));
         assertEquals(true, entries.get("hasErrorSchemaResponses"));
+    }
+
+    @Test
+    void aResponseWithASchemaOrADescriptionHasABuilder() {
+        CodegenResponse described = response("409", null);
+        described.vendorExtensions.put(ErrorMessages.DESCRIPTION, "It is taken");
+        Map<String, Object> entries = add("/a", response("404", "Missing"), described, response("500", null));
+        Object builders = entries.get("errorBuilders");
+        assertEquals(true, entries.get("hasErrorBuilders"));
+        assertEquals(List.of("404", "409"), column(builders, "status"));
+        assertEquals(List.of("MissingException", "ApiException"), column(builders, "builderClassName"));
+        assertEquals(List.of("null", "'It is taken'"), column(builders, "descriptionLiteral"));
+        assertEquals(List.of(",", ""), column(builders, "comma"));
+    }
+
+    @Test
+    void aDescriptionIsTheTextItIsWithoutAWriterOfLiterals() {
+        CodegenOperation op = new CodegenOperation();
+        op.httpMethod = "GET";
+        op.path = "/a";
+        CodegenResponse described = response("409", null);
+        described.vendorExtensions.put(ErrorMessages.DESCRIPTION, "It is taken");
+        op.responses.add(described);
+        DecidedErrors plain =
+                new DecidedErrors(stem -> stem + "Exception", name -> "file_of_" + name, "OpenAPIException");
+        assertEquals(List.of("It is taken"), column(plain.add(op).get("errorBuilders"), "descriptionLiteral"));
+    }
+
+    @Test
+    void theMarkedPropertyOfASchemaIsOnItsRow() {
+        CodegenResponse marked = response("404", "Missing");
+        marked.vendorExtensions.put(ErrorMessages.MARKED_FIELD, "reason");
+        add("/a", marked, response("409", "Clash"));
+        assertEquals(List.of("'reason'", "null"), column(errors.schemas(), "messageFieldLiteral"));
+        assertEquals(List.of("reason"), column(errors.markedSchemas(), "messageField"));
+        assertEquals(List.of("MissingException"), column(errors.markedSchemas(), "className"));
+    }
+
+    @Test
+    void aMarkedPropertyThatIsReadAnywayNeedsNoTestOfItsOwn() {
+        CodegenResponse marked = response("404", "Missing");
+        marked.vendorExtensions.put(ErrorMessages.MARKED_FIELD, "detail");
+        add("/a", marked);
+        assertTrue(errors.markedSchemas().isEmpty());
     }
 
     @Test
@@ -111,7 +160,8 @@ class DecidedErrorsTest {
                     named.incrementAndGet();
                     return "file_of_" + name;
                 },
-                "OpenAPIException");
+                "OpenAPIException",
+                DecidedErrorsTest::literal);
         List<Map<String, Object>> first = null;
         for (int i = 0; i < 50; i++) {
             CodegenOperation op = new CodegenOperation();
@@ -167,7 +217,7 @@ class DecidedErrorsTest {
             add("/p" + i, response(declared[i][0], declared[i][1]), response("410", "Also" + i % 3));
         }
         final DecidedErrors rebuilt =
-                new DecidedErrors(stem -> stem + "Exception", name -> "file_of_" + name, "OpenAPIException");
+                new DecidedErrors(stem -> stem + "Exception", name -> "file_of_" + name, "OpenAPIException", DecidedErrorsTest::literal);
         final CodegenOperation first = new CodegenOperation();
         first.httpMethod = "GET";
         first.path = "/p0";

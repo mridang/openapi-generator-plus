@@ -40,13 +40,9 @@ public struct OAuth2ServerException: OpenAPIException, Equatable {
 }
 
 extension OAuth2ServerException: LocalizedError {
+  /// The server's own words, such as ``description``, by the rule of ``ApiException``.
   public var errorDescription: String? {
-    if code == nil {
-      return "Token request failed with status \(statusCode): \(rawBody)"
-    }
-    if let description = description {
-      return "Token request failed with status \(statusCode): \(code ?? "") -- \(description)"
-    }
-    return "Token request failed with status \(statusCode): \(code ?? "")"
+    return ApiException.messageOf(
+      statusCode: statusCode, body: rawBody, description: description ?? code)
   }
 }

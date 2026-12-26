@@ -693,21 +693,15 @@ describe("ApiException", () => {
           null,
           null,
           "upstream down",
-          "Token request failed with status 502: upstream down",
+          "upstream down",
         ],
-        [
-          "the error code",
-          "invalid_client",
-          null,
-          "{}",
-          "Token request failed with status 400: invalid_client",
-        ],
+        ["the error code", "invalid_client", null, "{}", "invalid_client"],
         [
           "the error code and description",
           "invalid_grant",
           "refresh token expired",
           "{}",
-          "Token request failed with status 400: invalid_grant -- refresh token expired",
+          "refresh token expired",
         ],
       ];
       for (const [, code, description, rawBody, expected] of rows) {
@@ -721,10 +715,10 @@ describe("ApiException", () => {
   });
 
   // bhv: errors049
-  test("an OAuth2 server error message names the status and the error code", () => {
+  test("an OAuth2 server error with no description takes the error code as its message", () => {
     expect(
       new OAuth2ServerException(400, "invalid_grant", null, null, "{}").message,
-    ).toBe("Token request failed with status 400: invalid_grant");
+    ).toBe("invalid_grant");
   });
 
   describe("status mapping", () => {
@@ -1404,6 +1398,110 @@ describe("ApiException typed errors", () => {
     ).toBe(NotFoundException);
   });
 
+  // bhv: errors209
+  test("the message of an API error is the words of the server read in one fixed order", () => {
+    for (const [body, expected] of [
+      [
+        '{"message":"first","error_description":"second","error":"third","detail":"fourth","title":"fifth"}',
+        "first",
+      ],
+      [
+        '{"title":"fifth","detail":"fourth","error":"third","error_description":"second"}',
+        "second",
+      ],
+      ['{"title":"fifth","detail":"fourth","error":"third"}', "third"],
+      ['{"error":{"code":"denied","message":"nested words"}}', "nested words"],
+      ['{"title":"fifth","detail":"fourth"}', "fourth"],
+      ['{"title":"fifth"}', "fifth"],
+      ['{"message":" ","title":"fifth"}', "fifth"],
+      ['{"message":7,"errors":[]}', "API returned status code 400"],
+      ['"just words"', "just words"],
+      ['["words"]', "API returned status code 400"],
+    ] as const) {
+      expect(
+        ApiException.fromResponse(400, new ResponseHeaders(), body).message,
+      ).toBe(expected);
+    }
+  });
+
+  // bhv: errors210
+  test("a short line of plain text is the message of its error and markup is not", () => {
+    for (const [body, expected] of [
+      ["gone\n", "gone"],
+      ["<html>gone</html>", "API returned status code 400"],
+      ['{"message":', "API returned status code 400"],
+      ["one\ntwo", "API returned status code 400"],
+      ["null", "API returned status code 400"],
+      ["", "API returned status code 400"],
+    ] as const) {
+      expect(
+        ApiException.fromResponse(400, new ResponseHeaders(), body).message,
+      ).toBe(expected);
+    }
+    expect(
+      ApiException.fromResponse(400, new ResponseHeaders(), "a".repeat(513))
+        .message,
+    ).toBe("API returned status code 400");
+  });
+
+  // bhv: errors211
+  test("a message taken from a response is one line and is cut at a fixed size", () => {
+    const messageOf = (words: string) =>
+      ApiException.fromResponse(
+        400,
+        new ResponseHeaders(),
+        `{"message":"${words}"}`,
+      ).message;
+
+    expect(messageOf("a\\n\\t b")).toBe("a b");
+    expect(messageOf("a".repeat(512))).toBe("a".repeat(512));
+    expect(messageOf("a".repeat(600))).toBe(`${"a".repeat(512)}...`);
+    expect(messageOf(`${"a".repeat(511)}\u00e9`)).toBe(`${"a".repeat(511)}...`);
+  });
+
+  // bhv: errors213
+  test("an error with no words from the server takes the description of its response", () => {
+    const request = { method: "GET", path: "/x" };
+    const factories = {
+      "404": ApiException.describedFactory("The thing does not exist"),
+    };
+
+    for (const body of ["", "{}", "<html></html>"]) {
+      const err = ApiException.fromResponse(
+        404,
+        new ResponseHeaders(),
+        body,
+        request,
+        factories,
+      );
+      expect(err.message).toBe("The thing does not exist");
+      expect(err.constructor).toBe(NotFoundException);
+    }
+    expect(
+      ApiException.fromResponse(
+        404,
+        new ResponseHeaders(),
+        '{"message":"server words"}',
+        request,
+        factories,
+      ).message,
+    ).toBe("server words");
+  });
+
+  // bhv: errors212
+  test("the member a declared error schema marks as its message is read first", () => {
+    for (const title of ['"other"', "7"]) {
+      const body = `{"title":${title},"reason":"marked words"}`;
+      expect(
+        errors.NotImplementedModelException.fromErrorResponse(
+          501,
+          new ResponseHeaders(),
+          body,
+        ).message,
+      ).toBe("marked words");
+    }
+  });
+
   // bhv: errors204
   test("a body that does not match its declared error schema keeps the raw body and a cause", () => {
     const request = { method: "GET", path: "/x" };
@@ -1543,7 +1641,7 @@ describe("ApiException misc status mapping", () => {
   });
 
   // bhv: misc286
-  test("an OAuth server error message names both its HTTP status and its OAuth error code", () => {
+  test("an OAuth server error keeps both its HTTP status and its OAuth error code", () => {
     const err = new OAuth2ServerException(
       401,
       "invalid_client",
@@ -1551,7 +1649,7 @@ describe("ApiException misc status mapping", () => {
       null,
       "{}",
     );
-    expect(err.message).toContain("401");
-    expect(err.message).toContain("invalid_client");
+    expect(err.statusCode).toBe(401);
+    expect(err.code).toBe("invalid_client");
   });
 });

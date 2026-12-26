@@ -57,6 +57,7 @@ A `prefixItems` tuple, such as `[number, number, string]`, is generated as a dat
 | `kotlinx-serialization-json` 1.11.0 | JSON encoding and decoding |
 | `kotlinx-coroutines-core` 1.11.0 | every operation is a `suspend` function |
 | `opentelemetry-api` 1.62.0 (compile only) | W3C trace context when OpenTelemetry is on the class path, and the `OpenTelemetryCallHook` adapter in the JVM source set |
+| `slf4j-api` 2.0.17 (compile only) | the logger of `LoggingCallHook` in the JVM source set; no other class names it |
 | `org.brotli:dec` and `zstd-jni` (optional at run time) | decoding `br` and `zstd` responses; they are not declared in the main dependencies, so add them yourself to enable those encodings |
 
 The generated project also configures ktlint, detekt, Kover and Dokka, and tests run on `kotlin-test-junit5` against a hand-written fake Ktor engine (no mock library); none of those are runtime dependencies.
@@ -178,6 +179,14 @@ val client = Client.withToken("https://api.example.com", "token", callHook = hoo
 
 To see every send of a call rather than the call as a whole (for example each retry), wrap the transport you hand to the SDK instead: see "Custom HTTP client" in the generated README. A transport you supply is never closed by the SDK, and the hook above still fires with it.
 
+### Logging every call
+
+The SDK logs nothing unless you add the logging hook: `Client(host, callHook = LoggingCallHook.create())`. It writes to SLF4J: add `org.slf4j:slf4j-api` 2 to your build, or hand it a logger of your own with `LoggingCallHook.create(logger)`.
+
+A call then writes one debug record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts` (one more than the retries; the replay after a `401` is not counted), `http.request.body.size` (bytes before compression; none for a streamed or multipart body), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one warn record before its wait, with the first four of those fields, the status, `trace_id`, `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). At trace level it also writes the names of the headers, never their values. The only header values in a record are the media type, the `Content-Length` and the `x-request-id` of the response. No record holds any other header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+A hook of your own reads the size of the request body from `outcome.requestBodySize`. The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `CallHook.chain`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect SLF4J to OpenTelemetry in your application. The decision is D1123 in [decisions](../decisions.md).
+
 ### Serving another region or tenant
 
 A client is cheap, and its host, credentials, retry settings and connections belong to it. To call another region or another tenant, build another client; there is no per-call server URL or per-call HTTP client, and the per-call options are `timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery`, `requestUrl` and `shouldRetry` (D208, D405, D961, D966, D1101). `requestUrl` runs one call against a URL that a server returned; it is not a way to reach another region, because the credential stays at the origin of the base URL.
@@ -251,7 +260,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - Only `http://` and `https://` proxies are accepted; SOCKS is rejected.
 - `verifySsl(false)` does not skip the host name check on the Ktor CIO engine: a certificate whose host name does not match the address is still refused, because the engine checks it in its own TLS code and no trust manager can turn that off.
 - A header sent on several lines is joined with `, `, except `Set-Cookie`: `get` returns its first line and `all` returns every line.
-- The SDK writes no logs; install the Ktor `Logging` plugin on your own `HttpClient`.
+- The SDK writes no logs unless you add `LoggingCallHook` (D1123). To see each send, install the Ktor `Logging` plugin on your own `HttpClient`.
 - No `LICENSE` file is generated.
 - An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. The `threeStateOptional` option adds one for PATCH bodies (D460).
 - Operations are asynchronous only, as `suspend` functions, by decision D111. There is no blocking variant of an operation, because each SDK follows the style of its own language. Call it from your language's async machinery.

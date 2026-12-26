@@ -30,12 +30,16 @@ final readonly class CallOutcome
      * @param \Throwable|null            $error      the very error the caller receives, or null on success
      * @param \DateInterval              $duration   the time from the start of the call to its end, on the
      *                                               client's clock
+     * @param int|null                   $requestBodySize the size of the encoded request body in bytes before any
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     *                                               compression, or null when the call has no body or streams it (a source or a multipart body)
      */
     public function __construct(
         public int $statusCode,
         public ?ResponseHeaders $headers,
         public ?\Throwable $error,
         public \DateInterval $duration,
+        public ?int $requestBodySize = null,
     ) {
     }
 }

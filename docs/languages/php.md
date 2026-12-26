@@ -56,6 +56,7 @@ A `prefixItems` tuple (a fixed-length array whose positions have their own types
 | `brick/math` | `BigDecimal`, the exact type of `format: decimal` |
 | `php-ds/php-ds` | `\Ds\Vector`, `\Ds\Set` and `\Ds\Map`; installing the PECL `ext-ds` replaces the userland classes with native ones |
 | `psr/http-client`, `psr/http-factory`, `psr/http-message` | the `Psr18ApiClient` adapter for your own HTTP client |
+| `psr/log` (suggested) | the PSR-3 interface of the logger that `LoggingCallHook` takes |
 | `ext-brotli`, `ext-zstd` (suggested) | decoding `br` and `zstd` responses; without them only `gzip` and `deflate` are advertised |
 | `open-telemetry/api` (suggested) | W3C trace context on outgoing requests, and the `OpenTelemetryCallHook` adapter (PHP 8.2 or newer, below the 8.3 floor) |
 
@@ -191,6 +192,14 @@ $client = Client::withToken('https://api.example.com', 'your-token', callHook: n
 
 To see every send of a call rather than the call as a whole (for example each retry), wrap the transport you hand to the SDK instead: see "Custom HTTP client" in the generated README. A transport you supply is never closed by the SDK, and the hook above still fires with it.
 
+### Logging every call
+
+The SDK logs nothing unless you add the logging hook: `Client::withToken($host, $token, callHook: new LoggingCallHook($logger))`. It writes to the PSR-3 logger you hand it: add `psr/log` (`composer require psr/log`).
+
+A call then writes one debug record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts` (one more than the retries; the replay after a `401` is not counted), `http.request.body.size` (bytes before compression; none for a streamed or multipart body), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one warning record before its wait, with the first four of those fields, the status, `trace_id`, `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). The only header values in a record are the media type, the `Content-Length` and the `x-request-id` of the response. No record holds any other header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+A hook of your own reads the size of the request body from `$outcome->requestBodySize`. The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `CallHookChain::chain`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect your PSR-3 logger to OpenTelemetry in your application. The decision is D1123 in [decisions](../decisions.md).
+
 ### Serving another region or tenant
 
 A client is cheap, and its host, credentials, retry settings and connections belong to it. To call another region or another tenant, build another client; there is no per-call server URL or per-call HTTP client, and the per-call options are `timeout`, `headers`, `omitHeaders`, `maxRetries`, `rawBody`, `rawQuery`, `requestUrl` and `shouldRetry` (D208, D405, D961, D966, D1101). `requestUrl` runs one call against a URL that a server returned; it is not a way to reach another region, because the credential stays at the origin of the base URL.
@@ -252,7 +261,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - Webhooks and callbacks, XML bodies, Link Objects and `mutualTLS` security schemes are not generated. For mutual TLS, configure the certificate on your own PSR-18 client.
 - Only `http://` and `https://` proxies are accepted; SOCKS is rejected.
 - A header repeated by the server keeps every line as its own value and is never joined: `getFirstHeader()` returns the first value and `getHeader()` returns every value (see Raw responses).
-- The SDK does not log; wrap your own PSR-18 client with a PSR-3 logging decorator.
+- The SDK does not log unless you add `LoggingCallHook` (D1123). To see each send, wrap your own PSR-18 client with a PSR-3 logging decorator.
 - No `LICENSE` file is generated.
 - Operations are blocking only, as a plain method call, by decision D111. There is no asynchronous variant of an operation, because each SDK follows the style of its own language. Run the call on your own thread or task when you need concurrency.
 - An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. The `threeStateOptional` option adds one for PATCH bodies (D460).

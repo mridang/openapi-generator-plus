@@ -350,8 +350,8 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
                                                { status: 400, body: { 'error' => 'invalid_grant', 'error_description' => 'code expired' } }
                                              ])
     err = _(-> { auth.exchange_code('a') }).must_raise Petstore::Client::Errors::OAuth2ServerException
-    _(err.message).must_include '400'
-    _(err.message).must_include 'invalid_grant'
+    _(err.status_code).must_equal 400
+    _(err.raw_body).must_include 'invalid_grant'
   end
 
   # bhv: auth055

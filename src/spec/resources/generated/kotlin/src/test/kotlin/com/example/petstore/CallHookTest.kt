@@ -13,6 +13,10 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.slf4j.event.Level
+import org.slf4j.event.LoggingEvent
+import org.slf4j.helpers.LegacyAbstractLogger
+import org.slf4j.spi.LoggingEventAware
 
 class CallHookTest {
     private val info = CallInfo("getItem", "GET", "/items/{id}", "http://localhost/items/7", "localhost")
@@ -109,5 +113,113 @@ class CallHookTest {
         CallHook.chain(first, second).start(info, mutableMapOf())
 
         assertEquals("one", seen)
+    }
+
+    /** A SLF4J logger that keeps the events it is given. */
+    private class RecordingLogger(
+        private val lowest: Level,
+    ) : LegacyAbstractLogger(),
+        LoggingEventAware {
+        val events = mutableListOf<LoggingEvent>()
+
+        /** Each event as its pairs, in the order given. */
+        val records: List<Map<String, Any?>>
+            get() = events.map { event -> event.keyValuePairs.associate { it.key to it.value } }
+
+        override fun log(event: LoggingEvent) {
+            events.add(event)
+        }
+
+        override fun isTraceEnabled() = lowest == Level.TRACE
+
+        override fun isDebugEnabled() = true
+
+        override fun isInfoEnabled() = true
+
+        override fun isWarnEnabled() = true
+
+        override fun isErrorEnabled() = true
+
+        override fun getFullyQualifiedCallerName() = ""
+
+        override fun handleNormalizedLoggingCall(
+            level: Level?,
+            marker: org.slf4j.Marker?,
+            message: String?,
+            arguments: Array<out Any>?,
+            failure: Throwable?,
+        ): Unit = throw AssertionError("the hook writes events, not formatted text")
+    }
+
+    /** Runs the logging hook around a failed call with a query string, a credential and a cookie. */
+    private fun logged(lowest: Level): RecordingLogger {
+        val logger = RecordingLogger(lowest)
+        val headers =
+            mutableMapOf(
+                "Authorization" to "Bearer hidden-value",
+                "traceparent" to "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+            )
+        LoggingCallHook
+            .create(logger)
+            .start(info.copy(url = "http://localhost/items/7?key=hidden-value"), headers)
+            .finish(
+                CallOutcome(
+                    404,
+                    com.example.petstore.ResponseHeaders.of(
+                        mapOf(
+                            "Content-Type" to listOf("application/json; charset=utf-8"),
+                            "Content-Length" to listOf("12"),
+                            "X-Request-Id" to listOf("req-1"),
+                            "Set-Cookie" to listOf("session=hidden-value"),
+                        ),
+                    ),
+                    IllegalStateException("hidden-value"),
+                    java.time.Duration.ofMillis(250),
+                    9L,
+                ),
+            )
+        return logger
+    }
+
+    @Test
+    @Tag("logging001")
+    @DisplayName("the logging hook writes one debug record with the agreed fields")
+    fun theLoggingHookWritesOneDebugRecordWithTheAgreedFields() {
+        val logger = logged(Level.DEBUG)
+
+        assertEquals(listOf(Level.DEBUG), logger.events.map { it.level })
+        assertEquals(
+            "operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id",
+            logger.records
+                .single()
+                .keys
+                .joinToString(","),
+        )
+    }
+
+    @Test
+    @Tag("logging002")
+    @DisplayName("no record of the logging hook holds a query string a header value or a credential")
+    fun noRecordOfTheLoggingHookHoldsAQueryStringAHeaderValueOrACredential() {
+        assertFalse(logged(Level.TRACE).records.toString().contains("hidden-value"))
+    }
+
+    @Test
+    @Tag("logging003")
+    @DisplayName("the logging hook writes one warning record for a retry")
+    fun theLoggingHookWritesOneWarningRecordForARetry() {
+        val logger = RecordingLogger(Level.DEBUG)
+
+        LoggingCallHook
+            .create(logger)
+            .start(info, mutableMapOf())
+            .retry(RetryInfo(1, java.time.Duration.ofMillis(500), 429, null))
+
+        val pairs = logger.records.single()
+        assertEquals(Level.WARN, logger.events.single().level)
+        assertEquals(
+            listOf<Any?>("rate_limit", 1, 0.5),
+            listOf("retry.reason", "retry.attempt", "retry.delay").map { pairs[it] },
+        )
     }
 }

@@ -569,7 +569,7 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 
 ### Response compression, logging and versioning
 
-A compressed response is decoded for you, and [README.md](README.md) lists the encodings. The SDK writes no logs; the README shows how to see the requests. The package follows semantic versioning.
+A compressed response is decoded for you, and [README.md](README.md) lists the encodings. The SDK logs nothing unless you add the logging hook; the README shows how, and lists the fields it writes. The package follows semantic versioning.
 
 ### Hooks and telemetry
 
@@ -595,7 +595,7 @@ fn copy_of(model: &AccessRefusal) -> AccessRefusal {
 
 ## Binary / File Uploads
 
-A raw binary request body is a `BodySource` (see Streaming). Multipart file parameters are typed as `BodySource` (`Vec<BodySource>` for a multi-file field), the same type as a raw binary body, and are streamed (see Streaming). A binary response body is returned as a `ByteStream`, which is a `futures_core::Stream` of `Bytes` (see Streaming).
+A raw binary request body is a `BodySource` (see Streaming). Multipart file parameters are typed as `BodySource` (`Vec<BodySource>` for a multi-file field), the same type as a raw binary body, and are streamed (see Streaming). A binary response body is returned as a `ByteStream`, which is a `futures_util::Stream` of `Bytes` (see Streaming).
 
 ## Comment Style
 

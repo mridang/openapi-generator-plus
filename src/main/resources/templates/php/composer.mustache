@@ -33,7 +33,8 @@
         "rector/rector": "2.8.5",
         "nyholm/psr7": "^1.8",{{#phpSupport.unitTests}}
         "mrpunyapal/peststan": "^0.2.10",{{/phpSupport.unitTests}}
-        "open-telemetry/sdk": "^1.0"{{#phpSupport.integrationTests}},
+        "open-telemetry/sdk": "^1.0",
+        "psr/log": "^2.0|^3.0"{{#phpSupport.integrationTests}},
         "testcontainers/testcontainers": "^1.0"{{/phpSupport.integrationTests}}
     },
     "config": {
@@ -49,7 +50,8 @@
         "ext-brotli": "For brotli response decompression",
         "ext-zstd": "For zstd response decompression",
         "ext-ds": "Use the PECL ext-ds for native performance",
-        "open-telemetry/api": "For W3C Trace Context (traceparent) propagation on API calls and the OpenTelemetryCallHook adapter"
+        "open-telemetry/api": "For W3C Trace Context (traceparent) propagation on API calls and the OpenTelemetryCallHook adapter",
+        "psr/log": "For the LoggingCallHook, which logs each call through a PSR-3 logger"
     },
     "autoload": {
         "psr-4": {

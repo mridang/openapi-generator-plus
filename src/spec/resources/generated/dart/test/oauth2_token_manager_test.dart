@@ -1162,7 +1162,7 @@ void main() {
     );
 
     test(
-      'a token server error names the status and any error code and description',
+      'a token server error shows the words of the server as its message',
       tags: ['authoauthtwotokenmgr042'],
       () async {
         final client = _FakeApiClient();
@@ -1181,9 +1181,7 @@ void main() {
             isA<OAuth2ServerException>().having(
               (e) => e.message,
               'message',
-              equals(
-                'Token request failed with status 400: invalid_grant -- refresh token expired',
-              ),
+              equals('refresh token expired'),
             ),
           ),
         );
@@ -1787,13 +1785,11 @@ void main() {
             null,
             '<html>bad gateway</html>',
           ).message,
-          equals(
-            'Token request failed with status 502: <html>bad gateway</html>',
-          ),
+          equals('API returned status code 502'),
         );
         expect(
           OAuth2ServerException(400, 'invalid_grant', null, null, '{}').message,
-          equals('Token request failed with status 400: invalid_grant'),
+          equals('invalid_grant'),
         );
         expect(
           OAuth2ServerException(
@@ -1803,28 +1799,23 @@ void main() {
             null,
             '{}',
           ).message,
-          equals(
-            'Token request failed with status 400: invalid_grant -- refresh token expired',
-          ),
+          equals('refresh token expired'),
         );
       },
     );
 
     test(
-      'an OAuth2 server error without an error code names the status and the raw body',
+      'an OAuth2 server error without an error code takes its message from the raw body',
       tags: ['authoauthtwotokenmgr047'],
       () {
         final err = OAuth2ServerException(502, null, null, null, 'Bad Gateway');
 
-        expect(
-          err.message,
-          equals('Token request failed with status 502: Bad Gateway'),
-        );
+        expect(err.message, equals('Bad Gateway'));
       },
     );
 
     test(
-      'an OAuth2 server error message names the status and the error code',
+      'an OAuth2 server error with no description takes the error code as its message',
       tags: ['errors049'],
       () {
         final err = OAuth2ServerException(
@@ -1835,10 +1826,7 @@ void main() {
           '{}',
         );
 
-        expect(
-          err.message,
-          equals('Token request failed with status 400: invalid_grant'),
-        );
+        expect(err.message, equals('invalid_grant'));
       },
     );
   });

@@ -65,6 +65,12 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     /** A character a Go name cannot hold. */
     private static final Pattern NOT_A_WORD_CHARACTER = Pattern.compile("[^A-Za-z0-9_]");
 
+    /** Go has no text that is null: an empty text is the one the document does not have. */
+    @Override
+    protected String errorTextLiteral(@Nullable String text) {
+        return modelDescriptor().stringLiteral(text);
+    }
+
     /** A line break. */
     private static final Pattern LINE_BREAK = Pattern.compile("\r?\n");
 
@@ -492,6 +498,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 filePlan.add("otelhook.mustache", "pkg/otelhook", "otelhook.go");
                 filePlan.add("internal/codec.mustache", "pkg/internal/codec", "codec.go");
                 filePlan.add("codecs.mustache", "pkg/codecs", "codecs.go");
+                filePlan.add("logging_call_hook.mustache", "pkg", "logging_call_hook.go");
                 filePlan.add("api_response.mustache", "pkg", "api_http_response.go");
                 filePlan.add("api_result.mustache", "pkg", "api_result.go");
                 filePlan.add("built_request.mustache", "pkg", "built_request.go");

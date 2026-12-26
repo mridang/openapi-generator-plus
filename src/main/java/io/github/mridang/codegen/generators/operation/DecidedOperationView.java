@@ -358,6 +358,12 @@ public final class DecidedOperationView {
         return decided.apply("hasErrorSchemaResponses");
     }
 
+    /** The decided {@code hasErrorBuilders} of the operation. */
+    @Nullable
+    public Object opHasErrorBuilders() {
+        return decided.apply("hasErrorBuilders");
+    }
+
     /** The decided {@code hasErrorResponses} of the operation. */
     @Nullable
     public Object opHasErrorResponses() {
@@ -428,6 +434,12 @@ public final class DecidedOperationView {
     @Nullable
     public Object opErrorSchemaResponses() {
         return decided.apply("errorSchemaResponses");
+    }
+
+    /** The decided {@code errorBuilders} of the operation. */
+    @Nullable
+    public Object opErrorBuilders() {
+        return decided.apply("errorBuilders");
     }
 
     /** The decided {@code successResponses} of the operation. */
@@ -751,6 +763,17 @@ public final class DecidedOperationView {
     @Nullable
     public Object callErrorSchemaResponses() {
         return decided.apply("errorSchemaResponses");
+    }
+
+    /** Whether a declared error response has a schema or a description to build its error with. */
+    public boolean callErrorsBuilt() {
+        return flag("hasErrorBuilders");
+    }
+
+    /** The declared error responses that have a schema or a description, each with what builds its error. */
+    @Nullable
+    public Object callErrorBuilders() {
+        return decided.apply("errorBuilders");
     }
 
     /** The examples shown for the operation. */

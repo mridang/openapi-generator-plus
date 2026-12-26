@@ -749,7 +749,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
       return_type: "[Pet]",
       auth: auth,
       call: Keyword.put(call, :operation, {"findPetsByStatus", "/pet/findByStatus"}),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid status value"}
+      }
     })
   end
 
@@ -1041,7 +1043,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
       return_type: "AdoptionResult",
       auth: auth,
       call: Keyword.put(call, :operation, {"getAdoption", "/adoptions/{adoptionId}"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Adoption not found"}
+      }
     })
   end
 
@@ -1301,7 +1305,9 @@ defmodule PetstoreClient.Api.AdoptionsApi do
           :operation,
           {"uploadAdoptionContract", "/adoptions/{adoptionId}/contract"}
         ),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Adoption not found"}
+      }
     })
   end
 

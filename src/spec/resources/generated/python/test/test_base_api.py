@@ -6333,6 +6333,25 @@ class TestCallHook:
         assert hook.outcomes[0].status_code == 0
         assert hook.outcomes[0].error is exc_info.value
 
+    @pytest.mark.bhv("hooks029")
+    async def test_finish_gets_the_size_of_the_encoded_request_body_in_bytes(
+        self, scripted: Any
+    ) -> None:
+        hook = _RecordingHook()
+
+        await _hook_api(scripted(_OK), hook).call_result(
+            "POST",
+            "/x",
+            {},
+            {},
+            {"a": "\u00e9"},
+            ["application/json"],
+            "application/json",
+            None,
+        )
+
+        assert hook.outcomes[0].request_body_size == 10
+
     @pytest.mark.bhv("hooks018")
     async def test_an_error_thrown_by_start_reaches_the_caller_unchanged_with_nothing_sent(
         self, scripted: Any

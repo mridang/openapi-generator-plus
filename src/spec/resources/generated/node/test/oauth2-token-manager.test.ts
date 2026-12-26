@@ -593,8 +593,8 @@ describe("OAuth2TokenManager", () => {
       .catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(OAuth2ServerException);
-    expect((error as Error).message).toContain("500");
-    expect((error as Error).message).toContain("upstream exploded");
+    expect((error as OAuth2ServerException).statusCode).toBe(500);
+    expect((error as OAuth2ServerException).rawBody).toBe("upstream exploded");
   });
 
   // bhv: auth055
@@ -780,7 +780,7 @@ describe("OAuth2TokenManager", () => {
   });
 
   // bhv: authoauthtwotokenmgr042
-  test("a token server error names the status and any error code and description", async () => {
+  test("a token server error shows the words of the server as its message", async () => {
     mockClient.responseStatus = 400;
     mockClient.responseBody = JSON.stringify({
       error: "invalid_grant",
@@ -791,9 +791,7 @@ describe("OAuth2TokenManager", () => {
       tokenManager.getAccessToken("https://auth.example.com/token", {
         grant_type: "client_credentials",
       }),
-    ).rejects.toThrow(
-      "Token request failed with status 400: invalid_grant -- refresh token expired",
-    );
+    ).rejects.toThrow("refresh token expired");
   });
 
   // bhv: errors082
@@ -866,7 +864,7 @@ describe("OAuth2TokenManager", () => {
   });
 
   // bhv: authoauthtwotokenmgr047
-  test("an OAuth2 server error without an error code names the status and the raw body", async () => {
+  test("an OAuth2 server error without an error code takes its message from the raw body", async () => {
     mockClient.responseStatus = 502;
     mockClient.responseBody = "upstream down";
 
@@ -878,9 +876,7 @@ describe("OAuth2TokenManager", () => {
     );
     await expect(promise).rejects.toBeInstanceOf(OAuth2ServerException);
     await promise.catch((err: OAuth2ServerException) => {
-      expect(err.message).toBe(
-        "Token request failed with status 502: upstream down",
-      );
+      expect(err.message).toBe("upstream down");
       expect(err.rawBody).toBe("upstream down");
     });
   });

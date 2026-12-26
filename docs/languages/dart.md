@@ -45,6 +45,8 @@ A tuple schema (`prefixItems`) maps to a Dart 3 record with one positional field
 
 Runtime dependencies are `collection` (`^1.18.0`), `decimal` (`^2.3.3`, for `format: decimal`; held on 2.x so the dependency set resolves alongside the `junitreport` dev dependency), `http` (`^1.5.0`, the first version with abortable requests, which cancellation is built on), and `http_parser` (`^4.0.0`). JSON handling is `dart:convert`. The SDK keeps the dependency list this short on purpose, which is why `UuidValue` is its own class rather than a dependency on `package:uuid`.
 
+`logging` (`^1.3.0`) holds the logger of `LoggingCallHook` (D1123); Pub has no optional dependency.
+
 Development dependencies are `lints`, `test`, `coverage`, `junitreport`, `opentelemetry` and `testcontainers_core`.
 
 The client's built-in codecs are only `gzip, deflate`; a caller adds others with a content decoder (D205). Dart has no standard-library brotli or zstd, and in the browser `fetch` owns content decoding, so the web transport does not decompress itself.
@@ -192,6 +194,14 @@ final client = Client.withToken(
 ```
 
 To see every send of a call rather than the call as a whole (for example each retry), wrap the transport you hand to the SDK instead: see "Custom HTTP client" in the generated README. A transport you supply is never closed by the SDK, and the hook above still fires with it.
+
+### Logging every call
+
+The SDK logs nothing unless you add the logging hook: `Client(authenticator: authenticator, callHook: LoggingCallHook())`. It writes to the logger `petstore_client` of `package:logging`, or to one of your own with `LoggingCallHook(logger)`; the fields are a map in the `object` of the record.
+
+A call then writes one `FINE` record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts` (one more than the retries; the replay after a `401` is not counted), `http.request.body.size` (bytes before compression; none for a streamed or multipart body), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one `WARNING` record before its wait, with the first four of those fields, the status, `trace_id`, `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). At level `FINEST` it also writes the names of the headers, never their values. The only header values in a record are the media type, the `Content-Length` and the `x-request-id` of the response. No record holds any other header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+A hook of your own reads the size of the request body from `outcome.requestBodySize`. The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `chainCallHooks`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect `package:logging` to OpenTelemetry in your application. The decision is D1123 in [decisions](../decisions.md).
 
 ### Serving another region or tenant
 

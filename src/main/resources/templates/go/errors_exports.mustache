@@ -89,6 +89,15 @@ var (
 )
 
 {{/goClient.when.clientHasErrorSchemas}}
+// The factories the operations hand to FromResponseWith, each with the
+// description the document gives its response.
+var (
+	describedApiException = errors_pkg.DescribedApiException
+{{#decided.clientErrorSchemas}}
+	described{{className}} = errors_pkg.Described{{className}}
+{{/decided.clientErrorSchemas}}
+)
+
 // FromResponseWith is FromResponse for an operation that declares error
 // responses: it picks the factory for the status that arrived.
 var FromResponseWith = errors_pkg.FromResponseWith

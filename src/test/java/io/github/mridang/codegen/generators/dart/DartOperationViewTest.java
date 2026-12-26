@@ -45,7 +45,7 @@ class DartOperationViewTest {
     new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasOperationExamples", "hasOperationExamples");
     new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasExposedExtensions", "hasExposedExtensions");
     new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opStreamRecordSeparated", "streamRecordSeparated");
-    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasErrorSchemaResponses", "hasErrorSchemaResponses");
+    new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasErrorBuilders", "hasErrorBuilders");
     new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opStreamsBinary", "streamsBinary");
     new DartOperationViewTest().aListHasAnItemExactlyWhenItsDecisionIsTrue("opHasMediaRangeConsumes", "hasMediaRangeConsumes");
   }

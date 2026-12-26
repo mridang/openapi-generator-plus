@@ -6,9 +6,9 @@
             'securityRequirements' => {{{vendorExtensions.phpSecurityRequirements}}},
             'errorSchemas' => [{{#vendorExtensions.phpView.errorMaps}}
 
-{{#vendorExtensions.decided.callErrorSchemaResponses}}
-                '{{{status}}}' => \{{{invokerPackage}}}\Errors\{{{schemaClassName}}}::fromErrorResponse(...),
-{{/vendorExtensions.decided.callErrorSchemaResponses}}
+{{#vendorExtensions.decided.callErrorBuilders}}
+                '{{{status}}}' => \{{{invokerPackage}}}\Errors\{{{builderClassName}}}::describedFactory({{{descriptionLiteral}}}),
+{{/vendorExtensions.decided.callErrorBuilders}}
             {{/vendorExtensions.phpView.errorMaps}}],
             'operationId' => '{{{vendorExtensions.decided.opIdLiteral}}}',
             'urlTemplate' => '{{{vendorExtensions.decided.opUrlTemplate}}}',

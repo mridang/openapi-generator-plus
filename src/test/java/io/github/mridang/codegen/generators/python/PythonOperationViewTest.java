@@ -125,7 +125,7 @@ class PythonOperationViewTest {
     void optionalDocumentationBlocks() {
         op.isDeprecated = true;
         decorators.put("hasScopeSummary", true);
-        decorators.put("hasErrorSchemaResponses", true);
+        decorators.put("hasErrorBuilders", true);
         decorators.put("hasExposedExtensions", true);
         decorators.put("hasOperationExamples", true);
         assertEquals(true, view().deprecations());
@@ -237,7 +237,7 @@ class PythonOperationViewTest {
     @Test
     void theTypedErrorImportFollowsTheErrorSchemas() {
         assertEquals(NO, view().typedErrorImport());
-        decorators.put("hasErrorSchemaResponses", true);
+        decorators.put("hasErrorBuilders", true);
         assertEquals(YES, view().typedErrorImport());
     }
 

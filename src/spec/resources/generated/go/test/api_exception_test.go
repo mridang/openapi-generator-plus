@@ -683,39 +683,35 @@ func TestApiException_Oauth2ServerExceptionMessageHasThreeForms(t *testing.T) {
 	code := apierrors.NewOAuth2ServerException(400, "invalid_grant", "", "", "{}")
 	described := apierrors.NewOAuth2ServerException(400, "invalid_grant", "refresh token expired", "", "{}")
 
-	if got, want := raw.Error(), "Token request failed with status 502: <html>bad gateway</html>"; got != want {
+	if got, want := raw.Error(), "API returned status code 502"; got != want {
 		t.Errorf("raw form: expected %q, got %q", want, got)
 	}
-	if got, want := code.Error(), "Token request failed with status 400: invalid_grant"; got != want {
+	if got, want := code.Error(), "invalid_grant"; got != want {
 		t.Errorf("code form: expected %q, got %q", want, got)
 	}
-	if got, want := described.Error(), "Token request failed with status 400: invalid_grant -- refresh token expired"; got != want {
+	if got, want := described.Error(), "refresh token expired"; got != want {
 		t.Errorf("described form: expected %q, got %q", want, got)
 	}
 }
 
-// An OAuth2 server error with a code and no description names the status and the code.
+// An OAuth2 server error with a code and no description has the code as its message.
 // bhv: errors049
-func TestApiException_AnOAuth2ServerErrorMessageNamesTheStatusAndTheErrorCode(t *testing.T) {
+func TestApiException_AnOAuth2ServerErrorWithNoDescriptionTakesTheErrorCodeAsItsMessage(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewOAuth2ServerException(401, "invalid_client", "", "", "{}")
-	msg := err.Error()
-	if !strings.Contains(msg, "401") {
-		t.Errorf("expected the message to name status 401, got %q", msg)
-	}
-	if !strings.Contains(msg, "invalid_client") {
-		t.Errorf("expected the message to name the error code invalid_client, got %q", msg)
+	if got, want := err.Error(), "invalid_client"; got != want {
+		t.Errorf("expected %q, got %q", want, got)
 	}
 }
 
-// TestOAuth2ServerError_AnOAuth2ServerErrorWithoutAnErrorCodeNamesTheStatusAndTheRawBody pins the OAuth2 server error that carries no error
-// code: its message names the status and the raw body.
+// TestOAuth2ServerError_AnOAuth2ServerErrorWithoutAnErrorCodeTakesItsMessageFromTheRawBody pins the OAuth2 server error that carries no error
+// code: its message comes from the raw body.
 // bhv: authoauthtwotokenmgr047
-func TestOAuth2ServerError_AnOAuth2ServerErrorWithoutAnErrorCodeNamesTheStatusAndTheRawBody(t *testing.T) {
+func TestOAuth2ServerError_AnOAuth2ServerErrorWithoutAnErrorCodeTakesItsMessageFromTheRawBody(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewOAuth2ServerException(502, "", "", "", "<html>bad gateway</html>")
+	err := apierrors.NewOAuth2ServerException(502, "", "", "", "Bad Gateway")
 
-	if got, want := err.Error(), "Token request failed with status 502: <html>bad gateway</html>"; got != want {
+	if got, want := err.Error(), "Bad Gateway"; got != want {
 		t.Errorf("expected %q, got %q", want, got)
 	}
 }
@@ -1432,6 +1428,102 @@ func TestApiException_TheErrorFactoryOfAnOperationIsChosenByExactStatusThenRange
 	}
 }
 
+// messageOfResponse returns the message alone of the error a response raises.
+func messageOfResponse(statusCode int, body string, factories map[string]apierrors.ErrorFactory) string {
+	failure := apierrors.FromResponseWith("GET", "/x", statusCode, apierrors.NewResponseHeaders(nil), body, factories)
+	var apiErr *apierrors.ApiException
+	if !errors.As(failure, &apiErr) {
+		return ""
+	}
+	return apiErr.Msg()
+}
+
+// bhv: errors209
+func TestApiException_TheMessageOfAnAPIErrorIsTheWordsOfTheServerReadInOneFixedOrder(t *testing.T) {
+	t.Parallel()
+	for _, row := range [][2]string{
+		{`{"message":"first","error_description":"second","error":"third","detail":"fourth","title":"fifth"}`, `first`},
+		{`{"title":"fifth","detail":"fourth","error":"third","error_description":"second"}`, `second`},
+		{`{"title":"fifth","detail":"fourth","error":"third"}`, `third`},
+		{`{"error":{"code":"denied","message":"nested words"}}`, `nested words`},
+		{`{"title":"fifth","detail":"fourth"}`, `fourth`},
+		{`{"title":"fifth"}`, `fifth`},
+		{`{"message":" ","title":"fifth"}`, `fifth`},
+		{`{"message":7,"errors":[]}`, `API returned status code 400`},
+		{`"just words"`, `just words`},
+		{`["words"]`, `API returned status code 400`},
+	} {
+		if got := messageOfResponse(400, row[0], nil); got != row[1] {
+			t.Errorf("body %q: got %q, want %q", row[0], got, row[1])
+		}
+	}
+}
+
+// bhv: errors210
+func TestApiException_AShortLineOfPlainTextIsTheMessageOfItsErrorAndMarkupIsNot(t *testing.T) {
+	t.Parallel()
+	for _, row := range [][2]string{
+		{"gone\n", `gone`},
+		{`<html>gone</html>`, `API returned status code 400`},
+		{`{"message":`, `API returned status code 400`},
+		{"one\ntwo", `API returned status code 400`},
+		{`null`, `API returned status code 400`},
+		{``, `API returned status code 400`},
+		{strings.Repeat("a", 513), `API returned status code 400`},
+	} {
+		if got := messageOfResponse(400, row[0], nil); got != row[1] {
+			t.Errorf("body %q: got %q, want %q", row[0], got, row[1])
+		}
+	}
+}
+
+// bhv: errors211
+func TestApiException_AMessageTakenFromAResponseIsOneLineAndIsCutAtAFixedSize(t *testing.T) {
+	t.Parallel()
+	for words, want := range map[string]string{
+		`a\n\t b`:                           "a b",
+		strings.Repeat("a", 512):            strings.Repeat("a", 512),
+		strings.Repeat("a", 600):            strings.Repeat("a", 512) + "...",
+		strings.Repeat("a", 511) + "\u00e9": strings.Repeat("a", 511) + "...",
+	} {
+		if got := messageOfResponse(400, `{"message":"`+words+`"}`, nil); got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
+	}
+}
+
+// bhv: errors213
+func TestApiException_AnErrorWithNoWordsFromTheServerTakesTheDescriptionOfItsResponse(t *testing.T) {
+	t.Parallel()
+	factories := map[string]apierrors.ErrorFactory{"404": apierrors.DescribedApiException("The thing does not exist")}
+	for body, want := range map[string]string{
+		"":                           "The thing does not exist",
+		"{}":                         "The thing does not exist",
+		"<html></html>":              "The thing does not exist",
+		`{"message":"server words"}`: "server words",
+	} {
+		if got := messageOfResponse(404, body, factories); got != want {
+			t.Errorf("body %q: got %q, want %q", body, got, want)
+		}
+	}
+	failure := apierrors.FromResponseWith("GET", "/x", 404, apierrors.NewResponseHeaders(nil), "", factories)
+	if _, ok := failure.(*apierrors.NotFoundException); !ok {
+		t.Errorf("expected the status error, got %T", failure)
+	}
+}
+
+// bhv: errors212
+func TestApiException_TheMemberADeclaredErrorSchemaMarksAsItsMessageIsReadFirst(t *testing.T) {
+	t.Parallel()
+	factories := map[string]apierrors.ErrorFactory{"default": apierrors.NewNotImplementedModelExceptionFromResponse}
+	for _, title := range []string{`"other"`, "7"} {
+		body := `{"title":` + title + `,"reason":"marked words"}`
+		if got := messageOfResponse(501, body, factories); got != "marked words" {
+			t.Errorf("body %q: got %q", body, got)
+		}
+	}
+}
+
 // bhv: errors204
 func TestApiException_ABodyThatDoesNotMatchItsDeclaredErrorSchemaKeepsTheRawBodyAndACause(t *testing.T) {
 	t.Parallel()
@@ -1925,12 +2017,12 @@ func TestApiException_WhenARenderedMessageTruncatesAResponseBodyItStatesHowManyB
 	}
 }
 
-// An OAuth2 server error names both its HTTP status and its OAuth error code.
+// An OAuth2 server error keeps both its HTTP status and its OAuth error code.
 // bhv: misc286
-func TestApiException_AnOAuthServerErrorMessageNamesBothItsHTTPStatusAndItsOAuthErrorCode(t *testing.T) {
+func TestApiException_AnOAuthServerErrorKeepsBothItsHTTPStatusAndItsOAuthErrorCode(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewOAuth2ServerException(401, "invalid_client", "", "", "{}")
-	if msg := err.Error(); !strings.Contains(msg, "401") || !strings.Contains(msg, "invalid_client") {
-		t.Errorf("expected the status and the error code in the message, got %q", msg)
+	if err.StatusCode() != 401 || err.Code() != "invalid_client" {
+		t.Errorf("expected the status and the error code, got %d and %q", err.StatusCode(), err.Code())
 	}
 }

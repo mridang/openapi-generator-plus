@@ -600,7 +600,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("apiKeyHeader", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "400", com.example.petstore.errors.ApiException.describedFactory("Invalid input"))),
         "addPet",
         "/pet",
         callRawQuery,
@@ -733,7 +735,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "addPetLabel",
         "/pet/{petId}/label",
         callRawQuery,
@@ -826,7 +830,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "addPetLabel_form",
         "/pet/{petId}/label",
         callRawQuery,
@@ -929,7 +935,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "addPetPhotos",
         "/pet/{petId}/photos",
         callRawQuery,
@@ -1681,7 +1689,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
             "machineAuth"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "400",
+                com.example.petstore.errors.ApiException.describedFactory("Invalid pet value"))),
         "deletePet",
         "/pet/{petId}",
         callRawQuery,
@@ -1819,7 +1830,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404",
+                com.example.petstore.errors.ApiException.describedFactory("Document not found"))),
         "downloadPetDocument",
         "/pet/{petId}/documents/{documentId}",
         callRawQuery,
@@ -2093,7 +2107,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "400",
+                com.example.petstore.errors.ApiException.describedFactory("Invalid status value"))),
         "findPetsByStatus",
         "/pet/findByStatus",
         callRawQuery,
@@ -2564,7 +2581,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "getPetAvatar",
         "/pet/{petId}/avatar",
         callRawQuery,
@@ -2687,7 +2706,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "getPetAvatarThumbnail",
         "/pet/{petId}/avatar/thumbnail",
         callRawQuery,
@@ -2900,7 +2921,12 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "400",
+                com.example.petstore.errors.ApiException.describedFactory("Invalid ID supplied")),
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "getPetById",
         "/pet/{petId}",
         callRawQuery,
@@ -3261,7 +3287,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "getPetPassport",
         "/pet/{petId}/passport",
         callRawQuery,
@@ -3403,7 +3431,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404",
+                com.example.petstore.errors.ApiException.describedFactory("Photo not found"))),
         "getPetPhoto",
         "/pet/{petId}/photos/{photoId}",
         callRawQuery,
@@ -3539,7 +3570,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404",
+                com.example.petstore.errors.ApiException.describedFactory("Photo not found"))),
         "getPetPhoto_jpeg",
         "/pet/{petId}/photos/{photoId}",
         callRawQuery,
@@ -3675,7 +3709,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404",
+                com.example.petstore.errors.ApiException.describedFactory("Photo not found"))),
         "getPetPhoto_png",
         "/pet/{petId}/photos/{photoId}",
         callRawQuery,
@@ -3821,7 +3858,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "getPetSummary",
         "/pet/{petId}/summary/{asOf}",
         callRawQuery,
@@ -6111,7 +6150,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
             java.util.Map.of("machineAuth", java.util.List.of("pets:read")), "machineAuth"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "readPetAsMachine",
         "/pet/{petId}/machine-read",
         callRawQuery,
@@ -6515,7 +6556,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "schedulePetReminder",
         "/pet/{petId}/reminder",
         callRawQuery,
@@ -6806,7 +6849,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "setPetAvatar",
         "/pet/{petId}/avatar",
         callRawQuery,
@@ -6939,7 +6984,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "setPetAvatar_jpeg",
         "/pet/{petId}/avatar",
         callRawQuery,
@@ -7072,7 +7119,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "setPetAvatar_png",
         "/pet/{petId}/avatar",
         callRawQuery,
@@ -7215,7 +7264,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "setPetAvatarThumbnail",
         "/pet/{petId}/avatar/thumbnail",
         callRawQuery,
@@ -7359,7 +7410,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "setPetPreferences",
         "/pet/{petId}/preferences",
         callRawQuery,
@@ -7497,7 +7550,12 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "400",
+                com.example.petstore.errors.ApiException.describedFactory("Invalid ID supplied")),
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "updatePet",
         "/pet/{petId}",
         callRawQuery,
@@ -7727,7 +7785,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "uploadPetCertificate",
         "/pet/{petId}/certificate",
         callRawQuery,
@@ -7849,7 +7909,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "uploadPetDocument",
         "/pet/{petId}/documents",
         callRawQuery,
@@ -7990,7 +8052,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "uploadPetDocument_octet",
         "/pet/{petId}/documents",
         callRawQuery,
@@ -8227,7 +8291,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
         resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
         callTimeout,
         callMaxRetries,
-        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
         "uploadPetScan",
         "/pet/{petId}/scan",
         callRawQuery,

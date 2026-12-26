@@ -1,5 +1,6 @@
 {{>api_info}}
 {{#dartTests}}
+import 'package:logging/logging.dart' as logging;
 import 'package:test/test.dart';
 import 'package:{{packageName}}/{{packageName}}.dart';
 
@@ -132,6 +133,84 @@ void main() {
       expect(reader.seen, equals({'X-One': '1'}));
     });
   });
+
+  group('LoggingCallHook', () {
+    test('the logging hook writes one debug record with the agreed fields', tags: ['logging001'], () {
+      final records = _logged(logging.Level.FINE);
+
+      expect(records.map((record) => record.level), equals([logging.Level.FINE]));
+      expect(
+        (records.single.object! as Map<String, Object>).keys.join(','),
+        equals('message,{{callLog.finishedFieldsText}}'),
+      );
+    });
+
+    test('no record of the logging hook holds a query string a header value or a credential', tags: ['logging002'], () {
+      final text = _logged(logging.Level.ALL).map((record) => record.message).join();
+
+      expect(text, isNot(contains('hidden-value')));
+    });
+
+    test('the logging hook writes one warning record for a retry', tags: ['logging003'], () {
+      final (logger, records) = _recordingLogger(logging.Level.FINE);
+      final observer = LoggingCallHook(logger).start(_info(), <String, String>{});
+
+      (observer as RetryObserver).retry(RetryInfo(
+        attempt: 1,
+        delay: const Duration(milliseconds: 500),
+        statusCode: 429,
+        error: null,
+      ));
+
+      expect(records.single.level, equals(logging.Level.WARNING));
+      final fields = records.single.object! as Map<String, Object>;
+      expect(
+        [
+          fields['{{callLog.retryReason}}'],
+          fields['{{callLog.retryAttempt}}'],
+          fields['{{callLog.retryDelay}}'],
+        ],
+        equals(['{{callLog.reasonRateLimit}}', 1, 0.5]),
+      );
+    });
+  });
+}
+
+/// A logger of its own with the records it is given, down to [lowest].
+(logging.Logger, List<logging.LogRecord>) _recordingLogger(logging.Level lowest) {
+  final logger = logging.Logger.detached('recording')..level = lowest;
+  final records = <logging.LogRecord>[];
+  logger.onRecord.listen(records.add);
+  return (logger, records);
+}
+
+/// The records of the logging hook around a failed call with a query string, a
+/// credential and a cookie.
+List<logging.LogRecord> _logged(logging.Level lowest) {
+  final (logger, records) = _recordingLogger(lowest);
+  final info = CallInfo.of(
+    operationId: 'getItem',
+    method: 'get',
+    urlTemplate: '/items/{id}',
+    target: 'https://api.example.com/items/7?key=hidden-value',
+    clock: const SystemClock(),
+  );
+  LoggingCallHook(logger).start(info, {
+    'Authorization': 'Bearer hidden-value',
+    'traceparent': '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01',
+  }).finish(CallOutcome(
+    statusCode: 404,
+    headers: ResponseHeaders.fromMap({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Length': '12',
+      'X-Request-Id': 'req-1',
+      'Set-Cookie': 'session=hidden-value',
+    }),
+    error: StateError('hidden-value'),
+    duration: const Duration(milliseconds: 250),
+    requestBodySize: 9,
+  ));
+  return records;
 }
 
 class _Reader implements CallHook {

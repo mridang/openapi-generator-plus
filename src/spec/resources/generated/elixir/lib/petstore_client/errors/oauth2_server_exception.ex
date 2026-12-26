@@ -17,7 +17,8 @@ defmodule PetstoreClient.Errors.OAuth2ServerException do
   `:description` and `:uri` are the optional human-readable description and a
   URL to a page describing the error. `:raw_body` preserves the original
   response payload for diagnostics when the body is not a well-formed OAuth2
-  error object.
+  error object. The message is the server's own words, such as `:description`,
+  by the rule of `PetstoreClient.Errors.ApiException`.
 
   Fields:
 
@@ -47,25 +48,19 @@ defmodule PetstoreClient.Errors.OAuth2ServerException do
     uri = Keyword.get(opts, :uri)
     raw_body = Keyword.get(opts, :raw_body, "")
 
-    message =
-      cond do
-        is_nil(code) ->
-          "Token request failed with status #{status_code}: #{raw_body}"
-
-        is_binary(description) ->
-          "Token request failed with status #{status_code}: #{code} -- #{description}"
-
-        true ->
-          "Token request failed with status #{status_code}: #{code}"
-      end
-
     %__MODULE__{
       status_code: status_code,
       code: code,
       description: description,
       uri: uri,
       raw_body: raw_body,
-      message: message
+      message:
+        PetstoreClient.Errors.ApiException.message_of(
+          status_code,
+          raw_body,
+          nil,
+          description || code
+        )
     }
   end
 end

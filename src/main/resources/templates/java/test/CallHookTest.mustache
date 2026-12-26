@@ -3,6 +3,7 @@
 package {{invokerPackage}};
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -17,6 +18,10 @@ import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.slf4j.event.Level;
+import org.slf4j.event.LoggingEvent;
+import org.slf4j.helpers.LegacyAbstractLogger;
+import org.slf4j.spi.LoggingEventAware;
 
 class CallHookTest {
 
@@ -127,6 +132,126 @@ class CallHookTest {
         assertEquals(List.of(new CallOutcome(0, null, refused, Duration.ZERO)), outcomes);
     }
 
+    /** A SLF4J logger that keeps the events it is given. */
+    private static final class RecordingLogger extends LegacyAbstractLogger implements LoggingEventAware {
+        private static final long serialVersionUID = 1L;
 
+        private final transient List<LoggingEvent> events = new ArrayList<>();
+        private final Level lowest;
 
+        RecordingLogger(Level lowest) {
+            this.lowest = lowest;
+        }
+
+        /** Each event as its message and pairs, in the order given. */
+        List<Map<String, Object>> records() {
+            return events.stream()
+                    .map(event -> {
+                        final Map<String, Object> pairs = new java.util.LinkedHashMap<>();
+                        event.getKeyValuePairs().forEach(pair -> pairs.put(pair.key, pair.value));
+                        return pairs;
+                    })
+                    .toList();
+        }
+
+        @Override
+        public void log(LoggingEvent event) {
+            events.add(event);
+        }
+
+        @Override
+        public boolean isTraceEnabled() {
+            return lowest == Level.TRACE;
+        }
+
+        @Override
+        public boolean isDebugEnabled() {
+            return true;
+        }
+
+        @Override
+        public boolean isInfoEnabled() {
+            return true;
+        }
+
+        @Override
+        public boolean isWarnEnabled() {
+            return true;
+        }
+
+        @Override
+        public boolean isErrorEnabled() {
+            return true;
+        }
+
+        @Override
+        protected String getFullyQualifiedCallerName() {
+            return "";
+        }
+
+        @Override
+        protected void handleNormalizedLoggingCall(
+                Level level, org.slf4j.Marker marker, String message, Object[] arguments, Throwable failure) {
+            throw new AssertionError("the hook writes events, not formatted text");
+        }
+    }
+
+    /** Runs the logging hook around a failed call with a query string, a credential and a cookie. */
+    private static RecordingLogger logged(Level lowest) {
+        RecordingLogger logger = new RecordingLogger(lowest);
+        CallInfo call = new CallInfo(
+                "getItem", "GET", "/items/{id}", "http://localhost/items/7?key=hidden-value", "localhost");
+        Map<String, String> headers = new HashMap<>(Map.of(
+                "Authorization", "Bearer hidden-value",
+                "traceparent", "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"));
+        CallObserver observer = LoggingCallHook.create(logger).start(call, headers);
+        observer.finish(new CallOutcome(
+                404,
+                ApiHttpResponse.ResponseHeaders.ofSingle(Map.of(
+                        "Content-Type", "application/json; charset=utf-8",
+                        "Content-Length", "12",
+                        "X-Request-Id", "req-1",
+                        "Set-Cookie", "session=hidden-value")),
+                new IllegalStateException("hidden-value"),
+                Duration.ofMillis(250),
+                9L));
+        return logger;
+    }
+
+    @Test
+    @Tag("logging001")
+    @DisplayName("the logging hook writes one debug record with the agreed fields")
+    void theLoggingHookWritesOneDebugRecordWithTheAgreedFields() {
+        RecordingLogger logger = logged(Level.DEBUG);
+
+        assertEquals(List.of(Level.DEBUG), logger.events.stream().map(LoggingEvent::getLevel).toList());
+        assertEquals("{{callLog.finishedFieldsText}}", String.join(",", logger.records().get(0).keySet()));
+    }
+
+    @Test
+    @Tag("logging002")
+    @DisplayName("no record of the logging hook holds a query string a header value or a credential")
+    void noRecordOfTheLoggingHookHoldsAQueryStringAHeaderValueOrACredential() {
+        assertFalse(logged(Level.TRACE).records().toString().contains("hidden-value"));
+    }
+
+    @Test
+    @Tag("logging003")
+    @DisplayName("the logging hook writes one warning record for a retry")
+    void theLoggingHookWritesOneWarningRecordForARetry() {
+        RecordingLogger logger = new RecordingLogger(Level.DEBUG);
+
+        LoggingCallHook.create(logger)
+                .start(INFO, new HashMap<>())
+                .retry(new RetryInfo(1, Duration.ofMillis(500), 429, null));
+
+        Map<String, Object> pairs = logger.records().get(0);
+        assertEquals(Level.WARN, logger.events.get(0).getLevel());
+        assertEquals(
+                List.of("{{callLog.reasonRateLimit}}", 1, 0.5),
+                List.of(
+                        pairs.get("{{callLog.retryReason}}"),
+                        pairs.get("{{callLog.retryAttempt}}"),
+                        pairs.get("{{callLog.retryDelay}}")));
+    }
 }
