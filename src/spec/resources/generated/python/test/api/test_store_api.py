@@ -2,10 +2,9 @@
 
 import datetime as dt
 import pytest
-import threading
 from datetime import datetime, timezone
 from urllib.parse import parse_qs, urlsplit
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import BaseHTTPRequestHandler
 from typing import Any, Dict
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.secret_string import SecretString
@@ -75,9 +74,9 @@ class TestStoreApi:
 
     @pytest.mark.bhv("misc013")
     async def test_an_operation_with_no_parameters_can_be_called_with_no_argument_and_returns_its_result(
-        self,
+        self, mount: Any
     ) -> None:
-        api, _ = _create_mock_server(200, "application/json", '{"available":3}')
+        api = _create_mock_server(mount, 200, "application/json", '{"available":3}')
         assert await api.get_inventory() == {"available": 3}
 
     @pytest.mark.bhv("operations117")
@@ -213,8 +212,8 @@ class _RecordingApiClient:
 
 
 def _create_mock_server(
-    status: int, content_type: str, body: str
-) -> tuple[StoreApi, HTTPServer]:
+    mount: Any, status: int, content_type: str, body: str
+) -> StoreApi:
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
             self.send_response(status)
@@ -223,6 +222,8 @@ def _create_mock_server(
             self.wfile.write(body.encode("utf-8"))
 
         def do_POST(self) -> None:
+            # The body is read first: a close with it unread can reset the connection under the client.
+            self.rfile.read(int(self.headers.get("Content-Length", 0)))
             self.do_GET()
 
         def do_DELETE(self) -> None:
@@ -231,18 +232,14 @@ def _create_mock_server(
         def log_message(self, format: str, *args: object) -> None:
             pass
 
-    server = HTTPServer(("127.0.0.1", 0), Handler)
-    port = server.server_address[1]
-    thread = threading.Thread(target=server.handle_request)
-    thread.daemon = True
-    thread.start()
+    base_url = mount(Handler)
 
-    config = Configuration.builder().base_url(f"http://127.0.0.1:{port}").build()
+    config = Configuration.builder().base_url(base_url).build()
     api = StoreApi(
         api_client=DefaultApiClient(TransportOptions.builder().max_retries(0).build()),
         config=config,
     )
-    return api, server
+    return api
 
 
 class TestStoreApiSuccessBodies:
@@ -250,14 +247,17 @@ class TestStoreApiSuccessBodies:
 
     @pytest.mark.bhv("serialization861")
     async def test_a_binary_success_body_beside_a_json_one_is_the_bytes_member_of_the_union(
-        self,
+        self, mount: Any
     ) -> None:
         for status in (200, 203):
-            api, _ = _create_mock_server(status, "application/octet-stream", "shelf")
+            api = _create_mock_server(
+                mount, status, "application/octet-stream", "shelf"
+            )
             assert (await api.export_shelves()).actual_instance == b"shelf"
 
         for status in (202, 203):
-            api, _ = _create_mock_server(
+            api = _create_mock_server(
+                mount,
                 status,
                 "application/json",
                 '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}',
@@ -269,7 +269,7 @@ class TestStoreApiSuccessBodies:
 class _Unavailable:
     """A local server that answers 503 to every request and counts them."""
 
-    def __init__(self) -> None:
+    def __init__(self, mount: Any) -> None:
         self.hits = 0
         owner = self
 
@@ -287,56 +287,47 @@ class _Unavailable:
             def log_message(self, format: str, *args: object) -> None:
                 pass
 
-        self._server = HTTPServer(("127.0.0.1", 0), Handler)
-        self.url = f"http://127.0.0.1:{self._server.server_address[1]}"
-        threading.Thread(target=self._server.serve_forever, daemon=True).start()
-
-    def __enter__(self) -> "_Unavailable":
-        return self
-
-    def __exit__(self, *exc: object) -> None:
-        self._server.shutdown()
-        self._server.server_close()
+        self.url = mount(Handler)
 
 
 class TestStoreApiRetries:
     @pytest.mark.bhv("retries976")
     async def test_an_operation_whose_document_turns_retries_off_is_sent_once_whatever_max_retries_and_should_retry_say(
-        self,
+        self, mount: Any
     ) -> None:
-        with _Unavailable() as server:
-            store = StoreApi(
-                api_client=DefaultApiClient(), config=Configuration(base_url=server.url)
-            )
+        server = _Unavailable(mount)
+        store = StoreApi(
+            api_client=DefaultApiClient(), config=Configuration(base_url=server.url)
+        )
 
-            with pytest.raises(ServerException):
-                await store.create_account(
-                    Account(username="u", password=SecretString("p")),
-                    CreateAccountOptions(
-                        max_retries=3, should_retry=lambda retry, by_default: True
-                    ),
-                )
+        with pytest.raises(ServerException):
+            await store.create_account(
+                Account(username="u", password=SecretString("p")),
+                CreateAccountOptions(
+                    max_retries=3, should_retry=lambda retry, by_default: True
+                ),
+            )
 
         assert server.hits == 1
 
     @pytest.mark.bhv("retries977")
     async def test_the_should_retry_of_the_per_call_options_decides_for_that_call_only(
-        self,
+        self, mount: Any
     ) -> None:
-        with _Unavailable() as server:
-            store = StoreApi(
-                api_client=DefaultApiClient(), config=Configuration(base_url=server.url)
-            )
+        server = _Unavailable(mount)
+        store = StoreApi(
+            api_client=DefaultApiClient(), config=Configuration(base_url=server.url)
+        )
 
-            with pytest.raises(ServerException):
-                await store.get_by_swatch(
-                    Swatch.BLUE,
-                    GetBySwatchOptions(should_retry=lambda retry, by_default: False),
-                )
-            assert server.hits == 1
-            with pytest.raises(ServerException):
-                await store.get_by_swatch(Swatch.BLUE)
-            assert server.hits == 4
+        with pytest.raises(ServerException):
+            await store.get_by_swatch(
+                Swatch.BLUE,
+                GetBySwatchOptions(should_retry=lambda retry, by_default: False),
+            )
+        assert server.hits == 1
+        with pytest.raises(ServerException):
+            await store.get_by_swatch(Swatch.BLUE)
+        assert server.hits == 4
 
 
 class TestStoreApiErrorHandling:
@@ -344,20 +335,20 @@ class TestStoreApiErrorHandling:
 
     @pytest.mark.bhv("operations106")
     async def test_getting_an_order_that_is_not_found_raises_the_not_found_error(
-        self,
+        self, mount: Any
     ) -> None:
-        api, server = _create_mock_server(
-            404, "application/json", '{"message":"Order not found"}'
+        api = _create_mock_server(
+            mount, 404, "application/json", '{"message":"Order not found"}'
         )
         with pytest.raises(NotFoundException):
             await api.get_order_by_id(99999)
 
     @pytest.mark.bhv("operations118")
     async def test_placing_an_order_that_fails_with_a_server_error_raises_the_server_error(
-        self,
+        self, mount: Any
     ) -> None:
-        api, server = _create_mock_server(
-            500, "application/json", '{"message":"Internal server error"}'
+        api = _create_mock_server(
+            mount, 500, "application/json", '{"message":"Internal server error"}'
         )
         order = Order(
             id=1, petId=12345, quantity=1, status=OrderStatusEnum.PLACED, complete=False
@@ -367,10 +358,10 @@ class TestStoreApiErrorHandling:
 
     @pytest.mark.bhv("operations100")
     async def test_deleting_an_order_that_is_not_found_raises_the_not_found_error(
-        self,
+        self, mount: Any
     ) -> None:
-        api, server = _create_mock_server(
-            404, "application/json", '{"message":"Order not found"}'
+        api = _create_mock_server(
+            mount, 404, "application/json", '{"message":"Order not found"}'
         )
         with pytest.raises(NotFoundException):
             await api.delete_order(99999)
@@ -389,10 +380,10 @@ class TestStoreApiErrorHandling:
     )
     @pytest.mark.bhv("operations110")
     async def test_get_order_by_id_picks_the_status_specific_error_class_for_each_typed_status_route(
-        self, status: int, error_class: type
+        self, status: int, error_class: type, mount: Any
     ) -> None:
-        api, _ = _create_mock_server(
-            status, "application/json", '{"message":"refused"}'
+        api = _create_mock_server(
+            mount, status, "application/json", '{"message":"refused"}'
         )
         with pytest.raises(OpenAPIException) as exc_info:
             await api.get_order_by_id(1)
@@ -412,10 +403,10 @@ class TestStoreApiErrorHandling:
     )
     @pytest.mark.bhv("operations138")
     async def test_an_error_response_is_thrown_as_the_exception_class_for_its_status_through_the_typed_routes(
-        self, status: int, error_class: type
+        self, status: int, error_class: type, mount: Any
     ) -> None:
-        api, _ = _create_mock_server(
-            status, "application/json", '{"message":"refused"}'
+        api = _create_mock_server(
+            mount, status, "application/json", '{"message":"refused"}'
         )
         with pytest.raises(OpenAPIException) as exc_info:
             await api.delete_order(1)
@@ -423,27 +414,27 @@ class TestStoreApiErrorHandling:
 
     @pytest.mark.bhv("operations127")
     async def test_a_malformed_2xx_body_fails_with_a_serialization_error_instead_of_returning_the_raw_string(
-        self,
+        self, mount: Any
     ) -> None:
-        api, _ = _create_mock_server(200, "application/json", '{"id":1,"name":')
+        api = _create_mock_server(mount, 200, "application/json", '{"id":1,"name":')
         with pytest.raises(SerializationException):
             await api.get_order_by_id(1)
 
     @pytest.mark.bhv("operations130")
     async def test_a_malformed_2xx_json_body_propagates_the_deserialization_error(
-        self,
+        self, mount: Any
     ) -> None:
-        api, _ = _create_mock_server(200, "application/json", "{ not json")
+        api = _create_mock_server(mount, 200, "application/json", "{ not json")
         with pytest.raises(SerializationException):
             await api.get_inventory()
 
     @pytest.mark.bhv("operations136")
     async def test_a_bare_json_null_body_from_a_model_operation_raises_an_api_error_naming_the_operation(
-        self,
+        self, mount: Any
     ) -> None:
         from petstore_client.errors import ApiException
 
-        api, _ = _create_mock_server(200, "application/json", "null")
+        api = _create_mock_server(mount, 200, "application/json", "null")
         with pytest.raises(ApiException) as exc_info:
             await api.get_order_by_id(1)
         assert "Expected a response body for get_order_by_id but received none" in str(
@@ -452,9 +443,9 @@ class TestStoreApiErrorHandling:
 
     @pytest.mark.bhv("misc006")
     async def test_a_bare_null_body_through_the_with_http_info_variant_has_no_data_and_keeps_the_raw_body(
-        self,
+        self, mount: Any
     ) -> None:
-        api, _ = _create_mock_server(200, "application/json", "null")
+        api = _create_mock_server(mount, 200, "application/json", "null")
         result = await api.get_order_by_id_with_http_info(1)
         assert result.data is None
         assert result.raw_body == "null"
@@ -466,10 +457,10 @@ class TestStoreApiNestedContainer:
 
     @pytest.mark.bhv("operations101")
     async def test_get_grouped_categories_deserializes_nested_leaves_to_typed_models(
-        self,
+        self, mount: Any
     ) -> None:
         body = '[{"a":{"id":1,"name":"Dogs"}},{"b":{"id":2,"name":"Cats"}}]'
-        api, server = _create_mock_server(200, "application/json", body)
+        api = _create_mock_server(mount, 200, "application/json", body)
 
         result = await api.get_grouped_categories()
 
@@ -479,7 +470,7 @@ class TestStoreApiNestedContainer:
 
 
 def _recording_server(
-    reply: str, content_type: str = "application/json"
+    mount: Any, reply: str, content_type: str = "application/json"
 ) -> tuple[StoreApi, dict[str, Any]]:
     seen: dict[str, Any] = {}
 
@@ -506,12 +497,8 @@ def _recording_server(
         def log_message(self, format: str, *args: object) -> None:
             pass
 
-    server = HTTPServer(("127.0.0.1", 0), Handler)
-    port = server.server_address[1]
-    thread = threading.Thread(target=server.handle_request)
-    thread.daemon = True
-    thread.start()
-    config = Configuration.builder().base_url(f"http://127.0.0.1:{port}").build()
+    base_url = mount(Handler)
+    config = Configuration.builder().base_url(base_url).build()
     return StoreApi(config=config), seen
 
 
@@ -521,11 +508,11 @@ class TestStoreApiFixtureOperations:
 
     @pytest.mark.bhv("operations124")
     async def test_get_order_by_tracking_id_puts_the_lowercase_uuid_in_the_path(
-        self,
+        self, mount: Any
     ) -> None:
         import uuid
 
-        api, seen = _recording_server('{"id":1}')
+        api, seen = _recording_server(mount, '{"id":1}')
 
         await api.get_order_by_tracking_id(
             uuid.UUID("E621E1F8-C36C-495A-93FC-0C247A3E6E5F"),
@@ -542,11 +529,11 @@ class TestStoreApiFixtureOperations:
 
     @pytest.mark.bhv("operations098")
     async def test_create_account_sends_the_write_only_password_and_decodes_the_read_only_id(
-        self,
+        self, mount: Any
     ) -> None:
         import json
 
-        api, seen = _recording_server('{"id":7,"username":"u"}')
+        api, seen = _recording_server(mount, '{"id":7,"username":"u"}')
 
         account = await api.create_account(
             Account(username="u", password=SecretString("p"))
@@ -560,9 +547,9 @@ class TestStoreApiFixtureOperations:
 
     @pytest.mark.bhv("operations129")
     async def test_a_200_response_from_reserve_stock_decodes_as_the_existing_reservation(
-        self,
+        self, mount: Any
     ) -> None:
-        api, _ = _recording_server('{"reservationId":31,"quantity":4}')
+        api, _ = _recording_server(mount, '{"reservationId":31,"quantity":4}')
 
         result = await api.reserve_stock()
 
@@ -571,10 +558,10 @@ class TestStoreApiFixtureOperations:
 
     @pytest.mark.bhv("operations154")
     async def test_a_response_body_is_checked_only_against_the_schema_of_its_own_status_code(
-        self,
+        self, mount: Any
     ) -> None:
-        api, _ = _create_mock_server(
-            201, "application/json", '{"reservationId":31,"quantity":4}'
+        api = _create_mock_server(
+            mount, 201, "application/json", '{"reservationId":31,"quantity":4}'
         )
 
         with pytest.raises(SerializationException):
@@ -610,40 +597,44 @@ class TestStoreApiFixtureOperations:
 
     @pytest.mark.bhv("operations153")
     async def test_an_operation_with_no_chosen_server_is_sent_to_the_client_base_url(
-        self,
+        self, mount: Any
     ) -> None:
-        api, seen = _recording_server('{"id":1}')
+        api, seen = _recording_server(mount, '{"id":1}')
 
         await api.get_order_by_id(1)
 
         assert seen["path"] == "/store/order/1"
 
     @pytest.mark.bhv("operations113")
-    async def test_get_swatch_decodes_a_bare_enum(self) -> None:
-        api, _ = _recording_server('"green"')
+    async def test_get_swatch_decodes_a_bare_enum(self, mount: Any) -> None:
+        api, _ = _recording_server(mount, '"green"')
 
         assert await api.get_swatch() == Swatch.GREEN
 
     @pytest.mark.bhv("operations114")
-    async def test_get_swatch_groups_decodes_enum_leaves_into_swatch(self) -> None:
-        api, _ = _recording_server('[{"a":"red"},{"b":"blue"}]')
+    async def test_get_swatch_groups_decodes_enum_leaves_into_swatch(
+        self, mount: Any
+    ) -> None:
+        api, _ = _recording_server(mount, '[{"a":"red"},{"b":"blue"}]')
 
         assert await api.get_swatch_groups() == [{"a": Swatch.RED}, {"b": Swatch.BLUE}]
 
     @pytest.mark.bhv("operations115")
     async def test_get_timestamp_groups_decodes_date_time_leaves_into_date(
-        self,
+        self, mount: Any
     ) -> None:
-        api, _ = _recording_server('[{"at":"2024-01-02T03:04:05.000+00:00"}]')
+        api, _ = _recording_server(mount, '[{"at":"2024-01-02T03:04:05.000+00:00"}]')
 
         result = await api.get_timestamp_groups()
 
         assert result[0]["at"] == datetime(2024, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
 
     @pytest.mark.bhv("operations108")
-    async def test_get_department_decodes_the_mutually_recursive_models(self) -> None:
+    async def test_get_department_decodes_the_mutually_recursive_models(
+        self, mount: Any
+    ) -> None:
         body = '{"name":"d","lead":{"name":"e","department":{"name":"d2"}}}'
-        api, _ = _recording_server(body)
+        api, _ = _recording_server(mount, body)
 
         department = await api.get_department()
 
@@ -653,9 +644,9 @@ class TestStoreApiFixtureOperations:
         assert department.lead.department.name == "d2"
 
     @pytest.mark.bhv("operations116")
-    async def test_get_tree_decodes_the_self_recursive_model(self) -> None:
+    async def test_get_tree_decodes_the_self_recursive_model(self, mount: Any) -> None:
         api, _ = _recording_server(
-            '{"value":"a","child":{"value":"b","child":{"value":"c"}}}'
+            mount, '{"value":"a","child":{"value":"b","child":{"value":"c"}}}'
         )
 
         tree = await api.get_tree()
@@ -666,11 +657,11 @@ class TestStoreApiFixtureOperations:
 
     @pytest.mark.bhv("operations123")
     async def test_get_defaults_applies_the_schema_defaults_to_missing_fields(
-        self,
+        self, mount: Any
     ) -> None:
         from decimal import Decimal
 
-        api, _ = _recording_server("{}")
+        api, _ = _recording_server(mount, "{}")
 
         defaults = await api.get_defaults()
 
@@ -683,9 +674,9 @@ class TestStoreApiFixtureOperations:
 
     @pytest.mark.bhv("operations112")
     async def test_get_stock_item_decodes_the_int_enum_and_the_nested_arrays(
-        self,
+        self, mount: Any
     ) -> None:
-        api, _ = _recording_server('{"priority":2,"matrix":[[1,2],[3]]}')
+        api, _ = _recording_server(mount, '{"priority":2,"matrix":[[1,2],[3]]}')
 
         item = await api.get_stock_item()
 
@@ -694,8 +685,10 @@ class TestStoreApiFixtureOperations:
         assert item.matrix == [[1, 2], [3]]
 
     @pytest.mark.bhv("operations109")
-    async def test_get_matrix_decodes_an_array_of_integer_arrays(self) -> None:
-        api, _ = _recording_server("[[1,2],[3]]")
+    async def test_get_matrix_decodes_an_array_of_integer_arrays(
+        self, mount: Any
+    ) -> None:
+        api, _ = _recording_server(mount, "[[1,2],[3]]")
 
         result = await api.get_matrix()
 
@@ -703,8 +696,11 @@ class TestStoreApiFixtureOperations:
         assert all(isinstance(number, int) for row in result for number in row)
 
     @pytest.mark.bhv("operations120")
-    async def test_reserve_stock_decodes_a_201_body_as_the_new_receipt(self) -> None:
-        api, _ = _create_mock_server(
+    async def test_reserve_stock_decodes_a_201_body_as_the_new_receipt(
+        self, mount: Any
+    ) -> None:
+        api = _create_mock_server(
+            mount,
             201,
             "application/json",
             '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}',
@@ -717,9 +713,10 @@ class TestStoreApiFixtureOperations:
 
     @pytest.mark.bhv("misc114")
     async def test_a_success_response_is_decoded_by_the_decoder_for_the_status_code_actually_received(
-        self,
+        self, mount: Any
     ) -> None:
-        api, _ = _create_mock_server(
+        api = _create_mock_server(
+            mount,
             201,
             "application/json",
             '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}',
@@ -732,10 +729,10 @@ class TestStoreApiFixtureOperations:
 
     @pytest.mark.bhv("misc048")
     async def test_a_success_status_no_declared_response_names_decodes_as_the_operations_union_return_type(
-        self,
+        self, mount: Any
     ) -> None:
-        api, _ = _create_mock_server(
-            202, "application/json", '{"reservationId":7,"quantity":2}'
+        api = _create_mock_server(
+            mount, 202, "application/json", '{"reservationId":7,"quantity":2}'
         )
 
         result = await api.reserve_stock()
@@ -745,9 +742,9 @@ class TestStoreApiFixtureOperations:
 
     @pytest.mark.bhv("operations122")
     async def test_get_by_swatch_sends_the_enum_wire_value_in_the_path_query_and_header(
-        self,
+        self, mount: Any
     ) -> None:
-        api, seen = _recording_server('{"id":1,"name":"echo"}')
+        api, seen = _recording_server(mount, '{"id":1,"name":"echo"}')
 
         await api.get_by_swatch(
             Swatch.RED,
@@ -760,7 +757,7 @@ class TestStoreApiFixtureOperations:
         assert seen["headers"]["preferred-swatch"] == "blue"
 
 
-def _capture_server() -> tuple[StoreApi, dict[str, Any]]:
+def _capture_server(mount: Any) -> tuple[StoreApi, dict[str, Any]]:
     seen: dict[str, Any] = {}
 
     class Handler(BaseHTTPRequestHandler):
@@ -775,12 +772,8 @@ def _capture_server() -> tuple[StoreApi, dict[str, Any]]:
         def log_message(self, format: str, *args: object) -> None:
             pass
 
-    server = HTTPServer(("127.0.0.1", 0), Handler)
-    port = server.server_address[1]
-    thread = threading.Thread(target=server.handle_request)
-    thread.daemon = True
-    thread.start()
-    config = Configuration.builder().base_url(f"http://127.0.0.1:{port}").build()
+    base_url = mount(Handler)
+    config = Configuration.builder().base_url(base_url).build()
     return StoreApi(config=config), seen
 
 
@@ -790,9 +783,9 @@ class TestStoreApiContentParameters:
 
     @pytest.mark.bhv("operations155")
     async def test_an_operation_sends_its_query_parameters_in_the_order_the_specification_declares_them(
-        self,
+        self, mount: Any
     ) -> None:
-        api, seen = _recording_server("[]")
+        api, seen = _recording_server(mount, "[]")
 
         await api.search_store(SearchStoreOptions(labels={"red"}, at=dt.time(10, 30)))
 
@@ -800,9 +793,9 @@ class TestStoreApiContentParameters:
 
     @pytest.mark.bhv("operations097")
     async def test_content_json_query_param_is_the_object_serializer_output(
-        self,
+        self, mount: Any
     ) -> None:
-        api, seen = _capture_server()
+        api, seen = _capture_server(mount)
         photo = PhotoMetadata(
             caption="a<b>&c",
             takenAt=datetime(2024, 1, 2, 3, 4, 5, tzinfo=timezone.utc),
@@ -818,9 +811,9 @@ class TestStoreApiContentParameters:
 
     @pytest.mark.bhv("operations121")
     async def test_search_store_sends_the_content_header_x_filter_as_the_object_serializer_json(
-        self,
+        self, mount: Any
     ) -> None:
-        api, seen = _capture_server()
+        api, seen = _capture_server(mount)
 
         await api.search_store(SearchStoreOptions(x_filter={"k": "v"}))
 
@@ -828,9 +821,9 @@ class TestStoreApiContentParameters:
 
     @pytest.mark.bhv("serialization009")
     async def test_a_value_that_cannot_be_serialized_raises_the_serialization_error_before_any_output_is_produced(
-        self,
+        self, mount: Any
     ) -> None:
-        api, seen = _capture_server()
+        api, seen = _capture_server(mount)
 
         with pytest.raises(SerializationException):
             await api.search_store(SearchStoreOptions(x_filter={"k": float("nan")}))  # type: ignore[dict-item]
@@ -839,9 +832,9 @@ class TestStoreApiContentParameters:
 
     @pytest.mark.bhv("operations139")
     async def test_a_time_query_parameter_keeps_its_fractional_seconds_when_non_zero(
-        self,
+        self, mount: Any
     ) -> None:
-        api, seen = _capture_server()
+        api, seen = _capture_server(mount)
 
         await api.search_store(SearchStoreOptions(at=dt.time(10, 30, 0, 123456)))
 
@@ -849,9 +842,9 @@ class TestStoreApiContentParameters:
 
     @pytest.mark.bhv("operations107")
     async def test_get_by_swatch_omits_the_optional_query_parameter_and_header_when_they_are_not_set(
-        self,
+        self, mount: Any
     ) -> None:
-        api, seen = _capture_server()
+        api, seen = _capture_server(mount)
 
         await api.search_store(SearchStoreOptions(at=dt.time(10, 30, 0)))
 
@@ -859,9 +852,9 @@ class TestStoreApiContentParameters:
 
     @pytest.mark.bhv("operations128")
     async def test_a_content_query_parameter_that_cannot_be_serialized_raises_a_serialization_error_sending_nothing(
-        self,
+        self, mount: Any
     ) -> None:
-        api, seen = _capture_server()
+        api, seen = _capture_server(mount)
         photo = PhotoMetadata(location=PhotoMetadataLocation(lat=float("nan")))
 
         with pytest.raises(SerializationException):

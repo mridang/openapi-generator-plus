@@ -79,18 +79,59 @@ const config = Configuration.builder()
   .build();
 const api = new PetApi(undefined, config);
 
-describe("PetApi", () => {
-  beforeAll(async () => {
-    for (let i = 0; i < 5; i++) {
-      try {
-        await fetch(baseUrl, { method: "GET" });
-        return;
-      } catch {
-        await new Promise((resolve) => setTimeout(resolve, 500));
-      }
+/* One HTTP server for the whole file. A test mounts its handler under a path of its own, and the
+ * handler sees the request target without it, so no test opens a port or gives one back. */
+const mounts = new Map<string, http.RequestListener>();
+let mountCount = 0;
+let mountUrl: string;
+
+/** Serves `handler` until the test ends and returns the base URL it answers under. */
+function mount(handler: http.RequestListener): string {
+  const name = `mount-${++mountCount}`;
+  mounts.set(name, handler);
+  return `${mountUrl}/${name}`;
+}
+
+/** Hands a request to the handler that owns its first path segment, and says whether there is one. */
+function serveMount(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+): boolean {
+  const [, name = "", rest = ""] = /^\/([^/?]*)(.*)$/.exec(req.url ?? "") ?? [];
+  const handler = mounts.get(name);
+  if (handler === undefined) {
+    return false;
+  }
+  req.url = rest.startsWith("/") ? rest : `/${rest}`;
+  handler(req, res);
+  return true;
+}
+
+afterEach(() => {
+  mounts.clear();
+});
+
+let mountServer: http.Server;
+
+beforeAll(async () => {
+  mountServer = http.createServer((req, res) => {
+    if (!serveMount(req, res)) {
+      res.writeHead(404);
+      res.end();
     }
   });
+  await new Promise<void>((resolve) =>
+    mountServer.listen(0, "127.0.0.1", resolve),
+  );
+  mountUrl = `http://127.0.0.1:${(mountServer.address() as { port: number }).port}`;
+});
 
+afterAll(async () => {
+  mountServer.closeAllConnections();
+  await new Promise<void>((resolve) => mountServer.close(() => resolve()));
+});
+
+describe("PetApi", () => {
   // bhv: operations022
   test("adding a pet sends the pet and returns the stored pet", async () => {
     const pet = new Pet({
@@ -545,29 +586,21 @@ describe("PetApi", () => {
       },
     });
     const received: Buffer[] = [];
-    const server = http.createServer((request, response) => {
+    const serverUrl = mount((request, response) => {
       request.on("data", (chunk: Buffer) => received.push(chunk));
       request.on("end", () => {
         response.writeHead(200, { "Content-Type": "application/json" });
         response.end('{"code":200,"type":"","message":"ok"}');
       });
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", () => resolve()),
+    const streamingApi = new PetApi(
+      undefined,
+      Configuration.builder().baseUrl(serverUrl).build(),
     );
-    try {
-      const port = (server.address() as { port: number }).port;
-      const streamingApi = new PetApi(
-        undefined,
-        Configuration.builder().baseUrl(`http://127.0.0.1:${port}`).build(),
-      );
-      await streamingApi.attachPetFiles(1n, {
-        file: BodySource.once(stream),
-        caption: "hello",
-      });
-    } finally {
-      server.close();
-    }
+    await streamingApi.attachPetFiles(1n, {
+      file: BodySource.once(stream),
+      caption: "hello",
+    });
     const body = Buffer.concat(received);
     expect(body.includes(Buffer.from(file))).toBe(true);
     expect(body.toString("latin1")).toContain("hello");
@@ -594,42 +627,34 @@ describe("PetApi", () => {
   // bhv: operations068
   test("getPetTag serializes optional array query params as styled values", async () => {
     let capturedUrl: string | undefined;
-    const server = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       capturedUrl = req.url;
       res.writeHead(200, { "Content-Type": "application/json" });
       // A valid Pet (photoUrls is required) so the response deserializes and
       // the call returns normally; the assertion target is the captured URL.
       res.end('{"id":7,"name":"styled-tag","photoUrls":[]}');
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
-    );
-    try {
-      const addr = server.address() as { port: number };
-      const cfg = Configuration.builder()
-        .baseUrl(`http://127.0.0.1:${addr.port}`)
-        .defaultHeader("Authorization", "Bearer test-token")
-        .build();
-      const styledApi = new PetApi(undefined, cfg);
+    const cfg = Configuration.builder()
+      .baseUrl(serverUrl)
+      .defaultHeader("Authorization", "Bearer test-token")
+      .build();
+    const styledApi = new PetApi(undefined, cfg);
 
-      await styledApi.getPetTag(5n, "cute", {
-        colors: ["blue", "black"],
-        sizes: ["S", "M"],
-      });
+    await styledApi.getPetTag(5n, "cute", {
+      colors: ["blue", "black"],
+      sizes: ["S", "M"],
+    });
 
-      expect(capturedUrl).toBeDefined();
-      const decoded = decodeURIComponent(capturedUrl!);
-      // pipeDelimited (explode:false) -> blue|black ; spaceDelimited -> S M.
-      expect(decoded).toContain("colors=blue|black");
-      expect(decoded).toContain("sizes=S M");
-      // The values must NOT appear as a JS/array debug blob.
-      expect(capturedUrl).not.toContain("blue,black");
-      expect(decoded).not.toContain("[blue");
-      expect(decoded).not.toContain("blue black");
-      expect(decoded).not.toContain("[object Object]");
-    } finally {
-      server.close();
-    }
+    expect(capturedUrl).toBeDefined();
+    const decoded = decodeURIComponent(capturedUrl!);
+    // pipeDelimited (explode:false) -> blue|black ; spaceDelimited -> S M.
+    expect(decoded).toContain("colors=blue|black");
+    expect(decoded).toContain("sizes=S M");
+    // The values must NOT appear as a JS/array debug blob.
+    expect(capturedUrl).not.toContain("blue,black");
+    expect(decoded).not.toContain("[blue");
+    expect(decoded).not.toContain("blue black");
+    expect(decoded).not.toContain("[object Object]");
   });
 
   // date-only serialization: node types `format: date` as `Date` (same as
@@ -642,60 +667,55 @@ describe("PetApi", () => {
   test("date format query and header parameters serialize as YYYY MM DD", async () => {
     let capturedUrl: string | undefined;
     let capturedHeader: string | string[] | undefined;
-    const server = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       capturedUrl = req.url;
       capturedHeader = req.headers["report-date"];
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end("[]");
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
-    );
-    try {
-      const addr = server.address() as { port: number };
-      const cfg = Configuration.builder()
-        .baseUrl(`http://127.0.0.1:${addr.port}`)
-        .defaultHeader("Authorization", "Bearer test-token")
-        .build();
-      const dateApi = new PetApi(undefined, cfg);
+    const cfg = Configuration.builder()
+      .baseUrl(serverUrl)
+      .defaultHeader("Authorization", "Bearer test-token")
+      .build();
+    const dateApi = new PetApi(undefined, cfg);
 
-      await dateApi.findPetsByStatus({
-        status: PetStatusEnum.Available,
-        bornAfter: new Date(Date.UTC(2024, 0, 1, 13, 45, 30)),
-        reportDate: new Date(Date.UTC(2024, 0, 1, 13, 45, 30)),
-      });
+    await dateApi.findPetsByStatus({
+      status: PetStatusEnum.Available,
+      bornAfter: new Date(Date.UTC(2024, 0, 1, 13, 45, 30)),
+      reportDate: new Date(Date.UTC(2024, 0, 1, 13, 45, 30)),
+    });
 
-      expect(capturedUrl).toBeDefined();
-      const query = new URL(capturedUrl!, "http://localhost").searchParams;
-      expect(query.get("bornAfter")).toBe("2024-01-01");
-      expect(capturedHeader).toBe("2024-01-01");
-      // No time component may leak into either location.
-      expect(capturedUrl).not.toContain("T13");
-      expect(capturedUrl).not.toContain("00Z");
-      expect(String(capturedHeader)).not.toContain("T");
-    } finally {
-      server.close();
-    }
+    expect(capturedUrl).toBeDefined();
+    const query = new URL(capturedUrl!, "http://localhost").searchParams;
+    expect(query.get("bornAfter")).toBe("2024-01-01");
+    expect(capturedHeader).toBe("2024-01-01");
+    // No time component may leak into either location.
+    expect(capturedUrl).not.toContain("T13");
+    expect(capturedUrl).not.toContain("00Z");
+    expect(String(capturedHeader)).not.toContain("T");
   });
 
   // bhv: operations061
   test("getExternalPetInfo uses the per operation server", async () => {
     /* The operation's own server wins over the client's base URL: the
-     * client points at a closed port, the per-operation server at the mock. */
+     * client points at a host that does not exist, the per-operation server at the mock. */
     class MockServer extends GetExternalPetInfoServer {
       getUrl(): string {
         return baseUrl;
       }
     }
-    const closedPortApi = new PetApi(
+    const unreachableApi = new PetApi(
       undefined,
       Configuration.builder()
-        .baseUrl("http://127.0.0.1:1")
+        .baseUrl("http://api.invalid")
         .defaultHeader("Authorization", "Bearer test-token")
         .build(),
     );
 
-    const result = await closedPortApi.getExternalPetInfo(1n, new MockServer());
+    const result = await unreachableApi.getExternalPetInfo(
+      1n,
+      new MockServer(),
+    );
 
     expect(result).toBeDefined();
   });
@@ -822,59 +842,42 @@ function createMockServer(
   status: number,
   requestContentType: string,
   body: string,
-): Promise<{ api: PetApi; server: http.Server; close: () => void }> {
-  return new Promise((resolve) => {
-    const server = http.createServer((_req, res) => {
-      res.writeHead(status, { "Content-Type": requestContentType });
-      res.end(body);
-    });
-    server.listen(0, "127.0.0.1", () => {
-      const addr = server.address() as { port: number };
-      const mockConfig = Configuration.builder()
-        .baseUrl(`http://127.0.0.1:${addr.port}`)
-        .build();
-      const mockApi = new PetApi(
-        new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
-        mockConfig,
-      );
-      resolve({ api: mockApi, server, close: () => server.close() });
-    });
+): PetApi {
+  const serverUrl = mount((_req, res) => {
+    res.writeHead(status, { "Content-Type": requestContentType });
+    res.end(body);
   });
+  return new PetApi(
+    new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
+    Configuration.builder().baseUrl(serverUrl).build(),
+  );
 }
 
 describe("PetApi top-level byte responses", () => {
   // bhv: operations063
   test("getPetAvatarThumbnail rejects malformed base64 with a SerializationError", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       200,
       "application/json",
       '"!!not*base64??"',
     );
-    try {
-      await expect(mockApi.getPetAvatarThumbnail(1n)).rejects.toBeInstanceOf(
-        SerializationException,
-      );
-    } finally {
-      close();
-    }
+    await expect(mockApi.getPetAvatarThumbnail(1n)).rejects.toBeInstanceOf(
+      SerializationException,
+    );
   });
 });
 
 describe("PetApi", () => {
   // bhv: operations037
   test("error handling returns a not found error for a missing pet", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       404,
       "application/json",
       '{"message":"Pet not found"}',
     );
-    try {
-      await expect(mockApi.getPetById(99999n)).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
-    } finally {
-      close();
-    }
+    await expect(mockApi.getPetById(99999n)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   // bhv: misc212
@@ -883,32 +886,24 @@ describe("PetApi", () => {
       [404, NotFoundException],
       [500, InternalServerErrorException],
     ] as const) {
-      const { api: mockApi, close } = await createMockServer(
+      const mockApi = createMockServer(
         status,
         "application/json",
         '{"message":"failed"}',
       );
-      try {
-        await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(errorClass);
-      } finally {
-        close();
-      }
+      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(errorClass);
     }
   });
   // bhv: operations038
   test("error handling raises the server error for a failing pet call", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       500,
       "application/json",
       '{"message":"Internal server error"}',
     );
-    try {
-      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(
-        InternalServerErrorException,
-      );
-    } finally {
-      close();
-    }
+    await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(
+      InternalServerErrorException,
+    );
   });
 
   // bhv: operations138
@@ -940,43 +935,31 @@ describe("PetApi", () => {
 
   // bhv: operations034
   test("downloading a binary mock returns the bytes", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       200,
       "application/octet-stream",
       "FAKE_BINARY_DATA",
     );
-    try {
-      const result = await mockApi.getPetAvatar(1n);
-      const bytes: unknown = await result.readAll();
-      expect(bytes).toBeInstanceOf(Uint8Array);
-      expect(Buffer.isBuffer(bytes)).toBe(false);
-      expect(new TextDecoder().decode(bytes as Uint8Array)).toBe(
-        "FAKE_BINARY_DATA",
-      );
-    } finally {
-      close();
-    }
+    const result = await mockApi.getPetAvatar(1n);
+    const bytes: unknown = await result.readAll();
+    expect(bytes).toBeInstanceOf(Uint8Array);
+    expect(Buffer.isBuffer(bytes)).toBe(false);
+    expect(new TextDecoder().decode(bytes as Uint8Array)).toBe(
+      "FAKE_BINARY_DATA",
+    );
   });
 
   // bhv: serialization860
   test.each(['"dGVzdA=="', "[1,2,3]", "5", "true", "null"])(
     "a binary result keeps the bytes of a JSON body and only a JSON string is decoded as base64: %s",
     async (body) => {
-      const { api: mockApi, close } = await createMockServer(
-        200,
-        "application/json",
-        body,
+      const mockApi = createMockServer(200, "application/json", body);
+      const streamed = await mockApi.getPetAvatar(1n);
+      expect(new TextDecoder().decode(await streamed.readAll())).toBe(body);
+      const bytes = await mockApi.getPetAvatarThumbnail(1n);
+      expect(new TextDecoder().decode(bytes)).toBe(
+        body.startsWith('"') ? "test" : body,
       );
-      try {
-        const streamed = await mockApi.getPetAvatar(1n);
-        expect(new TextDecoder().decode(await streamed.readAll())).toBe(body);
-        const bytes = await mockApi.getPetAvatarThumbnail(1n);
-        expect(new TextDecoder().decode(bytes)).toBe(
-          body.startsWith('"') ? "test" : body,
-        );
-      } finally {
-        close();
-      }
     },
   );
 
@@ -985,36 +968,28 @@ describe("PetApi", () => {
   // it and then base64-decode the inner string to the raw bytes.
   // bhv: operations062
   test("get pet avatar thumbnail decodes a JSON string literal as base64 bytes", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       200,
       "application/json",
       '"dGVzdC1pbWFnZQ=="',
     );
-    try {
-      const result = await mockApi.getPetAvatarThumbnail(1n);
-      expect(result instanceof Uint8Array).toBe(true);
-      expect(result).toEqual(new TextEncoder().encode("test-image"));
-      expect(new TextDecoder().decode(result)).toBe("test-image");
-    } finally {
-      close();
-    }
+    const result = await mockApi.getPetAvatarThumbnail(1n);
+    expect(result instanceof Uint8Array).toBe(true);
+    expect(result).toEqual(new TextEncoder().encode("test-image"));
+    expect(new TextDecoder().decode(result)).toBe("test-image");
   });
 
   // bhv: operations089
   test("uploading a multipart mock sends the parts and returns the result", async () => {
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       200,
       "application/json",
       '{"code":200,"type":"","message":"success"}',
     );
-    try {
-      const file = BodySource.of(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
-      const result = await mockApi.uploadPetCertificate(1n, { file });
-      expect(result.code).toBe(200);
-      expect(result.message).toBe("success");
-    } finally {
-      close();
-    }
+    const file = BodySource.of(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
+    const result = await mockApi.uploadPetCertificate(1n, { file });
+    expect(result.code).toBe(200);
+    expect(result.message).toBe("success");
   });
 
   // convenience-empty-body-handling: a body-returning operation that receives a
@@ -1022,48 +997,24 @@ describe("PetApi", () => {
   // convenience method, never a silently-cast undefined.
   // bhv: operations036
   test("an empty body on an operation that returns a value raises an API error", async () => {
-    const { api: mockApi, close } = await createMockServer(
-      200,
-      "application/json",
-      "",
+    const mockApi = createMockServer(200, "application/json", "");
+    await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(ApiException);
+    await expect(mockApi.getPetById(1n)).rejects.toThrow(
+      "Expected a response body for getPetById but received none",
     );
-    try {
-      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(ApiException);
-      await expect(mockApi.getPetById(1n)).rejects.toThrow(
-        "Expected a response body for getPetById but received none",
-      );
-    } finally {
-      close();
-    }
-    const { api: noContentApi, close: closeNoContent } = await createMockServer(
-      204,
-      "application/json",
-      "",
+    const noContentApi = createMockServer(204, "application/json", "");
+    await expect(noContentApi.getPetById(1n)).rejects.toBeInstanceOf(
+      ApiException,
     );
-    try {
-      await expect(noContentApi.getPetById(1n)).rejects.toBeInstanceOf(
-        ApiException,
-      );
-    } finally {
-      closeNoContent();
-    }
   });
 
   // bhv: operations136
   test("a bare JSON null body from a model operation raises an API error naming the operation", async () => {
-    const { api: mockApi, close } = await createMockServer(
-      200,
-      "application/json",
-      "null",
+    const mockApi = createMockServer(200, "application/json", "null");
+    await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(ApiException);
+    await expect(mockApi.getPetById(1n)).rejects.toThrow(
+      "Expected a response body for getPetById but received none",
     );
-    try {
-      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(ApiException);
-      await expect(mockApi.getPetById(1n)).rejects.toThrow(
-        "Expected a response body for getPetById but received none",
-      );
-    } finally {
-      close();
-    }
   });
 
   // Canonical #11 — a malformed 2xx response body must FAIL LOUD. The
@@ -1074,19 +1025,11 @@ describe("PetApi", () => {
   // payload missing the required `name`, which the deserializer rejects).
   // bhv: operations130
   test("a malformed 2xx JSON body propagates the deserialization error", async () => {
-    const { api: mockApi, close } = await createMockServer(
-      200,
-      "application/json",
-      "{ not json",
+    const mockApi = createMockServer(200, "application/json", "{ not json");
+    // The error propagates instead of the raw string being returned.
+    await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(
+      SerializationException,
     );
-    try {
-      // The error propagates instead of the raw string being returned.
-      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(
-        SerializationException,
-      );
-    } finally {
-      close();
-    }
   });
 
   // bhv: operations127
@@ -1094,18 +1037,14 @@ describe("PetApi", () => {
     // 200 with valid JSON whose shape violates the Pet contract (required
     // `name` absent). The model deserializer must throw rather than hand back
     // a partial object or the raw dict.
-    const { api: mockApi, close } = await createMockServer(
+    const mockApi = createMockServer(
       200,
       "application/json",
       '{"id":1,"photoUrls":["u"]}',
     );
-    try {
-      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(
-        SerializationException,
-      );
-    } finally {
-      close();
-    }
+    await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(
+      SerializationException,
+    );
   });
 
   // Canonical #6 — an operation cookie param carrying CR/LF (or any control
@@ -1134,25 +1073,15 @@ describe("PetApi", () => {
     // reach the wire as a Cookie header (proves the guard is value-specific,
     // not a blanket rejection of the cookie path).
     let capturedCookie: string | undefined;
-    const server = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       capturedCookie = req.headers["cookie"];
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end("");
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
-    );
-    try {
-      const addr = server.address() as { port: number };
-      const cfg = Configuration.builder()
-        .baseUrl(`http://127.0.0.1:${addr.port}`)
-        .build();
-      const cookieApi = new PetApi(undefined, cfg);
-      await cookieApi.deletePet(1n, { apiKey: "session-abc123" });
-      expect(capturedCookie).toContain("api_key=session-abc123");
-    } finally {
-      server.close();
-    }
+    const cfg = Configuration.builder().baseUrl(serverUrl).build();
+    const cookieApi = new PetApi(undefined, cfg);
+    await cookieApi.deletePet(1n, { apiKey: "session-abc123" });
+    expect(capturedCookie).toContain("api_key=session-abc123");
   });
 
   // required-string-param-empty-string: a required STRING parameter must reject
@@ -1232,203 +1161,158 @@ describe("PetApi", () => {
 // records the exact wire bytes so the assertions check the encoded form, not
 // just a round-trip status.
 describe("PetApi form-urlencoded body serialization", () => {
-  function captureFormBody(): Promise<{
+  function captureFormBody(): {
     api: PetApi;
     getCapture: () => { body: string; requestContentType: string | undefined };
-    close: () => void;
-  }> {
-    return new Promise((resolve) => {
-      let captured = {
-        body: "",
-        requestContentType: undefined as string | undefined,
-      };
-      const server = http.createServer((req, res) => {
-        let body = "";
-        req.on("data", (chunk: Buffer) => (body += chunk.toString("utf-8")));
-        req.on("end", () => {
-          captured = { body, requestContentType: req.headers["content-type"] };
-          res.writeHead(200, { "Content-Type": "application/json" });
-          res.end('{"code":200,"type":"ok","message":"saved"}');
-        });
-      });
-      server.listen(0, "127.0.0.1", () => {
-        const addr = server.address() as { port: number };
-        const cfg = Configuration.builder()
-          .baseUrl(`http://127.0.0.1:${addr.port}`)
-          .build();
-        resolve({
-          api: new PetApi(undefined, cfg),
-          getCapture: () => captured,
-          close: () => server.close(),
-        });
+  } {
+    let captured = {
+      body: "",
+      requestContentType: undefined as string | undefined,
+    };
+    const serverUrl = mount((req, res) => {
+      let body = "";
+      req.on("data", (chunk: Buffer) => (body += chunk.toString("utf-8")));
+      req.on("end", () => {
+        captured = { body, requestContentType: req.headers["content-type"] };
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end('{"code":200,"type":"ok","message":"saved"}');
       });
     });
+    return {
+      api: new PetApi(
+        undefined,
+        Configuration.builder().baseUrl(serverUrl).build(),
+      ),
+      getCapture: () => captured,
+    };
   }
 
   // bhv: operations156
   test("an operation sends its form encoded body fields in the order the specification declares them", async () => {
-    const { api, getCapture, close } = await captureFormBody();
-    try {
-      const options: SetPetPreferencesOptions = {
-        note: "calm",
-        nickname: "Rex",
-        tags: ["fast"],
-      };
-      await api.setPetPreferences(1n, options);
-      expect([...new URLSearchParams(getCapture().body).keys()]).toEqual([
-        "nickname",
-        "tags",
-        "note",
-      ]);
-    } finally {
-      close();
-    }
+    const { api, getCapture } = captureFormBody();
+    const options: SetPetPreferencesOptions = {
+      note: "calm",
+      nickname: "Rex",
+      tags: ["fast"],
+    };
+    await api.setPetPreferences(1n, options);
+    expect([...new URLSearchParams(getCapture().body).keys()]).toEqual([
+      "nickname",
+      "tags",
+      "note",
+    ]);
   });
 
   // #1 — an array form field is emitted as repeated keys (tags=a&tags=b),
   // never a single comma-joined value (tags=a%2Cb).
   // bhv: serializationwire053
   test("an array form field emits repeated keys", async () => {
-    const { api, getCapture, close } = await captureFormBody();
-    try {
-      const options: SetPetPreferencesOptions = {
-        nickname: "Rex",
-        tags: ["fast", "loyal"],
-      };
-      await api.setPetPreferences(1n, options);
-      const { body } = getCapture();
-      expect(body).toContain("tags=fast");
-      expect(body).toContain("tags=loyal");
-      expect(body).not.toContain("tags=fast%2Cloyal");
-      expect(body).not.toContain("tags=fast,loyal");
-    } finally {
-      close();
-    }
+    const { api, getCapture } = captureFormBody();
+    const options: SetPetPreferencesOptions = {
+      nickname: "Rex",
+      tags: ["fast", "loyal"],
+    };
+    await api.setPetPreferences(1n, options);
+    const { body } = getCapture();
+    expect(body).toContain("tags=fast");
+    expect(body).toContain("tags=loyal");
+    expect(body).not.toContain("tags=fast%2Cloyal");
+    expect(body).not.toContain("tags=fast,loyal");
   });
 
   // #2 — an optional field that is absent (or null) is omitted from the
   // body entirely, never serialized as the literal string "undefined"/"null".
   // bhv: serialization098
   test("an unset optional field is left out of the serialized output at any depth", async () => {
-    const { api, getCapture, close } = await captureFormBody();
-    try {
-      const options: SetPetPreferencesOptions = { nickname: "Rex" };
-      await api.setPetPreferences(1n, options);
-      const { body } = getCapture();
-      expect(body).toContain("nickname=Rex");
-      expect(body).not.toContain("note");
-      expect(body).not.toContain("tags");
-      expect(body).not.toContain("undefined");
-      expect(body).not.toContain("null");
-    } finally {
-      close();
-    }
+    const { api, getCapture } = captureFormBody();
+    const options: SetPetPreferencesOptions = { nickname: "Rex" };
+    await api.setPetPreferences(1n, options);
+    const { body } = getCapture();
+    expect(body).toContain("nickname=Rex");
+    expect(body).not.toContain("note");
+    expect(body).not.toContain("tags");
+    expect(body).not.toContain("undefined");
+    expect(body).not.toContain("null");
   });
 
   // bhv: misc210
   test("a date time form field is encoded in canonical form with colons and plus sign escaped", async () => {
-    const { api, getCapture, close } = await captureFormBody();
-    try {
-      await api.setPetPreferences(1n, {
-        nickname: "good boy",
-        reminder: new Date("2024-01-01T13:45:30+02:00"),
-      });
-      expect(getCapture().body).toContain(
-        "reminder=2024-01-01T11%3A45%3A30.000%2B00%3A00",
-      );
-    } finally {
-      close();
-    }
+    const { api, getCapture } = captureFormBody();
+    await api.setPetPreferences(1n, {
+      nickname: "good boy",
+      reminder: new Date("2024-01-01T13:45:30+02:00"),
+    });
+    expect(getCapture().body).toContain(
+      "reminder=2024-01-01T11%3A45%3A30.000%2B00%3A00",
+    );
   });
   // #3 — spaces in a form-body value are encoded as '+', not %20, the
   // canonical application/x-www-form-urlencoded encoding.
   // bhv: serializationwire055
   test("a space in a form value encodes as plus", async () => {
-    const { api, getCapture, close } = await captureFormBody();
-    try {
-      const options: SetPetPreferencesOptions = {
-        nickname: "good boy",
-        note: "very fast",
-      };
-      await api.setPetPreferences(1n, options);
-      const { body, requestContentType } = getCapture();
-      expect(requestContentType).toContain("application/x-www-form-urlencoded");
-      expect(body).toContain("nickname=good+boy");
-      expect(body).toContain("note=very+fast");
-      expect(body).not.toContain("%20");
-    } finally {
-      close();
-    }
+    const { api, getCapture } = captureFormBody();
+    const options: SetPetPreferencesOptions = {
+      nickname: "good boy",
+      note: "very fast",
+    };
+    await api.setPetPreferences(1n, options);
+    const { body, requestContentType } = getCapture();
+    expect(requestContentType).toContain("application/x-www-form-urlencoded");
+    expect(body).toContain("nickname=good+boy");
+    expect(body).toContain("note=very+fast");
+    expect(body).not.toContain("%20");
   });
 
   // #4 — a `format: date` form field (renewalDate) is date-only on the wire:
   // renewalDate=2024-01-01, with no time component (java's LocalDate form).
   // bhv: operations019
   test("a date only form field serializes as YYYY MM DD", async () => {
-    const { api, getCapture, close } = await captureFormBody();
-    try {
-      const options: SetPetPreferencesOptions = {
-        nickname: "Rex",
-        renewalDate: new Date(Date.UTC(2024, 0, 1, 13, 45, 30)),
-      };
-      await api.setPetPreferences(1n, options);
-      const { body } = getCapture();
-      const params = new URLSearchParams(body);
-      expect(params.get("renewalDate")).toBe("2024-01-01");
-      expect(body).not.toContain("T13");
-      expect(body).not.toContain("%3A");
-    } finally {
-      close();
-    }
+    const { api, getCapture } = captureFormBody();
+    const options: SetPetPreferencesOptions = {
+      nickname: "Rex",
+      renewalDate: new Date(Date.UTC(2024, 0, 1, 13, 45, 30)),
+    };
+    await api.setPetPreferences(1n, options);
+    const { body } = getCapture();
+    const params = new URLSearchParams(body);
+    expect(params.get("renewalDate")).toBe("2024-01-01");
+    expect(body).not.toContain("T13");
+    expect(body).not.toContain("%3A");
   });
 
   // bhv: serializationwire501
   test("a form field whose encoding sets allowReserved keeps reserved characters literal", async () => {
-    const { api, getCapture, close } = await captureFormBody();
-    try {
-      const options: SetPetPreferencesOptions = {
-        nickname: "rex",
-        route: "v1.0/beta:rc1 a#b",
-      };
-      await api.setPetPreferences(1n, options);
-      expect(getCapture().body).toBe(
-        "nickname=rex&route=v1.0/beta:rc1%20a%23b",
-      );
-    } finally {
-      close();
-    }
+    const { api, getCapture } = captureFormBody();
+    const options: SetPetPreferencesOptions = {
+      nickname: "rex",
+      route: "v1.0/beta:rc1 a#b",
+    };
+    await api.setPetPreferences(1n, options);
+    expect(getCapture().body).toBe("nickname=rex&route=v1.0/beta:rc1%20a%23b");
   });
 
   // bhv: serializationwire502
   test("a form field whose encoding declares a style is written with that styles separator", async () => {
-    const { api, getCapture, close } = await captureFormBody();
-    try {
-      const options: SetPetPreferencesOptions = {
-        nickname: "rex",
-        aliases: ["a b", "c"],
-      };
-      await api.setPetPreferences(1n, options);
-      expect(getCapture().body).toBe("nickname=rex&aliases=a+b%7Cc");
-    } finally {
-      close();
-    }
+    const { api, getCapture } = captureFormBody();
+    const options: SetPetPreferencesOptions = {
+      nickname: "rex",
+      aliases: ["a b", "c"],
+    };
+    await api.setPetPreferences(1n, options);
+    expect(getCapture().body).toBe("nickname=rex&aliases=a+b%7Cc");
   });
 
   // bhv: operations075
   test("a date time form field is serialised in its canonical form", async () => {
-    const { api, getCapture, close } = await captureFormBody();
-    try {
-      const options: SetPetPreferencesOptions = {
-        nickname: "Rex",
-        reminder: new Date(Date.UTC(2024, 0, 15, 10, 30, 0)),
-      };
-      await api.setPetPreferences(1n, options);
-      const { body } = getCapture();
-      expect(body).toContain("reminder=2024-01-15T10%3A30%3A00.000%2B00%3A00");
-      expect(body).not.toContain("%20");
-    } finally {
-      close();
-    }
+    const { api, getCapture } = captureFormBody();
+    const options: SetPetPreferencesOptions = {
+      nickname: "Rex",
+      reminder: new Date(Date.UTC(2024, 0, 15, 10, 30, 0)),
+    };
+    await api.setPetPreferences(1n, options);
+    const { body } = getCapture();
+    expect(body).toContain("reminder=2024-01-15T10%3A30%3A00.000%2B00%3A00");
+    expect(body).not.toContain("%20");
   });
 });
 
@@ -1440,237 +1324,198 @@ describe("PetApi form-urlencoded body serialization", () => {
 // the exact raw multipart bytes so the assertions inspect the on-the-wire JSON,
 // not just a round-trip status.
 describe("PetApi multipart model-part serialization", () => {
-  function captureMultipartBody(): Promise<{
+  function captureMultipartBody(): {
     api: PetApi;
     getCapture: () => { body: string; requestContentType: string | undefined };
-    close: () => void;
-  }> {
-    return new Promise((resolve) => {
-      let captured = {
-        body: "",
-        requestContentType: undefined as string | undefined,
-      };
-      const server = http.createServer((req, res) => {
-        const chunks: Buffer[] = [];
-        req.on("data", (chunk: Buffer) => chunks.push(chunk));
-        req.on("end", () => {
-          captured = {
-            body: Buffer.concat(chunks).toString("utf-8"),
-            requestContentType: req.headers["content-type"],
-          };
-          res.writeHead(200, { "Content-Type": "application/json" });
-          res.end('[{"id":1,"url":"u"}]');
-        });
-      });
-      server.listen(0, "127.0.0.1", () => {
-        const addr = server.address() as { port: number };
-        const cfg = Configuration.builder()
-          .baseUrl(`http://127.0.0.1:${addr.port}`)
-          .build();
-        resolve({
-          api: new PetApi(undefined, cfg),
-          getCapture: () => captured,
-          close: () => server.close(),
-        });
+  } {
+    let captured = {
+      body: "",
+      requestContentType: undefined as string | undefined,
+    };
+    const serverUrl = mount((req, res) => {
+      const chunks: Buffer[] = [];
+      req.on("data", (chunk: Buffer) => chunks.push(chunk));
+      req.on("end", () => {
+        captured = {
+          body: Buffer.concat(chunks).toString("utf-8"),
+          requestContentType: req.headers["content-type"],
+        };
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end('[{"id":1,"url":"u"}]');
       });
     });
+    return {
+      api: new PetApi(
+        undefined,
+        Configuration.builder().baseUrl(serverUrl).build(),
+      ),
+      getCapture: () => captured,
+    };
   }
 
   // bhv: serialization121
   test("a model sent as a multipart part uses its wire property names and the SDK date format", async () => {
-    const { api, getCapture, close } = await captureMultipartBody();
+    const { api, getCapture } = captureMultipartBody();
+    const files = [BodySource.of(new Uint8Array([0xff, 0xd8, 0xff]))];
+    const metadata = new PhotoMetadata({
+      isPrimary: true,
+      takenAt: new Date("2020-01-02T03:04:05.123Z"),
+    });
+
+    // The convenience method deserializes the response body, so wrap it the
+    // same way the neighbouring capture tests do.
     try {
-      const files = [BodySource.of(new Uint8Array([0xff, 0xd8, 0xff]))];
-      const metadata = new PhotoMetadata({
-        isPrimary: true,
-        takenAt: new Date("2020-01-02T03:04:05.123Z"),
-      });
-
-      // The convenience method deserializes the response body, so wrap it the
-      // same way the neighbouring capture tests do.
-      try {
-        await api.addPetPhotos(1n, { files, metadata });
-      } catch {
-        // Deserialization of the canned response is irrelevant here; the
-        // assertions below inspect the OUTGOING multipart body only.
-      }
-
-      const { body, requestContentType } = getCapture();
-      expect(requestContentType).toContain("multipart/form-data");
-
-      // Isolate the JSON `metadata` part from the multipart body.
-      const metadataPart = body
-        .split(/--[^\r\n]+\r\n/)
-        .find((part) => part.includes('name="metadata"'));
-      expect(metadataPart).toBeDefined();
-      const jsonText = (metadataPart as string)
-        .split("\r\n\r\n")[1]
-        .replace(/\r\n[\s\S]*$/, "");
-      const modelPart = JSON.parse(jsonText) as Record<string, unknown>;
-
-      // Wire keys, not snake_case.
-      expect(modelPart).toHaveProperty("isPrimary", true);
-      expect(modelPart).toHaveProperty("takenAt");
-      expect(Object.keys(modelPart)).not.toContain("is_primary");
-      expect(Object.keys(modelPart)).not.toContain("taken_at");
-      expect(jsonText).toContain('"isPrimary"');
-      expect(jsonText).toContain('"takenAt"');
-      expect(jsonText).not.toContain("is_primary");
-      expect(jsonText).not.toContain("taken_at");
-
-      // date-time carries the SDK's offset format (the equivalent of the
-      // 2020-01-02T03:04:05.123Z input), not Date.toJSON()'s trailing `Z`.
-      expect(modelPart.takenAt).toBe("2020-01-02T03:04:05.123+00:00");
-    } finally {
-      close();
+      await api.addPetPhotos(1n, { files, metadata });
+    } catch {
+      // Deserialization of the canned response is irrelevant here; the
+      // assertions below inspect the OUTGOING multipart body only.
     }
+
+    const { body, requestContentType } = getCapture();
+    expect(requestContentType).toContain("multipart/form-data");
+
+    // Isolate the JSON `metadata` part from the multipart body.
+    const metadataPart = body
+      .split(/--[^\r\n]+\r\n/)
+      .find((part) => part.includes('name="metadata"'));
+    expect(metadataPart).toBeDefined();
+    const jsonText = (metadataPart as string)
+      .split("\r\n\r\n")[1]
+      .replace(/\r\n[\s\S]*$/, "");
+    const modelPart = JSON.parse(jsonText) as Record<string, unknown>;
+
+    // Wire keys, not snake_case.
+    expect(modelPart).toHaveProperty("isPrimary", true);
+    expect(modelPart).toHaveProperty("takenAt");
+    expect(Object.keys(modelPart)).not.toContain("is_primary");
+    expect(Object.keys(modelPart)).not.toContain("taken_at");
+    expect(jsonText).toContain('"isPrimary"');
+    expect(jsonText).toContain('"takenAt"');
+    expect(jsonText).not.toContain("is_primary");
+    expect(jsonText).not.toContain("taken_at");
+
+    // date-time carries the SDK's offset format (the equivalent of the
+    // 2020-01-02T03:04:05.123Z input), not Date.toJSON()'s trailing `Z`.
+    expect(modelPart.takenAt).toBe("2020-01-02T03:04:05.123+00:00");
   });
 
   // bhv: serializationwire503
   test("a multipart part whose encoding declares a content type sends it after its disposition", async () => {
-    const { api, getCapture, close } = await captureMultipartBody();
+    const { api, getCapture } = captureMultipartBody();
     try {
-      try {
-        await api.attachPetFiles(1n, {
-          file: BodySource.of(Buffer.from("data")),
-          caption: "hello",
-        });
-      } catch {
-        // Only the outgoing body matters here, not the canned response.
-      }
-      const { body } = getCapture();
-      expect(body).toContain(
-        'Content-Disposition: form-data; name="caption"\r\nContent-Type: text/markdown\r\nX-Caption-Format: commonmark\r\n\r\nhello',
-      );
-      expect(body).toContain(
-        'Content-Disposition: form-data; name="file"; filename="file"\r\nContent-Type: application/octet-stream\r\n\r\ndata',
-      );
-    } finally {
-      close();
+      await api.attachPetFiles(1n, {
+        file: BodySource.of(Buffer.from("data")),
+        caption: "hello",
+      });
+    } catch {
+      // Only the outgoing body matters here, not the canned response.
     }
+    const { body } = getCapture();
+    expect(body).toContain(
+      'Content-Disposition: form-data; name="caption"\r\nContent-Type: text/markdown\r\nX-Caption-Format: commonmark\r\n\r\nhello',
+    );
+    expect(body).toContain(
+      'Content-Disposition: form-data; name="file"; filename="file"\r\nContent-Type: application/octet-stream\r\n\r\ndata',
+    );
   });
 
   // bhv: serializationwire504
   test("a multipart part whose encoding lists several content types is sent with the one the caller picks", async () => {
-    const { api, getCapture, close } = await captureMultipartBody();
+    const { api, getCapture } = captureMultipartBody();
     try {
-      try {
-        await api.attachPetImage(1n, {
-          image: BodySource.of(Buffer.from("data")),
-          imageContentType: "image/jpeg",
-        });
-      } catch {
-        // Only the outgoing body matters here, not the canned response.
-      }
-      expect(getCapture().body).toContain(
-        'Content-Disposition: form-data; name="image"; filename="image"\r\nContent-Type: image/jpeg\r\n\r\ndata',
-      );
-    } finally {
-      close();
+      await api.attachPetImage(1n, {
+        image: BodySource.of(Buffer.from("data")),
+        imageContentType: "image/jpeg",
+      });
+    } catch {
+      // Only the outgoing body matters here, not the canned response.
     }
+    expect(getCapture().body).toContain(
+      'Content-Disposition: form-data; name="image"; filename="image"\r\nContent-Type: image/jpeg\r\n\r\ndata',
+    );
   });
 
   // bhv: serializationwire505
   test("a multipart part whose encoding lists several content types sends the SDK default when none is picked", async () => {
-    const { api, getCapture, close } = await captureMultipartBody();
+    const { api, getCapture } = captureMultipartBody();
     try {
-      try {
-        await api.attachPetImage(1n, {
-          image: BodySource.of(Buffer.from("data")),
-        });
-      } catch {
-        // Only the outgoing body matters here, not the canned response.
-      }
-      expect(getCapture().body).toContain(
-        'Content-Disposition: form-data; name="image"; filename="image"\r\nContent-Type: application/octet-stream\r\n\r\ndata',
-      );
-    } finally {
-      close();
+      await api.attachPetImage(1n, {
+        image: BodySource.of(Buffer.from("data")),
+      });
+    } catch {
+      // Only the outgoing body matters here, not the canned response.
     }
+    expect(getCapture().body).toContain(
+      'Content-Disposition: form-data; name="image"; filename="image"\r\nContent-Type: application/octet-stream\r\n\r\ndata',
+    );
   });
 
   // bhv: serializationwire506
   test("a chosen content type outside the declared list is refused and nothing is sent", async () => {
-    const { api, getCapture, close } = await captureMultipartBody();
-    try {
-      const failure: unknown = await api
-        .attachPetImage(1n, {
-          image: BodySource.of(Buffer.from("data")),
-          imageContentType: "text/html",
-        })
-        .catch((error: unknown) => error);
-      expect(failure).toBeInstanceOf(SerializationException);
-      expect((failure as Error).message).toContain(
-        "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg",
-      );
-      expect(getCapture().body).toBe("");
-    } finally {
-      close();
-    }
+    const { api, getCapture } = captureMultipartBody();
+    const failure: unknown = await api
+      .attachPetImage(1n, {
+        image: BodySource.of(Buffer.from("data")),
+        imageContentType: "text/html",
+      })
+      .catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(SerializationException);
+    expect((failure as Error).message).toContain(
+      "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg",
+    );
+    expect(getCapture().body).toBe("");
   });
 
   // bhv: serializationwire507
   test("a supplied part header with no fixed value is sent on its part after the fixed headers", async () => {
-    const { api, getCapture, close } = await captureMultipartBody();
+    const { api, getCapture } = captureMultipartBody();
     try {
-      try {
-        await api.attachPetImage(1n, {
-          image: BodySource.of(Buffer.from("data")),
-          note: "hello",
-          noteXNoteId: "n-42",
-        });
-      } catch {
-        // Only the outgoing body matters here, not the canned response.
-      }
-      expect(getCapture().body).toContain(
-        'Content-Disposition: form-data; name="note"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: n-42\r\n\r\nhello',
-      );
-    } finally {
-      close();
+      await api.attachPetImage(1n, {
+        image: BodySource.of(Buffer.from("data")),
+        note: "hello",
+        noteXNoteId: "n-42",
+      });
+    } catch {
+      // Only the outgoing body matters here, not the canned response.
     }
+    expect(getCapture().body).toContain(
+      'Content-Disposition: form-data; name="note"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\nX-Note-Id: n-42\r\n\r\nhello',
+    );
   });
 
   // bhv: serializationwire508
   test("a part header value holding a line break is refused and nothing is sent", async () => {
-    const { api, getCapture, close } = await captureMultipartBody();
-    try {
-      const failure: unknown = await api
-        .attachPetImage(1n, {
-          image: BodySource.of(Buffer.from("data")),
-          note: "hello",
-          noteXNoteId: "n-1\r\nX-Injected: yes",
-        })
-        .catch((error: unknown) => error);
-      expect(failure).toBeInstanceOf(SerializationException);
-      expect((failure as Error).message).toContain(
-        "Part header 'X-Note-Id' of part 'note' contains a line break or control character",
-      );
-      expect(getCapture().body).toBe("");
-    } finally {
-      close();
-    }
+    const { api, getCapture } = captureMultipartBody();
+    const failure: unknown = await api
+      .attachPetImage(1n, {
+        image: BodySource.of(Buffer.from("data")),
+        note: "hello",
+        noteXNoteId: "n-1\r\nX-Injected: yes",
+      })
+      .catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(SerializationException);
+    expect((failure as Error).message).toContain(
+      "Part header 'X-Note-Id' of part 'note' contains a line break or control character",
+    );
+    expect(getCapture().body).toBe("");
   });
 
   // bhv: serializationwire509
   test("a part header the caller does not supply is not sent and the fixed one still is", async () => {
-    const { api, getCapture, close } = await captureMultipartBody();
+    const { api, getCapture } = captureMultipartBody();
     try {
-      try {
-        await api.attachPetImage(1n, {
-          image: BodySource.of(Buffer.from("data")),
-          note: "hello",
-        });
-      } catch {
-        // Only the outgoing body matters here, not the canned response.
-      }
-      const { body } = getCapture();
-      expect(body).not.toContain("X-Note-Id");
-      expect(body).toContain(
-        'Content-Disposition: form-data; name="note"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhello',
-      );
-    } finally {
-      close();
+      await api.attachPetImage(1n, {
+        image: BodySource.of(Buffer.from("data")),
+        note: "hello",
+      });
+    } catch {
+      // Only the outgoing body matters here, not the canned response.
     }
+    const { body } = getCapture();
+    expect(body).not.toContain("X-Note-Id");
+    expect(body).toContain(
+      'Content-Disposition: form-data; name="note"\r\nContent-Type: text/plain\r\nX-Note-Format: plain\r\n\r\nhello',
+    );
   });
 });
 
@@ -1685,40 +1530,33 @@ describe("PetApi multipart model-part serialization", () => {
 // A local capturing server records the exact outbound Content-Type and raw body
 // bytes so the assertions inspect the on-the-wire framing, not just a 2xx.
 describe("PetApi request content-type selector", () => {
-  function captureRawBody(): Promise<{
+  function captureRawBody(): {
     api: PetApi;
     getCapture: () => { body: Buffer; requestContentType: string | undefined };
-    close: () => void;
-  }> {
-    return new Promise((resolve) => {
-      let captured = {
-        body: Buffer.alloc(0),
-        requestContentType: undefined as string | undefined,
-      };
-      const server = http.createServer((req, res) => {
-        const chunks: Buffer[] = [];
-        req.on("data", (chunk: Buffer) => chunks.push(chunk));
-        req.on("end", () => {
-          captured = {
-            body: Buffer.concat(chunks),
-            requestContentType: req.headers["content-type"],
-          };
-          res.writeHead(200, { "Content-Type": "application/json" });
-          res.end('{"code":200,"type":"ok","message":"stored"}');
-        });
-      });
-      server.listen(0, "127.0.0.1", () => {
-        const addr = server.address() as { port: number };
-        const cfg = Configuration.builder()
-          .baseUrl(`http://127.0.0.1:${addr.port}`)
-          .build();
-        resolve({
-          api: new PetApi(undefined, cfg),
-          getCapture: () => captured,
-          close: () => server.close(),
-        });
+  } {
+    let captured = {
+      body: Buffer.alloc(0),
+      requestContentType: undefined as string | undefined,
+    };
+    const serverUrl = mount((req, res) => {
+      const chunks: Buffer[] = [];
+      req.on("data", (chunk: Buffer) => chunks.push(chunk));
+      req.on("end", () => {
+        captured = {
+          body: Buffer.concat(chunks),
+          requestContentType: req.headers["content-type"],
+        };
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end('{"code":200,"type":"ok","message":"stored"}');
       });
     });
+    return {
+      api: new PetApi(
+        undefined,
+        Configuration.builder().baseUrl(serverUrl).build(),
+      ),
+      getCapture: () => captured,
+    };
   }
 
   // OCTET-STREAM-RAW-BODY: selecting application/octet-stream must send the
@@ -1726,111 +1564,95 @@ describe("PetApi request content-type selector", () => {
   // envelope and never base64.
   // bhv: operations092
   test("upload pet document octet stream selection sends raw bytes not multipart", async () => {
-    const { api, getCapture, close } = await captureRawBody();
+    const { api, getCapture } = captureRawBody();
+    const fileBytes = Buffer.from([
+      0x25, 0x50, 0x44, 0x46, 0x00, 0x01, 0x02, 0xff,
+    ]);
+
     try {
-      const fileBytes = Buffer.from([
-        0x25, 0x50, 0x44, 0x46, 0x00, 0x01, 0x02, 0xff,
-      ]);
-
-      try {
-        await api.uploadPetDocumentOctet(1n, BodySource.of(fileBytes));
-      } catch {
-        // The canned JSON response is irrelevant; the assertions below inspect
-        // the OUTGOING request framing only.
-      }
-
-      const { body, requestContentType } = getCapture();
-
-      // The outbound Content-Type is the selected raw binary type, with no
-      // multipart boundary parameter.
-      expect(requestContentType).toBe("application/octet-stream");
-      expect(requestContentType).not.toContain("multipart/form-data");
-      expect(requestContentType).not.toContain("boundary");
-
-      // The body is the exact bytes handed in — byte-for-byte, no envelope.
-      expect(body instanceof Uint8Array).toBe(true);
-      expect(body.equals(fileBytes)).toBe(true);
-
-      // Defensive: none of the multipart envelope markers leak into the body,
-      // and the bytes are not base64-re-encoded.
-      const bodyText = body.toString("latin1");
-      expect(bodyText).not.toContain("Content-Disposition");
-      expect(bodyText).not.toContain('name="file"');
-      expect(bodyText).not.toContain("--");
-      expect(bodyText).not.toBe(fileBytes.toString("base64"));
-    } finally {
-      close();
+      await api.uploadPetDocumentOctet(1n, BodySource.of(fileBytes));
+    } catch {
+      // The canned JSON response is irrelevant; the assertions below inspect
+      // the OUTGOING request framing only.
     }
+
+    const { body, requestContentType } = getCapture();
+
+    // The outbound Content-Type is the selected raw binary type, with no
+    // multipart boundary parameter.
+    expect(requestContentType).toBe("application/octet-stream");
+    expect(requestContentType).not.toContain("multipart/form-data");
+    expect(requestContentType).not.toContain("boundary");
+
+    // The body is the exact bytes handed in — byte-for-byte, no envelope.
+    expect(body instanceof Uint8Array).toBe(true);
+    expect(body.equals(fileBytes)).toBe(true);
+
+    // Defensive: none of the multipart envelope markers leak into the body,
+    // and the bytes are not base64-re-encoded.
+    const bodyText = body.toString("latin1");
+    expect(bodyText).not.toContain("Content-Disposition");
+    expect(bodyText).not.toContain('name="file"');
+    expect(bodyText).not.toContain("--");
+    expect(bodyText).not.toBe(fileBytes.toString("base64"));
   });
 
   // Over-correction guard: selecting multipart/form-data (the default) still
   // frames the body as a multipart/form-data envelope carrying the file part.
   // bhv: operations094
   test("uploadPetDocument default selection still sends a multipart body", async () => {
-    const { api, getCapture, close } = await captureRawBody();
+    const { api, getCapture } = captureRawBody();
+    const fileBytes = Buffer.from([
+      0x25, 0x50, 0x44, 0x46, 0x00, 0x01, 0x02, 0xff,
+    ]);
+    const options: UploadPetDocumentOptions = {
+      file: BodySource.of(fileBytes),
+      documentType: "health_certificate",
+    };
+
     try {
-      const fileBytes = Buffer.from([
-        0x25, 0x50, 0x44, 0x46, 0x00, 0x01, 0x02, 0xff,
-      ]);
-      const options: UploadPetDocumentOptions = {
-        file: BodySource.of(fileBytes),
-        documentType: "health_certificate",
-      };
-
-      try {
-        await api.uploadPetDocument(1n, options);
-      } catch {
-        // Canned response irrelevant; inspecting the OUTGOING framing only.
-      }
-
-      const { body, requestContentType } = getCapture();
-      expect(requestContentType).toContain("multipart/form-data");
-      expect(requestContentType).toContain("boundary=");
-
-      const bodyText = body.toString("latin1");
-      expect(bodyText).toContain("Content-Disposition: form-data");
-      expect(bodyText).toContain('name="file"');
-    } finally {
-      close();
+      await api.uploadPetDocument(1n, options);
+    } catch {
+      // Canned response irrelevant; inspecting the OUTGOING framing only.
     }
+
+    const { body, requestContentType } = getCapture();
+    expect(requestContentType).toContain("multipart/form-data");
+    expect(requestContentType).toContain("boundary=");
+
+    const bodyText = body.toString("latin1");
+    expect(bodyText).toContain("Content-Disposition: form-data");
+    expect(bodyText).toContain('name="file"');
   });
 
   // bhv: operations147
   test("multipart parts are sent in declaration order", async () => {
-    const { api, getCapture, close } = await captureRawBody();
-    try {
-      // The options are handed over in the reverse of the declared order.
-      const options: UploadPetDocumentOptions = {
-        notes: "n",
-        documentType: "health_certificate",
-        file: BodySource.of(Buffer.from([0x25, 0x50, 0x44, 0x46])),
-      };
+    const { api, getCapture } = captureRawBody();
+    // The options are handed over in the reverse of the declared order.
+    const options: UploadPetDocumentOptions = {
+      notes: "n",
+      documentType: "health_certificate",
+      file: BodySource.of(Buffer.from([0x25, 0x50, 0x44, 0x46])),
+    };
 
-      await api.uploadPetDocument(1n, options).catch(() => undefined);
+    await api.uploadPetDocument(1n, options).catch(() => undefined);
 
-      const bodyText = getCapture().body.toString("latin1");
-      const positions = ["file", "documentType", "notes"].map((name) =>
-        bodyText.indexOf(`name="${name}"`),
-      );
-      expect(positions.every((position) => position >= 0)).toBe(true);
-      expect([...positions].sort((a, b) => a - b)).toEqual(positions);
-    } finally {
-      close();
-    }
+    const bodyText = getCapture().body.toString("latin1");
+    const positions = ["file", "documentType", "notes"].map((name) =>
+      bodyText.indexOf(`name="${name}"`),
+    );
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
   });
 
   // bhv: operations077
   test("setPetAvatarThumbnail still sends a byte body as a base64 json string", async () => {
-    const { api, getCapture, close } = await captureRawBody();
-    try {
-      await api
-        .setPetAvatarThumbnail(1n, Buffer.from([1, 2, 3, 4]))
-        .catch(() => undefined);
+    const { api, getCapture } = captureRawBody();
+    await api
+      .setPetAvatarThumbnail(1n, Buffer.from([1, 2, 3, 4]))
+      .catch(() => undefined);
 
-      expect(getCapture().body.toString("utf-8")).toBe('"AQIDBA=="');
-    } finally {
-      close();
-    }
+    expect(getCapture().body.toString("utf-8")).toBe('"AQIDBA=="');
   });
 });
 
@@ -2390,33 +2212,25 @@ describe("PetApi against a recording client", () => {
   // bhv: operations095
   test("uploadPetDocument sends primitive fields as plain text parts", async () => {
     const chunks: Buffer[] = [];
-    const server = http.createServer((req, res) => {
+    const serverUrl = mount((req, res) => {
       req.on("data", (chunk: Buffer) => chunks.push(chunk));
       req.on("end", () => {
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end("{}");
       });
     });
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
+    const uploadApi = new PetApi(
+      undefined,
+      Configuration.builder().baseUrl(serverUrl).build(),
     );
-    try {
-      const port = (server.address() as { port: number }).port;
-      const uploadApi = new PetApi(
-        undefined,
-        Configuration.builder().baseUrl(`http://127.0.0.1:${port}`).build(),
-      );
 
-      await uploadApi.uploadPetDocument(1n, {
-        file: BodySource.of(Buffer.from("document-content")),
-        isPrimary: true,
-        pageCount: 3n,
-        takenAt: new Date(Date.UTC(2024, 0, 15, 10, 30, 0)),
-        swatch: Swatch.Red,
-      });
-    } finally {
-      server.close();
-    }
+    await uploadApi.uploadPetDocument(1n, {
+      file: BodySource.of(Buffer.from("document-content")),
+      isPrimary: true,
+      pageCount: 3n,
+      takenAt: new Date(Date.UTC(2024, 0, 15, 10, 30, 0)),
+      swatch: Swatch.Red,
+    });
 
     const body = Buffer.concat(chunks).toString("utf-8");
     const part = (name: string) =>
@@ -2827,7 +2641,7 @@ describe("PetApi against a recording client", () => {
 
     // bhv: operations081
     test("adding a pet with a client level authenticator sends its credential", async () => {
-      const server = http.createServer((req, res) => {
+      const serverUrl = mount((req, res) => {
         const accepted =
           req.headers.authorization === "Bearer configured-token";
         res.writeHead(accepted ? 200 : 401, {
@@ -2839,30 +2653,20 @@ describe("PetApi against a recording client", () => {
             : '{"message":"Unauthorized"}',
         );
       });
-      await new Promise<void>((resolve) =>
-        server.listen(0, "127.0.0.1", () => resolve()),
+      const configured = Configuration.builder()
+        .baseUrl(serverUrl)
+        .defaultHeader("Authorization", "Bearer configured-token")
+        .build();
+      const petApi = new PetApi(
+        new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
+        configured,
+        null,
+        {},
       );
-      try {
-        const addr = server.address() as { port: number };
-        const configured = Configuration.builder()
-          .baseUrl(`http://127.0.0.1:${addr.port}`)
-          .defaultHeader("Authorization", "Bearer configured-token")
-          .build();
-        const petApi = new PetApi(
-          new DefaultApiClient(
-            TransportOptions.builder().maxRetries(0).build(),
-          ),
-          configured,
-          null,
-          {},
-        );
 
-        const pet = await petApi.addPet(newPet());
+      const pet = await petApi.addPet(newPet());
 
-        expect(pet.name).toBe("recorded");
-      } finally {
-        server.close();
-      }
+      expect(pet.name).toBe("recorded");
     });
 
     // bhv: operations082
@@ -2951,20 +2755,16 @@ describe("PetApi mocking", () => {
   // bhv: mocking004
   test("a fake raises the SDK typed error from an operation as the real client does", async () => {
     const { fake } = fakePetApi(new NotFoundException("missing"));
-    const { api: real, close } = await createMockServer(
+    const real = createMockServer(
       404,
       "application/json",
       '{"message":"Pet not found"}',
     );
-    try {
-      expect(await classify(() => lookUp(fake, 1n))).toBe("not found");
-      expect(await classify(() => lookUp(real, 1n))).toBe(
-        await classify(() => lookUp(fake, 1n)),
-      );
-      await expect(lookUp(fake, 1n)).rejects.toBeInstanceOf(ApiException);
-    } finally {
-      close();
-    }
+    expect(await classify(() => lookUp(fake, 1n))).toBe("not found");
+    expect(await classify(() => lookUp(real, 1n))).toBe(
+      await classify(() => lookUp(fake, 1n)),
+    );
+    await expect(lookUp(fake, 1n)).rejects.toBeInstanceOf(ApiException);
   });
 
   // bhv: mocking005
@@ -3192,10 +2992,10 @@ describe("PetApi request controls", () => {
     return `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   };
 
-  /** Answers every request with a pet, after the statuses it is given. */
-  const recordPets = async (...statuses: number[]): Promise<Recorder> => {
-    const seen: Exchange[] = [];
-    const url = await listen((request, response) => {
+  /** A handler that answers every request with a pet, after the statuses it is given. */
+  const answerPets =
+    (seen: Exchange[], ...statuses: number[]): http.RequestListener =>
+    (request, response) => {
       const chunks: Buffer[] = [];
       request.on("data", (chunk: Buffer) => chunks.push(chunk));
       request.on("end", () => {
@@ -3210,8 +3010,17 @@ describe("PetApi request controls", () => {
         });
         response.end('{"id":7,"name":"rex","photoUrls":[]}');
       });
-    });
-    return { url, seen };
+    };
+
+  const recordPets = (...statuses: number[]): Recorder => {
+    const seen: Exchange[] = [];
+    return { url: mount(answerPets(seen, ...statuses)), seen };
+  };
+
+  /** Like `recordPets` with a server of its own, because an origin is a scheme, a host and a port. */
+  const recordOrigin = async (): Promise<Recorder> => {
+    const seen: Exchange[] = [];
+    return { url: await listen(answerPets(seen)), seen };
   };
 
   const transportClient = (): DefaultApiClient => {
@@ -3240,7 +3049,7 @@ describe("PetApi request controls", () => {
 
   // bhv: options960
   test("a default header named in omitHeaders is left out of that call and its retries", async () => {
-    const server = await recordPets(503);
+    const server = recordPets(503);
     const petApi = controlled(server.url, { "X-Config": "c", "X-Kept": "k" });
 
     await petApi.getPetById(7n, undefined, {
@@ -3265,7 +3074,7 @@ describe("PetApi request controls", () => {
 
   // bhv: options961
   test("omitHeaders keeps a header of the call itself and the credential", async () => {
-    const server = await recordPets();
+    const server = recordPets();
 
     await controlled(server.url, {
       "X-Config": "c",
@@ -3286,7 +3095,7 @@ describe("PetApi request controls", () => {
 
   // bhv: options962
   test("a call with a requestUrl is sent there and returns the typed model", async () => {
-    const server = await recordPets();
+    const server = recordPets();
     const petApi = controlled(server.url);
 
     const pet = await petApi.getPetById(1n, undefined, {
@@ -3333,8 +3142,8 @@ describe("PetApi request controls", () => {
 
   // bhv: options963
   test("a call with a requestUrl on another origin goes out without the credential", async () => {
-    const home = await recordPets();
-    const other = await recordPets();
+    const home = await recordOrigin();
+    const other = await recordOrigin();
     const petApi = controlled(home.url);
 
     await petApi.getPetById(7n, undefined, {
@@ -3363,7 +3172,7 @@ describe("PetApi request controls", () => {
 
   // bhv: options964
   test("a requestUrl that is not an absolute http or https URL is refused before any request", async () => {
-    const server = await recordPets();
+    const server = recordPets();
     const petApi = controlled(server.url);
 
     for (const requestUrl of [
@@ -3388,7 +3197,7 @@ describe("PetApi request controls", () => {
 
   // bhv: operations960
   test("a file part takes its filename and media type from its body source", async () => {
-    const server = await recordPets();
+    const server = recordPets();
     const petApi = controlled(server.url);
     const source = BodySource.of(Buffer.from("data"));
     const cases: Array<[BodySource, string, string]> = [
@@ -3460,7 +3269,7 @@ describe("PetApi request controls", () => {
 
   // bhv: operations961
   test("a filename or a media type with a line break or NUL is refused before any request", async () => {
-    const server = await recordPets();
+    const server = recordPets();
     const petApi = controlled(server.url);
     const source = BodySource.of(Buffer.from("data"));
 
@@ -3483,7 +3292,7 @@ describe("PetApi request controls", () => {
 
   // bhv: operations962
   test("the AsRequest method returns the request of the call and sends nothing", async () => {
-    const server = await recordPets();
+    const server = recordPets();
     let started = 0;
     const petApi = controlled(
       server.url,
@@ -3571,7 +3380,7 @@ describe("PetApi request controls", () => {
   // bhv: streaming960
   test("the WithStreamingResponse method returns when the headers arrive with the body unread", async () => {
     let release = (): void => undefined;
-    const url = await listen((_request, response) => {
+    const url = mount((_request, response) => {
       response.writeHead(200, {
         "Content-Type": "application/json",
         "X-Rate": "9",
@@ -3596,7 +3405,7 @@ describe("PetApi request controls", () => {
 
   // bhv: streaming961
   test("the WithStreamingResponse method raises the typed error of a status outside 2xx", async () => {
-    const server = await recordPets(404);
+    const server = recordPets(404);
 
     await expect(
       controlled(server.url).getPetByIdWithStreamingResponse(7n),

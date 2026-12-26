@@ -343,6 +343,7 @@ final class FileRoleNormaliser {
 
     Map<String, String> shared = new LinkedHashMap<>();
     shared.put(".editorconfig", "editor settings shared by every language");
+    shared.put(".gitattributes", "marks the code written from the document as generated");
     shared.put(".gitignore", "ignore rules of the generated project");
     shared.put(".openapi-generator/DEV-DEPENDENCIES", "marker the generator writes next to the SDK");
     shared.put("Makefile", "the one entry point for build, lint and test commands");

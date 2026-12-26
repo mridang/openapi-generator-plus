@@ -123,8 +123,6 @@ fn new_pet_api_for_mock(status: u16, content_type: &str, body: &str) -> (PetApi,
         }
     });
 
-    thread::sleep(std::time::Duration::from_millis(50));
-
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(Some(
         TransportOptions::builder()
@@ -807,7 +805,6 @@ async fn an_operation_uses_the_first_scheme_of_its_security_requirement_that_the
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-    thread::sleep(std::time::Duration::from_millis(50));
 
     let credentials = petstore::Credentials::new()
         .with_pet_store_bearer(
@@ -849,7 +846,6 @@ async fn an_alternative_whose_requirement_names_two_schemes_sends_the_credential
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-    thread::sleep(std::time::Duration::from_millis(50));
 
     let credentials = petstore::Credentials::new()
         .with_pet_store_bearer(
@@ -1228,8 +1224,6 @@ fn new_pet_api_for_capture() -> (PetApi, std::sync::mpsc::Receiver<String>, Stri
         }
     });
 
-    thread::sleep(std::time::Duration::from_millis(50));
-
     let config = ConfigurationBuilder::new()
         .base_url(&base_url)
         .default_header("Authorization", "Bearer default-token")
@@ -1265,8 +1259,6 @@ fn new_pet_api_for_byte_capture() -> (PetApi, std::sync::mpsc::Receiver<Vec<u8>>
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
 
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(None);
@@ -1320,8 +1312,6 @@ fn new_pet_api_for_full_capture() -> (PetApi, std::sync::mpsc::Receiver<Vec<u8>>
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
 
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(None);
@@ -1428,8 +1418,6 @@ fn new_pet_api_for_scan_capture() -> (PetApi, std::sync::mpsc::Receiver<Vec<u8>>
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
 
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(None);
@@ -2028,13 +2016,13 @@ async fn add_pet_treatment_sends_the_chosen_any_of_variant_as_the_body() {
 
 /// A path parameter of exactly `.` or `..` is a dot segment the URL parser
 /// would collapse, re-routing the request. It is rejected before dispatch: the
-/// client points at a closed port, so any request would fail with a network
+/// client points at a host that does not exist, so any request would fail with a network
 /// error instead of this ConfigurationException.
 #[tokio::test]
 /* bhv: operations051 */
 async fn get_pet_by_name_rejects_a_dot_segment_before_dispatch() {
     let config = ConfigurationBuilder::new()
-        .base_url("http://127.0.0.1:1")
+        .base_url("http://api.invalid")
         .build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
     let opts = GetPetByNameOptions::new("cats".to_string(), "corr-1".to_string());
@@ -2058,7 +2046,7 @@ async fn get_pet_by_name_rejects_a_dot_segment_before_dispatch() {
 /* bhv: serializationparam029 */
 async fn dot_segment_path_values_raise_argument_error() {
     let config = ConfigurationBuilder::new()
-        .base_url("http://127.0.0.1:1")
+        .base_url("http://api.invalid")
         .build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
     let opts = GetPetByNameOptions::new("cats".to_string(), "corr-1".to_string());
@@ -2886,7 +2874,6 @@ async fn a_text_plain_reply_is_returned_as_text() {
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-    thread::sleep(std::time::Duration::from_millis(50));
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
     let as_of = chrono::NaiveDate::from_ymd_opt(2024, 1, 31).expect("a valid date");
@@ -6385,7 +6372,6 @@ async fn the_request_path_an_error_reports_keeps_the_base_url_path_prefix_and_dr
             );
         }
     });
-    thread::sleep(std::time::Duration::from_millis(50));
 
     let base_url = format!("http://{}/v1", addr);
     let config = ConfigurationBuilder::new().base_url(&base_url).build();

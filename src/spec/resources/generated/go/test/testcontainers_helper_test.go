@@ -14,9 +14,14 @@ package petstore_test
 import (
 	"context"
 	"fmt"
+	"net"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
+	"syscall"
 	"testing"
 	"time"
 
@@ -35,6 +40,71 @@ var (
 	chasmInternalHTTPSURL string
 	caCertPath            string
 )
+
+// refusingTransport is a real http.Transport whose dialer refuses every connection with the
+// error a socket gives when nothing listens, so a refusal never depends on which ports are free.
+func refusingTransport() *http.Transport {
+	return &http.Transport{DialContext: func(_ context.Context, network, _ string) (net.Conn, error) {
+		return nil, &net.OpError{Op: "dial", Net: network, Err: os.NewSyscallError("connect", syscall.ECONNREFUSED)}
+	}}
+}
+
+// serverMounts is the one HTTP server the tests of this package share. Each test mounts its
+// handler under a path of its own, so no test opens a port, and none gives one back that
+// another test could take.
+type serverMounts struct {
+	url      string
+	mu       sync.RWMutex
+	next     int
+	handlers map[string]http.Handler
+}
+
+// mountedServer is the part of the shared server that belongs to one test.
+type mountedServer struct {
+	URL string
+}
+
+var sharedServer = sync.OnceValue(func() *serverMounts {
+	mounts := &serverMounts{handlers: map[string]http.Handler{}}
+	mounts.url = httptest.NewServer(mounts).URL
+	return mounts
+})
+
+// ServeHTTP hands the request to the handler mounted under the first path segment, which sees
+// the path as if it had a server of its own.
+func (m *serverMounts) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	name, _, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, "/"), "/")
+	m.mu.RLock()
+	handler, ok := m.handlers[name]
+	m.mu.RUnlock()
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	http.StripPrefix("/"+name, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "" {
+			r.URL.Path = "/"
+		}
+		handler.ServeHTTP(w, r)
+	})).ServeHTTP(w, r)
+}
+
+// mount serves handler on the shared server until the test ends.
+func mount(t *testing.T, handler http.Handler) *mountedServer {
+	t.Helper()
+	mounts := sharedServer()
+	mounts.mu.Lock()
+	mounts.next++
+	name := fmt.Sprintf("mount-%d", mounts.next)
+	mounts.handlers[name] = handler
+	mounts.mu.Unlock()
+	t.Cleanup(func() {
+		mounts.mu.Lock()
+		delete(mounts.handlers, name)
+		mounts.mu.Unlock()
+	})
+	return &mountedServer{URL: mounts.url + "/" + name}
+}
 
 // checkDevDependencies fails the run when a dependency the generated tests
 // import is missing from go.mod.
@@ -69,6 +139,8 @@ func checkDevDependencies() {
 		}
 	}
 }
+
+func isBadRequest(status int) bool { return status == http.StatusBadRequest }
 
 func TestMain(m *testing.M) {
 	checkDevDependencies()
@@ -125,8 +197,10 @@ func TestMain(m *testing.M) {
 		},
 		Networks: []string{networkName},
 		WaitingFor: wait.ForAll(
-			wait.ForListeningPort("3128/tcp"),
-			wait.ForListeningPort("3129/tcp"),
+			/* The port is open before Squid serves, so readiness is an answer from
+			 * the proxy itself: 400 for a request that names no target. */
+			wait.ForHTTP("/").WithPort("3128/tcp").WithStatusCodeMatcher(isBadRequest),
+			wait.ForHTTP("/").WithPort("3129/tcp").WithStatusCodeMatcher(isBadRequest),
 		).WithStartupTimeoutDefault(120 * time.Second),
 	}
 
@@ -138,8 +212,6 @@ func TestMain(m *testing.M) {
 		fmt.Fprintf(os.Stderr, "failed to start Squid: %v\n", err)
 		os.Exit(1)
 	}
-
-	time.Sleep(3 * time.Second)
 
 	squidHost, _ := squidContainer.Host(ctx)
 	squidPort, _ := squidContainer.MappedPort(ctx, "3128/tcp")

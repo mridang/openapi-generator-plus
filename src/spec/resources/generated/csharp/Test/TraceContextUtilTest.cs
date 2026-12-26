@@ -14,6 +14,8 @@ using Xunit;
 
 namespace Test;
 
+/* The propagator and the activity listeners are process-wide. */
+[Collection("ProcessState")]
 public class TraceContextUtilTest
 {
     [Fact(

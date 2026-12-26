@@ -499,4 +499,11 @@ class BetterGoCodegenTest {
   void everyLineOfADocCommentStartsWithTheMarker() {
     assertEquals("one\n// two\n// three", new BetterGoCodegen().docProseText("one\r\ntwo\nthree"));
   }
+
+  @Test
+  void theApiFilesAreMarkedByNameSinceTheyShareAFolderWithTheRuntime() {
+    assertEquals(
+        List.of("pkg/*_api.go", "pkg/options/**", "pkg/models/**"),
+        new BetterGoCodegen().generatedFilePatterns());
+  }
 }

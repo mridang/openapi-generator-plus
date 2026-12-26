@@ -1,5 +1,6 @@
 {{>api_info}}
 
+mod raw_server;
 mod testcontainers_helper;
 
 use std::collections::HashMap;
@@ -7,6 +8,8 @@ use std::io::Read;
 use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 use std::thread;
+
+use raw_server::RefusedPort;
 
 use {{packageName}}::*;
 use {{packageName}}::api::*;
@@ -48,8 +51,6 @@ fn new_store_api_for_mock(status: u16, content_type: &str, body: &str) -> StoreA
             let _ = std::io::Write::write_all(&mut stream, response.as_bytes());
         }
     });
-
-    thread::sleep(std::time::Duration::from_millis(50));
 
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(Some(TransportOptions::builder().max_retries(0).build().expect("valid transport options")));
@@ -728,8 +729,6 @@ fn new_store_api_for_always_503_mock(requests: Arc<Mutex<usize>>) -> StoreApi {
         }
     });
 
-    thread::sleep(std::time::Duration::from_millis(50));
-
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let client = DefaultApiClient::new(None);
     StoreApi::new(Arc::new(client), config, None)
@@ -840,7 +839,8 @@ async fn a_call_made_without_per_call_options_keeps_the_client_timeout_retry_lim
         .build()
         .expect("valid transport options");
     let client = Arc::new(DefaultApiClient::new(Some(transport)));
-    let config = ConfigurationBuilder::new().base_url("http://127.0.0.1:1").build();
+    let refused = RefusedPort::bind();
+    let config = ConfigurationBuilder::new().base_url(&refused.url("")).build();
     let api = StoreApi::new(client.clone(), config, None);
 
     let _ = api.place_order(Some(Order::new()), None).await;

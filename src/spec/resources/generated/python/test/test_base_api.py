@@ -20,8 +20,8 @@ import uuid
 from dataclasses import dataclass, field
 from decimal import Decimal
 from email.utils import formatdate
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Callable, Dict, Iterator, Optional, Union, cast
+from http.server import BaseHTTPRequestHandler
+from typing import Any, Callable, Dict, Optional, Union, cast
 
 from urllib3._collections import HTTPHeaderDict
 from urllib3.exceptions import ProtocolError
@@ -4715,7 +4715,7 @@ class ScriptedServer:
     repeated once the script runs out.
     """
 
-    def __init__(self, script: list[Reply]) -> None:
+    def __init__(self, serve: Any, script: list[Reply]) -> None:
         self.script = script
         self.requests: list[dict[str, str]] = []
         self.bodies: list[str] = []
@@ -4761,28 +4761,18 @@ class ScriptedServer:
             def log_message(self, format: str, *args: object) -> None:
                 pass
 
-        self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        self.url = f"http://127.0.0.1:{self._server.server_address[1]}"
-        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
-        self._thread.start()
-
-    def close(self) -> None:
-        self._server.shutdown()
-        self._server.server_close()
+        self.url = serve(Handler)
 
 
 @pytest.fixture
-def scripted() -> Iterator[Any]:
-    servers: list[ScriptedServer] = []
+def scripted(mount: Any) -> Any:
+    return lambda *script: ScriptedServer(mount, list(script))
 
-    def start(*script: Reply) -> ScriptedServer:
-        server = ScriptedServer(list(script))
-        servers.append(server)
-        return server
 
-    yield start
-    for server in servers:
-        server.close()
+@pytest.fixture
+def scripted_origin(own_server: Any) -> Any:
+    """``scripted`` for a test whose request path is the whole path of a server, as a redirect needs."""
+    return lambda *script: ScriptedServer(own_server, list(script))
 
 
 def _retry_api(server: ScriptedServer, **options: Any) -> StubApi:
@@ -4859,9 +4849,9 @@ class _NumberedTokenAuthenticator(StubAuthenticator):
 class TestAutomaticRetries:
     @pytest.mark.bhv("retries061")
     async def test_a_retryable_answer_after_a_redirect_starts_the_call_again_from_its_first_url_with_one_retry_count(
-        self, scripted: Any
+        self, scripted_origin: Any
     ) -> None:
-        server = scripted(
+        server = scripted_origin(
             (302, {"Location": "/b"}, ""),
             (503, _SOON, "{}"),
             (302, {"Location": "/b"}, ""),
@@ -5822,9 +5812,9 @@ class TestDigestChallenge:
 
     @pytest.mark.bhv("authdigest702")
     async def test_a_digest_401_is_answered_once_and_a_second_401_is_returned_as_is(
-        self, scripted: Any
+        self, scripted_origin: Any
     ) -> None:
-        server = scripted(_DIGEST_CHALLENGE, _OK)
+        server = scripted_origin(_DIGEST_CHALLENGE, _OK)
 
         await self._call(_retry_api(server), _digest())
 
@@ -5834,16 +5824,16 @@ class TestDigestChallenge:
             _digest_answer("00000001"), server.requests[1]["authorization"]
         )
 
-        refusing = scripted(_DIGEST_CHALLENGE)
+        refusing = scripted_origin(_DIGEST_CHALLENGE)
         with pytest.raises(UnauthorizedException):
             await self._call(_retry_api(refusing), _digest())
         assert len(refusing.requests) == 2
 
     @pytest.mark.bhv("authdigest703")
     async def test_a_later_request_answers_the_remembered_challenge_up_front_with_the_nonce_count_incremented(
-        self, scripted: Any
+        self, scripted_origin: Any
     ) -> None:
-        server = scripted(_DIGEST_CHALLENGE, _OK)
+        server = scripted_origin(_DIGEST_CHALLENGE, _OK)
         api = _retry_api(server)
         auth = _digest()
 
@@ -7390,7 +7380,7 @@ class TestRetryNotification:
 
     @pytest.mark.bhv("hooks027")
     async def test_a_call_that_is_not_retried_a_redirect_a_401_replay_and_a_retry_the_budget_refuses_give_no_notification(
-        self, scripted: Any
+        self, scripted_origin: Any
     ) -> None:
         calls: list[tuple[str, list[Any], dict[str, Any], int]] = [
             ("success", [_OK], {}, 1),
@@ -7407,7 +7397,7 @@ class TestRetryNotification:
         for name, script, options, sends in calls:
             log: list[str] = []
             hook = _RecordingHook(log=log)
-            server = scripted(*script)
+            server = scripted_origin(*script)
             try:
                 await _hooked_get(
                     _hook_api(server, hook, **options), OAuthStubAuthenticator()
@@ -7419,7 +7409,7 @@ class TestRetryNotification:
             assert log == ["start hook", "finish hook"], name
 
         last = _RecordingHook()
-        failing = scripted((503, _SOON, "{}"))
+        failing = scripted_origin((503, _SOON, "{}"))
         with pytest.raises(ServiceUnavailableException):
             await _hooked_get(_hook_api(failing, last))
         assert len(failing.requests) == 3
@@ -7427,7 +7417,9 @@ class TestRetryNotification:
 
         # The replay after a 401 is a send of its own, so its attempts count from 1 again.
         replayed = _RecordingHook()
-        server = scripted((503, _SOON, "{}"), (401, {}, "{}"), (503, _SOON, "{}"), _OK)
+        server = scripted_origin(
+            (503, _SOON, "{}"), (401, {}, "{}"), (503, _SOON, "{}"), _OK
+        )
         await _hooked_get(_hook_api(server, replayed), OAuthStubAuthenticator())
         assert [info.attempt for info in replayed.retries] == [1, 1]
 
@@ -7728,10 +7720,10 @@ class TestAttemptHeader:
     @pytest.mark.parametrize("stream", [False, True])
     @pytest.mark.bhv("retries960")
     async def test_with_the_attempt_header_set_every_send_carries_the_number_of_its_attempt_which_the_retry_notification_reports(
-        self, scripted: Any, stream: bool
+        self, scripted_origin: Any, stream: bool
     ) -> None:
         busy = (503, _SOON, "{}")
-        server = scripted(busy, busy, _OK)
+        server = scripted_origin(busy, busy, _OK)
         hook = _RecordingHook()
         await _ControlledCall(attempts=True, hook=hook, stream=stream).send(server)
         assert _values(server, self.NAME) == ["1", "2", "3"]
@@ -7739,7 +7731,9 @@ class TestAttemptHeader:
         assert hook.seen[0][self.NAME] == "1"
 
         # The replay after a 401 starts at 1 again, and a redirect hop carries the number of its attempt.
-        server = scripted(busy, (401, {}, "{}"), (307, {"Location": "/moved"}, ""), _OK)
+        server = scripted_origin(
+            busy, (401, {}, "{}"), (307, {"Location": "/moved"}, ""), _OK
+        )
         await _ControlledCall(
             attempts=True, authenticator=_TokenAuthenticator(), stream=stream
         ).send(server)
@@ -7773,11 +7767,11 @@ class TestCompressedRequests:
     @pytest.mark.parametrize("stream", [False, True])
     @pytest.mark.bhv("transport960")
     async def test_a_serialised_body_is_sent_gzipped_only_with_the_option_and_only_when_there_is_one(
-        self, scripted: Any, stream: bool
+        self, scripted_origin: Any, stream: bool
     ) -> None:
         body = {"note": "gzip " * 200}
         plain = '{"note":"' + body["note"] + '"}'
-        server = scripted((503, _SOON, "{}"), _OK)
+        server = scripted_origin((503, _SOON, "{}"), _OK)
         await _ControlledCall("PUT", body, compress=True, stream=stream).send(server)
         assert _values(server, "Content-Encoding") == ["gzip", "gzip"]
         assert gzip.decompress(server.raw_bodies[0]).decode("utf-8") == plain
@@ -7789,7 +7783,7 @@ class TestCompressedRequests:
             ("text/plain", "some text", "some text"),
             ("application/x-www-form-urlencoded", {"a": "b c"}, "a=b+c"),
         ):
-            server = scripted(_OK)
+            server = scripted_origin(_OK)
             await _ControlledCall(
                 "POST", value, content_type, compress=True, stream=stream
             ).send(server)
@@ -7801,12 +7795,12 @@ class TestCompressedRequests:
             "without the option": _ControlledCall("PUT", body, stream=stream),
             "without a body": _ControlledCall(compress=True, stream=stream),
         }.items():
-            server = scripted(_OK)
+            server = scripted_origin(_OK)
             await call.send(server)
             assert _values(server, "Content-Encoding") == [], name
 
         # The body does not cross a 303, so its encoding does not either.
-        server = scripted((303, {"Location": "/other"}, ""), _OK)
+        server = scripted_origin((303, {"Location": "/other"}, ""), _OK)
         await _ControlledCall("POST", body, compress=True, stream=stream).send(server)
         assert server.lines == ["POST /things", "GET /other"]
         assert _values(server, "Content-Encoding") == ["gzip"]
@@ -7965,9 +7959,9 @@ class TestRetryOutcomesAndBodyReplay:
 
     @pytest.mark.bhv("misc160")
     async def test_an_error_that_is_not_a_network_failure_is_never_retried(
-        self, scripted: Any
+        self, scripted_origin: Any
     ) -> None:
-        server = scripted((302, {"Location": "ftp://example.com/x"}, "{}"), _OK)
+        server = scripted_origin((302, {"Location": "ftp://example.com/x"}, "{}"), _OK)
 
         with pytest.raises(ApiException):
             await _get(_retry_api(server))
@@ -8019,9 +8013,9 @@ class TestRetryOutcomesAndBodyReplay:
 
     @pytest.mark.bhv("misc165")
     async def test_a_request_body_is_replayed_across_a_redirect_that_keeps_the_same_plain_text_scheme(
-        self, scripted: Any
+        self, scripted_origin: Any
     ) -> None:
-        server = scripted((307, {"Location": "/y"}, "{}"), _OK)
+        server = scripted_origin((307, {"Location": "/y"}, "{}"), _OK)
 
         await _retry_api(server).call(
             "POST", "/x", {}, {}, '{"a":1}', ["application/json"], "text/plain", None
@@ -8274,9 +8268,9 @@ class TestRetryOutcomesAndBodyReplay:
 
     @pytest.mark.bhv("misc223")
     async def test_a_redirect_that_turns_the_follow_up_into_a_get_drops_the_body_and_its_length(
-        self, scripted: Any
+        self, scripted_origin: Any
     ) -> None:
-        server = scripted((303, {"Location": "/y"}, "{}"), _OK)
+        server = scripted_origin((303, {"Location": "/y"}, "{}"), _OK)
 
         await api_post_text(_retry_api(server), '{"a":1}')
 
@@ -8324,9 +8318,9 @@ class TestRetryOutcomesAndBodyReplay:
 
     @pytest.mark.bhv("misc226")
     async def test_with_redirects_followed_a_302_is_followed_to_its_target_and_the_final_200_is_returned(
-        self, scripted: Any
+        self, scripted_origin: Any
     ) -> None:
-        server = scripted((302, {"Location": "/y"}, "{}"), _OK)
+        server = scripted_origin((302, {"Location": "/y"}, "{}"), _OK)
 
         result = await _retry_api(server).call_result(
             "GET", "/x", {}, {}, None, ["application/json"], "application/json", None

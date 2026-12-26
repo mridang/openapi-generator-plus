@@ -14,6 +14,8 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
 import org.testcontainers.utility.MountableFile;
 
 /**
@@ -47,6 +49,12 @@ public final class SquidContainer {
                   Map.of(
                       "/var/log/squid", "rw,mode=1777",
                       "/var/spool/squid", "rw,mode=1777"))
+              // Squid opens its ports before it serves; once it does, a request that names no
+              // origin is answered with 400.
+              .waitingFor(
+                  new WaitAllStrategy()
+                      .withStrategy(Wait.forHttp("/").forPort(3128).forStatusCode(400))
+                      .withStrategy(Wait.forHttp("/").forPort(3129).forStatusCode(400)))
               .withStartupTimeout(Duration.ofMinutes(2))
               .withLabel("com.mridang.openapi.testcontainer", "true");
       instance.start();
@@ -58,11 +66,6 @@ public final class SquidContainer {
                       instance.stop();
                     }
                   }));
-      try {
-        Thread.sleep(3000);
-      } catch (InterruptedException e) {
-        Thread.currentThread().interrupt();
-      }
       return instance;
     }
   }

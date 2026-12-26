@@ -4355,14 +4355,19 @@ test('a request that exceeds its timeout fails with the network timeout error wi
 })->group('transport086');
 
 test('a connection that cannot be established raises the SDKs network error', function (): void {
-    $socket = stream_socket_server('tcp://127.0.0.1:0');
-    expect($socket)->toBeResource();
-    assert(is_resource($socket));
-    $address = stream_socket_get_name($socket, false);
-    fclose($socket);
+    /* The port stays bound for the whole test and is never listened on, so the connection is
+     * refused and nothing else can take the port. */
+    $bound = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr, STREAM_SERVER_BIND);
+    expect($bound)->toBeResource();
+    assert(is_resource($bound));
+    $address = stream_socket_get_name($bound, false);
 
-    expect(fn (): mixed => (new DefaultApiClient())->sendRequest('GET', 'http://' . $address . '/x', [], null))
-        ->toThrow(\{{invokerPackage}}\Errors\NetworkException::class);
+    try {
+        expect(fn (): mixed => (new DefaultApiClient())->sendRequest('GET', 'http://' . $address . '/x', [], null))
+            ->toThrow(\{{invokerPackage}}\Errors\NetworkException::class);
+    } finally {
+        fclose($bound);
+    }
 })->group('transport087');
 
 test('the SDK leaves a caller supplied file or upload stream open after sending the request', function (): void {
