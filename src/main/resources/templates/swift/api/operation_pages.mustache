@@ -33,6 +33,7 @@
     /// The page after each one is the URL in its `{{vendorExtensions.op.pagination.nextUrlPropertyName}}` property,
     /// followed only within the origin of the client.
 {{/vendorExtensions.swiftView.when.bodyPaging}}
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
     public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
 {{#vendorExtensions.swiftView.when.tokenPaging}}

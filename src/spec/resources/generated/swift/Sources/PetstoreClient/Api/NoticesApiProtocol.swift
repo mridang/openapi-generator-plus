@@ -16,24 +16,38 @@ import Foundation
 /// operation; the forms that leave out the optional parameters are provided by the extension below.
 public protocol NoticesApiProtocol: Sendable {
   /// The `acknowledgeNotice` operation.
+  ///
+  /// - Tags: notices
   func acknowledgeNotice(options: AcknowledgeNoticeOptions?) async throws -> NoticeAcknowledgement
   /// The `acknowledgeNotice` operation with its status code, headers and body.
+  ///
+  /// - Tags: notices
   func acknowledgeNoticeWithHTTPInfo(options: AcknowledgeNoticeOptions?) async throws -> ApiResult<
     NoticeAcknowledgement
   >
   /// The request of the `acknowledgeNotice` operation, built and not sent.
+  ///
+  /// - Tags: notices
   func acknowledgeNoticeAsRequest(options: AcknowledgeNoticeOptions?) async throws -> BuiltRequest
   /// The `acknowledgeNotice` operation with its body unread and undecoded.
+  ///
+  /// - Tags: notices
   func acknowledgeNoticeWithStreamingResponse(options: AcknowledgeNoticeOptions?) async throws
     -> ByteStream
   /// The `attachNoticeImage` operation.
+  ///
+  /// - Tags: notices
   func attachNoticeImage(
     body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?) async throws
   /// The `attachNoticeImage` operation with its status code, headers and body.
+  ///
+  /// - Tags: notices
   func attachNoticeImageWithHTTPInfo(
     body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?
   ) async throws -> ApiResult<Void>
   /// The request of the `attachNoticeImage` operation, built and not sent.
+  ///
+  /// - Tags: notices
   func attachNoticeImageAsRequest(
     body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?
   ) async throws -> BuiltRequest
@@ -42,36 +56,50 @@ public protocol NoticesApiProtocol: Sendable {
 extension NoticesApiProtocol {
 
   /// The `acknowledgeNotice` operation with every optional parameter left out.
+  ///
+  /// - Tags: notices
   public func acknowledgeNotice() async throws -> NoticeAcknowledgement {
     try await self.acknowledgeNotice(options: nil)
   }
 
   /// The `acknowledgeNoticeWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: notices
   public func acknowledgeNoticeWithHTTPInfo() async throws -> ApiResult<NoticeAcknowledgement> {
     try await self.acknowledgeNoticeWithHTTPInfo(options: nil)
   }
 
   /// The `acknowledgeNoticeAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: notices
   public func acknowledgeNoticeAsRequest() async throws -> BuiltRequest {
     try await self.acknowledgeNoticeAsRequest(options: nil)
   }
 
   /// The `acknowledgeNoticeWithStreamingResponse` operation with every optional parameter left out.
+  ///
+  /// - Tags: notices
   public func acknowledgeNoticeWithStreamingResponse() async throws -> ByteStream {
     try await self.acknowledgeNoticeWithStreamingResponse(options: nil)
   }
 
   /// The `attachNoticeImage` operation with every optional parameter left out.
+  ///
+  /// - Tags: notices
   public func attachNoticeImage(body: BodySource) async throws {
     try await self.attachNoticeImage(body: body, options: nil, requestContentType: nil)
   }
 
   /// The `attachNoticeImageWithHTTPInfo` operation with every optional parameter left out.
+  ///
+  /// - Tags: notices
   public func attachNoticeImageWithHTTPInfo(body: BodySource) async throws -> ApiResult<Void> {
     try await self.attachNoticeImageWithHTTPInfo(body: body, options: nil, requestContentType: nil)
   }
 
   /// The `attachNoticeImageAsRequest` operation with every optional parameter left out.
+  ///
+  /// - Tags: notices
   public func attachNoticeImageAsRequest(body: BodySource) async throws -> BuiltRequest {
     try await self.attachNoticeImageAsRequest(body: body, options: nil, requestContentType: nil)
   }

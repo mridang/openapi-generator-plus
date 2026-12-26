@@ -1,9 +1,11 @@
     func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}) async throws{{#vendorExtensions.swiftView.returns}} -> {{{.}}}{{/vendorExtensions.swiftView.returns}}
     /// The `{{operationId}}` operation with its status code, headers and body.
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
     func {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeRequirement}}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}>
 {{#vendorExtensions.swiftView.when.hasPagesMethod}}
     /// The items of the `{{operationId}}` operation, read page by page.
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
     func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}}
 {{/vendorExtensions.swiftView.when.hasPagesMethod}}

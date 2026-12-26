@@ -243,7 +243,8 @@ import Testing
     let call = CallInfo(
       operationId: "getItem", method: "GET", urlTemplate: "/items/{id}",
       url: "https://example.com/items/7?key=hidden-value", serverAddress: "example.com",
-      clock: ManualClock())
+      clock: ManualClock(),
+      tags: ["items"])
     var headers = [
       "Authorization": "Bearer hidden-value",
       "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
@@ -269,7 +270,7 @@ import Testing
     #expect(records.map(\.level) == [.debug])
     #expect(
       records.first?.metadata.keys.sorted()
-        == "operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id"
+        == "operation.name,operation.tags,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id"
         .split(separator: ",").map(String.init).sorted())
   }
 
