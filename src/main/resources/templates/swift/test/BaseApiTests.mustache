@@ -6,6 +6,12 @@ import FoundationNetworking
 import Testing
 @testable import {{packageName}}
 
+/* The two recipes below are the text the README shows, included here, so what a user copies is what
+   these tests run. */
+{{>recipes/step_up}}
+
+{{>recipes/backchannel_sign_in}}
+
 @Suite final class BaseApiTests {
 
     // MARK: - Mock Authenticator
@@ -1485,6 +1491,697 @@ import Testing
 
         #expect(auth.invalidations == 1)
         #expect(client.seenAuthorization == ["Bearer t1", "Bearer t2"])
+    }
+
+    // MARK: - Challenge callback (D1123)
+
+    private static let stepUp =
+        "Bearer error=\"insufficient_user_authentication\", acr_values=\"urn:mfa\", max_age=\"300\""
+    private static let moreScope = "Bearer error=\"insufficient_scope\", scope=\"items:read items:write\""
+
+    /// Why a challenge callback of these tests failed on purpose.
+    private struct UserRefusal: Error {}
+
+    /// Accepts one token and refuses every other one with a challenge.
+    private static func accepting(
+        _ request: LoopbackRequest, _ token: String, _ status: Int, _ challenges: String...
+    ) -> LoopbackResponse {
+        if request.header("Authorization") == "Bearer \(token)" {
+            return .ok("{\"ok\":true}")
+        }
+        return LoopbackResponse(
+            status: status, headers: ["Content-Type": "application/json"], body: Data("{}".utf8),
+            challenges: challenges)
+    }
+
+    private static func json(_ status: Int, _ body: String) -> LoopbackResponse {
+        return LoopbackResponse(
+            status: status, headers: ["Content-Type": "application/json"], body: Data(body.utf8))
+    }
+
+    /// The credentials of the requests to a path, in the order they arrived.
+    private func sent(_ server: LoopbackServer, _ path: String) -> [String] {
+        return server.requests.filter { $0.target == path }.map { $0.header("Authorization") ?? "nil" }
+    }
+
+    /// The form bodies posted to a path, in the order they arrived.
+    private func forms(_ server: LoopbackServer, _ path: String) -> [String] {
+        return server.requests.filter { $0.target == path }.map { String(decoding: $0.body, as: UTF8.self) }
+    }
+
+    /// An authenticator whose callback counts its runs and gives `newToken`, or nothing.
+    private func answering(
+        _ host: String, _ newToken: String?, runs: LockedValue<Int>
+    ) throws -> BearerAuthenticator {
+        let authenticator = try BearerAuthenticator(host: host, token: "old")
+        authenticator.setChallengeCallback { _, _, _ in
+            runs.update { $0 += 1 }
+            return try newToken.map { try BearerAuthenticator(host: host, token: $0) }
+        }
+        return authenticator
+    }
+
+    private func item(
+        _ method: String = "GET", body: Any? = nil, contentType: String = "application/json", timeout: Int? = nil
+    ) -> BaseApi.InvokeAPIParams {
+        return BaseApi.InvokeAPIParams(
+            method: method, path: "/items/7", queryParams: [:], headerParams: [:], body: body,
+            accepts: ["application/json"], contentType: contentType, returnType: "String",
+            auth: nil, operationId: "getItem", urlTemplate: "/items/{id}", timeout: timeout)
+    }
+
+    // bhv: challenge001
+    @Test("a challenge header is read the same way by every SDK and a malformed one never fails")
+    func testAChallengeHeaderIsReadTheSameWayByEverySDKAndAMalformedOneNeverFails() {
+        let cases: [(header: String, expected: String)] = [
+{{#challenges.cases}}
+            ({{{headerLiteral}}}, {{{expectedLiteral}}}),
+{{/challenges.cases}}
+        ]
+        for (header, expected) in cases {
+            let read = AuthenticationChallenge.parse(header).map { challenge -> String in
+                #expect(challenge.rawHeader == header)
+                #expect(challenge.parameters["error"] == challenge.error)
+                let values = [
+                    challenge.scheme, challenge.realm, challenge.error, challenge.errorDescription,
+                    challenge.scope, challenge.acrValues, challenge.maxAge.map(String.init),
+                ]
+                return values.map { $0 ?? "-" }.joined(separator: "|")
+            }
+            #expect(read.joined(separator: ";") == expected, "\(header)")
+        }
+    }
+
+    // bhv: challenge002
+    @Test("new credentials from the callback are sent once more and kept for later calls")
+    func testNewCredentialsFromTheCallbackAreSentOnceMoreAndKeptForLaterCalls() async throws {
+        let server = try LoopbackServer.mount { request, _ in
+            Self.accepting(request, "new", 401, "Basic realm=\"items\"", Self.stepUp)
+        }
+        defer { server.stop() }
+        let host = server.origin
+        let asked = LockedValue<[String]>([])
+        let authenticator = try BearerAuthenticator(host: host, token: "old")
+        authenticator.setChallengeCallback { challenge, call, _ in
+            let told = [
+                challenge.scheme, challenge.error, challenge.acrValues, challenge.maxAge.map(String.init),
+                call.operationId, call.method, call.urlTemplate, call.url,
+            ]
+            asked.update { $0.append(told.map { $0 ?? "nil" }.joined(separator: " ")) }
+            return try BearerAuthenticator(host: host, token: "new")
+        }
+        let api = try observedApi(server, authenticator: authenticator)
+
+        #expect(try await api.invokeAPI(item()).statusCode == 200)
+        #expect(try await api.invokeAPI(item()).statusCode == 200)
+
+        #expect(sent(server, "/items/7") == ["Bearer old", "Bearer new", "Bearer new"])
+        #expect(
+            asked.get() == [
+                "Bearer insufficient_user_authentication urn:mfa 300 getItem GET /items/{id} \(host)/items/7"
+            ])
+    }
+
+    // bhv: challenge003
+    @Test("a callback that gives nothing leaves the error and sends nothing more")
+    func testACallbackThatGivesNothingLeavesTheErrorAndSendsNothingMore() async throws {
+        let server = try LoopbackServer.mount { request, _ in Self.accepting(request, "new", 401, Self.stepUp) }
+        defer { server.stop() }
+        let runs = LockedValue(0)
+        let api = try observedApi(server, authenticator: try answering(server.origin, nil, runs: runs))
+        let refused = await #expect(throws: UnauthorizedException.self) { _ = try await api.invokeAPI(item()) }
+        #expect(refused?.responseHeaders?.values(forName: "www-authenticate") == [Self.stepUp])
+        #expect(runs.get() == 1)
+        #expect(server.hits == 1)
+    }
+
+    // bhv: challenge004
+    @Test("without a callback a challenge is the error it was before")
+    func testWithoutACallbackAChallengeIsTheErrorItWasBefore() async throws {
+        let server = try LoopbackServer.mount { request, _ in Self.accepting(request, "new", 403, Self.moreScope) }
+        defer { server.stop() }
+        let api = try observedApi(server, authenticator: try BearerAuthenticator(host: server.origin, token: "old"))
+        let refused = await #expect(throws: ForbiddenException.self) { _ = try await api.invokeAPI(item()) }
+        #expect(refused?.responseHeaders?.values(forName: "www-authenticate") == [Self.moreScope])
+        #expect(server.hits == 1)
+    }
+
+    // bhv: challenge005
+    @Test("a second refusal is reported and the callback is not asked again")
+    func testASecondRefusalIsReportedAndTheCallbackIsNotAskedAgain() async throws {
+        let server = try LoopbackServer.mount { request, _ in Self.accepting(request, "other", 401, Self.stepUp) }
+        defer { server.stop() }
+        let runs = LockedValue(0)
+        let api = try observedApi(server, authenticator: try answering(server.origin, "new", runs: runs))
+        await #expect(throws: UnauthorizedException.self) { _ = try await api.invokeAPI(item()) }
+        #expect(runs.get() == 1)
+        #expect(sent(server, "/items/7") == ["Bearer old", "Bearer new"])
+    }
+
+    // bhv: challenge006
+    @Test("a body that can be sent only once is not sent again and the callback is not asked")
+    func testABodyThatCanBeSentOnlyOnceIsNotSentAgainAndTheCallbackIsNotAsked() async throws {
+        let server = try LoopbackServer.mount { request, _ in Self.accepting(request, "new", 401, Self.stepUp) }
+        defer { server.stop() }
+        let runs = LockedValue(0)
+        let api = try observedApi(server, authenticator: try answering(server.origin, "new", runs: runs))
+        let single = BodySource.once(InputStream(data: Data([1, 2, 3])), length: 3)
+        await #expect(throws: UnauthorizedException.self) {
+            _ = try await api.invokeAPI(item("POST", body: single, contentType: "application/octet-stream"))
+        }
+        #expect(runs.get() == 0)
+        #expect(server.hits == 1)
+    }
+
+    // bhv: challenge007
+    @Test("concurrent calls that meet one challenge run the callback once and share its answer")
+    func testConcurrentCallsThatMeetOneChallengeRunTheCallbackOnceAndShareItsAnswer() async throws {
+        let calls = 8
+        let server = try LoopbackServer.mount { request, _ in Self.accepting(request, "new", 401, Self.stepUp) }
+        defer { server.stop() }
+        let host = server.origin
+        let runs = LockedValue(0)
+        let authenticator = try BearerAuthenticator(host: host, token: "old")
+        authenticator.setChallengeCallback { _, _, _ in
+            /* Every call has been sent with the old token before the first answer is given. */
+            while server.hits < calls { try await {{builtin.Task}}.sleep(for: .milliseconds(5)) }
+            runs.update { $0 += 1 }
+            return try BearerAuthenticator(host: host, token: "new")
+        }
+        let api = try observedApi(server, authenticator: authenticator)
+        let call = item()
+        try await withThrowingTaskGroup(of: Int.self) { group in
+            for _ in 0..<calls {
+                group.addTask { try await api.invokeAPI(call).statusCode }
+            }
+            for try await status in group {
+                #expect(status == 200)
+            }
+        }
+        #expect(runs.get() == 1)
+        #expect(server.hits == 2 * calls)
+
+        /* A run whose own call is cancelled is no outcome: the call that waited for it runs the callback. */
+        let started = LockedValue(0)
+        authenticator.setChallengeCallback { _, _, _ in
+            started.update { $0 += 1 }
+            if started.get() == 1 {
+                try await {{builtin.Task}}.sleep(for: .seconds(60))
+            }
+            return try BearerAuthenticator(host: host, token: "new")
+        }
+        let before = server.hits
+        let first = {{builtin.Task}} { try await api.invokeAPI(call).statusCode }
+        while started.get() == 0 { try await {{builtin.Task}}.sleep(for: .milliseconds(5)) }
+        let second = {{builtin.Task}} { try await api.invokeAPI(call).statusCode }
+        /* A call that waits stops waiting when it is cancelled, while the run goes on. */
+        let third = {{builtin.Task}} { try await api.invokeAPI(call).statusCode }
+        while server.hits < before + 3 { try await {{builtin.Task}}.sleep(for: .milliseconds(5)) }
+        third.cancel()
+        await #expect(throws: CancellationError.self) { _ = try await third.value }
+        #expect(started.get() == 1)
+        first.cancel()
+        await #expect(throws: CancellationError.self) { _ = try await first.value }
+        #expect(try await second.value == 200)
+        #expect(started.get() == 2)
+
+        /* A call that the callback makes with the client it answers for gets the error of the API. */
+        let inner = LockedValue("")
+        authenticator.setChallengeCallback { _, _, _ in
+            do {
+                _ = try await api.invokeAPI(call)
+            } catch let refused as UnauthorizedException {
+                inner.set("refused \(refused.statusCode)")
+            }
+            return try BearerAuthenticator(host: host, token: "new")
+        }
+        #expect(try await api.invokeAPI(call).statusCode == 200)
+        #expect(inner.get() == "refused 401")
+    }
+
+    // bhv: challenge008
+    @Test("a 403 challenge is answered and a refusal without a challenge is not")
+    func testA403ChallengeIsAnsweredAndARefusalWithoutAChallengeIsNot() async throws {
+        let runs = LockedValue(0)
+        let server = try LoopbackServer.mount { request, _ in Self.accepting(request, "new", 403, Self.moreScope) }
+        defer { server.stop() }
+        let api = try observedApi(server, authenticator: try answering(server.origin, "new", runs: runs))
+        #expect(try await api.invokeAPI(item()).statusCode == 200)
+        #expect(runs.get() == 1)
+
+        for status in [401, 403] {
+            let silent = try LoopbackServer.mount { request, _ in Self.accepting(request, "new", status) }
+            defer { silent.stop() }
+            let api = try observedApi(silent, authenticator: try answering(silent.origin, "new", runs: runs))
+            await #expect(throws: ClientException.self) { _ = try await api.invokeAPI(item()) }
+            #expect(silent.hits == 1)
+        }
+        #expect(runs.get() == 1)
+    }
+
+    // bhv: challenge009
+    @Test("the callback is asked before a token is renewed and the token is renewed when it gives nothing")
+    func testTheCallbackIsAskedBeforeATokenIsRenewedAndTheTokenIsRenewedWhenItGivesNothing() async throws {
+        let issued = LockedValue(0)
+        let server = try LoopbackServer.mount { request, _ in
+            if request.target == "/token" {
+                issued.update { $0 += 1 }
+                return Self.json(200, "{\"access_token\":\"t\(issued.get())\"}")
+            }
+            return Self.accepting(request, "t2", 401, "Bearer error=\"invalid_token\"")
+        }
+        defer { server.stop() }
+        let authenticator = OAuth2ClientCredentialsAuthenticator(
+            host: server.origin, clientID: "id", clientSecret: "secret", tokenURL: server.origin + "/token")
+        let asked = LockedValue<[String]>([])
+        authenticator.setChallengeCallback { challenge, _, _ in
+            asked.update { $0.append("\(challenge.error ?? "nil") \(issued.get())") }
+            return nil
+        }
+        let api = try observedApi(server, authenticator: authenticator)
+        authenticator.setApiClient(api.apiClient)
+        #expect(try await api.invokeAPI(item()).statusCode == 200)
+        #expect(asked.get() == ["invalid_token 1"])
+        #expect(sent(server, "/items/7") == ["Bearer t1", "Bearer t2"])
+    }
+
+    // bhv: challenge010
+    @Test("a streamed call is answered like a buffered one")
+    func testAStreamedCallIsAnsweredLikeABufferedOne() async throws {
+        let server = try LoopbackServer.mount { request, _ in
+            Self.accepting(request, "new", 401, "Basic realm=\"items\"", Self.stepUp)
+        }
+        defer { server.stop() }
+        let runs = LockedValue(0)
+        let api = try observedApi(server, authenticator: try answering(server.origin, "new", runs: runs))
+        let stream = try #require(try await api.invokeAPIForStream(item()).data)
+        #expect(try await stream.readAll() == Data("{\"ok\":true}".utf8))
+        #expect(runs.get() == 1)
+        #expect(server.hits == 2)
+    }
+
+    // bhv: challenge011
+    @Test("an error of the callback ends the call and reaches the caller")
+    func testAnErrorOfTheCallbackEndsTheCallAndReachesTheCaller() async throws {
+        let server = try LoopbackServer.mount { request, _ in Self.accepting(request, "new", 401, Self.stepUp) }
+        defer { server.stop() }
+        let authenticator = try BearerAuthenticator(host: server.origin, token: "old")
+        authenticator.setChallengeCallback { _, _, _ in throw UserRefusal() }
+        let api = try observedApi(server, authenticator: authenticator)
+        await #expect(throws: UserRefusal.self) { _ = try await api.invokeAPI(item()) }
+        #expect(server.hits == 1)
+
+        /* A streamed call closes the refused response, which nobody else can. */
+        let refusing = RefusingStreamClient(challenge: Self.stepUp)
+        let streamed = BaseApi(
+            apiClient: refusing, config: ConfigurationBuilder().baseURL(server.origin).build(),
+            authenticator: authenticator)
+        await #expect(throws: UserRefusal.self) { _ = try await streamed.invokeAPIForStream(item()) }
+        #expect(refusing.closed.get() == 1)
+    }
+
+    /// Answers every streamed call with a refusal and counts the responses that were closed.
+    private final class RefusingStreamClient: ApiClient, @unchecked Sendable {
+        let closed = LockedValue(0)
+        let challenge: String
+
+        init(challenge: String) { self.challenge = challenge }
+
+        func sendRequest(method: String, url: String, headers: [String: String], body: Any?)
+            async throws -> ApiHttpResponse
+        {
+            throw NetworkException(statusCode: 0, message: "this test sends no buffered call")
+        }
+
+        func sendStreaming(
+            method: String, url: String, headers: [String: String], body: Any?,
+            timeout: Int?, maxRetries: Int?, idleTimeout: Int?
+        ) async throws -> ApiStreamResponse {
+            return stubStreamResponse(
+                status: 401, headers: ["WWW-Authenticate": challenge], body: Data(),
+                onClose: { [closed] in closed.update { $0 += 1 } })
+        }
+    }
+
+    // bhv: challenge012
+    @Test("the time of the callback does not count against the timeout of the call")
+    func testTheTimeOfTheCallbackDoesNotCountAgainstTheTimeoutOfTheCall() async throws {
+        let server = try LoopbackServer.mount { request, _ in Self.accepting(request, "new", 401, Self.stepUp) }
+        defer { server.stop() }
+        let host = server.origin
+        let authenticator = try BearerAuthenticator(host: host, token: "old")
+        authenticator.setChallengeCallback { _, call, _ in
+            try await call.clock.sleep(for: .seconds(600))
+            return try BearerAuthenticator(host: host, token: "new")
+        }
+        let api = try observedApi(server, authenticator: authenticator)
+        #expect(try await api.invokeAPI(item(timeout: 30_000)).statusCode == 200)
+        #expect(server.hits == 2)
+    }
+
+    // bhv: challenge013
+    @Test("credentials of the callback that a 401 refuses later are dropped for the authenticators own")
+    func testCredentialsOfTheCallbackThatA401RefusesLaterAreDroppedForTheAuthenticatorsOwn() async throws {
+        let accepted = LockedValue("new")
+        let server = try LoopbackServer.mount { request, _ in
+            Self.accepting(request, accepted.get(), 401, Self.stepUp)
+        }
+        defer { server.stop() }
+        let host = server.origin
+        let runs = LockedValue(0)
+        let authenticator = try BearerAuthenticator(host: host, token: "old")
+        authenticator.setChallengeCallback { _, _, _ in
+            runs.update { $0 += 1 }
+            return runs.get() == 1 ? try BearerAuthenticator(host: host, token: "new") : nil
+        }
+        let api = try observedApi(server, authenticator: authenticator)
+        _ = try await api.invokeAPI(item())
+        accepted.set("old")
+        await #expect(throws: UnauthorizedException.self) { _ = try await api.invokeAPI(item()) }
+        #expect(try await api.invokeAPI(item()).statusCode == 200)
+        #expect(sent(server, "/items/7") == ["Bearer old", "Bearer new", "Bearer new", "Bearer old"])
+    }
+
+    // bhv: challenge014
+    @Test("the callback works on a credential of a security scheme that is sent together with another")
+    func testTheCallbackWorksOnACredentialOfASecuritySchemeThatIsSentTogetherWithAnother() async throws {
+        let server = try LoopbackServer.mount { request, _ in Self.accepting(request, "new", 401, Self.stepUp) }
+        defer { server.stop() }
+        let key = try ApiKeyAuthenticator(
+            host: server.origin, keyParamName: "X-Api-Key", apiKey: "k", location: .header)
+        let token = try answering(server.origin, "new", runs: LockedValue(0))
+        let api = BaseApi(
+            apiClient: try observedApi(server).apiClient,
+            config: ConfigurationBuilder().baseURL(server.origin).build(),
+            schemeAuthenticators: ["key": key, "token": token])
+        var call = item()
+        call.auth = api.requirementAuthenticator([["key", "token"]])
+        #expect(try await api.invokeAPI(call).statusCode == 200)
+        #expect(sent(server, "/items/7") == ["Bearer old", "Bearer new"])
+        #expect(server.requests.last?.header("X-Api-Key") == "k")
+    }
+
+    // bhv: challenge015
+    @Test("the client for the authorization server posts one form over the transport without its default headers")
+    func testTheClientForTheAuthorizationServerPostsOneFormOverTheTransportWithoutItsDefaultHeaders() async throws {
+        let server = try LoopbackServer.mount { request, _ in
+            switch request.target {
+            case "/ok": return Self.json(200, "{\"interval\":2,\"id\":\"a\"}")
+            case "/list": return Self.json(200, "[\"secret-token\"]")
+            default: return Self.json(503, "{\"error\":\"busy\",\"error_description\":\"later\"}")
+            }
+        }
+        defer { server.stop() }
+        let transport = try observedApi(server) { $0.defaultHeader(name: "X-Internal", value: "secret") }.apiClient
+        let authServer = AuthServerClient(apiClient: transport)
+        let answer = try await authServer.postForm(
+            url: server.origin + "/ok", fields: ["scope": "a b", "client_id": "c&d"])
+        #expect(answer == ["interval": AnyCodable(2), "id": AnyCodable("a")])
+        let form = try #require(server.requests.first)
+        #expect(form.method == "POST")
+        #expect(String(decoding: form.body, as: UTF8.self) == "client_id=c%26d&scope=a+b")
+        #expect(form.header("Content-Type") == "application/x-www-form-urlencoded")
+        #expect(form.header("X-Internal") == nil)
+
+        let busy = await #expect(throws: OAuth2ServerException.self) {
+            _ = try await authServer.postForm(url: server.origin + "/busy", fields: [:])
+        }
+        #expect(busy?.statusCode == 503)
+        #expect(busy?.code == "busy")
+        #expect(busy?.description == "later")
+        #expect(server.hits == 2)
+
+        let list = await #expect(throws: OAuth2TokenException.self) {
+            _ = try await authServer.postForm(url: server.origin + "/list", fields: [:])
+        }
+        #expect(list == .invalidResponse("{{{challenges.notAnObjectMessage}}}"))
+    }
+
+    // bhv: challenge016
+    @Test(
+        "the step up recipe of the README signs the user in again for more authentication and more scopes",
+        arguments: [
+            (BaseApiTests.stepUp, 401, "urn:mfa 300 nil"),
+            (BaseApiTests.moreScope, 403, "nil nil items:read items:write"),
+            ("Bearer error=\"invalid_token\"", 401, ""),
+        ])
+    func testTheStepUpRecipeOfTheReadmeSignsTheUserInAgainForMoreAuthenticationAndMoreScopes(
+        challenge: String, status: Int, signedIn: String
+    ) async throws {
+        let server = try LoopbackServer.mount { request, _ in
+            Self.accepting(request, "stronger", status, challenge)
+        }
+        defer { server.stop() }
+        let signIns = LockedValue<[String]>([])
+        let client = try createStepUpClient(host: server.origin, token: "weak") { acrValues, maxAge, scope in
+            let asked = [acrValues, maxAge.map(String.init), scope].map { $0 ?? "nil" }
+            signIns.update { $0.append(asked.joined(separator: " ")) }
+            return "stronger"
+        }
+        if signedIn.isEmpty {
+            await #expect(throws: UnauthorizedException.self) {
+                _ = try await client.request(method: "GET", path: "/items/7")
+            }
+            #expect(signIns.get().isEmpty)
+            return
+        }
+        #expect(try await client.request(method: "GET", path: "/items/7").statusCode == 200)
+        #expect(signIns.get() == [signedIn])
+        #expect(sent(server, "/items/7") == ["Bearer weak", "Bearer stronger"])
+    }
+
+    /// A server that gives the scripted answers to the polls of the CIBA recipe.
+    private func backchannelServer(_ pollAnswers: String...) throws -> LoopbackServer {
+        let left = LockedValue(pollAnswers)
+        return try LoopbackServer.mount { request, _ in
+            if request.target == "/bc-authorize" {
+                return Self.json(200, "{\"auth_req_id\":\"req-1\",\"expires_in\":120,\"interval\":2}")
+            }
+            if request.target != "/token" {
+                return Self.accepting(request, "approved", 401, Self.stepUp)
+            }
+            let answer = left.get().first ?? "none_left"
+            left.update { $0 = Array($0.dropFirst()) }
+            return answer.hasPrefix("token:")
+                ? Self.json(200, "{\"access_token\":\"\(answer.dropFirst(6))\"}")
+                : Self.json(400, "{\"error\":\"\(answer)\"}")
+        }
+    }
+
+    private func backchannelClient(_ server: LoopbackServer, clock: ManualClock) throws -> {{clientClassName}} {
+        let authenticator = try BearerAuthenticator(host: server.origin, token: "old")
+        authenticator.setChallengeCallback(
+            backchannelSignIn(
+                host: server.origin, backchannelURL: server.origin + "/bc-authorize",
+                tokenURL: server.origin + "/token", clientID: "my-client", clientSecret: "my-secret",
+                loginHint: "ada@example.com"))
+        return try {{clientClassName}}.withAuthenticator(
+            authenticator, transportOptions: try TransportOptionsBuilder().timeout(nil).clock(clock).build())
+    }
+
+    // bhv: challenge017
+    @Test("the CIBA recipe of the README polls at the pace of the server and sends the call with the new token")
+    func testTheCIBARecipeOfTheReadmePollsAtThePaceOfTheServerAndSendsTheCallWithTheNewToken() async throws {
+        let clock = ManualClock()
+        let server = try backchannelServer("authorization_pending", "slow_down", "token:approved")
+        defer { server.stop() }
+        let client = try backchannelClient(server, clock: clock)
+        #expect(try await client.request(method: "GET", path: "/items/7").statusCode == 200)
+
+        #expect(
+            forms(server, "/bc-authorize") == [
+                "client_id=my-client&client_secret=my-secret&scope=openid&acr_values=urn%3Amfa"
+                    + "&binding_message=Approve+request&login_hint=ada%40example.com"
+            ])
+        let poll =
+            "grant_type=urn%3Aopenid%3Aparams%3Agrant-type%3Aciba&client_id=my-client"
+            + "&client_secret=my-secret&auth_req_id=req-1"
+        #expect(forms(server, "/token") == [poll, poll, poll])
+        #expect(sent(server, "/items/7") == ["Bearer old", "Bearer approved"])
+        #expect(clock.uptime() == .seconds(2 + 2 + 7))
+    }
+
+    // bhv: challenge018
+    @Test("the CIBA recipe of the README leaves the error of the API when the user does not answer in time")
+    func testTheCIBARecipeOfTheReadmeLeavesTheErrorOfTheAPIWhenTheUserDoesNotAnswerInTime() async throws {
+        let server = try backchannelServer("authorization_pending", "expired_token", "access_denied")
+        defer { server.stop() }
+        let client = try backchannelClient(server, clock: ManualClock())
+        await #expect(throws: UnauthorizedException.self) {
+            _ = try await client.request(method: "GET", path: "/items/7")
+        }
+        #expect(forms(server, "/token").count == 2)
+
+        let denied = await #expect(throws: OAuth2ServerException.self) {
+            _ = try await client.request(method: "GET", path: "/items/7")
+        }
+        #expect(denied?.code == "access_denied")
+        #expect(sent(server, "/items/7") == ["Bearer old", "Bearer old"])
+    }
+
+    // bhv: challenge020
+    @Test("a header that the call hook changed stays when the call is sent with new credentials")
+    func testAHeaderThatTheCallHookChangedStaysWhenTheCallIsSentWithNewCredentials() async throws {
+        let server = try LoopbackServer.mount { request, _ in Self.accepting(request, "new", 401, Self.stepUp) }
+        defer { server.stop() }
+        let hook = RecordingHook()
+        hook.edit = { $0["Authorization"] = "Bearer hooked" }
+        let runs = LockedValue(0)
+        let api = try observedApi(server, hook: hook, authenticator: try answering(server.origin, "new", runs: runs))
+        await #expect(throws: UnauthorizedException.self) { _ = try await api.invokeAPI(item()) }
+        #expect(runs.get() == 1)
+        #expect(sent(server, "/items/7") == ["Bearer hooked", "Bearer hooked"])
+    }
+
+    // bhv: challenge021
+    @Test("new credentials that cannot be read leave the error of the API")
+    func testNewCredentialsThatCannotBeReadLeaveTheErrorOfTheAPI() async throws {
+        let server = try LoopbackServer.mount { request, _ in
+            request.target == "/token"
+                ? Self.json(400, "{\"error\":\"invalid_client\"}")
+                : Self.accepting(request, "new", 401, Self.stepUp)
+        }
+        defer { server.stop() }
+        let host = server.origin
+        let authenticator = try BearerAuthenticator(host: host, token: "old")
+        authenticator.setChallengeCallback { _, _, _ in
+            OAuth2ClientCredentialsAuthenticator(
+                host: host, clientID: "id", clientSecret: "secret", tokenURL: host + "/token")
+        }
+        let api = try observedApi(server, authenticator: authenticator)
+        await #expect(throws: UnauthorizedException.self) { _ = try await api.invokeAPI(item()) }
+        #expect(sent(server, "/items/7") == ["Bearer old"])
+        #expect(forms(server, "/token").count == 1)
+    }
+
+{{#decided.clientWhen.hasDigestAuth}}
+    // bhv: challenge022
+    @Test("new credentials replace the answer that a Digest authenticator sent up front")
+    func testNewCredentialsReplaceTheAnswerThatADigestAuthenticatorSentUpFront() async throws {
+        let server = try LoopbackServer.mount { request, _ in
+            let authorization = request.header("Authorization") ?? ""
+            if !authorization.hasPrefix("Digest") {
+                return Self.accepting(request, "new", 401, "Digest realm=\"items\", nonce=\"n\", qop=\"auth\"")
+            }
+            return authorization.contains("nc=00000002")
+                ? Self.accepting(request, "new", 401, Self.stepUp) : .ok("{}")
+        }
+        defer { server.stop() }
+        let host = server.origin
+        let authenticator = try DigestAuthenticator(host: host, username: "ada", password: "secret")
+        authenticator.setChallengeCallback { challenge, _, _ in
+            challenge.error == nil ? nil : try BearerAuthenticator(host: host, token: "new")
+        }
+        let api = try observedApi(server, authenticator: authenticator)
+        _ = try await api.invokeAPI(item())
+        _ = try await api.invokeAPI(item())
+        #expect(
+            sent(server, "/items/7").map { $0.hasPrefix("Digest") ? "Digest" : $0 }
+                == ["nil", "Digest", "Digest", "Bearer new"])
+    }
+
+{{/decided.clientWhen.hasDigestAuth}}
+    // bhv: challenge023
+    @Test("a callback that returns the authenticator itself sends its own credentials with the scopes of the call")
+    func testACallbackThatReturnsTheAuthenticatorItselfSendsItsOwnCredentialsWithTheScopesOfTheCall() async throws {
+        let server = try LoopbackServer.mount { request, _ in
+            request.target == "/token"
+                ? Self.json(200, "{\"access_token\":\"issued\"}")
+                : Self.accepting(request, "restored", 401, Self.stepUp)
+        }
+        defer { server.stop() }
+        let authenticator = OAuth2ClientCredentialsAuthenticator(
+            host: server.origin, clientID: "id", clientSecret: "secret", tokenURL: server.origin + "/token",
+            scopes: ["items:read"])
+        let scopes = ["items:write"]
+        let runs = LockedValue(0)
+        authenticator.setChallengeCallback { [unowned authenticator] _, _, _ in
+            runs.update { $0 += 1 }
+            authenticator.restoreToken(OAuth2Token(accessToken: "restored", scopes: scopes))
+            return authenticator
+        }
+        let api = try observedApi(server, authenticator: authenticator)
+        for _ in 0..<2 {
+            var call = item()
+            call.auth = authenticator.withScopes(scopes)
+            _ = try await api.invokeAPI(call)
+        }
+        #expect(runs.get() == 1)
+        #expect(sent(server, "/items/7") == ["Bearer issued", "Bearer restored", "Bearer restored"])
+        #expect(forms(server, "/token").count == 1)
+    }
+
+    // bhv: challenge024
+    @Test("new credentials replace a default header of the same name and remove the header of the old ones")
+    func testNewCredentialsReplaceADefaultHeaderOfTheSameNameAndRemoveTheHeaderOfTheOldOnes() async throws {
+        let server = try LoopbackServer.mount { request, _ in
+            request.header("X-Api-Key") == "secret"
+                ? .ok("{}")
+                : LoopbackResponse(status: 401, body: Data("{}".utf8), challenges: [Self.stepUp])
+        }
+        defer { server.stop() }
+        let host = server.origin
+        let authenticator = try BearerAuthenticator(host: host, token: "old")
+        authenticator.setChallengeCallback { _, _, _ in
+            try ApiKeyAuthenticator(host: host, keyParamName: "X-Api-Key", apiKey: "secret", location: .header)
+        }
+        let api = BaseApi(
+            apiClient: try observedApi(server).apiClient,
+            config: ConfigurationBuilder().baseURL(host).defaultHeader(name: "X-Api-Key", value: "public").build(),
+            authenticator: authenticator)
+        #expect(try await api.invokeAPI(item()).statusCode == 200)
+        #expect(server.requests.map { $0.header("X-Api-Key") } == ["public", "secret"])
+        #expect(sent(server, "/items/7") == ["Bearer old", "nil"])
+    }
+
+    // bhv: challenge025
+    @Test("the replay takes the headers of new credentials only and a later call their query as well")
+    func testTheReplayTakesTheHeadersOfNewCredentialsOnlyAndALaterCallTheirQueryAsWell() async throws {
+        let server = try LoopbackServer.mount { _, position in
+            position == 1
+                ? LoopbackResponse(status: 401, body: Data("{}".utf8), challenges: [Self.stepUp]) : .ok("{}")
+        }
+        defer { server.stop() }
+        let host = server.origin
+        let authenticator = try ApiKeyAuthenticator(
+            host: host, keyParamName: "key", apiKey: "old", location: .query)
+        authenticator.setChallengeCallback { _, _, _ in
+            try ApiKeyAuthenticator(host: host, keyParamName: "key", apiKey: "new", location: .query)
+        }
+        let api = try observedApi(server, authenticator: authenticator)
+        _ = try await api.invokeAPI(item())
+        _ = try await api.invokeAPI(item())
+        #expect(
+            server.requests.map { $0.target }
+                == ["/items/7?key=old", "/items/7?key=old", "/items/7?key=new"])
+    }
+
+    // bhv: challenge026
+    @Test("a callback that is replaced while it runs gives nothing")
+    func testACallbackThatIsReplacedWhileItRunsGivesNothing() async throws {
+        let server = try LoopbackServer.mount { request, _ in Self.accepting(request, "new", 401, Self.stepUp) }
+        defer { server.stop() }
+        let host = server.origin
+        let authenticator = try BearerAuthenticator(host: host, token: "old")
+        authenticator.setChallengeCallback { [unowned authenticator] _, _, _ in
+            authenticator.setChallengeCallback(nil)
+            return try BearerAuthenticator(host: host, token: "new")
+        }
+        let api = try observedApi(server, authenticator: authenticator)
+        await #expect(throws: UnauthorizedException.self) { _ = try await api.invokeAPI(item()) }
+        #expect(sent(server, "/items/7") == ["Bearer old"])
+    }
+
+    // bhv: challenge019
+    @Test("the string form of a challenge names its scheme and error and nothing else")
+    func testTheStringFormOfAChallengeNamesItsSchemeAndErrorAndNothingElse() throws {
+        let challenge = try #require(AuthenticationChallenge.parse(Self.stepUp).first)
+        let expected = "AuthenticationChallenge(scheme: Bearer, error: insufficient_user_authentication)"
+        #expect(String(describing: challenge) == expected)
+        #expect(String(reflecting: challenge) == expected)
+        var dumped = ""
+        dump(challenge, to: &dumped)
+        #expect(!dumped.contains("urn:mfa"))
     }
 
 {{#decided.clientWhen.hasDigestAuth}}

@@ -132,7 +132,9 @@ public class DigestAuthenticator: BaseAuthenticator, ChallengeAuthenticating, @u
   }
 
   func acceptChallenge(_ wwwAuthenticate: String) -> Bool {
-    for params in DigestChallengeParser.parse(wwwAuthenticate) {
+    for offered in AuthenticationChallenge.parse(wwwAuthenticate)
+    where offered.scheme.lowercased() == "digest" {
+      let params = offered.parameters
       let algorithm = params["algorithm"]
       if let algorithm = algorithm,
         !["MD5", "MD5-SESS", "SHA-256", "SHA-256-SESS"].contains(algorithm.uppercased())
@@ -169,88 +171,6 @@ public class DigestAuthenticator: BaseAuthenticator, ChallengeAuthenticating, @u
   private static func quote(_ value: String) -> String {
     return value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(
       of: "\"", with: "\\\"")
-  }
-}
-
-/// Reads the Digest challenges of a `WWW-Authenticate` value.
-enum DigestChallengeParser {
-  /// The parameters of every Digest challenge in `value`, keyed by lower-case
-  /// name, in order. The value may hold several challenges of several
-  /// schemes; a parameter is `name=token` or `name="quoted string"` with
-  /// backslash escapes.
-  static func parse(_ value: String) -> [[String: String]] {
-    var cursor = Cursor(chars: Array(value))
-    var challenges: [[String: String]] = []
-    var inDigest = false
-    while cursor.skip({ $0 == " " || $0 == "\t" || $0 == "," }) {
-      let token = cursor.read(until: { $0 == " " || $0 == "\t" || $0 == "," || $0 == "=" })
-      if cursor.consumeEquals() {
-        let param = cursor.readValue()
-        if inDigest && !challenges.isEmpty {
-          challenges[challenges.count - 1][token.lowercased()] = param
-        }
-        continue
-      }
-      inDigest = token.lowercased() == "digest"
-      if inDigest {
-        challenges.append([:])
-      }
-    }
-    return challenges
-  }
-
-  /// A position in the characters of a header value.
-  private struct Cursor {
-    let chars: [Character]
-    var index = 0
-
-    /// Skips the characters that match and returns whether any are left.
-    mutating func skip(_ matches: (Character) -> Bool) -> Bool {
-      while index < chars.count && matches(chars[index]) {
-        index += 1
-      }
-      return index < chars.count
-    }
-
-    /// Reads up to the first character that matches.
-    mutating func read(until stop: (Character) -> Bool) -> String {
-      let start = index
-      while index < chars.count && !stop(chars[index]) {
-        index += 1
-      }
-      return String(chars[start..<index])
-    }
-
-    /// Consumes an `=` after optional blanks; leaves the position alone when
-    /// there is none.
-    mutating func consumeEquals() -> Bool {
-      var next = index
-      while next < chars.count && (chars[next] == " " || chars[next] == "\t") {
-        next += 1
-      }
-      guard next < chars.count && chars[next] == "=" else { return false }
-      index = next + 1
-      _ = skip({ $0 == " " || $0 == "\t" })
-      return true
-    }
-
-    /// Reads a token, or a quoted string with its backslash escapes removed.
-    mutating func readValue() -> String {
-      guard index < chars.count && chars[index] == "\"" else {
-        return read(until: { $0 == " " || $0 == "\t" || $0 == "," })
-      }
-      index += 1
-      var value = ""
-      while index < chars.count && chars[index] != "\"" {
-        if chars[index] == "\\" && index + 1 < chars.count {
-          index += 1
-        }
-        value.append(chars[index])
-        index += 1
-      }
-      index += 1
-      return value
-    }
   }
 }
 

@@ -261,7 +261,7 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
         let apply: Bool = lock.withLock {
             if ended { return false }
             if !committed {
-                pendingEnd = end
+                pendingEnd = pendingEnd ?? end
                 return false
             }
             ended = true
@@ -506,6 +506,16 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
         didReceive challenge: URLAuthenticationChallenge,
         completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
     ) {
+#if canImport(FoundationNetworking)
+        /* Foundation on Linux never ends a task whose 401 asks for Basic credentials that it does not
+         * have: the default handling does nothing. The whole response has arrived by now, so the task
+         * is ended here with it, and what the cancellation then reports is ignored. */
+        if challenge.proposedCredential == nil {
+            urlSession(session, task: challenged, didCompleteWithError: nil)
+            completionHandler(.cancelAuthenticationChallenge, nil)
+            return
+        }
+#endif
         policy.urlSession(
             session, task: challenged, didReceive: challenge, completionHandler: completionHandler)
     }

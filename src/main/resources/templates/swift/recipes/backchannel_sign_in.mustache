@@ -1,0 +1,50 @@
+func backchannelSignIn(
+    host: String, backchannelURL: String, tokenURL: String, clientID: String, clientSecret: String,
+    loginHint: String
+) -> ChallengeCallback {
+    return { challenge, call, authServer in
+        // Any other challenge keeps its error.
+        if challenge.error != "insufficient_user_authentication" {
+            return nil
+        }
+
+        // Ask the authorization server to contact the user.
+        var request = [
+            "client_id": clientID,
+            "client_secret": clientSecret,
+            "login_hint": loginHint,
+            "scope": "openid",
+            "binding_message": "Approve \(call.operationId)",
+        ]
+        request["acr_values"] = challenge.acrValues
+        let started = try await authServer.postForm(url: backchannelURL, fields: request)
+
+        // Poll the token endpoint until the user has answered.
+        let poll = [
+            "grant_type": "urn:openid:params:grant-type:ciba",
+            "auth_req_id": started["auth_req_id"]?.value as? String ?? "",
+            "client_id": clientID,
+            "client_secret": clientSecret,
+        ]
+        var interval = started["interval"]?.value as? Int ?? 5
+        while true {
+            try await call.clock.sleep(for: .seconds(interval))
+            do {
+                let token = try await authServer.postForm(url: tokenURL, fields: poll)
+                return try BearerAuthenticator(host: host, token: token["access_token"]?.value as? String ?? "")
+            } catch let refusal as OAuth2ServerException {
+                let code = refusal.code
+                if code == "slow_down" {
+                    // The server asks for five more seconds between two polls.
+                    interval += 5
+                } else if code == "expired_token" {
+                    // The user did not answer in time, so the caller gets the error of the API.
+                    return nil
+                } else if code != "authorization_pending" {
+                    // Any other refusal, such as access_denied, reaches the caller.
+                    throw refusal
+                }
+            }
+        }
+    }
+}

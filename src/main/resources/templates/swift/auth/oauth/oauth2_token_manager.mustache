@@ -326,7 +326,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
                 return token
             case .start(let task):
                 do {
-                    return try await Self.wait(for: task)
+                    return try await CancellableWait.wait(for: task)
                 } catch let failure as ListenerFailure {
                     throw failure.error
                 }
@@ -335,7 +335,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
                  * request, and an answer to a session that was restored over to the
                  * calls of that session: this call looks again at what is held. */
                 do {
-                    let token = try await Self.wait(for: task)
+                    let token = try await CancellableWait.wait(for: task)
                     if isCurrent {
                         return token
                     }
@@ -345,7 +345,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
             case .exchanging(let exchange):
                 /* Whatever became of the exchange, its caller is told; this call
                  * looks again at the session it left. */
-                _ = try await Self.wait(for: exchange)
+                _ = try await CancellableWait.wait(for: exchange)
             }
         }
     }
@@ -361,71 +361,6 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     /// request reports.
     private struct ListenerFailure: Error {
         let error: Error
-    }
-
-    /// Waits for a shared refresh without tying the caller to it: when the
-    /// caller is cancelled it stops waiting at once with `CancellationError`,
-    /// while the refresh itself keeps running for the other callers and still
-    /// caches its token. Awaiting `task.value` directly would hold a cancelled
-    /// caller until the token endpoint answered.
-    private static func wait(for task: {{builtin.Task}}<String, Error>) async throws -> String {
-        let gate = CancellableWait()
-        return try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<String, Error>) in
-                gate.install(continuation)
-                {{builtin.Task}} {
-                    do {
-                        gate.finish(.success(try await task.value))
-                    } catch {
-                        gate.finish(.failure(error))
-                    }
-                }
-            }
-        } onCancel: {
-            gate.cancel()
-        }
-    }
-
-    /// Resumes a continuation exactly once, with the refresh result or with
-    /// `CancellationError`, whichever comes first.
-    private final class CancellableWait: @unchecked Sendable {
-        private let lock = NSLock()
-        private var continuation: CheckedContinuation<String, Error>?
-        private var cancelled = false
-        private var finished = false
-
-        func install(_ continuation: CheckedContinuation<String, Error>) {
-            let cancelNow: Bool = lock.withLock {
-                if cancelled && !finished {
-                    finished = true
-                    return true
-                }
-                self.continuation = continuation
-                return false
-            }
-            if cancelNow {
-                continuation.resume(throwing: CancellationError())
-            }
-        }
-
-        func finish(_ result: Result<String, Error>) {
-            let pending: CheckedContinuation<String, Error>? = lock.withLock {
-                guard !finished else { return nil }
-                finished = true
-                return continuation
-            }
-            pending?.resume(with: result)
-        }
-
-        func cancel() {
-            let pending: CheckedContinuation<String, Error>? = lock.withLock {
-                cancelled = true
-                guard !finished, let pending = continuation else { return nil }
-                finished = true
-                return pending
-            }
-            pending?.resume(throwing: CancellationError())
-        }
     }
 
     /// Performs the actual token fetch. When a refresh token is stored and
@@ -563,7 +498,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         }
         defer { end.finish() }
         while let running = beginExchange(exchange) {
-            _ = try? await Self.wait(for: running)
+            _ = try? await CancellableWait.wait(for: running)
             try {{builtin.Task}}.checkCancellation()
         }
         defer { lock.withLock { inflightExchange = nil } }
@@ -674,47 +609,9 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         return now
     }
 
-    /// The form-urlencoded body of a token request: the params in the fixed
-    /// cross-SDK key order, then any other key sorted.
-    static func encodeForm(_ params: [String: String]) -> Data? {
-        /* Percent-encode both key and value per RFC 6749 §B / RFC 3986
-         * (form-urlencoded body). Raw concatenation would corrupt the
-         * request when client_secret, username, or password contains any
-         * of `=`, `&`, `+`, `%`, or space.
-         *
-         * After percent-encoding, replace `%20` with `+` to match the
-         * application/x-www-form-urlencoded convention used by every other
-         * SDK (C# csharp/auth/oauth/oauth2_token_manager.mustache:189) and
-         * by every standard urlencode library (Go url.Values.Encode, Java
-         * URLEncoder, Python urlencode, etc.). Strict OAuth2 servers
-         * (Salesforce, GitHub) interpret `%20` and `+` differently in
-         * form-urlencoded bodies. */
-        let unreserved = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
-        /* Dictionary iteration order is seeded per process, so the body is
-         * emitted in the fixed cross-SDK key order, then any other key sorted. */
-        let priority = [
-            "grant_type", "code", "refresh_token", "username", "password",
-            "client_id", "client_secret", "redirect_uri", "scope"
-        ]
-        let ordered = params.sorted { lhs, rhs in
-            let li = priority.firstIndex(of: lhs.key) ?? priority.count
-            let ri = priority.firstIndex(of: rhs.key) ?? priority.count
-            return li != ri ? li < ri : lhs.key < rhs.key
-        }
-        return ordered.map { entry -> String in
-            let key = (entry.key.addingPercentEncoding(withAllowedCharacters: unreserved) ?? entry.key)
-                .replacingOccurrences(of: "%20", with: "+")
-            let value = (entry.value.addingPercentEncoding(withAllowedCharacters: unreserved) ?? entry.value)
-                .replacingOccurrences(of: "%20", with: "+")
-            return "\(key)=\(value)"
-        }.joined(separator: "&").data(using: .utf8)
-    }
-
-    /// POSTs `params` as a form to `url` through the injected ``ApiClient``,
-    /// with redirects refused, and returns the body of a 2xx answer; any other
-    /// answer is an ``OAuth2ServerException``. The token, revocation and device
-    /// authorization requests use it; it leaves the session alone and adds no
-    /// token parameters.
+    /// Posts `params` as a form through the injected ``ApiClient``, as
+    /// ``AuthServerClient`` does. The token, revocation and device authorization
+    /// requests use it; it leaves the session alone and adds no token parameters.
     func postForm(
         url: String, params: [String: String], extraHeaders: [String: String] = [:]
     ) async throws -> String {
@@ -728,51 +625,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
             }
             return client
         }
-        var headers = [
-            "Content-Type": "application/x-www-form-urlencoded",
-            "Accept": "application/json",
-        ]
-        for (key, value) in extraHeaders {
-            headers[key] = value
-        }
-        /* Gap 3.2: token POST must NEVER be silently replayed across
-         * a 307/308 redirect. The body contains the client secret
-         * (or username+password / refresh_token / authorization
-         * code), and the Location header is attacker-controllable
-         * on a malicious OP. noRedirect=true makes the transport
-         * surface 307/308 as an ApiException instead of replaying. */
-        let response = try await Self.sendTokenRequest(
-            client, url: url, headers: headers, body: Self.encodeForm(params))
-
-        guard response.statusCode >= 200 && response.statusCode < 300 else {
-            /* Any non-2xx answer is an OAuth2ServerException carrying its status,
-             * including a 3xx: RFC 6749 §3.2 forbids redirects at the token
-             * endpoint, and with noRedirect=true the transport surfaces the
-             * 3xx verbatim rather than replaying the credential-bearing POST
-             * to the redirect target.
-             *
-             * RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
-             * `error` (required), `error_description`, `error_uri`. Parse
-             * them into the typed OAuth2ServerException so callers can catch
-             * them specifically. Fall back to the raw body when the
-             * response is not a valid error object. */
-            throw Self.parseOAuth2ServerException(statusCode: response.statusCode, body: response.body)
-        }
-        return response.body
-    }
-
-    /// Sends a token request to the identity provider, another origin, with the
-    /// API's default headers kept out of it and redirects refused.
-    private static func sendTokenRequest(
-        _ client: ApiClient, url: String, headers: [String: String], body: Any?
-    ) async throws -> ApiHttpResponse {
-        if let sdkClient = client as? DefaultApiClient {
-            return try await sdkClient.sendRequest(
-                method: "POST", url: url, headers: headers, body: body,
-                noRedirect: true, refreshHeaders: nil, sendDefaultHeaders: false)
-        }
-        return try await client.sendRequest(
-            method: "POST", url: url, headers: headers, body: body, noRedirect: true)
+        return try await AuthServerClient(apiClient: client).post(url: url, fields: params, extraHeaders: extraHeaders)
     }
 
     private func requestToken(
@@ -822,39 +675,6 @@ public final class OAuth2TokenManager: @unchecked Sendable {
             hasExpiresIn: hasExpiresIn,
             expiresIn: expiresIn,
             idToken: idTokenValue
-        )
-    }
-
-    /// Parse an RFC 6749 §5.2 OAuth2 error response body into a typed
-    /// ``OAuth2ServerException``. Falls back to a generic error using the raw
-    /// body when the body is not a valid OAuth2 error object.
-    private static func parseOAuth2ServerException(statusCode: Int, body: String) -> OAuth2ServerException {
-        guard let data = body.data(using: .utf8),
-              let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let code = parsed["error"] as? String,
-              !code.isEmpty else {
-            return OAuth2ServerException(
-                statusCode: statusCode,
-                code: nil,
-                description: nil,
-                uri: nil,
-                rawBody: body
-            )
-        }
-        let description = parsed["error_description"] as? String
-        /* An error_uri that is not an absolute URI is dropped, keeping the code. */
-        var uri: String? = nil
-        if let candidate = parsed["error_uri"] as? String,
-            (try? ObjectSerializer.requireAbsoluteUri(candidate, property: "error_uri")) != nil
-        {
-            uri = candidate
-        }
-        return OAuth2ServerException(
-            statusCode: statusCode,
-            code: code,
-            description: description,
-            uri: uri,
-            rawBody: body
         )
     }
 
