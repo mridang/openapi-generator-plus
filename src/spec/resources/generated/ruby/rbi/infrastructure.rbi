@@ -2415,8 +2415,136 @@ module Petstore::Client
       def cookie_params; end
     end
 
+    class AuthenticationChallenge
+      TOKEN = T.let(T.unsafe(nil), Regexp)
+      TOKEN68 = T.let(T.unsafe(nil), Regexp)
+
+      sig { returns(String) }
+      attr_reader :scheme
+
+      sig { returns(T.nilable(String)) }
+      attr_reader :realm
+
+      sig { returns(T.nilable(String)) }
+      attr_reader :error
+
+      sig { returns(T.nilable(String)) }
+      attr_reader :error_description
+
+      sig { returns(T.nilable(String)) }
+      attr_reader :scope
+
+      sig { returns(T.nilable(String)) }
+      attr_reader :acr_values
+
+      sig { returns(T.nilable(Integer)) }
+      attr_reader :max_age
+
+      sig { returns(T::Hash[String, String]) }
+      attr_reader :parameters
+
+      sig { returns(String) }
+      attr_reader :raw_header
+
+      sig do
+        params(
+          scheme: String,
+          realm: T.nilable(String),
+          error: T.nilable(String),
+          error_description: T.nilable(String),
+          scope: T.nilable(String),
+          acr_values: T.nilable(String),
+          max_age: T.nilable(Integer),
+          parameters: T::Hash[String, String],
+          raw_header: String
+        ).void
+      end
+      def initialize(scheme:, realm: T.unsafe(nil), error: T.unsafe(nil), error_description: T.unsafe(nil), scope: T.unsafe(nil), acr_values: T.unsafe(nil), max_age: T.unsafe(nil), parameters: T.unsafe(nil), raw_header: T.unsafe(nil)); end
+
+      sig { params(arg0: String).returns(T::Array[AuthenticationChallenge]) }
+      def self.parse(arg0); end
+
+      sig { returns(String) }
+      def inspect; end
+
+      sig { returns(String) }
+      def to_s; end
+    end
+
+    class AuthServerClient
+      FORM_KEY_ORDER = T.let(T.unsafe(nil), T::Array[String])
+
+      sig { params(arg0: ApiClient).void }
+      def initialize(arg0); end
+
+      sig { params(arg0: String, arg1: T::Hash[String, String]).returns(T::Hash[String, T.untyped]) }
+      def post_form(arg0, arg1); end
+    end
+
+    class ChallengeResponder
+      class Answer < Data
+        sig { returns(Integer) }
+        attr_reader :run
+
+        sig { returns(T::Boolean) }
+        attr_reader :given
+
+        sig { returns(T.nilable(StandardError)) }
+        attr_reader :failure
+
+        sig { params(run: Integer, given: T::Boolean, failure: T.nilable(StandardError)).returns(Answer) }
+        def self.new(run:, given:, failure:); end
+      end
+
+      sig { returns(T.nilable(Authenticator)) }
+      attr_reader :given
+
+      sig { returns(Integer) }
+      attr_reader :runs
+
+      sig { void }
+      def initialize; end
+
+      sig do
+        params(
+          arg0: T.nilable(T.proc.params(arg0: AuthenticationChallenge, arg1: CallInfo, arg2: AuthServerClient).returns(T.nilable(Authenticator)))
+        ).void
+      end
+      def callback=(arg0); end
+
+      sig { returns(T::Boolean) }
+      def active?; end
+
+      sig { params(arg0: Authenticator).void }
+      def forget(arg0); end
+
+      sig { params(arg0: String).returns(T.nilable(AuthenticationChallenge)) }
+      def to_answer(arg0); end
+
+      sig do
+        params(
+          arg0: AuthenticationChallenge,
+          arg1: CallInfo,
+          arg2: AuthServerClient,
+          arg3: Authenticator,
+          arg4: Integer
+        ).returns(T::Boolean)
+      end
+      def answer(arg0, arg1, arg2, arg3, arg4); end
+    end
+
     class BaseAuthenticator < Authenticator
       ENV_PREFIX = T.let(T.unsafe(nil), String)
+
+      sig { void }
+      def initialize; end
+
+      sig do
+        params(
+          arg0: T.nilable(T.proc.params(arg0: AuthenticationChallenge, arg1: CallInfo, arg2: AuthServerClient).returns(T.nilable(Authenticator)))
+        ).void
+      end
+      def challenge_callback=(arg0); end
 
       sig { returns(T::Hash[String, String]) }
       def query_params; end
@@ -2485,7 +2613,6 @@ module Petstore::Client
 
     class DigestAuthenticator < BaseAuthenticator
       HASHES = T.let(T.unsafe(nil), T::Hash[String, T.class_of(Digest::Base)])
-      TOKEN = T.let(T.unsafe(nil), Regexp)
 
       sig { params(cnonce_source: T.proc.returns(String)).returns(T.proc.returns(String)) }
       attr_writer :cnonce_source
@@ -2890,7 +3017,6 @@ module Petstore::Client
       class OAuth2TokenManager
         EXPIRY_SAFETY_MARGIN_S = T.let(T.unsafe(nil), Integer)
         MAX_EXPIRES_IN_S = T.let(T.unsafe(nil), Integer)
-        TOKEN_FORM_KEY_ORDER = T.let(T.unsafe(nil), T::Array[String])
 
         sig { params(api_client: T.nilable(ApiClient)).returns(T.nilable(ApiClient)) }
         attr_writer :api_client
@@ -3142,6 +3268,12 @@ module Petstore::Client
         sig { returns(T.nilable(String)) }
         attr_reader :attempt_header
 
+        sig { returns(T.untyped) }
+        attr_accessor :credentials
+
+        sig { returns(T.nilable(ChallengedCall)) }
+        attr_reader :challenged
+
         sig do
           params(
             arg0: String,
@@ -3150,10 +3282,40 @@ module Petstore::Client
             arg3: T::Hash[String, String],
             arg4: T::Array[String],
             arg5: T.nilable(String),
-            arg6: T.nilable(String)
+            arg6: T.nilable(String),
+            arg7: T.untyped,
+            arg8: T.nilable(ChallengedCall)
           ).void
         end
-        def initialize(arg0, arg1, arg2, arg3, arg4, arg5, arg6); end
+        def initialize(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8); end
+      end
+
+      class ChallengedCall < Data
+        sig { returns(Auth::Authenticator) }
+        attr_reader :configured
+
+        sig { returns(Auth::Authenticator) }
+        attr_reader :owner
+
+        sig { returns(Auth::ChallengeResponder) }
+        attr_reader :responder
+
+        sig { returns(T.nilable(Auth::Authenticator)) }
+        attr_reader :given
+
+        sig { returns(Integer) }
+        attr_reader :runs
+
+        sig do
+          params(
+            configured: Auth::Authenticator,
+            owner: Auth::Authenticator,
+            responder: Auth::ChallengeResponder,
+            given: T.nilable(Auth::Authenticator),
+            runs: Integer
+          ).returns(ChallengedCall)
+        end
+        def self.new(configured:, owner:, responder:, given:, runs:); end
       end
 
       RAW_QUERY_PATTERN = T.let(T.unsafe(nil), Regexp)

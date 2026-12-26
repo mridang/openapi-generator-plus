@@ -1713,14 +1713,31 @@ Petstore::Client::Auth::ApiKeyAuthenticator.new(host, key_param_name, api_key, l
 Petstore::Client::Auth::ApiKeyLocation::COOKIE = :cookie
 Petstore::Client::Auth::ApiKeyLocation::HEADER = :header
 Petstore::Client::Auth::ApiKeyLocation::QUERY = :query
+Petstore::Client::Auth::AuthServerClient#post_form(url, fields) [doc param url: String; param fields: Hash{String => String}; raise: ::Petstore::Client::Errors::OAuth2ServerException; raise: ::Petstore::Client::Errors::OAuth2TokenException; return: Hash{String => Object}]
+Petstore::Client::Auth::AuthServerClient.new(api_client) [doc param api_client: ApiClient; return: AuthServerClient]
+Petstore::Client::Auth::AuthenticationChallenge#acr_values() [doc return: String, nil]
+Petstore::Client::Auth::AuthenticationChallenge#error() [doc return: String, nil]
+Petstore::Client::Auth::AuthenticationChallenge#error_description() [doc return: String, nil]
+Petstore::Client::Auth::AuthenticationChallenge#inspect() [doc return: String]
+Petstore::Client::Auth::AuthenticationChallenge#max_age() [doc return: Integer, nil]
+Petstore::Client::Auth::AuthenticationChallenge#parameters() [doc return: Hash{String => String}]
+Petstore::Client::Auth::AuthenticationChallenge#raw_header() [doc return: String]
+Petstore::Client::Auth::AuthenticationChallenge#realm() [doc return: String, nil]
+Petstore::Client::Auth::AuthenticationChallenge#scheme() [doc return: String]
+Petstore::Client::Auth::AuthenticationChallenge#scope() [doc return: String, nil]
+Petstore::Client::Auth::AuthenticationChallenge#to_s() [doc return: String]
+Petstore::Client::Auth::AuthenticationChallenge.new(scheme:, realm: ?, error: ?, error_description: ?, scope: ?, acr_values: ?, max_age: ?, parameters: ?, raw_header: ?) [doc param scheme: String; param realm: String, nil; param error: String, nil; param error_description: String, nil; param scope: String, nil; param acr_values: String, nil; param max_age: Integer, nil; param parameters: Hash{String => String}; param raw_header: String; return: AuthenticationChallenge]
+Petstore::Client::Auth::AuthenticationChallenge.parse(header) [doc param header: String; return: Array<AuthenticationChallenge>]
 Petstore::Client::Auth::Authenticator#auth_headers() [doc raise: NotImplementedError; return: Hash{String => String}]
 Petstore::Client::Auth::Authenticator#cookie_params() [doc return: Hash{String => String}]
 Petstore::Client::Auth::Authenticator#host() [doc raise: NotImplementedError; return: String]
 Petstore::Client::Auth::Authenticator#query_params() [doc return: Hash{String => String}]
 Petstore::Client::Auth::BaseAuthenticator#auth_headers() [doc raise: NotImplementedError; return: Hash{String => String}]
+Petstore::Client::Auth::BaseAuthenticator#challenge_callback=(callback) [doc param callback: #call, nil; return: void]
 Petstore::Client::Auth::BaseAuthenticator#cookie_params() [doc return: Hash{String => String}]
 Petstore::Client::Auth::BaseAuthenticator#host() [doc raise: NotImplementedError; return: String]
 Petstore::Client::Auth::BaseAuthenticator#query_params() [doc return: Hash{String => String}]
+Petstore::Client::Auth::BaseAuthenticator.new() [doc return: BaseAuthenticator]
 Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX = "SWAGGER_PETSTORE_OPEN_API_3_0"
 Petstore::Client::Auth::BasicAuthenticator#auth_headers() [doc return: Hash{String => String}]
 Petstore::Client::Auth::BasicAuthenticator#host()
@@ -1740,7 +1757,6 @@ Petstore::Client::Auth::DigestAuthenticator#inspect()
 Petstore::Client::Auth::DigestAuthenticator#to_s()
 Petstore::Client::Auth::DigestAuthenticator.new(host, username = ?, password = ?, env: ?, username_env: ?, password_env: ?) [doc param host: String; param username: String, nil; param password: String, nil; param env: #[]; param username_env: String; param password_env: String; raise: ArgumentError; return: DigestAuthenticator]
 Petstore::Client::Auth::DigestAuthenticator::HASHES = Hash
-Petstore::Client::Auth::DigestAuthenticator::TOKEN = Regexp
 Petstore::Client::Auth::HttpAwareAuthenticator#api_client=(client) [doc param client: ApiClient; raise: NotImplementedError; return: void]
 Petstore::Client::Auth::OAuth::ClientAuthMethod::BASIC = :basic
 Petstore::Client::Auth::OAuth::ClientAuthMethod::BODY = :body
@@ -5068,6 +5084,8 @@ class Petstore::Client::ApiStreamResponse
 class Petstore::Client::Auth::AllOfAuthenticator < Petstore::Client::Auth::Authenticator
 class Petstore::Client::Auth::AllOfHttpAwareAuthenticator < Petstore::Client::Auth::AllOfAuthenticator include Petstore::Client::Auth::HttpAwareAuthenticator
 class Petstore::Client::Auth::ApiKeyAuthenticator < Petstore::Client::Auth::BaseAuthenticator
+class Petstore::Client::Auth::AuthServerClient
+class Petstore::Client::Auth::AuthenticationChallenge
 class Petstore::Client::Auth::Authenticator
 class Petstore::Client::Auth::BaseAuthenticator < Petstore::Client::Auth::Authenticator
 class Petstore::Client::Auth::BasicAuthenticator < Petstore::Client::Auth::BaseAuthenticator
