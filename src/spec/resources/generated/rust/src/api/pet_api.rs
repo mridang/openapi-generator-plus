@@ -1377,13 +1377,13 @@ impl PetApi {
     /// Add a new pet to the store
     /// * `pet`: Create a new pet in the store (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: apiKeyHeader or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
-    ///
-    /// - Tags: pet
-    /// - Security: apiKeyHeader or petStoreBearer
     pub async fn add_pet(
         &self,
         pet: Pet,
@@ -1523,13 +1523,13 @@ impl PetApi {
     /// Add a label to a pet
     /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn add_pet_label(
         &self,
         pet_id: i64,
@@ -1664,13 +1664,13 @@ impl PetApi {
     /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
     /// * `label`: The label text. (required)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn add_pet_label_form(
         &self,
         pet_id: i64,
@@ -1817,13 +1817,13 @@ impl PetApi {
     /// Add photos to the pet's gallery
     /// Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn add_pet_photos(
         &self,
         pet_id: i64,
@@ -2905,13 +2905,13 @@ impl PetApi {
     /// * `pet_id`: Pet id to delete (required)
     /// * `api_key`: Session cookie used for authentication (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: adminBasic or machineAuth (pets:write)
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
-    ///
-    /// - Tags: pet
-    /// - Security: adminBasic or machineAuth (pets:write)
     pub async fn delete_pet(
         &self,
         pet_id: i64,
@@ -3080,13 +3080,13 @@ impl PetApi {
     /// Download a vet document
     /// Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn download_pet_document(
         &self,
         pet_id: i64,
@@ -3424,15 +3424,15 @@ impl PetApi {
     /// * `born_after`: Only return pets born on or after this date (optional)
     /// * `report_date`: Reference date for the report (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
-    /// # Errors
-    ///
-    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
     ///
     /// - Tags: pet, adoptions
     /// - Deprecated: yes
     /// - Security: petStoreBasic or petStoreBearer
     /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -4037,13 +4037,13 @@ impl PetApi {
     /// Get the pet's profile photo
     /// Returns the raw image bytes of the pet's current avatar.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_avatar(
         &self,
         pet_id: i64,
@@ -4185,13 +4185,13 @@ impl PetApi {
     /// Get the pet's avatar thumbnail as base64
     /// Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_avatar_thumbnail(
         &self,
         pet_id: i64,
@@ -4356,6 +4356,10 @@ impl PetApi {
     /// * `pet_id`: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
     /// * `server`: The server to send the request to, or `None` for the default.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Deprecated: yes
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -4376,10 +4380,6 @@ impl PetApi {
     /// ```json
     /// 7
     /// ```
-    ///
-    /// - Tags: pet
-    /// - Deprecated: yes
-    /// - Security: petStoreBasic or petStoreBearer
     #[deprecated(note = "This operation is deprecated.")]
     pub async fn get_pet_by_id(
         &self,
@@ -5040,14 +5040,14 @@ impl PetApi {
     /// Get the pet's passport
     /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
-    /// # Errors
-    ///
-    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     ///
     /// - Tags: pet
     /// - Security: petStoreBasic or petStoreBearer
     /// - Extensions: x-fern-availability="beta"
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
     pub async fn get_pet_passport(
         &self,
         pet_id: i64,
@@ -5212,13 +5212,13 @@ impl PetApi {
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_photo(
         &self,
         pet_id: i64,
@@ -5385,13 +5385,13 @@ impl PetApi {
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_photo_jpeg(
         &self,
         pet_id: i64,
@@ -5558,13 +5558,13 @@ impl PetApi {
     /// Get a photo or its metadata
     /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_photo_png(
         &self,
         pet_id: i64,
@@ -5734,6 +5734,9 @@ impl PetApi {
     /// * `session`: Session token: "a\<b\>" & it's required (required)
     /// * `days`: Extra dates to summarise (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -5743,9 +5746,6 @@ impl PetApi {
     /// ```json
     /// hello
     /// ```
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_pet_summary(
         &self,
         pet_id: i64,
@@ -8934,13 +8934,13 @@ impl PetApi {
     /// Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
     /// Requires the OAuth scopes `pets:read` of `machineAuth`.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: machineAuth (pets:read)
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: machineAuth (pets:read)
     pub async fn read_pet_as_machine(
         &self,
         pet_id: i64,
@@ -9456,13 +9456,13 @@ self.record_pet_catalog_entry_prepared_call(
 
     /// Schedule a reminder for a pet
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn schedule_pet_reminder(
         &self,
         pet_id: i64,
@@ -9967,13 +9967,13 @@ self.record_pet_catalog_entry_prepared_call(
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_avatar(
         &self,
         pet_id: i64,
@@ -10110,13 +10110,13 @@ self.record_pet_catalog_entry_prepared_call(
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_avatar_jpeg(
         &self,
         pet_id: i64,
@@ -10257,13 +10257,13 @@ self.record_pet_catalog_entry_prepared_call(
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_avatar_png(
         &self,
         pet_id: i64,
@@ -10404,13 +10404,13 @@ self.record_pet_catalog_entry_prepared_call(
     /// Set the pet's avatar thumbnail as base64
     /// Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_avatar_thumbnail(
         &self,
         pet_id: i64,
@@ -10560,13 +10560,13 @@ self.record_pet_catalog_entry_prepared_call(
     /// Update a pet's notification preferences
     /// Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn set_pet_preferences(
         &self,
         pet_id: i64,
@@ -10802,14 +10802,14 @@ self.record_pet_catalog_entry_prepared_call(
     /// * `pet_id`: ID of pet to update (required)
     /// * `pet`: Pet object that needs to be updated (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn update_pet(
         &self,
         pet_id: i64,
@@ -11112,13 +11112,13 @@ self.record_pet_catalog_entry_prepared_call(
     /// Upload the pet's adoption certificate
     /// Attaches a single adoption certificate document. No metadata fields are required alongside the file.
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_certificate(
         &self,
         pet_id: i64,
@@ -11302,13 +11302,13 @@ self.record_pet_catalog_entry_prepared_call(
     /// Attach a vet document or health record
     /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_document(
         &self,
         pet_id: i64,
@@ -11528,13 +11528,13 @@ self.record_pet_catalog_entry_prepared_call(
     /// Attach a vet document or health record
     /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_document_octet(
         &self,
         pet_id: i64,
@@ -11714,13 +11714,13 @@ self.record_pet_catalog_entry_prepared_call(
     ///   `image/*`; `None` sends the first declared one. Only the header changes:
     ///   the caller supplies a body the server accepts for the chosen type.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: pet
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: pet
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_pet_scan(
         &self,
         pet_id: i64,

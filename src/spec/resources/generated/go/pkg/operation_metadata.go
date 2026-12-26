@@ -12,6 +12,7 @@
 package petstore
 
 import (
+	"encoding/json"
 	"maps"
 	"slices"
 )
@@ -24,6 +25,9 @@ type SecurityRequirement struct {
 	// Scopes are the scopes the operation needs of the scheme.
 	Scopes []string
 }
+
+// extensionValues are the vendor extensions of one operation by name.
+type extensionValues = map[string]json.RawMessage
 
 // operationMetadata is what the specification says about one operation. Each
 // operation holds one value of it, which the CallInfo of its calls is built
@@ -39,7 +43,7 @@ type operationMetadata struct {
 	// together. An empty alternative makes security optional.
 	Security [][]SecurityRequirement
 	// Extensions holds the vendor extensions, each value as JSON text.
-	Extensions map[string]string
+	Extensions extensionValues
 }
 
 // clone copies the lists and the map, so that a hook cannot change the value
@@ -47,6 +51,9 @@ type operationMetadata struct {
 func (m operationMetadata) clone() operationMetadata {
 	m.Tags = slices.Clone(m.Tags)
 	m.Extensions = maps.Clone(m.Extensions)
+	for name, value := range m.Extensions {
+		m.Extensions[name] = slices.Clone(value)
+	}
 	security := slices.Clone(m.Security)
 	for i, alternative := range security {
 		security[i] = slices.Clone(alternative)

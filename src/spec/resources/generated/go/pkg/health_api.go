@@ -85,7 +85,7 @@ var metadataHealthApiPingHealth = operationMetadata{
 	Summary:     "Reports that the service is up, with a body that names no model",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // PingHealth Reports that the service is up, with a body that names no model
@@ -274,7 +274,7 @@ var metadataHealthApiProbeHealth = operationMetadata{
 	Summary:     "Probes one component, whose path parameter is an inline union with no schema name",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ProbeHealth Probes one component, whose path parameter is an inline union with no schema name

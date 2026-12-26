@@ -175,7 +175,7 @@ field petstore/pkg.BuiltRequest.Method string
 field petstore/pkg.BuiltRequest.URL string
 field petstore/pkg.CallInfo.Clock petstore/pkg.Clock
 field petstore/pkg.CallInfo.Deprecated bool
-field petstore/pkg.CallInfo.Extensions map[string]string
+field petstore/pkg.CallInfo.Extensions map[string]encoding/json.RawMessage
 field petstore/pkg.CallInfo.Method string
 field petstore/pkg.CallInfo.OperationID string
 field petstore/pkg.CallInfo.Security [][]petstore/pkg.SecurityRequirement

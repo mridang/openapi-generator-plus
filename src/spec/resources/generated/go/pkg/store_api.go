@@ -778,7 +778,7 @@ var metadataStoreApiAUDITR153 = operationMetadata{
 	Summary:     "Checks the ticket audit log",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // AUDITR153 Checks the ticket audit log
@@ -880,7 +880,7 @@ var metadataStoreApiAuditShelves = operationMetadata{
 	Summary:     "Audit the shelves, answering with the slots or with a task that was accepted",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // AuditShelves Audit the shelves, answering with the slots or with a task that was accepted
@@ -1094,7 +1094,7 @@ var metadataStoreApiCountShelves = operationMetadata{
 	Summary:     "Count the shelves, answering with the counts or with a task that was accepted",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // CountShelves Count the shelves, answering with the counts or with a task that was accepted
@@ -1308,7 +1308,7 @@ var metadataStoreApiCreateAccount = operationMetadata{
 	Summary:     "Create an account",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{"x-fern-retries": "{\"disabled\":true}"},
+	Extensions:  extensionValues{"x-fern-retries": []byte("{\"disabled\":true}")},
 }
 
 // CreateAccount Create an account
@@ -1497,7 +1497,7 @@ var metadataStoreApiDeleteOrder = operationMetadata{
 	Summary:     "Delete purchase order by ID",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // DeleteOrder Delete purchase order by ID
@@ -1624,7 +1624,7 @@ var metadataStoreApiExportOrderLines = operationMetadata{
 	Summary:     "Exports every order as JSON Lines, with an item schema beside the array schema",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ExportOrderLinesStream Exports every order as JSON Lines, with an item schema beside the array schema
@@ -1707,7 +1707,7 @@ var metadataStoreApiExportOrderParts = operationMetadata{
 	Summary:     "Exports every order as a multipart/mixed body, one order per part",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ExportOrderPartsStream Exports every order as a multipart/mixed body, one order per part
@@ -1790,7 +1790,7 @@ var metadataStoreApiExportOrders = operationMetadata{
 	Summary:     "Exports every order as JSON Lines",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ExportOrdersStream Exports every order as JSON Lines
@@ -1873,7 +1873,7 @@ var metadataStoreApiExportOrdersSequence = operationMetadata{
 	Summary:     "Exports every order as a JSON text sequence",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ExportOrdersSequenceStream Exports every order as a JSON text sequence
@@ -1956,7 +1956,7 @@ var metadataStoreApiExportShelves = operationMetadata{
 	Summary:     "Export the shelves, answering with the file or with the receipt of an export that was accepted",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ExportShelves Export the shelves, answering with the file or with the receipt of an export that was accepted
@@ -2170,7 +2170,7 @@ var metadataStoreApiFollowOrders = operationMetadata{
 	Summary:     "Returns the latest order change, or streams the changes as server-sent events",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // FollowOrders Returns the latest order change, or streams the changes as server-sent events
@@ -2426,7 +2426,7 @@ var metadataStoreApiGetAuditTrail = operationMetadata{
 	Summary:     "Read the audit trail, which needs a bearer token and an API key together",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}, {Scheme: "apiKeyHeader", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetAuditTrail Read the audit trail, which needs a bearer token and an API key together
@@ -2617,7 +2617,7 @@ var metadataStoreApiGetBySwatch = operationMetadata{
 	Summary:     "Echoes a swatch supplied via path, query and header parameters.",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetBySwatch Echoes a swatch supplied via path, query and header parameters.
@@ -2835,7 +2835,7 @@ var metadataStoreApiGetDefaults = operationMetadata{
 	Summary:     "Returns a model exercising schema defaults on deserialize.",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetDefaults Returns a model exercising schema defaults on deserialize.
@@ -3020,7 +3020,7 @@ var metadataStoreApiGetDepartment = operationMetadata{
 	Summary:     "Returns a department (mutual-recursion codegen fixture).",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetDepartment Returns a department (mutual-recursion codegen fixture).
@@ -3205,7 +3205,7 @@ var metadataStoreApiGetGroupedCategories = operationMetadata{
 	Summary:     "Returns categories grouped into an array of string-keyed maps.",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetGroupedCategories Returns categories grouped into an array of string-keyed maps.
@@ -3391,7 +3391,7 @@ var metadataStoreApiGetInventory = operationMetadata{
 	Summary:     "Returns pet inventories by status",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetInventory Returns pet inventories by status
@@ -3577,7 +3577,7 @@ var metadataStoreApiGetLedgerEntry = operationMetadata{
 	Summary:     "Read a ledger entry, whose path parameter is named like a local of the generated method",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetLedgerEntry Read a ledger entry, whose path parameter is named like a local of the generated method
@@ -3805,7 +3805,7 @@ var metadataStoreApiGetMatrix = operationMetadata{
 	Summary:     "Returns a matrix as an array of integer arrays.",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetMatrix Returns a matrix as an array of integer arrays.
@@ -3991,7 +3991,7 @@ var metadataStoreApiGetMemo = operationMetadata{
 	Summary:     "Reads a memo from the server its path declares",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{"x-audience": "\"internal-tools\""},
+	Extensions:  extensionValues{"x-audience": []byte("\"internal-tools\"")},
 }
 
 // GetMemo Reads a memo from the server its path declares
@@ -4210,7 +4210,7 @@ var metadataStoreApiGetNativeAmount = operationMetadata{
 	Summary:     "Reads one exact decimal as the whole response body.",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetNativeAmount Reads one exact decimal as the whole response body.
@@ -4395,7 +4395,7 @@ var metadataStoreApiGetNativeValues = operationMetadata{
 	Summary:     "Reads values of the formats the SDKs type natively.",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetNativeValues Reads values of the formats the SDKs type natively.
@@ -4635,7 +4635,7 @@ var metadataStoreApiGetOrderById = operationMetadata{
 	Summary:     "Find purchase order by ID",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetOrderById Find purchase order by ID
@@ -4846,7 +4846,7 @@ var metadataStoreApiGetOrderByTrackingId = operationMetadata{
 	Summary:     "Find purchase order by tracking id",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetOrderByTrackingId Find purchase order by tracking id
@@ -5067,7 +5067,7 @@ var metadataStoreApiGetStockItem = operationMetadata{
 	Summary:     "Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetStockItem Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
@@ -5262,7 +5262,7 @@ var metadataStoreApiGetSwatch = operationMetadata{
 	Summary:     "Returns a bare enum (value-type response codegen fixture).",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetSwatch Returns a bare enum (value-type response codegen fixture).
@@ -5447,7 +5447,7 @@ var metadataStoreApiGetSwatchGroups = operationMetadata{
 	Summary:     "Returns swatches grouped as an array of string-keyed enum maps.",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetSwatchGroups Returns swatches grouped as an array of string-keyed enum maps.
@@ -5633,7 +5633,7 @@ var metadataStoreApiGetTimestampGroups = operationMetadata{
 	Summary:     "Returns timestamps grouped as an array of string-keyed maps.",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetTimestampGroups Returns timestamps grouped as an array of string-keyed maps.
@@ -5819,7 +5819,7 @@ var metadataStoreApiGetTree = operationMetadata{
 	Summary:     "Returns a self-referential tree (recursive-type codegen fixture)",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetTree Returns a self-referential tree (recursive-type codegen fixture)
@@ -6004,7 +6004,7 @@ var metadataStoreApiGetWorkspace = operationMetadata{
 	Summary:     "Reads a workspace",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetWorkspace Reads a workspace
@@ -6228,7 +6228,7 @@ var metadataStoreApiHeadMemo = operationMetadata{
 	Summary:     "Checks that a memo exists with a HEAD request",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // HeadMemo Checks that a memo exists with a HEAD request
@@ -6347,7 +6347,7 @@ var metadataStoreApiListNativeAmounts = operationMetadata{
 	Summary:     "Reads a list of exact decimals as the whole response body.",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ListNativeAmounts Reads a list of exact decimals as the whole response body.
@@ -6533,7 +6533,7 @@ var metadataStoreApiLookupAccount = operationMetadata{
 	Summary:     "Looks an account up by a password-formatted query and header value",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // LookupAccount Looks an account up by a password-formatted query and header value
@@ -6740,7 +6740,7 @@ var metadataStoreApiOptionsMemo = operationMetadata{
 	Summary:     "Lists the methods a memo accepts with an OPTIONS request",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // OptionsMemo Lists the methods a memo accepts with an OPTIONS request
@@ -6859,7 +6859,7 @@ var metadataStoreApiPatchMemo = operationMetadata{
 	Summary:     "Changes a memo with a PATCH request",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // PatchMemo Changes a memo with a PATCH request
@@ -7071,7 +7071,7 @@ var metadataStoreApiPlaceOrder = operationMetadata{
 	Summary:     "Place an order for a pet",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // PlaceOrder Place an order for a pet
@@ -7265,7 +7265,7 @@ var metadataStoreApiPlanShelves = operationMetadata{
 	Summary:     "Plan the shelves",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // PlanShelves Plan the shelves
@@ -7468,7 +7468,7 @@ var metadataStoreApiReserveStock = operationMetadata{
 	Summary:     "Reserve stock, answering with the existing or a new reservation",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ReserveStock Reserve stock, answering with the existing or a new reservation
@@ -7687,7 +7687,7 @@ var metadataStoreApiSearchStore = operationMetadata{
 	Summary:     "Searches the store; exercises content-encoded, Set and time-of-day parameters.",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // SearchStore Searches the store; exercises content-encoded, Set and time-of-day parameters.
@@ -7909,7 +7909,7 @@ var metadataStoreApiSubmitAllowance = operationMetadata{
 	Summary:     "Submit an allowance whose schema uses every validation keyword",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // SubmitAllowance Submit an allowance whose schema uses every validation keyword
@@ -8014,7 +8014,7 @@ var metadataStoreApiSubmitTicket = operationMetadata{
 	Summary:     "Submits a support ticket",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // SubmitTicket Submits a support ticket
@@ -8226,7 +8226,7 @@ var metadataStoreApiSubmitTicket_0 = operationMetadata{
 	Summary:     "Submits the last ticket again",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // SubmitTicket_0 Submits the last ticket again
@@ -8328,7 +8328,7 @@ var metadataStoreApiTicketsSettings = operationMetadata{
 	Summary:     "Reads the settings of a ticket",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // TicketsSettings Reads the settings of a ticket
@@ -8527,7 +8527,7 @@ var metadataStoreApiTraceMemo = operationMetadata{
 	Summary:     "Echoes a memo request with a TRACE request",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // TraceMemo Echoes a memo request with a TRACE request
@@ -8646,7 +8646,7 @@ var metadataStoreApiWatchNotices = operationMetadata{
 	Summary:     "Streams plain text notices as server-sent events",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // WatchNoticesStream Streams plain text notices as server-sent events
@@ -8729,7 +8729,7 @@ var metadataStoreApiWatchOrderEnvelopes = operationMetadata{
 	Summary:     "Streams order changes as server-sent events whose data is JSON",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // WatchOrderEnvelopesStream Streams order changes as server-sent events whose data is JSON
@@ -8812,7 +8812,7 @@ var metadataStoreApiWatchOrders = operationMetadata{
 	Summary:     "Streams order changes as server-sent events",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // WatchOrdersStream Streams order changes as server-sent events

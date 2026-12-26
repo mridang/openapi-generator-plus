@@ -268,27 +268,6 @@ com/example/petstore/OperationDetails: public abstract fun security ()[Lcom/exam
 com/example/petstore/OperationDetails: public abstract fun summary ()Ljava/lang/String;
 com/example/petstore/OperationDetails: public abstract fun tags ()[Ljava/lang/String;
 com/example/petstore/OperationDetails: public abstract fun urlTemplate ()Ljava/lang/String;
-com/example/petstore/OperationMetadata: public final fun component1 ()Ljava/lang/String;
-com/example/petstore/OperationMetadata: public final fun component2 ()Ljava/lang/String;
-com/example/petstore/OperationMetadata: public final fun component3 ()Ljava/lang/String;
-com/example/petstore/OperationMetadata: public final fun component4 ()Ljava/util/List;
-com/example/petstore/OperationMetadata: public final fun component5 ()Ljava/lang/String;
-com/example/petstore/OperationMetadata: public final fun component6 ()Z
-com/example/petstore/OperationMetadata: public final fun component7 ()Ljava/util/List;
-com/example/petstore/OperationMetadata: public final fun component8 ()Ljava/util/Map;
-com/example/petstore/OperationMetadata: public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ZLjava/util/List;Ljava/util/Map;)Lcom/example/petstore/OperationMetadata;
-com/example/petstore/OperationMetadata: public final fun getDeprecated ()Z
-com/example/petstore/OperationMetadata: public final fun getExtensions ()Ljava/util/Map;
-com/example/petstore/OperationMetadata: public final fun getMethod ()Ljava/lang/String;
-com/example/petstore/OperationMetadata: public final fun getOperationId ()Ljava/lang/String;
-com/example/petstore/OperationMetadata: public final fun getSecurity ()Ljava/util/List;
-com/example/petstore/OperationMetadata: public final fun getSummary ()Ljava/lang/String;
-com/example/petstore/OperationMetadata: public final fun getTags ()Ljava/util/List;
-com/example/petstore/OperationMetadata: public final fun getUrlTemplate ()Ljava/lang/String;
-com/example/petstore/OperationMetadata: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ZLjava/util/List;Ljava/util/Map;)V
-com/example/petstore/OperationMetadata: public fun equals (Ljava/lang/Object;)Z
-com/example/petstore/OperationMetadata: public fun hashCode ()I
-com/example/petstore/OperationMetadata: public fun toString ()Ljava/lang/String;
 com/example/petstore/Page: public final fun getItems ()Ljava/util/List;
 com/example/petstore/Page: public final fun getNextCursor ()Ljava/lang/Object;
 com/example/petstore/Page: public final fun getResult ()Lcom/example/petstore/ApiResult;
@@ -6989,7 +6968,6 @@ public final class com/example/petstore/ObjectSerializer
 public final class com/example/petstore/ObjectSerializer$Companion
 public final class com/example/petstore/OpenTelemetryCallHook : com/example/petstore/CallHook
 public final class com/example/petstore/OpenTelemetryCallHook$Companion
-public final class com/example/petstore/OperationMetadata
 public final class com/example/petstore/Page
 public final class com/example/petstore/Paginator
 public final class com/example/petstore/PatchValue

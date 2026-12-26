@@ -4308,10 +4308,10 @@ func TestPetApi_TheCallHookIsToldTheTagsSummaryDeprecationSecurityAndExtensionsO
 			{ {Scheme: "petStoreBasic", Scopes: []string{}}},
 			{ {Scheme: "petStoreBearer", Scopes: []string{}}},
 		},
-		Extensions: map[string]string{
-			"x-speakeasy-deprecation-message":     `"Listing by status moved to the paged catalog"`,
-			"x-speakeasy-deprecation-replacement": `"listPetCatalog"`,
-			"x-ms-deprecation":                    `{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}`,
+		Extensions: map[string]json.RawMessage{
+			"x-speakeasy-deprecation-message":     json.RawMessage(`"Listing by status moved to the paged catalog"`),
+			"x-speakeasy-deprecation-replacement": json.RawMessage(`"listPetCatalog"`),
+			"x-ms-deprecation":                    json.RawMessage(`{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}`),
 		},
 	}
 	got := {{packageName}}.CallInfo{

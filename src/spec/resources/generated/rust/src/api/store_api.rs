@@ -1282,14 +1282,14 @@ impl StoreApi {
     /// Delete purchase order by ID
     /// * `order_id`: ID of the order to delete (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: store
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn delete_order(
         &self,
         order_id: i64,
@@ -3402,6 +3402,8 @@ impl StoreApi {
     /// * `memo_id`: The memo to address (required)
     /// * `server`: The server to send the request to, or `None` for the default.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -3419,8 +3421,6 @@ impl StoreApi {
     /// ```
     ///
     /// Extension x-audience: internal-tools
-    ///
-    /// - Tags: store
     pub async fn get_memo(
         &self,
         memo_id: String,
@@ -3993,14 +3993,14 @@ impl StoreApi {
     /// Find purchase order by ID
     /// * `order_id`: ID of order to return (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: store
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn get_order_by_id(
         &self,
         order_id: i64,
@@ -5061,12 +5061,12 @@ impl StoreApi {
     /// Reads a workspace
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     ///
+    /// - Tags: store
+    ///
     /// Response 200 example: Example
     /// ```json
     /// {"accept":"*/*"}
     /// ```
-    ///
-    /// - Tags: store
     pub async fn get_workspace(
         &self,
         quote: String,
@@ -5251,13 +5251,13 @@ impl StoreApi {
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// ### `memo_id` — Example
     ///
     /// ```json
     /// m1
     /// ```
-    ///
-    /// - Tags: store
     pub async fn head_memo(
         &self,
         memo_id: String,
@@ -5707,13 +5707,13 @@ impl StoreApi {
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// ### `memo_id` — Example
     ///
     /// ```json
     /// m1
     /// ```
-    ///
-    /// - Tags: store
     pub async fn options_memo(
         &self,
         memo_id: String,
@@ -5846,6 +5846,8 @@ impl StoreApi {
     /// * `memo_id`: The memo whose revisions are read or changed (required)
     /// * `memo`: The fields of the memo to change (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// ### `memo_id` — Example
     ///
     /// ```json
@@ -5868,8 +5870,6 @@ impl StoreApi {
     /// ```json
     /// {"memoId":"m1","text":"Restock on Friday"}
     /// ```
-    ///
-    /// - Tags: store
     pub async fn patch_memo(
         &self,
         memo_id: String,
@@ -6037,13 +6037,13 @@ impl StoreApi {
 
     /// Place an order for a pet
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
-    ///
-    /// - Tags: store
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn place_order(
         &self,
         order: Option<Order>,
@@ -6346,12 +6346,12 @@ impl StoreApi {
     /// Reserve stock, answering with the existing or a new reservation
     /// Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
-    ///
-    /// - Tags: store
     pub async fn reserve_stock(
         &self,
         options: Option<&ReserveStockOptions>,
@@ -6785,6 +6785,8 @@ impl StoreApi {
 
     /// Submits a support ticket
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
@@ -6797,8 +6799,6 @@ impl StoreApi {
     /// ```json
     /// {}
     /// ```
-    ///
-    /// - Tags: store
     pub async fn submit_ticket(
         &self,
         submit_ticket: SubmitTicket,
@@ -7232,13 +7232,13 @@ impl StoreApi {
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed (required)
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: store
     /// ### `memo_id` — Example
     ///
     /// ```json
     /// m1
     /// ```
-    ///
-    /// - Tags: store
     pub async fn trace_memo(
         &self,
         memo_id: String,

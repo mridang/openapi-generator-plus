@@ -164,12 +164,12 @@ impl ProblemsApi {
 
     /// Read a fallback, declaring a default response
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: problems
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP default: [`UnexpectedFailureException`](crate::errors::UnexpectedFailureException), a ApiException with a [`UnexpectedFailure`](crate::models::UnexpectedFailure) body
-    ///
-    /// - Tags: problems
     pub async fn get_fallback(
         &self,
         fallback_id: String,
@@ -340,12 +340,12 @@ impl ProblemsApi {
 
     /// Read a member, declaring a 404 with a different schema
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: problems
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`MemberNotFoundException`](crate::errors::MemberNotFoundException), a NotFoundException with a [`MemberNotFound`](crate::models::MemberNotFound) body
-    ///
-    /// - Tags: problems
     pub async fn get_member(
         &self,
         member_id: String,
@@ -511,12 +511,12 @@ impl ProblemsApi {
 
     /// Read a project, declaring a 404 with its own schema
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: problems
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`ProjectNotFoundException`](crate::errors::ProjectNotFoundException), a NotFoundException with a [`ProjectNotFound`](crate::models::ProjectNotFound) body
-    ///
-    /// - Tags: problems
     pub async fn get_project(
         &self,
         project_id: String,
@@ -685,12 +685,12 @@ impl ProblemsApi {
 
     /// Read a range, declaring one schema for every 4XX status
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: problems
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 4XX: [`RejectedRequestException`](crate::errors::RejectedRequestException), a ClientException with a [`RejectedRequest`](crate::models::RejectedRequest) body
-    ///
-    /// - Tags: problems
     pub async fn get_range(
         &self,
         range_id: String,
@@ -856,12 +856,12 @@ impl ProblemsApi {
 
     /// Read an upstream, declaring one schema for every 5XX status
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: problems
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 5XX: [`UpstreamFailureException`](crate::errors::UpstreamFailureException), a ServerException with a [`UpstreamFailure`](crate::models::UpstreamFailure) body
-    ///
-    /// - Tags: problems
     pub async fn get_upstream(
         &self,
         upstream_id: String,
@@ -1032,13 +1032,13 @@ impl ProblemsApi {
 
     /// Take a lock, declaring one schema under two statuses
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: problems
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 409: [`StateConflictException`](crate::errors::StateConflictException), a ConflictException with a [`StateConflict`](crate::models::StateConflict) body
     /// * HTTP 423: [`StateConflictException`](crate::errors::StateConflictException), a LockedException with a [`StateConflict`](crate::models::StateConflict) body
-    ///
-    /// - Tags: problems
     pub async fn take_lock(
         &self,
         lock_id: String,

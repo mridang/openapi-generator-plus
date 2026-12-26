@@ -82,7 +82,7 @@ var metadataNoticesApiAcknowledgeNotice = operationMetadata{
 	Summary:     "Acknowledge a notice",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // AcknowledgeNotice Acknowledge a notice
@@ -277,7 +277,7 @@ var metadataNoticesApiAttachNoticeImage = operationMetadata{
 	Summary:     "Attach an image to the notice board",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // AttachNoticeImage Attach an image to the notice board

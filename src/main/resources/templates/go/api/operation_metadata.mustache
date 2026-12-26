@@ -10,7 +10,7 @@ var metadata{{operations.classname}}{{operationId}} = operationMetadata{
 	Summary: "{{{summary}}}",
 	Deprecated: {{deprecated}},
 	Security: [][]SecurityRequirement{ {{#security}}{{{lead}}}{ {{#requirements}}{{{lead}}}{Scheme: "{{{scheme}}}", Scopes: []string{ {{#scopes}}{{{lead}}}"{{{value}}}"{{/scopes}} } }{{/requirements}} }{{/security}} },
-	Extensions: map[string]string{ {{#extensions}}{{{lead}}}"{{{name}}}": "{{{value}}}"{{/extensions}} },
+	Extensions: extensionValues{ {{#extensions}}{{{lead}}}"{{{name}}}": []byte("{{{value}}}"){{/extensions}} },
 {{/vendorExtensions.op.metadata}}
 }
 {{/vendorExtensions.go.when.declaresMetadata}}

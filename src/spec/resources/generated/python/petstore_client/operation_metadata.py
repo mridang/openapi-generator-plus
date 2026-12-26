@@ -10,7 +10,6 @@
 """What the specification says about one operation."""
 
 from dataclasses import dataclass, field
-from types import MappingProxyType
 from typing import Any, Callable, Mapping, Sequence, TypeVar
 
 _Method = TypeVar("_Method", bound=Callable[..., Any])
@@ -57,7 +56,7 @@ class OperationMetadata:
         object.__setattr__(
             self, "security", tuple(tuple(alternative) for alternative in self.security)
         )
-        object.__setattr__(self, "extensions", MappingProxyType(dict(self.extensions)))
+        object.__setattr__(self, "extensions", dict(self.extensions))
 
 
 def operation_details(metadata: OperationMetadata) -> Callable[[_Method], _Method]:

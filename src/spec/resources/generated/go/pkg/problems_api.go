@@ -149,7 +149,7 @@ var metadataProblemsApiGetFallback = operationMetadata{
 	Summary:     "Read a fallback, declaring a default response",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetFallback Read a fallback, declaring a default response
@@ -355,7 +355,7 @@ var metadataProblemsApiGetMember = operationMetadata{
 	Summary:     "Read a member, declaring a 404 with a different schema",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetMember Read a member, declaring a 404 with a different schema
@@ -561,7 +561,7 @@ var metadataProblemsApiGetProject = operationMetadata{
 	Summary:     "Read a project, declaring a 404 with its own schema",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetProject Read a project, declaring a 404 with its own schema
@@ -767,7 +767,7 @@ var metadataProblemsApiGetRange = operationMetadata{
 	Summary:     "Read a range, declaring one schema for every 4XX status",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetRange Read a range, declaring one schema for every 4XX status
@@ -973,7 +973,7 @@ var metadataProblemsApiGetUpstream = operationMetadata{
 	Summary:     "Read an upstream, declaring one schema for every 5XX status",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetUpstream Read an upstream, declaring one schema for every 5XX status
@@ -1179,7 +1179,7 @@ var metadataProblemsApiTakeLock = operationMetadata{
 	Summary:     "Take a lock, declaring one schema under two statuses",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // TakeLock Take a lock, declaring one schema under two statuses

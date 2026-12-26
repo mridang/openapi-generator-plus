@@ -147,7 +147,7 @@ var metadataAdoptionsApiCreateAdoption = operationMetadata{
 	Summary:     "Create an adoption request",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "adoptionAuth", Scopes: []string{"adoptions:write"}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // CreateAdoption Create an adoption request
@@ -339,7 +339,7 @@ var metadataAdoptionsApiFindPetsByStatus = operationMetadata{
 	Summary:     "Finds Pets by status",
 	Deprecated:  true,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{"x-speakeasy-deprecation-message": "\"Listing by status moved to the paged catalog\"", "x-speakeasy-deprecation-replacement": "\"listPetCatalog\"", "x-ms-deprecation": "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"},
+	Extensions:  extensionValues{"x-speakeasy-deprecation-message": []byte("\"Listing by status moved to the paged catalog\""), "x-speakeasy-deprecation-replacement": []byte("\"listPetCatalog\""), "x-ms-deprecation": []byte("{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}")},
 }
 
 // FindPetsByStatus Finds Pets by status
@@ -605,7 +605,7 @@ var metadataAdoptionsApiGetAdoption = operationMetadata{
 	Summary:     "Fetch the decision on an adoption",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "adoptionClientAuth", Scopes: []string{"adoptions:read"}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetAdoption Fetch the decision on an adoption
@@ -834,7 +834,7 @@ var metadataAdoptionsApiUploadAdoptionContract = operationMetadata{
 	Summary:     "Upload the signed adoption contract",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // UploadAdoptionContract Upload the signed adoption contract

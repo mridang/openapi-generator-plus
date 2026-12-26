@@ -114,12 +114,12 @@ impl HealthApi {
     /// Reports that the service is up, with a body that names no model
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     ///
+    /// - Tags: health
+    ///
     /// Response 200 example: Example
     /// ```json
     /// pong
     /// ```
-    ///
-    /// - Tags: health
     pub async fn ping_health(
         &self,
         options: Option<&PingHealthOptions>,
@@ -248,12 +248,12 @@ impl HealthApi {
     /// Probes one component, whose path parameter is an inline union with no schema name
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     ///
+    /// - Tags: health
+    ///
     /// Response 200 example: Example
     /// ```json
     /// ok
     /// ```
-    ///
-    /// - Tags: health
     pub async fn probe_health(
         &self,
         probe: ProbeHealthProbeParameter,

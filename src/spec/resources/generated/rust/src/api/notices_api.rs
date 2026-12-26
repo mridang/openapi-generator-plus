@@ -110,12 +110,12 @@ impl NoticesApi {
     /// Acknowledge a notice
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
     ///
+    /// - Tags: notices
+    ///
     /// Response 200 example: Example
     /// ```json
     /// {"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}
     /// ```
-    ///
-    /// - Tags: notices
     pub async fn acknowledge_notice(
         &self,
         options: Option<&AcknowledgeNoticeOptions>,

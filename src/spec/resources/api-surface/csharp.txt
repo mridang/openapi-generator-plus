@@ -5957,22 +5957,6 @@ PetstoreClient.OperationDetailsAttribute: public string[] Tags { get; init; }
 PetstoreClient.OperationExtensionAttribute: public .ctor(string name, string value)
 PetstoreClient.OperationExtensionAttribute: public string Name { get; }
 PetstoreClient.OperationExtensionAttribute: public string Value { get; }
-PetstoreClient.OperationMetadata: public .ctor(string OperationId, string Method, string UrlTemplate)
-PetstoreClient.OperationMetadata: public System.Collections.Generic.IReadOnlyDictionary<string, string> Extensions { get; init; }
-PetstoreClient.OperationMetadata: public System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<PetstoreClient.SecurityRequirement>> Security { get; init; }
-PetstoreClient.OperationMetadata: public System.Collections.Generic.IReadOnlyList<string> Tags { get; init; }
-PetstoreClient.OperationMetadata: public bool Deprecated { get; init; }
-PetstoreClient.OperationMetadata: public bool Equals(PetstoreClient.OperationMetadata? other)
-PetstoreClient.OperationMetadata: public override bool Equals(object? obj)
-PetstoreClient.OperationMetadata: public override int GetHashCode()
-PetstoreClient.OperationMetadata: public override string ToString()
-PetstoreClient.OperationMetadata: public static bool op_Equality(PetstoreClient.OperationMetadata? left, PetstoreClient.OperationMetadata? right)
-PetstoreClient.OperationMetadata: public static bool op_Inequality(PetstoreClient.OperationMetadata? left, PetstoreClient.OperationMetadata? right)
-PetstoreClient.OperationMetadata: public string Method { get; init; }
-PetstoreClient.OperationMetadata: public string OperationId { get; init; }
-PetstoreClient.OperationMetadata: public string Summary { get; init; }
-PetstoreClient.OperationMetadata: public string UrlTemplate { get; init; }
-PetstoreClient.OperationMetadata: public void Deconstruct(out string OperationId, out string Method, out string UrlTemplate)
 PetstoreClient.OperationSecurityAttribute: public .ctor(int alternative)
 PetstoreClient.OperationSecurityAttribute: public .ctor(int alternative, string scheme, params string[] scopes)
 PetstoreClient.OperationSecurityAttribute: public int Alternative { get; }
@@ -6697,7 +6681,6 @@ public sealed record PetstoreClient.Auth.OAuth.OAuth2Token : System.IEquatable<P
 public sealed record PetstoreClient.BuiltRequest : System.IEquatable<PetstoreClient.BuiltRequest>
 public sealed record PetstoreClient.CallInfo : System.IEquatable<PetstoreClient.CallInfo>
 public sealed record PetstoreClient.CallOutcome : System.IEquatable<PetstoreClient.CallOutcome>
-public sealed record PetstoreClient.OperationMetadata : System.IEquatable<PetstoreClient.OperationMetadata>
 public sealed record PetstoreClient.RetryInfo : System.IEquatable<PetstoreClient.RetryInfo>
 public sealed record PetstoreClient.SecurityRequirement : System.IEquatable<PetstoreClient.SecurityRequirement>
 public sealed record PetstoreClient.ServerSentEvent<T> : System.IEquatable<PetstoreClient.ServerSentEvent<T>>

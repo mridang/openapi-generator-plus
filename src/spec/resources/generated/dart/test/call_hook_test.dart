@@ -216,7 +216,7 @@ void main() {
       () {
         final text = _logged(
           logging.Level.ALL,
-        ).map((record) => record.message).join();
+        ).map((record) => '${record.message} ${record.object}').join();
 
         expect(text, isNot(contains('hidden-value')));
       },

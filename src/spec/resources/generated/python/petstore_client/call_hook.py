@@ -9,7 +9,6 @@
 
 from dataclasses import dataclass, field
 from datetime import timedelta
-from types import MappingProxyType
 from typing import Dict, List, Mapping, Optional, Protocol, Sequence, runtime_checkable
 
 from petstore_client.api_http_response import ResponseHeaders
@@ -46,9 +45,7 @@ class CallInfo:
     summary: str = ""
     deprecated: bool = False
     security: Sequence[Sequence[SecurityRequirement]] = ()
-    extensions: Mapping[str, str] = field(
-        default_factory=lambda: MappingProxyType({}), hash=False
-    )
+    extensions: Mapping[str, str] = field(default_factory=dict, hash=False)
 
 
 @dataclass(frozen=True)

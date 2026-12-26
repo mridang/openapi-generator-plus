@@ -68,7 +68,7 @@ var metadataTasksApiGetCurrentTask = operationMetadata{
 	Summary:     "",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.

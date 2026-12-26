@@ -325,15 +325,15 @@ impl AdoptionsApi {
     /// * `born_after`: Only return pets born on or after this date (optional)
     /// * `report_date`: Reference date for the report (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
-    /// # Errors
-    ///
-    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
     ///
     /// - Tags: pet, adoptions
     /// - Deprecated: yes
     /// - Security: petStoreBasic or petStoreBearer
     /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 400: [`BadRequestException`](crate::errors::BadRequestException)
     #[deprecated(
         note = "This operation is deprecated. Listing by status moved to the paged catalog. Use list_pet_catalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
     )]
@@ -591,13 +591,13 @@ impl AdoptionsApi {
     /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
     /// * `max_fee`: Highest fee in USD the caller will pay (optional)
     /// * `options`: The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: adoptions
+    /// - Security: adoptionClientAuth (adoptions:read)
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: adoptions
-    /// - Security: adoptionClientAuth (adoptions:read)
     pub async fn get_adoption(
         &self,
         adoption_id: uuid::Uuid,
@@ -810,13 +810,13 @@ impl AdoptionsApi {
 
     /// Upload the signed adoption contract
     /// * `options`: The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
+    ///
+    /// - Tags: adoptions
+    /// - Security: petStoreBasic or petStoreBearer
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 404: [`NotFoundException`](crate::errors::NotFoundException)
-    ///
-    /// - Tags: adoptions
-    /// - Security: petStoreBasic or petStoreBearer
     pub async fn upload_adoption_contract(
         &self,
         adoption_id: uuid::Uuid,

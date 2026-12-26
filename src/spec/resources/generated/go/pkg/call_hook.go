@@ -13,6 +13,7 @@ package petstore
 
 import (
 	"context"
+	"encoding/json"
 	"maps"
 	"net/url"
 	"strings"
@@ -51,7 +52,7 @@ type CallInfo struct {
 	Security [][]SecurityRequirement
 	// Extensions holds the vendor extensions of the operation, each value as JSON
 	// text.
-	Extensions map[string]string
+	Extensions map[string]json.RawMessage
 }
 
 // CallOutcome says how a call ended. It is handed to CallObserver.Finish.

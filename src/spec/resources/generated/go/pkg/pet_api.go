@@ -1302,7 +1302,7 @@ var metadataPetApiAddPet = operationMetadata{
 	Summary:     "Add a new pet to the store",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "apiKeyHeader", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // AddPet Add a new pet to the store
@@ -1498,7 +1498,7 @@ var metadataPetApiAddPetLabel = operationMetadata{
 	Summary:     "Add a label to a pet",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // AddPetLabel Add a label to a pet
@@ -1623,7 +1623,7 @@ var metadataPetApiAddPetLabelForm = operationMetadata{
 	Summary:     "Add a label to a pet",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // AddPetLabelForm Add a label to a pet
@@ -1759,7 +1759,7 @@ var metadataPetApiAddPetPhotos = operationMetadata{
 	Summary:     "Add photos to the pet's gallery",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // AddPetPhotos Add photos to the pet's gallery
@@ -1981,7 +1981,7 @@ var metadataPetApiAddPetTreatment = operationMetadata{
 	Summary:     "Record a treatment for a pet",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petstore_auth", Scopes: []string{"write:pets"}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // AddPetTreatment Record a treatment for a pet
@@ -2185,7 +2185,7 @@ var metadataPetApiAppendPetNote = operationMetadata{
 	Summary:     "Appends a note to a pet, where every option is optional and the body is a form",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // AppendPetNote Appends a note to a pet, where every option is optional and the body is a form
@@ -2314,7 +2314,7 @@ var metadataPetApiAttachPetFiles = operationMetadata{
 	Summary:     "Attach files in a multipart/mixed request",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // AttachPetFiles Attach files in a multipart/mixed request
@@ -2532,7 +2532,7 @@ var metadataPetApiAttachPetImage = operationMetadata{
 	Summary:     "Upload an image whose content type the caller chooses",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // AttachPetImage Upload an image whose content type the caller chooses
@@ -2762,7 +2762,7 @@ var metadataPetApiCreateAdoption = operationMetadata{
 	Summary:     "Create an adoption request",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "adoptionAuth", Scopes: []string{"adoptions:write"}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // CreateAdoption Create an adoption request
@@ -2954,7 +2954,7 @@ var metadataPetApiDeletePet = operationMetadata{
 	Summary:     "Deletes a pet",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "adminBasic", Scopes: []string{}}}, {{Scheme: "machineAuth", Scopes: []string{"pets:write"}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // DeletePet Deletes a pet
@@ -3103,7 +3103,7 @@ var metadataPetApiDownloadPetDocument = operationMetadata{
 	Summary:     "Download a vet document",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // DownloadPetDocument Download a vet document
@@ -3251,7 +3251,7 @@ var metadataPetApiFindPetsBornOn = operationMetadata{
 	Summary:     "List pets born on a given date",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // FindPetsBornOn List pets born on a given date
@@ -3454,7 +3454,7 @@ var metadataPetApiFindPetsByStatus = operationMetadata{
 	Summary:     "Finds Pets by status",
 	Deprecated:  true,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{"x-speakeasy-deprecation-message": "\"Listing by status moved to the paged catalog\"", "x-speakeasy-deprecation-replacement": "\"listPetCatalog\"", "x-ms-deprecation": "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"},
+	Extensions:  extensionValues{"x-speakeasy-deprecation-message": []byte("\"Listing by status moved to the paged catalog\""), "x-speakeasy-deprecation-replacement": []byte("\"listPetCatalog\""), "x-ms-deprecation": []byte("{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}")},
 }
 
 // FindPetsByStatus Finds Pets by status
@@ -3720,7 +3720,7 @@ var metadataPetApiGetExternalPetInfo = operationMetadata{
 	Summary:     "Get external pet info",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetExternalPetInfo Get external pet info
@@ -3930,7 +3930,7 @@ var metadataPetApiGetMultiServerPetInfo = operationMetadata{
 	Summary:     "Get multi-server pet info",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetMultiServerPetInfo Get multi-server pet info
@@ -4140,7 +4140,7 @@ var metadataPetApiGetPetAvatar = operationMetadata{
 	Summary:     "Get the pet's profile photo",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetPetAvatar Get the pet's profile photo
@@ -4274,7 +4274,7 @@ var metadataPetApiGetPetAvatarThumbnail = operationMetadata{
 	Summary:     "Get the pet's avatar thumbnail as base64",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetPetAvatarThumbnail Get the pet's avatar thumbnail as base64
@@ -4484,7 +4484,7 @@ var metadataPetApiGetPetById = operationMetadata{
 	Summary:     "Find pet by ID",
 	Deprecated:  true,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetPetById Find pet by ID
@@ -4719,7 +4719,7 @@ var metadataPetApiGetPetByName = operationMetadata{
 	Summary:     "Look up a pet by name (simple string path param + required query)",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetPetByName Look up a pet by name (simple string path param + required query)
@@ -4949,7 +4949,7 @@ var metadataPetApiGetPetByNote = operationMetadata{
 	Summary:     "Look up a pet by note (required query parameters whose value may be null)",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetPetByNote Look up a pet by note (required query parameters whose value may be null)
@@ -5173,7 +5173,7 @@ var metadataPetApiGetPetPassport = operationMetadata{
 	Summary:     "Get the pet's passport",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{"x-fern-availability": "\"beta\""},
+	Extensions:  extensionValues{"x-fern-availability": []byte("\"beta\"")},
 }
 
 // GetPetPassport Get the pet's passport
@@ -5387,7 +5387,7 @@ var metadataPetApiGetPetPhoto = operationMetadata{
 	Summary:     "Get a photo or its metadata",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetPetPhoto Get a photo or its metadata
@@ -5535,7 +5535,7 @@ var metadataPetApiGetPetPhotoJpeg = operationMetadata{
 	Summary:     "Get a photo or its metadata",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetPetPhotoJpeg Get a photo or its metadata
@@ -5683,7 +5683,7 @@ var metadataPetApiGetPetPhotoPng = operationMetadata{
 	Summary:     "Get a photo or its metadata",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetPetPhotoPng Get a photo or its metadata
@@ -5831,7 +5831,7 @@ var metadataPetApiGetPetSummary = operationMetadata{
 	Summary:     "Get a <plain> \"text\" summary & it's short",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetPetSummary Get a <plain> \"text\" summary & it's short
@@ -6098,7 +6098,7 @@ var metadataPetApiGetPetTag = operationMetadata{
 	Summary:     "Get a tag for a pet",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetPetTag Get a tag for a pet
@@ -6411,7 +6411,7 @@ var metadataPetApiGetStagingPetInfo = operationMetadata{
 	Summary:     "Get staging pet info",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // GetStagingPetInfo Get staging pet info
@@ -6621,7 +6621,7 @@ var metadataPetApiListPetArchive = operationMetadata{
 	Summary:     "Lists archived pets; it looks paged, and the generator option says it is not",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ListPetArchive Lists archived pets; it looks paged, and the generator option says it is not
@@ -6820,7 +6820,7 @@ var metadataPetApiListPetCatalog = operationMetadata{
 	Summary:     "Lists the pet catalog one page at a time with a next-cursor token",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ListPetCatalog Lists the pet catalog one page at a time with a next-cursor token
@@ -7073,7 +7073,7 @@ var metadataPetApiListPetEvents = operationMetadata{
 	Summary:     "Lists pet events; only the generator option says it is paged",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ListPetEvents Lists pet events; only the generator option says it is paged
@@ -7308,7 +7308,7 @@ var metadataPetApiListPetFeed = operationMetadata{
 	Summary:     "Lists the pet feed one page at a time with a Link header",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ListPetFeed Lists the pet feed one page at a time with a Link header
@@ -7540,7 +7540,7 @@ var metadataPetApiListPetMatches = operationMetadata{
 	Summary:     "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ListPetMatches Finds pets and their owners; two lists make it ambiguous, so it is not paged
@@ -7739,7 +7739,7 @@ var metadataPetApiListPetNextUrl = operationMetadata{
 	Summary:     "Lists pets with the URL of the next page in the body",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ListPetNextUrl Lists pets with the URL of the next page in the body
@@ -7978,7 +7978,7 @@ var metadataPetApiListPetNotes = operationMetadata{
 	Summary:     "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{"x-fern-pagination": "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"},
+	Extensions:  extensionValues{"x-fern-pagination": []byte("{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")},
 }
 
 // ListPetNotes Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
@@ -8218,7 +8218,7 @@ var metadataPetApiListPetOffsets = operationMetadata{
 	Summary:     "Lists pets by offset and limit; the list ends on an empty page",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ListPetOffsets Lists pets by offset and limit; the list ends on an empty page
@@ -8460,7 +8460,7 @@ var metadataPetApiListPetPageNumbers = operationMetadata{
 	Summary:     "Lists pets one numbered page at a time; the list ends on an empty page",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ListPetPageNumbers Lists pets one numbered page at a time; the list ends on an empty page
@@ -8703,7 +8703,7 @@ var metadataPetApiListPetsAfter = operationMetadata{
 	Summary:     "Lists pets after the id of the last one; the has_more flag says when the list ends",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ListPetsAfter Lists pets after the id of the last one; the has_more flag says when the list ends
@@ -8950,7 +8950,7 @@ var metadataPetApiPostNote = operationMetadata{
 	Summary:     "Post a note in either JSON or XML",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // PostNote Post a note in either JSON or XML
@@ -9052,7 +9052,7 @@ var metadataPetApiPostNoteXml = operationMetadata{
 	Summary:     "Post a note in either JSON or XML",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // PostNoteXml Post a note in either JSON or XML
@@ -9154,7 +9154,7 @@ var metadataPetApiReadPetAsMachine = operationMetadata{
 	Summary:     "Reads a pet as a machine client",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "machineAuth", Scopes: []string{"pets:read"}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // ReadPetAsMachine Reads a pet as a machine client
@@ -9366,7 +9366,7 @@ var metadataPetApiRecordPetCatalogEntry = operationMetadata{
 	Summary:     "Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // RecordPetCatalogEntry Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
@@ -9485,7 +9485,7 @@ var metadataPetApiRegisterPetWebhook = operationMetadata{
 	Summary:     "Registers a callback for a pet, with a uri query parameter and a required uri form field",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // RegisterPetWebhook Registers a callback for a pet, with a uri query parameter and a required uri form field
@@ -9636,7 +9636,7 @@ var metadataPetApiSchedulePetReminder = operationMetadata{
 	Summary:     "Schedule a reminder for a pet",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // SchedulePetReminder Schedule a reminder for a pet
@@ -9785,7 +9785,7 @@ var metadataPetApiSearchPetsByOwner = operationMetadata{
 	Summary:     "Searches pets by owner; a required query sits beside optional array filters, and the list is paged",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{"x-fern-pagination": "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"},
+	Extensions:  extensionValues{"x-fern-pagination": []byte("{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")},
 }
 
 // SearchPetsByOwner Searches pets by owner; a required query sits beside optional array filters, and the list is paged
@@ -10067,7 +10067,7 @@ var metadataPetApiSetPetAvatar = operationMetadata{
 	Summary:     "Set the pet's profile photo",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // SetPetAvatar Set the pet's profile photo
@@ -10192,7 +10192,7 @@ var metadataPetApiSetPetAvatarJpeg = operationMetadata{
 	Summary:     "Set the pet's profile photo",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // SetPetAvatarJpeg Set the pet's profile photo
@@ -10318,7 +10318,7 @@ var metadataPetApiSetPetAvatarPng = operationMetadata{
 	Summary:     "Set the pet's profile photo",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // SetPetAvatarPng Set the pet's profile photo
@@ -10444,7 +10444,7 @@ var metadataPetApiSetPetAvatarThumbnail = operationMetadata{
 	Summary:     "Set the pet's avatar thumbnail as base64",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // SetPetAvatarThumbnail Set the pet's avatar thumbnail as base64
@@ -10569,7 +10569,7 @@ var metadataPetApiSetPetPreferences = operationMetadata{
 	Summary:     "Update a pet's notification preferences",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // SetPetPreferences Update a pet's notification preferences
@@ -10834,7 +10834,7 @@ var metadataPetApiUpdatePet = operationMetadata{
 	Summary:     "Update an existing pet",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // UpdatePet Update an existing pet
@@ -11046,7 +11046,7 @@ var metadataPetApiUpdatePetProfile = operationMetadata{
 	Summary:     "Update a part of a pet's profile",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // UpdatePetProfile Update a part of a pet's profile
@@ -11167,7 +11167,7 @@ var metadataPetApiUploadPetCertificate = operationMetadata{
 	Summary:     "Upload the pet's adoption certificate",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // UploadPetCertificate Upload the pet's adoption certificate
@@ -11387,7 +11387,7 @@ var metadataPetApiUploadPetDocument = operationMetadata{
 	Summary:     "Attach a vet document or health record",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // UploadPetDocument Attach a vet document or health record
@@ -11625,7 +11625,7 @@ var metadataPetApiUploadPetDocumentOctet = operationMetadata{
 	Summary:     "Attach a vet document or health record",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // UploadPetDocumentOctet Attach a vet document or health record
@@ -11835,7 +11835,7 @@ var metadataPetApiUploadPetScan = operationMetadata{
 	Summary:     "Upload a scan of the pet's paperwork",
 	Deprecated:  false,
 	Security:    [][]SecurityRequirement{{{Scheme: "petStoreBasic", Scopes: []string{}}}, {{Scheme: "petStoreBearer", Scopes: []string{}}}},
-	Extensions:  map[string]string{},
+	Extensions:  extensionValues{},
 }
 
 // UploadPetScan Upload a scan of the pet's paperwork

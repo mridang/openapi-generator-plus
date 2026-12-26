@@ -26,7 +26,7 @@ package com.example.petstore
  * @property extensions the vendor extensions of the operation, in document order, each value as JSON
  *   text
  */
-data class OperationMetadata(
+internal data class OperationMetadata(
     val operationId: String,
     val method: String,
     val urlTemplate: String,
