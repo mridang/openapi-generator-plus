@@ -153,7 +153,6 @@ interface PreparedCall {
 /** The authenticator of a call whose challenge callback is set, and the state it was sent in. */
 interface Challenged {
   readonly configured: Authenticator;
-  readonly owner: Authenticator;
   readonly responder: ChallengeResponder;
   readonly given: Authenticator | null;
   readonly runs: number;
@@ -1217,10 +1216,12 @@ export abstract class BaseApi {
       this.clockOf(),
     );
     const callHook = this.config.callHook;
+    const beforeHook = { ...headers };
     const observer =
       callHook === undefined
         ? undefined
         : BaseApi.startCall(callHook, info, headers);
+    const hookEdits = BaseApi.changedNames(beforeHook, headers);
     /* The duration starts once the hook's start has returned, so the time the
      * hook itself takes is not counted (D232). */
     const durationStart = this.clockOf().monotonic();
@@ -1344,9 +1345,23 @@ export abstract class BaseApi {
           /* Credentials that cannot be read leave the refused response as the answer. */
           return null;
         }
+        if (isChallengeAuthenticator(renewed)) {
+          const answer = renewed.authorization(
+            method,
+            BaseApi.requestTarget(url),
+          );
+          if (answer !== null) {
+            fresh["Authorization"] = answer;
+          }
+        }
         effectiveAuth = renewed;
         sentHeaders = fresh;
-        return BaseApi.withCredentials(headers, prepared.sentHeaders, fresh);
+        return BaseApi.withCredentials(
+          headers,
+          prepared.sentHeaders,
+          fresh,
+          hookEdits,
+        );
       };
       if (stream) {
         const opened = await this.sendStreamReplayingOnUnauthorized(
@@ -1654,12 +1669,11 @@ export abstract class BaseApi {
     if (configured === null) {
       return null;
     }
-    for (const owner of partsOf(configured) ?? [configured]) {
-      const responder = challengeResponderOf(owner);
+    for (const part of partsOf(configured) ?? [configured]) {
+      const responder = challengeResponderOf(part);
       if (responder?.isActive()) {
         return {
           configured,
-          owner,
           responder,
           given: responder.given(),
           runs: responder.runs(),
@@ -1701,7 +1715,7 @@ export abstract class BaseApi {
     if (status !== 401 && status !== 403) {
       return null;
     }
-    const { configured, owner, responder, given, runs } = challenged;
+    const { configured, responder, given, runs } = challenged;
     const challenge = ChallengeResponder.toAnswer(
       refusal.getAll("www-authenticate").join(", "),
     );
@@ -1711,7 +1725,7 @@ export abstract class BaseApi {
         challenge,
         info,
         new AuthServerClient(this.apiClient),
-        owner,
+        (credentials) => challengeResponderOf(credentials) === responder,
         runs,
         signal,
       );
@@ -1725,33 +1739,56 @@ export abstract class BaseApi {
     return null;
   }
 
+  /** The lower-case names of the headers that differ between two states of a header map. */
+  private static changedNames(
+    before: Readonly<Record<string, string>>,
+    after: Readonly<Record<string, string>>,
+  ): ReadonlySet<string> {
+    const lowered = (
+      headers: Readonly<Record<string, string>>,
+    ): Map<string, string> =>
+      new Map(
+        Object.entries(headers).map(([name, value]) => [
+          name.toLowerCase(),
+          value,
+        ]),
+      );
+    const [old, now] = [lowered(before), lowered(after)];
+    return new Set(
+      [...old.keys(), ...now.keys()].filter(
+        (name) => old.get(name) !== now.get(name),
+      ),
+    );
+  }
+
   /**
    * The headers of a call with new credentials in place of the ones it was sent with. A header the
-   * call hook changed or removed stays as the hook left it.
+   * call hook changed, added or removed stays as the hook left it.
    *
    * @param headers the headers of the call
    * @param sent the credential headers the call was first sent with
-   * @param fresh the headers of the new credentials
+   * @param fresh the headers of the new credentials, without those a per-call header replaces
+   * @param hookEdits the lower-case names of the headers the call hook changed
    * @returns the headers to send the call with once more
    */
   private static withCredentials(
     headers: Readonly<Record<string, string>>,
     sent: Readonly<Record<string, string>>,
     fresh: Readonly<Record<string, string>>,
+    hookEdits: ReadonlySet<string>,
   ): Record<string, string> {
-    const valueOf = (
-      layer: Readonly<Record<string, string>>,
-      name: string,
-    ): string | undefined =>
-      Object.entries(layer).find(
-        ([key]) => key.toLowerCase() === name.toLowerCase(),
-      )?.[1];
-    return Object.fromEntries([
-      ...Object.entries(headers).filter(
-        ([name, value]) => valueOf(sent, name) !== value,
+    const replaced = new Set(
+      [...Object.keys(sent), ...Object.keys(fresh)].map((name) =>
+        name.toLowerCase(),
       ),
+    );
+    return Object.fromEntries([
+      ...Object.entries(headers).filter(([name]) => {
+        const key = name.toLowerCase();
+        return hookEdits.has(key) || !replaced.has(key);
+      }),
       ...Object.entries(fresh).filter(
-        ([name]) => valueOf(headers, name) === valueOf(sent, name),
+        ([name]) => !hookEdits.has(name.toLowerCase()),
       ),
     ]);
   }
