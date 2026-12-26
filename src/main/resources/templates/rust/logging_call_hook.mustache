@@ -236,16 +236,14 @@ fn error_type_of(outcome: &CallOutcome<'_>) -> Option<String> {
     if outcome.status_code >= 400 {
         return Some(outcome.status_code.to_string());
     }
-    if outcome.error.is_none() {
-        return None;
-    }
-    let token = if is::<NetworkTimeoutException>(outcome.error) {
+    let error = Some(outcome.error?);
+    let token = if is::<NetworkTimeoutException>(error) {
         "timeout"
-    } else if is::<NetworkException>(outcome.error) {
+    } else if is::<NetworkException>(error) {
         "network_error"
-    } else if is::<SerializationException>(outcome.error) {
+    } else if is::<SerializationException>(error) {
         "serialization_error"
-    } else if is::<CallCancelled>(outcome.error) {
+    } else if is::<CallCancelled>(error) {
         "cancelled"
     } else {
         "_OTHER"
