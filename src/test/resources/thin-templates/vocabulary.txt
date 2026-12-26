@@ -10,6 +10,9 @@
 # Standard collections the templates iterate: a loop, not a decision.
 collection defaultAttributes
 collection requirements
+collection vendorExtensions.dartOp.metadataDocBlocks
+collection vendorExtensions.ex.metadataDocBlocks
+collection vendorExtensions.rubyOp.metadataDocBlocks
 collection security
 collection vendorExtensions.javaOp.metadataDocLines
 collection vendorExtensions.cs.metadataTexts

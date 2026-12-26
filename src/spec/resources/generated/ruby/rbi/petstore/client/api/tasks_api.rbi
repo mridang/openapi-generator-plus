@@ -13,6 +13,8 @@ module Petstore::Client
       end
       def initialize(api_client = T.unsafe(nil), config = T.unsafe(nil), authenticator = T.unsafe(nil), scheme_authenticators = T.unsafe(nil)); end
 
+      GET_CURRENT_TASK_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::GetCurrentTaskOptions)).returns(Models::Task) }
       def get_current_task(options = T.unsafe(nil)); end
 

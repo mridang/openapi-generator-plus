@@ -95,6 +95,9 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   @behaviour {{moduleName}}.Api.{{apiInterfaceName}}
 
+  # The metadata of every operation, readable at run time with `__info__(:attributes)`.
+  Module.register_attribute(__MODULE__, :operation_metadata, accumulate: true, persist: true)
+
   @type t :: %__MODULE__{
           api_client: term(),
           config: {{moduleName}}.Configuration.t(),
@@ -130,6 +133,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     }
   end
 {{#operation}}
+{{>api/api_metadata_attribute}}
 {{#vendorExtensions.ex.when.bufferedCall}}
 {{>api/api_buffered_call}}
 {{/vendorExtensions.ex.when.bufferedCall}}
@@ -320,7 +324,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
       content_type: {{{vendorExtensions.ex.contentTypeVariable}}}{{#vendorExtensions.ex.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.ex.fixedContentTypes}},
       return_type: {{{vendorExtensions.ex.responseSpec}}},
       auth: auth,
-      call: Keyword.put(call, :operation, {"{{{vendorExtensions.decided.opIdLiteral}}}", "{{{vendorExtensions.decided.opUrlTemplate}}}"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"{{{vendorExtensions.decided.opIdLiteral}}}", "{{{vendorExtensions.decided.opUrlTemplate}}}"})
+        |> Keyword.put(:metadata, @{{{vendorExtensions.ex.metadataName}}}),
       errors: {{#vendorExtensions.ex.emptyErrorMaps}}{{{.}}}{{/vendorExtensions.ex.emptyErrorMaps}}{{#vendorExtensions.ex.errorModules}}%{
 {{#exRows}}
         "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{sep}}

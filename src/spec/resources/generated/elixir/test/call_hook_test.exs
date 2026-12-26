@@ -199,7 +199,7 @@ defmodule PetstoreClient.CallHookTest do
         "traceparent" => "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
       }
 
-      call = %{info() | url: "https://api.example.com/things?key=hidden-value"}
+      call = %{info() | url: "https://api.example.com/things?key=hidden-value", tags: ["things"]}
       {^headers, state} = PetstoreClient.LoggingCallHook.start(call, headers)
 
       PetstoreClient.LoggingCallHook.finish(state, %PetstoreClient.CallOutcome{
@@ -224,7 +224,7 @@ defmodule PetstoreClient.CallHookTest do
     assert [{:debug, report}] = logged_call()
 
     assert Enum.map_join(report, ",", fn {name, _value} -> name end) ==
-             "message,operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id"
+             "message,operation.name,operation.tags,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id"
   end
 
   @tag :capture_log

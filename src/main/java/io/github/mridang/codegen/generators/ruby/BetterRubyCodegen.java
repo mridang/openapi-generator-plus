@@ -315,6 +315,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             filePlan.add("value_serializer.mustache", libPath, "value_serializer.rb");
             filePlan.add("constraint_validator.mustache", libPath, "constraint_validator.rb");
             filePlan.add("trace_context_util.mustache", libPath, "trace_context_util.rb");
+            filePlan.add("security_requirement.mustache", libPath, "security_requirement.rb");
+            filePlan.add("operation_metadata.mustache", libPath, "operation_metadata.rb");
             filePlan.add("call_info.mustache", libPath, "call_info.rb");
             filePlan.add("call_outcome.mustache", libPath, "call_outcome.rb");
             filePlan.add("retry_info.mustache", libPath, "retry_info.rb");

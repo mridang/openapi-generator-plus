@@ -13,6 +13,8 @@ module Petstore::Client
       end
       def initialize(api_client = T.unsafe(nil), config = T.unsafe(nil), authenticator = T.unsafe(nil), scheme_authenticators = T.unsafe(nil)); end
 
+      ACKNOWLEDGE_NOTICE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
+
       sig { params(options: T.nilable(Options::AcknowledgeNoticeOptions)).returns(Models::NoticeAcknowledgement) }
       def acknowledge_notice(options = T.unsafe(nil)); end
 
@@ -28,6 +30,8 @@ module Petstore::Client
 
       sig { params(options: T.nilable(Options::AcknowledgeNoticeOptions)).returns(::Petstore::Client::BuiltRequest) }
       def acknowledge_notice_as_request(options = T.unsafe(nil)); end
+
+      ATTACH_NOTICE_IMAGE_METADATA = T.let(T.unsafe(nil), ::Petstore::Client::OperationMetadata)
 
       sig do
         params(

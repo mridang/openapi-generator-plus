@@ -30,8 +30,9 @@ module Petstore::Client
     class Observer
       def initialize(logger, info, trace_id)
         @logger = logger
+        @tags = info.tags.empty? ? nil : info.tags.join(',')
+        @operation = info.operation_id
         @described = {
-          'operation.name' => info.operation_id,
           'http.request.method' => info.http_method,
           'server.address' => info.server_address,
           'url.template' => info.url_template
@@ -43,7 +44,7 @@ module Petstore::Client
       def retry(info)
         @attempts += 1
         @logger.warn do
-          record('HTTP call will be retried',
+          record('HTTP call will be retried', nil,
                  'retry.reason' => retry_reason(info),
                  'retry.attempt' => info.attempt,
                  'retry.delay' => info.delay.to_seconds.to_f,
@@ -54,7 +55,7 @@ module Petstore::Client
 
       def finish(outcome)
         @logger.debug do
-          record('HTTP call finished',
+          record('HTTP call finished', @tags,
                  'http.response.status_code' => status_of(outcome),
                  'http.client.request.duration' => outcome.duration.to_seconds.to_f,
                  'http.request.attempts' => @attempts,
@@ -69,8 +70,9 @@ module Petstore::Client
 
       private
 
-      def record(message, fields)
-        { 'message' => message }.merge(@described, fields.compact)
+      def record(message, tags, fields)
+        { 'message' => message, 'operation.name' => @operation, 'operation.tags' => tags }
+          .compact.merge(@described, fields.compact)
       end
 
       def status_of(ended)

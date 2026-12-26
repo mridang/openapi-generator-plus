@@ -138,6 +138,7 @@ The twelve generators register these options once and read them the same way (D1
 - The reason, the replacement, the version and the removal date of a deprecated operation, read from `x-speakeasy-deprecation-message`, `x-speakeasy-deprecation-replacement` and `x-ms-deprecation`, are in the message of `@Deprecated`, which the analyzer prints (D971).
 - An operation marked `alpha`, `beta` or `preview` by `x-fern-availability` says in its documentation that it is a pre-release (D972). `@experimental` is not used, because it lives in `package:meta`, which the package does not depend on.
 - **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is a `PatchValue<T>`: `PatchValue.absent()` (the default), `PatchValue.ofNull()` or `PatchValue.of(value)`. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default.
+- **Operation metadata (D1140).** `CallInfo` also carries `tags`, `summary`, `deprecated`, `security` (a list of alternatives, each a list of `SecurityRequirement(scheme, scopes)`) and `extensions` (each value as JSON text). The doc comment of every operation method shows the tags, the deprecation, the security and the extensions. Dart has no annotation that is readable at run time, so there is none. A hook refuses a call by throwing from `start`.
 
 ### Clock
 

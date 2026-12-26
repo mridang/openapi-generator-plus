@@ -23,8 +23,9 @@ module {{moduleName}}
     class Observer
       def initialize(logger, info, trace_id)
         @logger = logger
+        @tags = info.tags.empty? ? nil : info.tags.join(',')
+        @operation = info.operation_id
         @described = {
-          '{{callLog.operation}}' => info.operation_id,
           '{{callLog.method}}' => info.http_method,
           '{{callLog.host}}' => info.server_address,
           '{{callLog.template}}' => info.url_template
@@ -36,7 +37,7 @@ module {{moduleName}}
       def retry(info)
         @attempts += 1
         @logger.warn do
-          record('{{callLog.retryMessage}}',
+          record('{{callLog.retryMessage}}', nil,
                  '{{callLog.retryReason}}' => retry_reason(info),
                  '{{callLog.retryAttempt}}' => info.attempt,
                  '{{callLog.retryDelay}}' => info.delay.to_seconds.to_f,
@@ -47,7 +48,7 @@ module {{moduleName}}
 
       def finish(outcome)
         @logger.debug do
-          record('{{callLog.finishedMessage}}',
+          record('{{callLog.finishedMessage}}', @tags,
                  '{{callLog.status}}' => status_of(outcome),
                  '{{callLog.duration}}' => outcome.duration.to_seconds.to_f,
                  '{{callLog.attempts}}' => @attempts,
@@ -62,8 +63,9 @@ module {{moduleName}}
 
       private
 
-      def record(message, fields)
-        { 'message' => message }.merge(@described, fields.compact)
+      def record(message, tags, fields)
+        { 'message' => message, '{{callLog.operation}}' => @operation, '{{callLog.tags}}' => tags }
+          .compact.merge(@described, fields.compact)
       end
 
       def status_of(ended)

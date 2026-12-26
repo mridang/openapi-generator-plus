@@ -10,6 +10,7 @@
 import '../api_result.dart';
 import '../auth/authenticator.dart';
 import '../built_request.dart';
+import '../operation_metadata.dart';
 import '../byte_stream.dart';
 import '../json_lines_stream.dart';
 import '../sse_stream.dart';
@@ -115,240 +116,440 @@ class GetMemoServerMemos extends GetMemoServer {
 /// class to substitute a hand-written fake in your own tests.
 abstract interface class StoreApiInterface {
   /// The `auditShelves` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<AuditShelvesResponse> auditShelves(AuditShelvesOptions? options);
 
   /// The `auditShelves` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<AuditShelvesResponse>> auditShelvesWithHttpInfo(
     AuditShelvesOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> auditShelvesAsRequest(AuditShelvesOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> auditShelvesWithStreamingResponse(
     AuditShelvesOptions? options,
   );
 
   /// The `auditr153` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<void> auditr153(AUDITR153Options? options);
 
   /// The `auditr153` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<void>> auditr153WithHttpInfo(AUDITR153Options? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> auditr153AsRequest(AUDITR153Options? options);
 
   /// The `countShelves` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<CountShelvesResponse> countShelves(CountShelvesOptions? options);
 
   /// The `countShelves` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<CountShelvesResponse>> countShelvesWithHttpInfo(
     CountShelvesOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> countShelvesAsRequest(CountShelvesOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> countShelvesWithStreamingResponse(
     CountShelvesOptions? options,
   );
 
   /// The `createAccount` operation.
+  ///
+  /// - Tags: store
+  /// - Extensions: x-fern-retries={"disabled":true}
+  ///
   Future<Account> createAccount(Account account, CreateAccountOptions? options);
 
   /// The `createAccount` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Extensions: x-fern-retries={"disabled":true}
+  ///
   Future<ApiResult<Account>> createAccountWithHttpInfo(
     Account account,
     CreateAccountOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  /// - Extensions: x-fern-retries={"disabled":true}
+  ///
   Future<BuiltRequest> createAccountAsRequest(
     Account account,
     CreateAccountOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  /// - Extensions: x-fern-retries={"disabled":true}
+  ///
   Future<ByteStream> createAccountWithStreamingResponse(
     Account account,
     CreateAccountOptions? options,
   );
 
   /// The `deleteOrder` operation.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<void> deleteOrder(int orderId, DeleteOrderOptions? options);
 
   /// The `deleteOrder` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<void>> deleteOrderWithHttpInfo(
     int orderId,
     DeleteOrderOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> deleteOrderAsRequest(
     int orderId,
     DeleteOrderOptions? options,
   );
+
+  ///
+  /// - Tags: store
+  ///
   Future<JsonLinesStream<Order>> exportOrderLinesStream(
     ExportOrderLinesOptions? options, [
     StreamOptions? streamOptions,
   ]);
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> exportOrderLinesStreamAsRequest(
     ExportOrderLinesOptions? options, [
     StreamOptions? streamOptions,
   ]);
+
+  ///
+  /// - Tags: store
+  ///
   Future<JsonLinesStream<Order>> exportOrderPartsStream(
     ExportOrderPartsOptions? options, [
     StreamOptions? streamOptions,
   ]);
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> exportOrderPartsStreamAsRequest(
     ExportOrderPartsOptions? options, [
     StreamOptions? streamOptions,
   ]);
+
+  ///
+  /// - Tags: store
+  ///
   Future<JsonLinesStream<Order>> exportOrdersStream(
     ExportOrdersOptions? options, [
     StreamOptions? streamOptions,
   ]);
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> exportOrdersStreamAsRequest(
     ExportOrdersOptions? options, [
     StreamOptions? streamOptions,
   ]);
+
+  ///
+  /// - Tags: store
+  ///
   Future<JsonLinesStream<Order>> exportOrdersSequenceStream(
     ExportOrdersSequenceOptions? options, [
     StreamOptions? streamOptions,
   ]);
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> exportOrdersSequenceStreamAsRequest(
     ExportOrdersSequenceOptions? options, [
     StreamOptions? streamOptions,
   ]);
 
   /// The `exportShelves` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<ExportShelvesResponse> exportShelves(ExportShelvesOptions? options);
 
   /// The `exportShelves` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<ExportShelvesResponse>> exportShelvesWithHttpInfo(
     ExportShelvesOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> exportShelvesAsRequest(ExportShelvesOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> exportShelvesWithStreamingResponse(
     ExportShelvesOptions? options,
   );
 
   /// The `followOrders` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<Order> followOrders(FollowOrdersOptions? options);
 
   /// The `followOrders` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<Order>> followOrdersWithHttpInfo(
     FollowOrdersOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> followOrdersAsRequest(FollowOrdersOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> followOrdersWithStreamingResponse(
     FollowOrdersOptions? options,
   );
+
+  ///
+  /// - Tags: store
+  ///
   Future<SseStream<Order>> followOrdersStream(
     FollowOrdersOptions? options, [
     StreamOptions? streamOptions,
   ]);
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> followOrdersStreamAsRequest(
     FollowOrdersOptions? options, [
     StreamOptions? streamOptions,
   ]);
 
   /// The `getAuditTrail` operation.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBearer and apiKeyHeader
+  ///
   Future<ApiResponse> getAuditTrail(GetAuditTrailOptions? options);
 
   /// The `getAuditTrail` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBearer and apiKeyHeader
+  ///
   Future<ApiResult<ApiResponse>> getAuditTrailWithHttpInfo(
     GetAuditTrailOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBearer and apiKeyHeader
+  ///
   Future<BuiltRequest> getAuditTrailAsRequest(GetAuditTrailOptions? options);
 
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBearer and apiKeyHeader
+  ///
   Future<ByteStream> getAuditTrailWithStreamingResponse(
     GetAuditTrailOptions? options,
   );
 
   /// The `getBySwatch` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<Category> getBySwatch(Swatch pathSwatch, GetBySwatchOptions? options);
 
   /// The `getBySwatch` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<Category>> getBySwatchWithHttpInfo(
     Swatch pathSwatch,
     GetBySwatchOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getBySwatchAsRequest(
     Swatch pathSwatch,
     GetBySwatchOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getBySwatchWithStreamingResponse(
     Swatch pathSwatch,
     GetBySwatchOptions? options,
   );
 
   /// The `getDefaults` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<Defaults> getDefaults(GetDefaultsOptions? options);
 
   /// The `getDefaults` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<Defaults>> getDefaultsWithHttpInfo(
     GetDefaultsOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getDefaultsAsRequest(GetDefaultsOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getDefaultsWithStreamingResponse(
     GetDefaultsOptions? options,
   );
 
   /// The `getDepartment` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<Department> getDepartment(GetDepartmentOptions? options);
 
   /// The `getDepartment` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<Department>> getDepartmentWithHttpInfo(
     GetDepartmentOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getDepartmentAsRequest(GetDepartmentOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getDepartmentWithStreamingResponse(
     GetDepartmentOptions? options,
   );
 
   /// The `getGroupedCategories` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<List<Map<String, Category>>> getGroupedCategories(
     GetGroupedCategoriesOptions? options,
   );
 
   /// The `getGroupedCategories` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<List<Map<String, Category>>>>
   getGroupedCategoriesWithHttpInfo(GetGroupedCategoriesOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getGroupedCategoriesAsRequest(
     GetGroupedCategoriesOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getGroupedCategoriesWithStreamingResponse(
     GetGroupedCategoriesOptions? options,
   );
 
   /// The `getInventory` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<Map<String, int>> getInventory(GetInventoryOptions? options);
 
   /// The `getInventory` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<Map<String, int>>> getInventoryWithHttpInfo(
     GetInventoryOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getInventoryAsRequest(GetInventoryOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getInventoryWithStreamingResponse(
     GetInventoryOptions? options,
   );
 
   /// The `getLedgerEntry` operation.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResponse> getLedgerEntry(
     String accountId,
     String pathParam,
@@ -356,18 +557,30 @@ abstract interface class StoreApiInterface {
   );
 
   /// The `getLedgerEntry` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<ApiResponse>> getLedgerEntryWithHttpInfo(
     String accountId,
     String pathParam,
     GetLedgerEntryOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getLedgerEntryAsRequest(
     String accountId,
     String pathParam,
     GetLedgerEntryOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getLedgerEntryWithStreamingResponse(
     String accountId,
     String pathParam,
@@ -375,18 +588,33 @@ abstract interface class StoreApiInterface {
   );
 
   /// The `getMatrix` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<List<List<int>>> getMatrix(GetMatrixOptions? options);
 
   /// The `getMatrix` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<List<List<int>>>> getMatrixWithHttpInfo(
     GetMatrixOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getMatrixAsRequest(GetMatrixOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getMatrixWithStreamingResponse(GetMatrixOptions? options);
 
   /// The `getMemo` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<Memo> getMemo(
     String memoId,
     GetMemoServer? server,
@@ -394,18 +622,27 @@ abstract interface class StoreApiInterface {
   );
 
   /// The `getMemo` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<Memo>> getMemoWithHttpInfo(
     String memoId,
     GetMemoServer? server,
     GetMemoOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getMemoAsRequest(
     String memoId,
     GetMemoServer? server,
     GetMemoOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getMemoWithStreamingResponse(
     String memoId,
     GetMemoServer? server,
@@ -413,241 +650,419 @@ abstract interface class StoreApiInterface {
   );
 
   /// The `getNativeAmount` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<Decimal> getNativeAmount(GetNativeAmountOptions? options);
 
   /// The `getNativeAmount` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<Decimal>> getNativeAmountWithHttpInfo(
     GetNativeAmountOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getNativeAmountAsRequest(
     GetNativeAmountOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getNativeAmountWithStreamingResponse(
     GetNativeAmountOptions? options,
   );
 
   /// The `getNativeValues` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<NativeValues> getNativeValues(GetNativeValuesOptions? options);
 
   /// The `getNativeValues` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<NativeValues>> getNativeValuesWithHttpInfo(
     GetNativeValuesOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getNativeValuesAsRequest(
     GetNativeValuesOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getNativeValuesWithStreamingResponse(
     GetNativeValuesOptions? options,
   );
 
   /// The `getOrderById` operation.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<Order> getOrderById(int orderId, GetOrderByIdOptions? options);
 
   /// The `getOrderById` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<Order>> getOrderByIdWithHttpInfo(
     int orderId,
     GetOrderByIdOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getOrderByIdAsRequest(
     int orderId,
     GetOrderByIdOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getOrderByIdWithStreamingResponse(
     int orderId,
     GetOrderByIdOptions? options,
   );
 
   /// The `getOrderByTrackingId` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<Order> getOrderByTrackingId(
     UuidValue trackingId,
     GetOrderByTrackingIdOptions options,
   );
 
   /// The `getOrderByTrackingId` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(
     UuidValue trackingId,
     GetOrderByTrackingIdOptions options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getOrderByTrackingIdAsRequest(
     UuidValue trackingId,
     GetOrderByTrackingIdOptions options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getOrderByTrackingIdWithStreamingResponse(
     UuidValue trackingId,
     GetOrderByTrackingIdOptions options,
   );
 
   /// The `getStockItem` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<StockItem> getStockItem(GetStockItemOptions? options);
 
   /// The `getStockItem` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<StockItem>> getStockItemWithHttpInfo(
     GetStockItemOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getStockItemAsRequest(GetStockItemOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getStockItemWithStreamingResponse(
     GetStockItemOptions? options,
   );
 
   /// The `getSwatch` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<Swatch> getSwatch(GetSwatchOptions? options);
 
   /// The `getSwatch` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<Swatch>> getSwatchWithHttpInfo(GetSwatchOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getSwatchAsRequest(GetSwatchOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getSwatchWithStreamingResponse(GetSwatchOptions? options);
 
   /// The `getSwatchGroups` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<List<Map<String, Swatch>>> getSwatchGroups(
     GetSwatchGroupsOptions? options,
   );
 
   /// The `getSwatchGroups` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<List<Map<String, Swatch>>>> getSwatchGroupsWithHttpInfo(
     GetSwatchGroupsOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getSwatchGroupsAsRequest(
     GetSwatchGroupsOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getSwatchGroupsWithStreamingResponse(
     GetSwatchGroupsOptions? options,
   );
 
   /// The `getTimestampGroups` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<List<Map<String, DateTime>>> getTimestampGroups(
     GetTimestampGroupsOptions? options,
   );
 
   /// The `getTimestampGroups` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<List<Map<String, DateTime>>>> getTimestampGroupsWithHttpInfo(
     GetTimestampGroupsOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getTimestampGroupsAsRequest(
     GetTimestampGroupsOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getTimestampGroupsWithStreamingResponse(
     GetTimestampGroupsOptions? options,
   );
 
   /// The `getTree` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<TreeNode> getTree(GetTreeOptions? options);
 
   /// The `getTree` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<TreeNode>> getTreeWithHttpInfo(GetTreeOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getTreeAsRequest(GetTreeOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getTreeWithStreamingResponse(GetTreeOptions? options);
 
   /// The `getWorkspace` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<Workspace> getWorkspace(String quote, GetWorkspaceOptions options);
 
   /// The `getWorkspace` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<Workspace>> getWorkspaceWithHttpInfo(
     String quote,
     GetWorkspaceOptions options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> getWorkspaceAsRequest(
     String quote,
     GetWorkspaceOptions options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> getWorkspaceWithStreamingResponse(
     String quote,
     GetWorkspaceOptions options,
   );
 
   /// The `headMemo` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<void> headMemo(String memoId, HeadMemoOptions? options);
 
   /// The `headMemo` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<void>> headMemoWithHttpInfo(
     String memoId,
     HeadMemoOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> headMemoAsRequest(
     String memoId,
     HeadMemoOptions? options,
   );
 
   /// The `listNativeAmounts` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<List<Decimal>> listNativeAmounts(ListNativeAmountsOptions? options);
 
   /// The `listNativeAmounts` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<List<Decimal>>> listNativeAmountsWithHttpInfo(
     ListNativeAmountsOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> listNativeAmountsAsRequest(
     ListNativeAmountsOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> listNativeAmountsWithStreamingResponse(
     ListNativeAmountsOptions? options,
   );
 
   /// The `lookupAccount` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<Account> lookupAccount(LookupAccountOptions options);
 
   /// The `lookupAccount` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<Account>> lookupAccountWithHttpInfo(
     LookupAccountOptions options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> lookupAccountAsRequest(LookupAccountOptions options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> lookupAccountWithStreamingResponse(
     LookupAccountOptions options,
   );
 
   /// The `optionsMemo` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<void> optionsMemo(String memoId, OptionsMemoOptions? options);
 
   /// The `optionsMemo` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<void>> optionsMemoWithHttpInfo(
     String memoId,
     OptionsMemoOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> optionsMemoAsRequest(
     String memoId,
     OptionsMemoOptions? options,
   );
 
   /// The `patchMemo` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<Memo> patchMemo(String memoId, Memo memo, PatchMemoOptions? options);
 
   /// The `patchMemo` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<Memo>> patchMemoWithHttpInfo(
     String memoId,
     Memo memo,
     PatchMemoOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> patchMemoAsRequest(
     String memoId,
     Memo memo,
     PatchMemoOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> patchMemoWithStreamingResponse(
     String memoId,
     Memo memo,
@@ -655,171 +1070,298 @@ abstract interface class StoreApiInterface {
   );
 
   /// The `placeOrder` operation.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<Order> placeOrder(Order? order, PlaceOrderOptions? options);
 
   /// The `placeOrder` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<Order>> placeOrderWithHttpInfo(
     Order? order,
     PlaceOrderOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> placeOrderAsRequest(
     Order? order,
     PlaceOrderOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> placeOrderWithStreamingResponse(
     Order? order,
     PlaceOrderOptions? options,
   );
 
   /// The `planShelves` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<File2> planShelves(PlanShelvesOptions options);
 
   /// The `planShelves` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<File2>> planShelvesWithHttpInfo(PlanShelvesOptions options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> planShelvesAsRequest(PlanShelvesOptions options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> planShelvesWithStreamingResponse(
     PlanShelvesOptions options,
   );
 
   /// The `reserveStock` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<ReserveStockResponse> reserveStock(ReserveStockOptions? options);
 
   /// The `reserveStock` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<ReserveStockResponse>> reserveStockWithHttpInfo(
     ReserveStockOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> reserveStockAsRequest(ReserveStockOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> reserveStockWithStreamingResponse(
     ReserveStockOptions? options,
   );
 
   /// The `searchStore` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<List<Order>> searchStore(SearchStoreOptions? options);
 
   /// The `searchStore` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<List<Order>>> searchStoreWithHttpInfo(
     SearchStoreOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> searchStoreAsRequest(SearchStoreOptions? options);
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> searchStoreWithStreamingResponse(
     SearchStoreOptions? options,
   );
 
   /// The `submitAllowance` operation.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<void> submitAllowance(
     Allowance allowance,
     SubmitAllowanceOptions? options,
   );
 
   /// The `submitAllowance` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<void>> submitAllowanceWithHttpInfo(
     Allowance allowance,
     SubmitAllowanceOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> submitAllowanceAsRequest(
     Allowance allowance,
     SubmitAllowanceOptions? options,
   );
 
   /// The `submitTicket` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<SubmitTicket> submitTicket(
     SubmitTicket submitTicket,
     SubmitTicketOptions? options,
   );
 
   /// The `submitTicket` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<SubmitTicket>> submitTicketWithHttpInfo(
     SubmitTicket submitTicket,
     SubmitTicketOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> submitTicketAsRequest(
     SubmitTicket submitTicket,
     SubmitTicketOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> submitTicketWithStreamingResponse(
     SubmitTicket submitTicket,
     SubmitTicketOptions? options,
   );
 
   /// The `submitTicket_0` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<void> submitTicket_0(SubmitTicket0Options? options);
 
   /// The `submitTicket_0` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<void>> submitTicket_0WithHttpInfo(
     SubmitTicket0Options? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> submitTicket_0AsRequest(SubmitTicket0Options? options);
 
   /// The `ticketsSettings` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<TicketSettings> ticketsSettings(
     String ticketCode,
     TicketsSettingsOptions? options,
   );
 
   /// The `ticketsSettings` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<TicketSettings>> ticketsSettingsWithHttpInfo(
     String ticketCode,
     TicketsSettingsOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> ticketsSettingsAsRequest(
     String ticketCode,
     TicketsSettingsOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<ByteStream> ticketsSettingsWithStreamingResponse(
     String ticketCode,
     TicketsSettingsOptions? options,
   );
 
   /// The `traceMemo` operation.
+  ///
+  /// - Tags: store
+  ///
   Future<void> traceMemo(String memoId, TraceMemoOptions? options);
 
   /// The `traceMemo` operation with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   Future<ApiResult<void>> traceMemoWithHttpInfo(
     String memoId,
     TraceMemoOptions? options,
   );
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> traceMemoAsRequest(
     String memoId,
     TraceMemoOptions? options,
   );
+
+  ///
+  /// - Tags: store
+  ///
   Future<SseStream<String>> watchNoticesStream(
     WatchNoticesOptions? options, [
     StreamOptions? streamOptions,
   ]);
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> watchNoticesStreamAsRequest(
     WatchNoticesOptions? options, [
     StreamOptions? streamOptions,
   ]);
+
+  ///
+  /// - Tags: store
+  ///
   Future<SseStream<Order>> watchOrderEnvelopesStream(
     WatchOrderEnvelopesOptions? options, [
     StreamOptions? streamOptions,
   ]);
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> watchOrderEnvelopesStreamAsRequest(
     WatchOrderEnvelopesOptions? options, [
     StreamOptions? streamOptions,
   ]);
+
+  ///
+  /// - Tags: store
+  ///
   Future<SseStream<Order>> watchOrdersStream(
     WatchOrdersOptions? options, [
     StreamOptions? streamOptions,
   ]);
 
+  ///
+  /// - Tags: store
+  ///
   Future<BuiltRequest> watchOrdersStreamAsRequest(
     WatchOrdersOptions? options, [
     StreamOptions? streamOptions,
@@ -836,7 +1378,22 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     super.schemeAuthenticators,
   });
 
+  static const _auditShelvesMetadata = OperationMetadata(
+    operationId: 'auditShelves',
+    method: 'GET',
+    urlTemplate: '/store/shelf-audit',
+    tags: ['store'],
+    summary:
+        'Audit the shelves, answering with the slots or with a task that was accepted',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Audit the shelves, answering with the slots or with a task that was accepted
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<AuditShelvesResponse> auditShelves(
@@ -861,6 +1418,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Audit the shelves, answering with the slots or with a task that was accepted, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<AuditShelvesResponse>> auditShelvesWithHttpInfo(
     AuditShelvesOptions? options,
@@ -912,6 +1472,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [auditShelves] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> auditShelvesAsRequest(
     AuditShelvesOptions? options,
@@ -935,6 +1498,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.auditShelves',
         operationId: 'auditShelves',
         urlTemplate: '/store/shelf-audit',
+        metadata: _auditShelvesMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -958,6 +1522,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [auditShelves] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> auditShelvesWithStreamingResponse(
     AuditShelvesOptions? options,
@@ -965,7 +1532,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_auditShelvesCall(options));
   }
 
+  static const _auditr153Metadata = OperationMetadata(
+    operationId: 'AUDIT_r153',
+    method: 'GET',
+    urlTemplate: '/store/tickets/audits',
+    tags: ['store'],
+    summary: 'Checks the ticket audit log',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Checks the ticket audit log
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> auditr153(AUDITR153Options? options) async {
@@ -973,6 +1554,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Checks the ticket audit log, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<void>> auditr153WithHttpInfo(
     AUDITR153Options? options,
@@ -983,6 +1567,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [auditr153] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> auditr153AsRequest(AUDITR153Options? options) async {
     return invokeForRequest(_auditr153Call(options));
@@ -1004,6 +1591,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.auditr153',
         operationId: 'AUDIT_r153',
         urlTemplate: '/store/tickets/audits',
+        metadata: _auditr153Metadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1024,7 +1612,22 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _countShelvesMetadata = OperationMetadata(
+    operationId: 'countShelves',
+    method: 'GET',
+    urlTemplate: '/store/shelf-count',
+    tags: ['store'],
+    summary:
+        'Count the shelves, answering with the counts or with a task that was accepted',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Count the shelves, answering with the counts or with a task that was accepted
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<CountShelvesResponse> countShelves(
@@ -1049,6 +1652,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Count the shelves, answering with the counts or with a task that was accepted, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<CountShelvesResponse>> countShelvesWithHttpInfo(
     CountShelvesOptions? options,
@@ -1098,6 +1704,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [countShelves] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> countShelvesAsRequest(
     CountShelvesOptions? options,
@@ -1121,6 +1730,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.countShelves',
         operationId: 'countShelves',
         urlTemplate: '/store/shelf-count',
+        metadata: _countShelvesMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1144,6 +1754,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [countShelves] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> countShelvesWithStreamingResponse(
     CountShelvesOptions? options,
@@ -1151,7 +1764,22 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_countShelvesCall(options));
   }
 
+  static const _createAccountMetadata = OperationMetadata(
+    operationId: 'createAccount',
+    method: 'POST',
+    urlTemplate: '/store/account',
+    tags: ['store'],
+    summary: 'Create an account',
+    deprecated: false,
+    security: [],
+    extensions: {'x-fern-retries': '{"disabled":true}'},
+  );
+
   /// Create an account
+  ///
+  /// - Tags: store
+  /// - Extensions: x-fern-retries={"disabled":true}
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Account> createAccount(
@@ -1177,6 +1805,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Create an account, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Extensions: x-fern-retries={"disabled":true}
+  ///
   @override
   Future<ApiResult<Account>> createAccountWithHttpInfo(
     Account account,
@@ -1192,6 +1824,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [createAccount] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Extensions: x-fern-retries={"disabled":true}
+  ///
   @override
   Future<BuiltRequest> createAccountAsRequest(
     Account account,
@@ -1219,6 +1855,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.createAccount',
         operationId: 'createAccount',
         urlTemplate: '/store/account',
+        metadata: _createAccountMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1242,6 +1879,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [createAccount] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  /// - Extensions: x-fern-retries={"disabled":true}
+  ///
   @override
   Future<ByteStream> createAccountWithStreamingResponse(
     Account account,
@@ -1250,7 +1891,25 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_createAccountCall(account, options));
   }
 
+  static const _deleteOrderMetadata = OperationMetadata(
+    operationId: 'deleteOrder',
+    method: 'DELETE',
+    urlTemplate: '/store/order/{orderId}',
+    tags: ['store'],
+    summary: 'Delete purchase order by ID',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Delete purchase order by ID
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `orderId` ID of the order to delete (required)
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `BadRequestException` on HTTP 400.
@@ -1261,6 +1920,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Delete purchase order by ID, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @override
@@ -1277,6 +1940,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [deleteOrder] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> deleteOrderAsRequest(
     int orderId,
@@ -1327,6 +1994,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.deleteOrder',
         operationId: 'deleteOrder',
         urlTemplate: '/store/order/{orderId}',
+        metadata: _deleteOrderMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1347,7 +2015,22 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _exportOrderLinesMetadata = OperationMetadata(
+    operationId: 'exportOrderLines',
+    method: 'GET',
+    urlTemplate: '/store/orders/lines',
+    tags: ['store'],
+    summary:
+        'Exports every order as JSON Lines, with an item schema beside the array schema',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Exports every order as JSON Lines, with an item schema beside the array schema
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
@@ -1365,6 +2048,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [exportOrderLinesStream] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> exportOrderLinesStreamAsRequest(
     ExportOrderLinesOptions? options, [
@@ -1392,6 +2078,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.exportOrderLines',
         operationId: 'exportOrderLines',
         urlTemplate: '/store/orders/lines',
+        metadata: _exportOrderLinesMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1414,7 +2101,22 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _exportOrderPartsMetadata = OperationMetadata(
+    operationId: 'exportOrderParts',
+    method: 'GET',
+    urlTemplate: '/store/orders/parts',
+    tags: ['store'],
+    summary:
+        'Exports every order as a multipart/mixed body, one order per part',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Exports every order as a multipart/mixed body, one order per part
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
@@ -1432,6 +2134,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [exportOrderPartsStream] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> exportOrderPartsStreamAsRequest(
     ExportOrderPartsOptions? options, [
@@ -1459,6 +2164,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.exportOrderParts',
         operationId: 'exportOrderParts',
         urlTemplate: '/store/orders/parts',
+        metadata: _exportOrderPartsMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1481,7 +2187,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _exportOrdersMetadata = OperationMetadata(
+    operationId: 'exportOrders',
+    method: 'GET',
+    urlTemplate: '/store/orders/export',
+    tags: ['store'],
+    summary: 'Exports every order as JSON Lines',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Exports every order as JSON Lines
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
@@ -1499,6 +2219,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [exportOrdersStream] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> exportOrdersStreamAsRequest(
     ExportOrdersOptions? options, [
@@ -1526,6 +2249,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.exportOrders',
         operationId: 'exportOrders',
         urlTemplate: '/store/orders/export',
+        metadata: _exportOrdersMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1548,7 +2272,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _exportOrdersSequenceMetadata = OperationMetadata(
+    operationId: 'exportOrdersSequence',
+    method: 'GET',
+    urlTemplate: '/store/orders/sequence',
+    tags: ['store'],
+    summary: 'Exports every order as a JSON text sequence',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Exports every order as a JSON text sequence
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
@@ -1567,6 +2305,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [exportOrdersSequenceStream] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> exportOrdersSequenceStreamAsRequest(
     ExportOrdersSequenceOptions? options, [
@@ -1594,6 +2335,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.exportOrdersSequence',
         operationId: 'exportOrdersSequence',
         urlTemplate: '/store/orders/sequence',
+        metadata: _exportOrdersSequenceMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1616,7 +2358,22 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _exportShelvesMetadata = OperationMetadata(
+    operationId: 'exportShelves',
+    method: 'GET',
+    urlTemplate: '/store/shelf-export',
+    tags: ['store'],
+    summary:
+        'Export the shelves, answering with the file or with the receipt of an export that was accepted',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Export the shelves, answering with the file or with the receipt of an export that was accepted
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<ExportShelvesResponse> exportShelves(
@@ -1641,6 +2398,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Export the shelves, answering with the file or with the receipt of an export that was accepted, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<ExportShelvesResponse>> exportShelvesWithHttpInfo(
     ExportShelvesOptions? options,
@@ -1684,6 +2444,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [exportShelves] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> exportShelvesAsRequest(
     ExportShelvesOptions? options,
@@ -1707,6 +2470,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.exportShelves',
         operationId: 'exportShelves',
         urlTemplate: '/store/shelf-export',
+        metadata: _exportShelvesMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1730,6 +2494,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [exportShelves] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> exportShelvesWithStreamingResponse(
     ExportShelvesOptions? options,
@@ -1737,7 +2504,22 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_exportShelvesCall(options));
   }
 
+  static const _followOrdersMetadata = OperationMetadata(
+    operationId: 'followOrders',
+    method: 'GET',
+    urlTemplate: '/store/orders/feed',
+    tags: ['store'],
+    summary:
+        'Returns the latest order change, or streams the changes as server-sent events',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Returns the latest order change, or streams the changes as server-sent events
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Order> followOrders(FollowOrdersOptions? options) async {
@@ -1760,6 +2542,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Returns the latest order change, or streams the changes as server-sent events, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<Order>> followOrdersWithHttpInfo(
     FollowOrdersOptions? options,
@@ -1774,6 +2559,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [followOrders] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> followOrdersAsRequest(
     FollowOrdersOptions? options,
@@ -1797,6 +2585,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.followOrders',
         operationId: 'followOrders',
         urlTemplate: '/store/orders/feed',
+        metadata: _followOrdersMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1820,6 +2609,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [followOrders] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> followOrdersWithStreamingResponse(
     FollowOrdersOptions? options,
@@ -1828,6 +2620,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Returns the latest order change, or streams the changes as server-sent events
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
@@ -1845,6 +2640,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [followOrdersStream] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> followOrdersStreamAsRequest(
     FollowOrdersOptions? options, [
@@ -1872,6 +2670,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.followOrders',
         operationId: 'followOrders',
         urlTemplate: '/store/orders/feed',
+        metadata: _followOrdersMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1894,7 +2693,28 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _getAuditTrailMetadata = OperationMetadata(
+    operationId: 'getAuditTrail',
+    method: 'GET',
+    urlTemplate: '/store/audit',
+    tags: ['store'],
+    summary:
+        'Read the audit trail, which needs a bearer token and an API key together',
+    deprecated: false,
+    security: [
+      [
+        SecurityRequirement(scheme: 'petStoreBearer', scopes: []),
+        SecurityRequirement(scheme: 'apiKeyHeader', scopes: []),
+      ],
+    ],
+    extensions: {},
+  );
+
   /// Read the audit trail, which needs a bearer token and an API key together
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBearer and apiKeyHeader
+  ///
   /// One security requirement that names two schemes, so a request carries both credentials.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -1918,6 +2738,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Read the audit trail, which needs a bearer token and an API key together, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBearer and apiKeyHeader
+  ///
   @override
   Future<ApiResult<ApiResponse>> getAuditTrailWithHttpInfo(
     GetAuditTrailOptions? options,
@@ -1933,6 +2757,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getAuditTrail] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBearer and apiKeyHeader
+  ///
   @override
   Future<BuiltRequest> getAuditTrailAsRequest(
     GetAuditTrailOptions? options,
@@ -1960,6 +2788,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getAuditTrail',
         operationId: 'getAuditTrail',
         urlTemplate: '/store/audit',
+        metadata: _getAuditTrailMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1983,6 +2812,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getAuditTrail] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBearer and apiKeyHeader
+  ///
   @override
   Future<ByteStream> getAuditTrailWithStreamingResponse(
     GetAuditTrailOptions? options,
@@ -1990,7 +2823,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getAuditTrailCall(options));
   }
 
+  static const _getBySwatchMetadata = OperationMetadata(
+    operationId: 'getBySwatch',
+    method: 'GET',
+    urlTemplate: '/store/by-swatch/{pathSwatch}',
+    tags: ['store'],
+    summary: 'Echoes a swatch supplied via path, query and header parameters.',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Echoes a swatch supplied via path, query and header parameters.
+  ///
+  /// - Tags: store
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Category> getBySwatch(
@@ -2016,6 +2863,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Echoes a swatch supplied via path, query and header parameters, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<Category>> getBySwatchWithHttpInfo(
     Swatch pathSwatch,
@@ -2031,6 +2881,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getBySwatch] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getBySwatchAsRequest(
     Swatch pathSwatch,
@@ -2097,6 +2950,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getBySwatch',
         operationId: 'getBySwatch',
         urlTemplate: '/store/by-swatch/{pathSwatch}',
+        metadata: _getBySwatchMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2120,6 +2974,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getBySwatch] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getBySwatchWithStreamingResponse(
     Swatch pathSwatch,
@@ -2128,7 +2985,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getBySwatchCall(pathSwatch, options));
   }
 
+  static const _getDefaultsMetadata = OperationMetadata(
+    operationId: 'getDefaults',
+    method: 'GET',
+    urlTemplate: '/store/defaults',
+    tags: ['store'],
+    summary: 'Returns a model exercising schema defaults on deserialize.',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Returns a model exercising schema defaults on deserialize.
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Defaults> getDefaults(GetDefaultsOptions? options) async {
@@ -2151,6 +3022,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Returns a model exercising schema defaults on deserialize, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<Defaults>> getDefaultsWithHttpInfo(
     GetDefaultsOptions? options,
@@ -2165,6 +3039,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getDefaults] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getDefaultsAsRequest(GetDefaultsOptions? options) async {
     return invokeForRequest(_getDefaultsCall(options));
@@ -2186,6 +3063,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getDefaults',
         operationId: 'getDefaults',
         urlTemplate: '/store/defaults',
+        metadata: _getDefaultsMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2209,6 +3087,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getDefaults] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getDefaultsWithStreamingResponse(
     GetDefaultsOptions? options,
@@ -2216,7 +3097,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getDefaultsCall(options));
   }
 
+  static const _getDepartmentMetadata = OperationMetadata(
+    operationId: 'getDepartment',
+    method: 'GET',
+    urlTemplate: '/store/department',
+    tags: ['store'],
+    summary: 'Returns a department (mutual-recursion codegen fixture).',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Returns a department (mutual-recursion codegen fixture).
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Department> getDepartment(GetDepartmentOptions? options) async {
@@ -2239,6 +3134,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Returns a department (mutual-recursion codegen fixture), with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<Department>> getDepartmentWithHttpInfo(
     GetDepartmentOptions? options,
@@ -2254,6 +3152,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getDepartment] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getDepartmentAsRequest(
     GetDepartmentOptions? options,
@@ -2277,6 +3178,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getDepartment',
         operationId: 'getDepartment',
         urlTemplate: '/store/department',
+        metadata: _getDepartmentMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2300,6 +3202,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getDepartment] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getDepartmentWithStreamingResponse(
     GetDepartmentOptions? options,
@@ -2307,7 +3212,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getDepartmentCall(options));
   }
 
+  static const _getGroupedCategoriesMetadata = OperationMetadata(
+    operationId: 'getGroupedCategories',
+    method: 'GET',
+    urlTemplate: '/store/grouped-categories',
+    tags: ['store'],
+    summary: 'Returns categories grouped into an array of string-keyed maps.',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Returns categories grouped into an array of string-keyed maps.
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<List<Map<String, Category>>> getGroupedCategories(
@@ -2333,6 +3252,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Returns categories grouped into an array of string-keyed maps, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<List<Map<String, Category>>>>
   getGroupedCategoriesWithHttpInfo(GetGroupedCategoriesOptions? options) async {
@@ -2354,6 +3276,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getGroupedCategories] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getGroupedCategoriesAsRequest(
     GetGroupedCategoriesOptions? options,
@@ -2379,6 +3304,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getGroupedCategories',
         operationId: 'getGroupedCategories',
         urlTemplate: '/store/grouped-categories',
+        metadata: _getGroupedCategoriesMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2402,6 +3328,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getGroupedCategories] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getGroupedCategoriesWithStreamingResponse(
     GetGroupedCategoriesOptions? options,
@@ -2409,7 +3338,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getGroupedCategoriesCall(options));
   }
 
+  static const _getInventoryMetadata = OperationMetadata(
+    operationId: 'getInventory',
+    method: 'GET',
+    urlTemplate: '/store/inventory',
+    tags: ['store'],
+    summary: 'Returns pet inventories by status',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Returns pet inventories by status
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Map<String, int>> getInventory(GetInventoryOptions? options) async {
@@ -2432,6 +3375,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Returns pet inventories by status, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<Map<String, int>>> getInventoryWithHttpInfo(
     GetInventoryOptions? options,
@@ -2448,6 +3394,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getInventory] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getInventoryAsRequest(
     GetInventoryOptions? options,
@@ -2471,6 +3420,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getInventory',
         operationId: 'getInventory',
         urlTemplate: '/store/inventory',
+        metadata: _getInventoryMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2494,6 +3444,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getInventory] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getInventoryWithStreamingResponse(
     GetInventoryOptions? options,
@@ -2501,7 +3454,26 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getInventoryCall(options));
   }
 
+  static const _getLedgerEntryMetadata = OperationMetadata(
+    operationId: 'getLedgerEntry',
+    method: 'GET',
+    urlTemplate: '/store/ledgers/{accountId}/{path}',
+    tags: ['store'],
+    summary:
+        'Read a ledger entry, whose path parameter is named like a local of the generated method',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Read a ledger entry, whose path parameter is named like a local of the generated method
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// The query parameter has the wire name of a path parameter, and the path parameter is named path.
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -2534,6 +3506,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Read a ledger entry, whose path parameter is named like a local of the generated method, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<ApiResponse>> getLedgerEntryWithHttpInfo(
     String accountId,
@@ -2551,6 +3527,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getLedgerEntry] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getLedgerEntryAsRequest(
     String accountId,
@@ -2653,6 +3633,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getLedgerEntry',
         operationId: 'getLedgerEntry',
         urlTemplate: '/store/ledgers/{accountId}/{path}',
+        metadata: _getLedgerEntryMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2676,6 +3657,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getLedgerEntry] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> getLedgerEntryWithStreamingResponse(
     String accountId,
@@ -2687,7 +3672,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _getMatrixMetadata = OperationMetadata(
+    operationId: 'getMatrix',
+    method: 'GET',
+    urlTemplate: '/store/matrix',
+    tags: ['store'],
+    summary: 'Returns a matrix as an array of integer arrays.',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Returns a matrix as an array of integer arrays.
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<List<List<int>>> getMatrix(GetMatrixOptions? options) async {
@@ -2710,6 +3709,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Returns a matrix as an array of integer arrays, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<List<List<int>>>> getMatrixWithHttpInfo(
     GetMatrixOptions? options,
@@ -2729,6 +3731,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getMatrix] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getMatrixAsRequest(GetMatrixOptions? options) async {
     return invokeForRequest(_getMatrixCall(options));
@@ -2750,6 +3755,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getMatrix',
         operationId: 'getMatrix',
         urlTemplate: '/store/matrix',
+        metadata: _getMatrixMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2773,6 +3779,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getMatrix] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getMatrixWithStreamingResponse(
     GetMatrixOptions? options,
@@ -2780,7 +3789,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getMatrixCall(options));
   }
 
+  static const _getMemoMetadata = OperationMetadata(
+    operationId: 'getMemo',
+    method: 'GET',
+    urlTemplate: '/store/memos/{memoId}',
+    tags: ['store'],
+    summary: 'Reads a memo from the server its path declares',
+    deprecated: false,
+    security: [],
+    extensions: {'x-audience': '"internal-tools"'},
+  );
+
   /// Reads a memo from the server its path declares
+  ///
+  /// - Tags: store
+  ///
   /// `memoId` The memo to address (required)
   /// `server` The server to send the request to, or null for the default.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2823,6 +3846,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Reads a memo from the server its path declares, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   /// Throws `ServerException` on HTTP 5XX.
   @override
@@ -2841,6 +3867,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getMemo] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getMemoAsRequest(
     String memoId,
@@ -2903,6 +3932,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getMemo',
         operationId: 'getMemo',
         urlTemplate: '/store/memos/{memoId}',
+        metadata: _getMemoMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2928,6 +3958,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
   /// Throws `ServerException` on HTTP 5XX.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getMemoWithStreamingResponse(
     String memoId,
@@ -2937,7 +3970,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getMemoCall(memoId, server, options));
   }
 
+  static const _getNativeAmountMetadata = OperationMetadata(
+    operationId: 'getNativeAmount',
+    method: 'GET',
+    urlTemplate: '/store/native-values/amount',
+    tags: ['store'],
+    summary: 'Reads one exact decimal as the whole response body.',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Reads one exact decimal as the whole response body.
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) async {
@@ -2961,6 +4008,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Reads one exact decimal as the whole response body, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<Decimal>> getNativeAmountWithHttpInfo(
     GetNativeAmountOptions? options,
@@ -2975,6 +4025,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getNativeAmount] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getNativeAmountAsRequest(
     GetNativeAmountOptions? options,
@@ -2998,6 +4051,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getNativeAmount',
         operationId: 'getNativeAmount',
         urlTemplate: '/store/native-values/amount',
+        metadata: _getNativeAmountMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3021,6 +4075,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getNativeAmount] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getNativeAmountWithStreamingResponse(
     GetNativeAmountOptions? options,
@@ -3028,7 +4085,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getNativeAmountCall(options));
   }
 
+  static const _getNativeValuesMetadata = OperationMetadata(
+    operationId: 'getNativeValues',
+    method: 'GET',
+    urlTemplate: '/store/native-values',
+    tags: ['store'],
+    summary: 'Reads values of the formats the SDKs type natively.',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Reads values of the formats the SDKs type natively.
+  ///
+  /// - Tags: store
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<NativeValues> getNativeValues(GetNativeValuesOptions? options) async {
@@ -3052,6 +4123,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Reads values of the formats the SDKs type natively, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<NativeValues>> getNativeValuesWithHttpInfo(
     GetNativeValuesOptions? options,
@@ -3067,6 +4141,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getNativeValues] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getNativeValuesAsRequest(
     GetNativeValuesOptions? options,
@@ -3164,6 +4241,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getNativeValues',
         operationId: 'getNativeValues',
         urlTemplate: '/store/native-values',
+        metadata: _getNativeValuesMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3187,6 +4265,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getNativeValues] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getNativeValuesWithStreamingResponse(
     GetNativeValuesOptions? options,
@@ -3194,7 +4275,25 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getNativeValuesCall(options));
   }
 
+  static const _getOrderByIdMetadata = OperationMetadata(
+    operationId: 'getOrderById',
+    method: 'GET',
+    urlTemplate: '/store/order/{orderId}',
+    tags: ['store'],
+    summary: 'Find purchase order by ID',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Find purchase order by ID
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `orderId` ID of order to return (required)
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `BadRequestException` on HTTP 400.
@@ -3220,6 +4319,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Find purchase order by ID, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @override
@@ -3237,6 +4340,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getOrderById] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getOrderByIdAsRequest(
     int orderId,
@@ -3287,6 +4394,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getOrderById',
         operationId: 'getOrderById',
         urlTemplate: '/store/order/{orderId}',
+        metadata: _getOrderByIdMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3312,6 +4420,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// when you stop early.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> getOrderByIdWithStreamingResponse(
     int orderId,
@@ -3320,7 +4432,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getOrderByIdCall(orderId, options));
   }
 
+  static const _getOrderByTrackingIdMetadata = OperationMetadata(
+    operationId: 'getOrderByTrackingId',
+    method: 'GET',
+    urlTemplate: '/store/order/by-tracking/{trackingId}',
+    tags: ['store'],
+    summary: 'Find purchase order by tracking id',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Find purchase order by tracking id
+  ///
+  /// - Tags: store
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Order> getOrderByTrackingId(
@@ -3347,6 +4473,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Find purchase order by tracking id, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(
     UuidValue trackingId,
@@ -3362,6 +4491,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getOrderByTrackingId] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getOrderByTrackingIdAsRequest(
     UuidValue trackingId,
@@ -3440,6 +4572,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getOrderByTrackingId',
         operationId: 'getOrderByTrackingId',
         urlTemplate: '/store/order/by-tracking/{trackingId}',
+        metadata: _getOrderByTrackingIdMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3463,6 +4596,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getOrderByTrackingId] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getOrderByTrackingIdWithStreamingResponse(
     UuidValue trackingId,
@@ -3473,7 +4609,22 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _getStockItemMetadata = OperationMetadata(
+    operationId: 'getStockItem',
+    method: 'GET',
+    urlTemplate: '/store/stock-item',
+    tags: ['store'],
+    summary:
+        'Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.
+  ///
+  /// - Tags: store
+  ///
   /// `asOf` Only consider stock as of this instant (optional)
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -3497,6 +4648,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<StockItem>> getStockItemWithHttpInfo(
     GetStockItemOptions? options,
@@ -3511,6 +4665,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getStockItem] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getStockItemAsRequest(
     GetStockItemOptions? options,
@@ -3548,6 +4705,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getStockItem',
         operationId: 'getStockItem',
         urlTemplate: '/store/stock-item',
+        metadata: _getStockItemMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3571,6 +4729,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getStockItem] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getStockItemWithStreamingResponse(
     GetStockItemOptions? options,
@@ -3578,7 +4739,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getStockItemCall(options));
   }
 
+  static const _getSwatchMetadata = OperationMetadata(
+    operationId: 'getSwatch',
+    method: 'GET',
+    urlTemplate: '/store/swatch',
+    tags: ['store'],
+    summary: 'Returns a bare enum (value-type response codegen fixture).',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Returns a bare enum (value-type response codegen fixture).
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Swatch> getSwatch(GetSwatchOptions? options) async {
@@ -3601,6 +4776,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Returns a bare enum (value-type response codegen fixture), with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<Swatch>> getSwatchWithHttpInfo(
     GetSwatchOptions? options,
@@ -3615,6 +4793,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getSwatch] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getSwatchAsRequest(GetSwatchOptions? options) async {
     return invokeForRequest(_getSwatchCall(options));
@@ -3636,6 +4817,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getSwatch',
         operationId: 'getSwatch',
         urlTemplate: '/store/swatch',
+        metadata: _getSwatchMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3659,6 +4841,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getSwatch] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getSwatchWithStreamingResponse(
     GetSwatchOptions? options,
@@ -3666,7 +4851,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getSwatchCall(options));
   }
 
+  static const _getSwatchGroupsMetadata = OperationMetadata(
+    operationId: 'getSwatchGroups',
+    method: 'GET',
+    urlTemplate: '/store/swatch-groups',
+    tags: ['store'],
+    summary: 'Returns swatches grouped as an array of string-keyed enum maps.',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Returns swatches grouped as an array of string-keyed enum maps.
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<List<Map<String, Swatch>>> getSwatchGroups(
@@ -3692,6 +4891,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Returns swatches grouped as an array of string-keyed enum maps, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<List<Map<String, Swatch>>>> getSwatchGroupsWithHttpInfo(
     GetSwatchGroupsOptions? options,
@@ -3714,6 +4916,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getSwatchGroups] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getSwatchGroupsAsRequest(
     GetSwatchGroupsOptions? options,
@@ -3737,6 +4942,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getSwatchGroups',
         operationId: 'getSwatchGroups',
         urlTemplate: '/store/swatch-groups',
+        metadata: _getSwatchGroupsMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3760,6 +4966,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getSwatchGroups] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getSwatchGroupsWithStreamingResponse(
     GetSwatchGroupsOptions? options,
@@ -3767,7 +4976,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getSwatchGroupsCall(options));
   }
 
+  static const _getTimestampGroupsMetadata = OperationMetadata(
+    operationId: 'getTimestampGroups',
+    method: 'GET',
+    urlTemplate: '/store/timestamp-groups',
+    tags: ['store'],
+    summary: 'Returns timestamps grouped as an array of string-keyed maps.',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Returns timestamps grouped as an array of string-keyed maps.
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<List<Map<String, DateTime>>> getTimestampGroups(
@@ -3793,6 +5016,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Returns timestamps grouped as an array of string-keyed maps, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<List<Map<String, DateTime>>>> getTimestampGroupsWithHttpInfo(
     GetTimestampGroupsOptions? options,
@@ -3815,6 +5041,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getTimestampGroups] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getTimestampGroupsAsRequest(
     GetTimestampGroupsOptions? options,
@@ -3838,6 +5067,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getTimestampGroups',
         operationId: 'getTimestampGroups',
         urlTemplate: '/store/timestamp-groups',
+        metadata: _getTimestampGroupsMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3861,6 +5091,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getTimestampGroups] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getTimestampGroupsWithStreamingResponse(
     GetTimestampGroupsOptions? options,
@@ -3868,7 +5101,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getTimestampGroupsCall(options));
   }
 
+  static const _getTreeMetadata = OperationMetadata(
+    operationId: 'getTree',
+    method: 'GET',
+    urlTemplate: '/store/tree',
+    tags: ['store'],
+    summary: 'Returns a self-referential tree (recursive-type codegen fixture)',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Returns a self-referential tree (recursive-type codegen fixture)
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<TreeNode> getTree(GetTreeOptions? options) async {
@@ -3891,6 +5138,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Returns a self-referential tree (recursive-type codegen fixture), with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<TreeNode>> getTreeWithHttpInfo(
     GetTreeOptions? options,
@@ -3905,6 +5155,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getTree] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getTreeAsRequest(GetTreeOptions? options) async {
     return invokeForRequest(_getTreeCall(options));
@@ -3926,6 +5179,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getTree',
         operationId: 'getTree',
         urlTemplate: '/store/tree',
+        metadata: _getTreeMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3949,6 +5203,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getTree] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getTreeWithStreamingResponse(
     GetTreeOptions? options,
@@ -3956,7 +5213,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getTreeCall(options));
   }
 
+  static const _getWorkspaceMetadata = OperationMetadata(
+    operationId: 'getWorkspace',
+    method: 'GET',
+    urlTemplate: '/store/workspaces/{quote}',
+    tags: ['store'],
+    summary: 'Reads a workspace',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Reads a workspace
+  ///
+  /// - Tags: store
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Response 200 example: Example
@@ -3987,6 +5258,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Reads a workspace, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<Workspace>> getWorkspaceWithHttpInfo(
     String quote,
@@ -4002,6 +5276,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [getWorkspace] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> getWorkspaceAsRequest(
     String quote,
@@ -4070,6 +5347,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.getWorkspace',
         operationId: 'getWorkspace',
         urlTemplate: '/store/workspaces/{quote}',
+        metadata: _getWorkspaceMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4093,6 +5371,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [getWorkspace] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> getWorkspaceWithStreamingResponse(
     String quote,
@@ -4101,7 +5382,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_getWorkspaceCall(quote, options));
   }
 
+  static const _headMemoMetadata = OperationMetadata(
+    operationId: 'headMemo',
+    method: 'HEAD',
+    urlTemplate: '/store/memos/{memoId}/revisions',
+    tags: ['store'],
+    summary: 'Checks that a memo exists with a HEAD request',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Checks that a memo exists with a HEAD request
+  ///
+  /// - Tags: store
+  ///
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   /// `memoId` The memo whose revisions are read or changed (required)
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4116,6 +5411,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Checks that a memo exists with a HEAD request, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<void>> headMemoWithHttpInfo(
     String memoId,
@@ -4130,6 +5428,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [headMemo] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> headMemoAsRequest(
     String memoId,
@@ -4181,6 +5482,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.headMemo',
         operationId: 'headMemo',
         urlTemplate: '/store/memos/{memoId}/revisions',
+        metadata: _headMemoMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4201,7 +5503,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _listNativeAmountsMetadata = OperationMetadata(
+    operationId: 'listNativeAmounts',
+    method: 'GET',
+    urlTemplate: '/store/native-values/amounts',
+    tags: ['store'],
+    summary: 'Reads a list of exact decimals as the whole response body.',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Reads a list of exact decimals as the whole response body.
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<List<Decimal>> listNativeAmounts(
@@ -4227,6 +5543,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Reads a list of exact decimals as the whole response body, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<List<Decimal>>> listNativeAmountsWithHttpInfo(
     ListNativeAmountsOptions? options,
@@ -4243,6 +5562,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [listNativeAmounts] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> listNativeAmountsAsRequest(
     ListNativeAmountsOptions? options,
@@ -4266,6 +5588,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.listNativeAmounts',
         operationId: 'listNativeAmounts',
         urlTemplate: '/store/native-values/amounts',
+        metadata: _listNativeAmountsMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4289,6 +5612,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [listNativeAmounts] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> listNativeAmountsWithStreamingResponse(
     ListNativeAmountsOptions? options,
@@ -4296,7 +5622,22 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_listNativeAmountsCall(options));
   }
 
+  static const _lookupAccountMetadata = OperationMetadata(
+    operationId: 'lookupAccount',
+    method: 'GET',
+    urlTemplate: '/store/account/lookup',
+    tags: ['store'],
+    summary:
+        'Looks an account up by a password-formatted query and header value',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Looks an account up by a password-formatted query and header value
+  ///
+  /// - Tags: store
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Account> lookupAccount(LookupAccountOptions options) async {
@@ -4319,6 +5660,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Looks an account up by a password-formatted query and header value, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<Account>> lookupAccountWithHttpInfo(
     LookupAccountOptions options,
@@ -4333,6 +5677,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [lookupAccount] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> lookupAccountAsRequest(
     LookupAccountOptions options,
@@ -4375,6 +5722,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.lookupAccount',
         operationId: 'lookupAccount',
         urlTemplate: '/store/account/lookup',
+        metadata: _lookupAccountMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4398,6 +5746,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [lookupAccount] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> lookupAccountWithStreamingResponse(
     LookupAccountOptions options,
@@ -4405,7 +5756,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_lookupAccountCall(options));
   }
 
+  static const _optionsMemoMetadata = OperationMetadata(
+    operationId: 'optionsMemo',
+    method: 'OPTIONS',
+    urlTemplate: '/store/memos/{memoId}/revisions',
+    tags: ['store'],
+    summary: 'Lists the methods a memo accepts with an OPTIONS request',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Lists the methods a memo accepts with an OPTIONS request
+  ///
+  /// - Tags: store
+  ///
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   /// `memoId` The memo whose revisions are read or changed (required)
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4420,6 +5785,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Lists the methods a memo accepts with an OPTIONS request, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<void>> optionsMemoWithHttpInfo(
     String memoId,
@@ -4434,6 +5802,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [optionsMemo] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> optionsMemoAsRequest(
     String memoId,
@@ -4485,6 +5856,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.optionsMemo',
         operationId: 'optionsMemo',
         urlTemplate: '/store/memos/{memoId}/revisions',
+        metadata: _optionsMemoMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4505,7 +5877,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _patchMemoMetadata = OperationMetadata(
+    operationId: 'patchMemo',
+    method: 'PATCH',
+    urlTemplate: '/store/memos/{memoId}/revisions',
+    tags: ['store'],
+    summary: 'Changes a memo with a PATCH request',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Changes a memo with a PATCH request
+  ///
+  /// - Tags: store
+  ///
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   /// `memoId` The memo whose revisions are read or changed (required)
   /// `memo` The fields of the memo to change (required)
@@ -4557,6 +5943,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Changes a memo with a PATCH request, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<Memo>> patchMemoWithHttpInfo(
     String memoId,
@@ -4573,6 +5962,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [patchMemo] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> patchMemoAsRequest(
     String memoId,
@@ -4629,6 +6021,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.patchMemo',
         operationId: 'patchMemo',
         urlTemplate: '/store/memos/{memoId}/revisions',
+        metadata: _patchMemoMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4652,6 +6045,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [patchMemo] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> patchMemoWithStreamingResponse(
     String memoId,
@@ -4661,7 +6057,25 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_patchMemoCall(memoId, memo, options));
   }
 
+  static const _placeOrderMetadata = OperationMetadata(
+    operationId: 'placeOrder',
+    method: 'POST',
+    urlTemplate: '/store/order',
+    tags: ['store'],
+    summary: 'Place an order for a pet',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Place an order for a pet
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `BadRequestException` on HTTP 400.
   @override
@@ -4685,6 +6099,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Place an order for a pet, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<ApiResult<Order>> placeOrderWithHttpInfo(
@@ -4701,6 +6119,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [placeOrder] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> placeOrderAsRequest(
     Order? order,
@@ -4730,6 +6152,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.placeOrder',
         operationId: 'placeOrder',
         urlTemplate: '/store/order',
+        metadata: _placeOrderMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4754,6 +6177,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `BadRequestException` on HTTP 400.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> placeOrderWithStreamingResponse(
     Order? order,
@@ -4762,7 +6189,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_placeOrderCall(order, options));
   }
 
+  static const _planShelvesMetadata = OperationMetadata(
+    operationId: 'planShelves',
+    method: 'POST',
+    urlTemplate: '/store/shelf-plan',
+    tags: ['store'],
+    summary: 'Plan the shelves',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Plan the shelves
+  ///
+  /// - Tags: store
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<File2> planShelves(PlanShelvesOptions options) async {
@@ -4785,6 +6226,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Plan the shelves, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<File2>> planShelvesWithHttpInfo(
     PlanShelvesOptions options,
@@ -4799,6 +6243,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [planShelves] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> planShelvesAsRequest(PlanShelvesOptions options) async {
     return invokeForRequest(_planShelvesCall(options));
@@ -4841,6 +6288,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.planShelves',
         operationId: 'planShelves',
         urlTemplate: '/store/shelf-plan',
+        metadata: _planShelvesMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4864,6 +6312,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [planShelves] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> planShelvesWithStreamingResponse(
     PlanShelvesOptions options,
@@ -4871,7 +6322,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_planShelvesCall(options));
   }
 
+  static const _reserveStockMetadata = OperationMetadata(
+    operationId: 'reserveStock',
+    method: 'POST',
+    urlTemplate: '/store/reservation',
+    tags: ['store'],
+    summary: 'Reserve stock, answering with the existing or a new reservation',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Reserve stock, answering with the existing or a new reservation
+  ///
+  /// - Tags: store
+  ///
   /// Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `BadRequestException` on HTTP 400.
@@ -4898,6 +6363,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Reserve stock, answering with the existing or a new reservation, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<ApiResult<ReserveStockResponse>> reserveStockWithHttpInfo(
@@ -4942,6 +6410,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [reserveStock] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> reserveStockAsRequest(
     ReserveStockOptions? options,
@@ -4965,6 +6436,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.reserveStock',
         operationId: 'reserveStock',
         urlTemplate: '/store/reservation',
+        metadata: _reserveStockMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4989,6 +6461,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `BadRequestException` on HTTP 400.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> reserveStockWithStreamingResponse(
     ReserveStockOptions? options,
@@ -4996,7 +6471,22 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_reserveStockCall(options));
   }
 
+  static const _searchStoreMetadata = OperationMetadata(
+    operationId: 'searchStore',
+    method: 'GET',
+    urlTemplate: '/store/search',
+    tags: ['store'],
+    summary:
+        'Searches the store; exercises content-encoded, Set and time-of-day parameters.',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Searches the store; exercises content-encoded, Set and time-of-day parameters.
+  ///
+  /// - Tags: store
+  ///
   /// `q` JSON-encoded query parameter (OAS `content`, not `schema`) (optional)
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -5020,6 +6510,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Searches the store; exercises content-encoded, Set and time-of-day parameters, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<List<Order>>> searchStoreWithHttpInfo(
     SearchStoreOptions? options,
@@ -5035,6 +6528,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [searchStore] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> searchStoreAsRequest(SearchStoreOptions? options) async {
     return invokeForRequest(_searchStoreCall(options));
@@ -5082,6 +6578,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.searchStore',
         operationId: 'searchStore',
         urlTemplate: '/store/search',
+        metadata: _searchStoreMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5105,6 +6602,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [searchStore] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> searchStoreWithStreamingResponse(
     SearchStoreOptions? options,
@@ -5112,7 +6612,25 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_searchStoreCall(options));
   }
 
+  static const _submitAllowanceMetadata = OperationMetadata(
+    operationId: 'submitAllowance',
+    method: 'POST',
+    urlTemplate: '/store/allowance',
+    tags: ['store'],
+    summary: 'Submit an allowance whose schema uses every validation keyword',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Submit an allowance whose schema uses every validation keyword
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> submitAllowance(
@@ -5123,6 +6641,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<void>> submitAllowanceWithHttpInfo(
     Allowance allowance,
@@ -5137,6 +6659,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [submitAllowance] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> submitAllowanceAsRequest(
     Allowance allowance,
@@ -5169,6 +6695,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.submitAllowance',
         operationId: 'submitAllowance',
         urlTemplate: '/store/allowance',
+        metadata: _submitAllowanceMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5189,7 +6716,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _submitTicketMetadata = OperationMetadata(
+    operationId: 'submitTicket',
+    method: 'POST',
+    urlTemplate: '/store/tickets',
+    tags: ['store'],
+    summary: 'Submits a support ticket',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Submits a support ticket
+  ///
+  /// - Tags: store
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   ///
   /// Request body example: A ticket that refers to an external schema URL.
@@ -5224,6 +6765,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Submits a support ticket, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   /// Throws `AccessRefusalException` on HTTP 403 with a `AccessRefusal` body.
   /// Throws `NotImplementedModelException` on HTTP 501 with a `NotImplemented` body.
   /// Throws `ResponseTooLargeModelException` on HTTP 503 with a `ResponseTooLarge` body.
@@ -5243,6 +6787,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [submitTicket] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> submitTicketAsRequest(
     SubmitTicket submitTicket,
@@ -5274,6 +6821,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.submitTicket',
         operationId: 'submitTicket',
         urlTemplate: '/store/tickets',
+        metadata: _submitTicketMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5305,6 +6853,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Throws `AccessRefusalException` on HTTP 403 with a `AccessRefusal` body.
   /// Throws `NotImplementedModelException` on HTTP 501 with a `NotImplemented` body.
   /// Throws `ResponseTooLargeModelException` on HTTP 503 with a `ResponseTooLarge` body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> submitTicketWithStreamingResponse(
     SubmitTicket submitTicket,
@@ -5313,7 +6864,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     return invokeForStreamingResponse(_submitTicketCall(submitTicket, options));
   }
 
+  static const _submitTicket_0Metadata = OperationMetadata(
+    operationId: 'SubmitTicket',
+    method: 'POST',
+    urlTemplate: '/store/tickets/resubmissions',
+    tags: ['store'],
+    summary: 'Submits the last ticket again',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Submits the last ticket again
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> submitTicket_0(SubmitTicket0Options? options) async {
@@ -5321,6 +6886,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Submits the last ticket again, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<void>> submitTicket_0WithHttpInfo(
     SubmitTicket0Options? options,
@@ -5331,6 +6899,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [submitTicket_0] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> submitTicket_0AsRequest(
     SubmitTicket0Options? options,
@@ -5354,6 +6925,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.submitTicket_0',
         operationId: 'SubmitTicket',
         urlTemplate: '/store/tickets/resubmissions',
+        metadata: _submitTicket_0Metadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5374,7 +6946,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _ticketsSettingsMetadata = OperationMetadata(
+    operationId: 'tickets/settings',
+    method: 'GET',
+    urlTemplate: '/store/tickets/settings/{ticketCode}',
+    tags: ['store'],
+    summary: 'Reads the settings of a ticket',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Reads the settings of a ticket
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<TicketSettings> ticketsSettings(
@@ -5401,6 +6987,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Reads the settings of a ticket, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<TicketSettings>> ticketsSettingsWithHttpInfo(
     String ticketCode,
@@ -5417,6 +7006,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [ticketsSettings] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> ticketsSettingsAsRequest(
     String ticketCode,
@@ -5471,6 +7063,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.ticketsSettings',
         operationId: 'tickets/settings',
         urlTemplate: '/store/tickets/settings/{ticketCode}',
+        metadata: _ticketsSettingsMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5494,6 +7087,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs [ticketsSettings] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ByteStream> ticketsSettingsWithStreamingResponse(
     String ticketCode,
@@ -5504,7 +7100,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _traceMemoMetadata = OperationMetadata(
+    operationId: 'traceMemo',
+    method: 'TRACE',
+    urlTemplate: '/store/memos/{memoId}/revisions',
+    tags: ['store'],
+    summary: 'Echoes a memo request with a TRACE request',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Echoes a memo request with a TRACE request
+  ///
+  /// - Tags: store
+  ///
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   /// `memoId` The memo whose revisions are read or changed (required)
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5519,6 +7129,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Echoes a memo request with a TRACE request, with its status code, headers and body.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<ApiResult<void>> traceMemoWithHttpInfo(
     String memoId,
@@ -5533,6 +7146,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [traceMemo] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> traceMemoAsRequest(
     String memoId,
@@ -5584,6 +7200,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.traceMemo',
         operationId: 'traceMemo',
         urlTemplate: '/store/memos/{memoId}/revisions',
+        metadata: _traceMemoMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5604,7 +7221,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _watchNoticesMetadata = OperationMetadata(
+    operationId: 'watchNotices',
+    method: 'GET',
+    urlTemplate: '/store/notices',
+    tags: ['store'],
+    summary: 'Streams plain text notices as server-sent events',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Streams plain text notices as server-sent events
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
@@ -5619,6 +7250,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [watchNoticesStream] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> watchNoticesStreamAsRequest(
     WatchNoticesOptions? options, [
@@ -5646,6 +7280,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.watchNotices',
         operationId: 'watchNotices',
         urlTemplate: '/store/notices',
+        metadata: _watchNoticesMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5668,7 +7303,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _watchOrderEnvelopesMetadata = OperationMetadata(
+    operationId: 'watchOrderEnvelopes',
+    method: 'GET',
+    urlTemplate: '/store/orders/envelopes',
+    tags: ['store'],
+    summary: 'Streams order changes as server-sent events whose data is JSON',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Streams order changes as server-sent events whose data is JSON
+  ///
+  /// - Tags: store
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
@@ -5686,6 +7335,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [watchOrderEnvelopesStream] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> watchOrderEnvelopesStreamAsRequest(
     WatchOrderEnvelopesOptions? options, [
@@ -5713,6 +7365,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.watchOrderEnvelopes',
         operationId: 'watchOrderEnvelopes',
         urlTemplate: '/store/orders/envelopes',
+        metadata: _watchOrderEnvelopesMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5735,7 +7388,21 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     );
   }
 
+  static const _watchOrdersMetadata = OperationMetadata(
+    operationId: 'watchOrders',
+    method: 'GET',
+    urlTemplate: '/store/orders/events',
+    tags: ['store'],
+    summary: 'Streams order changes as server-sent events',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Streams order changes as server-sent events
+  ///
+  /// - Tags: store
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// `streamOptions` the stream settings, or null for the defaults
   /// Returns the open stream once the response headers arrive; close it when you stop early.
@@ -5753,6 +7420,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Builds the request of [watchOrdersStream] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: store
+  ///
   @override
   Future<BuiltRequest> watchOrdersStreamAsRequest(
     WatchOrdersOptions? options, [
@@ -5794,6 +7464,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         operation: 'StoreApi.watchOrders',
         operationId: 'watchOrders',
         urlTemplate: '/store/orders/events',
+        metadata: _watchOrdersMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,

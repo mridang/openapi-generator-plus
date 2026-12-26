@@ -204,7 +204,7 @@ void main() {
         expect(
           (records.single.object! as Map<String, Object>).keys.join(','),
           equals(
-            'message,operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id',
+            'message,operation.name,operation.tags,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id',
           ),
         );
       },
@@ -272,6 +272,12 @@ List<logging.LogRecord> _logged(logging.Level lowest) {
     urlTemplate: '/items/{id}',
     target: 'https://api.example.com/items/7?key=hidden-value',
     clock: const SystemClock(),
+    metadata: const OperationMetadata(
+      operationId: 'getItem',
+      method: 'GET',
+      urlTemplate: '/items/{id}',
+      tags: ['items'],
+    ),
   );
   LoggingCallHook(logger)
       .start(info, {

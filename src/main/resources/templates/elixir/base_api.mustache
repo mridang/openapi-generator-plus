@@ -1017,8 +1017,15 @@ defmodule {{moduleName}}.Api.BaseApi do
           clock: {{moduleName}}.Clock.for_client(state.api_client)
         }
 
-        %{ref: make_ref(), hook: hook, info: info}
+        %{ref: make_ref(), hook: hook, info: described(info, Keyword.get(call, :metadata))}
     end
+  end
+
+  # A request that no operation describes keeps the empty values of the struct.
+  defp described(info, nil), do: info
+
+  defp described(info, metadata) do
+    struct!(info, Map.take(metadata, [:tags, :summary, :deprecated, :security, :extensions]))
   end
 
   # The time from the start of the call to now, on the client's clock. The start

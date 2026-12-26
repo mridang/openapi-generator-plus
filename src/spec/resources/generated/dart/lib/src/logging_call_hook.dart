@@ -98,7 +98,7 @@ class _LogObserver implements RetryObserver {
     final headers = outcome.headers;
     _logger.fine(
       () => <String, Object>{
-        ..._described('HTTP call finished'),
+        ..._described('HTTP call finished', tags: _info.tags.join(',')),
         if (outcome.statusCode > 0)
           'http.response.status_code': outcome.statusCode,
         'http.client.request.duration': outcome.duration.inMicroseconds / 1e6,
@@ -132,9 +132,11 @@ class _LogObserver implements RetryObserver {
     );
   }
 
-  Map<String, Object> _described(String message) => {
+  /* Only the record of a finished call carries the tags. */
+  Map<String, Object> _described(String message, {String tags = ''}) => {
     'message': message,
     'operation.name': _info.operationId,
+    if (tags.isNotEmpty) 'operation.tags': tags,
     'http.request.method': _info.method,
     'server.address': _info.serverAddress,
     'url.template': _info.urlTemplate,
