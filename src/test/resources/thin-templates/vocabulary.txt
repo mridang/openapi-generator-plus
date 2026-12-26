@@ -12,6 +12,10 @@ collection defaultAttributes
 collection requirements
 collection security
 collection vendorExtensions.javaOp.metadataDocLines
+collection vendorExtensions.go.metadataDocLines
+collection vendorExtensions.rust.metadataDocLines
+collection vendorExtensions.swiftView.emptyExtensionMarks
+collection vendorExtensions.swiftView.metadataDocLines
 collection vendorExtensions.op.metadata
 collection vendorExtensions.op.metadataDeclarations
 collection elixirView.appsTestsDirectories

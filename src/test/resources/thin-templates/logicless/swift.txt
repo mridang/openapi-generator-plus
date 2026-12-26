@@ -439,3 +439,14 @@ loop swiftExamples
 loop matches
 loop matchCases
 template swift/models/union_match.mustache
+template swift/api/operation_metadata.mustache
+template swift/api/operation_metadata_doc.mustache
+template swift/operation_metadata.mustache
+loop vendorExtensions.swiftView.metadataDocLines
+loop vendorExtensions.op.metadata
+loop vendorExtensions.swiftView.emptyExtensionMarks
+loop tags
+loop security
+loop requirements
+loop scopes
+loop extensions
