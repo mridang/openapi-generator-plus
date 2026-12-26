@@ -48,6 +48,9 @@ module {{moduleName}}
     class {{classname}} < BaseApi
       def initialize: (?::{{moduleName}}::ApiClient? api_client, ?::{{moduleName}}::Configuration config, ?::{{moduleName}}::Auth::Authenticator? authenticator, ?Hash[String, ::{{moduleName}}::Auth::Authenticator] scheme_authenticators) -> void
 {{#operation}}
+{{#vendorExtensions.op.metadataDeclarations}}
+      {{{vendorExtensions.rubyOp.metadataName}}}: ::{{moduleName}}::OperationMetadata
+{{/vendorExtensions.op.metadataDeclarations}}
 {{#vendorExtensions.rubyOp.streamOnlyBlocks}}
       def {{vendorExtensions.op.streamMethodName}}: ({{{vendorExtensions.rubyOp.rbsStreamArgs}}}) -> ::{{moduleName}}::{{{returnType}}}
       def {{vendorExtensions.op.asRequestName}}: ({{{vendorExtensions.rubyOp.rbsStreamArgs}}}) -> ::{{moduleName}}::BuiltRequest

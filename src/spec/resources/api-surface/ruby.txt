@@ -1887,15 +1887,21 @@ Petstore::Client::ByteStream.new(status_code:, headers:, source:) [doc param sta
 Petstore::Client::ByteStream::CHUNK_SIZE = 16384
 Petstore::Client::CallHook.chain(*hooks) [doc param hooks: Array<#start>; return: #start]
 Petstore::Client::CallInfo#clock() [doc return: #now, #monotonic, #sleep]
+Petstore::Client::CallInfo#deprecated() [doc return: Boolean]
+Petstore::Client::CallInfo#extensions() [doc return: Hash{String => String}]
 Petstore::Client::CallInfo#http_method() [doc return: String]
 Petstore::Client::CallInfo#operation_id() [doc return: String]
+Petstore::Client::CallInfo#security() [doc return: Array<Array<SecurityRequirement>>]
 Petstore::Client::CallInfo#server_address() [doc return: String]
+Petstore::Client::CallInfo#summary() [doc return: String]
+Petstore::Client::CallInfo#tags() [doc return: Array<String>]
 Petstore::Client::CallInfo#url() [doc return: String]
 Petstore::Client::CallInfo#url_template() [doc return: String]
 Petstore::Client::CallInfo.[](*)
 Petstore::Client::CallInfo.inspect()
 Petstore::Client::CallInfo.members()
 Petstore::Client::CallInfo.new(*)
+Petstore::Client::CallInfo.new(operation_id:, http_method:, url_template:, url:, server_address:, clock:, tags: ?, summary: ?, deprecated: ?, security: ?, extensions: ?) [doc return: CallInfo]
 Petstore::Client::CallOutcome#duration() [doc return: ISO8601::Duration]
 Petstore::Client::CallOutcome#error() [doc return: Exception, nil]
 Petstore::Client::CallOutcome#headers() [doc return: ResponseHeaders, nil]
@@ -4766,6 +4772,19 @@ Petstore::Client::Models::WrapperInner::ModesEnum::VALUES = ["low", "high"]
 Petstore::Client::Models::WrapperInner::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::WrapperInner::OPENAPI_TYPES = Hash
 Petstore::Client::Models::WrapperInner::REQUIRED_NULLABLE = Hash
+Petstore::Client::OperationMetadata#deprecated() [doc return: Boolean]
+Petstore::Client::OperationMetadata#extensions() [doc return: Hash{String => String}]
+Petstore::Client::OperationMetadata#http_method() [doc return: String]
+Petstore::Client::OperationMetadata#operation_id() [doc return: String]
+Petstore::Client::OperationMetadata#security() [doc return: Array<Array<SecurityRequirement>>]
+Petstore::Client::OperationMetadata#summary() [doc return: String]
+Petstore::Client::OperationMetadata#tags() [doc return: Array<String>]
+Petstore::Client::OperationMetadata#url_template() [doc return: String]
+Petstore::Client::OperationMetadata.[](*)
+Petstore::Client::OperationMetadata.inspect()
+Petstore::Client::OperationMetadata.members()
+Petstore::Client::OperationMetadata.new(*)
+Petstore::Client::OperationMetadata.new(operation_id:, http_method:, url_template:, tags:, summary:, deprecated:, security:, extensions:) [doc return: OperationMetadata]
 Petstore::Client::Page#inspect() [doc return: String]
 Petstore::Client::Page#items() [doc return: Array]
 Petstore::Client::Page#next_cursor() [doc return: Object, nil]
@@ -4821,6 +4840,13 @@ Petstore::Client::SecretString#pretty_print(pp)
 Petstore::Client::SecretString#to_json(*_args)
 Petstore::Client::SecretString#to_s()
 Petstore::Client::SecretString.new(value) [doc param value: String; raise: TypeError; return: SecretString]
+Petstore::Client::SecurityRequirement#scheme() [doc return: String]
+Petstore::Client::SecurityRequirement#scopes() [doc return: Array<String>]
+Petstore::Client::SecurityRequirement.[](*)
+Petstore::Client::SecurityRequirement.inspect()
+Petstore::Client::SecurityRequirement.members()
+Petstore::Client::SecurityRequirement.new(*)
+Petstore::Client::SecurityRequirement.new(scheme:, scopes:) [doc return: SecurityRequirement]
 Petstore::Client::ServerConfiguration#description() [doc return: String, nil]
 Petstore::Client::ServerConfiguration#name() [doc return: String, nil]
 Petstore::Client::ServerConfiguration#url(overrides = ?) [doc param overrides: Hash{String => String}; raise: ArgumentError; return: String]
@@ -5397,6 +5423,7 @@ class Petstore::Client::Models::WorkspaceChannels::Composite
 class Petstore::Client::Models::Wrapper < Dry::Struct
 class Petstore::Client::Models::WrapperInner < Dry::Struct
 class Petstore::Client::Models::WrapperInner::ModesEnum
+class Petstore::Client::OperationMetadata < Data
 class Petstore::Client::Page
 class Petstore::Client::Paginator include Enumerable
 class Petstore::Client::Petstore
@@ -5404,6 +5431,7 @@ class Petstore::Client::RequestOptions
 class Petstore::Client::ResponseHeaders
 class Petstore::Client::RetryInfo < Data
 class Petstore::Client::SecretString
+class Petstore::Client::SecurityRequirement < Data
 class Petstore::Client::ServerConfiguration
 class Petstore::Client::ServerSentEvent < Data
 class Petstore::Client::ServerVariable
@@ -5475,10 +5503,10 @@ module Petstore::Client::Models::WorkspaceChannels
 module Petstore::Client::Servers
 module Petstore::Client::Types include Petstore::Client::Types::Builder
 protected Petstore::Client::Api::BaseApi#invoke_api(method, path, query_params, header_params, body, accepts, content_type, return_type, auth = ?, operation_id: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param return_type: String, nil; param auth: Object, nil; param operation_id: String, nil; raise: Errors::ApiException; return: Object, nil]
-protected Petstore::Client::Api::BaseApi#invoke_api_for_json_lines(method, path, query_params, header_params, body, accepts, content_type, auth = ?, item_type: ?, stream_options: ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, record_separated: ?, max_retries: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param item_type: String, nil; param stream_options: StreamOptions, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; param record_separated: Boolean; raise: Errors::ApiException; return: JsonLinesStream]
-protected Petstore::Client::Api::BaseApi#invoke_api_for_result(method, path, query_params, header_params, body, accepts, content_type, return_type, auth = ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, stream: ?, idle_timeout: ?, max_retries: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param return_type: String, Hash{Integer, String => String}, nil; param auth: Object, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; param stream: Boolean; param idle_timeout: Numeric, nil; param max_retries: Integer, nil; raise: Errors::ApiException; raise: Errors::SerializationException; return: ApiResult]
-protected Petstore::Client::Api::BaseApi#invoke_api_for_sse(method, path, query_params, header_params, body, accepts, content_type, auth = ?, item_type: ?, terminator: ?, stream_options: ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, max_retries: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param item_type: String, nil; param terminator: String, nil; param stream_options: StreamOptions, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; raise: Errors::ApiException; return: SseStream]
-protected Petstore::Client::Api::BaseApi#invoke_api_for_stream(method, path, query_params, header_params, body, accepts, content_type, auth = ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, max_retries: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; raise: Errors::ApiException; return: ApiResult]
+protected Petstore::Client::Api::BaseApi#invoke_api_for_json_lines(method, path, query_params, header_params, body, accepts, content_type, auth = ?, item_type: ?, stream_options: ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, record_separated: ?, max_retries: ?, metadata: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param item_type: String, nil; param stream_options: StreamOptions, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; param record_separated: Boolean; raise: Errors::ApiException; return: JsonLinesStream]
+protected Petstore::Client::Api::BaseApi#invoke_api_for_result(method, path, query_params, header_params, body, accepts, content_type, return_type, auth = ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, stream: ?, idle_timeout: ?, max_retries: ?, metadata: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param return_type: String, Hash{Integer, String => String}, nil; param auth: Object, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; param stream: Boolean; param idle_timeout: Numeric, nil; param metadata: OperationMetadata, nil; param max_retries: Integer, nil; raise: Errors::ApiException; raise: Errors::SerializationException; return: ApiResult]
+protected Petstore::Client::Api::BaseApi#invoke_api_for_sse(method, path, query_params, header_params, body, accepts, content_type, auth = ?, item_type: ?, terminator: ?, stream_options: ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, max_retries: ?, metadata: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param item_type: String, nil; param terminator: String, nil; param stream_options: StreamOptions, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; raise: Errors::ApiException; return: SseStream]
+protected Petstore::Client::Api::BaseApi#invoke_api_for_stream(method, path, query_params, header_params, body, accepts, content_type, auth = ?, raw_body: ?, operation_id: ?, request_options: ?, error_schemas: ?, spec_operation_id: ?, url_template: ?, max_retries: ?, metadata: ?) [doc param method: String; param path: String; param query_params: Hash; param header_params: Hash; param body: Object, nil; param accepts: Array<String>; param content_type: String, nil; param auth: Object, nil; param operation_id: String, nil; param request_options: Object, nil; param error_schemas: Hash{String => Class}, nil; param spec_operation_id: String, nil; param url_template: String, nil; raise: Errors::ApiException; return: ApiResult]
 protected Petstore::Client::Api::BaseApi#requirement_authenticator(*groups, scopes: ?) [doc param groups: Array<Array<String>>; return: Authenticator, nil]
 protected Petstore::Client::Api::BaseApi#scheme_authenticator(*names, scopes: ?) [doc param names: Array<String>; return: Authenticator, nil]
 protected Petstore::Client::Api::BaseApi#scoped_authenticator(found, scopes)

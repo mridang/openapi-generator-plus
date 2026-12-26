@@ -116,107 +116,828 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   private static final java.lang.reflect.Type addPetTypeRef = new TypeReference<Pet>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata ADD_PET_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "addPet",
+          "POST",
+          "/pet",
+          List.of("pet"),
+          "Add a new pet to the store",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("apiKeyHeader", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata ADD_PET_LABEL_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "addPetLabel",
+          "POST",
+          "/pet/{petId}/label",
+          List.of("pet"),
+          "Add a label to a pet",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata ADD_PET_LABEL_FORM_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "addPetLabel_form",
+          "POST",
+          "/pet/{petId}/label",
+          List.of("pet"),
+          "Add a label to a pet",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type addPetPhotosTypeRef =
       new TypeReference<List<Photo>>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata ADD_PET_PHOTOS_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "addPetPhotos",
+          "POST",
+          "/pet/{petId}/photos",
+          List.of("pet"),
+          "Add photos to the pet's gallery",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type addPetTreatmentTypeRef =
       new TypeReference<PetTreatment>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata ADD_PET_TREATMENT_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "addPetTreatment",
+          "POST",
+          "/pet/{petId}/treatment",
+          List.of("pet"),
+          "Record a treatment for a pet",
+          false,
+          List.of(
+              List.of(
+                  new com.example.petstore.SecurityRequirement(
+                      "petstore_auth", List.of("write:pets")))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata APPEND_PET_NOTE_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "appendPetNote",
+          "POST",
+          "/pet/{petId}/notes/append",
+          List.of("pet"),
+          "Appends a note to a pet, where every option is optional and the body is a form",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type attachPetFilesTypeRef =
       new TypeReference<ApiResponse>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata ATTACH_PET_FILES_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "attachPetFiles",
+          "POST",
+          "/pet/{petId}/attachments",
+          List.of("pet"),
+          "Attach files in a multipart/mixed request",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type attachPetImageTypeRef =
       new TypeReference<ApiResponse>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata ATTACH_PET_IMAGE_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "attachPetImage",
+          "POST",
+          "/pet/{petId}/images",
+          List.of("pet"),
+          "Upload an image whose content type the caller chooses",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type createAdoptionTypeRef =
       new TypeReference<Adoption>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata CREATE_ADOPTION_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "createAdoption",
+          "POST",
+          "/adoptions",
+          List.of("adoptions", "pet"),
+          "Create an adoption request",
+          false,
+          List.of(
+              List.of(
+                  new com.example.petstore.SecurityRequirement(
+                      "adoptionAuth", List.of("adoptions:write")))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata DELETE_PET_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "deletePet",
+          "DELETE",
+          "/pet/{petId}",
+          List.of("pet"),
+          "Deletes a pet",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("adminBasic", List.of())),
+              List.of(
+                  new com.example.petstore.SecurityRequirement(
+                      "machineAuth", List.of("pets:write")))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata DOWNLOAD_PET_DOCUMENT_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "downloadPetDocument",
+          "GET",
+          "/pet/{petId}/documents/{documentId}",
+          List.of("pet"),
+          "Download a vet document",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type findPetsBornOnTypeRef =
       new TypeReference<List<Pet>>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata FIND_PETS_BORN_ON_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "findPetsBornOn",
+          "GET",
+          "/pet/born-on/{bornOn}",
+          List.of("pet"),
+          "List pets born on a given date",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type findPetsByStatusTypeRef =
       new TypeReference<List<Pet>>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata FIND_PETS_BY_STATUS_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "findPetsByStatus",
+          "GET",
+          "/pet/findByStatus",
+          List.of("pet", "adoptions"),
+          "Finds Pets by status",
+          true,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries(
+              Map.entry(
+                  "x-speakeasy-deprecation-message",
+                  "\"Listing by status moved to the paged catalog\""),
+              Map.entry("x-speakeasy-deprecation-replacement", "\"listPetCatalog\""),
+              Map.entry(
+                  "x-ms-deprecation",
+                  "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}")));
 
   private static final java.lang.reflect.Type getExternalPetInfoTypeRef =
       new TypeReference<Pet>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata GET_EXTERNAL_PET_INFO_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getExternalPetInfo",
+          "GET",
+          "/pet/{petId}/external",
+          List.of("pet"),
+          "Get external pet info",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type getMultiServerPetInfoTypeRef =
       new TypeReference<Pet>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata GET_MULTI_SERVER_PET_INFO_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getMultiServerPetInfo",
+          "GET",
+          "/pet/{petId}/multi",
+          List.of("pet"),
+          "Get multi-server pet info",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata GET_PET_AVATAR_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getPetAvatar",
+          "GET",
+          "/pet/{petId}/avatar",
+          List.of("pet"),
+          "Get the pet's profile photo",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type getPetAvatarThumbnailTypeRef =
       new TypeReference<byte[]>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata GET_PET_AVATAR_THUMBNAIL_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getPetAvatarThumbnail",
+          "GET",
+          "/pet/{petId}/avatar/thumbnail",
+          List.of("pet"),
+          "Get the pet's avatar thumbnail as base64",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type getPetByIdTypeRef =
       new TypeReference<Pet>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata GET_PET_BY_ID_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getPetById",
+          "GET",
+          "/pet/{petId}",
+          List.of("pet"),
+          "Find pet by ID",
+          true,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type getPetByNameTypeRef =
       new TypeReference<Pet>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata GET_PET_BY_NAME_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getPetByName",
+          "GET",
+          "/pet/byName/{name}",
+          List.of("pet"),
+          "Look up a pet by name (simple string path param + required query)",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type getPetByNoteTypeRef =
       new TypeReference<Pet>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata GET_PET_BY_NOTE_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getPetByNote",
+          "GET",
+          "/pet/byNote",
+          List.of("pet"),
+          "Look up a pet by note (required query parameters whose value may be null)",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type getPetPassportTypeRef =
       new TypeReference<PetPassport>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata GET_PET_PASSPORT_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getPetPassport",
+          "GET",
+          "/pet/{petId}/passport",
+          List.of("pet"),
+          "Get the pet's passport",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries(Map.entry("x-fern-availability", "\"beta\"")));
+
+  private static final com.example.petstore.OperationMetadata GET_PET_PHOTO_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getPetPhoto",
+          "GET",
+          "/pet/{petId}/photos/{photoId}",
+          List.of("pet"),
+          "Get a photo or its metadata",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata GET_PET_PHOTO_JPEG_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getPetPhoto_jpeg",
+          "GET",
+          "/pet/{petId}/photos/{photoId}",
+          List.of("pet"),
+          "Get a photo or its metadata",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata GET_PET_PHOTO_PNG_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getPetPhoto_png",
+          "GET",
+          "/pet/{petId}/photos/{photoId}",
+          List.of("pet"),
+          "Get a photo or its metadata",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type getPetSummaryTypeRef =
       new TypeReference<String>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata GET_PET_SUMMARY_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getPetSummary",
+          "GET",
+          "/pet/{petId}/summary/{asOf}",
+          List.of("pet"),
+          "Get a <plain> \"text\" summary & it's short",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type getPetTagTypeRef =
       new TypeReference<Pet>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata GET_PET_TAG_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getPetTag",
+          "GET",
+          "/pet/{petId}/tag/{tagName}",
+          List.of("pet"),
+          "Get a tag for a pet",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type getStagingPetInfoTypeRef =
       new TypeReference<Pet>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata GET_STAGING_PET_INFO_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "getStagingPetInfo",
+          "GET",
+          "/pet/{petId}/staging",
+          List.of("pet"),
+          "Get staging pet info",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type listPetArchiveTypeRef =
       new TypeReference<PetArchivePage>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata LIST_PET_ARCHIVE_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "listPetArchive",
+          "GET",
+          "/pet/archive",
+          List.of("pet"),
+          "Lists archived pets; it looks paged, and the generator option says it is not",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type listPetCatalogTypeRef =
       new TypeReference<PetCatalogPage>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata LIST_PET_CATALOG_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "listPetCatalog",
+          "GET",
+          "/pet/catalog",
+          List.of("pet"),
+          "Lists the pet catalog one page at a time with a next-cursor token",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type listPetEventsTypeRef =
       new TypeReference<PetEventPage>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata LIST_PET_EVENTS_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "listPetEvents",
+          "GET",
+          "/pet/events",
+          List.of("pet"),
+          "Lists pet events; only the generator option says it is paged",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type listPetFeedTypeRef =
       new TypeReference<List<Pet>>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata LIST_PET_FEED_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "listPetFeed",
+          "GET",
+          "/pet/feed",
+          List.of("pet"),
+          "Lists the pet feed one page at a time with a Link header",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type listPetMatchesTypeRef =
       new TypeReference<PetMatchPage>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata LIST_PET_MATCHES_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "listPetMatches",
+          "GET",
+          "/pet/matches",
+          List.of("pet"),
+          "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type listPetNextUrlTypeRef =
       new TypeReference<PetNextUrlPage>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata LIST_PET_NEXT_URL_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "listPetNextUrl",
+          "GET",
+          "/pet/next",
+          List.of("pet"),
+          "Lists pets with the URL of the next page in the body",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type listPetNotesTypeRef =
       new TypeReference<PetNotePage>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata LIST_PET_NOTES_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "listPetNotes",
+          "GET",
+          "/pet/notes",
+          List.of("pet"),
+          "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries(
+              Map.entry(
+                  "x-fern-pagination",
+                  "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")));
+
   private static final java.lang.reflect.Type listPetOffsetsTypeRef =
       new TypeReference<PetOffsetPage>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata LIST_PET_OFFSETS_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "listPetOffsets",
+          "GET",
+          "/pet/offsets",
+          List.of("pet"),
+          "Lists pets by offset and limit; the list ends on an empty page",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type listPetPageNumbersTypeRef =
       new TypeReference<PetPageNumberPage>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata LIST_PET_PAGE_NUMBERS_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "listPetPageNumbers",
+          "GET",
+          "/pet/pages",
+          List.of("pet"),
+          "Lists pets one numbered page at a time; the list ends on an empty page",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type listPetsAfterTypeRef =
       new TypeReference<PetAfterPage>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata LIST_PETS_AFTER_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "listPetsAfter",
+          "GET",
+          "/pet/after",
+          List.of("pet"),
+          "Lists pets after the id of the last one; the has_more flag says when the list ends",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata POST_NOTE_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "postNote",
+          "POST",
+          "/notes",
+          List.of("pet"),
+          "Post a note in either JSON or XML",
+          false,
+          List.of(),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata POST_NOTE_XML_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "postNote_xml",
+          "POST",
+          "/notes",
+          List.of("pet"),
+          "Post a note in either JSON or XML",
+          false,
+          List.of(),
+          orderedEntries());
 
   private static final java.lang.reflect.Type readPetAsMachineTypeRef =
       new TypeReference<Pet>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata READ_PET_AS_MACHINE_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "readPetAsMachine",
+          "GET",
+          "/pet/{petId}/machine-read",
+          List.of("pet"),
+          "Reads a pet as a machine client",
+          false,
+          List.of(
+              List.of(
+                  new com.example.petstore.SecurityRequirement(
+                      "machineAuth", List.of("pets:read")))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata RECORD_PET_CATALOG_ENTRY_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "recordPetCatalogEntry",
+          "POST",
+          "/pet/{petId}/catalog-entries",
+          List.of("pet"),
+          "Records a catalog entry whose model name is long enough to exceed 140 columns when fully"
+              + " qualified",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata REGISTER_PET_WEBHOOK_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "registerPetWebhook",
+          "POST",
+          "/pet/{petId}/webhooks",
+          List.of("pet"),
+          "Registers a callback for a pet, with a uri query parameter and a required uri form"
+              + " field",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata SCHEDULE_PET_REMINDER_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "schedulePetReminder",
+          "POST",
+          "/pet/{petId}/reminder",
+          List.of("pet"),
+          "Schedule a reminder for a pet",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type searchPetsByOwnerTypeRef =
       new TypeReference<PetNotePage>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata SEARCH_PETS_BY_OWNER_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "searchPetsByOwner",
+          "GET",
+          "/pet/search",
+          List.of("pet"),
+          "Searches pets by owner; a required query sits beside optional array filters, and the"
+              + " list is paged",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries(
+              Map.entry(
+                  "x-fern-pagination",
+                  "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")));
+
+  private static final com.example.petstore.OperationMetadata SET_PET_AVATAR_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "setPetAvatar",
+          "PUT",
+          "/pet/{petId}/avatar",
+          List.of("pet"),
+          "Set the pet's profile photo",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata SET_PET_AVATAR_JPEG_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "setPetAvatar_jpeg",
+          "PUT",
+          "/pet/{petId}/avatar",
+          List.of("pet"),
+          "Set the pet's profile photo",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata SET_PET_AVATAR_PNG_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "setPetAvatar_png",
+          "PUT",
+          "/pet/{petId}/avatar",
+          List.of("pet"),
+          "Set the pet's profile photo",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata SET_PET_AVATAR_THUMBNAIL_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "setPetAvatarThumbnail",
+          "PUT",
+          "/pet/{petId}/avatar/thumbnail",
+          List.of("pet"),
+          "Set the pet's avatar thumbnail as base64",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type setPetPreferencesTypeRef =
       new TypeReference<ApiResponse>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata SET_PET_PREFERENCES_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "setPetPreferences",
+          "POST",
+          "/pet/{petId}/preferences",
+          List.of("pet"),
+          "Update a pet's notification preferences",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type updatePetTypeRef =
       new TypeReference<Pet>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata UPDATE_PET_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "updatePet",
+          "PUT",
+          "/pet/{petId}",
+          List.of("pet"),
+          "Update an existing pet",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata UPDATE_PET_PROFILE_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "updatePetProfile",
+          "PATCH",
+          "/pet/{petId}/profile",
+          List.of("pet"),
+          "Update a part of a pet's profile",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   private static final java.lang.reflect.Type uploadPetCertificateTypeRef =
       new TypeReference<ApiResponse>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata UPLOAD_PET_CERTIFICATE_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "uploadPetCertificate",
+          "POST",
+          "/pet/{petId}/certificate",
+          List.of("pet"),
+          "Upload the pet's adoption certificate",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type uploadPetDocumentTypeRef =
       new TypeReference<ApiResponse>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata UPLOAD_PET_DOCUMENT_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "uploadPetDocument",
+          "POST",
+          "/pet/{petId}/documents",
+          List.of("pet"),
+          "Attach a vet document or health record",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
   private static final java.lang.reflect.Type uploadPetDocumentOctetTypeRef =
       new TypeReference<ApiResponse>() {}.getType();
+
+  private static final com.example.petstore.OperationMetadata UPLOAD_PET_DOCUMENT_OCTET_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "uploadPetDocument_octet",
+          "POST",
+          "/pet/{petId}/documents",
+          List.of("pet"),
+          "Attach a vet document or health record",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
+
+  private static final com.example.petstore.OperationMetadata UPLOAD_PET_SCAN_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "uploadPetScan",
+          "PUT",
+          "/pet/{petId}/scan",
+          List.of("pet"),
+          "Upload a scan of the pet's paperwork",
+          false,
+          List.of(
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBasic", List.of())),
+              List.of(new com.example.petstore.SecurityRequirement("petStoreBearer", List.of()))),
+          orderedEntries());
 
   /** Server type for the getExternalPetInfo operation. */
   public sealed interface GetExternalPetInfoServer {
@@ -502,6 +1223,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Add a new pet to the store
    *
+   * <p>Tags: pet <br>
+   * Security: apiKeyHeader or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -510,6 +1234,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPet",
+      method = "POST",
+      urlTemplate = "/pet",
+      tags = {"pet"},
+      summary = "Add a new pet to the store",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "apiKeyHeader",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet addPet(Pet pet) {
     return addPet(pet, null);
@@ -518,6 +1262,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Add a new pet to the store
    *
+   * <p>Tags: pet <br>
+   * Security: apiKeyHeader or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -526,6 +1273,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPet",
+      method = "POST",
+      urlTemplate = "/pet",
+      tags = {"pet"},
+      summary = "Add a new pet to the store",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "apiKeyHeader",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> addPetWithHttpInfo(Pet pet) {
     return addPetWithHttpInfo(pet, null);
@@ -534,6 +1301,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Add a new pet to the store
    *
+   * <p>Tags: pet <br>
+   * Security: apiKeyHeader or petStoreBearer
+   *
    * @param pet Create a new pet in the store (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -541,6 +1311,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPet",
+      method = "POST",
+      urlTemplate = "/pet",
+      tags = {"pet"},
+      summary = "Add a new pet to the store",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "apiKeyHeader",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet addPet(Pet pet, @Nullable AddPetOptions options) {
     return requireBody(addPetWithHttpInfo(pet, options), "addPet");
@@ -549,6 +1339,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Add a new pet to the store, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: apiKeyHeader or petStoreBearer
+   *
    * @param pet Create a new pet in the store (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -556,12 +1349,52 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPet",
+      method = "POST",
+      urlTemplate = "/pet",
+      tags = {"pet"},
+      summary = "Add a new pet to the store",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "apiKeyHeader",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> addPetWithHttpInfo(Pet pet, @Nullable AddPetOptions options) {
     DescribedCall call = addPetDescribed(pet, options);
     return invokeForResult(call, addPetTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "addPet",
+      method = "POST",
+      urlTemplate = "/pet",
+      tags = {"pet"},
+      summary = "Add a new pet to the store",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "apiKeyHeader",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest addPetAsRequest(Pet pet, @Nullable AddPetOptions options) {
     return buildRequest(addPetDescribed(pet, options), null);
@@ -603,8 +1436,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "400", com.example.petstore.errors.ApiException.describedFactory("Invalid input"))),
-        "addPet",
-        "/pet",
+        ADD_PET_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -612,6 +1444,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "addPet",
+      method = "POST",
+      urlTemplate = "/pet",
+      tags = {"pet"},
+      summary = "Add a new pet to the store",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "apiKeyHeader",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream addPetWithStreamingResponse(Pet pet, @Nullable AddPetOptions options) {
     return java.util.Objects.requireNonNull(invokeForStream(addPetDescribed(pet, options)).data());
@@ -620,6 +1472,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Add a label to a pet
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -628,6 +1483,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetLabel",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/label",
+      tags = {"pet"},
+      summary = "Add a label to a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void addPetLabel(Long petId, PetLabel petLabel) {
     addPetLabel(petId, petLabel, null);
@@ -636,6 +1511,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Add a label to a pet
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -645,14 +1523,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetLabel",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/label",
+      tags = {"pet"},
+      summary = "Add a label to a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> addPetLabelWithHttpInfo(Long petId, PetLabel petLabel) {
     return addPetLabelWithHttpInfo(petId, petLabel, null);
   }
 
   /**
-   * Add a label to a pet Adds one label to the pet. The same body is accepted as JSON or as an
-   * application/x-www-form-urlencoded form.
+   * Add a label to a pet
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Adds one label to the pet. The same body is accepted
+   * as JSON or as an application/x-www-form-urlencoded form.
    *
    * @param petId (required)
    * @param petLabel (required)
@@ -661,14 +1562,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetLabel",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/label",
+      tags = {"pet"},
+      summary = "Add a label to a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void addPetLabel(Long petId, PetLabel petLabel, @Nullable AddPetLabelOptions options) {
     addPetLabelWithHttpInfo(petId, petLabel, options);
   }
 
   /**
-   * Add a label to a pet, with its status code, headers and body. Adds one label to the pet. The
-   * same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+   * Add a label to a pet, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Adds one label to the pet. The same body is accepted
+   * as JSON or as an application/x-www-form-urlencoded form.
    *
    * @param petId (required)
    * @param petLabel (required)
@@ -678,6 +1602,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetLabel",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/label",
+      tags = {"pet"},
+      summary = "Add a label to a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> addPetLabelWithHttpInfo(
       Long petId, PetLabel petLabel, @Nullable AddPetLabelOptions options) {
@@ -685,6 +1629,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetLabel",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/label",
+      tags = {"pet"},
+      summary = "Add a label to a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest addPetLabelAsRequest(
       Long petId, PetLabel petLabel, @Nullable AddPetLabelOptions options) {
@@ -738,8 +1702,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "addPetLabel",
-        "/pet/{petId}/label",
+        ADD_PET_LABEL_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -748,8 +1711,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Add a label to a pet Adds one label to the pet. The same body is accepted as JSON or as an
-   * application/x-www-form-urlencoded form.
+   * Add a label to a pet
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Adds one label to the pet. The same body is accepted
+   * as JSON or as an application/x-www-form-urlencoded form.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -757,14 +1723,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetLabel_form",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/label",
+      tags = {"pet"},
+      summary = "Add a label to a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void addPetLabelForm(Long petId, AddPetLabelFormOptions options) {
     addPetLabelFormWithHttpInfo(petId, options);
   }
 
   /**
-   * Add a label to a pet, with its status code, headers and body. Adds one label to the pet. The
-   * same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+   * Add a label to a pet, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Adds one label to the pet. The same body is accepted
+   * as JSON or as an application/x-www-form-urlencoded form.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -773,12 +1762,52 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetLabel_form",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/label",
+      tags = {"pet"},
+      summary = "Add a label to a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> addPetLabelFormWithHttpInfo(Long petId, AddPetLabelFormOptions options) {
     DescribedCall call = addPetLabelFormDescribed(petId, options);
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetLabel_form",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/label",
+      tags = {"pet"},
+      summary = "Add a label to a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest addPetLabelFormAsRequest(Long petId, AddPetLabelFormOptions options) {
     return buildRequest(addPetLabelFormDescribed(petId, options), null);
@@ -833,8 +1862,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "addPetLabel_form",
-        "/pet/{petId}/label",
+        ADD_PET_LABEL_FORM_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -843,8 +1871,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Add photos to the pet's gallery Uploads one or more photos with structured metadata. The
-   * metadata part is serialised as JSON within the multipart body.
+   * Add photos to the pet's gallery
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Uploads one or more photos with structured metadata.
+   * The metadata part is serialised as JSON within the multipart body.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -853,15 +1884,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetPhotos",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/photos",
+      tags = {"pet"},
+      summary = "Add photos to the pet's gallery",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public List<Photo> addPetPhotos(Long petId, AddPetPhotosOptions options) {
     return requireBody(addPetPhotosWithHttpInfo(petId, options), "addPetPhotos");
   }
 
   /**
-   * Add photos to the pet's gallery, with its status code, headers and body. Uploads one or more
-   * photos with structured metadata. The metadata part is serialised as JSON within the multipart
-   * body.
+   * Add photos to the pet's gallery, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Uploads one or more photos with structured metadata.
+   * The metadata part is serialised as JSON within the multipart body.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -870,12 +1923,52 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetPhotos",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/photos",
+      tags = {"pet"},
+      summary = "Add photos to the pet's gallery",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<List<Photo>> addPetPhotosWithHttpInfo(Long petId, AddPetPhotosOptions options) {
     DescribedCall call = addPetPhotosDescribed(petId, options);
     return invokeForResult(call, addPetPhotosTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetPhotos",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/photos",
+      tags = {"pet"},
+      summary = "Add photos to the pet's gallery",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest addPetPhotosAsRequest(Long petId, AddPetPhotosOptions options) {
     return buildRequest(addPetPhotosDescribed(petId, options), null);
@@ -938,8 +2031,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "addPetPhotos",
-        "/pet/{petId}/photos",
+        ADD_PET_PHOTOS_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -947,6 +2039,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetPhotos",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/photos",
+      tags = {"pet"},
+      summary = "Add photos to the pet's gallery",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream addPetPhotosWithStreamingResponse(Long petId, AddPetPhotosOptions options) {
     return java.util.Objects.requireNonNull(
@@ -956,6 +2068,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Record a treatment for a pet
    *
+   * <p>Tags: pet <br>
+   * Security: petstore_auth (write:pets)
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -964,6 +2079,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code PetTreatment}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetTreatment",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/treatment",
+      tags = {"pet"},
+      summary = "Record a treatment for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petstore_auth",
+              scopes = {"write:pets"})
+        })
+      },
+      extensions = {})
   @Override
   public PetTreatment addPetTreatment(Long petId, PetTreatment petTreatment) {
     return addPetTreatment(petId, petTreatment, null);
@@ -971,6 +2101,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Record a treatment for a pet
+   *
+   * <p>Tags: pet <br>
+   * Security: petstore_auth (write:pets)
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -980,6 +2113,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code PetTreatment}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetTreatment",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/treatment",
+      tags = {"pet"},
+      summary = "Record a treatment for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petstore_auth",
+              scopes = {"write:pets"})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetTreatment> addPetTreatmentWithHttpInfo(
       Long petId, PetTreatment petTreatment) {
@@ -989,6 +2137,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Record a treatment for a pet
    *
+   * <p>Tags: pet <br>
+   * Security: petstore_auth (write:pets)
+   *
    * @param petId (required)
    * @param petTreatment (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -996,6 +2147,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code PetTreatment}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetTreatment",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/treatment",
+      tags = {"pet"},
+      summary = "Record a treatment for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petstore_auth",
+              scopes = {"write:pets"})
+        })
+      },
+      extensions = {})
   @Override
   public PetTreatment addPetTreatment(
       Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options) {
@@ -1006,6 +2172,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Record a treatment for a pet, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petstore_auth (write:pets)
+   *
    * @param petId (required)
    * @param petTreatment (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -1013,6 +2182,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code PetTreatment}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetTreatment",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/treatment",
+      tags = {"pet"},
+      summary = "Record a treatment for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petstore_auth",
+              scopes = {"write:pets"})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetTreatment> addPetTreatmentWithHttpInfo(
       Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options) {
@@ -1020,6 +2204,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, addPetTreatmentTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetTreatment",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/treatment",
+      tags = {"pet"},
+      summary = "Record a treatment for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petstore_auth",
+              scopes = {"write:pets"})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest addPetTreatmentAsRequest(
       Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options) {
@@ -1071,8 +2270,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "addPetTreatment",
-        "/pet/{petId}/treatment",
+        ADD_PET_TREATMENT_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -1080,6 +2278,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "addPetTreatment",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/treatment",
+      tags = {"pet"},
+      summary = "Record a treatment for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petstore_auth",
+              scopes = {"write:pets"})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream addPetTreatmentWithStreamingResponse(
       Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options) {
@@ -1090,12 +2303,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Appends a note to a pet, where every option is optional and the body is a form
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param petId (required)
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "appendPetNote",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/notes/append",
+      tags = {"pet"},
+      summary = "Appends a note to a pet, where every option is optional and the body is a form",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void appendPetNote(Long petId) {
     appendPetNote(petId, null);
@@ -1104,6 +2340,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Appends a note to a pet, where every option is optional and the body is a form
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1111,6 +2350,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "appendPetNote",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/notes/append",
+      tags = {"pet"},
+      summary = "Appends a note to a pet, where every option is optional and the body is a form",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> appendPetNoteWithHttpInfo(Long petId) {
     return appendPetNoteWithHttpInfo(petId, null);
@@ -1119,11 +2378,34 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Appends a note to a pet, where every option is optional and the body is a form
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "appendPetNote",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/notes/append",
+      tags = {"pet"},
+      summary = "Appends a note to a pet, where every option is optional and the body is a form",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void appendPetNote(Long petId, @Nullable AppendPetNoteOptions options) {
     appendPetNoteWithHttpInfo(petId, options);
@@ -1133,12 +2415,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Appends a note to a pet, where every option is optional and the body is a form, with its status
    * code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "appendPetNote",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/notes/append",
+      tags = {"pet"},
+      summary = "Appends a note to a pet, where every option is optional and the body is a form",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> appendPetNoteWithHttpInfo(
       Long petId, @Nullable AppendPetNoteOptions options) {
@@ -1146,6 +2451,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "appendPetNote",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/notes/append",
+      tags = {"pet"},
+      summary = "Appends a note to a pet, where every option is optional and the body is a form",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest appendPetNoteAsRequest(Long petId, @Nullable AppendPetNoteOptions options) {
     return buildRequest(appendPetNoteDescribed(petId, options), null);
@@ -1199,8 +2524,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "appendPetNote",
-        "/pet/{petId}/notes/append",
+        APPEND_PET_NOTE_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -1209,7 +2533,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Attach files in a multipart/mixed request Declares multipart/mixed so a declared multipart
+   * Attach files in a multipart/mixed request
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Declares multipart/mixed so a declared multipart
    * subtype other than form-data must reach the transport.
    *
    * @param petId (required)
@@ -1218,14 +2545,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "attachPetFiles",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/attachments",
+      tags = {"pet"},
+      summary = "Attach files in a multipart/mixed request",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResponse attachPetFiles(Long petId, AttachPetFilesOptions options) {
     return requireBody(attachPetFilesWithHttpInfo(petId, options), "attachPetFiles");
   }
 
   /**
-   * Attach files in a multipart/mixed request, with its status code, headers and body. Declares
-   * multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
+   * Attach files in a multipart/mixed request, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Declares multipart/mixed so a declared multipart
+   * subtype other than form-data must reach the transport.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -1233,6 +2583,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "attachPetFiles",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/attachments",
+      tags = {"pet"},
+      summary = "Attach files in a multipart/mixed request",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ApiResponse> attachPetFilesWithHttpInfo(
       Long petId, AttachPetFilesOptions options) {
@@ -1240,6 +2610,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, attachPetFilesTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "attachPetFiles",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/attachments",
+      tags = {"pet"},
+      summary = "Attach files in a multipart/mixed request",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest attachPetFilesAsRequest(Long petId, AttachPetFilesOptions options) {
     return buildRequest(attachPetFilesDescribed(petId, options), null);
@@ -1301,8 +2691,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "attachPetFiles",
-        "/pet/{petId}/attachments",
+        ATTACH_PET_FILES_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -1310,6 +2699,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "attachPetFiles",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/attachments",
+      tags = {"pet"},
+      summary = "Attach files in a multipart/mixed request",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream attachPetFilesWithStreamingResponse(Long petId, AttachPetFilesOptions options) {
     return java.util.Objects.requireNonNull(
@@ -1317,9 +2726,12 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Upload an image whose content type the caller chooses The image part lists two content types,
-   * so the caller picks one (D297). The note part has a header with no fixed value, which the
-   * caller supplies (D298), and one header whose value the document fixes.
+   * Upload an image whose content type the caller chooses
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer The image part lists two content types, so the caller
+   * picks one (D297). The note part has a header with no fixed value, which the caller supplies
+   * (D298), and one header whose value the document fixes.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -1327,6 +2739,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "attachPetImage",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/images",
+      tags = {"pet"},
+      summary = "Upload an image whose content type the caller chooses",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResponse attachPetImage(Long petId, AttachPetImageOptions options) {
     return requireBody(attachPetImageWithHttpInfo(petId, options), "attachPetImage");
@@ -1334,9 +2766,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Upload an image whose content type the caller chooses, with its status code, headers and body.
-   * The image part lists two content types, so the caller picks one (D297). The note part has a
-   * header with no fixed value, which the caller supplies (D298), and one header whose value the
-   * document fixes.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer The image part lists two content types, so the caller
+   * picks one (D297). The note part has a header with no fixed value, which the caller supplies
+   * (D298), and one header whose value the document fixes.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -1344,6 +2778,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code ApiResponse}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "attachPetImage",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/images",
+      tags = {"pet"},
+      summary = "Upload an image whose content type the caller chooses",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ApiResponse> attachPetImageWithHttpInfo(
       Long petId, AttachPetImageOptions options) {
@@ -1351,6 +2805,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, attachPetImageTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "attachPetImage",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/images",
+      tags = {"pet"},
+      summary = "Upload an image whose content type the caller chooses",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest attachPetImageAsRequest(Long petId, AttachPetImageOptions options) {
     return buildRequest(attachPetImageDescribed(petId, options), null);
@@ -1422,8 +2896,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "attachPetImage",
-        "/pet/{petId}/images",
+        ATTACH_PET_IMAGE_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -1431,6 +2904,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "attachPetImage",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/images",
+      tags = {"pet"},
+      summary = "Upload an image whose content type the caller chooses",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream attachPetImageWithStreamingResponse(Long petId, AttachPetImageOptions options) {
     return java.util.Objects.requireNonNull(
@@ -1440,6 +2933,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Create an adoption request
    *
+   * <p>Tags: adoptions, pet <br>
+   * Security: adoptionAuth (adoptions:write)
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1447,6 +2943,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code Adoption}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "createAdoption",
+      method = "POST",
+      urlTemplate = "/adoptions",
+      tags = {"adoptions", "pet"},
+      summary = "Create an adoption request",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "adoptionAuth",
+              scopes = {"adoptions:write"})
+        })
+      },
+      extensions = {})
   @Override
   public Adoption createAdoption(Adoption adoption) {
     return createAdoption(adoption, null);
@@ -1455,6 +2966,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Create an adoption request
    *
+   * <p>Tags: adoptions, pet <br>
+   * Security: adoptionAuth (adoptions:write)
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1462,13 +2976,32 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code Adoption}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "createAdoption",
+      method = "POST",
+      urlTemplate = "/adoptions",
+      tags = {"adoptions", "pet"},
+      summary = "Create an adoption request",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "adoptionAuth",
+              scopes = {"adoptions:write"})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Adoption> createAdoptionWithHttpInfo(Adoption adoption) {
     return createAdoptionWithHttpInfo(adoption, null);
   }
 
   /**
-   * Create an adoption request Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
+   * Create an adoption request
+   *
+   * <p>Tags: adoptions, pet <br>
+   * Security: adoptionAuth (adoptions:write) Requires the OAuth scopes `adoptions:write` of
+   * `adoptionAuth`.
    *
    * @param adoption (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -1476,6 +3009,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code Adoption}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "createAdoption",
+      method = "POST",
+      urlTemplate = "/adoptions",
+      tags = {"adoptions", "pet"},
+      summary = "Create an adoption request",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "adoptionAuth",
+              scopes = {"adoptions:write"})
+        })
+      },
+      extensions = {})
   @Override
   public Adoption createAdoption(Adoption adoption, @Nullable CreateAdoptionOptions options) {
     return requireBody(createAdoptionWithHttpInfo(adoption, options), "createAdoption");
@@ -1484,12 +3032,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Create an adoption request, with its status code, headers and body.
    *
+   * <p>Tags: adoptions, pet <br>
+   * Security: adoptionAuth (adoptions:write)
+   *
    * @param adoption (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Adoption}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "createAdoption",
+      method = "POST",
+      urlTemplate = "/adoptions",
+      tags = {"adoptions", "pet"},
+      summary = "Create an adoption request",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "adoptionAuth",
+              scopes = {"adoptions:write"})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Adoption> createAdoptionWithHttpInfo(
       Adoption adoption, @Nullable CreateAdoptionOptions options) {
@@ -1497,6 +3063,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, createAdoptionTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "createAdoption",
+      method = "POST",
+      urlTemplate = "/adoptions",
+      tags = {"adoptions", "pet"},
+      summary = "Create an adoption request",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "adoptionAuth",
+              scopes = {"adoptions:write"})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest createAdoptionAsRequest(
       Adoption adoption, @Nullable CreateAdoptionOptions options) {
@@ -1539,8 +3120,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "createAdoption",
-        "/adoptions",
+        CREATE_ADOPTION_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -1548,6 +3128,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "createAdoption",
+      method = "POST",
+      urlTemplate = "/adoptions",
+      tags = {"adoptions", "pet"},
+      summary = "Create an adoption request",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "adoptionAuth",
+              scopes = {"adoptions:write"})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream createAdoptionWithStreamingResponse(
       Adoption adoption, @Nullable CreateAdoptionOptions options) {
@@ -1558,6 +3153,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Deletes a pet
    *
+   * <p>Tags: pet <br>
+   * Security: adminBasic or machineAuth (pets:write)
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1565,6 +3163,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "deletePet",
+      method = "DELETE",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Deletes a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "adminBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "machineAuth",
+              scopes = {"pets:write"})
+        })
+      },
+      extensions = {})
   @Override
   public void deletePet(Long petId) {
     deletePet(petId, null);
@@ -1573,6 +3191,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Deletes a pet
    *
+   * <p>Tags: pet <br>
+   * Security: adminBasic or machineAuth (pets:write)
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1581,13 +3202,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "deletePet",
+      method = "DELETE",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Deletes a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "adminBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "machineAuth",
+              scopes = {"pets:write"})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> deletePetWithHttpInfo(Long petId) {
     return deletePetWithHttpInfo(petId, null);
   }
 
   /**
-   * Deletes a pet Requires the OAuth scopes `pets:write` of `machineAuth`.
+   * Deletes a pet
+   *
+   * <p>Tags: pet <br>
+   * Security: adminBasic or machineAuth (pets:write) Requires the OAuth scopes `pets:write` of
+   * `machineAuth`.
    *
    * @param petId Pet id to delete (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -1595,6 +3240,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "deletePet",
+      method = "DELETE",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Deletes a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "adminBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "machineAuth",
+              scopes = {"pets:write"})
+        })
+      },
+      extensions = {})
   @Override
   public void deletePet(Long petId, @Nullable DeletePetOptions options) {
     deletePetWithHttpInfo(petId, options);
@@ -1603,6 +3268,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Deletes a pet, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: adminBasic or machineAuth (pets:write)
+   *
    * @param petId Pet id to delete (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1610,12 +3278,52 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "deletePet",
+      method = "DELETE",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Deletes a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "adminBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "machineAuth",
+              scopes = {"pets:write"})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> deletePetWithHttpInfo(Long petId, @Nullable DeletePetOptions options) {
     DescribedCall call = deletePetDescribed(petId, options);
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "deletePet",
+      method = "DELETE",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Deletes a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "adminBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "machineAuth",
+              scopes = {"pets:write"})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest deletePetAsRequest(Long petId, @Nullable DeletePetOptions options) {
     return buildRequest(deletePetDescribed(petId, options), null);
@@ -1693,8 +3401,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
             java.util.Map.entry(
                 "400",
                 com.example.petstore.errors.ApiException.describedFactory("Invalid pet value"))),
-        "deletePet",
-        "/pet/{petId}",
+        DELETE_PET_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -1705,6 +3412,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Download a vet document
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1714,6 +3424,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "downloadPetDocument",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/documents/{documentId}",
+      tags = {"pet"},
+      summary = "Download a vet document",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream downloadPetDocument(Long petId, Long documentId) {
     return downloadPetDocument(petId, documentId, null);
@@ -1722,6 +3452,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Download a vet document
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1731,14 +3464,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "downloadPetDocument",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/documents/{documentId}",
+      tags = {"pet"},
+      summary = "Download a vet document",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ByteStream> downloadPetDocumentWithHttpInfo(Long petId, Long documentId) {
     return downloadPetDocumentWithHttpInfo(petId, documentId, null);
   }
 
   /**
-   * Download a vet document Returns the raw document bytes as an octet-stream. The original MIME
-   * type is communicated via the Content-Type response header.
+   * Download a vet document
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns the raw document bytes as an octet-stream.
+   * The original MIME type is communicated via the Content-Type response header.
    *
    * @param petId (required)
    * @param documentId (required)
@@ -1748,6 +3504,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "downloadPetDocument",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/documents/{documentId}",
+      tags = {"pet"},
+      summary = "Download a vet document",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream downloadPetDocument(
       Long petId, Long documentId, @Nullable DownloadPetDocumentOptions options) {
@@ -1756,9 +3532,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Download a vet document, with its status code, headers and body. Returns the raw document bytes
-   * as an octet-stream. The original MIME type is communicated via the Content-Type response
-   * header.
+   * Download a vet document, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns the raw document bytes as an octet-stream.
+   * The original MIME type is communicated via the Content-Type response header.
    *
    * @param petId (required)
    * @param documentId (required)
@@ -1768,6 +3546,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "downloadPetDocument",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/documents/{documentId}",
+      tags = {"pet"},
+      summary = "Download a vet document",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ByteStream> downloadPetDocumentWithHttpInfo(
       Long petId, Long documentId, @Nullable DownloadPetDocumentOptions options) {
@@ -1775,6 +3573,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStream(call);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "downloadPetDocument",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/documents/{documentId}",
+      tags = {"pet"},
+      summary = "Download a vet document",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest downloadPetDocumentAsRequest(
       Long petId, Long documentId, @Nullable DownloadPetDocumentOptions options) {
@@ -1834,8 +3652,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
             java.util.Map.entry(
                 "404",
                 com.example.petstore.errors.ApiException.describedFactory("Document not found"))),
-        "downloadPetDocument",
-        "/pet/{petId}/documents/{documentId}",
+        DOWNLOAD_PET_DOCUMENT_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -1846,6 +3663,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * List pets born on a given date
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1853,6 +3673,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "findPetsBornOn",
+      method = "GET",
+      urlTemplate = "/pet/born-on/{bornOn}",
+      tags = {"pet"},
+      summary = "List pets born on a given date",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public List<Pet> findPetsBornOn(LocalDate bornOn) {
     return findPetsBornOn(bornOn, null);
@@ -1861,6 +3701,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * List pets born on a given date
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1868,6 +3711,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "findPetsBornOn",
+      method = "GET",
+      urlTemplate = "/pet/born-on/{bornOn}",
+      tags = {"pet"},
+      summary = "List pets born on a given date",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<List<Pet>> findPetsBornOnWithHttpInfo(LocalDate bornOn) {
     return findPetsBornOnWithHttpInfo(bornOn, null);
@@ -1876,12 +3739,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * List pets born on a given date
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param bornOn Date of birth to match (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "findPetsBornOn",
+      method = "GET",
+      urlTemplate = "/pet/born-on/{bornOn}",
+      tags = {"pet"},
+      summary = "List pets born on a given date",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public List<Pet> findPetsBornOn(LocalDate bornOn, @Nullable FindPetsBornOnOptions options) {
     return requireBody(findPetsBornOnWithHttpInfo(bornOn, options), "findPetsBornOn");
@@ -1890,12 +3776,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * List pets born on a given date, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param bornOn Date of birth to match (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "findPetsBornOn",
+      method = "GET",
+      urlTemplate = "/pet/born-on/{bornOn}",
+      tags = {"pet"},
+      summary = "List pets born on a given date",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<List<Pet>> findPetsBornOnWithHttpInfo(
       LocalDate bornOn, @Nullable FindPetsBornOnOptions options) {
@@ -1903,6 +3812,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, findPetsBornOnTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "findPetsBornOn",
+      method = "GET",
+      urlTemplate = "/pet/born-on/{bornOn}",
+      tags = {"pet"},
+      summary = "List pets born on a given date",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest findPetsBornOnAsRequest(
       LocalDate bornOn, @Nullable FindPetsBornOnOptions options) {
@@ -1950,8 +3879,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "findPetsBornOn",
-        "/pet/born-on/{bornOn}",
+        FIND_PETS_BORN_ON_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -1959,6 +3887,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "findPetsBornOn",
+      method = "GET",
+      urlTemplate = "/pet/born-on/{bornOn}",
+      tags = {"pet"},
+      summary = "List pets born on a given date",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream findPetsBornOnWithStreamingResponse(
       LocalDate bornOn, @Nullable FindPetsBornOnOptions options) {
@@ -1969,6 +3917,13 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Finds Pets by status
    *
+   * <p>Tags: pet, adoptions <br>
+   * Deprecated: yes <br>
+   * Security: petStoreBasic or petStoreBearer <br>
+   * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog",
+   * x-speakeasy-deprecation-replacement="listPetCatalog",
+   * x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1977,6 +3932,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "findPetsByStatus",
+      method = "GET",
+      urlTemplate = "/pet/findByStatus",
+      tags = {"pet", "adoptions"},
+      summary = "Finds Pets by status",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-speakeasy-deprecation-message",
+            value = "\"Listing by status moved to the paged catalog\""),
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-speakeasy-deprecation-replacement",
+            value = "\"listPetCatalog\""),
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-ms-deprecation",
+            value = "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}")
+      })
   @Override
   public List<Pet> findPetsByStatus() {
     return findPetsByStatus(null);
@@ -1985,6 +3970,13 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Finds Pets by status
    *
+   * <p>Tags: pet, adoptions <br>
+   * Deprecated: yes <br>
+   * Security: petStoreBasic or petStoreBearer <br>
+   * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog",
+   * x-speakeasy-deprecation-replacement="listPetCatalog",
+   * x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -1993,6 +3985,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "findPetsByStatus",
+      method = "GET",
+      urlTemplate = "/pet/findByStatus",
+      tags = {"pet", "adoptions"},
+      summary = "Finds Pets by status",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-speakeasy-deprecation-message",
+            value = "\"Listing by status moved to the paged catalog\""),
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-speakeasy-deprecation-replacement",
+            value = "\"listPetCatalog\""),
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-ms-deprecation",
+            value = "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}")
+      })
   @Override
   public ApiResult<List<Pet>> findPetsByStatusWithHttpInfo() {
     return findPetsByStatusWithHttpInfo(null);
@@ -2000,6 +4022,13 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Finds Pets by status
+   *
+   * <p>Tags: pet, adoptions <br>
+   * Deprecated: yes <br>
+   * Security: petStoreBasic or petStoreBearer <br>
+   * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog",
+   * x-speakeasy-deprecation-replacement="listPetCatalog",
+   * x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2012,6 +4041,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
    */
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "findPetsByStatus",
+      method = "GET",
+      urlTemplate = "/pet/findByStatus",
+      tags = {"pet", "adoptions"},
+      summary = "Finds Pets by status",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-speakeasy-deprecation-message",
+            value = "\"Listing by status moved to the paged catalog\""),
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-speakeasy-deprecation-replacement",
+            value = "\"listPetCatalog\""),
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-ms-deprecation",
+            value = "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}")
+      })
   @Override
   public List<Pet> findPetsByStatus(@Nullable FindPetsByStatusOptions options) {
     return requireBody(findPetsByStatusWithHttpInfo(options), "findPetsByStatus");
@@ -2019,6 +4078,13 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Finds Pets by status, with its status code, headers and body.
+   *
+   * <p>Tags: pet, adoptions <br>
+   * Deprecated: yes <br>
+   * Security: petStoreBasic or petStoreBearer <br>
+   * Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog",
+   * x-speakeasy-deprecation-replacement="listPetCatalog",
+   * x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
    *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2031,6 +4097,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
    */
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "findPetsByStatus",
+      method = "GET",
+      urlTemplate = "/pet/findByStatus",
+      tags = {"pet", "adoptions"},
+      summary = "Finds Pets by status",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-speakeasy-deprecation-message",
+            value = "\"Listing by status moved to the paged catalog\""),
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-speakeasy-deprecation-replacement",
+            value = "\"listPetCatalog\""),
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-ms-deprecation",
+            value = "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}")
+      })
   @Override
   public ApiResult<List<Pet>> findPetsByStatusWithHttpInfo(
       @Nullable FindPetsByStatusOptions options) {
@@ -2039,6 +4135,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "findPetsByStatus",
+      method = "GET",
+      urlTemplate = "/pet/findByStatus",
+      tags = {"pet", "adoptions"},
+      summary = "Finds Pets by status",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-speakeasy-deprecation-message",
+            value = "\"Listing by status moved to the paged catalog\""),
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-speakeasy-deprecation-replacement",
+            value = "\"listPetCatalog\""),
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-ms-deprecation",
+            value = "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}")
+      })
   @Override
   public BuiltRequest findPetsByStatusAsRequest(@Nullable FindPetsByStatusOptions options) {
     return buildRequest(findPetsByStatusDescribed(options), null);
@@ -2111,8 +4237,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
             java.util.Map.entry(
                 "400",
                 com.example.petstore.errors.ApiException.describedFactory("Invalid status value"))),
-        "findPetsByStatus",
-        "/pet/findByStatus",
+        FIND_PETS_BY_STATUS_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -2121,6 +4246,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "findPetsByStatus",
+      method = "GET",
+      urlTemplate = "/pet/findByStatus",
+      tags = {"pet", "adoptions"},
+      summary = "Finds Pets by status",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-speakeasy-deprecation-message",
+            value = "\"Listing by status moved to the paged catalog\""),
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-speakeasy-deprecation-replacement",
+            value = "\"listPetCatalog\""),
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-ms-deprecation",
+            value = "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}")
+      })
   @Override
   public ByteStream findPetsByStatusWithStreamingResponse(
       @Nullable FindPetsByStatusOptions options) {
@@ -2131,12 +4286,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get external pet info
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getExternalPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/external",
+      tags = {"pet"},
+      summary = "Get external pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getExternalPetInfo(Long petId, @Nullable GetExternalPetInfoOptions options) {
     return getExternalPetInfo(petId, null, options);
@@ -2145,12 +4323,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get external pet info, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getExternalPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/external",
+      tags = {"pet"},
+      summary = "Get external pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getExternalPetInfoWithHttpInfo(
       Long petId, @Nullable GetExternalPetInfoOptions options) {
@@ -2160,6 +4361,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get external pet info
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2167,6 +4371,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getExternalPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/external",
+      tags = {"pet"},
+      summary = "Get external pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getExternalPetInfo(Long petId) {
     return getExternalPetInfo(petId, null);
@@ -2175,6 +4399,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get external pet info
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2182,6 +4409,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getExternalPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/external",
+      tags = {"pet"},
+      summary = "Get external pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getExternalPetInfoWithHttpInfo(Long petId) {
     return getExternalPetInfoWithHttpInfo(petId, null);
@@ -2190,6 +4437,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get external pet info
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -2197,6 +4447,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getExternalPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/external",
+      tags = {"pet"},
+      summary = "Get external pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getExternalPetInfo(
       Long petId,
@@ -2209,6 +4479,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get external pet info, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -2216,6 +4489,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getExternalPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/external",
+      tags = {"pet"},
+      summary = "Get external pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getExternalPetInfoWithHttpInfo(
       Long petId,
@@ -2225,6 +4518,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, getExternalPetInfoTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getExternalPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/external",
+      tags = {"pet"},
+      summary = "Get external pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest getExternalPetInfoAsRequest(
       Long petId,
@@ -2282,8 +4595,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "getExternalPetInfo",
-        "/pet/{petId}/external",
+        GET_EXTERNAL_PET_INFO_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -2291,6 +4603,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getExternalPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/external",
+      tags = {"pet"},
+      summary = "Get external pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getExternalPetInfoWithStreamingResponse(
       Long petId,
@@ -2303,12 +4635,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get multi-server pet info
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getMultiServerPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/multi",
+      tags = {"pet"},
+      summary = "Get multi-server pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getMultiServerPetInfo(Long petId, @Nullable GetMultiServerPetInfoOptions options) {
     return getMultiServerPetInfo(petId, null, options);
@@ -2317,12 +4672,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get multi-server pet info, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getMultiServerPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/multi",
+      tags = {"pet"},
+      summary = "Get multi-server pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getMultiServerPetInfoWithHttpInfo(
       Long petId, @Nullable GetMultiServerPetInfoOptions options) {
@@ -2332,6 +4710,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get multi-server pet info
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2339,6 +4720,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getMultiServerPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/multi",
+      tags = {"pet"},
+      summary = "Get multi-server pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getMultiServerPetInfo(Long petId) {
     return getMultiServerPetInfo(petId, null);
@@ -2347,6 +4748,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get multi-server pet info
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2354,6 +4758,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getMultiServerPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/multi",
+      tags = {"pet"},
+      summary = "Get multi-server pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getMultiServerPetInfoWithHttpInfo(Long petId) {
     return getMultiServerPetInfoWithHttpInfo(petId, null);
@@ -2362,6 +4786,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get multi-server pet info
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -2369,6 +4796,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getMultiServerPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/multi",
+      tags = {"pet"},
+      summary = "Get multi-server pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getMultiServerPetInfo(
       Long petId,
@@ -2381,6 +4828,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get multi-server pet info, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -2388,6 +4838,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getMultiServerPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/multi",
+      tags = {"pet"},
+      summary = "Get multi-server pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getMultiServerPetInfoWithHttpInfo(
       Long petId,
@@ -2397,6 +4867,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, getMultiServerPetInfoTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getMultiServerPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/multi",
+      tags = {"pet"},
+      summary = "Get multi-server pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest getMultiServerPetInfoAsRequest(
       Long petId,
@@ -2454,8 +4944,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "getMultiServerPetInfo",
-        "/pet/{petId}/multi",
+        GET_MULTI_SERVER_PET_INFO_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -2463,6 +4952,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getMultiServerPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/multi",
+      tags = {"pet"},
+      summary = "Get multi-server pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getMultiServerPetInfoWithStreamingResponse(
       Long petId,
@@ -2475,6 +4984,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get the pet's profile photo
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2483,6 +4995,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetAvatar",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Get the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetAvatar(Long petId) {
     return getPetAvatar(petId, null);
@@ -2491,6 +5023,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get the pet's profile photo
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2499,13 +5034,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetAvatar",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Get the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ByteStream> getPetAvatarWithHttpInfo(Long petId) {
     return getPetAvatarWithHttpInfo(petId, null);
   }
 
   /**
-   * Get the pet's profile photo Returns the raw image bytes of the pet's current avatar.
+   * Get the pet's profile photo
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns the raw image bytes of the pet's current
+   * avatar.
    *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -2514,14 +5073,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetAvatar",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Get the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetAvatar(Long petId, @Nullable GetPetAvatarOptions options) {
     return requireBody(getPetAvatarWithHttpInfo(petId, options), "getPetAvatar");
   }
 
   /**
-   * Get the pet's profile photo, with its status code, headers and body. Returns the raw image
-   * bytes of the pet's current avatar.
+   * Get the pet's profile photo, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns the raw image bytes of the pet's current
+   * avatar.
    *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -2530,6 +5112,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetAvatar",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Get the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ByteStream> getPetAvatarWithHttpInfo(
       Long petId, @Nullable GetPetAvatarOptions options) {
@@ -2537,6 +5139,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStream(call);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetAvatar",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Get the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest getPetAvatarAsRequest(Long petId, @Nullable GetPetAvatarOptions options) {
     return buildRequest(getPetAvatarDescribed(petId, options), null);
@@ -2584,8 +5206,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "getPetAvatar",
-        "/pet/{petId}/avatar",
+        GET_PET_AVATAR_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -2596,6 +5217,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get the pet's avatar thumbnail as base64
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2604,6 +5228,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetAvatarThumbnail",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/avatar/thumbnail",
+      tags = {"pet"},
+      summary = "Get the pet's avatar thumbnail as base64",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public byte[] getPetAvatarThumbnail(Long petId) {
     return getPetAvatarThumbnail(petId, null);
@@ -2611,6 +5255,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Get the pet's avatar thumbnail as base64
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -2620,13 +5267,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetAvatarThumbnail",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/avatar/thumbnail",
+      tags = {"pet"},
+      summary = "Get the pet's avatar thumbnail as base64",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<byte[]> getPetAvatarThumbnailWithHttpInfo(Long petId) {
     return getPetAvatarThumbnailWithHttpInfo(petId, null);
   }
 
   /**
-   * Get the pet's avatar thumbnail as base64 Returns a compact base64-encoded thumbnail suitable
+   * Get the pet's avatar thumbnail as base64
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns a compact base64-encoded thumbnail suitable
    * for embedding directly in mobile UI without a separate image request.
    *
    * @param petId (required)
@@ -2636,15 +5306,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetAvatarThumbnail",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/avatar/thumbnail",
+      tags = {"pet"},
+      summary = "Get the pet's avatar thumbnail as base64",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public byte[] getPetAvatarThumbnail(Long petId, @Nullable GetPetAvatarThumbnailOptions options) {
     return requireBody(getPetAvatarThumbnailWithHttpInfo(petId, options), "getPetAvatarThumbnail");
   }
 
   /**
-   * Get the pet's avatar thumbnail as base64, with its status code, headers and body. Returns a
-   * compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a
-   * separate image request.
+   * Get the pet's avatar thumbnail as base64, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns a compact base64-encoded thumbnail suitable
+   * for embedding directly in mobile UI without a separate image request.
    *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -2653,6 +5345,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetAvatarThumbnail",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/avatar/thumbnail",
+      tags = {"pet"},
+      summary = "Get the pet's avatar thumbnail as base64",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<byte[]> getPetAvatarThumbnailWithHttpInfo(
       Long petId, @Nullable GetPetAvatarThumbnailOptions options) {
@@ -2660,6 +5372,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, getPetAvatarThumbnailTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetAvatarThumbnail",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/avatar/thumbnail",
+      tags = {"pet"},
+      summary = "Get the pet's avatar thumbnail as base64",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest getPetAvatarThumbnailAsRequest(
       Long petId, @Nullable GetPetAvatarThumbnailOptions options) {
@@ -2709,8 +5441,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "getPetAvatarThumbnail",
-        "/pet/{petId}/avatar/thumbnail",
+        GET_PET_AVATAR_THUMBNAIL_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -2718,6 +5449,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetAvatarThumbnail",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/avatar/thumbnail",
+      tags = {"pet"},
+      summary = "Get the pet's avatar thumbnail as base64",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetAvatarThumbnailWithStreamingResponse(
       Long petId, @Nullable GetPetAvatarThumbnailOptions options) {
@@ -2726,7 +5477,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Find pet by ID Returns a single pet
+   * Find pet by ID
+   *
+   * <p>Tags: pet <br>
+   * Deprecated: yes <br>
+   * Security: petStoreBasic or petStoreBearer Returns a single pet
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
@@ -2743,13 +5498,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @deprecated This operation is deprecated.
    */
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetById",
+      method = "GET",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Find pet by ID",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getPetById(Long petId, @Nullable GetPetByIdOptions options) {
     return getPetById(petId, null, options);
   }
 
   /**
-   * Find pet by ID, with its status code, headers and body. Returns a single pet
+   * Find pet by ID, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Deprecated: yes <br>
+   * Security: petStoreBasic or petStoreBearer Returns a single pet
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
@@ -2766,6 +5545,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @deprecated This operation is deprecated.
    */
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetById",
+      method = "GET",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Find pet by ID",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getPetByIdWithHttpInfo(Long petId, @Nullable GetPetByIdOptions options) {
     return getPetByIdWithHttpInfo(petId, null, options);
@@ -2774,6 +5573,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Find pet by ID
    *
+   * <p>Tags: pet <br>
+   * Deprecated: yes <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2789,6 +5592,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetById",
+      method = "GET",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Find pet by ID",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getPetById(Long petId) {
     return getPetById(petId, null);
@@ -2797,6 +5620,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Find pet by ID
    *
+   * <p>Tags: pet <br>
+   * Deprecated: yes <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -2812,13 +5639,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetById",
+      method = "GET",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Find pet by ID",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getPetByIdWithHttpInfo(Long petId) {
     return getPetByIdWithHttpInfo(petId, null);
   }
 
   /**
-   * Find pet by ID Returns a single pet
+   * Find pet by ID
+   *
+   * <p>Tags: pet <br>
+   * Deprecated: yes <br>
+   * Security: petStoreBasic or petStoreBearer Returns a single pet
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
@@ -2836,6 +5687,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @deprecated This operation is deprecated.
    */
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetById",
+      method = "GET",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Find pet by ID",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getPetById(
       Long petId, @Nullable GetPetByIdServer server, @Nullable GetPetByIdOptions options) {
@@ -2843,7 +5714,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Find pet by ID, with its status code, headers and body. Returns a single pet
+   * Find pet by ID, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Deprecated: yes <br>
+   * Security: petStoreBasic or petStoreBearer Returns a single pet
    *
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads
    *     as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
@@ -2861,6 +5736,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @deprecated This operation is deprecated.
    */
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetById",
+      method = "GET",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Find pet by ID",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getPetByIdWithHttpInfo(
       Long petId, @Nullable GetPetByIdServer server, @Nullable GetPetByIdOptions options) {
@@ -2869,6 +5764,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetById",
+      method = "GET",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Find pet by ID",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest getPetByIdAsRequest(
       Long petId, @Nullable GetPetByIdServer server, @Nullable GetPetByIdOptions options) {
@@ -2927,8 +5842,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 com.example.petstore.errors.ApiException.describedFactory("Invalid ID supplied")),
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "getPetById",
-        "/pet/{petId}",
+        GET_PET_BY_ID_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -2937,6 +5851,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   @Deprecated
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetById",
+      method = "GET",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Find pet by ID",
+      deprecated = true,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetByIdWithStreamingResponse(
       Long petId, @Nullable GetPetByIdServer server, @Nullable GetPetByIdOptions options) {
@@ -2947,12 +5881,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Look up a pet by name (simple string path param + required query)
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param name (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetByName",
+      method = "GET",
+      urlTemplate = "/pet/byName/{name}",
+      tags = {"pet"},
+      summary = "Look up a pet by name (simple string path param + required query)",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getPetByName(String name, GetPetByNameOptions options) {
     return requireBody(getPetByNameWithHttpInfo(name, options), "getPetByName");
@@ -2962,18 +5919,61 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Look up a pet by name (simple string path param + required query), with its status code,
    * headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param name (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetByName",
+      method = "GET",
+      urlTemplate = "/pet/byName/{name}",
+      tags = {"pet"},
+      summary = "Look up a pet by name (simple string path param + required query)",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getPetByNameWithHttpInfo(String name, GetPetByNameOptions options) {
     DescribedCall call = getPetByNameDescribed(name, options);
     return invokeForResult(call, getPetByNameTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetByName",
+      method = "GET",
+      urlTemplate = "/pet/byName/{name}",
+      tags = {"pet"},
+      summary = "Look up a pet by name (simple string path param + required query)",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest getPetByNameAsRequest(String name, GetPetByNameOptions options) {
     return buildRequest(getPetByNameDescribed(name, options), null);
@@ -3052,8 +6052,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "getPetByName",
-        "/pet/byName/{name}",
+        GET_PET_BY_NAME_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -3061,6 +6060,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetByName",
+      method = "GET",
+      urlTemplate = "/pet/byName/{name}",
+      tags = {"pet"},
+      summary = "Look up a pet by name (simple string path param + required query)",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetByNameWithStreamingResponse(String name, GetPetByNameOptions options) {
     return java.util.Objects.requireNonNull(
@@ -3070,11 +6089,34 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Look up a pet by note (required query parameters whose value may be null)
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetByNote",
+      method = "GET",
+      urlTemplate = "/pet/byNote",
+      tags = {"pet"},
+      summary = "Look up a pet by note (required query parameters whose value may be null)",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getPetByNote(GetPetByNoteOptions options) {
     return requireBody(getPetByNoteWithHttpInfo(options), "getPetByNote");
@@ -3084,17 +6126,60 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Look up a pet by note (required query parameters whose value may be null), with its status
    * code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetByNote",
+      method = "GET",
+      urlTemplate = "/pet/byNote",
+      tags = {"pet"},
+      summary = "Look up a pet by note (required query parameters whose value may be null)",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getPetByNoteWithHttpInfo(GetPetByNoteOptions options) {
     DescribedCall call = getPetByNoteDescribed(options);
     return invokeForResult(call, getPetByNoteTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetByNote",
+      method = "GET",
+      urlTemplate = "/pet/byNote",
+      tags = {"pet"},
+      summary = "Look up a pet by note (required query parameters whose value may be null)",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest getPetByNoteAsRequest(GetPetByNoteOptions options) {
     return buildRequest(getPetByNoteDescribed(options), null);
@@ -3158,8 +6243,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "getPetByNote",
-        "/pet/byNote",
+        GET_PET_BY_NOTE_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -3167,6 +6251,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetByNote",
+      method = "GET",
+      urlTemplate = "/pet/byNote",
+      tags = {"pet"},
+      summary = "Look up a pet by note (required query parameters whose value may be null)",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetByNoteWithStreamingResponse(GetPetByNoteOptions options) {
     return java.util.Objects.requireNonNull(invokeForStream(getPetByNoteDescribed(options)).data());
@@ -3175,6 +6279,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get the pet's passport
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer <br>
+   * Extensions: x-fern-availability="beta"
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3183,6 +6291,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPassport",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/passport",
+      tags = {"pet"},
+      summary = "Get the pet's passport",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-availability",
+            value = "\"beta\"")
+      })
   @Override
   public PetPassport getPetPassport(Long petId) {
     return getPetPassport(petId, null);
@@ -3191,6 +6323,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get the pet's passport
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer <br>
+   * Extensions: x-fern-availability="beta"
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3199,16 +6335,44 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPassport",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/passport",
+      tags = {"pet"},
+      summary = "Get the pet's passport",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-availability",
+            value = "\"beta\"")
+      })
   @Override
   public ApiResult<PetPassport> getPetPassportWithHttpInfo(Long petId) {
     return getPetPassportWithHttpInfo(petId, null);
   }
 
   /**
-   * Get the pet's passport Returns a single JSON document combining the pet's profile with an
-   * embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile
-   * clients that prefer a single-request workflow. Pre-release (beta): this operation can change or
-   * be removed without notice.
+   * Get the pet's passport
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer <br>
+   * Extensions: x-fern-availability="beta" Returns a single JSON document combining the pet's
+   * profile with an embedded base64 thumbnail and base64-encoded scans of each passport page,
+   * suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this
+   * operation can change or be removed without notice.
    *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -3217,16 +6381,44 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPassport",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/passport",
+      tags = {"pet"},
+      summary = "Get the pet's passport",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-availability",
+            value = "\"beta\"")
+      })
   @Override
   public PetPassport getPetPassport(Long petId, @Nullable GetPetPassportOptions options) {
     return requireBody(getPetPassportWithHttpInfo(petId, options), "getPetPassport");
   }
 
   /**
-   * Get the pet's passport, with its status code, headers and body. Returns a single JSON document
-   * combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each
-   * passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release
-   * (beta): this operation can change or be removed without notice.
+   * Get the pet's passport, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer <br>
+   * Extensions: x-fern-availability="beta" Returns a single JSON document combining the pet's
+   * profile with an embedded base64 thumbnail and base64-encoded scans of each passport page,
+   * suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this
+   * operation can change or be removed without notice.
    *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -3235,6 +6427,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPassport",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/passport",
+      tags = {"pet"},
+      summary = "Get the pet's passport",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-availability",
+            value = "\"beta\"")
+      })
   @Override
   public ApiResult<PetPassport> getPetPassportWithHttpInfo(
       Long petId, @Nullable GetPetPassportOptions options) {
@@ -3242,6 +6458,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, getPetPassportTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPassport",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/passport",
+      tags = {"pet"},
+      summary = "Get the pet's passport",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-availability",
+            value = "\"beta\"")
+      })
   @Override
   public BuiltRequest getPetPassportAsRequest(Long petId, @Nullable GetPetPassportOptions options) {
     return buildRequest(getPetPassportDescribed(petId, options), null);
@@ -3290,8 +6530,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "getPetPassport",
-        "/pet/{petId}/passport",
+        GET_PET_PASSPORT_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -3299,6 +6538,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPassport",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/passport",
+      tags = {"pet"},
+      summary = "Get the pet's passport",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-availability",
+            value = "\"beta\"")
+      })
   @Override
   public ByteStream getPetPassportWithStreamingResponse(
       Long petId, @Nullable GetPetPassportOptions options) {
@@ -3309,6 +6572,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get a photo or its metadata
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3318,6 +6584,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetPhoto(Long petId, Long photoId) {
     return getPetPhoto(petId, photoId, null);
@@ -3326,6 +6612,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get a photo or its metadata
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3335,14 +6624,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ByteStream> getPetPhotoWithHttpInfo(Long petId, Long photoId) {
     return getPetPhotoWithHttpInfo(petId, photoId, null);
   }
 
   /**
-   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
-   * Accept header sent by the client.
+   * Get a photo or its metadata
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns the raw image bytes or JSON metadata
+   * depending on the Accept header sent by the client.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -3352,14 +6664,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetPhoto(Long petId, Long photoId, @Nullable GetPetPhotoOptions options) {
     return requireBody(getPetPhotoWithHttpInfo(petId, photoId, options), "getPetPhoto");
   }
 
   /**
-   * Get a photo or its metadata, with its status code, headers and body. Returns the raw image
-   * bytes or JSON metadata depending on the Accept header sent by the client.
+   * Get a photo or its metadata, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns the raw image bytes or JSON metadata
+   * depending on the Accept header sent by the client.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -3369,6 +6704,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ByteStream> getPetPhotoWithHttpInfo(
       Long petId, Long photoId, @Nullable GetPetPhotoOptions options) {
@@ -3376,6 +6731,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStream(call);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest getPetPhotoAsRequest(
       Long petId, Long photoId, @Nullable GetPetPhotoOptions options) {
@@ -3435,8 +6810,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
             java.util.Map.entry(
                 "404",
                 com.example.petstore.errors.ApiException.describedFactory("Photo not found"))),
-        "getPetPhoto",
-        "/pet/{petId}/photos/{photoId}",
+        GET_PET_PHOTO_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -3447,6 +6821,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get a photo or its metadata
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3456,6 +6833,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto_jpeg",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetPhotoJpeg(Long petId, Long photoId) {
     return getPetPhotoJpeg(petId, photoId, null);
@@ -3464,6 +6861,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get a photo or its metadata
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3473,14 +6873,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto_jpeg",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ByteStream> getPetPhotoJpegWithHttpInfo(Long petId, Long photoId) {
     return getPetPhotoJpegWithHttpInfo(petId, photoId, null);
   }
 
   /**
-   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
-   * Accept header sent by the client.
+   * Get a photo or its metadata
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns the raw image bytes or JSON metadata
+   * depending on the Accept header sent by the client.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -3490,6 +6913,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto_jpeg",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetPhotoJpeg(
       Long petId, Long photoId, @Nullable GetPetPhotoJpegOptions options) {
@@ -3497,8 +6940,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get a photo or its metadata, with its status code, headers and body. Returns the raw image
-   * bytes or JSON metadata depending on the Accept header sent by the client.
+   * Get a photo or its metadata, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns the raw image bytes or JSON metadata
+   * depending on the Accept header sent by the client.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -3508,6 +6954,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto_jpeg",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ByteStream> getPetPhotoJpegWithHttpInfo(
       Long petId, Long photoId, @Nullable GetPetPhotoJpegOptions options) {
@@ -3515,6 +6981,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStream(call);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto_jpeg",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest getPetPhotoJpegAsRequest(
       Long petId, Long photoId, @Nullable GetPetPhotoJpegOptions options) {
@@ -3574,8 +7060,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
             java.util.Map.entry(
                 "404",
                 com.example.petstore.errors.ApiException.describedFactory("Photo not found"))),
-        "getPetPhoto_jpeg",
-        "/pet/{petId}/photos/{photoId}",
+        GET_PET_PHOTO_JPEG_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -3586,6 +7071,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get a photo or its metadata
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3595,6 +7083,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto_png",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetPhotoPng(Long petId, Long photoId) {
     return getPetPhotoPng(petId, photoId, null);
@@ -3603,6 +7111,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get a photo or its metadata
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3612,14 +7123,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto_png",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ByteStream> getPetPhotoPngWithHttpInfo(Long petId, Long photoId) {
     return getPetPhotoPngWithHttpInfo(petId, photoId, null);
   }
 
   /**
-   * Get a photo or its metadata Returns the raw image bytes or JSON metadata depending on the
-   * Accept header sent by the client.
+   * Get a photo or its metadata
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns the raw image bytes or JSON metadata
+   * depending on the Accept header sent by the client.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -3629,6 +7163,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto_png",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetPhotoPng(
       Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options) {
@@ -3636,8 +7190,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get a photo or its metadata, with its status code, headers and body. Returns the raw image
-   * bytes or JSON metadata depending on the Accept header sent by the client.
+   * Get a photo or its metadata, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns the raw image bytes or JSON metadata
+   * depending on the Accept header sent by the client.
    *
    * @param petId (required)
    * @param photoId (required)
@@ -3647,6 +7204,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto_png",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ByteStream> getPetPhotoPngWithHttpInfo(
       Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options) {
@@ -3654,6 +7231,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStream(call);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetPhoto_png",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/photos/{photoId}",
+      tags = {"pet"},
+      summary = "Get a photo or its metadata",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest getPetPhotoPngAsRequest(
       Long petId, Long photoId, @Nullable GetPetPhotoPngOptions options) {
@@ -3713,8 +7310,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
             java.util.Map.entry(
                 "404",
                 com.example.petstore.errors.ApiException.describedFactory("Photo not found"))),
-        "getPetPhoto_png",
-        "/pet/{petId}/photos/{photoId}",
+        GET_PET_PHOTO_PNG_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -3723,8 +7319,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Get a {@literal <}plain{@literal >} "text" summary {@literal &} it's short Returns '''plain'''
-   * text for /pets/#{id} and {@literal <}b{@literal >} {@literal &} "c" it's done
+   * Get a {@literal <}plain{@literal >} "text" summary {@literal &} it's short
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns '''plain''' text for /pets/#{id} and
+   * {@literal <}b{@literal >} {@literal &} "c" it's done
    *
    * <p>Response 200 example: Example {@code hello}
    *
@@ -3736,6 +7335,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetSummary",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/summary/{asOf}",
+      tags = {"pet"},
+      summary = "Get a <plain> \"text\" summary & it's short",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public String getPetSummary(Long petId, LocalDate asOf, GetPetSummaryOptions options) {
     return requireBody(getPetSummaryWithHttpInfo(petId, asOf, options), "getPetSummary");
@@ -3743,8 +7362,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Get a {@literal <}plain{@literal >} "text" summary {@literal &} it's short, with its status
-   * code, headers and body. Returns '''plain''' text for /pets/#{id} and {@literal <}b{@literal >}
-   * {@literal &} "c" it's done
+   * code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Returns '''plain''' text for /pets/#{id} and
+   * {@literal <}b{@literal >} {@literal &} "c" it's done
    *
    * <p>Response 200 example: Example {@code hello}
    *
@@ -3756,6 +7378,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetSummary",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/summary/{asOf}",
+      tags = {"pet"},
+      summary = "Get a <plain> \"text\" summary & it's short",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<String> getPetSummaryWithHttpInfo(
       Long petId, LocalDate asOf, GetPetSummaryOptions options) {
@@ -3763,6 +7405,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, getPetSummaryTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetSummary",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/summary/{asOf}",
+      tags = {"pet"},
+      summary = "Get a <plain> \"text\" summary & it's short",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest getPetSummaryAsRequest(
       Long petId, LocalDate asOf, GetPetSummaryOptions options) {
@@ -3861,8 +7523,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "getPetSummary",
-        "/pet/{petId}/summary/{asOf}",
+        GET_PET_SUMMARY_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -3870,6 +7531,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetSummary",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/summary/{asOf}",
+      tags = {"pet"},
+      summary = "Get a <plain> \"text\" summary & it's short",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetSummaryWithStreamingResponse(
       Long petId, LocalDate asOf, GetPetSummaryOptions options) {
@@ -3880,6 +7561,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get a tag for a pet
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3888,6 +7572,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetTag",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/tag/{tagName}",
+      tags = {"pet"},
+      summary = "Get a tag for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getPetTag(Long petId, String tagName) {
     return getPetTag(petId, tagName, null);
@@ -3896,6 +7600,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get a tag for a pet
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -3904,6 +7611,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetTag",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/tag/{tagName}",
+      tags = {"pet"},
+      summary = "Get a tag for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getPetTagWithHttpInfo(Long petId, String tagName) {
     return getPetTagWithHttpInfo(petId, tagName, null);
@@ -3912,6 +7639,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get a tag for a pet
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param tagName (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -3919,6 +7649,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetTag",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/tag/{tagName}",
+      tags = {"pet"},
+      summary = "Get a tag for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getPetTag(Long petId, String tagName, @Nullable GetPetTagOptions options) {
     return requireBody(getPetTagWithHttpInfo(petId, tagName, options), "getPetTag");
@@ -3927,6 +7677,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get a tag for a pet, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param tagName (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -3934,6 +7687,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetTag",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/tag/{tagName}",
+      tags = {"pet"},
+      summary = "Get a tag for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getPetTagWithHttpInfo(
       Long petId, String tagName, @Nullable GetPetTagOptions options) {
@@ -3941,6 +7714,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, getPetTagTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetTag",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/tag/{tagName}",
+      tags = {"pet"},
+      summary = "Get a tag for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest getPetTagAsRequest(
       Long petId, String tagName, @Nullable GetPetTagOptions options) {
@@ -4077,8 +7870,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "getPetTag",
-        "/pet/{petId}/tag/{tagName}",
+        GET_PET_TAG_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -4086,6 +7878,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getPetTag",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/tag/{tagName}",
+      tags = {"pet"},
+      summary = "Get a tag for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getPetTagWithStreamingResponse(
       Long petId, String tagName, @Nullable GetPetTagOptions options) {
@@ -4096,12 +7908,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get staging pet info
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getStagingPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/staging",
+      tags = {"pet"},
+      summary = "Get staging pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getStagingPetInfo(Long petId, @Nullable GetStagingPetInfoOptions options) {
     return getStagingPetInfo(petId, null, options);
@@ -4110,12 +7945,35 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get staging pet info, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getStagingPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/staging",
+      tags = {"pet"},
+      summary = "Get staging pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getStagingPetInfoWithHttpInfo(
       Long petId, @Nullable GetStagingPetInfoOptions options) {
@@ -4125,6 +7983,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get staging pet info
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -4132,6 +7993,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getStagingPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/staging",
+      tags = {"pet"},
+      summary = "Get staging pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getStagingPetInfo(Long petId) {
     return getStagingPetInfo(petId, null);
@@ -4140,6 +8021,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get staging pet info
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -4147,6 +8031,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getStagingPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/staging",
+      tags = {"pet"},
+      summary = "Get staging pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getStagingPetInfoWithHttpInfo(Long petId) {
     return getStagingPetInfoWithHttpInfo(petId, null);
@@ -4155,6 +8059,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get staging pet info
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -4162,6 +8069,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getStagingPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/staging",
+      tags = {"pet"},
+      summary = "Get staging pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet getStagingPetInfo(
       Long petId,
@@ -4173,6 +8100,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Get staging pet info, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
@@ -4180,6 +8110,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping {@code Pet}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "getStagingPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/staging",
+      tags = {"pet"},
+      summary = "Get staging pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> getStagingPetInfoWithHttpInfo(
       Long petId,
@@ -4189,6 +8139,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, getStagingPetInfoTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getStagingPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/staging",
+      tags = {"pet"},
+      summary = "Get staging pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest getStagingPetInfoAsRequest(
       Long petId,
@@ -4246,8 +8216,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "getStagingPetInfo",
-        "/pet/{petId}/staging",
+        GET_STAGING_PET_INFO_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -4255,6 +8224,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "getStagingPetInfo",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/staging",
+      tags = {"pet"},
+      summary = "Get staging pet info",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream getStagingPetInfoWithStreamingResponse(
       Long petId,
@@ -4267,12 +8256,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists archived pets; it looks paged, and the generator option says it is not
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetArchivePage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetArchive",
+      method = "GET",
+      urlTemplate = "/pet/archive",
+      tags = {"pet"},
+      summary = "Lists archived pets; it looks paged, and the generator option says it is not",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetArchivePage listPetArchive() {
     return listPetArchive(null);
@@ -4281,12 +8288,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists archived pets; it looks paged, and the generator option says it is not
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetArchivePage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetArchive",
+      method = "GET",
+      urlTemplate = "/pet/archive",
+      tags = {"pet"},
+      summary = "Lists archived pets; it looks paged, and the generator option says it is not",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetArchivePage> listPetArchiveWithHttpInfo() {
     return listPetArchiveWithHttpInfo(null);
@@ -4295,11 +8320,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists archived pets; it looks paged, and the generator option says it is not
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code PetArchivePage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetArchive",
+      method = "GET",
+      urlTemplate = "/pet/archive",
+      tags = {"pet"},
+      summary = "Lists archived pets; it looks paged, and the generator option says it is not",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetArchivePage listPetArchive(@Nullable ListPetArchiveOptions options) {
     return requireBody(listPetArchiveWithHttpInfo(options), "listPetArchive");
@@ -4309,11 +8352,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists archived pets; it looks paged, and the generator option says it is not, with its status
    * code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code PetArchivePage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetArchive",
+      method = "GET",
+      urlTemplate = "/pet/archive",
+      tags = {"pet"},
+      summary = "Lists archived pets; it looks paged, and the generator option says it is not",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetArchivePage> listPetArchiveWithHttpInfo(
       @Nullable ListPetArchiveOptions options) {
@@ -4321,6 +8382,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, listPetArchiveTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetArchive",
+      method = "GET",
+      urlTemplate = "/pet/archive",
+      tags = {"pet"},
+      summary = "Lists archived pets; it looks paged, and the generator option says it is not",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest listPetArchiveAsRequest(@Nullable ListPetArchiveOptions options) {
     return buildRequest(listPetArchiveDescribed(options), null);
@@ -4364,8 +8440,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "listPetArchive",
-        "/pet/archive",
+        LIST_PET_ARCHIVE_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -4373,6 +8448,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetArchive",
+      method = "GET",
+      urlTemplate = "/pet/archive",
+      tags = {"pet"},
+      summary = "Lists archived pets; it looks paged, and the generator option says it is not",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream listPetArchiveWithStreamingResponse(@Nullable ListPetArchiveOptions options) {
     return java.util.Objects.requireNonNull(
@@ -4382,12 +8472,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists the pet catalog one page at a time with a next-cursor token
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetCatalogPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetCatalog",
+      method = "GET",
+      urlTemplate = "/pet/catalog",
+      tags = {"pet"},
+      summary = "Lists the pet catalog one page at a time with a next-cursor token",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetCatalogPage listPetCatalog() {
     return listPetCatalog(null);
@@ -4396,12 +8504,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists the pet catalog one page at a time with a next-cursor token
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetCatalogPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetCatalog",
+      method = "GET",
+      urlTemplate = "/pet/catalog",
+      tags = {"pet"},
+      summary = "Lists the pet catalog one page at a time with a next-cursor token",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetCatalogPage> listPetCatalogWithHttpInfo() {
     return listPetCatalogWithHttpInfo(null);
@@ -4410,11 +8536,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists the pet catalog one page at a time with a next-cursor token
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code PetCatalogPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetCatalog",
+      method = "GET",
+      urlTemplate = "/pet/catalog",
+      tags = {"pet"},
+      summary = "Lists the pet catalog one page at a time with a next-cursor token",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetCatalogPage listPetCatalog(@Nullable ListPetCatalogOptions options) {
     return requireBody(listPetCatalogWithHttpInfo(options), "listPetCatalog");
@@ -4424,11 +8568,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists the pet catalog one page at a time with a next-cursor token, with its status code,
    * headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code PetCatalogPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetCatalog",
+      method = "GET",
+      urlTemplate = "/pet/catalog",
+      tags = {"pet"},
+      summary = "Lists the pet catalog one page at a time with a next-cursor token",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetCatalogPage> listPetCatalogWithHttpInfo(
       @Nullable ListPetCatalogOptions options) {
@@ -4436,6 +8598,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, listPetCatalogTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetCatalog",
+      method = "GET",
+      urlTemplate = "/pet/catalog",
+      tags = {"pet"},
+      summary = "Lists the pet catalog one page at a time with a next-cursor token",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest listPetCatalogAsRequest(@Nullable ListPetCatalogOptions options) {
     return buildRequest(listPetCatalogDescribed(options), null);
@@ -4495,8 +8672,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "listPetCatalog",
-        "/pet/catalog",
+        LIST_PET_CATALOG_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -4504,6 +8680,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetCatalog",
+      method = "GET",
+      urlTemplate = "/pet/catalog",
+      tags = {"pet"},
+      summary = "Lists the pet catalog one page at a time with a next-cursor token",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream listPetCatalogWithStreamingResponse(@Nullable ListPetCatalogOptions options) {
     return java.util.Objects.requireNonNull(
@@ -4512,6 +8703,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists the pet catalog one page at a time with a next-cursor token
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
    *
    * <p>Returns the items as a lazy {@link Paginator}: no request is sent until you first read an
    * item or a page, and each next page is requested only when you ask for more. Every page is an
@@ -4523,6 +8717,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetCatalog",
+      method = "GET",
+      urlTemplate = "/pet/catalog",
+      tags = {"pet"},
+      summary = "Lists the pet catalog one page at a time with a next-cursor token",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<Pet, String> listPetCatalogPages(@Nullable ListPetCatalogOptions options) {
     final ListPetCatalogOptions pageOptions =
@@ -4547,11 +8756,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists the pet catalog one page at a time with a next-cursor token
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; the list starts at
    * its beginning and the client's configured settings apply.
    *
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetCatalog",
+      method = "GET",
+      urlTemplate = "/pet/catalog",
+      tags = {"pet"},
+      summary = "Lists the pet catalog one page at a time with a next-cursor token",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<Pet, String> listPetCatalogPages() {
     return listPetCatalogPages(null);
@@ -4560,12 +8787,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pet events; only the generator option says it is paged
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetEventPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetEvents",
+      method = "GET",
+      urlTemplate = "/pet/events",
+      tags = {"pet"},
+      summary = "Lists pet events; only the generator option says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetEventPage listPetEvents() {
     return listPetEvents(null);
@@ -4574,12 +8819,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pet events; only the generator option says it is paged
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetEventPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetEvents",
+      method = "GET",
+      urlTemplate = "/pet/events",
+      tags = {"pet"},
+      summary = "Lists pet events; only the generator option says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetEventPage> listPetEventsWithHttpInfo() {
     return listPetEventsWithHttpInfo(null);
@@ -4588,11 +8851,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pet events; only the generator option says it is paged
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code PetEventPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetEvents",
+      method = "GET",
+      urlTemplate = "/pet/events",
+      tags = {"pet"},
+      summary = "Lists pet events; only the generator option says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetEventPage listPetEvents(@Nullable ListPetEventsOptions options) {
     return requireBody(listPetEventsWithHttpInfo(options), "listPetEvents");
@@ -4602,17 +8883,50 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pet events; only the generator option says it is paged, with its status code, headers and
    * body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code PetEventPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetEvents",
+      method = "GET",
+      urlTemplate = "/pet/events",
+      tags = {"pet"},
+      summary = "Lists pet events; only the generator option says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetEventPage> listPetEventsWithHttpInfo(@Nullable ListPetEventsOptions options) {
     DescribedCall call = listPetEventsDescribed(options);
     return invokeForResult(call, listPetEventsTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetEvents",
+      method = "GET",
+      urlTemplate = "/pet/events",
+      tags = {"pet"},
+      summary = "Lists pet events; only the generator option says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest listPetEventsAsRequest(@Nullable ListPetEventsOptions options) {
     return buildRequest(listPetEventsDescribed(options), null);
@@ -4656,8 +8970,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "listPetEvents",
-        "/pet/events",
+        LIST_PET_EVENTS_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -4665,6 +8978,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetEvents",
+      method = "GET",
+      urlTemplate = "/pet/events",
+      tags = {"pet"},
+      summary = "Lists pet events; only the generator option says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream listPetEventsWithStreamingResponse(@Nullable ListPetEventsOptions options) {
     return java.util.Objects.requireNonNull(
@@ -4673,6 +9001,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists pet events; only the generator option says it is paged
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
    *
    * <p>Returns the items as a lazy {@link Paginator}: no request is sent until you first read an
    * item or a page, and each next page is requested only when you ask for more. Every page is an
@@ -4684,6 +9015,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetEvents",
+      method = "GET",
+      urlTemplate = "/pet/events",
+      tags = {"pet"},
+      summary = "Lists pet events; only the generator option says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<String, String> listPetEventsPages(@Nullable ListPetEventsOptions options) {
     final ListPetEventsOptions pageOptions =
@@ -4708,11 +9054,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pet events; only the generator option says it is paged
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; the list starts at
    * its beginning and the client's configured settings apply.
    *
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetEvents",
+      method = "GET",
+      urlTemplate = "/pet/events",
+      tags = {"pet"},
+      summary = "Lists pet events; only the generator option says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<String, String> listPetEventsPages() {
     return listPetEventsPages(null);
@@ -4721,12 +9085,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists the pet feed one page at a time with a Link header
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetFeed",
+      method = "GET",
+      urlTemplate = "/pet/feed",
+      tags = {"pet"},
+      summary = "Lists the pet feed one page at a time with a Link header",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public List<Pet> listPetFeed() {
     return listPetFeed(null);
@@ -4735,12 +9117,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists the pet feed one page at a time with a Link header
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetFeed",
+      method = "GET",
+      urlTemplate = "/pet/feed",
+      tags = {"pet"},
+      summary = "Lists the pet feed one page at a time with a Link header",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<List<Pet>> listPetFeedWithHttpInfo() {
     return listPetFeedWithHttpInfo(null);
@@ -4749,11 +9149,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists the pet feed one page at a time with a Link header
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetFeed",
+      method = "GET",
+      urlTemplate = "/pet/feed",
+      tags = {"pet"},
+      summary = "Lists the pet feed one page at a time with a Link header",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public List<Pet> listPetFeed(@Nullable ListPetFeedOptions options) {
     return requireBody(listPetFeedWithHttpInfo(options), "listPetFeed");
@@ -4763,11 +9181,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists the pet feed one page at a time with a Link header, with its status code, headers and
    * body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code List<Pet>}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetFeed",
+      method = "GET",
+      urlTemplate = "/pet/feed",
+      tags = {"pet"},
+      summary = "Lists the pet feed one page at a time with a Link header",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<List<Pet>> listPetFeedWithHttpInfo(@Nullable ListPetFeedOptions options) {
     return listPetFeedPage(options, null);
@@ -4781,6 +9217,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, listPetFeedTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetFeed",
+      method = "GET",
+      urlTemplate = "/pet/feed",
+      tags = {"pet"},
+      summary = "Lists the pet feed one page at a time with a Link header",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest listPetFeedAsRequest(@Nullable ListPetFeedOptions options) {
     return buildRequest(listPetFeedDescribed(options), null);
@@ -4824,8 +9275,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "listPetFeed",
-        "/pet/feed",
+        LIST_PET_FEED_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -4833,6 +9283,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetFeed",
+      method = "GET",
+      urlTemplate = "/pet/feed",
+      tags = {"pet"},
+      summary = "Lists the pet feed one page at a time with a Link header",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream listPetFeedWithStreamingResponse(@Nullable ListPetFeedOptions options) {
     return java.util.Objects.requireNonNull(invokeForStream(listPetFeedDescribed(options)).data());
@@ -4840,6 +9305,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists the pet feed one page at a time with a Link header
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
    *
    * <p>Returns the items as a lazy {@link Paginator}: no request is sent until you first read an
    * item or a page, and each next page is requested only when you ask for more. Every page is an
@@ -4851,6 +9319,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetFeed",
+      method = "GET",
+      urlTemplate = "/pet/feed",
+      tags = {"pet"},
+      summary = "Lists the pet feed one page at a time with a Link header",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<Pet, Void> listPetFeedPages(@Nullable ListPetFeedOptions options) {
     final ListPetFeedOptions pageOptions =
@@ -4865,11 +9348,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists the pet feed one page at a time with a Link header
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; the list starts at
    * its beginning and the client's configured settings apply.
    *
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetFeed",
+      method = "GET",
+      urlTemplate = "/pet/feed",
+      tags = {"pet"},
+      summary = "Lists the pet feed one page at a time with a Link header",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<Pet, Void> listPetFeedPages() {
     return listPetFeedPages(null);
@@ -4878,12 +9379,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Finds pets and their owners; two lists make it ambiguous, so it is not paged
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetMatchPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetMatches",
+      method = "GET",
+      urlTemplate = "/pet/matches",
+      tags = {"pet"},
+      summary = "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetMatchPage listPetMatches() {
     return listPetMatches(null);
@@ -4892,12 +9411,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Finds pets and their owners; two lists make it ambiguous, so it is not paged
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetMatchPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetMatches",
+      method = "GET",
+      urlTemplate = "/pet/matches",
+      tags = {"pet"},
+      summary = "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetMatchPage> listPetMatchesWithHttpInfo() {
     return listPetMatchesWithHttpInfo(null);
@@ -4906,11 +9443,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Finds pets and their owners; two lists make it ambiguous, so it is not paged
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code PetMatchPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetMatches",
+      method = "GET",
+      urlTemplate = "/pet/matches",
+      tags = {"pet"},
+      summary = "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetMatchPage listPetMatches(@Nullable ListPetMatchesOptions options) {
     return requireBody(listPetMatchesWithHttpInfo(options), "listPetMatches");
@@ -4920,11 +9475,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status
    * code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code PetMatchPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetMatches",
+      method = "GET",
+      urlTemplate = "/pet/matches",
+      tags = {"pet"},
+      summary = "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetMatchPage> listPetMatchesWithHttpInfo(
       @Nullable ListPetMatchesOptions options) {
@@ -4932,6 +9505,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, listPetMatchesTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetMatches",
+      method = "GET",
+      urlTemplate = "/pet/matches",
+      tags = {"pet"},
+      summary = "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest listPetMatchesAsRequest(@Nullable ListPetMatchesOptions options) {
     return buildRequest(listPetMatchesDescribed(options), null);
@@ -4975,8 +9563,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "listPetMatches",
-        "/pet/matches",
+        LIST_PET_MATCHES_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -4984,6 +9571,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetMatches",
+      method = "GET",
+      urlTemplate = "/pet/matches",
+      tags = {"pet"},
+      summary = "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream listPetMatchesWithStreamingResponse(@Nullable ListPetMatchesOptions options) {
     return java.util.Objects.requireNonNull(
@@ -4993,12 +9595,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets with the URL of the next page in the body
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetNextUrlPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNextUrl",
+      method = "GET",
+      urlTemplate = "/pet/next",
+      tags = {"pet"},
+      summary = "Lists pets with the URL of the next page in the body",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetNextUrlPage listPetNextUrl() {
     return listPetNextUrl(null);
@@ -5007,12 +9627,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets with the URL of the next page in the body
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetNextUrlPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNextUrl",
+      method = "GET",
+      urlTemplate = "/pet/next",
+      tags = {"pet"},
+      summary = "Lists pets with the URL of the next page in the body",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetNextUrlPage> listPetNextUrlWithHttpInfo() {
     return listPetNextUrlWithHttpInfo(null);
@@ -5021,11 +9659,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets with the URL of the next page in the body
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code PetNextUrlPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNextUrl",
+      method = "GET",
+      urlTemplate = "/pet/next",
+      tags = {"pet"},
+      summary = "Lists pets with the URL of the next page in the body",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetNextUrlPage listPetNextUrl(@Nullable ListPetNextUrlOptions options) {
     return requireBody(listPetNextUrlWithHttpInfo(options), "listPetNextUrl");
@@ -5034,11 +9690,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets with the URL of the next page in the body, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code PetNextUrlPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNextUrl",
+      method = "GET",
+      urlTemplate = "/pet/next",
+      tags = {"pet"},
+      summary = "Lists pets with the URL of the next page in the body",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetNextUrlPage> listPetNextUrlWithHttpInfo(
       @Nullable ListPetNextUrlOptions options) {
@@ -5053,6 +9727,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, listPetNextUrlTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNextUrl",
+      method = "GET",
+      urlTemplate = "/pet/next",
+      tags = {"pet"},
+      summary = "Lists pets with the URL of the next page in the body",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest listPetNextUrlAsRequest(@Nullable ListPetNextUrlOptions options) {
     return buildRequest(listPetNextUrlDescribed(options), null);
@@ -5096,8 +9785,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "listPetNextUrl",
-        "/pet/next",
+        LIST_PET_NEXT_URL_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -5105,6 +9793,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNextUrl",
+      method = "GET",
+      urlTemplate = "/pet/next",
+      tags = {"pet"},
+      summary = "Lists pets with the URL of the next page in the body",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream listPetNextUrlWithStreamingResponse(@Nullable ListPetNextUrlOptions options) {
     return java.util.Objects.requireNonNull(
@@ -5113,6 +9816,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists pets with the URL of the next page in the body
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
    *
    * <p>Returns the items as a lazy {@link Paginator}: no request is sent until you first read an
    * item or a page, and each next page is requested only when you ask for more. Every page is an
@@ -5124,6 +9830,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNextUrl",
+      method = "GET",
+      urlTemplate = "/pet/next",
+      tags = {"pet"},
+      summary = "Lists pets with the URL of the next page in the body",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<Pet, Void> listPetNextUrlPages(@Nullable ListPetNextUrlOptions options) {
     final ListPetNextUrlOptions pageOptions =
@@ -5139,11 +9860,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets with the URL of the next page in the body
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; the list starts at
    * its beginning and the client's configured settings apply.
    *
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNextUrl",
+      method = "GET",
+      urlTemplate = "/pet/next",
+      tags = {"pet"},
+      summary = "Lists pets with the URL of the next page in the body",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<Pet, Void> listPetNextUrlPages() {
     return listPetNextUrlPages(null);
@@ -5152,12 +9891,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer <br>
+   * Extensions:
+   * x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNotes",
+      method = "GET",
+      urlTemplate = "/pet/notes",
+      tags = {"pet"},
+      summary = "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-pagination",
+            value =
+                "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")
+      })
   @Override
   public PetNotePage listPetNotes() {
     return listPetNotes(null);
@@ -5166,12 +9930,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer <br>
+   * Extensions:
+   * x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNotes",
+      method = "GET",
+      urlTemplate = "/pet/notes",
+      tags = {"pet"},
+      summary = "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-pagination",
+            value =
+                "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")
+      })
   @Override
   public ApiResult<PetNotePage> listPetNotesWithHttpInfo() {
     return listPetNotesWithHttpInfo(null);
@@ -5180,11 +9969,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer <br>
+   * Extensions:
+   * x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNotes",
+      method = "GET",
+      urlTemplate = "/pet/notes",
+      tags = {"pet"},
+      summary = "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-pagination",
+            value =
+                "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")
+      })
   @Override
   public PetNotePage listPetNotes(@Nullable ListPetNotesOptions options) {
     return requireBody(listPetNotesWithHttpInfo(options), "listPetNotes");
@@ -5194,17 +10008,62 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its
    * status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer <br>
+   * Extensions:
+   * x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNotes",
+      method = "GET",
+      urlTemplate = "/pet/notes",
+      tags = {"pet"},
+      summary = "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-pagination",
+            value =
+                "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")
+      })
   @Override
   public ApiResult<PetNotePage> listPetNotesWithHttpInfo(@Nullable ListPetNotesOptions options) {
     DescribedCall call = listPetNotesDescribed(options);
     return invokeForResult(call, listPetNotesTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNotes",
+      method = "GET",
+      urlTemplate = "/pet/notes",
+      tags = {"pet"},
+      summary = "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-pagination",
+            value =
+                "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")
+      })
   @Override
   public BuiltRequest listPetNotesAsRequest(@Nullable ListPetNotesOptions options) {
     return buildRequest(listPetNotesDescribed(options), null);
@@ -5248,8 +10107,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "listPetNotes",
-        "/pet/notes",
+        LIST_PET_NOTES_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -5257,6 +10115,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNotes",
+      method = "GET",
+      urlTemplate = "/pet/notes",
+      tags = {"pet"},
+      summary = "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-pagination",
+            value =
+                "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")
+      })
   @Override
   public ByteStream listPetNotesWithStreamingResponse(@Nullable ListPetNotesOptions options) {
     return java.util.Objects.requireNonNull(invokeForStream(listPetNotesDescribed(options)).data());
@@ -5264,6 +10142,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer <br>
+   * Extensions:
+   * x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
    *
    * <p>Returns the items as a lazy {@link Paginator}: no request is sent until you first read an
    * item or a page, and each next page is requested only when you ask for more. Every page is an
@@ -5275,6 +10158,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNotes",
+      method = "GET",
+      urlTemplate = "/pet/notes",
+      tags = {"pet"},
+      summary = "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-pagination",
+            value =
+                "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")
+      })
   @Override
   public Paginator<String, String> listPetNotesPages(@Nullable ListPetNotesOptions options) {
     final ListPetNotesOptions pageOptions =
@@ -5299,11 +10202,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer <br>
+   * Extensions:
+   * x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; the list starts at
    * its beginning and the client's configured settings apply.
    *
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetNotes",
+      method = "GET",
+      urlTemplate = "/pet/notes",
+      tags = {"pet"},
+      summary = "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-pagination",
+            value =
+                "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")
+      })
   @Override
   public Paginator<String, String> listPetNotesPages() {
     return listPetNotesPages(null);
@@ -5312,12 +10240,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets by offset and limit; the list ends on an empty page
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetOffsetPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetOffsets",
+      method = "GET",
+      urlTemplate = "/pet/offsets",
+      tags = {"pet"},
+      summary = "Lists pets by offset and limit; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetOffsetPage listPetOffsets() {
     return listPetOffsets(null);
@@ -5326,12 +10272,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets by offset and limit; the list ends on an empty page
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetOffsetPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetOffsets",
+      method = "GET",
+      urlTemplate = "/pet/offsets",
+      tags = {"pet"},
+      summary = "Lists pets by offset and limit; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetOffsetPage> listPetOffsetsWithHttpInfo() {
     return listPetOffsetsWithHttpInfo(null);
@@ -5340,11 +10304,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets by offset and limit; the list ends on an empty page
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code PetOffsetPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetOffsets",
+      method = "GET",
+      urlTemplate = "/pet/offsets",
+      tags = {"pet"},
+      summary = "Lists pets by offset and limit; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetOffsetPage listPetOffsets(@Nullable ListPetOffsetsOptions options) {
     return requireBody(listPetOffsetsWithHttpInfo(options), "listPetOffsets");
@@ -5354,11 +10336,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pets by offset and limit; the list ends on an empty page, with its status code, headers
    * and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code PetOffsetPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetOffsets",
+      method = "GET",
+      urlTemplate = "/pet/offsets",
+      tags = {"pet"},
+      summary = "Lists pets by offset and limit; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetOffsetPage> listPetOffsetsWithHttpInfo(
       @Nullable ListPetOffsetsOptions options) {
@@ -5366,6 +10366,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, listPetOffsetsTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetOffsets",
+      method = "GET",
+      urlTemplate = "/pet/offsets",
+      tags = {"pet"},
+      summary = "Lists pets by offset and limit; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest listPetOffsetsAsRequest(@Nullable ListPetOffsetsOptions options) {
     return buildRequest(listPetOffsetsDescribed(options), null);
@@ -5417,8 +10432,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "listPetOffsets",
-        "/pet/offsets",
+        LIST_PET_OFFSETS_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -5426,6 +10440,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetOffsets",
+      method = "GET",
+      urlTemplate = "/pet/offsets",
+      tags = {"pet"},
+      summary = "Lists pets by offset and limit; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream listPetOffsetsWithStreamingResponse(@Nullable ListPetOffsetsOptions options) {
     return java.util.Objects.requireNonNull(
@@ -5434,6 +10463,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists pets by offset and limit; the list ends on an empty page
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
    *
    * <p>Returns the items as a lazy {@link Paginator}: no request is sent until you first read an
    * item or a page, and each next page is requested only when you ask for more. Every page is an
@@ -5446,6 +10478,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetOffsets",
+      method = "GET",
+      urlTemplate = "/pet/offsets",
+      tags = {"pet"},
+      summary = "Lists pets by offset and limit; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<Pet, Integer> listPetOffsetsPages(@Nullable ListPetOffsetsOptions options) {
     final ListPetOffsetsOptions pageOptions =
@@ -5469,11 +10516,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets by offset and limit; the list ends on an empty page
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; the list starts at
    * its beginning and the client's configured settings apply.
    *
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetOffsets",
+      method = "GET",
+      urlTemplate = "/pet/offsets",
+      tags = {"pet"},
+      summary = "Lists pets by offset and limit; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<Pet, Integer> listPetOffsetsPages() {
     return listPetOffsetsPages(null);
@@ -5482,12 +10547,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets one numbered page at a time; the list ends on an empty page
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetPageNumberPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetPageNumbers",
+      method = "GET",
+      urlTemplate = "/pet/pages",
+      tags = {"pet"},
+      summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetPageNumberPage listPetPageNumbers() {
     return listPetPageNumbers(null);
@@ -5496,12 +10579,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets one numbered page at a time; the list ends on an empty page
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetPageNumberPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetPageNumbers",
+      method = "GET",
+      urlTemplate = "/pet/pages",
+      tags = {"pet"},
+      summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetPageNumberPage> listPetPageNumbersWithHttpInfo() {
     return listPetPageNumbersWithHttpInfo(null);
@@ -5510,11 +10611,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets one numbered page at a time; the list ends on an empty page
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code PetPageNumberPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetPageNumbers",
+      method = "GET",
+      urlTemplate = "/pet/pages",
+      tags = {"pet"},
+      summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetPageNumberPage listPetPageNumbers(@Nullable ListPetPageNumbersOptions options) {
     return requireBody(listPetPageNumbersWithHttpInfo(options), "listPetPageNumbers");
@@ -5524,11 +10643,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pets one numbered page at a time; the list ends on an empty page, with its status code,
    * headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code PetPageNumberPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetPageNumbers",
+      method = "GET",
+      urlTemplate = "/pet/pages",
+      tags = {"pet"},
+      summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetPageNumberPage> listPetPageNumbersWithHttpInfo(
       @Nullable ListPetPageNumbersOptions options) {
@@ -5536,6 +10673,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, listPetPageNumbersTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetPageNumbers",
+      method = "GET",
+      urlTemplate = "/pet/pages",
+      tags = {"pet"},
+      summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest listPetPageNumbersAsRequest(@Nullable ListPetPageNumbersOptions options) {
     return buildRequest(listPetPageNumbersDescribed(options), null);
@@ -5587,8 +10739,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "listPetPageNumbers",
-        "/pet/pages",
+        LIST_PET_PAGE_NUMBERS_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -5596,6 +10747,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetPageNumbers",
+      method = "GET",
+      urlTemplate = "/pet/pages",
+      tags = {"pet"},
+      summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream listPetPageNumbersWithStreamingResponse(
       @Nullable ListPetPageNumbersOptions options) {
@@ -5605,6 +10771,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists pets one numbered page at a time; the list ends on an empty page
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
    *
    * <p>Returns the items as a lazy {@link Paginator}: no request is sent until you first read an
    * item or a page, and each next page is requested only when you ask for more. Every page is an
@@ -5617,6 +10786,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetPageNumbers",
+      method = "GET",
+      urlTemplate = "/pet/pages",
+      tags = {"pet"},
+      summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<Pet, Integer> listPetPageNumbersPages(
       @Nullable ListPetPageNumbersOptions options) {
@@ -5641,11 +10825,29 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets one numbered page at a time; the list ends on an empty page
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; the list starts at
    * its beginning and the client's configured settings apply.
    *
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetPageNumbers",
+      method = "GET",
+      urlTemplate = "/pet/pages",
+      tags = {"pet"},
+      summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<Pet, Integer> listPetPageNumbersPages() {
     return listPetPageNumbersPages(null);
@@ -5654,12 +10856,31 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets after the id of the last one; the has_more flag says when the list ends
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code PetAfterPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetsAfter",
+      method = "GET",
+      urlTemplate = "/pet/after",
+      tags = {"pet"},
+      summary =
+          "Lists pets after the id of the last one; the has_more flag says when the list ends",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetAfterPage listPetsAfter() {
     return listPetsAfter(null);
@@ -5668,12 +10889,31 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets after the id of the last one; the has_more flag says when the list ends
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code PetAfterPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetsAfter",
+      method = "GET",
+      urlTemplate = "/pet/after",
+      tags = {"pet"},
+      summary =
+          "Lists pets after the id of the last one; the has_more flag says when the list ends",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetAfterPage> listPetsAfterWithHttpInfo() {
     return listPetsAfterWithHttpInfo(null);
@@ -5682,11 +10922,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets after the id of the last one; the has_more flag says when the list ends
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code PetAfterPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetsAfter",
+      method = "GET",
+      urlTemplate = "/pet/after",
+      tags = {"pet"},
+      summary =
+          "Lists pets after the id of the last one; the has_more flag says when the list ends",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public PetAfterPage listPetsAfter(@Nullable ListPetsAfterOptions options) {
     return requireBody(listPetsAfterWithHttpInfo(options), "listPetsAfter");
@@ -5696,17 +10955,52 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Lists pets after the id of the last one; the has_more flag says when the list ends, with its
    * status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code PetAfterPage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetsAfter",
+      method = "GET",
+      urlTemplate = "/pet/after",
+      tags = {"pet"},
+      summary =
+          "Lists pets after the id of the last one; the has_more flag says when the list ends",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<PetAfterPage> listPetsAfterWithHttpInfo(@Nullable ListPetsAfterOptions options) {
     DescribedCall call = listPetsAfterDescribed(options);
     return invokeForResult(call, listPetsAfterTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetsAfter",
+      method = "GET",
+      urlTemplate = "/pet/after",
+      tags = {"pet"},
+      summary =
+          "Lists pets after the id of the last one; the has_more flag says when the list ends",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest listPetsAfterAsRequest(@Nullable ListPetsAfterOptions options) {
     return buildRequest(listPetsAfterDescribed(options), null);
@@ -5758,8 +11052,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "listPetsAfter",
-        "/pet/after",
+        LIST_PETS_AFTER_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -5767,6 +11060,22 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetsAfter",
+      method = "GET",
+      urlTemplate = "/pet/after",
+      tags = {"pet"},
+      summary =
+          "Lists pets after the id of the last one; the has_more flag says when the list ends",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream listPetsAfterWithStreamingResponse(@Nullable ListPetsAfterOptions options) {
     return java.util.Objects.requireNonNull(
@@ -5775,6 +11084,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Lists pets after the id of the last one; the has_more flag says when the list ends
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
    *
    * <p>Returns the items as a lazy {@link Paginator}: no request is sent until you first read an
    * item or a page, and each next page is requested only when you ask for more. Every page is an
@@ -5787,6 +11099,22 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetsAfter",
+      method = "GET",
+      urlTemplate = "/pet/after",
+      tags = {"pet"},
+      summary =
+          "Lists pets after the id of the last one; the has_more flag says when the list ends",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<Pet, String> listPetsAfterPages(@Nullable ListPetsAfterOptions options) {
     final ListPetsAfterOptions pageOptions =
@@ -5811,11 +11139,30 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists pets after the id of the last one; the has_more flag says when the list ends
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; the list starts at
    * its beginning and the client's configured settings apply.
    *
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "listPetsAfter",
+      method = "GET",
+      urlTemplate = "/pet/after",
+      tags = {"pet"},
+      summary =
+          "Lists pets after the id of the last one; the has_more flag says when the list ends",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Paginator<Pet, String> listPetsAfterPages() {
     return listPetsAfterPages(null);
@@ -5824,12 +11171,23 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Post a note in either JSON or XML
    *
+   * <p>Tags: pet
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param postNoteRequest (required)
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "postNote",
+      method = "POST",
+      urlTemplate = "/notes",
+      tags = {"pet"},
+      summary = "Post a note in either JSON or XML",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public void postNote(PostNoteRequest postNoteRequest) {
     postNote(postNoteRequest, null);
@@ -5838,6 +11196,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Post a note in either JSON or XML
    *
+   * <p>Tags: pet
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -5845,6 +11205,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "postNote",
+      method = "POST",
+      urlTemplate = "/notes",
+      tags = {"pet"},
+      summary = "Post a note in either JSON or XML",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Void> postNoteWithHttpInfo(PostNoteRequest postNoteRequest) {
     return postNoteWithHttpInfo(postNoteRequest, null);
@@ -5853,11 +11222,22 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Post a note in either JSON or XML
    *
+   * <p>Tags: pet
+   *
    * @param postNoteRequest (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "postNote",
+      method = "POST",
+      urlTemplate = "/notes",
+      tags = {"pet"},
+      summary = "Post a note in either JSON or XML",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public void postNote(PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options) {
     postNoteWithHttpInfo(postNoteRequest, options);
@@ -5866,12 +11246,23 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Post a note in either JSON or XML, with its status code, headers and body.
    *
+   * <p>Tags: pet
+   *
    * @param postNoteRequest (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "postNote",
+      method = "POST",
+      urlTemplate = "/notes",
+      tags = {"pet"},
+      summary = "Post a note in either JSON or XML",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Void> postNoteWithHttpInfo(
       PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options) {
@@ -5879,6 +11270,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "postNote",
+      method = "POST",
+      urlTemplate = "/notes",
+      tags = {"pet"},
+      summary = "Post a note in either JSON or XML",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest postNoteAsRequest(
       PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options) {
@@ -5920,8 +11320,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "postNote",
-        "/notes",
+        POST_NOTE_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -5932,12 +11331,23 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Post a note in either JSON or XML
    *
+   * <p>Tags: pet
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @param postNoteRequest (required)
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "postNote_xml",
+      method = "POST",
+      urlTemplate = "/notes",
+      tags = {"pet"},
+      summary = "Post a note in either JSON or XML",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public void postNoteXml(PostNoteRequest postNoteRequest) {
     postNoteXml(postNoteRequest, null);
@@ -5946,6 +11356,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Post a note in either JSON or XML
    *
+   * <p>Tags: pet
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -5953,6 +11365,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "postNote_xml",
+      method = "POST",
+      urlTemplate = "/notes",
+      tags = {"pet"},
+      summary = "Post a note in either JSON or XML",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Void> postNoteXmlWithHttpInfo(PostNoteRequest postNoteRequest) {
     return postNoteXmlWithHttpInfo(postNoteRequest, null);
@@ -5961,11 +11382,22 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Post a note in either JSON or XML
    *
+   * <p>Tags: pet
+   *
    * @param postNoteRequest (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "postNote_xml",
+      method = "POST",
+      urlTemplate = "/notes",
+      tags = {"pet"},
+      summary = "Post a note in either JSON or XML",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public void postNoteXml(PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options) {
     postNoteXmlWithHttpInfo(postNoteRequest, options);
@@ -5974,12 +11406,23 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Post a note in either JSON or XML, with its status code, headers and body.
    *
+   * <p>Tags: pet
+   *
    * @param postNoteRequest (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
    *     headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "postNote_xml",
+      method = "POST",
+      urlTemplate = "/notes",
+      tags = {"pet"},
+      summary = "Post a note in either JSON or XML",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<Void> postNoteXmlWithHttpInfo(
       PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options) {
@@ -5987,6 +11430,15 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "postNote_xml",
+      method = "POST",
+      urlTemplate = "/notes",
+      tags = {"pet"},
+      summary = "Post a note in either JSON or XML",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest postNoteXmlAsRequest(
       PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options) {
@@ -6028,8 +11480,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "postNote_xml",
-        "/notes",
+        POST_NOTE_XML_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -6040,6 +11491,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Reads a pet as a machine client
    *
+   * <p>Tags: pet <br>
+   * Security: machineAuth (pets:read)
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -6048,6 +11502,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "readPetAsMachine",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/machine-read",
+      tags = {"pet"},
+      summary = "Reads a pet as a machine client",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "machineAuth",
+              scopes = {"pets:read"})
+        })
+      },
+      extensions = {})
   @Override
   public Pet readPetAsMachine(Long petId) {
     return readPetAsMachine(petId, null);
@@ -6055,6 +11524,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Reads a pet as a machine client
+   *
+   * <p>Tags: pet <br>
+   * Security: machineAuth (pets:read)
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -6064,13 +11536,31 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "readPetAsMachine",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/machine-read",
+      tags = {"pet"},
+      summary = "Reads a pet as a machine client",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "machineAuth",
+              scopes = {"pets:read"})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> readPetAsMachineWithHttpInfo(Long petId) {
     return readPetAsMachineWithHttpInfo(petId, null);
   }
 
   /**
-   * Reads a pet as a machine client Requires the pets:read scope of the machine scheme; deletePet
+   * Reads a pet as a machine client
+   *
+   * <p>Tags: pet <br>
+   * Security: machineAuth (pets:read) Requires the pets:read scope of the machine scheme; deletePet
    * requires pets:write of the same scheme. Requires the OAuth scopes `pets:read` of `machineAuth`.
    *
    * @param petId (required)
@@ -6080,14 +11570,32 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "readPetAsMachine",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/machine-read",
+      tags = {"pet"},
+      summary = "Reads a pet as a machine client",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "machineAuth",
+              scopes = {"pets:read"})
+        })
+      },
+      extensions = {})
   @Override
   public Pet readPetAsMachine(Long petId, @Nullable ReadPetAsMachineOptions options) {
     return requireBody(readPetAsMachineWithHttpInfo(petId, options), "readPetAsMachine");
   }
 
   /**
-   * Reads a pet as a machine client, with its status code, headers and body. Requires the pets:read
-   * scope of the machine scheme; deletePet requires pets:write of the same scheme.
+   * Reads a pet as a machine client, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: machineAuth (pets:read) Requires the pets:read scope of the machine scheme; deletePet
+   * requires pets:write of the same scheme.
    *
    * @param petId (required)
    * @param options The per-call timeout, retry count, headers, raw query, raw body, omitted
@@ -6096,6 +11604,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "readPetAsMachine",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/machine-read",
+      tags = {"pet"},
+      summary = "Reads a pet as a machine client",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "machineAuth",
+              scopes = {"pets:read"})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> readPetAsMachineWithHttpInfo(
       Long petId, @Nullable ReadPetAsMachineOptions options) {
@@ -6103,6 +11626,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, readPetAsMachineTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "readPetAsMachine",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/machine-read",
+      tags = {"pet"},
+      summary = "Reads a pet as a machine client",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "machineAuth",
+              scopes = {"pets:read"})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest readPetAsMachineAsRequest(
       Long petId, @Nullable ReadPetAsMachineOptions options) {
@@ -6153,8 +11691,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "readPetAsMachine",
-        "/pet/{petId}/machine-read",
+        READ_PET_AS_MACHINE_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -6162,6 +11699,21 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "readPetAsMachine",
+      method = "GET",
+      urlTemplate = "/pet/{petId}/machine-read",
+      tags = {"pet"},
+      summary = "Reads a pet as a machine client",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "machineAuth",
+              scopes = {"pets:read"})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream readPetAsMachineWithStreamingResponse(
       Long petId, @Nullable ReadPetAsMachineOptions options) {
@@ -6173,6 +11725,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
    * qualified
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -6182,6 +11737,28 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *     (required)
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "recordPetCatalogEntry",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/catalog-entries",
+      tags = {"pet"},
+      summary =
+          "Records a catalog entry whose model name is long enough to exceed 140 columns when fully"
+              + " qualified",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void recordPetCatalogEntry(
       Long petId,
@@ -6197,6 +11774,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
    * qualified
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -6207,6 +11787,28 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "recordPetCatalogEntry",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/catalog-entries",
+      tags = {"pet"},
+      summary =
+          "Records a catalog entry whose model name is long enough to exceed 140 columns when fully"
+              + " qualified",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> recordPetCatalogEntryWithHttpInfo(
       Long petId,
@@ -6222,6 +11824,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
    * qualified
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param
    *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
@@ -6230,6 +11835,28 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "recordPetCatalogEntry",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/catalog-entries",
+      tags = {"pet"},
+      summary =
+          "Records a catalog entry whose model name is long enough to exceed 140 columns when fully"
+              + " qualified",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void recordPetCatalogEntry(
       Long petId,
@@ -6246,6 +11873,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
    * qualified, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param
    *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
@@ -6255,6 +11885,28 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "recordPetCatalogEntry",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/catalog-entries",
+      tags = {"pet"},
+      summary =
+          "Records a catalog entry whose model name is long enough to exceed 140 columns when fully"
+              + " qualified",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> recordPetCatalogEntryWithHttpInfo(
       Long petId,
@@ -6269,6 +11921,28 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "recordPetCatalogEntry",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/catalog-entries",
+      tags = {"pet"},
+      summary =
+          "Records a catalog entry whose model name is long enough to exceed 140 columns when fully"
+              + " qualified",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest recordPetCatalogEntryAsRequest(
       Long petId,
@@ -6334,8 +12008,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "recordPetCatalogEntry",
-        "/pet/{petId}/catalog-entries",
+        RECORD_PET_CATALOG_ENTRY_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -6346,11 +12019,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Registers a callback for a pet, with a uri query parameter and a required uri form field
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "registerPetWebhook",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/webhooks",
+      tags = {"pet"},
+      summary =
+          "Registers a callback for a pet, with a uri query parameter and a required uri form"
+              + " field",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void registerPetWebhook(Long petId, RegisterPetWebhookOptions options) {
     registerPetWebhookWithHttpInfo(petId, options);
@@ -6360,12 +12058,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Registers a callback for a pet, with a uri query parameter and a required uri form field, with
    * its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "registerPetWebhook",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/webhooks",
+      tags = {"pet"},
+      summary =
+          "Registers a callback for a pet, with a uri query parameter and a required uri form"
+              + " field",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> registerPetWebhookWithHttpInfo(
       Long petId, RegisterPetWebhookOptions options) {
@@ -6373,6 +12096,28 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "registerPetWebhook",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/webhooks",
+      tags = {"pet"},
+      summary =
+          "Registers a callback for a pet, with a uri query parameter and a required uri form"
+              + " field",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest registerPetWebhookAsRequest(Long petId, RegisterPetWebhookOptions options) {
     return buildRequest(registerPetWebhookDescribed(petId, options), null);
@@ -6445,8 +12190,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "registerPetWebhook",
-        "/pet/{petId}/webhooks",
+        REGISTER_PET_WEBHOOK_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -6457,6 +12201,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Schedule a reminder for a pet
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param petLabel (optional)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -6464,6 +12211,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "schedulePetReminder",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/reminder",
+      tags = {"pet"},
+      summary = "Schedule a reminder for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void schedulePetReminder(
       Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel) {
@@ -6473,6 +12240,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Schedule a reminder for a pet, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * @param petId (required)
    * @param petLabel (optional)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -6481,6 +12251,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "schedulePetReminder",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/reminder",
+      tags = {"pet"},
+      summary = "Schedule a reminder for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> schedulePetReminderWithHttpInfo(
       Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel) {
@@ -6488,6 +12278,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "schedulePetReminder",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/reminder",
+      tags = {"pet"},
+      summary = "Schedule a reminder for a pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest schedulePetReminderAsRequest(
       Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel) {
@@ -6559,8 +12369,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "schedulePetReminder",
-        "/pet/{petId}/reminder",
+        SCHEDULE_PET_REMINDER_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -6572,11 +12381,38 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Searches pets by owner; a required query sits beside optional array filters, and the list is
    * paged
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer <br>
+   * Extensions:
+   * x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "searchPetsByOwner",
+      method = "GET",
+      urlTemplate = "/pet/search",
+      tags = {"pet"},
+      summary =
+          "Searches pets by owner; a required query sits beside optional array filters, and the"
+              + " list is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-pagination",
+            value =
+                "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")
+      })
   @Override
   public PetNotePage searchPetsByOwner(SearchPetsByOwnerOptions options) {
     return requireBody(searchPetsByOwnerWithHttpInfo(options), "searchPetsByOwner");
@@ -6586,17 +12422,66 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * Searches pets by owner; a required query sits beside optional array filters, and the list is
    * paged, with its status code, headers and body.
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer <br>
+   * Extensions:
+   * x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code PetNotePage}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "searchPetsByOwner",
+      method = "GET",
+      urlTemplate = "/pet/search",
+      tags = {"pet"},
+      summary =
+          "Searches pets by owner; a required query sits beside optional array filters, and the"
+              + " list is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-pagination",
+            value =
+                "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")
+      })
   @Override
   public ApiResult<PetNotePage> searchPetsByOwnerWithHttpInfo(SearchPetsByOwnerOptions options) {
     DescribedCall call = searchPetsByOwnerDescribed(options);
     return invokeForResult(call, searchPetsByOwnerTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "searchPetsByOwner",
+      method = "GET",
+      urlTemplate = "/pet/search",
+      tags = {"pet"},
+      summary =
+          "Searches pets by owner; a required query sits beside optional array filters, and the"
+              + " list is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-pagination",
+            value =
+                "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")
+      })
   @Override
   public BuiltRequest searchPetsByOwnerAsRequest(SearchPetsByOwnerOptions options) {
     return buildRequest(searchPetsByOwnerDescribed(options), null);
@@ -6676,8 +12561,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "searchPetsByOwner",
-        "/pet/search",
+        SEARCH_PETS_BY_OWNER_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -6685,6 +12569,28 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "searchPetsByOwner",
+      method = "GET",
+      urlTemplate = "/pet/search",
+      tags = {"pet"},
+      summary =
+          "Searches pets by owner; a required query sits beside optional array filters, and the"
+              + " list is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-pagination",
+            value =
+                "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")
+      })
   @Override
   public ByteStream searchPetsByOwnerWithStreamingResponse(SearchPetsByOwnerOptions options) {
     return java.util.Objects.requireNonNull(
@@ -6694,6 +12600,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Searches pets by owner; a required query sits beside optional array filters, and the list is
    * paged
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBearer <br>
+   * Extensions:
+   * x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
    *
    * <p>Returns the items as a lazy {@link Paginator}: no request is sent until you first read an
    * item or a page, and each next page is requested only when you ask for more. Every page is an
@@ -6705,6 +12616,28 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the paginator over the items
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "searchPetsByOwner",
+      method = "GET",
+      urlTemplate = "/pet/search",
+      tags = {"pet"},
+      summary =
+          "Searches pets by owner; a required query sits beside optional array filters, and the"
+              + " list is paged",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {
+        @com.example.petstore.OperationDetails.Extension(
+            name = "x-fern-pagination",
+            value =
+                "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}")
+      })
   @Override
   public Paginator<String, String> searchPetsByOwnerPages(SearchPetsByOwnerOptions options) {
     final SearchPetsByOwnerOptions pageOptions = options.copy();
@@ -6728,6 +12661,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Set the pet's profile photo
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -6736,6 +12672,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void setPetAvatar(Long petId, SetPetAvatarRequest setPetAvatarRequest) {
     setPetAvatar(petId, setPetAvatarRequest, null);
@@ -6744,6 +12700,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Set the pet's profile photo
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -6753,6 +12712,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> setPetAvatarWithHttpInfo(
       Long petId, SetPetAvatarRequest setPetAvatarRequest) {
@@ -6760,10 +12739,13 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's profile photo Accepts either raw image bytes (image/jpeg or image/png) or a JSON
-   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line
-   * that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early,
-   * and one that holds """ triple quotes.
+   * Set the pet's profile photo
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts either raw image bytes (image/jpeg or
+   * image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a
+   * JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A
+   * line that closes *_/ early, and one that holds """ triple quotes.
    *
    * @param petId (required)
    * @param setPetAvatarRequest (required)
@@ -6772,6 +12754,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void setPetAvatar(
       Long petId, SetPetAvatarRequest setPetAvatarRequest, @Nullable SetPetAvatarOptions options) {
@@ -6779,10 +12781,13 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's profile photo, with its status code, headers and body. Accepts either raw image
-   * bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients
-   * that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads
-   * as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+   * Set the pet's profile photo, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts either raw image bytes (image/jpeg or
+   * image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a
+   * JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A
+   * line that closes *_/ early, and one that holds """ triple quotes.
    *
    * @param petId (required)
    * @param setPetAvatarRequest (required)
@@ -6792,6 +12797,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> setPetAvatarWithHttpInfo(
       Long petId, SetPetAvatarRequest setPetAvatarRequest, @Nullable SetPetAvatarOptions options) {
@@ -6799,6 +12824,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest setPetAvatarAsRequest(
       Long petId, SetPetAvatarRequest setPetAvatarRequest, @Nullable SetPetAvatarOptions options) {
@@ -6852,8 +12897,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "setPetAvatar",
-        "/pet/{petId}/avatar",
+        SET_PET_AVATAR_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -6864,6 +12908,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Set the pet's profile photo
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -6872,6 +12919,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar_jpeg",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void setPetAvatarJpeg(Long petId, BodySource body) {
     setPetAvatarJpeg(petId, body, null);
@@ -6880,6 +12947,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Set the pet's profile photo
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -6889,16 +12959,39 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar_jpeg",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> setPetAvatarJpegWithHttpInfo(Long petId, BodySource body) {
     return setPetAvatarJpegWithHttpInfo(petId, body, null);
   }
 
   /**
-   * Set the pet's profile photo Accepts either raw image bytes (image/jpeg or image/png) or a JSON
-   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line
-   * that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early,
-   * and one that holds """ triple quotes.
+   * Set the pet's profile photo
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts either raw image bytes (image/jpeg or
+   * image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a
+   * JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A
+   * line that closes *_/ early, and one that holds """ triple quotes.
    *
    * @param petId (required)
    * @param body (required)
@@ -6907,6 +13000,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar_jpeg",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void setPetAvatarJpeg(
       Long petId, BodySource body, @Nullable SetPetAvatarJpegOptions options) {
@@ -6914,10 +13027,13 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's profile photo, with its status code, headers and body. Accepts either raw image
-   * bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients
-   * that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads
-   * as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+   * Set the pet's profile photo, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts either raw image bytes (image/jpeg or
+   * image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a
+   * JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A
+   * line that closes *_/ early, and one that holds """ triple quotes.
    *
    * @param petId (required)
    * @param body (required)
@@ -6927,6 +13043,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar_jpeg",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> setPetAvatarJpegWithHttpInfo(
       Long petId, BodySource body, @Nullable SetPetAvatarJpegOptions options) {
@@ -6934,6 +13070,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar_jpeg",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest setPetAvatarJpegAsRequest(
       Long petId, BodySource body, @Nullable SetPetAvatarJpegOptions options) {
@@ -6987,8 +13143,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "setPetAvatar_jpeg",
-        "/pet/{petId}/avatar",
+        SET_PET_AVATAR_JPEG_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -6999,6 +13154,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Set the pet's profile photo
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -7007,6 +13165,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar_png",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void setPetAvatarPng(Long petId, BodySource body) {
     setPetAvatarPng(petId, body, null);
@@ -7015,6 +13193,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Set the pet's profile photo
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -7024,16 +13205,39 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar_png",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> setPetAvatarPngWithHttpInfo(Long petId, BodySource body) {
     return setPetAvatarPngWithHttpInfo(petId, body, null);
   }
 
   /**
-   * Set the pet's profile photo Accepts either raw image bytes (image/jpeg or image/png) or a JSON
-   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line
-   * that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early,
-   * and one that holds """ triple quotes.
+   * Set the pet's profile photo
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts either raw image bytes (image/jpeg or
+   * image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a
+   * JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A
+   * line that closes *_/ early, and one that holds """ triple quotes.
    *
    * @param petId (required)
    * @param body (required)
@@ -7042,6 +13246,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar_png",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void setPetAvatarPng(
       Long petId, BodySource body, @Nullable SetPetAvatarPngOptions options) {
@@ -7049,10 +13273,13 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's profile photo, with its status code, headers and body. Accepts either raw image
-   * bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients
-   * that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads
-   * as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+   * Set the pet's profile photo, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts either raw image bytes (image/jpeg or
+   * image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a
+   * JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A
+   * line that closes *_/ early, and one that holds """ triple quotes.
    *
    * @param petId (required)
    * @param body (required)
@@ -7062,6 +13289,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar_png",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> setPetAvatarPngWithHttpInfo(
       Long petId, BodySource body, @Nullable SetPetAvatarPngOptions options) {
@@ -7069,6 +13316,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatar_png",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar",
+      tags = {"pet"},
+      summary = "Set the pet's profile photo",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest setPetAvatarPngAsRequest(
       Long petId, BodySource body, @Nullable SetPetAvatarPngOptions options) {
@@ -7122,8 +13389,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "setPetAvatar_png",
-        "/pet/{petId}/avatar",
+        SET_PET_AVATAR_PNG_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -7134,6 +13400,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Set the pet's avatar thumbnail as base64
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -7142,6 +13411,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatarThumbnail",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar/thumbnail",
+      tags = {"pet"},
+      summary = "Set the pet's avatar thumbnail as base64",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void setPetAvatarThumbnail(
       Long petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest) {
@@ -7151,6 +13440,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Set the pet's avatar thumbnail as base64
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -7160,6 +13452,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatarThumbnail",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar/thumbnail",
+      tags = {"pet"},
+      summary = "Set the pet's avatar thumbnail as base64",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> setPetAvatarThumbnailWithHttpInfo(
       Long petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest) {
@@ -7167,8 +13479,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's avatar thumbnail as base64 Accepts either a single base64-encoded thumbnail or an
-   * array of candidates; the server selects the most suitable one.
+   * Set the pet's avatar thumbnail as base64
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts either a single base64-encoded thumbnail or
+   * an array of candidates; the server selects the most suitable one.
    *
    * @param petId (required)
    * @param setPetAvatarThumbnailRequest (required)
@@ -7177,6 +13492,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatarThumbnail",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar/thumbnail",
+      tags = {"pet"},
+      summary = "Set the pet's avatar thumbnail as base64",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void setPetAvatarThumbnail(
       Long petId,
@@ -7186,9 +13521,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Set the pet's avatar thumbnail as base64, with its status code, headers and body. Accepts
-   * either a single base64-encoded thumbnail or an array of candidates; the server selects the most
-   * suitable one.
+   * Set the pet's avatar thumbnail as base64, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts either a single base64-encoded thumbnail or
+   * an array of candidates; the server selects the most suitable one.
    *
    * @param petId (required)
    * @param setPetAvatarThumbnailRequest (required)
@@ -7198,6 +13535,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatarThumbnail",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar/thumbnail",
+      tags = {"pet"},
+      summary = "Set the pet's avatar thumbnail as base64",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> setPetAvatarThumbnailWithHttpInfo(
       Long petId,
@@ -7208,6 +13565,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetAvatarThumbnail",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/avatar/thumbnail",
+      tags = {"pet"},
+      summary = "Set the pet's avatar thumbnail as base64",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest setPetAvatarThumbnailAsRequest(
       Long petId,
@@ -7267,8 +13644,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "setPetAvatarThumbnail",
-        "/pet/{petId}/avatar/thumbnail",
+        SET_PET_AVATAR_THUMBNAIL_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -7277,7 +13653,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Update a pet's notification preferences Submits preferences as an
+   * Update a pet's notification preferences
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Submits preferences as an
    * application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key)
    * serialization and optional-field omission so the wire bytes are identical across every SDK.
    *
@@ -7288,16 +13667,38 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetPreferences",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/preferences",
+      tags = {"pet"},
+      summary = "Update a pet's notification preferences",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResponse setPetPreferences(Long petId, SetPetPreferencesOptions options) {
     return requireBody(setPetPreferencesWithHttpInfo(petId, options), "setPetPreferences");
   }
 
   /**
-   * Update a pet's notification preferences, with its status code, headers and body. Submits
-   * preferences as an application/x-www-form-urlencoded form. Used to exercise array-field
-   * (repeated-key) serialization and optional-field omission so the wire bytes are identical across
-   * every SDK.
+   * Update a pet's notification preferences, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Submits preferences as an
+   * application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key)
+   * serialization and optional-field omission so the wire bytes are identical across every SDK.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -7306,6 +13707,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetPreferences",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/preferences",
+      tags = {"pet"},
+      summary = "Update a pet's notification preferences",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ApiResponse> setPetPreferencesWithHttpInfo(
       Long petId, SetPetPreferencesOptions options) {
@@ -7313,6 +13734,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, setPetPreferencesTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetPreferences",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/preferences",
+      tags = {"pet"},
+      summary = "Update a pet's notification preferences",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest setPetPreferencesAsRequest(Long petId, SetPetPreferencesOptions options) {
     return buildRequest(setPetPreferencesDescribed(petId, options), null);
@@ -7413,8 +13854,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "setPetPreferences",
-        "/pet/{petId}/preferences",
+        SET_PET_PREFERENCES_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -7422,6 +13862,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "setPetPreferences",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/preferences",
+      tags = {"pet"},
+      summary = "Update a pet's notification preferences",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream setPetPreferencesWithStreamingResponse(
       Long petId, SetPetPreferencesOptions options) {
@@ -7432,6 +13892,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Update an existing pet
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -7442,6 +13905,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "updatePet",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Update an existing pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet updatePet(Long petId, Pet pet) {
     return updatePet(petId, pet, null);
@@ -7450,6 +13933,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Update an existing pet
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -7460,6 +13946,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "updatePet",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Update an existing pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> updatePetWithHttpInfo(Long petId, Pet pet) {
     return updatePetWithHttpInfo(petId, pet, null);
@@ -7467,6 +13973,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Update an existing pet
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
@@ -7477,6 +13986,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "updatePet",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Update an existing pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public Pet updatePet(Long petId, Pet pet, @Nullable UpdatePetOptions options) {
     return requireBody(updatePetWithHttpInfo(petId, pet, options), "updatePet");
@@ -7484,6 +14013,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Update an existing pet, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * @param petId ID of pet to update (required)
    * @param pet Pet object that needs to be updated (required)
@@ -7494,6 +14026,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "updatePet",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Update an existing pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Pet> updatePetWithHttpInfo(
       Long petId, Pet pet, @Nullable UpdatePetOptions options) {
@@ -7501,6 +14053,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, updatePetTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "updatePet",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Update an existing pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest updatePetAsRequest(Long petId, Pet pet, @Nullable UpdatePetOptions options) {
     return buildRequest(updatePetDescribed(petId, pet, options), null);
@@ -7556,8 +14128,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 com.example.petstore.errors.ApiException.describedFactory("Invalid ID supplied")),
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "updatePet",
-        "/pet/{petId}",
+        UPDATE_PET_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -7565,6 +14136,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "updatePet",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}",
+      tags = {"pet"},
+      summary = "Update an existing pet",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream updatePetWithStreamingResponse(
       Long petId, Pet pet, @Nullable UpdatePetOptions options) {
@@ -7575,6 +14166,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Update a part of a pet's profile
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -7582,6 +14176,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @param petProfileUpdate (required)
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "updatePetProfile",
+      method = "PATCH",
+      urlTemplate = "/pet/{petId}/profile",
+      tags = {"pet"},
+      summary = "Update a part of a pet's profile",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void updatePetProfile(Long petId, PetProfileUpdate petProfileUpdate) {
     updatePetProfile(petId, petProfileUpdate, null);
@@ -7590,6 +14204,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Update a part of a pet's profile
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -7598,6 +14215,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "updatePetProfile",
+      method = "PATCH",
+      urlTemplate = "/pet/{petId}/profile",
+      tags = {"pet"},
+      summary = "Update a part of a pet's profile",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> updatePetProfileWithHttpInfo(
       Long petId, PetProfileUpdate petProfileUpdate) {
@@ -7605,8 +14242,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Update a part of a pet's profile A property that is left out keeps its value, and a property
-   * that is null is cleared.
+   * Update a part of a pet's profile
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer A property that is left out keeps its value, and a
+   * property that is null is cleared.
    *
    * @param petId ID of the pet to update (required)
    * @param petProfileUpdate (required)
@@ -7614,6 +14254,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    *     headers, request URL and retry decision.
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "updatePetProfile",
+      method = "PATCH",
+      urlTemplate = "/pet/{petId}/profile",
+      tags = {"pet"},
+      summary = "Update a part of a pet's profile",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public void updatePetProfile(
       Long petId, PetProfileUpdate petProfileUpdate, @Nullable UpdatePetProfileOptions options) {
@@ -7621,8 +14281,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Update a part of a pet's profile, with its status code, headers and body. A property that is
-   * left out keeps its value, and a property that is null is cleared.
+   * Update a part of a pet's profile, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer A property that is left out keeps its value, and a
+   * property that is null is cleared.
    *
    * @param petId ID of the pet to update (required)
    * @param petProfileUpdate (required)
@@ -7631,6 +14294,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "updatePetProfile",
+      method = "PATCH",
+      urlTemplate = "/pet/{petId}/profile",
+      tags = {"pet"},
+      summary = "Update a part of a pet's profile",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<Void> updatePetProfileWithHttpInfo(
       Long petId, PetProfileUpdate petProfileUpdate, @Nullable UpdatePetProfileOptions options) {
@@ -7638,6 +14321,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, null, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "updatePetProfile",
+      method = "PATCH",
+      urlTemplate = "/pet/{petId}/profile",
+      tags = {"pet"},
+      summary = "Update a part of a pet's profile",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest updatePetProfileAsRequest(
       Long petId, PetProfileUpdate petProfileUpdate, @Nullable UpdatePetProfileOptions options) {
@@ -7689,8 +14392,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "updatePetProfile",
-        "/pet/{petId}/profile",
+        UPDATE_PET_PROFILE_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -7699,7 +14401,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Upload the pet's adoption certificate Attaches a single adoption certificate document. No
+   * Upload the pet's adoption certificate
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Attaches a single adoption certificate document. No
    * metadata fields are required alongside the file.
    *
    * @param petId (required)
@@ -7709,14 +14414,37 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetCertificate",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/certificate",
+      tags = {"pet"},
+      summary = "Upload the pet's adoption certificate",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResponse uploadPetCertificate(Long petId, UploadPetCertificateOptions options) {
     return requireBody(uploadPetCertificateWithHttpInfo(petId, options), "uploadPetCertificate");
   }
 
   /**
-   * Upload the pet's adoption certificate, with its status code, headers and body. Attaches a
-   * single adoption certificate document. No metadata fields are required alongside the file.
+   * Upload the pet's adoption certificate, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Attaches a single adoption certificate document. No
+   * metadata fields are required alongside the file.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -7725,6 +14453,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetCertificate",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/certificate",
+      tags = {"pet"},
+      summary = "Upload the pet's adoption certificate",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ApiResponse> uploadPetCertificateWithHttpInfo(
       Long petId, UploadPetCertificateOptions options) {
@@ -7732,6 +14480,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, uploadPetCertificateTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetCertificate",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/certificate",
+      tags = {"pet"},
+      summary = "Upload the pet's adoption certificate",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest uploadPetCertificateAsRequest(
       Long petId, UploadPetCertificateOptions options) {
@@ -7788,8 +14556,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "uploadPetCertificate",
-        "/pet/{petId}/certificate",
+        UPLOAD_PET_CERTIFICATE_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -7797,6 +14564,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetCertificate",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/certificate",
+      tags = {"pet"},
+      summary = "Upload the pet's adoption certificate",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream uploadPetCertificateWithStreamingResponse(
       Long petId, UploadPetCertificateOptions options) {
@@ -7805,7 +14592,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Attach a vet document or health record Accepts either a multipart upload with document
+   * Attach a vet document or health record
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts either a multipart upload with document
    * classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer
    * to stream bytes directly.
    *
@@ -7816,15 +14606,38 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetDocument",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/documents",
+      tags = {"pet"},
+      summary = "Attach a vet document or health record",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResponse uploadPetDocument(Long petId, UploadPetDocumentOptions options) {
     return requireBody(uploadPetDocumentWithHttpInfo(petId, options), "uploadPetDocument");
   }
 
   /**
-   * Attach a vet document or health record, with its status code, headers and body. Accepts either
-   * a multipart upload with document classification fields, or a raw octet-stream for
-   * server-to-server and CLI clients that prefer to stream bytes directly.
+   * Attach a vet document or health record, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts either a multipart upload with document
+   * classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer
+   * to stream bytes directly.
    *
    * @param petId (required)
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
@@ -7833,6 +14646,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetDocument",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/documents",
+      tags = {"pet"},
+      summary = "Attach a vet document or health record",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ApiResponse> uploadPetDocumentWithHttpInfo(
       Long petId, UploadPetDocumentOptions options) {
@@ -7840,6 +14673,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, uploadPetDocumentTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetDocument",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/documents",
+      tags = {"pet"},
+      summary = "Attach a vet document or health record",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest uploadPetDocumentAsRequest(Long petId, UploadPetDocumentOptions options) {
     return buildRequest(uploadPetDocumentDescribed(petId, options), null);
@@ -7912,8 +14765,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "uploadPetDocument",
-        "/pet/{petId}/documents",
+        UPLOAD_PET_DOCUMENT_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -7921,6 +14773,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetDocument",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/documents",
+      tags = {"pet"},
+      summary = "Attach a vet document or health record",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream uploadPetDocumentWithStreamingResponse(
       Long petId, UploadPetDocumentOptions options) {
@@ -7931,6 +14803,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Attach a vet document or health record
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -7940,6 +14815,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetDocument_octet",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/documents",
+      tags = {"pet"},
+      summary = "Attach a vet document or health record",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResponse uploadPetDocumentOctet(Long petId, BodySource body) {
     return uploadPetDocumentOctet(petId, body, null);
@@ -7947,6 +14842,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Attach a vet document or health record
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -7957,13 +14855,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetDocument_octet",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/documents",
+      tags = {"pet"},
+      summary = "Attach a vet document or health record",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ApiResponse> uploadPetDocumentOctetWithHttpInfo(Long petId, BodySource body) {
     return uploadPetDocumentOctetWithHttpInfo(petId, body, null);
   }
 
   /**
-   * Attach a vet document or health record Accepts either a multipart upload with document
+   * Attach a vet document or health record
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts either a multipart upload with document
    * classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer
    * to stream bytes directly.
    *
@@ -7975,6 +14896,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetDocument_octet",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/documents",
+      tags = {"pet"},
+      summary = "Attach a vet document or health record",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResponse uploadPetDocumentOctet(
       Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options) {
@@ -7983,9 +14924,12 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Attach a vet document or health record, with its status code, headers and body. Accepts either
-   * a multipart upload with document classification fields, or a raw octet-stream for
-   * server-to-server and CLI clients that prefer to stream bytes directly.
+   * Attach a vet document or health record, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts either a multipart upload with document
+   * classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer
+   * to stream bytes directly.
    *
    * @param petId (required)
    * @param body (required)
@@ -7995,6 +14939,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetDocument_octet",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/documents",
+      tags = {"pet"},
+      summary = "Attach a vet document or health record",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ApiResponse> uploadPetDocumentOctetWithHttpInfo(
       Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options) {
@@ -8002,6 +14966,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForResult(call, uploadPetDocumentOctetTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetDocument_octet",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/documents",
+      tags = {"pet"},
+      summary = "Attach a vet document or health record",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest uploadPetDocumentOctetAsRequest(
       Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options) {
@@ -8055,8 +15039,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "uploadPetDocument_octet",
-        "/pet/{petId}/documents",
+        UPLOAD_PET_DOCUMENT_OCTET_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -8064,6 +15047,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetDocument_octet",
+      method = "POST",
+      urlTemplate = "/pet/{petId}/documents",
+      tags = {"pet"},
+      summary = "Attach a vet document or health record",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream uploadPetDocumentOctetWithStreamingResponse(
       Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options) {
@@ -8074,6 +15077,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Upload a scan of the pet's paperwork
    *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
@@ -8083,6 +15089,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetScan",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/scan",
+      tags = {"pet"},
+      summary = "Upload a scan of the pet's paperwork",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream uploadPetScan(Long petId, BodySource body) {
     return uploadPetScan(petId, body, null);
@@ -8090,6 +15116,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Upload a scan of the pet's paperwork
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
@@ -8100,13 +15129,36 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetScan",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/scan",
+      tags = {"pet"},
+      summary = "Upload a scan of the pet's paperwork",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ByteStream> uploadPetScanWithHttpInfo(Long petId, BodySource body) {
     return uploadPetScanWithHttpInfo(petId, body, null);
   }
 
   /**
-   * Upload a scan of the pet's paperwork Accepts the scan in any image format and returns the
+   * Upload a scan of the pet's paperwork
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts the scan in any image format and returns the
    * processed scan in whatever format the server chooses.
    *
    * @param petId (required)
@@ -8117,6 +15169,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetScan",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/scan",
+      tags = {"pet"},
+      summary = "Upload a scan of the pet's paperwork",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream uploadPetScan(
       Long petId, BodySource body, @Nullable UploadPetScanOptions options) {
@@ -8125,6 +15197,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Upload a scan of the pet's paperwork
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Overload that selects the request content-type among the types this operation declares
    * ({@code image/*}). The selected value is sent as the {@code Content-Type} request header.
@@ -8140,6 +15215,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetScan",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/scan",
+      tags = {"pet"},
+      summary = "Upload a scan of the pet's paperwork",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ByteStream uploadPetScan(
       Long petId,
@@ -8152,6 +15247,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Upload a scan of the pet's paperwork
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer
    *
    * <p>Overload that selects the request content-type among the types this operation declares
    * ({@code image/*}). The selected value is sent as the {@code Content-Type} request header.
@@ -8166,6 +15264,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetScan",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/scan",
+      tags = {"pet"},
+      summary = "Upload a scan of the pet's paperwork",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ByteStream> uploadPetScanWithHttpInfo(
       Long petId,
@@ -8176,8 +15294,11 @@ public class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
-   * Upload a scan of the pet's paperwork, with its status code, headers and body. Accepts the scan
-   * in any image format and returns the processed scan in whatever format the server chooses.
+   * Upload a scan of the pet's paperwork, with its status code, headers and body.
+   *
+   * <p>Tags: pet <br>
+   * Security: petStoreBasic or petStoreBearer Accepts the scan in any image format and returns the
+   * processed scan in whatever format the server chooses.
    *
    * @param petId (required)
    * @param body The scanned paperwork (required)
@@ -8187,6 +15308,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetScan",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/scan",
+      tags = {"pet"},
+      summary = "Upload a scan of the pet's paperwork",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public ApiResult<ByteStream> uploadPetScanWithHttpInfo(
       Long petId, BodySource body, @Nullable UploadPetScanOptions options) {
@@ -8202,6 +15343,26 @@ public class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStream(call);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "uploadPetScan",
+      method = "PUT",
+      urlTemplate = "/pet/{petId}/scan",
+      tags = {"pet"},
+      summary = "Upload a scan of the pet's paperwork",
+      deprecated = false,
+      security = {
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBasic",
+              scopes = {})
+        }),
+        @com.example.petstore.OperationDetails.Alternative({
+          @com.example.petstore.OperationDetails.Requirement(
+              scheme = "petStoreBearer",
+              scopes = {})
+        })
+      },
+      extensions = {})
   @Override
   public BuiltRequest uploadPetScanAsRequest(
       Long petId,
@@ -8294,13 +15455,22 @@ public class PetApi extends BaseApi implements PetApiInterface {
         java.util.Map.ofEntries(
             java.util.Map.entry(
                 "404", com.example.petstore.errors.ApiException.describedFactory("Pet not found"))),
-        "uploadPetScan",
-        "/pet/{petId}/scan",
+        UPLOAD_PET_SCAN_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
         callRequestUrl,
         callShouldRetry);
+  }
+
+  /* The extensions in document order, which Map.of does not keep. */
+  @SafeVarargs
+  private static Map<String, String> orderedEntries(Map.Entry<String, String>... entries) {
+    Map<String, String> ordered = new LinkedHashMap<>();
+    for (Map.Entry<String, String> entry : entries) {
+      ordered.put(entry.getKey(), entry.getValue());
+    }
+    return ordered;
   }
 
   /**

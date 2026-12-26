@@ -490,3 +490,14 @@ loop vendorExtensions.dartOp.httpInfoSummaryDocs
 loop vendorExtensions.dartModel.matches
 loop matchCases
 template dart/models/union_match.mustache
+template dart/api/operation_metadata_constant.mustache
+template dart/api/operation_metadata_doc.mustache
+template dart/operation_metadata.mustache
+template dart/security_requirement.mustache
+loop vendorExtensions.dartOp.metadataDocBlocks
+loop vendorExtensions.op.metadataDeclarations
+loop tags
+loop security
+loop requirements
+loop scopes
+loop extensions

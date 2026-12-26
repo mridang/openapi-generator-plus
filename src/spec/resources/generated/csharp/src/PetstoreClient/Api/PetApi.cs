@@ -344,6 +344,942 @@ public class PetApi : BaseApi, IPetApi
 
     private static readonly string[] UploadPetScanMediaRangePrefixes = ["image/"];
 
+    private static readonly PetstoreClient.OperationMetadata AddPetMetadata = new(
+        "addPet",
+        "POST",
+        "/pet"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Add a new pet to the store",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("apiKeyHeader", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata AddPetLabelMetadata = new(
+        "addPetLabel",
+        "POST",
+        "/pet/{petId}/label"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Add a label to a pet",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata AddPetLabelFormMetadata = new(
+        "addPetLabel_form",
+        "POST",
+        "/pet/{petId}/label"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Add a label to a pet",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata AddPetPhotosMetadata = new(
+        "addPetPhotos",
+        "POST",
+        "/pet/{petId}/photos"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Add photos to the pet's gallery",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata AddPetTreatmentMetadata = new(
+        "addPetTreatment",
+        "POST",
+        "/pet/{petId}/treatment"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Record a treatment for a pet",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petstore_auth", ["write:pets"])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata AppendPetNoteMetadata = new(
+        "appendPetNote",
+        "POST",
+        "/pet/{petId}/notes/append"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Appends a note to a pet, where every option is optional and the body is a form",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata AttachPetFilesMetadata = new(
+        "attachPetFiles",
+        "POST",
+        "/pet/{petId}/attachments"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Attach files in a multipart/mixed request",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata AttachPetImageMetadata = new(
+        "attachPetImage",
+        "POST",
+        "/pet/{petId}/images"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Upload an image whose content type the caller chooses",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata CreateAdoptionMetadata = new(
+        "createAdoption",
+        "POST",
+        "/adoptions"
+    )
+    {
+        Tags = ["adoptions", "pet"],
+        Summary = "Create an adoption request",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("adoptionAuth", ["adoptions:write"])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata DeletePetMetadata = new(
+        "deletePet",
+        "DELETE",
+        "/pet/{petId}"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Deletes a pet",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("adminBasic", [])],
+            [new PetstoreClient.SecurityRequirement("machineAuth", ["pets:write"])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata DownloadPetDocumentMetadata = new(
+        "downloadPetDocument",
+        "GET",
+        "/pet/{petId}/documents/{documentId}"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Download a vet document",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata FindPetsBornOnMetadata = new(
+        "findPetsBornOn",
+        "GET",
+        "/pet/born-on/{bornOn}"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "List pets born on a given date",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata FindPetsByStatusMetadata = new(
+        "findPetsByStatus",
+        "GET",
+        "/pet/findByStatus"
+    )
+    {
+        Tags = ["pet", "adoptions"],
+        Summary = "Finds Pets by status",
+        Deprecated = true,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string>
+        {
+            ["x-speakeasy-deprecation-message"] =
+                "\"Listing by status moved to the paged catalog\"",
+            ["x-speakeasy-deprecation-replacement"] = "\"listPetCatalog\"",
+            ["x-ms-deprecation"] =
+                "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}",
+        }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetExternalPetInfoMetadata = new(
+        "getExternalPetInfo",
+        "GET",
+        "/pet/{petId}/external"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Get external pet info",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetMultiServerPetInfoMetadata = new(
+        "getMultiServerPetInfo",
+        "GET",
+        "/pet/{petId}/multi"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Get multi-server pet info",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetPetAvatarMetadata = new(
+        "getPetAvatar",
+        "GET",
+        "/pet/{petId}/avatar"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Get the pet's profile photo",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetPetAvatarThumbnailMetadata = new(
+        "getPetAvatarThumbnail",
+        "GET",
+        "/pet/{petId}/avatar/thumbnail"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Get the pet's avatar thumbnail as base64",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetPetByIdMetadata = new(
+        "getPetById",
+        "GET",
+        "/pet/{petId}"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Find pet by ID",
+        Deprecated = true,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetPetByNameMetadata = new(
+        "getPetByName",
+        "GET",
+        "/pet/byName/{name}"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Look up a pet by name (simple string path param + required query)",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetPetByNoteMetadata = new(
+        "getPetByNote",
+        "GET",
+        "/pet/byNote"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Look up a pet by note (required query parameters whose value may be null)",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetPetPassportMetadata = new(
+        "getPetPassport",
+        "GET",
+        "/pet/{petId}/passport"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Get the pet's passport",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string>
+        {
+            ["x-fern-availability"] = "\"beta\"",
+        }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetPetPhotoMetadata = new(
+        "getPetPhoto",
+        "GET",
+        "/pet/{petId}/photos/{photoId}"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Get a photo or its metadata",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetPetPhotoJpegMetadata = new(
+        "getPetPhoto_jpeg",
+        "GET",
+        "/pet/{petId}/photos/{photoId}"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Get a photo or its metadata",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetPetPhotoPngMetadata = new(
+        "getPetPhoto_png",
+        "GET",
+        "/pet/{petId}/photos/{photoId}"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Get a photo or its metadata",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetPetSummaryMetadata = new(
+        "getPetSummary",
+        "GET",
+        "/pet/{petId}/summary/{asOf}"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Get a <plain> \"text\" summary & it's short",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetPetTagMetadata = new(
+        "getPetTag",
+        "GET",
+        "/pet/{petId}/tag/{tagName}"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Get a tag for a pet",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata GetStagingPetInfoMetadata = new(
+        "getStagingPetInfo",
+        "GET",
+        "/pet/{petId}/staging"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Get staging pet info",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ListPetArchiveMetadata = new(
+        "listPetArchive",
+        "GET",
+        "/pet/archive"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Lists archived pets; it looks paged, and the generator option says it is not",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ListPetCatalogMetadata = new(
+        "listPetCatalog",
+        "GET",
+        "/pet/catalog"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Lists the pet catalog one page at a time with a next-cursor token",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ListPetEventsMetadata = new(
+        "listPetEvents",
+        "GET",
+        "/pet/events"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Lists pet events; only the generator option says it is paged",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ListPetFeedMetadata = new(
+        "listPetFeed",
+        "GET",
+        "/pet/feed"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Lists the pet feed one page at a time with a Link header",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ListPetMatchesMetadata = new(
+        "listPetMatches",
+        "GET",
+        "/pet/matches"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ListPetNextUrlMetadata = new(
+        "listPetNextUrl",
+        "GET",
+        "/pet/next"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Lists pets with the URL of the next page in the body",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ListPetNotesMetadata = new(
+        "listPetNotes",
+        "GET",
+        "/pet/notes"
+    )
+    {
+        Tags = ["pet"],
+        Summary =
+            "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string>
+        {
+            ["x-fern-pagination"] =
+                "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}",
+        }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ListPetOffsetsMetadata = new(
+        "listPetOffsets",
+        "GET",
+        "/pet/offsets"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Lists pets by offset and limit; the list ends on an empty page",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ListPetPageNumbersMetadata = new(
+        "listPetPageNumbers",
+        "GET",
+        "/pet/pages"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ListPetsAfterMetadata = new(
+        "listPetsAfter",
+        "GET",
+        "/pet/after"
+    )
+    {
+        Tags = ["pet"],
+        Summary =
+            "Lists pets after the id of the last one; the has_more flag says when the list ends",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata PostNoteMetadata = new(
+        "postNote",
+        "POST",
+        "/notes"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Post a note in either JSON or XML",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata PostNoteXmlMetadata = new(
+        "postNote_xml",
+        "POST",
+        "/notes"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Post a note in either JSON or XML",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata ReadPetAsMachineMetadata = new(
+        "readPetAsMachine",
+        "GET",
+        "/pet/{petId}/machine-read"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Reads a pet as a machine client",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("machineAuth", ["pets:read"])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata RecordPetCatalogEntryMetadata = new(
+        "recordPetCatalogEntry",
+        "POST",
+        "/pet/{petId}/catalog-entries"
+    )
+    {
+        Tags = ["pet"],
+        Summary =
+            "Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata RegisterPetWebhookMetadata = new(
+        "registerPetWebhook",
+        "POST",
+        "/pet/{petId}/webhooks"
+    )
+    {
+        Tags = ["pet"],
+        Summary =
+            "Registers a callback for a pet, with a uri query parameter and a required uri form field",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata SchedulePetReminderMetadata = new(
+        "schedulePetReminder",
+        "POST",
+        "/pet/{petId}/reminder"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Schedule a reminder for a pet",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata SearchPetsByOwnerMetadata = new(
+        "searchPetsByOwner",
+        "GET",
+        "/pet/search"
+    )
+    {
+        Tags = ["pet"],
+        Summary =
+            "Searches pets by owner; a required query sits beside optional array filters, and the list is paged",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string>
+        {
+            ["x-fern-pagination"] =
+                "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}",
+        }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata SetPetAvatarMetadata = new(
+        "setPetAvatar",
+        "PUT",
+        "/pet/{petId}/avatar"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Set the pet's profile photo",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata SetPetAvatarJpegMetadata = new(
+        "setPetAvatar_jpeg",
+        "PUT",
+        "/pet/{petId}/avatar"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Set the pet's profile photo",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata SetPetAvatarPngMetadata = new(
+        "setPetAvatar_png",
+        "PUT",
+        "/pet/{petId}/avatar"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Set the pet's profile photo",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata SetPetAvatarThumbnailMetadata = new(
+        "setPetAvatarThumbnail",
+        "PUT",
+        "/pet/{petId}/avatar/thumbnail"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Set the pet's avatar thumbnail as base64",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata SetPetPreferencesMetadata = new(
+        "setPetPreferences",
+        "POST",
+        "/pet/{petId}/preferences"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Update a pet's notification preferences",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata UpdatePetMetadata = new(
+        "updatePet",
+        "PUT",
+        "/pet/{petId}"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Update an existing pet",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata UpdatePetProfileMetadata = new(
+        "updatePetProfile",
+        "PATCH",
+        "/pet/{petId}/profile"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Update a part of a pet's profile",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata UploadPetCertificateMetadata = new(
+        "uploadPetCertificate",
+        "POST",
+        "/pet/{petId}/certificate"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Upload the pet's adoption certificate",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata UploadPetDocumentMetadata = new(
+        "uploadPetDocument",
+        "POST",
+        "/pet/{petId}/documents"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Attach a vet document or health record",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata UploadPetDocumentOctetMetadata = new(
+        "uploadPetDocument_octet",
+        "POST",
+        "/pet/{petId}/documents"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Attach a vet document or health record",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata UploadPetScanMetadata = new(
+        "uploadPetScan",
+        "PUT",
+        "/pet/{petId}/scan"
+    )
+    {
+        Tags = ["pet"],
+        Summary = "Upload a scan of the pet's paperwork",
+        Deprecated = false,
+        Security =
+        [
+            [new PetstoreClient.SecurityRequirement("petStoreBasic", [])],
+            [new PetstoreClient.SecurityRequirement("petStoreBearer", [])],
+        ],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
     /// <summary>Initializes a new instance of <see cref="PetApi"/> with defaults.</summary>
     public PetApi()
         : base() { }
@@ -369,6 +1305,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Add a new pet to the store
+    /// <para>Tags: pet</para>
+    /// <para>Security: apiKeyHeader or petStoreBearer</para>
     /// </summary>
     /// <param name="pet">Create a new pet in the store (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -376,6 +1314,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
+    [PetstoreClient.OperationDetails(
+        "addPet",
+        "POST",
+        "/pet",
+        Tags = ["pet"],
+        Summary = "Add a new pet to the store",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "apiKeyHeader")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<Pet> AddPetAsync(
         Pet pet,
         AddPetOptions? options = null,
@@ -414,6 +1362,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Add a new pet to the store, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: apiKeyHeader or petStoreBearer</para>
     /// </summary>
     /// <param name="pet">Create a new pet in the store (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -421,6 +1371,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
+    [PetstoreClient.OperationDetails(
+        "addPet",
+        "POST",
+        "/pet",
+        Tags = ["pet"],
+        Summary = "Add a new pet to the store",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "apiKeyHeader")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResult<Pet>> AddPetWithHttpInfoAsync(
         Pet pet,
         AddPetOptions? options = null,
@@ -454,8 +1414,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("apiKeyHeader", "petStoreBearer"),
                 OperationName = "PetApi.AddPet",
-                OperationId = "addPet",
-                UrlTemplate = "/pet",
+                Metadata = AddPetMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -476,8 +1435,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>AddPet</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: apiKeyHeader or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "addPet",
+        "POST",
+        "/pet",
+        Tags = ["pet"],
+        Summary = "Add a new pet to the store",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "apiKeyHeader")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> AddPetAsRequestAsync(
         Pet pet,
         AddPetOptions? options = null,
@@ -491,9 +1462,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>AddPet</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: apiKeyHeader or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "addPet",
+        "POST",
+        "/pet",
+        Tags = ["pet"],
+        Summary = "Add a new pet to the store",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "apiKeyHeader")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> AddPetWithStreamingResponseAsync(
         Pet pet,
         AddPetOptions? options = null,
@@ -510,6 +1493,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Add a label to a pet
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
     /// <param name="petId"> (required)</param>
@@ -518,6 +1503,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "addPetLabel",
+        "POST",
+        "/pet/{petId}/label",
+        Tags = ["pet"],
+        Summary = "Add a label to a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task AddPetLabelAsync(
         long petId,
         PetLabel petLabel,
@@ -536,6 +1531,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Add a label to a pet, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
     /// <param name="petId"> (required)</param>
@@ -545,6 +1542,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "addPetLabel",
+        "POST",
+        "/pet/{petId}/label",
+        Tags = ["pet"],
+        Summary = "Add a label to a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > AddPetLabelWithHttpInfoAsync(
@@ -599,8 +1606,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.AddPetLabel",
-                OperationId = "addPetLabel",
-                UrlTemplate = "/pet/{petId}/label",
+                Metadata = AddPetLabelMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -621,8 +1627,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>AddPetLabel</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "addPetLabel",
+        "POST",
+        "/pet/{petId}/label",
+        Tags = ["pet"],
+        Summary = "Add a label to a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> AddPetLabelAsRequestAsync(
         long petId,
         PetLabel petLabel,
@@ -640,6 +1658,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Add a label to a pet
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
     /// <param name="petId"> (required)</param>
@@ -647,6 +1667,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "addPetLabel_form",
+        "POST",
+        "/pet/{petId}/label",
+        Tags = ["pet"],
+        Summary = "Add a label to a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task AddPetLabelFormAsync(
         long petId,
         AddPetLabelFormOptions options,
@@ -660,6 +1690,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Add a label to a pet, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
     /// <param name="petId"> (required)</param>
@@ -668,6 +1700,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "addPetLabel_form",
+        "POST",
+        "/pet/{petId}/label",
+        Tags = ["pet"],
+        Summary = "Add a label to a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > AddPetLabelFormWithHttpInfoAsync(
@@ -742,8 +1784,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/x-www-form-urlencoded",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.AddPetLabelForm",
-                OperationId = "addPetLabel_form",
-                UrlTemplate = "/pet/{petId}/label",
+                Metadata = AddPetLabelFormMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -764,8 +1805,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>AddPetLabelForm</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "addPetLabel_form",
+        "POST",
+        "/pet/{petId}/label",
+        Tags = ["pet"],
+        Summary = "Add a label to a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> AddPetLabelFormAsRequestAsync(
         long petId,
         AddPetLabelFormOptions options,
@@ -778,6 +1831,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Add photos to the pet's gallery
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.</remarks>
     /// <param name="petId"> (required)</param>
@@ -786,6 +1841,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[List<Photo>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "addPetPhotos",
+        "POST",
+        "/pet/{petId}/photos",
+        Tags = ["pet"],
+        Summary = "Add photos to the pet's gallery",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<List<Photo>> AddPetPhotosAsync(
         long petId,
         AddPetPhotosOptions options,
@@ -821,6 +1886,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Add photos to the pet's gallery, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.</remarks>
     /// <param name="petId"> (required)</param>
@@ -829,6 +1896,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "addPetPhotos",
+        "POST",
+        "/pet/{petId}/photos",
+        Tags = ["pet"],
+        Summary = "Add photos to the pet's gallery",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<List<Photo>>
     > AddPetPhotosWithHttpInfoAsync(
@@ -912,8 +1989,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "multipart/form-data",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.AddPetPhotos",
-                OperationId = "addPetPhotos",
-                UrlTemplate = "/pet/{petId}/photos",
+                Metadata = AddPetPhotosMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -934,8 +2010,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>AddPetPhotos</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "addPetPhotos",
+        "POST",
+        "/pet/{petId}/photos",
+        Tags = ["pet"],
+        Summary = "Add photos to the pet's gallery",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> AddPetPhotosAsRequestAsync(
         long petId,
         AddPetPhotosOptions options,
@@ -949,9 +2037,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>AddPetPhotos</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "addPetPhotos",
+        "POST",
+        "/pet/{petId}/photos",
+        Tags = ["pet"],
+        Summary = "Add photos to the pet's gallery",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> AddPetPhotosWithStreamingResponseAsync(
         long petId,
         AddPetPhotosOptions options,
@@ -968,6 +2068,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Record a treatment for a pet
+    /// <para>Tags: pet</para>
+    /// <para>Security: petstore_auth (write:pets)</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="petTreatment"> (required)</param>
@@ -975,6 +2077,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetTreatment]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "addPetTreatment",
+        "POST",
+        "/pet/{petId}/treatment",
+        Tags = ["pet"],
+        Summary = "Record a treatment for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petstore_auth", "write:pets")]
     public async global::System.Threading.Tasks.Task<PetTreatment> AddPetTreatmentAsync(
         long petId,
         PetTreatment petTreatment,
@@ -1011,6 +2122,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Record a treatment for a pet, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petstore_auth (write:pets)</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="petTreatment"> (required)</param>
@@ -1018,6 +2131,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "addPetTreatment",
+        "POST",
+        "/pet/{petId}/treatment",
+        Tags = ["pet"],
+        Summary = "Record a treatment for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petstore_auth", "write:pets")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<PetTreatment>
     > AddPetTreatmentWithHttpInfoAsync(
@@ -1072,8 +2194,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = null,
                 OperationName = "PetApi.AddPetTreatment",
-                OperationId = "addPetTreatment",
-                UrlTemplate = "/pet/{petId}/treatment",
+                Metadata = AddPetTreatmentMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1090,8 +2211,19 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>AddPetTreatment</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petstore_auth (write:pets)</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "addPetTreatment",
+        "POST",
+        "/pet/{petId}/treatment",
+        Tags = ["pet"],
+        Summary = "Record a treatment for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petstore_auth", "write:pets")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> AddPetTreatmentAsRequestAsync(
         long petId,
         PetTreatment petTreatment,
@@ -1110,9 +2242,20 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>AddPetTreatment</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petstore_auth (write:pets)</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "addPetTreatment",
+        "POST",
+        "/pet/{petId}/treatment",
+        Tags = ["pet"],
+        Summary = "Record a treatment for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petstore_auth", "write:pets")]
     public async global::System.Threading.Tasks.Task<ByteStream> AddPetTreatmentWithStreamingResponseAsync(
         long petId,
         PetTreatment petTreatment,
@@ -1130,11 +2273,23 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Appends a note to a pet, where every option is optional and the body is a form
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "appendPetNote",
+        "POST",
+        "/pet/{petId}/notes/append",
+        Tags = ["pet"],
+        Summary = "Appends a note to a pet, where every option is optional and the body is a form",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task AppendPetNoteAsync(
         long petId,
         AppendPetNoteOptions? options = null,
@@ -1148,12 +2303,24 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "appendPetNote",
+        "POST",
+        "/pet/{petId}/notes/append",
+        Tags = ["pet"],
+        Summary = "Appends a note to a pet, where every option is optional and the body is a form",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > AppendPetNoteWithHttpInfoAsync(
@@ -1212,8 +2379,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/x-www-form-urlencoded",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.AppendPetNote",
-                OperationId = "appendPetNote",
-                UrlTemplate = "/pet/{petId}/notes/append",
+                Metadata = AppendPetNoteMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1230,8 +2396,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>AppendPetNote</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "appendPetNote",
+        "POST",
+        "/pet/{petId}/notes/append",
+        Tags = ["pet"],
+        Summary = "Appends a note to a pet, where every option is optional and the body is a form",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> AppendPetNoteAsRequestAsync(
         long petId,
         AppendPetNoteOptions? options = null,
@@ -1244,6 +2422,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Attach files in a multipart/mixed request
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.</remarks>
     /// <param name="petId"> (required)</param>
@@ -1251,6 +2431,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "attachPetFiles",
+        "POST",
+        "/pet/{petId}/attachments",
+        Tags = ["pet"],
+        Summary = "Attach files in a multipart/mixed request",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResponse> AttachPetFilesAsync(
         long petId,
         AttachPetFilesOptions options,
@@ -1286,6 +2476,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Attach files in a multipart/mixed request, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.</remarks>
     /// <param name="petId"> (required)</param>
@@ -1293,6 +2485,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "attachPetFiles",
+        "POST",
+        "/pet/{petId}/attachments",
+        Tags = ["pet"],
+        Summary = "Attach files in a multipart/mixed request",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ApiResponse>
     > AttachPetFilesWithHttpInfoAsync(
@@ -1369,8 +2571,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "multipart/mixed",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.AttachPetFiles",
-                OperationId = "attachPetFiles",
-                UrlTemplate = "/pet/{petId}/attachments",
+                Metadata = AttachPetFilesMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1387,8 +2588,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>AttachPetFiles</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "attachPetFiles",
+        "POST",
+        "/pet/{petId}/attachments",
+        Tags = ["pet"],
+        Summary = "Attach files in a multipart/mixed request",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> AttachPetFilesAsRequestAsync(
         long petId,
         AttachPetFilesOptions options,
@@ -1402,9 +2615,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>AttachPetFiles</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "attachPetFiles",
+        "POST",
+        "/pet/{petId}/attachments",
+        Tags = ["pet"],
+        Summary = "Attach files in a multipart/mixed request",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> AttachPetFilesWithStreamingResponseAsync(
         long petId,
         AttachPetFilesOptions options,
@@ -1421,6 +2646,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Upload an image whose content type the caller chooses
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.</remarks>
     /// <param name="petId"> (required)</param>
@@ -1428,6 +2655,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "attachPetImage",
+        "POST",
+        "/pet/{petId}/images",
+        Tags = ["pet"],
+        Summary = "Upload an image whose content type the caller chooses",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResponse> AttachPetImageAsync(
         long petId,
         AttachPetImageOptions options,
@@ -1463,6 +2700,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Upload an image whose content type the caller chooses, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.</remarks>
     /// <param name="petId"> (required)</param>
@@ -1470,6 +2709,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "attachPetImage",
+        "POST",
+        "/pet/{petId}/images",
+        Tags = ["pet"],
+        Summary = "Upload an image whose content type the caller chooses",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ApiResponse>
     > AttachPetImageWithHttpInfoAsync(
@@ -1559,8 +2808,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "multipart/form-data",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.AttachPetImage",
-                OperationId = "attachPetImage",
-                UrlTemplate = "/pet/{petId}/images",
+                Metadata = AttachPetImageMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1577,8 +2825,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>AttachPetImage</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "attachPetImage",
+        "POST",
+        "/pet/{petId}/images",
+        Tags = ["pet"],
+        Summary = "Upload an image whose content type the caller chooses",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> AttachPetImageAsRequestAsync(
         long petId,
         AttachPetImageOptions options,
@@ -1592,9 +2852,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>AttachPetImage</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "attachPetImage",
+        "POST",
+        "/pet/{petId}/images",
+        Tags = ["pet"],
+        Summary = "Upload an image whose content type the caller chooses",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> AttachPetImageWithStreamingResponseAsync(
         long petId,
         AttachPetImageOptions options,
@@ -1611,6 +2883,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Create an adoption request
+    /// <para>Tags: adoptions, pet</para>
+    /// <para>Security: adoptionAuth (adoptions:write)</para>
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
     /// <param name="adoption"> (required)</param>
@@ -1618,6 +2892,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Adoption]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "createAdoption",
+        "POST",
+        "/adoptions",
+        Tags = ["adoptions", "pet"],
+        Summary = "Create an adoption request",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adoptionAuth", "adoptions:write")]
     public async global::System.Threading.Tasks.Task<Adoption> CreateAdoptionAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
@@ -1653,6 +2936,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Create an adoption request, with its status code, headers and body.
+    /// <para>Tags: adoptions, pet</para>
+    /// <para>Security: adoptionAuth (adoptions:write)</para>
     /// </summary>
     /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
     /// <param name="adoption"> (required)</param>
@@ -1660,6 +2945,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "createAdoption",
+        "POST",
+        "/adoptions",
+        Tags = ["adoptions", "pet"],
+        Summary = "Create an adoption request",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adoptionAuth", "adoptions:write")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Adoption>
     > CreateAdoptionWithHttpInfoAsync(
@@ -1698,8 +2992,7 @@ public class PetApi : BaseApi, IPetApi
                     "adoptionAuth"
                 ),
                 OperationName = "PetApi.CreateAdoption",
-                OperationId = "createAdoption",
-                UrlTemplate = "/adoptions",
+                Metadata = CreateAdoptionMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1716,8 +3009,19 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>CreateAdoption</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: adoptions, pet</para>
+    /// <para>Security: adoptionAuth (adoptions:write)</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "createAdoption",
+        "POST",
+        "/adoptions",
+        Tags = ["adoptions", "pet"],
+        Summary = "Create an adoption request",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adoptionAuth", "adoptions:write")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> CreateAdoptionAsRequestAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
@@ -1735,9 +3039,20 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>CreateAdoption</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: adoptions, pet</para>
+    /// <para>Security: adoptionAuth (adoptions:write)</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "createAdoption",
+        "POST",
+        "/adoptions",
+        Tags = ["adoptions", "pet"],
+        Summary = "Create an adoption request",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adoptionAuth", "adoptions:write")]
     public async global::System.Threading.Tasks.Task<ByteStream> CreateAdoptionWithStreamingResponseAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
@@ -1754,6 +3069,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Deletes a pet
+    /// <para>Tags: pet</para>
+    /// <para>Security: adminBasic or machineAuth (pets:write)</para>
     /// </summary>
     /// <para>Requires the OAuth scopes `pets:write` of `machineAuth`.</para>
     /// <param name="petId">Pet id to delete (required)</param>
@@ -1761,6 +3078,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
+    [PetstoreClient.OperationDetails(
+        "deletePet",
+        "DELETE",
+        "/pet/{petId}",
+        Tags = ["pet"],
+        Summary = "Deletes a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adminBasic")]
+    [PetstoreClient.OperationSecurity(1, "machineAuth", "pets:write")]
     public async global::System.Threading.Tasks.Task DeletePetAsync(
         long petId,
         DeletePetOptions? options = null,
@@ -1777,6 +3104,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Deletes a pet, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: adminBasic or machineAuth (pets:write)</para>
     /// </summary>
     /// <para>Requires the OAuth scopes `pets:write` of `machineAuth`.</para>
     /// <param name="petId">Pet id to delete (required)</param>
@@ -1785,6 +3114,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
+    [PetstoreClient.OperationDetails(
+        "deletePet",
+        "DELETE",
+        "/pet/{petId}",
+        Tags = ["pet"],
+        Summary = "Deletes a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adminBasic")]
+    [PetstoreClient.OperationSecurity(1, "machineAuth", "pets:write")]
     public async global::System.Threading.Tasks.Task<ApiResult<object?>> DeletePetWithHttpInfoAsync(
         long petId,
         DeletePetOptions? options = null,
@@ -1875,8 +3214,7 @@ public class PetApi : BaseApi, IPetApi
                     "machineAuth"
                 ),
                 OperationName = "PetApi.DeletePet",
-                OperationId = "deletePet",
-                UrlTemplate = "/pet/{petId}",
+                Metadata = DeletePetMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -1897,8 +3235,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>DeletePet</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: adminBasic or machineAuth (pets:write)</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "deletePet",
+        "DELETE",
+        "/pet/{petId}",
+        Tags = ["pet"],
+        Summary = "Deletes a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "adminBasic")]
+    [PetstoreClient.OperationSecurity(1, "machineAuth", "pets:write")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> DeletePetAsRequestAsync(
         long petId,
         DeletePetOptions? options = null,
@@ -1911,6 +3261,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Download a vet document
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.</remarks>
     /// <param name="petId"> (required)</param>
@@ -1920,6 +3272,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "downloadPetDocument",
+        "GET",
+        "/pet/{petId}/documents/{documentId}",
+        Tags = ["pet"],
+        Summary = "Download a vet document",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> DownloadPetDocumentAsync(
         long petId,
         long documentId,
@@ -1947,6 +3309,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Download a vet document, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.</remarks>
     /// <param name="petId"> (required)</param>
@@ -1956,6 +3320,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "downloadPetDocument",
+        "GET",
+        "/pet/{petId}/documents/{documentId}",
+        Tags = ["pet"],
+        Summary = "Download a vet document",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ByteStream>
     > DownloadPetDocumentWithHttpInfoAsync(
@@ -2023,8 +3397,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.DownloadPetDocument",
-                OperationId = "downloadPetDocument",
-                UrlTemplate = "/pet/{petId}/documents/{documentId}",
+                Metadata = DownloadPetDocumentMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -2045,8 +3418,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>DownloadPetDocument</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "downloadPetDocument",
+        "GET",
+        "/pet/{petId}/documents/{documentId}",
+        Tags = ["pet"],
+        Summary = "Download a vet document",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> DownloadPetDocumentAsRequestAsync(
         long petId,
         long documentId,
@@ -2064,12 +3449,24 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// List pets born on a given date
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="bornOn">Date of birth to match (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Pet>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "findPetsBornOn",
+        "GET",
+        "/pet/born-on/{bornOn}",
+        Tags = ["pet"],
+        Summary = "List pets born on a given date",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<List<Pet>> FindPetsBornOnAsync(
         DateOnly bornOn,
         FindPetsBornOnOptions? options = null,
@@ -2105,12 +3502,24 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// List pets born on a given date, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="bornOn">Date of birth to match (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "findPetsBornOn",
+        "GET",
+        "/pet/born-on/{bornOn}",
+        Tags = ["pet"],
+        Summary = "List pets born on a given date",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<List<Pet>>
     > FindPetsBornOnWithHttpInfoAsync(
@@ -2160,8 +3569,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.FindPetsBornOn",
-                OperationId = "findPetsBornOn",
-                UrlTemplate = "/pet/born-on/{bornOn}",
+                Metadata = FindPetsBornOnMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -2178,8 +3586,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>FindPetsBornOn</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "findPetsBornOn",
+        "GET",
+        "/pet/born-on/{bornOn}",
+        Tags = ["pet"],
+        Summary = "List pets born on a given date",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> FindPetsBornOnAsRequestAsync(
         DateOnly bornOn,
         FindPetsBornOnOptions? options = null,
@@ -2193,9 +3613,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>FindPetsBornOn</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "findPetsBornOn",
+        "GET",
+        "/pet/born-on/{bornOn}",
+        Tags = ["pet"],
+        Summary = "List pets born on a given date",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> FindPetsBornOnWithStreamingResponseAsync(
         DateOnly bornOn,
         FindPetsBornOnOptions? options = null,
@@ -2212,6 +3644,10 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Finds Pets by status
+    /// <para>Tags: pet, adoptions</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -2221,6 +3657,25 @@ public class PetApi : BaseApi, IPetApi
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     [Obsolete(
         "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    [PetstoreClient.OperationDetails(
+        "findPetsByStatus",
+        "GET",
+        "/pet/findByStatus",
+        Tags = ["pet", "adoptions"],
+        Summary = "Finds Pets by status",
+        Deprecated = true
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-speakeasy-deprecation-message",
+        "\"Listing by status moved to the paged catalog\""
+    )]
+    [PetstoreClient.OperationExtension("x-speakeasy-deprecation-replacement", "\"listPetCatalog\"")]
+    [PetstoreClient.OperationExtension(
+        "x-ms-deprecation",
+        "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"
     )]
     public async global::System.Threading.Tasks.Task<List<Pet>> FindPetsByStatusAsync(
         FindPetsByStatusOptions? options = null,
@@ -2256,6 +3711,10 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Finds Pets by status, with its status code, headers and body.
+    /// <para>Tags: pet, adoptions</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -2265,6 +3724,25 @@ public class PetApi : BaseApi, IPetApi
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     [Obsolete(
         "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    [PetstoreClient.OperationDetails(
+        "findPetsByStatus",
+        "GET",
+        "/pet/findByStatus",
+        Tags = ["pet", "adoptions"],
+        Summary = "Finds Pets by status",
+        Deprecated = true
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-speakeasy-deprecation-message",
+        "\"Listing by status moved to the paged catalog\""
+    )]
+    [PetstoreClient.OperationExtension("x-speakeasy-deprecation-replacement", "\"listPetCatalog\"")]
+    [PetstoreClient.OperationExtension(
+        "x-ms-deprecation",
+        "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"
     )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<List<Pet>>
@@ -2369,8 +3847,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.FindPetsByStatus",
-                OperationId = "findPetsByStatus",
-                UrlTemplate = "/pet/findByStatus",
+                Metadata = FindPetsByStatusMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -2391,10 +3868,33 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>FindPetsByStatus</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet, adoptions</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</para>
     /// </summary>
     /// <returns>The finished request.</returns>
     [Obsolete(
         "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    [PetstoreClient.OperationDetails(
+        "findPetsByStatus",
+        "GET",
+        "/pet/findByStatus",
+        Tags = ["pet", "adoptions"],
+        Summary = "Finds Pets by status",
+        Deprecated = true
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-speakeasy-deprecation-message",
+        "\"Listing by status moved to the paged catalog\""
+    )]
+    [PetstoreClient.OperationExtension("x-speakeasy-deprecation-replacement", "\"listPetCatalog\"")]
+    [PetstoreClient.OperationExtension(
+        "x-ms-deprecation",
+        "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"
     )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> FindPetsByStatusAsRequestAsync(
         FindPetsByStatusOptions? options = null,
@@ -2408,11 +3908,34 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>FindPetsByStatus</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet, adoptions</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     [Obsolete(
         "This operation is deprecated. Listing by status moved to the paged catalog. Use ListPetCatalogAsync instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31."
+    )]
+    [PetstoreClient.OperationDetails(
+        "findPetsByStatus",
+        "GET",
+        "/pet/findByStatus",
+        Tags = ["pet", "adoptions"],
+        Summary = "Finds Pets by status",
+        Deprecated = true
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-speakeasy-deprecation-message",
+        "\"Listing by status moved to the paged catalog\""
+    )]
+    [PetstoreClient.OperationExtension("x-speakeasy-deprecation-replacement", "\"listPetCatalog\"")]
+    [PetstoreClient.OperationExtension(
+        "x-ms-deprecation",
+        "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}"
     )]
     public async global::System.Threading.Tasks.Task<ByteStream> FindPetsByStatusWithStreamingResponseAsync(
         FindPetsByStatusOptions? options = null,
@@ -2429,6 +3952,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get external pet info
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
@@ -2436,6 +3961,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getExternalPetInfo",
+        "GET",
+        "/pet/{petId}/external",
+        Tags = ["pet"],
+        Summary = "Get external pet info",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<Pet> GetExternalPetInfoAsync(
         long petId,
         GetExternalPetInfoServer? server = null,
@@ -2472,6 +4007,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get external pet info, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
@@ -2479,6 +4016,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getExternalPetInfo",
+        "GET",
+        "/pet/{petId}/external",
+        Tags = ["pet"],
+        Summary = "Get external pet info",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Pet>
     > GetExternalPetInfoWithHttpInfoAsync(
@@ -2544,8 +4091,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetExternalPetInfo",
-                OperationId = "getExternalPetInfo",
-                UrlTemplate = "/pet/{petId}/external",
+                Metadata = GetExternalPetInfoMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -2562,8 +4108,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetExternalPetInfo</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getExternalPetInfo",
+        "GET",
+        "/pet/{petId}/external",
+        Tags = ["pet"],
+        Summary = "Get external pet info",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetExternalPetInfoAsRequestAsync(
         long petId,
         GetExternalPetInfoServer? server = null,
@@ -2582,9 +4140,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>GetExternalPetInfo</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getExternalPetInfo",
+        "GET",
+        "/pet/{petId}/external",
+        Tags = ["pet"],
+        Summary = "Get external pet info",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetExternalPetInfoWithStreamingResponseAsync(
         long petId,
         GetExternalPetInfoServer? server = null,
@@ -2602,6 +4172,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get multi-server pet info
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
@@ -2609,6 +4181,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getMultiServerPetInfo",
+        "GET",
+        "/pet/{petId}/multi",
+        Tags = ["pet"],
+        Summary = "Get multi-server pet info",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<Pet> GetMultiServerPetInfoAsync(
         long petId,
         GetMultiServerPetInfoServer? server = null,
@@ -2645,6 +4227,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get multi-server pet info, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
@@ -2652,6 +4236,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getMultiServerPetInfo",
+        "GET",
+        "/pet/{petId}/multi",
+        Tags = ["pet"],
+        Summary = "Get multi-server pet info",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Pet>
     > GetMultiServerPetInfoWithHttpInfoAsync(
@@ -2717,8 +4311,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetMultiServerPetInfo",
-                OperationId = "getMultiServerPetInfo",
-                UrlTemplate = "/pet/{petId}/multi",
+                Metadata = GetMultiServerPetInfoMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -2735,8 +4328,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetMultiServerPetInfo</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getMultiServerPetInfo",
+        "GET",
+        "/pet/{petId}/multi",
+        Tags = ["pet"],
+        Summary = "Get multi-server pet info",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetMultiServerPetInfoAsRequestAsync(
         long petId,
         GetMultiServerPetInfoServer? server = null,
@@ -2755,9 +4360,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>GetMultiServerPetInfo</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getMultiServerPetInfo",
+        "GET",
+        "/pet/{petId}/multi",
+        Tags = ["pet"],
+        Summary = "Get multi-server pet info",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetMultiServerPetInfoWithStreamingResponseAsync(
         long petId,
         GetMultiServerPetInfoServer? server = null,
@@ -2775,6 +4392,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get the pet's profile photo
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns the raw image bytes of the pet's current avatar.</remarks>
     /// <param name="petId"> (required)</param>
@@ -2783,6 +4402,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetAvatar",
+        "GET",
+        "/pet/{petId}/avatar",
+        Tags = ["pet"],
+        Summary = "Get the pet's profile photo",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetPetAvatarAsync(
         long petId,
         GetPetAvatarOptions? options = null,
@@ -2809,6 +4438,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get the pet's profile photo, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns the raw image bytes of the pet's current avatar.</remarks>
     /// <param name="petId"> (required)</param>
@@ -2817,6 +4448,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetAvatar",
+        "GET",
+        "/pet/{petId}/avatar",
+        Tags = ["pet"],
+        Summary = "Get the pet's profile photo",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ByteStream>
     > GetPetAvatarWithHttpInfoAsync(
@@ -2865,8 +4506,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetPetAvatar",
-                OperationId = "getPetAvatar",
-                UrlTemplate = "/pet/{petId}/avatar",
+                Metadata = GetPetAvatarMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -2887,8 +4527,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetPetAvatar</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getPetAvatar",
+        "GET",
+        "/pet/{petId}/avatar",
+        Tags = ["pet"],
+        Summary = "Get the pet's profile photo",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetAvatarAsRequestAsync(
         long petId,
         GetPetAvatarOptions? options = null,
@@ -2901,6 +4553,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get the pet's avatar thumbnail as base64
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.</remarks>
     /// <param name="petId"> (required)</param>
@@ -2909,6 +4563,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[byte[]]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetAvatarThumbnail",
+        "GET",
+        "/pet/{petId}/avatar/thumbnail",
+        Tags = ["pet"],
+        Summary = "Get the pet's avatar thumbnail as base64",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<byte[]> GetPetAvatarThumbnailAsync(
         long petId,
         GetPetAvatarThumbnailOptions? options = null,
@@ -2944,6 +4608,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get the pet's avatar thumbnail as base64, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.</remarks>
     /// <param name="petId"> (required)</param>
@@ -2952,6 +4618,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetAvatarThumbnail",
+        "GET",
+        "/pet/{petId}/avatar/thumbnail",
+        Tags = ["pet"],
+        Summary = "Get the pet's avatar thumbnail as base64",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<byte[]>
     > GetPetAvatarThumbnailWithHttpInfoAsync(
@@ -3004,8 +4680,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetPetAvatarThumbnail",
-                OperationId = "getPetAvatarThumbnail",
-                UrlTemplate = "/pet/{petId}/avatar/thumbnail",
+                Metadata = GetPetAvatarThumbnailMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -3026,8 +4701,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetPetAvatarThumbnail</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getPetAvatarThumbnail",
+        "GET",
+        "/pet/{petId}/avatar/thumbnail",
+        Tags = ["pet"],
+        Summary = "Get the pet's avatar thumbnail as base64",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetAvatarThumbnailAsRequestAsync(
         long petId,
         GetPetAvatarThumbnailOptions? options = null,
@@ -3045,9 +4732,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>GetPetAvatarThumbnail</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetAvatarThumbnail",
+        "GET",
+        "/pet/{petId}/avatar/thumbnail",
+        Tags = ["pet"],
+        Summary = "Get the pet's avatar thumbnail as base64",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetPetAvatarThumbnailWithStreamingResponseAsync(
         long petId,
         GetPetAvatarThumbnailOptions? options = null,
@@ -3064,6 +4763,9 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Find pet by ID
+    /// <para>Tags: pet</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns a single pet</remarks>
     /// <param name="petId">ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes. (required)</param>
@@ -3078,6 +4780,16 @@ public class PetApi : BaseApi, IPetApi
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
     [Obsolete("This operation is deprecated.")]
+    [PetstoreClient.OperationDetails(
+        "getPetById",
+        "GET",
+        "/pet/{petId}",
+        Tags = ["pet"],
+        Summary = "Find pet by ID",
+        Deprecated = true
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<Pet> GetPetByIdAsync(
         long petId,
         GetPetByIdServer? server = null,
@@ -3118,6 +4830,9 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Find pet by ID, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns a single pet</remarks>
     /// <param name="petId">ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes. (required)</param>
@@ -3129,6 +4844,16 @@ public class PetApi : BaseApi, IPetApi
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
     [Obsolete("This operation is deprecated.")]
+    [PetstoreClient.OperationDetails(
+        "getPetById",
+        "GET",
+        "/pet/{petId}",
+        Tags = ["pet"],
+        Summary = "Find pet by ID",
+        Deprecated = true
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResult<Pet>> GetPetByIdWithHttpInfoAsync(
         long petId,
         GetPetByIdServer? server = null,
@@ -3192,8 +4917,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetPetById",
-                OperationId = "getPetById",
-                UrlTemplate = "/pet/{petId}",
+                Metadata = GetPetByIdMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -3215,9 +4939,22 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetPetById</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
     [Obsolete("This operation is deprecated.")]
+    [PetstoreClient.OperationDetails(
+        "getPetById",
+        "GET",
+        "/pet/{petId}",
+        Tags = ["pet"],
+        Summary = "Find pet by ID",
+        Deprecated = true
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetByIdAsRequestAsync(
         long petId,
         GetPetByIdServer? server = null,
@@ -3236,10 +4973,23 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>GetPetById</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Deprecated: yes</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     [Obsolete("This operation is deprecated.")]
+    [PetstoreClient.OperationDetails(
+        "getPetById",
+        "GET",
+        "/pet/{petId}",
+        Tags = ["pet"],
+        Summary = "Find pet by ID",
+        Deprecated = true
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetPetByIdWithStreamingResponseAsync(
         long petId,
         GetPetByIdServer? server = null,
@@ -3257,12 +5007,24 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Look up a pet by name (simple string path param + required query)
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="name"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetByName",
+        "GET",
+        "/pet/byName/{name}",
+        Tags = ["pet"],
+        Summary = "Look up a pet by name (simple string path param + required query)",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<Pet> GetPetByNameAsync(
         string name,
         GetPetByNameOptions options,
@@ -3301,12 +5063,24 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Look up a pet by name (simple string path param + required query), with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="name"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetByName",
+        "GET",
+        "/pet/byName/{name}",
+        Tags = ["pet"],
+        Summary = "Look up a pet by name (simple string path param + required query)",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResult<Pet>> GetPetByNameWithHttpInfoAsync(
         string name,
         GetPetByNameOptions options,
@@ -3429,8 +5203,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetPetByName",
-                OperationId = "getPetByName",
-                UrlTemplate = "/pet/byName/{name}",
+                Metadata = GetPetByNameMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -3447,8 +5220,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetPetByName</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getPetByName",
+        "GET",
+        "/pet/byName/{name}",
+        Tags = ["pet"],
+        Summary = "Look up a pet by name (simple string path param + required query)",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetByNameAsRequestAsync(
         string name,
         GetPetByNameOptions options,
@@ -3462,9 +5247,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>GetPetByName</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetByName",
+        "GET",
+        "/pet/byName/{name}",
+        Tags = ["pet"],
+        Summary = "Look up a pet by name (simple string path param + required query)",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetPetByNameWithStreamingResponseAsync(
         string name,
         GetPetByNameOptions options,
@@ -3481,11 +5278,23 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Look up a pet by note (required query parameters whose value may be null)
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetByNote",
+        "GET",
+        "/pet/byNote",
+        Tags = ["pet"],
+        Summary = "Look up a pet by note (required query parameters whose value may be null)",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<Pet> GetPetByNoteAsync(
         GetPetByNoteOptions options,
         CancellationToken cancellationToken = default
@@ -3522,11 +5331,23 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetByNote",
+        "GET",
+        "/pet/byNote",
+        Tags = ["pet"],
+        Summary = "Look up a pet by note (required query parameters whose value may be null)",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResult<Pet>> GetPetByNoteWithHttpInfoAsync(
         GetPetByNoteOptions options,
         CancellationToken cancellationToken = default
@@ -3620,8 +5441,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetPetByNote",
-                OperationId = "getPetByNote",
-                UrlTemplate = "/pet/byNote",
+                Metadata = GetPetByNoteMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -3638,8 +5458,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetPetByNote</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getPetByNote",
+        "GET",
+        "/pet/byNote",
+        Tags = ["pet"],
+        Summary = "Look up a pet by note (required query parameters whose value may be null)",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetByNoteAsRequestAsync(
         GetPetByNoteOptions options,
         CancellationToken cancellationToken = default
@@ -3652,9 +5484,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>GetPetByNote</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetByNote",
+        "GET",
+        "/pet/byNote",
+        Tags = ["pet"],
+        Summary = "Look up a pet by note (required query parameters whose value may be null)",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetPetByNoteWithStreamingResponseAsync(
         GetPetByNoteOptions options,
         CancellationToken cancellationToken = default
@@ -3670,6 +5514,9 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get the pet's passport
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-fern-availability="beta"</para>
     /// </summary>
     /// <remarks>Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.</remarks>
     /// <param name="petId"> (required)</param>
@@ -3678,6 +5525,17 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[PetPassport]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetPassport",
+        "GET",
+        "/pet/{petId}/passport",
+        Tags = ["pet"],
+        Summary = "Get the pet's passport",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
+    [PetstoreClient.OperationExtension("x-fern-availability", "\"beta\"")]
     public async global::System.Threading.Tasks.Task<PetPassport> GetPetPassportAsync(
         long petId,
         GetPetPassportOptions? options = null,
@@ -3713,6 +5571,9 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get the pet's passport, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-fern-availability="beta"</para>
     /// </summary>
     /// <remarks>Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.</remarks>
     /// <param name="petId"> (required)</param>
@@ -3721,6 +5582,17 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetPassport",
+        "GET",
+        "/pet/{petId}/passport",
+        Tags = ["pet"],
+        Summary = "Get the pet's passport",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
+    [PetstoreClient.OperationExtension("x-fern-availability", "\"beta\"")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<PetPassport>
     > GetPetPassportWithHttpInfoAsync(
@@ -3770,8 +5642,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetPetPassport",
-                OperationId = "getPetPassport",
-                UrlTemplate = "/pet/{petId}/passport",
+                Metadata = GetPetPassportMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -3792,8 +5663,22 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetPetPassport</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-fern-availability="beta"</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getPetPassport",
+        "GET",
+        "/pet/{petId}/passport",
+        Tags = ["pet"],
+        Summary = "Get the pet's passport",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
+    [PetstoreClient.OperationExtension("x-fern-availability", "\"beta\"")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetPassportAsRequestAsync(
         long petId,
         GetPetPassportOptions? options = null,
@@ -3807,9 +5692,23 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>GetPetPassport</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
+    /// <para>Extensions: x-fern-availability="beta"</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetPassport",
+        "GET",
+        "/pet/{petId}/passport",
+        Tags = ["pet"],
+        Summary = "Get the pet's passport",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
+    [PetstoreClient.OperationExtension("x-fern-availability", "\"beta\"")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetPetPassportWithStreamingResponseAsync(
         long petId,
         GetPetPassportOptions? options = null,
@@ -3826,6 +5725,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get a photo or its metadata
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
     /// <param name="petId"> (required)</param>
@@ -3835,6 +5736,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetPhoto",
+        "GET",
+        "/pet/{petId}/photos/{photoId}",
+        Tags = ["pet"],
+        Summary = "Get a photo or its metadata",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetPetPhotoAsync(
         long petId,
         long photoId,
@@ -3862,6 +5773,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get a photo or its metadata, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
     /// <param name="petId"> (required)</param>
@@ -3871,6 +5784,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetPhoto",
+        "GET",
+        "/pet/{petId}/photos/{photoId}",
+        Tags = ["pet"],
+        Summary = "Get a photo or its metadata",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ByteStream>
     > GetPetPhotoWithHttpInfoAsync(
@@ -3934,8 +5857,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetPetPhoto",
-                OperationId = "getPetPhoto",
-                UrlTemplate = "/pet/{petId}/photos/{photoId}",
+                Metadata = GetPetPhotoMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -3956,8 +5878,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetPetPhoto</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getPetPhoto",
+        "GET",
+        "/pet/{petId}/photos/{photoId}",
+        Tags = ["pet"],
+        Summary = "Get a photo or its metadata",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetPhotoAsRequestAsync(
         long petId,
         long photoId,
@@ -3975,6 +5909,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get a photo or its metadata
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
     /// <param name="petId"> (required)</param>
@@ -3984,6 +5920,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetPhoto_jpeg",
+        "GET",
+        "/pet/{petId}/photos/{photoId}",
+        Tags = ["pet"],
+        Summary = "Get a photo or its metadata",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetPetPhotoJpegAsync(
         long petId,
         long photoId,
@@ -4011,6 +5957,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get a photo or its metadata, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
     /// <param name="petId"> (required)</param>
@@ -4020,6 +5968,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetPhoto_jpeg",
+        "GET",
+        "/pet/{petId}/photos/{photoId}",
+        Tags = ["pet"],
+        Summary = "Get a photo or its metadata",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ByteStream>
     > GetPetPhotoJpegWithHttpInfoAsync(
@@ -4087,8 +6045,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetPetPhotoJpeg",
-                OperationId = "getPetPhoto_jpeg",
-                UrlTemplate = "/pet/{petId}/photos/{photoId}",
+                Metadata = GetPetPhotoJpegMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -4109,8 +6066,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetPetPhotoJpeg</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getPetPhoto_jpeg",
+        "GET",
+        "/pet/{petId}/photos/{photoId}",
+        Tags = ["pet"],
+        Summary = "Get a photo or its metadata",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetPhotoJpegAsRequestAsync(
         long petId,
         long photoId,
@@ -4128,6 +6097,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get a photo or its metadata
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
     /// <param name="petId"> (required)</param>
@@ -4137,6 +6108,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetPhoto_png",
+        "GET",
+        "/pet/{petId}/photos/{photoId}",
+        Tags = ["pet"],
+        Summary = "Get a photo or its metadata",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetPetPhotoPngAsync(
         long petId,
         long photoId,
@@ -4164,6 +6145,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get a photo or its metadata, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.</remarks>
     /// <param name="petId"> (required)</param>
@@ -4173,6 +6156,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetPhoto_png",
+        "GET",
+        "/pet/{petId}/photos/{photoId}",
+        Tags = ["pet"],
+        Summary = "Get a photo or its metadata",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ByteStream>
     > GetPetPhotoPngWithHttpInfoAsync(
@@ -4240,8 +6233,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetPetPhotoPng",
-                OperationId = "getPetPhoto_png",
-                UrlTemplate = "/pet/{petId}/photos/{photoId}",
+                Metadata = GetPetPhotoPngMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -4262,8 +6254,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetPetPhotoPng</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getPetPhoto_png",
+        "GET",
+        "/pet/{petId}/photos/{photoId}",
+        Tags = ["pet"],
+        Summary = "Get a photo or its metadata",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetPhotoPngAsRequestAsync(
         long petId,
         long photoId,
@@ -4281,6 +6285,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// <![CDATA[Get a <plain> \"text\" summary & it's short]]>
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks><![CDATA[Returns '''plain''' text for /pets/#{id} and <b> & \"c\" it's done]]></remarks>
     /// <param name="petId"> (required)</param>
@@ -4295,6 +6301,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[string]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetSummary",
+        "GET",
+        "/pet/{petId}/summary/{asOf}",
+        Tags = ["pet"],
+        Summary = "Get a <plain> \"text\" summary & it's short",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<string> GetPetSummaryAsync(
         long petId,
         DateOnly asOf,
@@ -4331,6 +6347,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// <![CDATA[Get a <plain> \"text\" summary & it's short, with its status code, headers and body.]]>
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks><![CDATA[Returns '''plain''' text for /pets/#{id} and <b> & \"c\" it's done]]></remarks>
     /// <param name="petId"> (required)</param>
@@ -4345,6 +6363,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetSummary",
+        "GET",
+        "/pet/{petId}/summary/{asOf}",
+        Tags = ["pet"],
+        Summary = "Get a <plain> \"text\" summary & it's short",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<string>
     > GetPetSummaryWithHttpInfoAsync(
@@ -4490,8 +6518,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetPetSummary",
-                OperationId = "getPetSummary",
-                UrlTemplate = "/pet/{petId}/summary/{asOf}",
+                Metadata = GetPetSummaryMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -4512,8 +6539,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetPetSummary</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getPetSummary",
+        "GET",
+        "/pet/{petId}/summary/{asOf}",
+        Tags = ["pet"],
+        Summary = "Get a <plain> \"text\" summary & it's short",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetSummaryAsRequestAsync(
         long petId,
         DateOnly asOf,
@@ -4532,9 +6571,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>GetPetSummary</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetSummary",
+        "GET",
+        "/pet/{petId}/summary/{asOf}",
+        Tags = ["pet"],
+        Summary = "Get a <plain> \"text\" summary & it's short",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetPetSummaryWithStreamingResponseAsync(
         long petId,
         DateOnly asOf,
@@ -4552,6 +6603,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get a tag for a pet
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="tagName"> (required)</param>
@@ -4559,6 +6612,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetTag",
+        "GET",
+        "/pet/{petId}/tag/{tagName}",
+        Tags = ["pet"],
+        Summary = "Get a tag for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<Pet> GetPetTagAsync(
         long petId,
         string tagName,
@@ -4599,6 +6662,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get a tag for a pet, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="tagName"> (required)</param>
@@ -4606,6 +6671,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetTag",
+        "GET",
+        "/pet/{petId}/tag/{tagName}",
+        Tags = ["pet"],
+        Summary = "Get a tag for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResult<Pet>> GetPetTagWithHttpInfoAsync(
         long petId,
         string tagName,
@@ -4817,8 +6892,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetPetTag",
-                OperationId = "getPetTag",
-                UrlTemplate = "/pet/{petId}/tag/{tagName}",
+                Metadata = GetPetTagMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -4835,8 +6909,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetPetTag</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getPetTag",
+        "GET",
+        "/pet/{petId}/tag/{tagName}",
+        Tags = ["pet"],
+        Summary = "Get a tag for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetPetTagAsRequestAsync(
         long petId,
         string tagName,
@@ -4855,9 +6941,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>GetPetTag</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getPetTag",
+        "GET",
+        "/pet/{petId}/tag/{tagName}",
+        Tags = ["pet"],
+        Summary = "Get a tag for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetPetTagWithStreamingResponseAsync(
         long petId,
         string tagName,
@@ -4875,6 +6973,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get staging pet info
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
@@ -4882,6 +6982,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getStagingPetInfo",
+        "GET",
+        "/pet/{petId}/staging",
+        Tags = ["pet"],
+        Summary = "Get staging pet info",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<Pet> GetStagingPetInfoAsync(
         long petId,
         GetStagingPetInfoServer? server = null,
@@ -4918,6 +7028,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Get staging pet info, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="server">The server to send the request to, or <c>null</c> for the default.</param>
@@ -4925,6 +7037,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getStagingPetInfo",
+        "GET",
+        "/pet/{petId}/staging",
+        Tags = ["pet"],
+        Summary = "Get staging pet info",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Pet>
     > GetStagingPetInfoWithHttpInfoAsync(
@@ -4990,8 +7112,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.GetStagingPetInfo",
-                OperationId = "getStagingPetInfo",
-                UrlTemplate = "/pet/{petId}/staging",
+                Metadata = GetStagingPetInfoMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -5008,8 +7129,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>GetStagingPetInfo</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "getStagingPetInfo",
+        "GET",
+        "/pet/{petId}/staging",
+        Tags = ["pet"],
+        Summary = "Get staging pet info",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> GetStagingPetInfoAsRequestAsync(
         long petId,
         GetStagingPetInfoServer? server = null,
@@ -5028,9 +7161,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>GetStagingPetInfo</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "getStagingPetInfo",
+        "GET",
+        "/pet/{petId}/staging",
+        Tags = ["pet"],
+        Summary = "Get staging pet info",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> GetStagingPetInfoWithStreamingResponseAsync(
         long petId,
         GetStagingPetInfoServer? server = null,
@@ -5048,11 +7193,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists archived pets; it looks paged, and the generator option says it is not
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetArchivePage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetArchive",
+        "GET",
+        "/pet/archive",
+        Tags = ["pet"],
+        Summary = "Lists archived pets; it looks paged, and the generator option says it is not",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<PetArchivePage> ListPetArchiveAsync(
         ListPetArchiveOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5087,11 +7243,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetArchive",
+        "GET",
+        "/pet/archive",
+        Tags = ["pet"],
+        Summary = "Lists archived pets; it looks paged, and the generator option says it is not",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<PetArchivePage>
     > ListPetArchiveWithHttpInfoAsync(
@@ -5141,8 +7308,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBearer"),
                 OperationName = "PetApi.ListPetArchive",
-                OperationId = "listPetArchive",
-                UrlTemplate = "/pet/archive",
+                Metadata = ListPetArchiveMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -5159,8 +7325,19 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>ListPetArchive</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetArchive",
+        "GET",
+        "/pet/archive",
+        Tags = ["pet"],
+        Summary = "Lists archived pets; it looks paged, and the generator option says it is not",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetArchiveAsRequestAsync(
         ListPetArchiveOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5173,9 +7350,20 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>ListPetArchive</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetArchive",
+        "GET",
+        "/pet/archive",
+        Tags = ["pet"],
+        Summary = "Lists archived pets; it looks paged, and the generator option says it is not",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> ListPetArchiveWithStreamingResponseAsync(
         ListPetArchiveOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5191,11 +7379,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists the pet catalog one page at a time with a next-cursor token
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetCatalogPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetCatalog",
+        "GET",
+        "/pet/catalog",
+        Tags = ["pet"],
+        Summary = "Lists the pet catalog one page at a time with a next-cursor token",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<PetCatalogPage> ListPetCatalogAsync(
         ListPetCatalogOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5230,11 +7429,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetCatalog",
+        "GET",
+        "/pet/catalog",
+        Tags = ["pet"],
+        Summary = "Lists the pet catalog one page at a time with a next-cursor token",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<PetCatalogPage>
     > ListPetCatalogWithHttpInfoAsync(
@@ -5314,8 +7524,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBearer"),
                 OperationName = "PetApi.ListPetCatalog",
-                OperationId = "listPetCatalog",
-                UrlTemplate = "/pet/catalog",
+                Metadata = ListPetCatalogMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -5332,8 +7541,19 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>ListPetCatalog</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetCatalog",
+        "GET",
+        "/pet/catalog",
+        Tags = ["pet"],
+        Summary = "Lists the pet catalog one page at a time with a next-cursor token",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetCatalogAsRequestAsync(
         ListPetCatalogOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5346,9 +7566,20 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>ListPetCatalog</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetCatalog",
+        "GET",
+        "/pet/catalog",
+        Tags = ["pet"],
+        Summary = "Lists the pet catalog one page at a time with a next-cursor token",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> ListPetCatalogWithStreamingResponseAsync(
         ListPetCatalogOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5364,6 +7595,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists the pet catalog one page at a time with a next-cursor token (as a lazy paginator over its items)
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <remarks>
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
@@ -5377,6 +7610,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and retry decision, sent with every page, and the request URL of the first page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetCatalog",
+        "GET",
+        "/pet/catalog",
+        Tags = ["pet"],
+        Summary = "Lists the pet catalog one page at a time with a next-cursor token",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public Paginator<Pet, string?> ListPetCatalogPagesAsync(
         ListPetCatalogOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5400,11 +7642,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pet events; only the generator option says it is paged
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetEventPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetEvents",
+        "GET",
+        "/pet/events",
+        Tags = ["pet"],
+        Summary = "Lists pet events; only the generator option says it is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<PetEventPage> ListPetEventsAsync(
         ListPetEventsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5439,11 +7692,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pet events; only the generator option says it is paged, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetEvents",
+        "GET",
+        "/pet/events",
+        Tags = ["pet"],
+        Summary = "Lists pet events; only the generator option says it is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<PetEventPage>
     > ListPetEventsWithHttpInfoAsync(
@@ -5493,8 +7757,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBearer"),
                 OperationName = "PetApi.ListPetEvents",
-                OperationId = "listPetEvents",
-                UrlTemplate = "/pet/events",
+                Metadata = ListPetEventsMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -5511,8 +7774,19 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>ListPetEvents</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetEvents",
+        "GET",
+        "/pet/events",
+        Tags = ["pet"],
+        Summary = "Lists pet events; only the generator option says it is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetEventsAsRequestAsync(
         ListPetEventsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5525,9 +7799,20 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>ListPetEvents</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetEvents",
+        "GET",
+        "/pet/events",
+        Tags = ["pet"],
+        Summary = "Lists pet events; only the generator option says it is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> ListPetEventsWithStreamingResponseAsync(
         ListPetEventsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5543,6 +7828,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pet events; only the generator option says it is paged (as a lazy paginator over its items)
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <remarks>
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
@@ -5556,6 +7843,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and retry decision, sent with every page, and the request URL of the first page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetEvents",
+        "GET",
+        "/pet/events",
+        Tags = ["pet"],
+        Summary = "Lists pet events; only the generator option says it is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public Paginator<string, string?> ListPetEventsPagesAsync(
         ListPetEventsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5579,11 +7875,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists the pet feed one page at a time with a Link header
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Pet>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetFeed",
+        "GET",
+        "/pet/feed",
+        Tags = ["pet"],
+        Summary = "Lists the pet feed one page at a time with a Link header",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<List<Pet>> ListPetFeedAsync(
         ListPetFeedOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5618,11 +7925,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetFeed",
+        "GET",
+        "/pet/feed",
+        Tags = ["pet"],
+        Summary = "Lists the pet feed one page at a time with a Link header",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public global::System.Threading.Tasks.Task<ApiResult<List<Pet>>> ListPetFeedWithHttpInfoAsync(
         ListPetFeedOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5679,8 +7997,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBearer"),
                 OperationName = "PetApi.ListPetFeed",
-                OperationId = "listPetFeed",
-                UrlTemplate = "/pet/feed",
+                Metadata = ListPetFeedMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -5697,8 +8014,19 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>ListPetFeed</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetFeed",
+        "GET",
+        "/pet/feed",
+        Tags = ["pet"],
+        Summary = "Lists the pet feed one page at a time with a Link header",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetFeedAsRequestAsync(
         ListPetFeedOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5711,9 +8039,20 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>ListPetFeed</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetFeed",
+        "GET",
+        "/pet/feed",
+        Tags = ["pet"],
+        Summary = "Lists the pet feed one page at a time with a Link header",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> ListPetFeedWithStreamingResponseAsync(
         ListPetFeedOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5729,6 +8068,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists the pet feed one page at a time with a Link header (as a lazy paginator over its items)
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <remarks>
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
@@ -5741,6 +8082,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and retry decision, sent with every page, and the request URL of the first page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetFeed",
+        "GET",
+        "/pet/feed",
+        Tags = ["pet"],
+        Summary = "Lists the pet feed one page at a time with a Link header",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public Paginator<Pet, string?> ListPetFeedPagesAsync(
         ListPetFeedOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5757,11 +8107,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetMatchPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetMatches",
+        "GET",
+        "/pet/matches",
+        Tags = ["pet"],
+        Summary = "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<PetMatchPage> ListPetMatchesAsync(
         ListPetMatchesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5796,11 +8157,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetMatches",
+        "GET",
+        "/pet/matches",
+        Tags = ["pet"],
+        Summary = "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<PetMatchPage>
     > ListPetMatchesWithHttpInfoAsync(
@@ -5850,8 +8222,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBearer"),
                 OperationName = "PetApi.ListPetMatches",
-                OperationId = "listPetMatches",
-                UrlTemplate = "/pet/matches",
+                Metadata = ListPetMatchesMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -5868,8 +8239,19 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>ListPetMatches</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetMatches",
+        "GET",
+        "/pet/matches",
+        Tags = ["pet"],
+        Summary = "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetMatchesAsRequestAsync(
         ListPetMatchesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5882,9 +8264,20 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>ListPetMatches</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetMatches",
+        "GET",
+        "/pet/matches",
+        Tags = ["pet"],
+        Summary = "Finds pets and their owners; two lists make it ambiguous, so it is not paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> ListPetMatchesWithStreamingResponseAsync(
         ListPetMatchesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5900,11 +8293,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pets with the URL of the next page in the body
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetNextUrlPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetNextUrl",
+        "GET",
+        "/pet/next",
+        Tags = ["pet"],
+        Summary = "Lists pets with the URL of the next page in the body",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<PetNextUrlPage> ListPetNextUrlAsync(
         ListPetNextUrlOptions? options = null,
         CancellationToken cancellationToken = default
@@ -5939,11 +8343,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pets with the URL of the next page in the body, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetNextUrl",
+        "GET",
+        "/pet/next",
+        Tags = ["pet"],
+        Summary = "Lists pets with the URL of the next page in the body",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public global::System.Threading.Tasks.Task<
         ApiResult<PetNextUrlPage>
     > ListPetNextUrlWithHttpInfoAsync(
@@ -6004,8 +8419,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBearer"),
                 OperationName = "PetApi.ListPetNextUrl",
-                OperationId = "listPetNextUrl",
-                UrlTemplate = "/pet/next",
+                Metadata = ListPetNextUrlMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -6022,8 +8436,19 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>ListPetNextUrl</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetNextUrl",
+        "GET",
+        "/pet/next",
+        Tags = ["pet"],
+        Summary = "Lists pets with the URL of the next page in the body",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetNextUrlAsRequestAsync(
         ListPetNextUrlOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6036,9 +8461,20 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>ListPetNextUrl</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetNextUrl",
+        "GET",
+        "/pet/next",
+        Tags = ["pet"],
+        Summary = "Lists pets with the URL of the next page in the body",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> ListPetNextUrlWithStreamingResponseAsync(
         ListPetNextUrlOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6054,6 +8490,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pets with the URL of the next page in the body (as a lazy paginator over its items)
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <remarks>
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
@@ -6066,6 +8504,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and retry decision, sent with every page, and the request URL of the first page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetNextUrl",
+        "GET",
+        "/pet/next",
+        Tags = ["pet"],
+        Summary = "Lists pets with the URL of the next page in the body",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public Paginator<Pet, string?> ListPetNextUrlPagesAsync(
         ListPetNextUrlOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6083,11 +8530,27 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
+    /// <para>Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetNotePage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetNotes",
+        "GET",
+        "/pet/notes",
+        Tags = ["pet"],
+        Summary = "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-fern-pagination",
+        "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"
+    )]
     public async global::System.Threading.Tasks.Task<PetNotePage> ListPetNotesAsync(
         ListPetNotesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6122,11 +8585,27 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
+    /// <para>Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetNotes",
+        "GET",
+        "/pet/notes",
+        Tags = ["pet"],
+        Summary = "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-fern-pagination",
+        "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<PetNotePage>
     > ListPetNotesWithHttpInfoAsync(
@@ -6176,8 +8655,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBearer"),
                 OperationName = "PetApi.ListPetNotes",
-                OperationId = "listPetNotes",
-                UrlTemplate = "/pet/notes",
+                Metadata = ListPetNotesMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -6194,8 +8672,24 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>ListPetNotes</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
+    /// <para>Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetNotes",
+        "GET",
+        "/pet/notes",
+        Tags = ["pet"],
+        Summary = "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-fern-pagination",
+        "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetNotesAsRequestAsync(
         ListPetNotesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6208,9 +8702,25 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>ListPetNotes</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
+    /// <para>Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetNotes",
+        "GET",
+        "/pet/notes",
+        Tags = ["pet"],
+        Summary = "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-fern-pagination",
+        "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> ListPetNotesWithStreamingResponseAsync(
         ListPetNotesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6226,6 +8736,9 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged (as a lazy paginator over its items)
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
+    /// <para>Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}</para>
     /// </summary>
     /// <remarks>
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
@@ -6239,6 +8752,19 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and retry decision, sent with every page, and the request URL of the first page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetNotes",
+        "GET",
+        "/pet/notes",
+        Tags = ["pet"],
+        Summary = "Lists pet notes; the names are not a known cursor, a vendor hint says it is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-fern-pagination",
+        "{\"cursor\":\"$request.pos\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"
+    )]
     public Paginator<string, string?> ListPetNotesPagesAsync(
         ListPetNotesOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6262,11 +8788,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pets by offset and limit; the list ends on an empty page
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetOffsetPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetOffsets",
+        "GET",
+        "/pet/offsets",
+        Tags = ["pet"],
+        Summary = "Lists pets by offset and limit; the list ends on an empty page",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<PetOffsetPage> ListPetOffsetsAsync(
         ListPetOffsetsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6301,11 +8838,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetOffsets",
+        "GET",
+        "/pet/offsets",
+        Tags = ["pet"],
+        Summary = "Lists pets by offset and limit; the list ends on an empty page",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<PetOffsetPage>
     > ListPetOffsetsWithHttpInfoAsync(
@@ -6370,8 +8918,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBearer"),
                 OperationName = "PetApi.ListPetOffsets",
-                OperationId = "listPetOffsets",
-                UrlTemplate = "/pet/offsets",
+                Metadata = ListPetOffsetsMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -6388,8 +8935,19 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>ListPetOffsets</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetOffsets",
+        "GET",
+        "/pet/offsets",
+        Tags = ["pet"],
+        Summary = "Lists pets by offset and limit; the list ends on an empty page",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetOffsetsAsRequestAsync(
         ListPetOffsetsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6402,9 +8960,20 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>ListPetOffsets</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetOffsets",
+        "GET",
+        "/pet/offsets",
+        Tags = ["pet"],
+        Summary = "Lists pets by offset and limit; the list ends on an empty page",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> ListPetOffsetsWithStreamingResponseAsync(
         ListPetOffsetsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6420,6 +8989,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pets by offset and limit; the list ends on an empty page (as a lazy paginator over its items)
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <remarks>
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
@@ -6433,6 +9004,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and retry decision, sent with every page, and the request URL of the first page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetOffsets",
+        "GET",
+        "/pet/offsets",
+        Tags = ["pet"],
+        Summary = "Lists pets by offset and limit; the list ends on an empty page",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public Paginator<Pet, int?> ListPetOffsetsPagesAsync(
         ListPetOffsetsOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6456,11 +9036,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pets one numbered page at a time; the list ends on an empty page
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetPageNumberPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetPageNumbers",
+        "GET",
+        "/pet/pages",
+        Tags = ["pet"],
+        Summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<PetPageNumberPage> ListPetPageNumbersAsync(
         ListPetPageNumbersOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6495,11 +9086,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetPageNumbers",
+        "GET",
+        "/pet/pages",
+        Tags = ["pet"],
+        Summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<PetPageNumberPage>
     > ListPetPageNumbersWithHttpInfoAsync(
@@ -6564,8 +9166,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBearer"),
                 OperationName = "PetApi.ListPetPageNumbers",
-                OperationId = "listPetPageNumbers",
-                UrlTemplate = "/pet/pages",
+                Metadata = ListPetPageNumbersMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -6582,8 +9183,19 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>ListPetPageNumbers</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetPageNumbers",
+        "GET",
+        "/pet/pages",
+        Tags = ["pet"],
+        Summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetPageNumbersAsRequestAsync(
         ListPetPageNumbersOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6596,9 +9208,20 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>ListPetPageNumbers</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetPageNumbers",
+        "GET",
+        "/pet/pages",
+        Tags = ["pet"],
+        Summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> ListPetPageNumbersWithStreamingResponseAsync(
         ListPetPageNumbersOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6614,6 +9237,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pets one numbered page at a time; the list ends on an empty page (as a lazy paginator over its items)
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <remarks>
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
@@ -6627,6 +9252,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and retry decision, sent with every page, and the request URL of the first page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetPageNumbers",
+        "GET",
+        "/pet/pages",
+        Tags = ["pet"],
+        Summary = "Lists pets one numbered page at a time; the list ends on an empty page",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public Paginator<Pet, int?> ListPetPageNumbersPagesAsync(
         ListPetPageNumbersOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6650,11 +9284,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pets after the id of the last one; the has_more flag says when the list ends
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetAfterPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetsAfter",
+        "GET",
+        "/pet/after",
+        Tags = ["pet"],
+        Summary = "Lists pets after the id of the last one; the has_more flag says when the list ends",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<PetAfterPage> ListPetsAfterAsync(
         ListPetsAfterOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6689,11 +9334,22 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetsAfter",
+        "GET",
+        "/pet/after",
+        Tags = ["pet"],
+        Summary = "Lists pets after the id of the last one; the has_more flag says when the list ends",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<PetAfterPage>
     > ListPetsAfterWithHttpInfoAsync(
@@ -6758,8 +9414,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBearer"),
                 OperationName = "PetApi.ListPetsAfter",
-                OperationId = "listPetsAfter",
-                UrlTemplate = "/pet/after",
+                Metadata = ListPetsAfterMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -6776,8 +9431,19 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>ListPetsAfter</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetsAfter",
+        "GET",
+        "/pet/after",
+        Tags = ["pet"],
+        Summary = "Lists pets after the id of the last one; the has_more flag says when the list ends",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ListPetsAfterAsRequestAsync(
         ListPetsAfterOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6790,9 +9456,20 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>ListPetsAfter</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "listPetsAfter",
+        "GET",
+        "/pet/after",
+        Tags = ["pet"],
+        Summary = "Lists pets after the id of the last one; the has_more flag says when the list ends",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> ListPetsAfterWithStreamingResponseAsync(
         ListPetsAfterOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6808,6 +9485,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Lists pets after the id of the last one; the has_more flag says when the list ends (as a lazy paginator over its items)
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
     /// </summary>
     /// <remarks>
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
@@ -6822,6 +9501,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and retry decision, sent with every page, and the request URL of the first page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
+    [PetstoreClient.OperationDetails(
+        "listPetsAfter",
+        "GET",
+        "/pet/after",
+        Tags = ["pet"],
+        Summary = "Lists pets after the id of the last one; the has_more flag says when the list ends",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
     public Paginator<Pet, string?> ListPetsAfterPagesAsync(
         ListPetsAfterOptions? options = null,
         CancellationToken cancellationToken = default
@@ -6845,11 +9533,20 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Post a note in either JSON or XML
+    /// <para>Tags: pet</para>
     /// </summary>
     /// <param name="postNoteRequest"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "postNote",
+        "POST",
+        "/notes",
+        Tags = ["pet"],
+        Summary = "Post a note in either JSON or XML",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task PostNoteAsync(
         PostNoteRequest postNoteRequest,
         PostNoteOptions? options = null,
@@ -6866,12 +9563,21 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Post a note in either JSON or XML, with its status code, headers and body.
+    /// <para>Tags: pet</para>
     /// </summary>
     /// <param name="postNoteRequest"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "postNote",
+        "POST",
+        "/notes",
+        Tags = ["pet"],
+        Summary = "Post a note in either JSON or XML",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ApiResult<object?>> PostNoteWithHttpInfoAsync(
         PostNoteRequest postNoteRequest,
         PostNoteOptions? options = null,
@@ -6905,8 +9611,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = NoAuth.Instance,
                 OperationName = "PetApi.PostNote",
-                OperationId = "postNote",
-                UrlTemplate = "/notes",
+                Metadata = PostNoteMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -6923,8 +9628,17 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>PostNote</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "postNote",
+        "POST",
+        "/notes",
+        Tags = ["pet"],
+        Summary = "Post a note in either JSON or XML",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> PostNoteAsRequestAsync(
         PostNoteRequest postNoteRequest,
         PostNoteOptions? options = null,
@@ -6941,11 +9655,20 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Post a note in either JSON or XML
+    /// <para>Tags: pet</para>
     /// </summary>
     /// <param name="postNoteRequest"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "postNote_xml",
+        "POST",
+        "/notes",
+        Tags = ["pet"],
+        Summary = "Post a note in either JSON or XML",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task PostNoteXmlAsync(
         PostNoteRequest postNoteRequest,
         PostNoteXmlOptions? options = null,
@@ -6962,12 +9685,21 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Post a note in either JSON or XML, with its status code, headers and body.
+    /// <para>Tags: pet</para>
     /// </summary>
     /// <param name="postNoteRequest"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "postNote_xml",
+        "POST",
+        "/notes",
+        Tags = ["pet"],
+        Summary = "Post a note in either JSON or XML",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > PostNoteXmlWithHttpInfoAsync(
@@ -7006,8 +9738,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/xml",
                 Auth = NoAuth.Instance,
                 OperationName = "PetApi.PostNoteXml",
-                OperationId = "postNote_xml",
-                UrlTemplate = "/notes",
+                Metadata = PostNoteXmlMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -7024,8 +9755,17 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>PostNoteXml</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "postNote_xml",
+        "POST",
+        "/notes",
+        Tags = ["pet"],
+        Summary = "Post a note in either JSON or XML",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> PostNoteXmlAsRequestAsync(
         PostNoteRequest postNoteRequest,
         PostNoteXmlOptions? options = null,
@@ -7042,6 +9782,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Reads a pet as a machine client
+    /// <para>Tags: pet</para>
+    /// <para>Security: machineAuth (pets:read)</para>
     /// </summary>
     /// <remarks>Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.</remarks>
     /// <para>Requires the OAuth scopes `pets:read` of `machineAuth`.</para>
@@ -7051,6 +9793,15 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "readPetAsMachine",
+        "GET",
+        "/pet/{petId}/machine-read",
+        Tags = ["pet"],
+        Summary = "Reads a pet as a machine client",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "machineAuth", "pets:read")]
     public async global::System.Threading.Tasks.Task<Pet> ReadPetAsMachineAsync(
         long petId,
         ReadPetAsMachineOptions? options = null,
@@ -7086,6 +9837,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Reads a pet as a machine client, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: machineAuth (pets:read)</para>
     /// </summary>
     /// <remarks>Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.</remarks>
     /// <para>Requires the OAuth scopes `pets:read` of `machineAuth`.</para>
@@ -7095,6 +9848,15 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "readPetAsMachine",
+        "GET",
+        "/pet/{petId}/machine-read",
+        Tags = ["pet"],
+        Summary = "Reads a pet as a machine client",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "machineAuth", "pets:read")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<Pet>
     > ReadPetAsMachineWithHttpInfoAsync(
@@ -7147,8 +9909,7 @@ public class PetApi : BaseApi, IPetApi
                     "machineAuth"
                 ),
                 OperationName = "PetApi.ReadPetAsMachine",
-                OperationId = "readPetAsMachine",
-                UrlTemplate = "/pet/{petId}/machine-read",
+                Metadata = ReadPetAsMachineMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -7169,8 +9930,19 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>ReadPetAsMachine</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: machineAuth (pets:read)</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "readPetAsMachine",
+        "GET",
+        "/pet/{petId}/machine-read",
+        Tags = ["pet"],
+        Summary = "Reads a pet as a machine client",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "machineAuth", "pets:read")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> ReadPetAsMachineAsRequestAsync(
         long petId,
         ReadPetAsMachineOptions? options = null,
@@ -7188,9 +9960,20 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>ReadPetAsMachine</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: machineAuth (pets:read)</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "readPetAsMachine",
+        "GET",
+        "/pet/{petId}/machine-read",
+        Tags = ["pet"],
+        Summary = "Reads a pet as a machine client",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "machineAuth", "pets:read")]
     public async global::System.Threading.Tasks.Task<ByteStream> ReadPetAsMachineWithStreamingResponseAsync(
         long petId,
         ReadPetAsMachineOptions? options = null,
@@ -7207,12 +9990,24 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "recordPetCatalogEntry",
+        "POST",
+        "/pet/{petId}/catalog-entries",
+        Tags = ["pet"],
+        Summary = "Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task RecordPetCatalogEntryAsync(
         long petId,
         PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
@@ -7232,6 +10027,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"> (required)</param>
@@ -7239,6 +10036,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "recordPetCatalogEntry",
+        "POST",
+        "/pet/{petId}/catalog-entries",
+        Tags = ["pet"],
+        Summary = "Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > RecordPetCatalogEntryWithHttpInfoAsync(
@@ -7298,8 +10105,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.RecordPetCatalogEntry",
-                OperationId = "recordPetCatalogEntry",
-                UrlTemplate = "/pet/{petId}/catalog-entries",
+                Metadata = RecordPetCatalogEntryMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -7316,8 +10122,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>RecordPetCatalogEntry</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "recordPetCatalogEntry",
+        "POST",
+        "/pet/{petId}/catalog-entries",
+        Tags = ["pet"],
+        Summary = "Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> RecordPetCatalogEntryAsRequestAsync(
         long petId,
         PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
@@ -7339,11 +10157,23 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Registers a callback for a pet, with a uri query parameter and a required uri form field
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "registerPetWebhook",
+        "POST",
+        "/pet/{petId}/webhooks",
+        Tags = ["pet"],
+        Summary = "Registers a callback for a pet, with a uri query parameter and a required uri form field",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task RegisterPetWebhookAsync(
         long petId,
         RegisterPetWebhookOptions options,
@@ -7357,12 +10187,24 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "registerPetWebhook",
+        "POST",
+        "/pet/{petId}/webhooks",
+        Tags = ["pet"],
+        Summary = "Registers a callback for a pet, with a uri query parameter and a required uri form field",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > RegisterPetWebhookWithHttpInfoAsync(
@@ -7470,8 +10312,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/x-www-form-urlencoded",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.RegisterPetWebhook",
-                OperationId = "registerPetWebhook",
-                UrlTemplate = "/pet/{petId}/webhooks",
+                Metadata = RegisterPetWebhookMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -7488,8 +10329,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>RegisterPetWebhook</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "registerPetWebhook",
+        "POST",
+        "/pet/{petId}/webhooks",
+        Tags = ["pet"],
+        Summary = "Registers a callback for a pet, with a uri query parameter and a required uri form field",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> RegisterPetWebhookAsRequestAsync(
         long petId,
         RegisterPetWebhookOptions options,
@@ -7506,6 +10359,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Schedule a reminder for a pet
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="petLabel"> (optional)</param>
@@ -7513,6 +10368,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "schedulePetReminder",
+        "POST",
+        "/pet/{petId}/reminder",
+        Tags = ["pet"],
+        Summary = "Schedule a reminder for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task SchedulePetReminderAsync(
         long petId,
         SchedulePetReminderOptions options,
@@ -7527,6 +10392,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Schedule a reminder for a pet, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId"> (required)</param>
     /// <param name="petLabel"> (optional)</param>
@@ -7535,6 +10402,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "schedulePetReminder",
+        "POST",
+        "/pet/{petId}/reminder",
+        Tags = ["pet"],
+        Summary = "Schedule a reminder for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > SchedulePetReminderWithHttpInfoAsync(
@@ -7642,8 +10519,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.SchedulePetReminder",
-                OperationId = "schedulePetReminder",
-                UrlTemplate = "/pet/{petId}/reminder",
+                Metadata = SchedulePetReminderMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -7664,8 +10540,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>SchedulePetReminder</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "schedulePetReminder",
+        "POST",
+        "/pet/{petId}/reminder",
+        Tags = ["pet"],
+        Summary = "Schedule a reminder for a pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> SchedulePetReminderAsRequestAsync(
         long petId,
         SchedulePetReminderOptions options,
@@ -7683,11 +10571,27 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
+    /// <para>Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetNotePage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "searchPetsByOwner",
+        "GET",
+        "/pet/search",
+        Tags = ["pet"],
+        Summary = "Searches pets by owner; a required query sits beside optional array filters, and the list is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-fern-pagination",
+        "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"
+    )]
     public async global::System.Threading.Tasks.Task<PetNotePage> SearchPetsByOwnerAsync(
         SearchPetsByOwnerOptions options,
         CancellationToken cancellationToken = default
@@ -7722,11 +10626,27 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
+    /// <para>Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "searchPetsByOwner",
+        "GET",
+        "/pet/search",
+        Tags = ["pet"],
+        Summary = "Searches pets by owner; a required query sits beside optional array filters, and the list is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-fern-pagination",
+        "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<PetNotePage>
     > SearchPetsByOwnerWithHttpInfoAsync(
@@ -7859,8 +10779,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBearer"),
                 OperationName = "PetApi.SearchPetsByOwner",
-                OperationId = "searchPetsByOwner",
-                UrlTemplate = "/pet/search",
+                Metadata = SearchPetsByOwnerMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -7877,8 +10796,24 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>SearchPetsByOwner</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
+    /// <para>Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "searchPetsByOwner",
+        "GET",
+        "/pet/search",
+        Tags = ["pet"],
+        Summary = "Searches pets by owner; a required query sits beside optional array filters, and the list is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-fern-pagination",
+        "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> SearchPetsByOwnerAsRequestAsync(
         SearchPetsByOwnerOptions options,
         CancellationToken cancellationToken = default
@@ -7891,9 +10826,25 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>SearchPetsByOwner</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
+    /// <para>Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "searchPetsByOwner",
+        "GET",
+        "/pet/search",
+        Tags = ["pet"],
+        Summary = "Searches pets by owner; a required query sits beside optional array filters, and the list is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-fern-pagination",
+        "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> SearchPetsByOwnerWithStreamingResponseAsync(
         SearchPetsByOwnerOptions options,
         CancellationToken cancellationToken = default
@@ -7909,6 +10860,9 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged (as a lazy paginator over its items)
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBearer</para>
+    /// <para>Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}</para>
     /// </summary>
     /// <remarks>
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
@@ -7922,6 +10876,19 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers and retry decision, sent with every page, and the request URL of the first page.</param>
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
+    [PetstoreClient.OperationDetails(
+        "searchPetsByOwner",
+        "GET",
+        "/pet/search",
+        Tags = ["pet"],
+        Summary = "Searches pets by owner; a required query sits beside optional array filters, and the list is paged",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBearer")]
+    [PetstoreClient.OperationExtension(
+        "x-fern-pagination",
+        "{\"cursor\":\"$request.cursor\",\"next_cursor\":\"$response.following\",\"results\":\"$response.rows\"}"
+    )]
     public Paginator<string, string?> SearchPetsByOwnerPagesAsync(
         SearchPetsByOwnerOptions options,
         CancellationToken cancellationToken = default
@@ -7946,6 +10913,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Set the pet's profile photo
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
     /// <param name="petId"> (required)</param>
@@ -7954,6 +10923,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "setPetAvatar",
+        "PUT",
+        "/pet/{petId}/avatar",
+        Tags = ["pet"],
+        Summary = "Set the pet's profile photo",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task SetPetAvatarAsync(
         long petId,
         SetPetAvatarRequest setPetAvatarRequest,
@@ -7968,6 +10947,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Set the pet's profile photo, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
     /// <param name="petId"> (required)</param>
@@ -7977,6 +10958,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "setPetAvatar",
+        "PUT",
+        "/pet/{petId}/avatar",
+        Tags = ["pet"],
+        Summary = "Set the pet's profile photo",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > SetPetAvatarWithHttpInfoAsync(
@@ -8031,8 +11022,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.SetPetAvatar",
-                OperationId = "setPetAvatar",
-                UrlTemplate = "/pet/{petId}/avatar",
+                Metadata = SetPetAvatarMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -8053,8 +11043,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>SetPetAvatar</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "setPetAvatar",
+        "PUT",
+        "/pet/{petId}/avatar",
+        Tags = ["pet"],
+        Summary = "Set the pet's profile photo",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> SetPetAvatarAsRequestAsync(
         long petId,
         SetPetAvatarRequest setPetAvatarRequest,
@@ -8072,6 +11074,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Set the pet's profile photo
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
     /// <param name="petId"> (required)</param>
@@ -8080,6 +11084,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "setPetAvatar_jpeg",
+        "PUT",
+        "/pet/{petId}/avatar",
+        Tags = ["pet"],
+        Summary = "Set the pet's profile photo",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task SetPetAvatarJpegAsync(
         long petId,
         BodySource body,
@@ -8094,6 +11108,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Set the pet's profile photo, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
     /// <param name="petId"> (required)</param>
@@ -8103,6 +11119,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "setPetAvatar_jpeg",
+        "PUT",
+        "/pet/{petId}/avatar",
+        Tags = ["pet"],
+        Summary = "Set the pet's profile photo",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > SetPetAvatarJpegWithHttpInfoAsync(
@@ -8158,8 +11184,7 @@ public class PetApi : BaseApi, IPetApi
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 RawBody = true,
                 OperationName = "PetApi.SetPetAvatarJpeg",
-                OperationId = "setPetAvatar_jpeg",
-                UrlTemplate = "/pet/{petId}/avatar",
+                Metadata = SetPetAvatarJpegMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -8180,8 +11205,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>SetPetAvatarJpeg</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "setPetAvatar_jpeg",
+        "PUT",
+        "/pet/{petId}/avatar",
+        Tags = ["pet"],
+        Summary = "Set the pet's profile photo",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> SetPetAvatarJpegAsRequestAsync(
         long petId,
         BodySource body,
@@ -8199,6 +11236,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Set the pet's profile photo
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
     /// <param name="petId"> (required)</param>
@@ -8207,6 +11246,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "setPetAvatar_png",
+        "PUT",
+        "/pet/{petId}/avatar",
+        Tags = ["pet"],
+        Summary = "Set the pet's profile photo",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task SetPetAvatarPngAsync(
         long petId,
         BodySource body,
@@ -8221,6 +11270,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Set the pet's profile photo, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
     /// <param name="petId"> (required)</param>
@@ -8230,6 +11281,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "setPetAvatar_png",
+        "PUT",
+        "/pet/{petId}/avatar",
+        Tags = ["pet"],
+        Summary = "Set the pet's profile photo",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > SetPetAvatarPngWithHttpInfoAsync(
@@ -8285,8 +11346,7 @@ public class PetApi : BaseApi, IPetApi
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 RawBody = true,
                 OperationName = "PetApi.SetPetAvatarPng",
-                OperationId = "setPetAvatar_png",
-                UrlTemplate = "/pet/{petId}/avatar",
+                Metadata = SetPetAvatarPngMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -8307,8 +11367,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>SetPetAvatarPng</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "setPetAvatar_png",
+        "PUT",
+        "/pet/{petId}/avatar",
+        Tags = ["pet"],
+        Summary = "Set the pet's profile photo",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> SetPetAvatarPngAsRequestAsync(
         long petId,
         BodySource body,
@@ -8326,6 +11398,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Set the pet's avatar thumbnail as base64
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.</remarks>
     /// <param name="petId"> (required)</param>
@@ -8334,6 +11408,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "setPetAvatarThumbnail",
+        "PUT",
+        "/pet/{petId}/avatar/thumbnail",
+        Tags = ["pet"],
+        Summary = "Set the pet's avatar thumbnail as base64",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task SetPetAvatarThumbnailAsync(
         long petId,
         SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
@@ -8353,6 +11437,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Set the pet's avatar thumbnail as base64, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.</remarks>
     /// <param name="petId"> (required)</param>
@@ -8362,6 +11448,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "setPetAvatarThumbnail",
+        "PUT",
+        "/pet/{petId}/avatar/thumbnail",
+        Tags = ["pet"],
+        Summary = "Set the pet's avatar thumbnail as base64",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > SetPetAvatarThumbnailWithHttpInfoAsync(
@@ -8416,8 +11512,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.SetPetAvatarThumbnail",
-                OperationId = "setPetAvatarThumbnail",
-                UrlTemplate = "/pet/{petId}/avatar/thumbnail",
+                Metadata = SetPetAvatarThumbnailMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -8438,8 +11533,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>SetPetAvatarThumbnail</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "setPetAvatarThumbnail",
+        "PUT",
+        "/pet/{petId}/avatar/thumbnail",
+        Tags = ["pet"],
+        Summary = "Set the pet's avatar thumbnail as base64",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> SetPetAvatarThumbnailAsRequestAsync(
         long petId,
         SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
@@ -8457,6 +11564,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Update a pet's notification preferences
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.</remarks>
     /// <param name="petId"> (required)</param>
@@ -8465,6 +11574,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "setPetPreferences",
+        "POST",
+        "/pet/{petId}/preferences",
+        Tags = ["pet"],
+        Summary = "Update a pet's notification preferences",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResponse> SetPetPreferencesAsync(
         long petId,
         SetPetPreferencesOptions options,
@@ -8500,6 +11619,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Update a pet's notification preferences, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.</remarks>
     /// <param name="petId"> (required)</param>
@@ -8508,6 +11629,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "setPetPreferences",
+        "POST",
+        "/pet/{petId}/preferences",
+        Tags = ["pet"],
+        Summary = "Update a pet's notification preferences",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ApiResponse>
     > SetPetPreferencesWithHttpInfoAsync(
@@ -8646,8 +11777,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/x-www-form-urlencoded",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.SetPetPreferences",
-                OperationId = "setPetPreferences",
-                UrlTemplate = "/pet/{petId}/preferences",
+                Metadata = SetPetPreferencesMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -8668,8 +11798,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>SetPetPreferences</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "setPetPreferences",
+        "POST",
+        "/pet/{petId}/preferences",
+        Tags = ["pet"],
+        Summary = "Update a pet's notification preferences",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> SetPetPreferencesAsRequestAsync(
         long petId,
         SetPetPreferencesOptions options,
@@ -8687,9 +11829,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>SetPetPreferences</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "setPetPreferences",
+        "POST",
+        "/pet/{petId}/preferences",
+        Tags = ["pet"],
+        Summary = "Update a pet's notification preferences",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> SetPetPreferencesWithStreamingResponseAsync(
         long petId,
         SetPetPreferencesOptions options,
@@ -8706,6 +11860,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Update an existing pet
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId">ID of pet to update (required)</param>
     /// <param name="pet">Pet object that needs to be updated (required)</param>
@@ -8715,6 +11871,16 @@ public class PetApi : BaseApi, IPetApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "updatePet",
+        "PUT",
+        "/pet/{petId}",
+        Tags = ["pet"],
+        Summary = "Update an existing pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<Pet> UpdatePetAsync(
         long petId,
         Pet pet,
@@ -8755,6 +11921,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Update an existing pet, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <param name="petId">ID of pet to update (required)</param>
     /// <param name="pet">Pet object that needs to be updated (required)</param>
@@ -8764,6 +11932,16 @@ public class PetApi : BaseApi, IPetApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "updatePet",
+        "PUT",
+        "/pet/{petId}",
+        Tags = ["pet"],
+        Summary = "Update an existing pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResult<Pet>> UpdatePetWithHttpInfoAsync(
         long petId,
         Pet pet,
@@ -8812,8 +11990,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.UpdatePet",
-                OperationId = "updatePet",
-                UrlTemplate = "/pet/{petId}",
+                Metadata = UpdatePetMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -8835,8 +12012,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>UpdatePet</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "updatePet",
+        "PUT",
+        "/pet/{petId}",
+        Tags = ["pet"],
+        Summary = "Update an existing pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> UpdatePetAsRequestAsync(
         long petId,
         Pet pet,
@@ -8851,9 +12040,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>UpdatePet</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "updatePet",
+        "PUT",
+        "/pet/{petId}",
+        Tags = ["pet"],
+        Summary = "Update an existing pet",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> UpdatePetWithStreamingResponseAsync(
         long petId,
         Pet pet,
@@ -8871,6 +12072,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Update a part of a pet's profile
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>A property that is left out keeps its value, and a property that is null is cleared.</remarks>
     /// <param name="petId">ID of the pet to update (required)</param>
@@ -8878,6 +12081,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "updatePetProfile",
+        "PATCH",
+        "/pet/{petId}/profile",
+        Tags = ["pet"],
+        Summary = "Update a part of a pet's profile",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task UpdatePetProfileAsync(
         long petId,
         PetProfileUpdate petProfileUpdate,
@@ -8892,6 +12105,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Update a part of a pet's profile, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>A property that is left out keeps its value, and a property that is null is cleared.</remarks>
     /// <param name="petId">ID of the pet to update (required)</param>
@@ -8900,6 +12115,16 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "updatePetProfile",
+        "PATCH",
+        "/pet/{petId}/profile",
+        Tags = ["pet"],
+        Summary = "Update a part of a pet's profile",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > UpdatePetProfileWithHttpInfoAsync(
@@ -8954,8 +12179,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "application/json",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.UpdatePetProfile",
-                OperationId = "updatePetProfile",
-                UrlTemplate = "/pet/{petId}/profile",
+                Metadata = UpdatePetProfileMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -8972,8 +12196,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>UpdatePetProfile</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "updatePetProfile",
+        "PATCH",
+        "/pet/{petId}/profile",
+        Tags = ["pet"],
+        Summary = "Update a part of a pet's profile",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> UpdatePetProfileAsRequestAsync(
         long petId,
         PetProfileUpdate petProfileUpdate,
@@ -8991,6 +12227,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Upload the pet's adoption certificate
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Attaches a single adoption certificate document. No metadata fields are required alongside the file.</remarks>
     /// <param name="petId"> (required)</param>
@@ -8999,6 +12237,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "uploadPetCertificate",
+        "POST",
+        "/pet/{petId}/certificate",
+        Tags = ["pet"],
+        Summary = "Upload the pet's adoption certificate",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResponse> UploadPetCertificateAsync(
         long petId,
         UploadPetCertificateOptions options,
@@ -9034,6 +12282,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Upload the pet's adoption certificate, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Attaches a single adoption certificate document. No metadata fields are required alongside the file.</remarks>
     /// <param name="petId"> (required)</param>
@@ -9042,6 +12292,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "uploadPetCertificate",
+        "POST",
+        "/pet/{petId}/certificate",
+        Tags = ["pet"],
+        Summary = "Upload the pet's adoption certificate",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ApiResponse>
     > UploadPetCertificateWithHttpInfoAsync(
@@ -9112,8 +12372,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "multipart/form-data",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.UploadPetCertificate",
-                OperationId = "uploadPetCertificate",
-                UrlTemplate = "/pet/{petId}/certificate",
+                Metadata = UploadPetCertificateMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -9134,8 +12393,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>UploadPetCertificate</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "uploadPetCertificate",
+        "POST",
+        "/pet/{petId}/certificate",
+        Tags = ["pet"],
+        Summary = "Upload the pet's adoption certificate",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> UploadPetCertificateAsRequestAsync(
         long petId,
         UploadPetCertificateOptions options,
@@ -9153,9 +12424,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>UploadPetCertificate</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "uploadPetCertificate",
+        "POST",
+        "/pet/{petId}/certificate",
+        Tags = ["pet"],
+        Summary = "Upload the pet's adoption certificate",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> UploadPetCertificateWithStreamingResponseAsync(
         long petId,
         UploadPetCertificateOptions options,
@@ -9172,6 +12455,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Attach a vet document or health record
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
     /// <param name="petId"> (required)</param>
@@ -9180,6 +12465,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "uploadPetDocument",
+        "POST",
+        "/pet/{petId}/documents",
+        Tags = ["pet"],
+        Summary = "Attach a vet document or health record",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResponse> UploadPetDocumentAsync(
         long petId,
         UploadPetDocumentOptions options,
@@ -9215,6 +12510,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Attach a vet document or health record, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
     /// <param name="petId"> (required)</param>
@@ -9223,6 +12520,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "uploadPetDocument",
+        "POST",
+        "/pet/{petId}/documents",
+        Tags = ["pet"],
+        Summary = "Attach a vet document or health record",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ApiResponse>
     > UploadPetDocumentWithHttpInfoAsync(
@@ -9314,8 +12621,7 @@ public class PetApi : BaseApi, IPetApi
                 ContentType = "multipart/form-data",
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 OperationName = "PetApi.UploadPetDocument",
-                OperationId = "uploadPetDocument",
-                UrlTemplate = "/pet/{petId}/documents",
+                Metadata = UploadPetDocumentMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -9336,8 +12642,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>UploadPetDocument</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "uploadPetDocument",
+        "POST",
+        "/pet/{petId}/documents",
+        Tags = ["pet"],
+        Summary = "Attach a vet document or health record",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> UploadPetDocumentAsRequestAsync(
         long petId,
         UploadPetDocumentOptions options,
@@ -9355,9 +12673,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>UploadPetDocument</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "uploadPetDocument",
+        "POST",
+        "/pet/{petId}/documents",
+        Tags = ["pet"],
+        Summary = "Attach a vet document or health record",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> UploadPetDocumentWithStreamingResponseAsync(
         long petId,
         UploadPetDocumentOptions options,
@@ -9374,6 +12704,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Attach a vet document or health record
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
     /// <param name="petId"> (required)</param>
@@ -9383,6 +12715,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "uploadPetDocument_octet",
+        "POST",
+        "/pet/{petId}/documents",
+        Tags = ["pet"],
+        Summary = "Attach a vet document or health record",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ApiResponse> UploadPetDocumentOctetAsync(
         long petId,
         BodySource body,
@@ -9419,6 +12761,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Attach a vet document or health record, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
     /// <param name="petId"> (required)</param>
@@ -9428,6 +12772,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "uploadPetDocument_octet",
+        "POST",
+        "/pet/{petId}/documents",
+        Tags = ["pet"],
+        Summary = "Attach a vet document or health record",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ApiResponse>
     > UploadPetDocumentOctetWithHttpInfoAsync(
@@ -9483,8 +12837,7 @@ public class PetApi : BaseApi, IPetApi
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 RawBody = true,
                 OperationName = "PetApi.UploadPetDocumentOctet",
-                OperationId = "uploadPetDocument_octet",
-                UrlTemplate = "/pet/{petId}/documents",
+                Metadata = UploadPetDocumentOctetMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -9505,8 +12858,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>UploadPetDocumentOctet</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "uploadPetDocument_octet",
+        "POST",
+        "/pet/{petId}/documents",
+        Tags = ["pet"],
+        Summary = "Attach a vet document or health record",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> UploadPetDocumentOctetAsRequestAsync(
         long petId,
         BodySource body,
@@ -9525,9 +12890,21 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Performs the <c>UploadPetDocumentOctet</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "uploadPetDocument_octet",
+        "POST",
+        "/pet/{petId}/documents",
+        Tags = ["pet"],
+        Summary = "Attach a vet document or health record",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> UploadPetDocumentOctetWithStreamingResponseAsync(
         long petId,
         BodySource body,
@@ -9545,6 +12922,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Upload a scan of the pet's paperwork
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.</remarks>
     /// <param name="petId"> (required)</param>
@@ -9555,6 +12934,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "uploadPetScan",
+        "PUT",
+        "/pet/{petId}/scan",
+        Tags = ["pet"],
+        Summary = "Upload a scan of the pet's paperwork",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<ByteStream> UploadPetScanAsync(
         long petId,
         BodySource body,
@@ -9589,6 +12978,8 @@ public class PetApi : BaseApi, IPetApi
 
     /// <summary>
     /// Upload a scan of the pet's paperwork, with its status code, headers and body.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <remarks>Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.</remarks>
     /// <param name="petId"> (required)</param>
@@ -9599,6 +12990,16 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    [PetstoreClient.OperationDetails(
+        "uploadPetScan",
+        "PUT",
+        "/pet/{petId}/scan",
+        Tags = ["pet"],
+        Summary = "Upload a scan of the pet's paperwork",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<
         ApiResult<ByteStream>
     > UploadPetScanWithHttpInfoAsync(
@@ -9694,8 +13095,7 @@ public class PetApi : BaseApi, IPetApi
                 Auth = ResolveSchemeAuth("petStoreBasic", "petStoreBearer"),
                 RawBody = true,
                 OperationName = "PetApi.UploadPetScan",
-                OperationId = "uploadPetScan",
-                UrlTemplate = "/pet/{petId}/scan",
+                Metadata = UploadPetScanMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -9716,8 +13116,20 @@ public class PetApi : BaseApi, IPetApi
     /// Builds the request of <c>UploadPetScan</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: pet</para>
+    /// <para>Security: petStoreBasic or petStoreBearer</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "uploadPetScan",
+        "PUT",
+        "/pet/{petId}/scan",
+        Tags = ["pet"],
+        Summary = "Upload a scan of the pet's paperwork",
+        Deprecated = false
+    )]
+    [PetstoreClient.OperationSecurity(0, "petStoreBasic")]
+    [PetstoreClient.OperationSecurity(1, "petStoreBearer")]
     public async global::System.Threading.Tasks.Task<BuiltRequest> UploadPetScanAsRequestAsync(
         long petId,
         BodySource body,

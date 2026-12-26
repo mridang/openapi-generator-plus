@@ -1,6 +1,7 @@
 
     /// <summary>
     /// {{#vendorExtensions.cs.summaryTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.summaryTexts}}
+{{>api/operation_metadata_doc}}
     /// </summary>
 {{#vendorExtensions.cs.noteTexts}}
     /// <remarks>{{{open}}}{{{first}}}{{{close}}}</remarks>
@@ -83,6 +84,7 @@
 {{#vendorExtensions.cs.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.cs.deprecationLines}}
+{{>api/operation_annotation}}
     public async {{builtin.Task}}{{{vendorExtensions.cs.taskArguments}}} {{vendorExtensions.cs.asyncName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default)
     {
         {{#vendorExtensions.cs.when.callReturns}}

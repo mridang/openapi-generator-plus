@@ -32,6 +32,17 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   private static final java.lang.reflect.Type searchDocumentsTypeRef =
       new TypeReference<DocumentShapes>() {}.getType();
 
+  private static final com.example.petstore.OperationMetadata SEARCH_DOCUMENTS_METADATA =
+      new com.example.petstore.OperationMetadata(
+          "searchDocuments",
+          "GET",
+          "/search/documents",
+          List.of("documents"),
+          "",
+          false,
+          List.of(),
+          orderedEntries());
+
   /** Creates an instance with the default client and configuration. */
   public DocumentsApi() {
     super();
@@ -80,12 +91,23 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   /**
    * Calls searchDocuments.
    *
+   * <p>Tags: documents
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return {@code DocumentShapes}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "searchDocuments",
+      method = "GET",
+      urlTemplate = "/search/documents",
+      tags = {"documents"},
+      summary = "",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public DocumentShapes searchDocuments() {
     return searchDocuments(null);
@@ -94,12 +116,23 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   /**
    * Calls searchDocuments.
    *
+   * <p>Tags: documents
+   *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
    * parameters and the per-call settings stay unset, so the client's configured settings apply.
    *
    * @return the API result wrapping {@code DocumentShapes}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "searchDocuments",
+      method = "GET",
+      urlTemplate = "/search/documents",
+      tags = {"documents"},
+      summary = "",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<DocumentShapes> searchDocumentsWithHttpInfo() {
     return searchDocumentsWithHttpInfo(null);
@@ -108,11 +141,22 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   /**
    * Calls searchDocuments.
    *
+   * <p>Tags: documents
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return {@code DocumentShapes}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "searchDocuments",
+      method = "GET",
+      urlTemplate = "/search/documents",
+      tags = {"documents"},
+      summary = "",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public DocumentShapes searchDocuments(@Nullable SearchDocumentsOptions options) {
     return requireBody(searchDocumentsWithHttpInfo(options), "searchDocuments");
@@ -121,11 +165,22 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   /**
    * Calls searchDocuments, with its status code, headers and body.
    *
+   * <p>Tags: documents
+   *
    * @param options The query, header, form and cookie parameters, and the per-call timeout, retry
    *     count, headers, raw query, raw body, omitted headers, request URL and retry decision.
    * @return the API result wrapping {@code DocumentShapes}
    * @throws ApiException if fails to make API call
    */
+  @com.example.petstore.OperationDetails(
+      operationId = "searchDocuments",
+      method = "GET",
+      urlTemplate = "/search/documents",
+      tags = {"documents"},
+      summary = "",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ApiResult<DocumentShapes> searchDocumentsWithHttpInfo(
       @Nullable SearchDocumentsOptions options) {
@@ -133,6 +188,15 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
     return invokeForResult(call, searchDocumentsTypeRef, null);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "searchDocuments",
+      method = "GET",
+      urlTemplate = "/search/documents",
+      tags = {"documents"},
+      summary = "",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public BuiltRequest searchDocumentsAsRequest(@Nullable SearchDocumentsOptions options) {
     return buildRequest(searchDocumentsDescribed(options), null);
@@ -176,8 +240,7 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
         callTimeout,
         callMaxRetries,
         null,
-        "searchDocuments",
-        "/search/documents",
+        SEARCH_DOCUMENTS_METADATA,
         callRawQuery,
         callRawBody,
         callOmitHeaders,
@@ -185,10 +248,29 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
         callShouldRetry);
   }
 
+  @com.example.petstore.OperationDetails(
+      operationId = "searchDocuments",
+      method = "GET",
+      urlTemplate = "/search/documents",
+      tags = {"documents"},
+      summary = "",
+      deprecated = false,
+      security = {},
+      extensions = {})
   @Override
   public ByteStream searchDocumentsWithStreamingResponse(@Nullable SearchDocumentsOptions options) {
     return java.util.Objects.requireNonNull(
         invokeForStream(searchDocumentsDescribed(options)).data());
+  }
+
+  /* The extensions in document order, which Map.of does not keep. */
+  @SafeVarargs
+  private static Map<String, String> orderedEntries(Map.Entry<String, String>... entries) {
+    Map<String, String> ordered = new LinkedHashMap<>();
+    for (Map.Entry<String, String> entry : entries) {
+      ordered.put(entry.getKey(), entry.getValue());
+    }
+    return ordered;
   }
 
   /**

@@ -58,23 +58,30 @@ defmodule PetstoreClient.LoggingCallHook do
   @impl true
   def finish(state, outcome) do
     Logger.debug(fn ->
-      report(state, "HTTP call finished",
-        "http.response.status_code": status(outcome),
-        "http.client.request.duration": seconds(outcome.duration),
-        "http.request.attempts": :counters.get(state.retries, 1) + 1,
-        "http.request.body.size": outcome.request_body_size,
-        "http.response.body.size": size(header(outcome, "content-length")),
-        "http.response.content_type": media_type(header(outcome, "content-type")),
-        "error.type": error_type(outcome),
-        "http.response.request_id": header(outcome, "x-request-id")
+      report(
+        state,
+        "HTTP call finished",
+        [
+          "http.response.status_code": status(outcome),
+          "http.client.request.duration": seconds(outcome.duration),
+          "http.request.attempts": :counters.get(state.retries, 1) + 1,
+          "http.request.body.size": outcome.request_body_size,
+          "http.response.body.size": size(header(outcome, "content-length")),
+          "http.response.content_type": media_type(header(outcome, "content-type")),
+          "error.type": error_type(outcome),
+          "http.response.request_id": header(outcome, "x-request-id")
+        ],
+        state.info.tags
       )
     end)
   end
 
-  defp report(%{info: info, trace_id: trace_id}, message, fields) do
+  # Only the report of a finished call carries the tags.
+  defp report(%{info: info, trace_id: trace_id}, message, fields, tags \\ []) do
     described = [
       message: message,
       "operation.name": info.operation_id,
+      "operation.tags": if(tags != [], do: Enum.join(tags, ",")),
       "http.request.method": info.method,
       "server.address": info.server_address,
       "url.template": info.url_template

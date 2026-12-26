@@ -102,7 +102,7 @@ describe {{moduleName}}::CallHook do
     out = StringIO.new
     logger = Logger.new(out)
     logger.formatter = formatter if formatter
-    call = info.with(url: 'https://api.example.com/items/7?key=hidden-value')
+    call = info.with(url: 'https://api.example.com/items/7?key=hidden-value', tags: ['items'])
     headers = { 'Authorization' => 'Bearer hidden-value',
                 'traceparent' => '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01' }
     response = {{moduleName}}::ResponseHeaders.new(

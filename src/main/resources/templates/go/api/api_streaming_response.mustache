@@ -2,6 +2,7 @@
 // {{vendorExtensions.op.streamingResponseName}} performs the {{operationId}} operation and returns
 // once the response headers arrive, with the body unread and undecoded, so a very
 // large response can be read as a stream. Read the *ByteStream and Close it.
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: {{{vendorExtensions.decided.opDeprecationDoc}}}

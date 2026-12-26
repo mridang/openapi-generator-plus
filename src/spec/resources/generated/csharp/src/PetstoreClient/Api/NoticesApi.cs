@@ -24,6 +24,32 @@ public class NoticesApi : BaseApi, INoticesApi
 
     private static readonly string[] AttachNoticeImageMediaRangePrefixes = ["image/"];
 
+    private static readonly PetstoreClient.OperationMetadata AcknowledgeNoticeMetadata = new(
+        "acknowledgeNotice",
+        "POST",
+        "/notices/acknowledgement"
+    )
+    {
+        Tags = ["notices"],
+        Summary = "Acknowledge a notice",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
+    private static readonly PetstoreClient.OperationMetadata AttachNoticeImageMetadata = new(
+        "attachNoticeImage",
+        "PUT",
+        "/notices/attachment"
+    )
+    {
+        Tags = ["notices"],
+        Summary = "Attach an image to the notice board",
+        Deprecated = false,
+        Security = [],
+        Extensions = new Dictionary<string, string> { }.AsReadOnly(),
+    };
+
     /// <summary>Initializes a new instance of <see cref="NoticesApi"/> with defaults.</summary>
     public NoticesApi()
         : base() { }
@@ -49,6 +75,7 @@ public class NoticesApi : BaseApi, INoticesApi
 
     /// <summary>
     /// Acknowledge a notice
+    /// <para>Tags: notices</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -59,6 +86,14 @@ public class NoticesApi : BaseApi, INoticesApi
     /// </example>
     /// <returns><![CDATA[NoticeAcknowledgement]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "acknowledgeNotice",
+        "POST",
+        "/notices/acknowledgement",
+        Tags = ["notices"],
+        Summary = "Acknowledge a notice",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<NoticeAcknowledgement> AcknowledgeNoticeAsync(
         AcknowledgeNoticeOptions? options = null,
         CancellationToken cancellationToken = default
@@ -93,6 +128,7 @@ public class NoticesApi : BaseApi, INoticesApi
 
     /// <summary>
     /// Acknowledge a notice, with its status code, headers and body.
+    /// <para>Tags: notices</para>
     /// </summary>
     /// <param name="options">The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -103,6 +139,14 @@ public class NoticesApi : BaseApi, INoticesApi
     /// </example>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "acknowledgeNotice",
+        "POST",
+        "/notices/acknowledgement",
+        Tags = ["notices"],
+        Summary = "Acknowledge a notice",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<NoticeAcknowledgement>
     > AcknowledgeNoticeWithHttpInfoAsync(
@@ -142,8 +186,7 @@ public class NoticesApi : BaseApi, INoticesApi
                 ContentType = "application/x-www-form-urlencoded",
                 Auth = NoAuth.Instance,
                 OperationName = "NoticesApi.AcknowledgeNotice",
-                OperationId = "acknowledgeNotice",
-                UrlTemplate = "/notices/acknowledgement",
+                Metadata = AcknowledgeNoticeMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -160,8 +203,17 @@ public class NoticesApi : BaseApi, INoticesApi
     /// Builds the request of <c>AcknowledgeNotice</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: notices</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "acknowledgeNotice",
+        "POST",
+        "/notices/acknowledgement",
+        Tags = ["notices"],
+        Summary = "Acknowledge a notice",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> AcknowledgeNoticeAsRequestAsync(
         AcknowledgeNoticeOptions? options = null,
         CancellationToken cancellationToken = default
@@ -174,9 +226,18 @@ public class NoticesApi : BaseApi, INoticesApi
     /// <summary>
     /// Performs the <c>AcknowledgeNotice</c> operation and returns once the response headers arrive, with
     /// the body unread and undecoded, so a very large response can be read as a stream.
+    /// <para>Tags: notices</para>
     /// </summary>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "acknowledgeNotice",
+        "POST",
+        "/notices/acknowledgement",
+        Tags = ["notices"],
+        Summary = "Acknowledge a notice",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<ByteStream> AcknowledgeNoticeWithStreamingResponseAsync(
         AcknowledgeNoticeOptions? options = null,
         CancellationToken cancellationToken = default
@@ -192,12 +253,21 @@ public class NoticesApi : BaseApi, INoticesApi
 
     /// <summary>
     /// Attach an image to the notice board
+    /// <para>Tags: notices</para>
     /// </summary>
     /// <param name="body"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/*). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "attachNoticeImage",
+        "PUT",
+        "/notices/attachment",
+        Tags = ["notices"],
+        Summary = "Attach an image to the notice board",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task AttachNoticeImageAsync(
         BodySource body,
         AttachNoticeImageOptions? options = null,
@@ -217,6 +287,7 @@ public class NoticesApi : BaseApi, INoticesApi
 
     /// <summary>
     /// Attach an image to the notice board, with its status code, headers and body.
+    /// <para>Tags: notices</para>
     /// </summary>
     /// <param name="body"> (required)</param>
     /// <param name="options">The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.</param>
@@ -224,6 +295,14 @@ public class NoticesApi : BaseApi, INoticesApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    [PetstoreClient.OperationDetails(
+        "attachNoticeImage",
+        "PUT",
+        "/notices/attachment",
+        Tags = ["notices"],
+        Summary = "Attach an image to the notice board",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<
         ApiResult<object?>
     > AttachNoticeImageWithHttpInfoAsync(
@@ -304,8 +383,7 @@ public class NoticesApi : BaseApi, INoticesApi
                 Auth = NoAuth.Instance,
                 RawBody = true,
                 OperationName = "NoticesApi.AttachNoticeImage",
-                OperationId = "attachNoticeImage",
-                UrlTemplate = "/notices/attachment",
+                Metadata = AttachNoticeImageMetadata,
                 Timeout = options?.Timeout,
                 ExtraHeaders = options?.Headers,
                 OmitHeaders = options?.OmitHeaders ?? [],
@@ -322,8 +400,17 @@ public class NoticesApi : BaseApi, INoticesApi
     /// Builds the request of <c>AttachNoticeImage</c> and returns it without sending it: the method, the
     /// URL, the headers with the credential, and the body. The arguments are those of the operation,
     /// and the call hook is not called.
+    /// <para>Tags: notices</para>
     /// </summary>
     /// <returns>The finished request.</returns>
+    [PetstoreClient.OperationDetails(
+        "attachNoticeImage",
+        "PUT",
+        "/notices/attachment",
+        Tags = ["notices"],
+        Summary = "Attach an image to the notice board",
+        Deprecated = false
+    )]
     public async global::System.Threading.Tasks.Task<BuiltRequest> AttachNoticeImageAsRequestAsync(
         BodySource body,
         AttachNoticeImageOptions? options = null,

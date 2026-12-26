@@ -483,3 +483,13 @@ loop vendorExtensions.go.readOnlyNotes
 loop vendorExtensions.go.writeOnlyNotes
 loop vendorExtensions.go.argumentExamples
 loop goExamples
+template go/api/operation_metadata.mustache
+template go/api/operation_metadata_doc.mustache
+template go/api/operation_metadata_interface_doc.mustache
+template go/operation_metadata.mustache
+loop vendorExtensions.go.metadataDocLines
+loop vendorExtensions.op.metadata
+loop tags
+loop security
+loop requirements
+loop extensions

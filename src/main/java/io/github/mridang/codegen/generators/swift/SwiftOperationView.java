@@ -141,6 +141,43 @@ public final class SwiftOperationView {
         return !operation.cookieParams.isEmpty();
     }
 
+    private List<?> metadataRows(String key) {
+        final Object rows = decorators.get(key);
+        return rows instanceof List ? (List<?>) rows : List.of();
+    }
+
+    /** Whether this method is the one that declares the metadata of its operation (D1140). */
+    public boolean declaresMetadata() {
+        return !metadataRows("metadataDeclarations").isEmpty();
+    }
+
+    /** The colon that makes an empty dictionary literal, when the operation has no vendor extension. */
+    public List<String> emptyExtensionMarks() {
+        final boolean none = metadataRows("metadata").stream()
+                .allMatch(view -> view instanceof Map<?, ?> map && map.get("extensions") instanceof List<?> rows
+                        && rows.isEmpty());
+        return OptionalBlock.of(none ? ":" : null);
+    }
+
+    /** Whether the operation has a metadata block in its documentation. */
+    public boolean metadataDoc() {
+        return !metadataRows("metadataDocLines").isEmpty();
+    }
+
+    /** The lines of the metadata block of the documentation, each on one line of a comment. */
+    public List<String> metadataDocLines() {
+        final List<String> out = new ArrayList<>();
+        for (final Object value : metadataRows("metadataDocLines")) {
+            out.add(line.apply(String.valueOf(value)));
+        }
+        return out;
+    }
+
+    /** The name of the constant that holds the metadata of the operation. */
+    public String metadataConstant() {
+        return operation.operationId.replace("`", "") + "Metadata";
+    }
+
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(operation, this, (java.util.function.Function<String, Object>) key -> decorators.get(key));

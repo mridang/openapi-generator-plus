@@ -30,6 +30,7 @@ interface TasksApiInterface
 {
     /**
      *
+     * Tags: tasks
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @throws \PetstoreClient\Errors\ApiException
@@ -39,6 +40,7 @@ interface TasksApiInterface
 
     /**
      * The getCurrentTask operation, with its status code, headers and body.
+     * Tags: tasks
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -51,6 +53,7 @@ interface TasksApiInterface
     /**
      * Builds the request of getCurrentTask and returns it without sending it: the method, the URL, the
      * headers with the credential, and the body.
+     * Tags: tasks
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -61,6 +64,7 @@ interface TasksApiInterface
     /**
      * Performs getCurrentTask and returns once the response headers arrive, with the body unread and
      * undecoded. Read the {@see ByteStream} and close it.
+     * Tags: tasks
      *
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param GetCurrentTaskOptions|null $options The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.

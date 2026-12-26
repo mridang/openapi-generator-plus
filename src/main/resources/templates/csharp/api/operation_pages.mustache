@@ -1,6 +1,7 @@
 
     /// <summary>
     /// {{#vendorExtensions.cs.summaryTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.summaryTexts}} (as a lazy paginator over its items)
+{{>api/operation_metadata_doc}}
     /// </summary>
     /// <remarks>
     /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
@@ -48,6 +49,7 @@
 {{#vendorExtensions.cs.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.cs.deprecationLines}}
+{{>api/operation_annotation}}
     public {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.cs.pagesAsyncName}}({{#vendorExtensions.cs.paginatorArguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.paginatorArguments}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default)
     {
 {{#vendorExtensions.cs.optionNullGuardLines}}

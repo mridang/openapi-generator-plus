@@ -94,7 +94,7 @@
         }
 {{/vendorExtensions.swiftView.when.formOrBinaryRequests}}
         return try atRequestUrl(InvokeAPIParams(
-            method: "{{httpMethod}}",
+            method: Self.{{vendorExtensions.swiftView.metadataConstant}}.method,
             path: path,
             queryParams: queryParams,
             headerParams: headerParams,
@@ -104,8 +104,9 @@
             returnType: "{{#vendorExtensions.swiftView.returns}}{{{.}}}{{/vendorExtensions.swiftView.returns}}",
             auth: {{{vendorExtensions.swiftView.authText}}},
             operation: "{{operations.classname}}.{{operationId}}",
-            operationId: "{{{vendorExtensions.decided.opIdLiteral}}}",
-            urlTemplate: "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.swiftView.rawBodies}},
+            operationId: Self.{{vendorExtensions.swiftView.metadataConstant}}.operationId,
+            urlTemplate: Self.{{vendorExtensions.swiftView.metadataConstant}}.urlTemplate,
+            metadata: Self.{{vendorExtensions.swiftView.metadataConstant}}{{#vendorExtensions.swiftView.rawBodies}},
             rawBody: true{{/vendorExtensions.swiftView.rawBodies}}{{#vendorExtensions.swiftView.optionsArguments}},
             timeout: {{{optionsMember}}}timeout,
             requestHeaders: {{{optionsMember}}}headers,

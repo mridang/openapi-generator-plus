@@ -146,7 +146,7 @@ void main() {
     });
 
     test('no record of the logging hook holds a query string a header value or a credential', tags: ['logging002'], () {
-      final text = _logged(logging.Level.ALL).map((record) => record.message).join();
+      final text = _logged(logging.Level.ALL).map((record) => '${record.message} ${record.object}').join();
 
       expect(text, isNot(contains('hidden-value')));
     });
@@ -194,6 +194,12 @@ List<logging.LogRecord> _logged(logging.Level lowest) {
     urlTemplate: '/items/{id}',
     target: 'https://api.example.com/items/7?key=hidden-value',
     clock: const SystemClock(),
+    metadata: const OperationMetadata(
+      operationId: 'getItem',
+      method: 'GET',
+      urlTemplate: '/items/{id}',
+      tags: ['items'],
+    ),
   );
   LoggingCallHook(logger).start(info, {
     'Authorization': 'Bearer hidden-value',

@@ -585,8 +585,7 @@ public abstract class BaseApi {
             timeoutMillis,
             maxRetries,
             errorSchemas,
-            specOperationId,
-            urlTemplate,
+            com.example.petstore.OperationMetadata.of(specOperationId, method, urlTemplate),
             rawQuery,
             rawBody,
             null,
@@ -657,8 +656,7 @@ public abstract class BaseApi {
             timeoutMillis,
             maxRetries,
             errorSchemas,
-            specOperationId,
-            urlTemplate,
+            com.example.petstore.OperationMetadata.of(specOperationId, method, urlTemplate),
             rawQuery,
             rawBody,
             null,
@@ -734,8 +732,7 @@ public abstract class BaseApi {
             timeoutMillis,
             maxRetries,
             errorSchemas,
-            specOperationId,
-            urlTemplate,
+            com.example.petstore.OperationMetadata.of(specOperationId, method, urlTemplate),
             rawQuery,
             rawBody,
             null,
@@ -815,8 +812,7 @@ public abstract class BaseApi {
             timeoutMillis,
             maxRetries,
             errorSchemas,
-            specOperationId,
-            urlTemplate,
+            com.example.petstore.OperationMetadata.of(specOperationId, method, urlTemplate),
             rawQuery,
             rawBody,
             null,
@@ -843,8 +839,7 @@ public abstract class BaseApi {
    * @param timeoutMillis timeout in milliseconds for this call, or {@code null}
    * @param maxRetries retry count for this call, or {@code null} to use the transport's
    * @param errorSchemas the operation's error factories by declared status, or {@code null}
-   * @param specOperationId the operation id exactly as written in the spec, given to the hook
-   * @param urlTemplate the spec path template of the operation, given to the hook
+   * @param metadata what the spec says about the operation, given to the hook
    * @param rawQuery query text appended after the encoded query exactly as written
    * @param rawBody fields merged into the top level of a JSON object body
    * @param omitHeaders the default headers this call leaves out, or {@code null} for none
@@ -865,8 +860,7 @@ public abstract class BaseApi {
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Map<String, ErrorFactory> errorSchemas,
-      String specOperationId,
-      String urlTemplate,
+      com.example.petstore.OperationMetadata metadata,
       @Nullable String rawQuery,
       @Nullable Map<String, Object> rawBody,
       @Nullable List<String> omitHeaders,
@@ -898,8 +892,7 @@ public abstract class BaseApi {
               timeoutMillis,
               maxRetries,
               errorSchemas,
-              specOperationId,
-              urlTemplate,
+              metadata,
               null,
               rawBody,
               omitHeaders,
@@ -928,8 +921,7 @@ public abstract class BaseApi {
               timeoutMillis,
               maxRetries,
               errorSchemas,
-              specOperationId,
-              urlTemplate,
+              metadata,
               rawQuery,
               rawBody,
               omitHeaders,
@@ -1186,12 +1178,17 @@ public abstract class BaseApi {
             ? null
             : hook.start(
                 new CallInfo(
-                    call.specOperationId(),
+                    call.metadata().operationId(),
                     request.method.toUpperCase(java.util.Locale.ROOT),
-                    call.urlTemplate(),
+                    call.metadata().urlTemplate(),
                     stripQueryAndFragment(request.urlWithoutQuery),
                     serverAddressOf(request.urlWithoutQuery),
-                    apiClient.clock()),
+                    apiClient.clock(),
+                    call.metadata().tags(),
+                    call.metadata().summary(),
+                    call.metadata().deprecated(),
+                    call.metadata().security(),
+                    call.metadata().extensions()),
                 request.headers);
     if (observer == null) {
       return sendAndDecode(stream, request, returnType, idleTimeoutMillis, successDecoder);
@@ -2455,8 +2452,7 @@ public abstract class BaseApi {
                 timeoutMillis,
                 maxRetries,
                 null,
-                "request",
-                path,
+                com.example.petstore.OperationMetadata.of("request", verb, path),
                 null,
                 null,
                 omitHeaders,

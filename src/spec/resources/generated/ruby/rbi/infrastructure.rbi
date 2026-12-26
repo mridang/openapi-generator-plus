@@ -77,6 +77,21 @@ module Petstore::Client
     sig { returns(T.untyped) }
     attr_reader :clock
 
+    sig { returns(T::Array[String]) }
+    attr_reader :tags
+
+    sig { returns(String) }
+    attr_reader :summary
+
+    sig { returns(T::Boolean) }
+    attr_reader :deprecated
+
+    sig { returns(T::Array[T::Array[SecurityRequirement]]) }
+    attr_reader :security
+
+    sig { returns(T::Hash[String, String]) }
+    attr_reader :extensions
+
     sig do
       params(
         operation_id: String,
@@ -84,10 +99,100 @@ module Petstore::Client
         url_template: String,
         url: String,
         server_address: String,
-        clock: T.untyped
+        clock: T.untyped,
+        tags: T::Array[String],
+        summary: String,
+        deprecated: T::Boolean,
+        security: T::Array[T::Array[SecurityRequirement]],
+        extensions: T::Hash[String, String]
       ).returns(CallInfo)
     end
-    def self.new(operation_id:, http_method:, url_template:, url:, server_address:, clock:); end
+    def self.new(operation_id:, http_method:, url_template:, url:, server_address:, clock:, tags: T.unsafe(nil), summary: T.unsafe(nil), deprecated: T.unsafe(nil), security: T.unsafe(nil), extensions: T.unsafe(nil)); end
+
+    sig do
+      params(
+        operation_id: String,
+        http_method: String,
+        url_template: String,
+        url: String,
+        server_address: String,
+        clock: T.untyped,
+        tags: T::Array[String],
+        summary: String,
+        deprecated: T::Boolean,
+        security: T::Array[T::Array[SecurityRequirement]],
+        extensions: T::Hash[String, String]
+      ).void
+    end
+    def initialize(operation_id:, http_method:, url_template:, url:, server_address:, clock:, tags: T.unsafe(nil), summary: T.unsafe(nil), deprecated: T.unsafe(nil), security: T.unsafe(nil), extensions: T.unsafe(nil)); end
+  end
+
+  class SecurityRequirement < Data
+    sig { returns(String) }
+    attr_reader :scheme
+
+    sig { returns(T::Array[String]) }
+    attr_reader :scopes
+
+    sig { params(scheme: String, scopes: T::Array[String]).returns(SecurityRequirement) }
+    def self.new(scheme:, scopes:); end
+
+    sig { params(scheme: String, scopes: T::Array[String]).void }
+    def initialize(scheme:, scopes:); end
+  end
+
+  class OperationMetadata < Data
+    sig { returns(String) }
+    attr_reader :operation_id
+
+    sig { returns(String) }
+    attr_reader :http_method
+
+    sig { returns(String) }
+    attr_reader :url_template
+
+    sig { returns(T::Array[String]) }
+    attr_reader :tags
+
+    sig { returns(String) }
+    attr_reader :summary
+
+    sig { returns(T::Boolean) }
+    attr_reader :deprecated
+
+    sig { returns(T::Array[T::Array[SecurityRequirement]]) }
+    attr_reader :security
+
+    sig { returns(T::Hash[String, String]) }
+    attr_reader :extensions
+
+    sig do
+      params(
+        operation_id: String,
+        http_method: String,
+        url_template: String,
+        tags: T::Array[String],
+        summary: String,
+        deprecated: T::Boolean,
+        security: T::Array[T::Array[SecurityRequirement]],
+        extensions: T::Hash[String, String]
+      ).returns(OperationMetadata)
+    end
+    def self.new(operation_id:, http_method:, url_template:, tags:, summary:, deprecated:, security:, extensions:); end
+
+    sig do
+      params(
+        operation_id: String,
+        http_method: String,
+        url_template: String,
+        tags: T::Array[String],
+        summary: String,
+        deprecated: T::Boolean,
+        security: T::Array[T::Array[SecurityRequirement]],
+        extensions: T::Hash[String, String]
+      ).void
+    end
+    def initialize(operation_id:, http_method:, url_template:, tags:, summary:, deprecated:, security:, extensions:); end
   end
 
   class CallOutcome < Data

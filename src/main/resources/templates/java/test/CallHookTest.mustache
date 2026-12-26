@@ -200,7 +200,8 @@ class CallHookTest {
     private static RecordingLogger logged(Level lowest) {
         RecordingLogger logger = new RecordingLogger(lowest);
         CallInfo call = new CallInfo(
-                "getItem", "GET", "/items/{id}", "http://localhost/items/7?key=hidden-value", "localhost");
+                "getItem", "GET", "/items/{id}", "http://localhost/items/7?key=hidden-value", "localhost",
+                new SystemClock(), List.of("items"), "", false, List.of(), Map.of());
         Map<String, String> headers = new HashMap<>(Map.of(
                 "Authorization", "Bearer hidden-value",
                 "traceparent", "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"));

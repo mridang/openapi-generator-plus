@@ -2,6 +2,7 @@
   /// Builds the request of [{{vendorExtensions.dartOp.methodName}}] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.dartOp.deprecationLines}}
   {{{.}}}
 {{/vendorExtensions.dartOp.deprecationLines}}
@@ -19,6 +20,7 @@
       operation: '{{vendorExtensions.op.callName}}',
       operationId: '{{{vendorExtensions.decided.opIdLiteral}}}',
       urlTemplate: '{{{vendorExtensions.decided.opUrlTemplate}}}',
+      metadata: {{{vendorExtensions.dartOp.metadataName}}},
       path: path,
       queryParams: queryParams,
       headerParams: headerParams,

@@ -54,6 +54,36 @@ public final class RustOperationView {
         return is(decided().opHasMultipleConsumes());
     }
 
+    private List<?> metadataRows(String key) {
+        final Object decorators = op.vendorExtensions.get("op");
+        final Object rows = decorators instanceof Map ? ((Map<?, ?>) decorators).get(key) : null;
+        return rows instanceof List ? (List<?>) rows : List.of();
+    }
+
+    /** Whether this method is the one that declares the metadata of its operation (D1140). */
+    public boolean declaresMetadata() {
+        return !metadataRows("metadataDeclarations").isEmpty();
+    }
+
+    /** Whether the operation has a metadata block in its documentation. */
+    public boolean metadataDoc() {
+        return !metadataRows("metadataDocLines").isEmpty();
+    }
+
+    /** The lines of the metadata block of the documentation, each on one line of a comment. */
+    public List<String> metadataDocLines() {
+        final List<String> out = new ArrayList<>();
+        for (final Object line : metadataRows("metadataDocLines")) {
+            out.add(docText.singleLine(String.valueOf(line)));
+        }
+        return out;
+    }
+
+    /** The name of the constant that holds the metadata of the operation. */
+    public String metadataConstant() {
+        return op.operationId.replace("r#", "").toUpperCase(java.util.Locale.ROOT) + "_METADATA";
+    }
+
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), op, this);

@@ -18,4 +18,20 @@ public sealed record CallInfo(
     string Url,
     string ServerAddress,
     System.TimeProvider Clock
-);
+)
+{
+    /// <summary>The tags of the operation, in document order.</summary>
+    public IReadOnlyList<string> Tags { get; init; } = [];
+
+    /// <summary>The summary of the operation, empty when it has none.</summary>
+    public string Summary { get; init; } = string.Empty;
+
+    /// <summary>Whether the operation is deprecated.</summary>
+    public bool Deprecated { get; init; }
+
+    /// <summary>The security alternatives, each the schemes that are needed together.</summary>
+    public IReadOnlyList<IReadOnlyList<SecurityRequirement>> Security { get; init; } = [];
+
+    /// <summary>The vendor extensions of the operation, each value as JSON text.</summary>
+    public IReadOnlyDictionary<string, string> Extensions { get; init; } = System.Collections.ObjectModel.ReadOnlyDictionary<string, string>.Empty;
+}

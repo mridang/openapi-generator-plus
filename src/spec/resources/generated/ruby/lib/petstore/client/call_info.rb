@@ -21,7 +21,9 @@ module Petstore::Client
   # the request URL, lower-case, without port and without the brackets of an
   # IPv6 literal. +clock+ is the clock the client was built with, the one it
   # reads for deadlines and retries, or the system clock when the caller gave
-  # none.
+  # none. +tags+, +summary+, +deprecated+, +security+ and +extensions+ are what
+  # the specification says about the operation, as an {OperationMetadata} holds
+  # them; a request that no operation describes has none of them.
   #
   # @!attribute [r] operation_id
   #   @return [String]
@@ -35,5 +37,30 @@ module Petstore::Client
   #   @return [String]
   # @!attribute [r] clock
   #   @return [#now, #monotonic, #sleep]
-  CallInfo = Data.define(:operation_id, :http_method, :url_template, :url, :server_address, :clock)
+  # @!attribute [r] tags
+  #   @return [Array<String>]
+  # @!attribute [r] summary
+  #   @return [String]
+  # @!attribute [r] deprecated
+  #   @return [Boolean]
+  # @!attribute [r] security
+  #   @return [Array<Array<SecurityRequirement>>]
+  # @!attribute [r] extensions
+  #   @return [Hash{String => String}]
+  CallInfo = Data.define(
+    :operation_id, :http_method, :url_template, :url, :server_address, :clock,
+    :tags, :summary, :deprecated, :security, :extensions
+  )
+
+  # What the specification says about the operation is optional, so a value is
+  # built without it too.
+  class CallInfo
+    def initialize(operation_id:, http_method:, url_template:, url:, server_address:, clock:,
+                   tags: [], summary: '', deprecated: false, security: [], extensions: {})
+      tags = tags.dup.freeze
+      security = security.dup.freeze
+      extensions = extensions.dup.freeze
+      super
+    end
+  end
 end

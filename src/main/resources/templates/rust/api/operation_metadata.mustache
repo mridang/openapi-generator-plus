@@ -1,0 +1,16 @@
+{{#vendorExtensions.rust.when.declaresMetadata}}
+
+/// What the specification says about the `{{operationId}}` operation.
+const {{vendorExtensions.rust.metadataConstant}}: crate::operation_metadata::OperationMetadata = crate::operation_metadata::OperationMetadata {
+{{#vendorExtensions.op.metadata}}
+    operation_id: "{{{operationId}}}",
+    method: "{{{method}}}",
+    url_template: "{{{urlTemplate}}}",
+    tags: &[{{#tags}}{{{lead}}}"{{{value}}}"{{/tags}}],
+    summary: "{{{summary}}}",
+    deprecated: {{deprecated}},
+    security: &[{{#security}}{{{lead}}}&[{{#requirements}}{{{lead}}}crate::operation_metadata::SecurityRequirement { scheme: "{{{scheme}}}", scopes: &[{{#scopes}}{{{lead}}}"{{{value}}}"{{/scopes}}] }{{/requirements}}]{{/security}}],
+    extensions: &[{{#extensions}}{{{lead}}}("{{{name}}}", "{{{value}}}"){{/extensions}}],
+{{/vendorExtensions.op.metadata}}
+};
+{{/vendorExtensions.rust.when.declaresMetadata}}

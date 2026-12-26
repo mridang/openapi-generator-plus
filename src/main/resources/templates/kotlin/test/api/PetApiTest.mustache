@@ -3901,4 +3901,103 @@ class PetApiTest {
         assertEquals(1, fake.calls.size)
         assertEquals(listOf<Any?>(7L, null, null), fake.calls[0].second)
     }
+
+    /** What a call hook is told of findPetsByStatus, whose reply the engine makes up. */
+    private fun findPetsByStatusInfo(): {{invokerPackage}}.CallInfo {
+        val told = mutableListOf<{{invokerPackage}}.CallInfo>()
+        val config =
+            Configuration.builder()
+                .baseUrl("http://localhost")
+                .callHook { info, _ ->
+                    told.add(info)
+                    null
+                }
+                .build()
+        val engine =
+            FakeEngine { _ ->
+                respond(content = "[]", headers = headersOf("Content-Type", "application/json"))
+            }
+        runBlocking { PetApi(DefaultApiClient(HttpClient(engine)), config).findPetsByStatus(FindPetsByStatusOptions()) }
+        return told.single()
+    }
+
+    @Test
+    @Tag("opmeta001")
+    @DisplayName("the call hook is told the tags, summary, deprecation, security and extensions of the operation")
+    fun theCallHookIsToldTheMetadataOfTheOperation() {
+        val info = findPetsByStatusInfo()
+
+        assertEquals("findPetsByStatus", info.operationId)
+        assertEquals(listOf("pet", "adoptions"), info.tags)
+        assertEquals("Finds Pets by status", info.summary)
+        assertTrue(info.deprecated)
+        assertEquals(
+            listOf(
+                listOf({{invokerPackage}}.SecurityRequirement("petStoreBasic", emptyList())),
+                listOf({{invokerPackage}}.SecurityRequirement("petStoreBearer", emptyList())),
+            ),
+            info.security,
+        )
+        assertEquals(
+            listOf("x-speakeasy-deprecation-message", "x-speakeasy-deprecation-replacement", "x-ms-deprecation"),
+            info.extensions.keys.toList(),
+        )
+        assertEquals(
+            "{\"version\":\"2.1\",\"date\":\"2026-01-15\",\"removalDate\":\"2027-01-31\"}",
+            info.extensions["x-ms-deprecation"],
+        )
+    }
+
+    @Test
+    @Tag("opmeta002")
+    @DisplayName("the annotation of an operation method holds what the call hook is told")
+    fun theAnnotationOfAnOperationMethodHoldsWhatTheCallHookIsTold() {
+        val info = findPetsByStatusInfo()
+        val details =
+            PetApi::class.java
+                .getDeclaredMethod("findPetsByStatus", FindPetsByStatusOptions::class.java, kotlin.coroutines.Continuation::class.java)
+                .getAnnotation({{invokerPackage}}.OperationDetails::class.java)
+
+        assertEquals(info.operationId, details.operationId)
+        assertEquals(info.method, details.method)
+        assertEquals(info.urlTemplate, details.urlTemplate)
+        assertEquals(info.tags, details.tags.toList())
+        assertEquals(info.summary, details.summary)
+        assertEquals(info.deprecated, details.deprecated)
+        assertEquals(
+            info.security,
+            details.security.map { alternative ->
+                alternative.requirements.map { {{invokerPackage}}.SecurityRequirement(it.scheme, it.scopes.toList()) }
+            },
+        )
+        assertEquals(info.extensions.toList(), details.extensions.map { it.name to it.value })
+    }
+
+    @Test
+    @Tag("opmeta003")
+    @DisplayName("a call hook refuses an operation by its tag and nothing is sent")
+    fun aCallHookRefusesAnOperationByItsTagAndNothingIsSent() {
+        val sent = mutableListOf<String>()
+        val refusal = IllegalStateException("refused")
+        val config =
+            Configuration.builder()
+                .baseUrl("http://localhost")
+                .callHook { info, _ ->
+                    if ("adoptions" in info.tags) throw refusal
+                    null
+                }
+                .build()
+        val engine =
+            FakeEngine { request ->
+                sent.add(request.url.toString())
+                respond(content = "[]", headers = headersOf("Content-Type", "application/json"))
+            }
+        val api = PetApi(DefaultApiClient(HttpClient(engine)), config)
+
+        val thrown =
+            assertThrows(IllegalStateException::class.java) { runBlocking { api.findPetsByStatus(FindPetsByStatusOptions()) } }
+
+        assertSame(refusal, thrown)
+        assertTrue(sent.isEmpty())
+    }
 }

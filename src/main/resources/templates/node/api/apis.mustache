@@ -29,6 +29,7 @@ import { {{{.}}} } from '../auth/authenticator{{importFileExtension}}';
 import { BaseApi } from './base-api{{importFileExtension}}';
 import type { OperationCall } from './base-api{{importFileExtension}}';
 import { Configuration } from '../configuration{{importFileExtension}}';
+import { operationDetails, operationMetadata } from '../operation-metadata{{importFileExtension}}';
 {{#objectSerializerBlocks}}
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
 {{/objectSerializerBlocks}}
@@ -55,6 +56,9 @@ import type { {{optionsClassName}} } from './options/{{optionsFileName}}{{import
 {{/optionsImports}}
 
 {{#operationGroups}}
+{{#operation}}
+{{>api/operation_constant}}
+{{/operation}}
 {{#serverTypeDefs}}
 export abstract class {{serverTypeName}} {
   abstract getUrl(): string;
@@ -117,6 +121,7 @@ export interface {{apiInterfaceName}} {
 {{#vendorExtensions.nodeView.streamOnlyBlocks}}
   /**
    * The `{{operationId}}` operation as a stream; it has no buffered form.
+{{>api/operation_doc_metadata}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
    * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
@@ -126,6 +131,7 @@ export interface {{apiInterfaceName}} {
 {{#vendorExtensions.nodeView.requestBlocks}}
   /**
    * The `{{operationId}}` operation.
+{{>api/operation_doc_metadata}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
    * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
@@ -133,6 +139,7 @@ export interface {{apiInterfaceName}} {
   {{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}>;
   /**
    * The `{{operationId}}` operation with its status code, headers and body.
+{{>api/operation_doc_metadata}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
    * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
@@ -141,6 +148,7 @@ export interface {{apiInterfaceName}} {
 {{#vendorExtensions.nodeView.pagesBlocks}}
   /**
    * The items of the `{{operationId}}` operation, read page by page.
+{{>api/operation_doc_metadata}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
    * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
@@ -150,6 +158,7 @@ export interface {{apiInterfaceName}} {
 {{/vendorExtensions.nodeView.requestBlocks}}
   /**
    * The `{{operationId}}` operation as a finished request that is not sent.
+{{>api/operation_doc_metadata}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
    * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
@@ -158,6 +167,7 @@ export interface {{apiInterfaceName}} {
 {{#vendorExtensions.decided.when.opHasStreamingResponse}}
   /**
    * The `{{operationId}}` operation with its response body as an unread stream.
+{{>api/operation_doc_metadata}}
 {{#vendorExtensions.nodeView.deprecatedBlocks}}
    * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
@@ -198,6 +208,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 {{#vendorExtensions.nodeView.summaryLines}}
    * {{{.}}}
 {{/vendorExtensions.nodeView.summaryLines}}
+{{>api/operation_doc_metadata}}
 {{#vendorExtensions.nodeView.notesLines}}
    * {{{.}}}
 {{/vendorExtensions.nodeView.notesLines}}
@@ -219,6 +230,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
+{{>api/operation_annotation}}
   async {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}> {
     return await this.{{vendorExtensions.nodeView.streamInvoker}}<{{{vendorExtensions.op.streamItem}}}>(
       this.{{vendorExtensions.nodeView.callName}}({{{vendorExtensions.nodeText.args}}}),
@@ -238,6 +250,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 {{#vendorExtensions.nodeView.summaryLines}}
    * {{{.}}}
 {{/vendorExtensions.nodeView.summaryLines}}
+{{>api/operation_doc_metadata}}
 {{#vendorExtensions.nodeView.notesLines}}
    * {{{.}}}
 {{/vendorExtensions.nodeView.notesLines}}
@@ -264,6 +277,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * @see {@link {{{url}}}} {{{descriptionLine}}}
 {{/vendorExtensions.nodeView.externalDocLines}}
    */
+{{>api/operation_annotation}}
   async {{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}> {
 {{#vendorExtensions.nodeView.returnsBlocks}}
     const {{nickname}}Result = await this.{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.nodeText.args}}});
@@ -288,6 +302,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 
   /**
    * {{{vendorExtensions.nodeView.httpInfoSummary}}}
+{{>api/operation_doc_metadata}}
    * @param requestOptions {{{vendorExtensions.nodeView.settingsDoc}}} `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
 {{>api/operation_throws_docs}}
@@ -302,6 +317,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 {{/vendorExtensions.nodeView.externalDocLines}}
    */
 {{#vendorExtensions.nodeView.urlPagedBlocks}}
+{{>api/operation_annotation}}
   async {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
     return await this.{{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.nodeText.args}}});
   }
@@ -310,6 +326,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
   private async {{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.nodeText.signatureLead}}}pageUrl?: string): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
 {{/vendorExtensions.nodeView.urlPagedBlocks}}
 {{#vendorExtensions.nodeView.singleRequestBlocks}}
+{{>api/operation_annotation}}
   async {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
 {{/vendorExtensions.nodeView.singleRequestBlocks}}
     return await this.{{vendorExtensions.nodeView.resultInvoker}}(
@@ -355,6 +372,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
 {{#vendorExtensions.nodeView.summaryLines}}
    * {{{.}}}
 {{/vendorExtensions.nodeView.summaryLines}}
+{{>api/operation_doc_metadata}}
    *
    * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
    * or a page, and each next page is requested only when you ask for more. Every page is an
@@ -398,6 +416,7 @@ export class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
    * @deprecated {{{vendorExtensions.decided.opDeprecationDoc}}}
 {{/vendorExtensions.nodeView.deprecatedBlocks}}
    */
+{{>api/operation_annotation}}
   {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}} {
 {{#vendorExtensions.nodeView.tokenBlocks}}
     return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(

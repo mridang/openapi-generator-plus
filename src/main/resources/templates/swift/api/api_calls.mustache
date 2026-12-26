@@ -21,6 +21,7 @@
     /// See {{{url}}} {{{prose}}}
 {{/vendorExtensions.swiftView.externalDocs}}
 {{>api/operation_doc_throws}}
+{{>api/operation_metadata_doc}}
 {{>api/deprecation}}
     public func {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{{vendorExtensions.swiftView.requestContentTypeParameter}}}) async throws -> ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {
 {{#vendorExtensions.swiftView.when.pageRequests}}

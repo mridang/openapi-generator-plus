@@ -332,6 +332,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             filePlan.add("call_hook.mustache", invokerFolder, "ICallHook.cs");
             filePlan.add("call_observer.mustache", invokerFolder, "ICallObserver.cs");
             filePlan.add("call_info.mustache", invokerFolder, "CallInfo.cs");
+            filePlan.add("operation_metadata.mustache", invokerFolder, "OperationMetadata.cs");
+            filePlan.add("security_requirement.mustache", invokerFolder, "SecurityRequirement.cs");
+            filePlan.add("operation_details.mustache", invokerFolder, "OperationDetailsAttribute.cs");
+            filePlan.add("operation_security.mustache", invokerFolder, "OperationSecurityAttribute.cs");
+            filePlan.add("operation_extension.mustache", invokerFolder, "OperationExtensionAttribute.cs");
             filePlan.add("call_outcome.mustache", invokerFolder, "CallOutcome.cs");
             filePlan.add("retry_info.mustache", invokerFolder, "RetryInfo.cs");
             filePlan.add("chained_call_hook.mustache", invokerFolder, "ChainedCallHook.cs");
@@ -1652,6 +1657,44 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                         "tries", OptionalBlock.when(!last), "lastFallbacks", OptionalBlock.when(last)));
             }
             return List.of(Map.of("union", String.valueOf(union), "branches", branches, "fallbacks", fallbacks));
+        }
+
+        /** The name of the constant that holds the metadata; methods of one operation share it. */
+        public String metadataName() {
+            return NamingConvention.PASCAL_CASE.apply(op.operationId) + "Metadata";
+        }
+
+        /** The lines of the metadata block of the documentation (D1140), one paragraph each. */
+        public List<CSharpXmlText> metadataTexts() {
+            final List<CSharpXmlText> out = new ArrayList<>();
+            rows(decorators().get("metadataDocLines")).forEach(line -> out.add(CSharpXmlText.of(line)));
+            return out;
+        }
+
+        /**
+         * One row per security attribute: the number of the alternative and the values that follow it,
+         * the scheme and then its scopes. An alternative that asks for no scheme has no values.
+         */
+        public List<Map<String, Object>> securityAttributes() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            int alternative = 0;
+            for (final Object view : rows(decorators().get("metadata"))) {
+                for (final Object entry : rows(((Map<?, ?>) view).get("security"))) {
+                    final List<?> requirements = rows(((Map<?, ?>) entry).get("requirements"));
+                    if (requirements.isEmpty()) {
+                        out.add(Map.of("alternative", alternative, "values", List.of()));
+                    }
+                    for (final Object requirement : requirements) {
+                        final Map<?, ?> row = (Map<?, ?>) requirement;
+                        final List<Object> values = new ArrayList<>();
+                        values.add(Map.of("value", String.valueOf(row.get("scheme"))));
+                        values.addAll(rows(row.get("scopes")));
+                        out.add(Map.of("alternative", alternative, "values", values));
+                    }
+                    alternative++;
+                }
+            }
+            return out;
         }
 
         /** The literal that ends an event stream, for a stream of server-sent events. */

@@ -1,0 +1,9 @@
+{{#vendorExtensions.op.metadata}}
+    [{{{packageName}}}.OperationDetails("{{{operationId}}}", "{{{method}}}", "{{{urlTemplate}}}", Tags = [{{#tags}}{{lead}}"{{{value}}}"{{/tags}}], Summary = "{{{summary}}}", Deprecated = {{deprecated}})]
+{{#vendorExtensions.cs.securityAttributes}}
+    [{{{packageName}}}.OperationSecurity({{alternative}}{{#values}}, "{{{value}}}"{{/values}})]
+{{/vendorExtensions.cs.securityAttributes}}
+{{#extensions}}
+    [{{{packageName}}}.OperationExtension("{{{name}}}", "{{{value}}}")]
+{{/extensions}}
+{{/vendorExtensions.op.metadata}}

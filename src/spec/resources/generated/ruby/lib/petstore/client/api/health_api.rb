@@ -20,7 +20,22 @@ module Petstore::Client
         super
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      PING_HEALTH_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'pingHealth',
+        http_method: 'GET',
+        url_template: '/health/ping',
+        tags: ['health'],
+        summary: 'Reports that the service is up, with a body that names no model',
+        deprecated: false,
+        security: [],
+        extensions: {}
+      )
+      private_constant :PING_HEALTH_METADATA
+
       # Reports that the service is up, with a body that names no model
+      #
+      # - Tags: health
       # @param options [PingHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       #
       # Response 200 example: Example
@@ -46,6 +61,8 @@ module Petstore::Client
       end
 
       # Reports that the service is up, with a body that names no model, with its status code, headers and body.
+      #
+      # - Tags: health
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def ping_health_with_http_info(options = nil)
@@ -56,6 +73,8 @@ module Petstore::Client
       # Performs the ping_health operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: health
       #
       # @param options [PingHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
@@ -68,6 +87,8 @@ module Petstore::Client
       # Builds the request of ping_health and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: health
       #
       # @param options [PingHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -98,6 +119,7 @@ module Petstore::Client
               operation_id: 'HealthApi.ping_health',
               spec_operation_id: 'pingHealth',
               url_template: '/health/ping',
+              metadata: PING_HEALTH_METADATA,
               request_options: options
             }
           )
@@ -105,7 +127,22 @@ module Petstore::Client
       end
       private :ping_health_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      PROBE_HEALTH_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'probeHealth',
+        http_method: 'GET',
+        url_template: '/health/probe/{probe}',
+        tags: ['health'],
+        summary: 'Probes one component, whose path parameter is an inline union with no schema name',
+        deprecated: false,
+        security: [],
+        extensions: {}
+      )
+      private_constant :PROBE_HEALTH_METADATA
+
       # Probes one component, whose path parameter is an inline union with no schema name
+      #
+      # - Tags: health
       # @param probe [ProbeHealthProbeParameter] (required)
       # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       #
@@ -132,6 +169,8 @@ module Petstore::Client
       end
 
       # Probes one component, whose path parameter is an inline union with no schema name, with its status code, headers and body.
+      #
+      # - Tags: health
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def probe_health_with_http_info(probe, options = nil)
@@ -142,6 +181,8 @@ module Petstore::Client
       # Performs the probe_health operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: health
       #
       # @param probe [ProbeHealthProbeParameter] (required)
       # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -155,6 +196,8 @@ module Petstore::Client
       # Builds the request of probe_health and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: health
       #
       # @param probe [ProbeHealthProbeParameter] (required)
       # @param options [ProbeHealthOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -192,6 +235,7 @@ module Petstore::Client
               operation_id: 'HealthApi.probe_health',
               spec_operation_id: 'probeHealth',
               url_template: '/health/probe/{probe}',
+              metadata: PROBE_HEALTH_METADATA,
               request_options: options
             }
           )

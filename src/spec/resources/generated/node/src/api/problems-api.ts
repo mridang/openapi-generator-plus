@@ -17,6 +17,7 @@ import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
 import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
+import { operationDetails, operationMetadata } from "../operation-metadata.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import { ValueSerializer } from "../value-serializer.js";
 import { ModelResult } from "../models/index.js";
@@ -29,6 +30,71 @@ import {
   StateConflictException,
 } from "../errors/index.js";
 
+const getFallbackOperation = operationMetadata({
+  operationId: "getFallback",
+  method: "GET",
+  urlTemplate: "/fallbacks/{fallbackId}",
+  tags: ["problems"],
+  summary: "Read a fallback, declaring a default response",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getMemberOperation = operationMetadata({
+  operationId: "getMember",
+  method: "GET",
+  urlTemplate: "/members/{memberId}",
+  tags: ["problems"],
+  summary: "Read a member, declaring a 404 with a different schema",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getProjectOperation = operationMetadata({
+  operationId: "getProject",
+  method: "GET",
+  urlTemplate: "/projects/{projectId}",
+  tags: ["problems"],
+  summary: "Read a project, declaring a 404 with its own schema",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getRangeOperation = operationMetadata({
+  operationId: "getRange",
+  method: "GET",
+  urlTemplate: "/ranges/{rangeId}",
+  tags: ["problems"],
+  summary: "Read a range, declaring one schema for every 4XX status",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const getUpstreamOperation = operationMetadata({
+  operationId: "getUpstream",
+  method: "GET",
+  urlTemplate: "/upstreams/{upstreamId}",
+  tags: ["problems"],
+  summary: "Read an upstream, declaring one schema for every 5XX status",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
+
+const takeLockOperation = operationMetadata({
+  operationId: "takeLock",
+  method: "PUT",
+  urlTemplate: "/locks/{lockId}",
+  tags: ["problems"],
+  summary: "Take a lock, declaring one schema under two statuses",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
 /**
  * The contract of {@link ProblemsApi}: every operation of the Problems API group and its
  * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
@@ -37,6 +103,7 @@ import {
 export interface ProblemsApiInterface {
   /**
    * The `getFallback` operation.
+   * Tags: problems
    */
   getFallback(
     fallbackId: string,
@@ -44,6 +111,7 @@ export interface ProblemsApiInterface {
   ): Promise<ModelResult>;
   /**
    * The `getFallback` operation with its status code, headers and body.
+   * Tags: problems
    */
   getFallbackWithHttpInfo(
     fallbackId: string,
@@ -51,6 +119,7 @@ export interface ProblemsApiInterface {
   ): Promise<ApiResult<ModelResult>>;
   /**
    * The `getFallback` operation as a finished request that is not sent.
+   * Tags: problems
    */
   getFallbackAsRequest(
     fallbackId: string,
@@ -58,6 +127,7 @@ export interface ProblemsApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getFallback` operation with its response body as an unread stream.
+   * Tags: problems
    */
   getFallbackWithStreamingResponse(
     fallbackId: string,
@@ -65,6 +135,7 @@ export interface ProblemsApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `getMember` operation.
+   * Tags: problems
    */
   getMember(
     memberId: string,
@@ -72,6 +143,7 @@ export interface ProblemsApiInterface {
   ): Promise<ModelResult>;
   /**
    * The `getMember` operation with its status code, headers and body.
+   * Tags: problems
    */
   getMemberWithHttpInfo(
     memberId: string,
@@ -79,6 +151,7 @@ export interface ProblemsApiInterface {
   ): Promise<ApiResult<ModelResult>>;
   /**
    * The `getMember` operation as a finished request that is not sent.
+   * Tags: problems
    */
   getMemberAsRequest(
     memberId: string,
@@ -86,6 +159,7 @@ export interface ProblemsApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getMember` operation with its response body as an unread stream.
+   * Tags: problems
    */
   getMemberWithStreamingResponse(
     memberId: string,
@@ -93,6 +167,7 @@ export interface ProblemsApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `getProject` operation.
+   * Tags: problems
    */
   getProject(
     projectId: string,
@@ -100,6 +175,7 @@ export interface ProblemsApiInterface {
   ): Promise<ModelResult>;
   /**
    * The `getProject` operation with its status code, headers and body.
+   * Tags: problems
    */
   getProjectWithHttpInfo(
     projectId: string,
@@ -107,6 +183,7 @@ export interface ProblemsApiInterface {
   ): Promise<ApiResult<ModelResult>>;
   /**
    * The `getProject` operation as a finished request that is not sent.
+   * Tags: problems
    */
   getProjectAsRequest(
     projectId: string,
@@ -114,6 +191,7 @@ export interface ProblemsApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getProject` operation with its response body as an unread stream.
+   * Tags: problems
    */
   getProjectWithStreamingResponse(
     projectId: string,
@@ -121,6 +199,7 @@ export interface ProblemsApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `getRange` operation.
+   * Tags: problems
    */
   getRange(
     rangeId: string,
@@ -128,6 +207,7 @@ export interface ProblemsApiInterface {
   ): Promise<ModelResult>;
   /**
    * The `getRange` operation with its status code, headers and body.
+   * Tags: problems
    */
   getRangeWithHttpInfo(
     rangeId: string,
@@ -135,6 +215,7 @@ export interface ProblemsApiInterface {
   ): Promise<ApiResult<ModelResult>>;
   /**
    * The `getRange` operation as a finished request that is not sent.
+   * Tags: problems
    */
   getRangeAsRequest(
     rangeId: string,
@@ -142,6 +223,7 @@ export interface ProblemsApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getRange` operation with its response body as an unread stream.
+   * Tags: problems
    */
   getRangeWithStreamingResponse(
     rangeId: string,
@@ -149,6 +231,7 @@ export interface ProblemsApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `getUpstream` operation.
+   * Tags: problems
    */
   getUpstream(
     upstreamId: string,
@@ -156,6 +239,7 @@ export interface ProblemsApiInterface {
   ): Promise<ModelResult>;
   /**
    * The `getUpstream` operation with its status code, headers and body.
+   * Tags: problems
    */
   getUpstreamWithHttpInfo(
     upstreamId: string,
@@ -163,6 +247,7 @@ export interface ProblemsApiInterface {
   ): Promise<ApiResult<ModelResult>>;
   /**
    * The `getUpstream` operation as a finished request that is not sent.
+   * Tags: problems
    */
   getUpstreamAsRequest(
     upstreamId: string,
@@ -170,6 +255,7 @@ export interface ProblemsApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `getUpstream` operation with its response body as an unread stream.
+   * Tags: problems
    */
   getUpstreamWithStreamingResponse(
     upstreamId: string,
@@ -177,6 +263,7 @@ export interface ProblemsApiInterface {
   ): Promise<ByteStream>;
   /**
    * The `takeLock` operation.
+   * Tags: problems
    */
   takeLock(
     lockId: string,
@@ -184,6 +271,7 @@ export interface ProblemsApiInterface {
   ): Promise<ModelResult>;
   /**
    * The `takeLock` operation with its status code, headers and body.
+   * Tags: problems
    */
   takeLockWithHttpInfo(
     lockId: string,
@@ -191,6 +279,7 @@ export interface ProblemsApiInterface {
   ): Promise<ApiResult<ModelResult>>;
   /**
    * The `takeLock` operation as a finished request that is not sent.
+   * Tags: problems
    */
   takeLockAsRequest(
     lockId: string,
@@ -198,6 +287,7 @@ export interface ProblemsApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `takeLock` operation with its response body as an unread stream.
+   * Tags: problems
    */
   takeLockWithStreamingResponse(
     lockId: string,
@@ -221,12 +311,14 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a fallback, declaring a default response
+   * Tags: problems
    * @param fallbackId  (required)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws UnexpectedFailureException on HTTP default with a UnexpectedFailure body
    */
+  @operationDetails(getFallbackOperation)
   async getFallback(
     fallbackId: string,
     requestOptions?: RequestOptions,
@@ -252,10 +344,12 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a fallback, declaring a default response, with its status code, headers and body.
+   * Tags: problems
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws UnexpectedFailureException on HTTP default with a UnexpectedFailure body
    */
+  @operationDetails(getFallbackOperation)
   async getFallbackWithHttpInfo(
     fallbackId: string,
     requestOptions?: RequestOptions,
@@ -271,9 +365,11 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Builds the request of `getFallback` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: problems
    *
    * @returns the finished request
    */
+  @operationDetails(getFallbackOperation)
   async getFallbackAsRequest(
     fallbackId: string,
     requestOptions?: RequestOptions,
@@ -325,19 +421,20 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         default:
           UnexpectedFailureException.describedFactory("Any other failure"),
       },
-      operationId: "getFallback",
-      urlTemplate: "/fallbacks/{fallbackId}",
+      metadata: getFallbackOperation,
     });
   }
 
   /**
    * Performs `getFallback` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: problems
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    * @throws UnexpectedFailureException on HTTP default with a UnexpectedFailure body
    */
+  @operationDetails(getFallbackOperation)
   async getFallbackWithStreamingResponse(
     fallbackId: string,
     requestOptions?: RequestOptions,
@@ -350,12 +447,14 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a member, declaring a 404 with a different schema
+   * Tags: problems
    * @param memberId  (required)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws MemberNotFoundException on HTTP 404 with a MemberNotFound body
    */
+  @operationDetails(getMemberOperation)
   async getMember(
     memberId: string,
     requestOptions?: RequestOptions,
@@ -381,10 +480,12 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+   * Tags: problems
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws MemberNotFoundException on HTTP 404 with a MemberNotFound body
    */
+  @operationDetails(getMemberOperation)
   async getMemberWithHttpInfo(
     memberId: string,
     requestOptions?: RequestOptions,
@@ -400,9 +501,11 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Builds the request of `getMember` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: problems
    *
    * @returns the finished request
    */
+  @operationDetails(getMemberOperation)
   async getMemberAsRequest(
     memberId: string,
     requestOptions?: RequestOptions,
@@ -455,19 +558,20 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
           "The member does not exist",
         ),
       },
-      operationId: "getMember",
-      urlTemplate: "/members/{memberId}",
+      metadata: getMemberOperation,
     });
   }
 
   /**
    * Performs `getMember` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: problems
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    * @throws MemberNotFoundException on HTTP 404 with a MemberNotFound body
    */
+  @operationDetails(getMemberOperation)
   async getMemberWithStreamingResponse(
     memberId: string,
     requestOptions?: RequestOptions,
@@ -480,12 +584,14 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a project, declaring a 404 with its own schema
+   * Tags: problems
    * @param projectId  (required)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws ProjectNotFoundException on HTTP 404 with a ProjectNotFound body
    */
+  @operationDetails(getProjectOperation)
   async getProject(
     projectId: string,
     requestOptions?: RequestOptions,
@@ -511,10 +617,12 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+   * Tags: problems
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws ProjectNotFoundException on HTTP 404 with a ProjectNotFound body
    */
+  @operationDetails(getProjectOperation)
   async getProjectWithHttpInfo(
     projectId: string,
     requestOptions?: RequestOptions,
@@ -530,9 +638,11 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Builds the request of `getProject` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: problems
    *
    * @returns the finished request
    */
+  @operationDetails(getProjectOperation)
   async getProjectAsRequest(
     projectId: string,
     requestOptions?: RequestOptions,
@@ -585,19 +695,20 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
           "The project does not exist",
         ),
       },
-      operationId: "getProject",
-      urlTemplate: "/projects/{projectId}",
+      metadata: getProjectOperation,
     });
   }
 
   /**
    * Performs `getProject` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: problems
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    * @throws ProjectNotFoundException on HTTP 404 with a ProjectNotFound body
    */
+  @operationDetails(getProjectOperation)
   async getProjectWithStreamingResponse(
     projectId: string,
     requestOptions?: RequestOptions,
@@ -610,12 +721,14 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a range, declaring one schema for every 4XX status
+   * Tags: problems
    * @param rangeId  (required)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws RejectedRequestException on HTTP 4XX with a RejectedRequest body
    */
+  @operationDetails(getRangeOperation)
   async getRange(
     rangeId: string,
     requestOptions?: RequestOptions,
@@ -641,10 +754,12 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+   * Tags: problems
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws RejectedRequestException on HTTP 4XX with a RejectedRequest body
    */
+  @operationDetails(getRangeOperation)
   async getRangeWithHttpInfo(
     rangeId: string,
     requestOptions?: RequestOptions,
@@ -660,9 +775,11 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Builds the request of `getRange` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: problems
    *
    * @returns the finished request
    */
+  @operationDetails(getRangeOperation)
   async getRangeAsRequest(
     rangeId: string,
     requestOptions?: RequestOptions,
@@ -715,19 +832,20 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
           "The request was rejected",
         ),
       },
-      operationId: "getRange",
-      urlTemplate: "/ranges/{rangeId}",
+      metadata: getRangeOperation,
     });
   }
 
   /**
    * Performs `getRange` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: problems
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    * @throws RejectedRequestException on HTTP 4XX with a RejectedRequest body
    */
+  @operationDetails(getRangeOperation)
   async getRangeWithStreamingResponse(
     rangeId: string,
     requestOptions?: RequestOptions,
@@ -740,12 +858,14 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read an upstream, declaring one schema for every 5XX status
+   * Tags: problems
    * @param upstreamId  (required)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ModelResult
    * @throws {ApiException} if fails to make API call
    * @throws UpstreamFailureException on HTTP 5XX with a UpstreamFailure body
    */
+  @operationDetails(getUpstreamOperation)
   async getUpstream(
     upstreamId: string,
     requestOptions?: RequestOptions,
@@ -771,10 +891,12 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+   * Tags: problems
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws UpstreamFailureException on HTTP 5XX with a UpstreamFailure body
    */
+  @operationDetails(getUpstreamOperation)
   async getUpstreamWithHttpInfo(
     upstreamId: string,
     requestOptions?: RequestOptions,
@@ -790,9 +912,11 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Builds the request of `getUpstream` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: problems
    *
    * @returns the finished request
    */
+  @operationDetails(getUpstreamOperation)
   async getUpstreamAsRequest(
     upstreamId: string,
     requestOptions?: RequestOptions,
@@ -843,19 +967,20 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
       errorSchemas: {
         "5XX": UpstreamFailureException.describedFactory("The upstream failed"),
       },
-      operationId: "getUpstream",
-      urlTemplate: "/upstreams/{upstreamId}",
+      metadata: getUpstreamOperation,
     });
   }
 
   /**
    * Performs `getUpstream` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: problems
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    * @throws UpstreamFailureException on HTTP 5XX with a UpstreamFailure body
    */
+  @operationDetails(getUpstreamOperation)
   async getUpstreamWithStreamingResponse(
     upstreamId: string,
     requestOptions?: RequestOptions,
@@ -868,6 +993,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Take a lock, declaring one schema under two statuses
+   * Tags: problems
    * @param lockId  (required)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return ModelResult
@@ -875,6 +1001,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * @throws StateConflictException on HTTP 409 with a StateConflict body
    * @throws StateConflictException on HTTP 423 with a StateConflict body
    */
+  @operationDetails(takeLockOperation)
   async takeLock(
     lockId: string,
     requestOptions?: RequestOptions,
@@ -900,11 +1027,13 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
 
   /**
    * Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+   * Tags: problems
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    * @throws StateConflictException on HTTP 409 with a StateConflict body
    * @throws StateConflictException on HTTP 423 with a StateConflict body
    */
+  @operationDetails(takeLockOperation)
   async takeLockWithHttpInfo(
     lockId: string,
     requestOptions?: RequestOptions,
@@ -920,9 +1049,11 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
    * Builds the request of `takeLock` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: problems
    *
    * @returns the finished request
    */
+  @operationDetails(takeLockOperation)
   async takeLockAsRequest(
     lockId: string,
     requestOptions?: RequestOptions,
@@ -978,20 +1109,21 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
           "The lock is held elsewhere",
         ),
       },
-      operationId: "takeLock",
-      urlTemplate: "/locks/{lockId}",
+      metadata: takeLockOperation,
     });
   }
 
   /**
    * Performs `takeLock` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: problems
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    * @throws StateConflictException on HTTP 409 with a StateConflict body
    * @throws StateConflictException on HTTP 423 with a StateConflict body
    */
+  @operationDetails(takeLockOperation)
   async takeLockWithStreamingResponse(
     lockId: string,
     requestOptions?: RequestOptions,

@@ -17,7 +17,10 @@ public interface {{apiInterfaceName}}
 {
 {{#operation}}
 {{#vendorExtensions.cs.when.callStreamOnly}}
-    /// <summary>The <c>{{operationId}}</c> operation as a stream of {{{vendorExtensions.cs.streamKindText}}}.</summary>
+    /// <summary>
+    /// The <c>{{operationId}}</c> operation as a stream of {{{vendorExtensions.cs.streamKindText}}}.
+{{>api/operation_metadata_doc}}
+    /// </summary>
 {{#vendorExtensions.cs.deprecationLines}}
     {{{.}}}
 {{/vendorExtensions.cs.deprecationLines}}

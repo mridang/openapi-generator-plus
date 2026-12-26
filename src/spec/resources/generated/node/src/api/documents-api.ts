@@ -17,11 +17,22 @@ import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
 import type { OperationCall } from "./base-api.js";
 import { Configuration } from "../configuration.js";
+import { operationDetails, operationMetadata } from "../operation-metadata.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import { ValueSerializer } from "../value-serializer.js";
 import { DocumentShapes } from "../models/index.js";
 import type { SearchDocumentsOptions } from "./options/search-documents-options.js";
 
+const searchDocumentsOperation = operationMetadata({
+  operationId: "searchDocuments",
+  method: "GET",
+  urlTemplate: "/search/documents",
+  tags: ["documents"],
+  summary: "",
+  deprecated: false,
+  security: [],
+  extensions: {},
+});
 /**
  * The contract of {@link DocumentsApi}: every operation of the Documents API group and its
  * `WithHttpInfo`, `AsRequest` and `WithStreamingResponse` variants. Depend on it instead of the class to substitute a hand-written fake in
@@ -30,6 +41,7 @@ import type { SearchDocumentsOptions } from "./options/search-documents-options.
 export interface DocumentsApiInterface {
   /**
    * The `searchDocuments` operation.
+   * Tags: documents
    */
   searchDocuments(
     options?: SearchDocumentsOptions,
@@ -37,6 +49,7 @@ export interface DocumentsApiInterface {
   ): Promise<DocumentShapes>;
   /**
    * The `searchDocuments` operation with its status code, headers and body.
+   * Tags: documents
    */
   searchDocumentsWithHttpInfo(
     options?: SearchDocumentsOptions,
@@ -44,6 +57,7 @@ export interface DocumentsApiInterface {
   ): Promise<ApiResult<DocumentShapes>>;
   /**
    * The `searchDocuments` operation as a finished request that is not sent.
+   * Tags: documents
    */
   searchDocumentsAsRequest(
     options?: SearchDocumentsOptions,
@@ -51,6 +65,7 @@ export interface DocumentsApiInterface {
   ): Promise<BuiltRequest>;
   /**
    * The `searchDocuments` operation with its response body as an unread stream.
+   * Tags: documents
    */
   searchDocumentsWithStreamingResponse(
     options?: SearchDocumentsOptions,
@@ -72,12 +87,14 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
   }
 
   /**
+   * Tags: documents
    * @param options The query, header, form and cookie parameters.
    * @param options.contentTypes The content types to match. (optional)
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @return DocumentShapes
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(searchDocumentsOperation)
   async searchDocuments(
     options?: SearchDocumentsOptions,
     requestOptions?: RequestOptions,
@@ -103,9 +120,11 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
 
   /**
    * The searchDocuments operation, with its status code, headers and body.
+   * Tags: documents
    * @param requestOptions The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision. `signal` cancels the call, `rawBody` adds fields to its body, and `shouldRetry` decides whether a failed attempt is sent again.
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(searchDocumentsOperation)
   async searchDocumentsWithHttpInfo(
     options?: SearchDocumentsOptions,
     requestOptions?: RequestOptions,
@@ -121,9 +140,11 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
    * Builds the request of `searchDocuments` and returns it without sending it: the
    * method, the URL, the headers with the credential, and the body. The arguments are those of the
    * operation, and the call hook is not called.
+   * Tags: documents
    *
    * @returns the finished request
    */
+  @operationDetails(searchDocumentsOperation)
   async searchDocumentsAsRequest(
     options?: SearchDocumentsOptions,
     requestOptions?: RequestOptions,
@@ -168,18 +189,19 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
       operationName: "searchDocuments",
       requestOptions,
       errorSchemas: undefined,
-      operationId: "searchDocuments",
-      urlTemplate: "/search/documents",
+      metadata: searchDocumentsOperation,
     });
   }
 
   /**
    * Performs `searchDocuments` and returns once the response headers arrive, with the
    * body unread and undecoded, so a very large response can be read as a stream.
+   * Tags: documents
    *
    * @returns the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
    */
+  @operationDetails(searchDocumentsOperation)
   async searchDocumentsWithStreamingResponse(
     options?: SearchDocumentsOptions,
     requestOptions?: RequestOptions,

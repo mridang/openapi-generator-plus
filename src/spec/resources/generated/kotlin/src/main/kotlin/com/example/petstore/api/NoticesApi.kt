@@ -46,12 +46,24 @@ class NoticesApi :
     /**
      * Acknowledge a notice
      *
+     * - Tags: notices
+     *
      * Response 200 example: Example
      * `{"ok":true,"hosts":"see \[Mozilla's code of conduct enforcement ladder\]\[Mozilla CoC\]"}`
      * @param options The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
      * @return NoticeAcknowledgement
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "acknowledgeNotice",
+        method = "POST",
+        urlTemplate = "/notices/acknowledgement",
+        tags = ["notices"],
+        summary = "Acknowledge a notice",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun acknowledgeNotice(options: AcknowledgeNoticeOptions?): NoticeAcknowledgement =
         acknowledgeNoticeWithHttpInfo(
             options,
@@ -66,13 +78,39 @@ class NoticesApi :
 
     /**
      * Acknowledge a notice, with its status code, headers and body.
+     *
+     * - Tags: notices
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "acknowledgeNotice",
+        method = "POST",
+        urlTemplate = "/notices/acknowledgement",
+        tags = ["notices"],
+        summary = "Acknowledge a notice",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun acknowledgeNoticeWithHttpInfo(options: AcknowledgeNoticeOptions?): ApiResult<NoticeAcknowledgement> =
         invokeForResult<NoticeAcknowledgement>(
             acknowledgeNoticeDescribed(options),
         )
 
-    /** Builds the request of [acknowledgeNotice] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [acknowledgeNotice] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: notices
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "acknowledgeNotice",
+        method = "POST",
+        urlTemplate = "/notices/acknowledgement",
+        tags = ["notices"],
+        summary = "Acknowledge a notice",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun acknowledgeNoticeAsRequest(options: AcknowledgeNoticeOptions?): BuiltRequest = buildRequest(acknowledgeNoticeDescribed(options))
 
     // Checks the arguments of acknowledgeNotice and describes its call, for every method that sends or builds it.
@@ -103,20 +141,45 @@ class NoticesApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "NoticesApi.acknowledgeNotice",
-            operationId = "acknowledgeNotice",
-            urlTemplate = "/notices/acknowledgement",
+            metadata = ACKNOWLEDGE_NOTICE_METADATA,
         )
     }
 
-    /** Same as [acknowledgeNotice] but returns the unread body as soon as the headers arrive; close it when you are done. */
+    /**
+     * Same as [acknowledgeNotice] but returns the unread body as soon as the headers arrive; close it when you are done.
+     *
+     * - Tags: notices
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "acknowledgeNotice",
+        method = "POST",
+        urlTemplate = "/notices/acknowledgement",
+        tags = ["notices"],
+        summary = "Acknowledge a notice",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun acknowledgeNoticeWithStreamingResponse(options: AcknowledgeNoticeOptions?): ByteStream = openStream(acknowledgeNoticeDescribed(options))
 
     /**
      * Attach an image to the notice board
+     *
+     * - Tags: notices
      * @param body  (required)
      * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
      * @throws ApiException if fails to make API call
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "attachNoticeImage",
+        method = "PUT",
+        urlTemplate = "/notices/attachment",
+        tags = ["notices"],
+        summary = "Attach an image to the notice board",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun attachNoticeImage(
         body: BodySource,
         options: AttachNoticeImageOptions?,
@@ -131,7 +194,19 @@ class NoticesApi :
 
     /**
      * Attach an image to the notice board, with its status code, headers and body.
+     *
+     * - Tags: notices
      */
+    @com.example.petstore.OperationDetails(
+        operationId = "attachNoticeImage",
+        method = "PUT",
+        urlTemplate = "/notices/attachment",
+        tags = ["notices"],
+        summary = "Attach an image to the notice board",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun attachNoticeImageWithHttpInfo(
         body: BodySource,
         options: AttachNoticeImageOptions?,
@@ -141,7 +216,21 @@ class NoticesApi :
             attachNoticeImageDescribed(body, options, requestContentType),
         )
 
-    /** Builds the request of [attachNoticeImage] without sending it: the method, the URL, the headers with the credential and the body. */
+    /**
+     * Builds the request of [attachNoticeImage] without sending it: the method, the URL, the headers with the credential and the body.
+     *
+     * - Tags: notices
+     */
+    @com.example.petstore.OperationDetails(
+        operationId = "attachNoticeImage",
+        method = "PUT",
+        urlTemplate = "/notices/attachment",
+        tags = ["notices"],
+        summary = "Attach an image to the notice board",
+        deprecated = false,
+        security = [],
+        extensions = [],
+    )
     override suspend fun attachNoticeImageAsRequest(
         body: BodySource,
         options: AttachNoticeImageOptions?,
@@ -202,8 +291,32 @@ class NoticesApi :
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
             operation = "NoticesApi.attachNoticeImage",
-            operationId = "attachNoticeImage",
-            urlTemplate = "/notices/attachment",
+            metadata = ATTACH_NOTICE_IMAGE_METADATA,
         )
+    }
+
+    private companion object {
+        private val ACKNOWLEDGE_NOTICE_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "acknowledgeNotice",
+                method = "POST",
+                urlTemplate = "/notices/acknowledgement",
+                tags = listOf("notices"),
+                summary = "Acknowledge a notice",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
+        private val ATTACH_NOTICE_IMAGE_METADATA =
+            com.example.petstore.OperationMetadata(
+                operationId = "attachNoticeImage",
+                method = "PUT",
+                urlTemplate = "/notices/attachment",
+                tags = listOf("notices"),
+                summary = "Attach an image to the notice board",
+                deprecated = false,
+                security = listOf(),
+                extensions = mapOf(),
+            )
     }
 }

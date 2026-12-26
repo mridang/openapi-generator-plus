@@ -6467,3 +6467,143 @@ async fn a_binary_response_is_returned_as_decoded_bytes_while_the_raw_body_keeps
         b"hello".to_vec()
     );
 }
+
+/// Answers every request with an empty list and counts them.
+struct EmptyListApiClient {
+    sent: std::sync::atomic::AtomicUsize,
+}
+
+impl petstore::api_client::ApiClient for EmptyListApiClient {
+    fn send_request(
+        &self,
+        _method: &str,
+        _url: &str,
+        _headers: &HashMap<String, String>,
+        _body: Option<&petstore::api_client::RequestBody>,
+    ) -> Pin<
+        Box<
+            dyn Future<
+                    Output = Result<
+                        petstore::api_http_response::ApiHttpResponse,
+                        Box<dyn std::error::Error + Send + Sync>,
+                    >,
+                > + Send
+                + '_,
+        >,
+    > {
+        self.sent.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Box::pin(async {
+            Ok(petstore::api_http_response::ApiHttpResponse::new(
+                200,
+                "[]".to_string(),
+                petstore::ResponseHeaders::from(HashMap::from([(
+                    "Content-Type".to_string(),
+                    "application/json".to_string(),
+                )])),
+            ))
+        })
+    }
+}
+
+/// Keeps what it is told of each call, and refuses the calls of the tag it names.
+#[derive(Default)]
+struct MetadataHook {
+    told: std::sync::Mutex<Vec<CallInfo>>,
+    refused_tag: Option<&'static str>,
+}
+
+impl CallHook for MetadataHook {
+    fn start(
+        &self,
+        info: &CallInfo,
+        _headers: &mut HashMap<String, String>,
+    ) -> Option<Box<dyn CallObserver>> {
+        self.told.lock().unwrap().push(info.clone());
+        assert!(
+            !self.refused_tag.is_some_and(|tag| info.tags.contains(&tag)),
+            "refused"
+        );
+        None
+    }
+}
+
+fn new_pet_api_with_hook(hook: Arc<MetadataHook>) -> (PetApi, Arc<EmptyListApiClient>) {
+    let client = Arc::new(EmptyListApiClient {
+        sent: std::sync::atomic::AtomicUsize::new(0),
+    });
+    let config = ConfigurationBuilder::new()
+        .base_url("http://localhost")
+        .call_hook(hook)
+        .build();
+    (PetApi::new(client.clone(), config, None), client)
+}
+
+#[tokio::test]
+/* bhv: opmeta001 */
+async fn the_call_hook_is_told_the_tags_summary_deprecation_security_and_extensions_of_the_operation(
+) {
+    let hook = Arc::new(MetadataHook::default());
+    let (api, _) = new_pet_api_with_hook(hook.clone());
+
+    api.find_pets_by_status(None)
+        .await
+        .expect("find_pets_by_status failed");
+
+    let told = hook.told.lock().unwrap();
+    let info = &told[0];
+    assert_eq!("findPetsByStatus", info.operation_id);
+    assert_eq!(["pet", "adoptions"], info.tags);
+    assert_eq!("Finds Pets by status", info.summary);
+    assert!(info.deprecated);
+    let security: Vec<Vec<(&str, &[&str])>> = info
+        .security
+        .iter()
+        .map(|alternative| {
+            alternative
+                .iter()
+                .map(|one| (one.scheme, one.scopes))
+                .collect()
+        })
+        .collect();
+    let no_scopes: &[&str] = &[];
+    assert_eq!(
+        vec![
+            vec![("petStoreBasic", no_scopes)],
+            vec![("petStoreBearer", no_scopes)]
+        ],
+        security
+    );
+    assert_eq!(
+        [
+            (
+                "x-speakeasy-deprecation-message",
+                r#""Listing by status moved to the paged catalog""#
+            ),
+            ("x-speakeasy-deprecation-replacement", r#""listPetCatalog""#),
+            (
+                "x-ms-deprecation",
+                r#"{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}"#
+            ),
+        ],
+        info.extensions
+    );
+}
+
+#[tokio::test]
+/* bhv: opmeta003 */
+async fn a_call_hook_refuses_an_operation_by_its_tag_and_nothing_is_sent() {
+    let hook = Arc::new(MetadataHook {
+        refused_tag: Some("adoptions"),
+        ..MetadataHook::default()
+    });
+    let (api, client) = new_pet_api_with_hook(hook);
+
+    let outcome =
+        tokio::spawn(async move { api.find_pets_by_status(None).await.map(|_| ()) }).await;
+
+    assert!(
+        outcome.is_err_and(|failure| failure.is_panic()),
+        "the hook did not refuse the call"
+    );
+    assert_eq!(0, client.sent.load(std::sync::atomic::Ordering::SeqCst));
+}

@@ -2,6 +2,7 @@
 namespace {{apiPackage}};
 
 use {{invokerPackage}}\ApiResult;
+use {{invokerPackage}}\OperationMetadata;
 use {{invokerPackage}}\Auth\NoAuth;
 use {{invokerPackage}}\Errors\SerializationException;
 use {{invokerPackage}}\RequestOptions;
@@ -62,8 +63,7 @@ final class RequestApi extends BaseApi
             timeout: $options?->timeout,
             headers: $headers,
             maxRetries: $options?->maxRetries,
-            operationId: '{{{undocumented.hookOperationId}}}',
-            urlTemplate: $path,
+            metadata: new OperationMetadata('{{{undocumented.hookOperationId}}}', $verb, $path),
             cancellationToken: $options?->cancellationToken,
             omitHeaders: $options->omitHeaders ?? [],
             shouldRetry: $options?->shouldRetry

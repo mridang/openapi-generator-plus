@@ -178,7 +178,23 @@ module Petstore::Client
         super
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      ADD_PET_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'addPet',
+        http_method: 'POST',
+        url_template: '/pet',
+        tags: ['pet'],
+        summary: 'Add a new pet to the store',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'apiKeyHeader', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :ADD_PET_METADATA
+
       # Add a new pet to the store
+      #
+      # - Tags: pet
+      # - Security: apiKeyHeader or petStoreBearer
       # @param pet [Pet] Create a new pet in the store (required)
       # @param options [AddPetOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Pet]
@@ -203,6 +219,9 @@ module Petstore::Client
       end
 
       # Add a new pet to the store, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: apiKeyHeader or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -214,6 +233,9 @@ module Petstore::Client
       # Performs the add_pet operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: apiKeyHeader or petStoreBearer
       #
       # @param pet [Pet] Create a new pet in the store (required)
       # @param options [AddPetOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -228,6 +250,9 @@ module Petstore::Client
       # Builds the request of add_pet and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: apiKeyHeader or petStoreBearer
       #
       # @param pet [Pet] Create a new pet in the store (required)
       # @param options [AddPetOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -273,6 +298,7 @@ module Petstore::Client
               operation_id: 'PetApi.add_pet',
               spec_operation_id: 'addPet',
               url_template: '/pet',
+              metadata: ADD_PET_METADATA,
               request_options: options
             }
           )
@@ -280,8 +306,24 @@ module Petstore::Client
       end
       private :add_pet_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      ADD_PET_LABEL_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'addPetLabel',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/label',
+        tags: ['pet'],
+        summary: 'Add a label to a pet',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :ADD_PET_LABEL_METADATA
+
       # Add a label to a pet
       # Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param pet_label [PetLabel] (required)
       # @param options [AddPetLabelOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -293,6 +335,9 @@ module Petstore::Client
       end
 
       # Add a label to a pet, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -304,6 +349,9 @@ module Petstore::Client
       # Builds the request of add_pet_label and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param pet_label [PetLabel] (required)
@@ -356,6 +404,7 @@ module Petstore::Client
               operation_id: 'PetApi.add_pet_label',
               spec_operation_id: 'addPetLabel',
               url_template: '/pet/{petId}/label',
+              metadata: ADD_PET_LABEL_METADATA,
               request_options: options
             }
           )
@@ -363,8 +412,24 @@ module Petstore::Client
       end
       private :add_pet_label_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      ADD_PET_LABEL_FORM_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'addPetLabel_form',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/label',
+        tags: ['pet'],
+        summary: 'Add a label to a pet',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :ADD_PET_LABEL_FORM_METADATA
+
       # Add a label to a pet
       # Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [AddPetLabelFormOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [nil]
@@ -375,6 +440,9 @@ module Petstore::Client
       end
 
       # Add a label to a pet, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -386,6 +454,9 @@ module Petstore::Client
       # Builds the request of add_pet_label_form and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [AddPetLabelFormOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -438,6 +509,7 @@ module Petstore::Client
               operation_id: 'PetApi.add_pet_label_form',
               spec_operation_id: 'addPetLabel_form',
               url_template: '/pet/{petId}/label',
+              metadata: ADD_PET_LABEL_FORM_METADATA,
               request_options: options
             }
           )
@@ -445,8 +517,24 @@ module Petstore::Client
       end
       private :add_pet_label_form_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      ADD_PET_PHOTOS_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'addPetPhotos',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/photos',
+        tags: ['pet'],
+        summary: 'Add photos to the pet\'s gallery',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :ADD_PET_PHOTOS_METADATA
+
       # Add photos to the pet's gallery
       # Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [AddPetPhotosOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Array<Photo>]
@@ -471,6 +559,9 @@ module Petstore::Client
       end
 
       # Add photos to the pet's gallery, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -482,6 +573,9 @@ module Petstore::Client
       # Performs the add_pet_photos operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [AddPetPhotosOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -496,6 +590,9 @@ module Petstore::Client
       # Builds the request of add_pet_photos and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [AddPetPhotosOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -549,6 +646,7 @@ module Petstore::Client
               operation_id: 'PetApi.add_pet_photos',
               spec_operation_id: 'addPetPhotos',
               url_template: '/pet/{petId}/photos',
+              metadata: ADD_PET_PHOTOS_METADATA,
               request_options: options
             }
           )
@@ -556,7 +654,23 @@ module Petstore::Client
       end
       private :add_pet_photos_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      ADD_PET_TREATMENT_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'addPetTreatment',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/treatment',
+        tags: ['pet'],
+        summary: 'Record a treatment for a pet',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petstore_auth', scopes: ['write:pets'])]],
+        extensions: {}
+      )
+      private_constant :ADD_PET_TREATMENT_METADATA
+
       # Record a treatment for a pet
+      #
+      # - Tags: pet
+      # - Security: petstore_auth (write:pets)
       # @param pet_id [Integer] (required)
       # @param pet_treatment [PetTreatment] (required)
       # @param options [AddPetTreatmentOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -581,6 +695,9 @@ module Petstore::Client
       end
 
       # Record a treatment for a pet, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petstore_auth (write:pets)
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def add_pet_treatment_with_http_info(pet_id, pet_treatment, options = nil)
@@ -591,6 +708,9 @@ module Petstore::Client
       # Performs the add_pet_treatment operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petstore_auth (write:pets)
       #
       # @param pet_id [Integer] (required)
       # @param pet_treatment [PetTreatment] (required)
@@ -605,6 +725,9 @@ module Petstore::Client
       # Builds the request of add_pet_treatment and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petstore_auth (write:pets)
       #
       # @param pet_id [Integer] (required)
       # @param pet_treatment [PetTreatment] (required)
@@ -654,6 +777,7 @@ module Petstore::Client
               operation_id: 'PetApi.add_pet_treatment',
               spec_operation_id: 'addPetTreatment',
               url_template: '/pet/{petId}/treatment',
+              metadata: ADD_PET_TREATMENT_METADATA,
               request_options: options
             }
           )
@@ -661,7 +785,23 @@ module Petstore::Client
       end
       private :add_pet_treatment_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      APPEND_PET_NOTE_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'appendPetNote',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/notes/append',
+        tags: ['pet'],
+        summary: 'Appends a note to a pet, where every option is optional and the body is a form',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :APPEND_PET_NOTE_METADATA
+
       # Appends a note to a pet, where every option is optional and the body is a form
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [AppendPetNoteOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [nil]
@@ -671,6 +811,9 @@ module Petstore::Client
       end
 
       # Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def append_pet_note_with_http_info(pet_id, options = nil)
@@ -681,6 +824,9 @@ module Petstore::Client
       # Builds the request of append_pet_note and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [AppendPetNoteOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -721,6 +867,7 @@ module Petstore::Client
               operation_id: 'PetApi.append_pet_note',
               spec_operation_id: 'appendPetNote',
               url_template: '/pet/{petId}/notes/append',
+              metadata: APPEND_PET_NOTE_METADATA,
               request_options: options
             }
           )
@@ -728,8 +875,24 @@ module Petstore::Client
       end
       private :append_pet_note_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      ATTACH_PET_FILES_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'attachPetFiles',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/attachments',
+        tags: ['pet'],
+        summary: 'Attach files in a multipart/mixed request',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :ATTACH_PET_FILES_METADATA
+
       # Attach files in a multipart/mixed request
       # Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [AttachPetFilesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ApiResponse]
@@ -753,6 +916,9 @@ module Petstore::Client
       end
 
       # Attach files in a multipart/mixed request, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def attach_pet_files_with_http_info(pet_id, options)
@@ -763,6 +929,9 @@ module Petstore::Client
       # Performs the attach_pet_files operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [AttachPetFilesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -776,6 +945,9 @@ module Petstore::Client
       # Builds the request of attach_pet_files and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [AttachPetFilesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -821,6 +993,7 @@ module Petstore::Client
               operation_id: 'PetApi.attach_pet_files',
               spec_operation_id: 'attachPetFiles',
               url_template: '/pet/{petId}/attachments',
+              metadata: ATTACH_PET_FILES_METADATA,
               request_options: options
             }
           )
@@ -828,8 +1001,24 @@ module Petstore::Client
       end
       private :attach_pet_files_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      ATTACH_PET_IMAGE_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'attachPetImage',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/images',
+        tags: ['pet'],
+        summary: 'Upload an image whose content type the caller chooses',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :ATTACH_PET_IMAGE_METADATA
+
       # Upload an image whose content type the caller chooses
       # The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [AttachPetImageOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ApiResponse]
@@ -853,6 +1042,9 @@ module Petstore::Client
       end
 
       # Upload an image whose content type the caller chooses, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def attach_pet_image_with_http_info(pet_id, options)
@@ -863,6 +1055,9 @@ module Petstore::Client
       # Performs the attach_pet_image operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [AttachPetImageOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -876,6 +1071,9 @@ module Petstore::Client
       # Builds the request of attach_pet_image and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [AttachPetImageOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -921,6 +1119,7 @@ module Petstore::Client
               operation_id: 'PetApi.attach_pet_image',
               spec_operation_id: 'attachPetImage',
               url_template: '/pet/{petId}/images',
+              metadata: ATTACH_PET_IMAGE_METADATA,
               request_options: options
             }
           )
@@ -928,8 +1127,24 @@ module Petstore::Client
       end
       private :attach_pet_image_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      CREATE_ADOPTION_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'createAdoption',
+        http_method: 'POST',
+        url_template: '/adoptions',
+        tags: ['adoptions', 'pet'],
+        summary: 'Create an adoption request',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'adoptionAuth', scopes: ['adoptions:write'])]],
+        extensions: {}
+      )
+      private_constant :CREATE_ADOPTION_METADATA
+
       # Create an adoption request
       # Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
+      #
+      # - Tags: adoptions, pet
+      # - Security: adoptionAuth (adoptions:write)
       # @param adoption [Adoption] (required)
       # @param options [CreateAdoptionOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Adoption]
@@ -953,6 +1168,9 @@ module Petstore::Client
       end
 
       # Create an adoption request, with its status code, headers and body.
+      #
+      # - Tags: adoptions, pet
+      # - Security: adoptionAuth (adoptions:write)
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def create_adoption_with_http_info(adoption, options = nil)
@@ -963,6 +1181,9 @@ module Petstore::Client
       # Performs the create_adoption operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: adoptions, pet
+      # - Security: adoptionAuth (adoptions:write)
       #
       # @param adoption [Adoption] (required)
       # @param options [CreateAdoptionOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -976,6 +1197,9 @@ module Petstore::Client
       # Builds the request of create_adoption and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: adoptions, pet
+      # - Security: adoptionAuth (adoptions:write)
       #
       # @param adoption [Adoption] (required)
       # @param options [CreateAdoptionOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1018,6 +1242,7 @@ module Petstore::Client
               operation_id: 'PetApi.create_adoption',
               spec_operation_id: 'createAdoption',
               url_template: '/adoptions',
+              metadata: CREATE_ADOPTION_METADATA,
               request_options: options
             }
           )
@@ -1025,8 +1250,24 @@ module Petstore::Client
       end
       private :create_adoption_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      DELETE_PET_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'deletePet',
+        http_method: 'DELETE',
+        url_template: '/pet/{petId}',
+        tags: ['pet'],
+        summary: 'Deletes a pet',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'adminBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'machineAuth', scopes: ['pets:write'])]],
+        extensions: {}
+      )
+      private_constant :DELETE_PET_METADATA
+
       # Deletes a pet
       # Requires the OAuth scopes `pets:write` of `machineAuth`.
+      #
+      # - Tags: pet
+      # - Security: adminBasic or machineAuth (pets:write)
       # @param pet_id [Integer] Pet id to delete (required)
       # @param options [DeletePetOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [nil]
@@ -1037,6 +1278,9 @@ module Petstore::Client
       end
 
       # Deletes a pet, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: adminBasic or machineAuth (pets:write)
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1048,6 +1292,9 @@ module Petstore::Client
       # Builds the request of delete_pet and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: adminBasic or machineAuth (pets:write)
       #
       # @param pet_id [Integer] Pet id to delete (required)
       # @param options [DeletePetOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1101,6 +1348,7 @@ module Petstore::Client
               operation_id: 'PetApi.delete_pet',
               spec_operation_id: 'deletePet',
               url_template: '/pet/{petId}',
+              metadata: DELETE_PET_METADATA,
               request_options: options
             }
           )
@@ -1108,8 +1356,24 @@ module Petstore::Client
       end
       private :delete_pet_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      DOWNLOAD_PET_DOCUMENT_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'downloadPetDocument',
+        http_method: 'GET',
+        url_template: '/pet/{petId}/documents/{documentId}',
+        tags: ['pet'],
+        summary: 'Download a vet document',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :DOWNLOAD_PET_DOCUMENT_METADATA
+
       # Download a vet document
       # Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param document_id [Integer] (required)
       # @param options [DownloadPetDocumentOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1135,6 +1399,9 @@ module Petstore::Client
       end
 
       # Download a vet document, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -1146,6 +1413,9 @@ module Petstore::Client
       # Builds the request of download_pet_document and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param document_id [Integer] (required)
@@ -1193,6 +1463,7 @@ module Petstore::Client
               operation_id: 'PetApi.download_pet_document',
               spec_operation_id: 'downloadPetDocument',
               url_template: '/pet/{petId}/documents/{documentId}',
+              metadata: DOWNLOAD_PET_DOCUMENT_METADATA,
               request_options: options
             }
           )
@@ -1200,7 +1471,23 @@ module Petstore::Client
       end
       private :download_pet_document_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      FIND_PETS_BORN_ON_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'findPetsBornOn',
+        http_method: 'GET',
+        url_template: '/pet/born-on/{bornOn}',
+        tags: ['pet'],
+        summary: 'List pets born on a given date',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :FIND_PETS_BORN_ON_METADATA
+
       # List pets born on a given date
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param born_on [Date] Date of birth to match (required)
       # @param options [FindPetsBornOnOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Array<Pet>]
@@ -1224,6 +1511,9 @@ module Petstore::Client
       end
 
       # List pets born on a given date, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def find_pets_born_on_with_http_info(born_on, options = nil)
@@ -1234,6 +1524,9 @@ module Petstore::Client
       # Performs the find_pets_born_on operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param born_on [Date] Date of birth to match (required)
       # @param options [FindPetsBornOnOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1247,6 +1540,9 @@ module Petstore::Client
       # Builds the request of find_pets_born_on and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param born_on [Date] Date of birth to match (required)
       # @param options [FindPetsBornOnOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1284,6 +1580,7 @@ module Petstore::Client
               operation_id: 'PetApi.find_pets_born_on',
               spec_operation_id: 'findPetsBornOn',
               url_template: '/pet/born-on/{bornOn}',
+              metadata: FIND_PETS_BORN_ON_METADATA,
               request_options: options
             }
           )
@@ -1291,7 +1588,25 @@ module Petstore::Client
       end
       private :find_pets_born_on_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      FIND_PETS_BY_STATUS_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'findPetsByStatus',
+        http_method: 'GET',
+        url_template: '/pet/findByStatus',
+        tags: ['pet', 'adoptions'],
+        summary: 'Finds Pets by status',
+        deprecated: true,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: { 'x-speakeasy-deprecation-message' => '"Listing by status moved to the paged catalog"', 'x-speakeasy-deprecation-replacement' => '"listPetCatalog"', 'x-ms-deprecation' => '{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}' }
+      )
+      private_constant :FIND_PETS_BY_STATUS_METADATA
+
       # Finds Pets by status
+      #
+      # - Tags: pet, adoptions
+      # - Deprecated: yes
+      # - Security: petStoreBasic or petStoreBearer
+      # - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", <tt>x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</tt>
       # @param options [FindPetsByStatusOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Array<Pet>]
       # @raise [ApiException] if fails to make API call
@@ -1317,6 +1632,11 @@ module Petstore::Client
       end
 
       # Finds Pets by status, with its status code, headers and body.
+      #
+      # - Tags: pet, adoptions
+      # - Deprecated: yes
+      # - Security: petStoreBasic or petStoreBearer
+      # - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", <tt>x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</tt>
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1331,6 +1651,11 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
+      # - Tags: pet, adoptions
+      # - Deprecated: yes
+      # - Security: petStoreBasic or petStoreBearer
+      # - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", <tt>x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</tt>
+      #
       # @param options [FindPetsByStatusOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
@@ -1344,6 +1669,11 @@ module Petstore::Client
       # Builds the request of find_pets_by_status and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet, adoptions
+      # - Deprecated: yes
+      # - Security: petStoreBasic or petStoreBearer
+      # - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", <tt>x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}</tt>
       #
       # @param options [FindPetsByStatusOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -1404,6 +1734,7 @@ module Petstore::Client
               operation_id: 'PetApi.find_pets_by_status',
               spec_operation_id: 'findPetsByStatus',
               url_template: '/pet/findByStatus',
+              metadata: FIND_PETS_BY_STATUS_METADATA,
               request_options: options
             }
           )
@@ -1411,7 +1742,23 @@ module Petstore::Client
       end
       private :find_pets_by_status_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_EXTERNAL_PET_INFO_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getExternalPetInfo',
+        http_method: 'GET',
+        url_template: '/pet/{petId}/external',
+        tags: ['pet'],
+        summary: 'Get external pet info',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :GET_EXTERNAL_PET_INFO_METADATA
+
       # Get external pet info
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [GetExternalPetInfoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param server [Object, nil] The server to send the request to, or nil for the default.
@@ -1436,6 +1783,9 @@ module Petstore::Client
       end
 
       # Get external pet info, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_external_pet_info_with_http_info(pet_id, options = nil, server: nil)
@@ -1446,6 +1796,9 @@ module Petstore::Client
       # Performs the get_external_pet_info operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [GetExternalPetInfoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1460,6 +1813,9 @@ module Petstore::Client
       # Builds the request of get_external_pet_info and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [GetExternalPetInfoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1502,6 +1858,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_external_pet_info',
               spec_operation_id: 'getExternalPetInfo',
               url_template: '/pet/{petId}/external',
+              metadata: GET_EXTERNAL_PET_INFO_METADATA,
               request_options: options
             }
           )
@@ -1509,7 +1866,23 @@ module Petstore::Client
       end
       private :get_external_pet_info_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_MULTI_SERVER_PET_INFO_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getMultiServerPetInfo',
+        http_method: 'GET',
+        url_template: '/pet/{petId}/multi',
+        tags: ['pet'],
+        summary: 'Get multi-server pet info',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :GET_MULTI_SERVER_PET_INFO_METADATA
+
       # Get multi-server pet info
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [GetMultiServerPetInfoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param server [Object, nil] The server to send the request to, or nil for the default.
@@ -1534,6 +1907,9 @@ module Petstore::Client
       end
 
       # Get multi-server pet info, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_multi_server_pet_info_with_http_info(pet_id, options = nil, server: nil)
@@ -1544,6 +1920,9 @@ module Petstore::Client
       # Performs the get_multi_server_pet_info operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [GetMultiServerPetInfoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1558,6 +1937,9 @@ module Petstore::Client
       # Builds the request of get_multi_server_pet_info and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [GetMultiServerPetInfoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1600,6 +1982,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_multi_server_pet_info',
               spec_operation_id: 'getMultiServerPetInfo',
               url_template: '/pet/{petId}/multi',
+              metadata: GET_MULTI_SERVER_PET_INFO_METADATA,
               request_options: options
             }
           )
@@ -1607,8 +1990,24 @@ module Petstore::Client
       end
       private :get_multi_server_pet_info_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_PET_AVATAR_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getPetAvatar',
+        http_method: 'GET',
+        url_template: '/pet/{petId}/avatar',
+        tags: ['pet'],
+        summary: 'Get the pet\'s profile photo',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :GET_PET_AVATAR_METADATA
+
       # Get the pet's profile photo
       # Returns the raw image bytes of the pet's current avatar.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [GetPetAvatarOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream]
@@ -1633,6 +2032,9 @@ module Petstore::Client
       end
 
       # Get the pet's profile photo, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -1644,6 +2046,9 @@ module Petstore::Client
       # Builds the request of get_pet_avatar and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [GetPetAvatarOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1684,6 +2089,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_pet_avatar',
               spec_operation_id: 'getPetAvatar',
               url_template: '/pet/{petId}/avatar',
+              metadata: GET_PET_AVATAR_METADATA,
               request_options: options
             }
           )
@@ -1691,8 +2097,24 @@ module Petstore::Client
       end
       private :get_pet_avatar_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_PET_AVATAR_THUMBNAIL_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getPetAvatarThumbnail',
+        http_method: 'GET',
+        url_template: '/pet/{petId}/avatar/thumbnail',
+        tags: ['pet'],
+        summary: 'Get the pet\'s avatar thumbnail as base64',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :GET_PET_AVATAR_THUMBNAIL_METADATA
+
       # Get the pet's avatar thumbnail as base64
       # Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [GetPetAvatarThumbnailOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [String]
@@ -1717,6 +2139,9 @@ module Petstore::Client
       end
 
       # Get the pet's avatar thumbnail as base64, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -1728,6 +2153,9 @@ module Petstore::Client
       # Performs the get_pet_avatar_thumbnail operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [GetPetAvatarThumbnailOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1742,6 +2170,9 @@ module Petstore::Client
       # Builds the request of get_pet_avatar_thumbnail and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [GetPetAvatarThumbnailOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1782,6 +2213,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_pet_avatar_thumbnail',
               spec_operation_id: 'getPetAvatarThumbnail',
               url_template: '/pet/{petId}/avatar/thumbnail',
+              metadata: GET_PET_AVATAR_THUMBNAIL_METADATA,
               request_options: options
             }
           )
@@ -1789,8 +2221,25 @@ module Petstore::Client
       end
       private :get_pet_avatar_thumbnail_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_PET_BY_ID_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getPetById',
+        http_method: 'GET',
+        url_template: '/pet/{petId}',
+        tags: ['pet'],
+        summary: 'Find pet by ID',
+        deprecated: true,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :GET_PET_BY_ID_METADATA
+
       # Find pet by ID
       # Returns a single pet
+      #
+      # - Tags: pet
+      # - Deprecated: yes
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes. (required)
       # Example for +pet_id+ — Small breed ID (A common small-breed pet identifier): 1
       # Example for +pet_id+ — Large breed ID (A common large-breed pet identifier): 42
@@ -1821,6 +2270,10 @@ module Petstore::Client
       end
 
       # Find pet by ID, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Deprecated: yes
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -1834,6 +2287,10 @@ module Petstore::Client
       # Performs the get_pet_by_id operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Deprecated: yes
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes. (required)
       # Example for +pet_id+ — Small breed ID (A common small-breed pet identifier): 1
@@ -1854,6 +2311,10 @@ module Petstore::Client
       # Builds the request of get_pet_by_id and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Deprecated: yes
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes. (required)
       # Example for +pet_id+ — Small breed ID (A common small-breed pet identifier): 1
@@ -1904,6 +2365,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_pet_by_id',
               spec_operation_id: 'getPetById',
               url_template: '/pet/{petId}',
+              metadata: GET_PET_BY_ID_METADATA,
               request_options: options
             }
           )
@@ -1911,7 +2373,23 @@ module Petstore::Client
       end
       private :get_pet_by_id_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_PET_BY_NAME_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getPetByName',
+        http_method: 'GET',
+        url_template: '/pet/byName/{name}',
+        tags: ['pet'],
+        summary: 'Look up a pet by name (simple string path param + required query)',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :GET_PET_BY_NAME_METADATA
+
       # Look up a pet by name (simple string path param + required query)
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param name [String] (required)
       # @param options [GetPetByNameOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Pet]
@@ -1935,6 +2413,9 @@ module Petstore::Client
       end
 
       # Look up a pet by name (simple string path param + required query), with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_pet_by_name_with_http_info(name, options)
@@ -1945,6 +2426,9 @@ module Petstore::Client
       # Performs the get_pet_by_name operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param name [String] (required)
       # @param options [GetPetByNameOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1958,6 +2442,9 @@ module Petstore::Client
       # Builds the request of get_pet_by_name and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param name [String] (required)
       # @param options [GetPetByNameOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2029,6 +2516,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_pet_by_name',
               spec_operation_id: 'getPetByName',
               url_template: '/pet/byName/{name}',
+              metadata: GET_PET_BY_NAME_METADATA,
               request_options: options
             }
           )
@@ -2036,7 +2524,23 @@ module Petstore::Client
       end
       private :get_pet_by_name_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_PET_BY_NOTE_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getPetByNote',
+        http_method: 'GET',
+        url_template: '/pet/byNote',
+        tags: ['pet'],
+        summary: 'Look up a pet by note (required query parameters whose value may be null)',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :GET_PET_BY_NOTE_METADATA
+
       # Look up a pet by note (required query parameters whose value may be null)
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param options [GetPetByNoteOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Pet]
       # @raise [ApiException] if fails to make API call
@@ -2059,6 +2563,9 @@ module Petstore::Client
       end
 
       # Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_pet_by_note_with_http_info(options)
@@ -2069,6 +2576,9 @@ module Petstore::Client
       # Performs the get_pet_by_note operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param options [GetPetByNoteOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
@@ -2081,6 +2591,9 @@ module Petstore::Client
       # Builds the request of get_pet_by_note and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param options [GetPetByNoteOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -2146,6 +2659,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_pet_by_note',
               spec_operation_id: 'getPetByNote',
               url_template: '/pet/byNote',
+              metadata: GET_PET_BY_NOTE_METADATA,
               request_options: options
             }
           )
@@ -2153,8 +2667,25 @@ module Petstore::Client
       end
       private :get_pet_by_note_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_PET_PASSPORT_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getPetPassport',
+        http_method: 'GET',
+        url_template: '/pet/{petId}/passport',
+        tags: ['pet'],
+        summary: 'Get the pet\'s passport',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: { 'x-fern-availability' => '"beta"' }
+      )
+      private_constant :GET_PET_PASSPORT_METADATA
+
       # Get the pet's passport
       # Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
+      # - Extensions: x-fern-availability="beta"
       # @param pet_id [Integer] (required)
       # @param options [GetPetPassportOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [PetPassport]
@@ -2179,6 +2710,10 @@ module Petstore::Client
       end
 
       # Get the pet's passport, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
+      # - Extensions: x-fern-availability="beta"
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -2190,6 +2725,10 @@ module Petstore::Client
       # Performs the get_pet_passport operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
+      # - Extensions: x-fern-availability="beta"
       #
       # @param pet_id [Integer] (required)
       # @param options [GetPetPassportOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2204,6 +2743,10 @@ module Petstore::Client
       # Builds the request of get_pet_passport and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
+      # - Extensions: x-fern-availability="beta"
       #
       # @param pet_id [Integer] (required)
       # @param options [GetPetPassportOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2244,6 +2787,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_pet_passport',
               spec_operation_id: 'getPetPassport',
               url_template: '/pet/{petId}/passport',
+              metadata: GET_PET_PASSPORT_METADATA,
               request_options: options
             }
           )
@@ -2251,8 +2795,24 @@ module Petstore::Client
       end
       private :get_pet_passport_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_PET_PHOTO_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getPetPhoto',
+        http_method: 'GET',
+        url_template: '/pet/{petId}/photos/{photoId}',
+        tags: ['pet'],
+        summary: 'Get a photo or its metadata',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :GET_PET_PHOTO_METADATA
+
       # Get a photo or its metadata
       # Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param photo_id [Integer] (required)
       # @param options [GetPetPhotoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2278,6 +2838,9 @@ module Petstore::Client
       end
 
       # Get a photo or its metadata, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -2289,6 +2852,9 @@ module Petstore::Client
       # Builds the request of get_pet_photo and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param photo_id [Integer] (required)
@@ -2336,6 +2902,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_pet_photo',
               spec_operation_id: 'getPetPhoto',
               url_template: '/pet/{petId}/photos/{photoId}',
+              metadata: GET_PET_PHOTO_METADATA,
               request_options: options
             }
           )
@@ -2343,8 +2910,24 @@ module Petstore::Client
       end
       private :get_pet_photo_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_PET_PHOTO_JPEG_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getPetPhoto_jpeg',
+        http_method: 'GET',
+        url_template: '/pet/{petId}/photos/{photoId}',
+        tags: ['pet'],
+        summary: 'Get a photo or its metadata',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :GET_PET_PHOTO_JPEG_METADATA
+
       # Get a photo or its metadata
       # Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param photo_id [Integer] (required)
       # @param options [GetPetPhotoJpegOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2370,6 +2953,9 @@ module Petstore::Client
       end
 
       # Get a photo or its metadata, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -2381,6 +2967,9 @@ module Petstore::Client
       # Builds the request of get_pet_photo_jpeg and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param photo_id [Integer] (required)
@@ -2428,6 +3017,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_pet_photo_jpeg',
               spec_operation_id: 'getPetPhoto_jpeg',
               url_template: '/pet/{petId}/photos/{photoId}',
+              metadata: GET_PET_PHOTO_JPEG_METADATA,
               request_options: options
             }
           )
@@ -2435,8 +3025,24 @@ module Petstore::Client
       end
       private :get_pet_photo_jpeg_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_PET_PHOTO_PNG_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getPetPhoto_png',
+        http_method: 'GET',
+        url_template: '/pet/{petId}/photos/{photoId}',
+        tags: ['pet'],
+        summary: 'Get a photo or its metadata',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :GET_PET_PHOTO_PNG_METADATA
+
       # Get a photo or its metadata
       # Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param photo_id [Integer] (required)
       # @param options [GetPetPhotoPngOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2462,6 +3068,9 @@ module Petstore::Client
       end
 
       # Get a photo or its metadata, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -2473,6 +3082,9 @@ module Petstore::Client
       # Builds the request of get_pet_photo_png and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param photo_id [Integer] (required)
@@ -2520,6 +3132,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_pet_photo_png',
               spec_operation_id: 'getPetPhoto_png',
               url_template: '/pet/{petId}/photos/{photoId}',
+              metadata: GET_PET_PHOTO_PNG_METADATA,
               request_options: options
             }
           )
@@ -2527,8 +3140,24 @@ module Petstore::Client
       end
       private :get_pet_photo_png_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_PET_SUMMARY_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getPetSummary',
+        http_method: 'GET',
+        url_template: '/pet/{petId}/summary/{asOf}',
+        tags: ['pet'],
+        summary: 'Get a <plain> "text" summary & it\'s short',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :GET_PET_SUMMARY_METADATA
+
       # Get a <plain> "text" summary & it's short
       # Returns '''plain''' text for <tt>/pets/#{id}</tt> and <b> & "c" it's done
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param as_of [Date] Summary date, sent as a matrix-style path segment (required)
       # @param options [GetPetSummaryOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2557,6 +3186,9 @@ module Petstore::Client
       end
 
       # Get a <plain> "text" summary & it's short, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -2568,6 +3200,9 @@ module Petstore::Client
       # Performs the get_pet_summary operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param as_of [Date] Summary date, sent as a matrix-style path segment (required)
@@ -2583,6 +3218,9 @@ module Petstore::Client
       # Builds the request of get_pet_summary and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param as_of [Date] Summary date, sent as a matrix-style path segment (required)
@@ -2661,6 +3299,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_pet_summary',
               spec_operation_id: 'getPetSummary',
               url_template: '/pet/{petId}/summary/{asOf}',
+              metadata: GET_PET_SUMMARY_METADATA,
               request_options: options
             }
           )
@@ -2668,7 +3307,23 @@ module Petstore::Client
       end
       private :get_pet_summary_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_PET_TAG_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getPetTag',
+        http_method: 'GET',
+        url_template: '/pet/{petId}/tag/{tagName}',
+        tags: ['pet'],
+        summary: 'Get a tag for a pet',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :GET_PET_TAG_METADATA
+
       # Get a tag for a pet
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param tag_name [String] (required)
       # @param options [GetPetTagOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2693,6 +3348,9 @@ module Petstore::Client
       end
 
       # Get a tag for a pet, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_pet_tag_with_http_info(pet_id, tag_name, options = nil)
@@ -2703,6 +3361,9 @@ module Petstore::Client
       # Performs the get_pet_tag operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param tag_name [String] (required)
@@ -2717,6 +3378,9 @@ module Petstore::Client
       # Builds the request of get_pet_tag and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param tag_name [String] (required)
@@ -2825,6 +3489,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_pet_tag',
               spec_operation_id: 'getPetTag',
               url_template: '/pet/{petId}/tag/{tagName}',
+              metadata: GET_PET_TAG_METADATA,
               request_options: options
             }
           )
@@ -2832,7 +3497,23 @@ module Petstore::Client
       end
       private :get_pet_tag_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_STAGING_PET_INFO_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getStagingPetInfo',
+        http_method: 'GET',
+        url_template: '/pet/{petId}/staging',
+        tags: ['pet'],
+        summary: 'Get staging pet info',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :GET_STAGING_PET_INFO_METADATA
+
       # Get staging pet info
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [GetStagingPetInfoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @param server [Object, nil] The server to send the request to, or nil for the default.
@@ -2857,6 +3538,9 @@ module Petstore::Client
       end
 
       # Get staging pet info, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_staging_pet_info_with_http_info(pet_id, options = nil, server: nil)
@@ -2867,6 +3551,9 @@ module Petstore::Client
       # Performs the get_staging_pet_info operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [GetStagingPetInfoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2881,6 +3568,9 @@ module Petstore::Client
       # Builds the request of get_staging_pet_info and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [GetStagingPetInfoOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -2923,6 +3613,7 @@ module Petstore::Client
               operation_id: 'PetApi.get_staging_pet_info',
               spec_operation_id: 'getStagingPetInfo',
               url_template: '/pet/{petId}/staging',
+              metadata: GET_STAGING_PET_INFO_METADATA,
               request_options: options
             }
           )
@@ -2930,7 +3621,23 @@ module Petstore::Client
       end
       private :get_staging_pet_info_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      LIST_PET_ARCHIVE_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'listPetArchive',
+        http_method: 'GET',
+        url_template: '/pet/archive',
+        tags: ['pet'],
+        summary: 'Lists archived pets; it looks paged, and the generator option says it is not',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :LIST_PET_ARCHIVE_METADATA
+
       # Lists archived pets; it looks paged, and the generator option says it is not
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetArchiveOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [PetArchivePage]
       # @raise [ApiException] if fails to make API call
@@ -2953,6 +3660,9 @@ module Petstore::Client
       end
 
       # Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_archive_with_http_info(options = nil)
@@ -2963,6 +3673,9 @@ module Petstore::Client
       # Performs the list_pet_archive operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetArchiveOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
@@ -2975,6 +3688,9 @@ module Petstore::Client
       # Builds the request of list_pet_archive and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetArchiveOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -3013,6 +3729,7 @@ module Petstore::Client
               operation_id: 'PetApi.list_pet_archive',
               spec_operation_id: 'listPetArchive',
               url_template: '/pet/archive',
+              metadata: LIST_PET_ARCHIVE_METADATA,
               request_options: options
             }
           )
@@ -3020,7 +3737,23 @@ module Petstore::Client
       end
       private :list_pet_archive_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      LIST_PET_CATALOG_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'listPetCatalog',
+        http_method: 'GET',
+        url_template: '/pet/catalog',
+        tags: ['pet'],
+        summary: 'Lists the pet catalog one page at a time with a next-cursor token',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :LIST_PET_CATALOG_METADATA
+
       # Lists the pet catalog one page at a time with a next-cursor token
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetCatalogOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [PetCatalogPage]
       # @raise [ApiException] if fails to make API call
@@ -3043,6 +3776,9 @@ module Petstore::Client
       end
 
       # Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_catalog_with_http_info(options = nil)
@@ -3053,6 +3789,9 @@ module Petstore::Client
       # Performs the list_pet_catalog operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetCatalogOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
@@ -3065,6 +3804,9 @@ module Petstore::Client
       # Builds the request of list_pet_catalog and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetCatalogOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -3119,6 +3861,7 @@ module Petstore::Client
               operation_id: 'PetApi.list_pet_catalog',
               spec_operation_id: 'listPetCatalog',
               url_template: '/pet/catalog',
+              metadata: LIST_PET_CATALOG_METADATA,
               request_options: options
             }
           )
@@ -3133,6 +3876,9 @@ module Petstore::Client
       # The value of the +cursor+ option is where the
       # list starts, and the page after each one is requested with the +next_cursor+
       # it returned.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetCatalogOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Paginator] the paginator over the items
       def list_pet_catalog_pages(options = nil)
@@ -3146,7 +3892,23 @@ module Petstore::Client
         )
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      LIST_PET_EVENTS_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'listPetEvents',
+        http_method: 'GET',
+        url_template: '/pet/events',
+        tags: ['pet'],
+        summary: 'Lists pet events; only the generator option says it is paged',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :LIST_PET_EVENTS_METADATA
+
       # Lists pet events; only the generator option says it is paged
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetEventsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [PetEventPage]
       # @raise [ApiException] if fails to make API call
@@ -3169,6 +3931,9 @@ module Petstore::Client
       end
 
       # Lists pet events; only the generator option says it is paged, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_events_with_http_info(options = nil)
@@ -3179,6 +3944,9 @@ module Petstore::Client
       # Performs the list_pet_events operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetEventsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
@@ -3191,6 +3959,9 @@ module Petstore::Client
       # Builds the request of list_pet_events and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetEventsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -3229,6 +4000,7 @@ module Petstore::Client
               operation_id: 'PetApi.list_pet_events',
               spec_operation_id: 'listPetEvents',
               url_template: '/pet/events',
+              metadata: LIST_PET_EVENTS_METADATA,
               request_options: options
             }
           )
@@ -3243,6 +4015,9 @@ module Petstore::Client
       # The value of the +since+ option is where the
       # list starts, and the page after each one is requested with the +upto+
       # it returned.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetEventsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Paginator] the paginator over the items
       def list_pet_events_pages(options = nil)
@@ -3256,7 +4031,23 @@ module Petstore::Client
         )
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      LIST_PET_FEED_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'listPetFeed',
+        http_method: 'GET',
+        url_template: '/pet/feed',
+        tags: ['pet'],
+        summary: 'Lists the pet feed one page at a time with a Link header',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :LIST_PET_FEED_METADATA
+
       # Lists the pet feed one page at a time with a Link header
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetFeedOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Array<Pet>]
       # @raise [ApiException] if fails to make API call
@@ -3279,6 +4070,9 @@ module Petstore::Client
       end
 
       # Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_feed_with_http_info(options = nil)
@@ -3300,6 +4094,9 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
+      # - Tags: pet
+      # - Security: petStoreBearer
+      #
       # @param options [ListPetFeedOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
@@ -3311,6 +4108,9 @@ module Petstore::Client
       # Builds the request of list_pet_feed and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetFeedOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -3349,6 +4149,7 @@ module Petstore::Client
               operation_id: 'PetApi.list_pet_feed',
               spec_operation_id: 'listPetFeed',
               url_template: '/pet/feed',
+              metadata: LIST_PET_FEED_METADATA,
               request_options: options
             }
           )
@@ -3362,6 +4163,9 @@ module Petstore::Client
       # ordinary call of +list_pet_feed_with_http_info+, with the same options on each page.
       # The page after each one is the +rel="next"+ link of its +Link+ header, followed
       # only within the origin of the client.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetFeedOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Paginator] the paginator over the items
       def list_pet_feed_pages(options = nil)
@@ -3374,7 +4178,23 @@ module Petstore::Client
         )
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      LIST_PET_MATCHES_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'listPetMatches',
+        http_method: 'GET',
+        url_template: '/pet/matches',
+        tags: ['pet'],
+        summary: 'Finds pets and their owners; two lists make it ambiguous, so it is not paged',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :LIST_PET_MATCHES_METADATA
+
       # Finds pets and their owners; two lists make it ambiguous, so it is not paged
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetMatchesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [PetMatchPage]
       # @raise [ApiException] if fails to make API call
@@ -3397,6 +4217,9 @@ module Petstore::Client
       end
 
       # Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_matches_with_http_info(options = nil)
@@ -3407,6 +4230,9 @@ module Petstore::Client
       # Performs the list_pet_matches operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetMatchesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
@@ -3419,6 +4245,9 @@ module Petstore::Client
       # Builds the request of list_pet_matches and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetMatchesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -3457,6 +4286,7 @@ module Petstore::Client
               operation_id: 'PetApi.list_pet_matches',
               spec_operation_id: 'listPetMatches',
               url_template: '/pet/matches',
+              metadata: LIST_PET_MATCHES_METADATA,
               request_options: options
             }
           )
@@ -3464,7 +4294,23 @@ module Petstore::Client
       end
       private :list_pet_matches_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      LIST_PET_NEXT_URL_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'listPetNextUrl',
+        http_method: 'GET',
+        url_template: '/pet/next',
+        tags: ['pet'],
+        summary: 'Lists pets with the URL of the next page in the body',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :LIST_PET_NEXT_URL_METADATA
+
       # Lists pets with the URL of the next page in the body
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetNextUrlOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [PetNextUrlPage]
       # @raise [ApiException] if fails to make API call
@@ -3487,6 +4333,9 @@ module Petstore::Client
       end
 
       # Lists pets with the URL of the next page in the body, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_next_url_with_http_info(options = nil)
@@ -3508,6 +4357,9 @@ module Petstore::Client
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
       #
+      # - Tags: pet
+      # - Security: petStoreBearer
+      #
       # @param options [ListPetNextUrlOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
       # @raise [ApiException] if fails to make API call
@@ -3519,6 +4371,9 @@ module Petstore::Client
       # Builds the request of list_pet_next_url and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetNextUrlOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -3557,6 +4412,7 @@ module Petstore::Client
               operation_id: 'PetApi.list_pet_next_url',
               spec_operation_id: 'listPetNextUrl',
               url_template: '/pet/next',
+              metadata: LIST_PET_NEXT_URL_METADATA,
               request_options: options
             }
           )
@@ -3570,6 +4426,9 @@ module Petstore::Client
       # ordinary call of +list_pet_next_url_with_http_info+, with the same options on each page.
       # The page after each one is the URL in the +next_url+
       # property of its body, followed only within the origin of the client.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetNextUrlOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Paginator] the paginator over the items
       def list_pet_next_url_pages(options = nil)
@@ -3583,7 +4442,24 @@ module Petstore::Client
         )
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      LIST_PET_NOTES_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'listPetNotes',
+        http_method: 'GET',
+        url_template: '/pet/notes',
+        tags: ['pet'],
+        summary: 'Lists pet notes; the names are not a known cursor, a vendor hint says it is paged',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: { 'x-fern-pagination' => '{"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}' }
+      )
+      private_constant :LIST_PET_NOTES_METADATA
+
       # Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
+      # - Extensions: <tt>x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}</tt>
       # @param options [ListPetNotesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [PetNotePage]
       # @raise [ApiException] if fails to make API call
@@ -3606,6 +4482,10 @@ module Petstore::Client
       end
 
       # Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
+      # - Extensions: <tt>x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}</tt>
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_notes_with_http_info(options = nil)
@@ -3616,6 +4496,10 @@ module Petstore::Client
       # Performs the list_pet_notes operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
+      # - Extensions: <tt>x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}</tt>
       #
       # @param options [ListPetNotesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
@@ -3628,6 +4512,10 @@ module Petstore::Client
       # Builds the request of list_pet_notes and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
+      # - Extensions: <tt>x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}</tt>
       #
       # @param options [ListPetNotesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -3666,6 +4554,7 @@ module Petstore::Client
               operation_id: 'PetApi.list_pet_notes',
               spec_operation_id: 'listPetNotes',
               url_template: '/pet/notes',
+              metadata: LIST_PET_NOTES_METADATA,
               request_options: options
             }
           )
@@ -3680,6 +4569,10 @@ module Petstore::Client
       # The value of the +pos+ option is where the
       # list starts, and the page after each one is requested with the +following+
       # it returned.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
+      # - Extensions: <tt>x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}</tt>
       # @param options [ListPetNotesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Paginator] the paginator over the items
       def list_pet_notes_pages(options = nil)
@@ -3693,7 +4586,23 @@ module Petstore::Client
         )
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      LIST_PET_OFFSETS_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'listPetOffsets',
+        http_method: 'GET',
+        url_template: '/pet/offsets',
+        tags: ['pet'],
+        summary: 'Lists pets by offset and limit; the list ends on an empty page',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :LIST_PET_OFFSETS_METADATA
+
       # Lists pets by offset and limit; the list ends on an empty page
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetOffsetsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [PetOffsetPage]
       # @raise [ApiException] if fails to make API call
@@ -3716,6 +4625,9 @@ module Petstore::Client
       end
 
       # Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_offsets_with_http_info(options = nil)
@@ -3726,6 +4638,9 @@ module Petstore::Client
       # Performs the list_pet_offsets operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetOffsetsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
@@ -3738,6 +4653,9 @@ module Petstore::Client
       # Builds the request of list_pet_offsets and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetOffsetsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -3784,6 +4702,7 @@ module Petstore::Client
               operation_id: 'PetApi.list_pet_offsets',
               spec_operation_id: 'listPetOffsets',
               url_template: '/pet/offsets',
+              metadata: LIST_PET_OFFSETS_METADATA,
               request_options: options
             }
           )
@@ -3798,6 +4717,9 @@ module Petstore::Client
       # The value of the +offset+ option is the offset of
       # the first item, and the offset of each next page is the offset sent plus the items received; the list
       # ends on an empty page or when the +has_more+ flag is false.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetOffsetsOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Paginator] the paginator over the items
       def list_pet_offsets_pages(options = nil)
@@ -3811,7 +4733,23 @@ module Petstore::Client
         )
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      LIST_PET_PAGE_NUMBERS_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'listPetPageNumbers',
+        http_method: 'GET',
+        url_template: '/pet/pages',
+        tags: ['pet'],
+        summary: 'Lists pets one numbered page at a time; the list ends on an empty page',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :LIST_PET_PAGE_NUMBERS_METADATA
+
       # Lists pets one numbered page at a time; the list ends on an empty page
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetPageNumbersOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [PetPageNumberPage]
       # @raise [ApiException] if fails to make API call
@@ -3834,6 +4772,9 @@ module Petstore::Client
       end
 
       # Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pet_page_numbers_with_http_info(options = nil)
@@ -3844,6 +4785,9 @@ module Petstore::Client
       # Performs the list_pet_page_numbers operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetPageNumbersOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
@@ -3856,6 +4800,9 @@ module Petstore::Client
       # Builds the request of list_pet_page_numbers and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetPageNumbersOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -3902,6 +4849,7 @@ module Petstore::Client
               operation_id: 'PetApi.list_pet_page_numbers',
               spec_operation_id: 'listPetPageNumbers',
               url_template: '/pet/pages',
+              metadata: LIST_PET_PAGE_NUMBERS_METADATA,
               request_options: options
             }
           )
@@ -3916,6 +4864,9 @@ module Petstore::Client
       # The value of the +page+ option is the page number
       # of the first page, and each next page asks for the page after the one it asked for; the list ends on an
       # empty page or when the +has_more+ flag is false.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetPageNumbersOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Paginator] the paginator over the items
       def list_pet_page_numbers_pages(options = nil)
@@ -3929,7 +4880,23 @@ module Petstore::Client
         )
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      LIST_PETS_AFTER_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'listPetsAfter',
+        http_method: 'GET',
+        url_template: '/pet/after',
+        tags: ['pet'],
+        summary: 'Lists pets after the id of the last one; the has_more flag says when the list ends',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :LIST_PETS_AFTER_METADATA
+
       # Lists pets after the id of the last one; the has_more flag says when the list ends
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetsAfterOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [PetAfterPage]
       # @raise [ApiException] if fails to make API call
@@ -3952,6 +4919,9 @@ module Petstore::Client
       end
 
       # Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def list_pets_after_with_http_info(options = nil)
@@ -3962,6 +4932,9 @@ module Petstore::Client
       # Performs the list_pets_after operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetsAfterOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
@@ -3974,6 +4947,9 @@ module Petstore::Client
       # Builds the request of list_pets_after and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       #
       # @param options [ListPetsAfterOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -4020,6 +4996,7 @@ module Petstore::Client
               operation_id: 'PetApi.list_pets_after',
               spec_operation_id: 'listPetsAfter',
               url_template: '/pet/after',
+              metadata: LIST_PETS_AFTER_METADATA,
               request_options: options
             }
           )
@@ -4034,6 +5011,9 @@ module Petstore::Client
       # The value of the +starting_after+ option is where the
       # list starts, and the page after each one is requested with the +last_id+
       # it returned; the list ends when its +has_more+ flag is false.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
       # @param options [ListPetsAfterOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Paginator] the paginator over the items
       def list_pets_after_pages(options = nil)
@@ -4048,7 +5028,22 @@ module Petstore::Client
         )
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      POST_NOTE_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'postNote',
+        http_method: 'POST',
+        url_template: '/notes',
+        tags: ['pet'],
+        summary: 'Post a note in either JSON or XML',
+        deprecated: false,
+        security: [],
+        extensions: {}
+      )
+      private_constant :POST_NOTE_METADATA
+
       # Post a note in either JSON or XML
+      #
+      # - Tags: pet
       # @param post_note_request [PostNoteRequest] (required)
       # @param options [PostNoteOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [nil]
@@ -4058,6 +5053,8 @@ module Petstore::Client
       end
 
       # Post a note in either JSON or XML, with its status code, headers and body.
+      #
+      # - Tags: pet
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def post_note_with_http_info(post_note_request, options = nil)
@@ -4068,6 +5065,8 @@ module Petstore::Client
       # Builds the request of post_note and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
       #
       # @param post_note_request [PostNoteRequest] (required)
       # @param options [PostNoteOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4110,6 +5109,7 @@ module Petstore::Client
               operation_id: 'PetApi.post_note',
               spec_operation_id: 'postNote',
               url_template: '/notes',
+              metadata: POST_NOTE_METADATA,
               request_options: options
             }
           )
@@ -4117,7 +5117,22 @@ module Petstore::Client
       end
       private :post_note_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      POST_NOTE_XML_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'postNote_xml',
+        http_method: 'POST',
+        url_template: '/notes',
+        tags: ['pet'],
+        summary: 'Post a note in either JSON or XML',
+        deprecated: false,
+        security: [],
+        extensions: {}
+      )
+      private_constant :POST_NOTE_XML_METADATA
+
       # Post a note in either JSON or XML
+      #
+      # - Tags: pet
       # @param post_note_request [PostNoteRequest] (required)
       # @param options [PostNoteXmlOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [nil]
@@ -4127,6 +5142,8 @@ module Petstore::Client
       end
 
       # Post a note in either JSON or XML, with its status code, headers and body.
+      #
+      # - Tags: pet
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def post_note_xml_with_http_info(post_note_request, options = nil)
@@ -4137,6 +5154,8 @@ module Petstore::Client
       # Builds the request of post_note_xml and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
       #
       # @param post_note_request [PostNoteRequest] (required)
       # @param options [PostNoteXmlOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4179,6 +5198,7 @@ module Petstore::Client
               operation_id: 'PetApi.post_note_xml',
               spec_operation_id: 'postNote_xml',
               url_template: '/notes',
+              metadata: POST_NOTE_XML_METADATA,
               request_options: options
             }
           )
@@ -4186,9 +5206,25 @@ module Petstore::Client
       end
       private :post_note_xml_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      READ_PET_AS_MACHINE_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'readPetAsMachine',
+        http_method: 'GET',
+        url_template: '/pet/{petId}/machine-read',
+        tags: ['pet'],
+        summary: 'Reads a pet as a machine client',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'machineAuth', scopes: ['pets:read'])]],
+        extensions: {}
+      )
+      private_constant :READ_PET_AS_MACHINE_METADATA
+
       # Reads a pet as a machine client
       # Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
       # Requires the OAuth scopes `pets:read` of `machineAuth`.
+      #
+      # - Tags: pet
+      # - Security: machineAuth (pets:read)
       # @param pet_id [Integer] (required)
       # @param options [ReadPetAsMachineOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Pet]
@@ -4213,6 +5249,9 @@ module Petstore::Client
       end
 
       # Reads a pet as a machine client, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: machineAuth (pets:read)
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4224,6 +5263,9 @@ module Petstore::Client
       # Performs the read_pet_as_machine operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: machineAuth (pets:read)
       #
       # @param pet_id [Integer] (required)
       # @param options [ReadPetAsMachineOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4238,6 +5280,9 @@ module Petstore::Client
       # Builds the request of read_pet_as_machine and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: machineAuth (pets:read)
       #
       # @param pet_id [Integer] (required)
       # @param options [ReadPetAsMachineOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4278,6 +5323,7 @@ module Petstore::Client
               operation_id: 'PetApi.read_pet_as_machine',
               spec_operation_id: 'readPetAsMachine',
               url_template: '/pet/{petId}/machine-read',
+              metadata: READ_PET_AS_MACHINE_METADATA,
               request_options: options
             }
           )
@@ -4285,7 +5331,23 @@ module Petstore::Client
       end
       private :read_pet_as_machine_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      RECORD_PET_CATALOG_ENTRY_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'recordPetCatalogEntry',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/catalog-entries',
+        tags: ['pet'],
+        summary: 'Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :RECORD_PET_CATALOG_ENTRY_METADATA
+
       # Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields [PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields] (required)
       # @param options [RecordPetCatalogEntryOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4296,6 +5358,9 @@ module Petstore::Client
       end
 
       # Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def record_pet_catalog_entry_with_http_info(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = nil)
@@ -4306,6 +5371,9 @@ module Petstore::Client
       # Builds the request of record_pet_catalog_entry and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields [PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields] (required)
@@ -4355,6 +5423,7 @@ module Petstore::Client
               operation_id: 'PetApi.record_pet_catalog_entry',
               spec_operation_id: 'recordPetCatalogEntry',
               url_template: '/pet/{petId}/catalog-entries',
+              metadata: RECORD_PET_CATALOG_ENTRY_METADATA,
               request_options: options
             }
           )
@@ -4362,7 +5431,23 @@ module Petstore::Client
       end
       private :record_pet_catalog_entry_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      REGISTER_PET_WEBHOOK_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'registerPetWebhook',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/webhooks',
+        tags: ['pet'],
+        summary: 'Registers a callback for a pet, with a uri query parameter and a required uri form field',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :REGISTER_PET_WEBHOOK_METADATA
+
       # Registers a callback for a pet, with a uri query parameter and a required uri form field
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [RegisterPetWebhookOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [nil]
@@ -4372,6 +5457,9 @@ module Petstore::Client
       end
 
       # Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def register_pet_webhook_with_http_info(pet_id, options)
@@ -4382,6 +5470,9 @@ module Petstore::Client
       # Builds the request of register_pet_webhook and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [RegisterPetWebhookOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4457,6 +5548,7 @@ module Petstore::Client
               operation_id: 'PetApi.register_pet_webhook',
               spec_operation_id: 'registerPetWebhook',
               url_template: '/pet/{petId}/webhooks',
+              metadata: REGISTER_PET_WEBHOOK_METADATA,
               request_options: options
             }
           )
@@ -4464,7 +5556,23 @@ module Petstore::Client
       end
       private :register_pet_webhook_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      SCHEDULE_PET_REMINDER_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'schedulePetReminder',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/reminder',
+        tags: ['pet'],
+        summary: 'Schedule a reminder for a pet',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :SCHEDULE_PET_REMINDER_METADATA
+
       # Schedule a reminder for a pet
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param pet_label [PetLabel] (optional)
       # @param options [SchedulePetReminderOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4476,6 +5584,9 @@ module Petstore::Client
       end
 
       # Schedule a reminder for a pet, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4487,6 +5598,9 @@ module Petstore::Client
       # Builds the request of schedule_pet_reminder and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param pet_label [PetLabel] (optional)
@@ -4560,6 +5674,7 @@ module Petstore::Client
               operation_id: 'PetApi.schedule_pet_reminder',
               spec_operation_id: 'schedulePetReminder',
               url_template: '/pet/{petId}/reminder',
+              metadata: SCHEDULE_PET_REMINDER_METADATA,
               request_options: options
             }
           )
@@ -4567,7 +5682,24 @@ module Petstore::Client
       end
       private :schedule_pet_reminder_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      SEARCH_PETS_BY_OWNER_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'searchPetsByOwner',
+        http_method: 'GET',
+        url_template: '/pet/search',
+        tags: ['pet'],
+        summary: 'Searches pets by owner; a required query sits beside optional array filters, and the list is paged',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: { 'x-fern-pagination' => '{"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}' }
+      )
+      private_constant :SEARCH_PETS_BY_OWNER_METADATA
+
       # Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
+      # - Extensions: <tt>x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}</tt>
       # @param options [SearchPetsByOwnerOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [PetNotePage]
       # @raise [ApiException] if fails to make API call
@@ -4590,6 +5722,10 @@ module Petstore::Client
       end
 
       # Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
+      # - Extensions: <tt>x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}</tt>
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def search_pets_by_owner_with_http_info(options)
@@ -4600,6 +5736,10 @@ module Petstore::Client
       # Performs the search_pets_by_owner operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
+      # - Extensions: <tt>x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}</tt>
       #
       # @param options [SearchPetsByOwnerOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
@@ -4612,6 +5752,10 @@ module Petstore::Client
       # Builds the request of search_pets_by_owner and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
+      # - Extensions: <tt>x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}</tt>
       #
       # @param options [SearchPetsByOwnerOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -4692,6 +5836,7 @@ module Petstore::Client
               operation_id: 'PetApi.search_pets_by_owner',
               spec_operation_id: 'searchPetsByOwner',
               url_template: '/pet/search',
+              metadata: SEARCH_PETS_BY_OWNER_METADATA,
               request_options: options
             }
           )
@@ -4706,6 +5851,10 @@ module Petstore::Client
       # The value of the +cursor+ option is where the
       # list starts, and the page after each one is requested with the +following+
       # it returned.
+      #
+      # - Tags: pet
+      # - Security: petStoreBearer
+      # - Extensions: <tt>x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}</tt>
       # @param options [SearchPetsByOwnerOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Paginator] the paginator over the items
       def search_pets_by_owner_pages(options)
@@ -4719,8 +5868,24 @@ module Petstore::Client
         )
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      SET_PET_AVATAR_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'setPetAvatar',
+        http_method: 'PUT',
+        url_template: '/pet/{petId}/avatar',
+        tags: ['pet'],
+        summary: 'Set the pet\'s profile photo',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :SET_PET_AVATAR_METADATA
+
       # Set the pet's profile photo
       # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param set_pet_avatar_request [SetPetAvatarRequest] (required)
       # @param options [SetPetAvatarOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4732,6 +5897,9 @@ module Petstore::Client
       end
 
       # Set the pet's profile photo, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4743,6 +5911,9 @@ module Petstore::Client
       # Builds the request of set_pet_avatar and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param set_pet_avatar_request [SetPetAvatarRequest] (required)
@@ -4795,6 +5966,7 @@ module Petstore::Client
               operation_id: 'PetApi.set_pet_avatar',
               spec_operation_id: 'setPetAvatar',
               url_template: '/pet/{petId}/avatar',
+              metadata: SET_PET_AVATAR_METADATA,
               request_options: options
             }
           )
@@ -4802,8 +5974,24 @@ module Petstore::Client
       end
       private :set_pet_avatar_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      SET_PET_AVATAR_JPEG_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'setPetAvatar_jpeg',
+        http_method: 'PUT',
+        url_template: '/pet/{petId}/avatar',
+        tags: ['pet'],
+        summary: 'Set the pet\'s profile photo',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :SET_PET_AVATAR_JPEG_METADATA
+
       # Set the pet's profile photo
       # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param body [BodySource] (required)
       # @param options [SetPetAvatarJpegOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4815,6 +6003,9 @@ module Petstore::Client
       end
 
       # Set the pet's profile photo, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4826,6 +6017,9 @@ module Petstore::Client
       # Builds the request of set_pet_avatar_jpeg and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param body [BodySource] (required)
@@ -4879,6 +6073,7 @@ module Petstore::Client
               operation_id: 'PetApi.set_pet_avatar_jpeg',
               spec_operation_id: 'setPetAvatar_jpeg',
               url_template: '/pet/{petId}/avatar',
+              metadata: SET_PET_AVATAR_JPEG_METADATA,
               request_options: options
             }
           )
@@ -4886,8 +6081,24 @@ module Petstore::Client
       end
       private :set_pet_avatar_jpeg_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      SET_PET_AVATAR_PNG_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'setPetAvatar_png',
+        http_method: 'PUT',
+        url_template: '/pet/{petId}/avatar',
+        tags: ['pet'],
+        summary: 'Set the pet\'s profile photo',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :SET_PET_AVATAR_PNG_METADATA
+
       # Set the pet's profile photo
       # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param body [BodySource] (required)
       # @param options [SetPetAvatarPngOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4899,6 +6110,9 @@ module Petstore::Client
       end
 
       # Set the pet's profile photo, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4910,6 +6124,9 @@ module Petstore::Client
       # Builds the request of set_pet_avatar_png and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param body [BodySource] (required)
@@ -4963,6 +6180,7 @@ module Petstore::Client
               operation_id: 'PetApi.set_pet_avatar_png',
               spec_operation_id: 'setPetAvatar_png',
               url_template: '/pet/{petId}/avatar',
+              metadata: SET_PET_AVATAR_PNG_METADATA,
               request_options: options
             }
           )
@@ -4970,8 +6188,24 @@ module Petstore::Client
       end
       private :set_pet_avatar_png_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      SET_PET_AVATAR_THUMBNAIL_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'setPetAvatarThumbnail',
+        http_method: 'PUT',
+        url_template: '/pet/{petId}/avatar/thumbnail',
+        tags: ['pet'],
+        summary: 'Set the pet\'s avatar thumbnail as base64',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :SET_PET_AVATAR_THUMBNAIL_METADATA
+
       # Set the pet's avatar thumbnail as base64
       # Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param set_pet_avatar_thumbnail_request [SetPetAvatarThumbnailRequest] (required)
       # @param options [SetPetAvatarThumbnailOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -4983,6 +6217,9 @@ module Petstore::Client
       end
 
       # Set the pet's avatar thumbnail as base64, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -4994,6 +6231,9 @@ module Petstore::Client
       # Builds the request of set_pet_avatar_thumbnail and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param set_pet_avatar_thumbnail_request [SetPetAvatarThumbnailRequest] (required)
@@ -5046,6 +6286,7 @@ module Petstore::Client
               operation_id: 'PetApi.set_pet_avatar_thumbnail',
               spec_operation_id: 'setPetAvatarThumbnail',
               url_template: '/pet/{petId}/avatar/thumbnail',
+              metadata: SET_PET_AVATAR_THUMBNAIL_METADATA,
               request_options: options
             }
           )
@@ -5053,8 +6294,24 @@ module Petstore::Client
       end
       private :set_pet_avatar_thumbnail_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      SET_PET_PREFERENCES_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'setPetPreferences',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/preferences',
+        tags: ['pet'],
+        summary: 'Update a pet\'s notification preferences',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :SET_PET_PREFERENCES_METADATA
+
       # Update a pet's notification preferences
       # Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [SetPetPreferencesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ApiResponse]
@@ -5079,6 +6336,9 @@ module Petstore::Client
       end
 
       # Update a pet's notification preferences, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -5090,6 +6350,9 @@ module Petstore::Client
       # Performs the set_pet_preferences operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [SetPetPreferencesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5104,6 +6367,9 @@ module Petstore::Client
       # Builds the request of set_pet_preferences and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [SetPetPreferencesOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5177,6 +6443,7 @@ module Petstore::Client
               operation_id: 'PetApi.set_pet_preferences',
               spec_operation_id: 'setPetPreferences',
               url_template: '/pet/{petId}/preferences',
+              metadata: SET_PET_PREFERENCES_METADATA,
               request_options: options
             }
           )
@@ -5184,7 +6451,23 @@ module Petstore::Client
       end
       private :set_pet_preferences_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      UPDATE_PET_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'updatePet',
+        http_method: 'PUT',
+        url_template: '/pet/{petId}',
+        tags: ['pet'],
+        summary: 'Update an existing pet',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :UPDATE_PET_METADATA
+
       # Update an existing pet
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] ID of pet to update (required)
       # @param pet [Pet] Pet object that needs to be updated (required)
       # @param options [UpdatePetOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5211,6 +6494,9 @@ module Petstore::Client
       end
 
       # Update an existing pet, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::BadRequestException] on HTTP 400
@@ -5223,6 +6509,9 @@ module Petstore::Client
       # Performs the update_pet operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] ID of pet to update (required)
       # @param pet [Pet] Pet object that needs to be updated (required)
@@ -5239,6 +6528,9 @@ module Petstore::Client
       # Builds the request of update_pet and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] ID of pet to update (required)
       # @param pet [Pet] Pet object that needs to be updated (required)
@@ -5292,6 +6584,7 @@ module Petstore::Client
               operation_id: 'PetApi.update_pet',
               spec_operation_id: 'updatePet',
               url_template: '/pet/{petId}',
+              metadata: UPDATE_PET_METADATA,
               request_options: options
             }
           )
@@ -5299,8 +6592,24 @@ module Petstore::Client
       end
       private :update_pet_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      UPDATE_PET_PROFILE_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'updatePetProfile',
+        http_method: 'PATCH',
+        url_template: '/pet/{petId}/profile',
+        tags: ['pet'],
+        summary: 'Update a part of a pet\'s profile',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :UPDATE_PET_PROFILE_METADATA
+
       # Update a part of a pet's profile
       # A property that is left out keeps its value, and a property that is null is cleared.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] ID of the pet to update (required)
       # @param pet_profile_update [PetProfileUpdate] (required)
       # @param options [UpdatePetProfileOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5311,6 +6620,9 @@ module Petstore::Client
       end
 
       # Update a part of a pet's profile, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def update_pet_profile_with_http_info(pet_id, pet_profile_update, options = nil)
@@ -5321,6 +6633,9 @@ module Petstore::Client
       # Builds the request of update_pet_profile and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] ID of the pet to update (required)
       # @param pet_profile_update [PetProfileUpdate] (required)
@@ -5370,6 +6685,7 @@ module Petstore::Client
               operation_id: 'PetApi.update_pet_profile',
               spec_operation_id: 'updatePetProfile',
               url_template: '/pet/{petId}/profile',
+              metadata: UPDATE_PET_PROFILE_METADATA,
               request_options: options
             }
           )
@@ -5377,8 +6693,24 @@ module Petstore::Client
       end
       private :update_pet_profile_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      UPLOAD_PET_CERTIFICATE_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'uploadPetCertificate',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/certificate',
+        tags: ['pet'],
+        summary: 'Upload the pet\'s adoption certificate',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :UPLOAD_PET_CERTIFICATE_METADATA
+
       # Upload the pet's adoption certificate
       # Attaches a single adoption certificate document. No metadata fields are required alongside the file.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [UploadPetCertificateOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ApiResponse]
@@ -5403,6 +6735,9 @@ module Petstore::Client
       end
 
       # Upload the pet's adoption certificate, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -5414,6 +6749,9 @@ module Petstore::Client
       # Performs the upload_pet_certificate operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [UploadPetCertificateOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5428,6 +6766,9 @@ module Petstore::Client
       # Builds the request of upload_pet_certificate and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [UploadPetCertificateOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5475,6 +6816,7 @@ module Petstore::Client
               operation_id: 'PetApi.upload_pet_certificate',
               spec_operation_id: 'uploadPetCertificate',
               url_template: '/pet/{petId}/certificate',
+              metadata: UPLOAD_PET_CERTIFICATE_METADATA,
               request_options: options
             }
           )
@@ -5482,8 +6824,24 @@ module Petstore::Client
       end
       private :upload_pet_certificate_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      UPLOAD_PET_DOCUMENT_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'uploadPetDocument',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/documents',
+        tags: ['pet'],
+        summary: 'Attach a vet document or health record',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :UPLOAD_PET_DOCUMENT_METADATA
+
       # Attach a vet document or health record
       # Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param options [UploadPetDocumentOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ApiResponse]
@@ -5508,6 +6866,9 @@ module Petstore::Client
       end
 
       # Attach a vet document or health record, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -5519,6 +6880,9 @@ module Petstore::Client
       # Performs the upload_pet_document operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [UploadPetDocumentOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5533,6 +6897,9 @@ module Petstore::Client
       # Builds the request of upload_pet_document and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param options [UploadPetDocumentOptions] The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5586,6 +6953,7 @@ module Petstore::Client
               operation_id: 'PetApi.upload_pet_document',
               spec_operation_id: 'uploadPetDocument',
               url_template: '/pet/{petId}/documents',
+              metadata: UPLOAD_PET_DOCUMENT_METADATA,
               request_options: options
             }
           )
@@ -5593,8 +6961,24 @@ module Petstore::Client
       end
       private :upload_pet_document_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      UPLOAD_PET_DOCUMENT_OCTET_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'uploadPetDocument_octet',
+        http_method: 'POST',
+        url_template: '/pet/{petId}/documents',
+        tags: ['pet'],
+        summary: 'Attach a vet document or health record',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :UPLOAD_PET_DOCUMENT_OCTET_METADATA
+
       # Attach a vet document or health record
       # Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param body [BodySource] (required)
       # @param options [UploadPetDocumentOctetOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5620,6 +7004,9 @@ module Petstore::Client
       end
 
       # Attach a vet document or health record, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -5631,6 +7018,9 @@ module Petstore::Client
       # Performs the upload_pet_document_octet operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param body [BodySource] (required)
@@ -5646,6 +7036,9 @@ module Petstore::Client
       # Builds the request of upload_pet_document_octet and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param body [BodySource] (required)
@@ -5699,6 +7092,7 @@ module Petstore::Client
               operation_id: 'PetApi.upload_pet_document_octet',
               spec_operation_id: 'uploadPetDocument_octet',
               url_template: '/pet/{petId}/documents',
+              metadata: UPLOAD_PET_DOCUMENT_OCTET_METADATA,
               request_options: options
             }
           )
@@ -5706,8 +7100,24 @@ module Petstore::Client
       end
       private :upload_pet_document_octet_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      UPLOAD_PET_SCAN_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'uploadPetScan',
+        http_method: 'PUT',
+        url_template: '/pet/{petId}/scan',
+        tags: ['pet'],
+        summary: 'Upload a scan of the pet\'s paperwork',
+        deprecated: false,
+        security: [[::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBasic', scopes: [])], [::Petstore::Client::SecurityRequirement.new(scheme: 'petStoreBearer', scopes: [])]],
+        extensions: {}
+      )
+      private_constant :UPLOAD_PET_SCAN_METADATA
+
       # Upload a scan of the pet's paperwork
       # Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @param pet_id [Integer] (required)
       # @param body [BodySource] The scanned paperwork (required)
       # @param options [UploadPetScanOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -5734,6 +7144,9 @@ module Petstore::Client
       end
 
       # Upload a scan of the pet's paperwork, with its status code, headers and body.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundException] on HTTP 404
@@ -5745,6 +7158,9 @@ module Petstore::Client
       # Builds the request of upload_pet_scan and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: pet
+      # - Security: petStoreBasic or petStoreBearer
       #
       # @param pet_id [Integer] (required)
       # @param body [BodySource] The scanned paperwork (required)
@@ -5825,6 +7241,7 @@ module Petstore::Client
               operation_id: 'PetApi.upload_pet_scan',
               spec_operation_id: 'uploadPetScan',
               url_template: '/pet/{petId}/scan',
+              metadata: UPLOAD_PET_SCAN_METADATA,
               request_options: options
             }
           )

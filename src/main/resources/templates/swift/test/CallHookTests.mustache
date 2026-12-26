@@ -215,7 +215,8 @@ import Testing
         let (logger, records) = recordingLogger(lowest)
         let call = CallInfo(
             operationId: "getItem", method: "GET", urlTemplate: "/items/{id}",
-            url: "https://example.com/items/7?key=hidden-value", serverAddress: "example.com", clock: ManualClock())
+            url: "https://example.com/items/7?key=hidden-value", serverAddress: "example.com", clock: ManualClock(),
+            tags: ["items"])
         var headers = [
             "Authorization": "Bearer hidden-value",
             "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"

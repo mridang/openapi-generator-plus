@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace PetstoreClient\Api;
 
 use PetstoreClient\ApiResult;
+use PetstoreClient\OperationMetadata;
 use PetstoreClient\Auth\NoAuth;
 use PetstoreClient\Errors\SerializationException;
 use PetstoreClient\RequestOptions;
@@ -78,8 +79,7 @@ final class RequestApi extends BaseApi
             timeout: $options?->timeout,
             headers: $headers,
             maxRetries: $options?->maxRetries,
-            operationId: 'request',
-            urlTemplate: $path,
+            metadata: new OperationMetadata('request', $verb, $path),
             cancellationToken: $options?->cancellationToken,
             omitHeaders: $options->omitHeaders ?? [],
             shouldRetry: $options?->shouldRetry

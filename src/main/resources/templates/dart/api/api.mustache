@@ -6,6 +6,7 @@ import '../api_result.dart';
 import '../auth/authenticator.dart';
 import '../body_source.dart';
 import '../built_request.dart';
+import '../operation_metadata.dart';
 import '../byte_stream.dart';
 import '../json_lines_stream.dart';
 import '../paginator.dart';
@@ -77,6 +78,7 @@ class {{serverVariantTypeName}} extends {{serverTypeName}} {
 abstract interface class {{apiInterfaceName}} {
 {{#operation}}
 {{#vendorExtensions.decided.when.opStreamOnly}}
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.dartOp.deprecationLines}}
   {{{.}}}
 {{/vendorExtensions.dartOp.deprecationLines}}
@@ -86,12 +88,14 @@ abstract interface class {{apiInterfaceName}} {
 {{>api/api_interface_buffered_call}}
 {{/vendorExtensions.dartOp.when.bufferedCall}}
 
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.dartOp.deprecationLines}}
   {{{.}}}
 {{/vendorExtensions.dartOp.deprecationLines}}
   Future<BuiltRequest> {{vendorExtensions.op.asRequestName}}({{{vendorExtensions.dartOp.requestParameters}}});
 {{#vendorExtensions.decided.when.opHasStreamingResponse}}
 
+{{>api/operation_metadata_doc}}
 {{#vendorExtensions.dartOp.deprecationLines}}
   {{{.}}}
 {{/vendorExtensions.dartOp.deprecationLines}}
@@ -126,6 +130,7 @@ class {{classname}} extends BaseApi implements {{apiInterfaceName}} {
          schemeAuthenticators: schemeAuthenticators,
        );
 {{#operation}}
+{{>api/operation_metadata_constant}}
 {{#vendorExtensions.decided.when.opStreamOnly}}
 {{>api/api_op_stream_only}}
 {{/vendorExtensions.decided.when.opStreamOnly}}

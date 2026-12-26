@@ -17,6 +17,10 @@ import { BuiltRequest } from "../built-request.js";
 import type { ResponseHeaders } from "../response-headers.js";
 import type { Authenticator } from "../auth/authenticator.js";
 import type { CallHook, CallObserver, RetryInfo } from "../call-hook.js";
+import {
+  operationMetadata,
+  type OperationMetadata,
+} from "../operation-metadata.js";
 import { NO_AUTH, isNoAuth } from "../auth/authenticator.js";
 import { isHttpAwareAuthenticator } from "../auth/http-aware-authenticator.js";
 import { isChallengeAuthenticator } from "../auth/digest-authenticator.js";
@@ -107,10 +111,8 @@ export interface OperationCall {
   readonly requestOptions: StreamOptions | undefined;
   /** The typed error schemas of the operation, by status. */
   readonly errorSchemas: ErrorSchemas | undefined;
-  /** The operation id exactly as written in the spec, given to the call hook. */
-  readonly operationId: string;
-  /** The spec path template of the operation, given to the call hook. */
-  readonly urlTemplate: string;
+  /** What the spec says about the operation, given to the call hook. */
+  readonly metadata?: OperationMetadata | undefined;
   /** The model name of the body, checked against its schema when `validateConstraints` is on. */
   readonly bodyType?: string | undefined;
 }
@@ -351,10 +353,7 @@ export abstract class BaseApi {
    *   `shouldRetry` decides whether a failed attempt is sent again; its
    *   `headers` are sent in addition to the operation's own headers
    * @param errorSchemas the typed error schemas of the operation, by status
-   * @param operationId the operation id exactly as written in the spec, given
-   *   to the call hook
-   * @param urlTemplate the spec path template of the operation, given to the
-   *   call hook
+   * @param metadata what the spec says about the operation, given to the call hook
    * @param bodyType the model name of the body (of its items for a list body),
    *   checked against its schema when `validateConstraints` is on
    * @returns ApiResult containing deserialized data, status code, raw body, and headers
@@ -374,8 +373,7 @@ export abstract class BaseApi {
     operationName = "",
     requestOptions?: RequestOptions,
     errorSchemas?: ErrorSchemas,
-    operationId = operationName,
-    urlTemplate = "",
+    metadata?: OperationMetadata,
     bodyType?: string,
   ): Promise<ApiResult<T>> {
     return this.invokeForResult(
@@ -392,8 +390,7 @@ export abstract class BaseApi {
         operationName,
         requestOptions,
         errorSchemas,
-        operationId,
-        urlTemplate,
+        metadata,
         bodyType,
       }),
       returnType,
@@ -426,10 +423,7 @@ export abstract class BaseApi {
    *   the transport's for this call; its `headers` are sent in addition to the
    *   operation's own headers
    * @param errorSchemas the typed error schemas of the operation, by status
-   * @param operationId the operation id exactly as written in the spec, given
-   *   to the call hook
-   * @param urlTemplate the spec path template of the operation, given to the
-   *   call hook
+   * @param metadata what the spec says about the operation, given to the call hook
    * @param bodyType the model name of the body (of its items for a list body),
    *   checked against its schema when `validateConstraints` is on
    * @returns the result whose data is the open {@link ByteStream}; its raw body is empty
@@ -448,8 +442,7 @@ export abstract class BaseApi {
     operationName = "",
     requestOptions?: RequestOptions,
     errorSchemas?: ErrorSchemas,
-    operationId = operationName,
-    urlTemplate = "",
+    metadata?: OperationMetadata,
     bodyType?: string,
   ): Promise<ApiResult<ByteStream>> {
     return this.invokeForStream(
@@ -466,8 +459,7 @@ export abstract class BaseApi {
         operationName,
         requestOptions,
         errorSchemas,
-        operationId,
-        urlTemplate,
+        metadata,
         bodyType,
       }),
     );
@@ -491,8 +483,7 @@ export abstract class BaseApi {
    * @param streamOptions the stream settings, which include the per-call options
    * @param errorSchemas the typed error schemas of the operation, by status
    * @param operationName the operation name, used in error messages
-   * @param operationId the operation id exactly as written in the spec, given to the call hook
-   * @param urlTemplate the spec path template of the operation, given to the call hook
+   * @param metadata what the spec says about the operation, given to the call hook
    * @param bodyType the model name of the body (of its items for a list body),
    *   checked against its schema when `validateConstraints` is on
    * @returns the open stream of items
@@ -512,8 +503,7 @@ export abstract class BaseApi {
     streamOptions?: StreamOptions,
     errorSchemas?: ErrorSchemas,
     operationName = "",
-    operationId = operationName,
-    urlTemplate = "",
+    metadata?: OperationMetadata,
     bodyType?: string,
   ): Promise<JsonLinesStream<T>> {
     return this.invokeForJsonLines(
@@ -530,8 +520,7 @@ export abstract class BaseApi {
         operationName,
         requestOptions: streamOptions,
         errorSchemas,
-        operationId,
-        urlTemplate,
+        metadata,
         bodyType,
       }),
       decode,
@@ -560,8 +549,7 @@ export abstract class BaseApi {
    * @param streamOptions the stream settings, which include the per-call options
    * @param errorSchemas the typed error schemas of the operation, by status
    * @param operationName the operation name, used in error messages
-   * @param operationId the operation id exactly as written in the spec, given to the call hook
-   * @param urlTemplate the spec path template of the operation, given to the call hook
+   * @param metadata what the spec says about the operation, given to the call hook
    * @param bodyType the model name of the body (of its items for a list body),
    *   checked against its schema when `validateConstraints` is on
    * @returns the open stream of events
@@ -581,8 +569,7 @@ export abstract class BaseApi {
     streamOptions?: StreamOptions,
     errorSchemas?: ErrorSchemas,
     operationName = "",
-    operationId = operationName,
-    urlTemplate = "",
+    metadata?: OperationMetadata,
     bodyType?: string,
   ): Promise<SseStream<T>> {
     return this.invokeForSse(
@@ -599,8 +586,7 @@ export abstract class BaseApi {
         operationName,
         requestOptions: streamOptions,
         errorSchemas,
-        operationId,
-        urlTemplate,
+        metadata,
         bodyType,
       }),
       decode,
@@ -1157,14 +1143,7 @@ export abstract class BaseApi {
     returnType: ((json: unknown, statusCode: number) => T) | null,
     returnKind: "model" | "string" | "binary" | "byte" | "union" | undefined,
   ): Promise<ApiResult<T>> {
-    const {
-      method,
-      requestOptions,
-      errorSchemas,
-      operationName,
-      operationId,
-      urlTemplate,
-    } = call;
+    const { method, requestOptions, errorSchemas, operationName } = call;
     const prepared = await this.prepareCall(call);
     const {
       url,
@@ -1189,9 +1168,13 @@ export abstract class BaseApi {
         ? undefined
         : BaseApi.startCall(
             callHook,
-            operationId,
+            call.metadata ??
+              operationMetadata({
+                operationId: operationName,
+                method,
+                urlTemplate: "",
+              }),
             method,
-            urlTemplate,
             url,
             headers,
             this.clockOf(),
@@ -1487,10 +1470,7 @@ export abstract class BaseApi {
    *   `shouldRetry` decides whether a failed attempt is sent again; its
    *   `headers` are sent in addition to the operation's own headers
    * @param errorSchemas the typed error schemas of the operation, by status
-   * @param operationId the operation id exactly as written in the spec, given
-   *   to the call hook
-   * @param urlTemplate the spec path template of the operation, given to the
-   *   call hook
+   * @param metadata what the spec says about the operation, given to the call hook
    * @param bodyType the model name of the body (of its items for a list body),
    *   checked against its schema when `validateConstraints` is on
    * @returns deserialized response or void
@@ -1510,8 +1490,7 @@ export abstract class BaseApi {
     operationName = "",
     requestOptions?: RequestOptions,
     errorSchemas?: ErrorSchemas,
-    operationId = operationName,
-    urlTemplate = "",
+    metadata?: OperationMetadata,
     bodyType?: string,
   ): Promise<T | void> {
     const result = await this.invokeApiForResult(
@@ -1529,8 +1508,7 @@ export abstract class BaseApi {
       operationName,
       requestOptions,
       errorSchemas,
-      operationId,
-      urlTemplate,
+      metadata,
       bodyType,
     );
     return result.data;
@@ -1716,9 +1694,8 @@ export abstract class BaseApi {
    * unchanged: nothing has been sent yet.
    *
    * @param hook the call hook of the configuration
-   * @param operationId the operation id exactly as written in the spec
+   * @param metadata what the spec says about the operation
    * @param method the upper-case HTTP method
-   * @param urlTemplate the spec path template of the operation
    * @param url the request URL, query string included
    * @param headers the final request headers, which the hook may edit
    * @param clock the clock the client was built with
@@ -1726,9 +1703,8 @@ export abstract class BaseApi {
    */
   private static startCall(
     hook: CallHook,
-    operationId: string,
+    metadata: OperationMetadata,
     method: string,
-    urlTemplate: string,
     url: string,
     headers: Record<string, string>,
     clock: Clock,
@@ -1745,12 +1721,17 @@ export abstract class BaseApi {
     }
     const observer = hook.start(
       {
-        operationId,
+        operationId: metadata.operationId,
         method: method.toUpperCase(),
-        urlTemplate,
+        urlTemplate: metadata.urlTemplate,
         url: bare,
         serverAddress,
         clock,
+        tags: metadata.tags,
+        summary: metadata.summary,
+        deprecated: metadata.deprecated,
+        security: metadata.security,
+        extensions: metadata.extensions,
       },
       headers,
     );

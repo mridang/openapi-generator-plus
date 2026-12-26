@@ -352,6 +352,41 @@ func tracedClient() throws -> {{clientClassName}} {
 
 The observer a hook returns can also take a retry notification. It is called before each wait with the number of the attempt that failed, the wait, the status code (0 when no response arrived) and the error. The number of attempts of a call is one more than the number of notifications. In Swift it is the method `retry(_:)` of `CallObserver`, which does nothing unless you implement it; its argument is a `RetryInfo` with `attempt`, `delay` (a `Duration`), `statusCode` and `error`.
 
+### Operation metadata
+
+Every operation carries what the specification says about it: the operation id, the HTTP method, the path template, the tags, the summary, the deprecated flag, the security requirements (the schemes and scopes of each alternative) and the vendor extensions (`x-...`), each value as JSON text.
+
+- **Call hook.** The call information that a hook is told holds these values: `operationId`, `method`, `urlTemplate`, `tags`, `summary`, `deprecated`, `security` and `extensions`.
+- **Documentation.** The documentation comment of every operation method shows its tags, deprecation, security and extensions.
+- **Annotation.** Swift cannot carry an annotation on a method, so the metadata is in the call information and the documentation only.
+
+To refuse the calls of operations with a tag such as `unsafe`, add a hook that throws when the call starts. Nothing is sent, and the caller receives the error.
+
+```swift file
+import {{packageName}}
+
+struct TaggedUnsafe: Error {
+    let operationId: String
+}
+
+struct RefuseUnsafe: CallHook {
+    func start(info: CallInfo, headers: inout [String: String]) throws -> (any CallObserver)? {
+        if info.tags.contains("unsafe") {
+            throw TaggedUnsafe(operationId: info.operationId)
+        }
+        return nil
+    }
+}
+
+func refusingClient() throws -> {{clientClassName}} {
+    try {{clientClassName}}.withToken(
+        host: "https://api.example.com",
+        accessToken: "your-token",
+        callHook: RefuseUnsafe()
+    )
+}
+```
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.

@@ -2,6 +2,7 @@
 package {{packageName}}
 
 import (
+	"encoding/json"
 	"context"
 	"maps"
 	"net/url"
@@ -30,6 +31,18 @@ type CallInfo struct {
 	// deadlines and retries, the system clock when the caller gave none. A hook
 	// that needs the start of a call reads it here, at Start.
 	Clock Clock
+	// Tags are the tags of the operation, in document order.
+	Tags []string
+	// Summary is the summary of the operation, empty when it has none.
+	Summary string
+	// Deprecated says whether the operation is deprecated.
+	Deprecated bool
+	// Security holds one entry per alternative of the security requirements, each
+	// the schemes that are needed together.
+	Security [][]SecurityRequirement
+	// Extensions holds the vendor extensions of the operation, each value as JSON
+	// text.
+	Extensions map[string]json.RawMessage
 }
 
 // CallOutcome says how a call ended. It is handed to CallObserver.Finish.
@@ -278,7 +291,7 @@ func (s *callState) end(failure *error) {
 }
 
 // newCallInfo describes a call for the hook; clk is the clock of the client.
-func newCallInfo(operationID, method, urlTemplate, requestURL string, clk clock.Clock) CallInfo {
+func newCallInfo(metadata operationMetadata, method, requestURL string, clk clock.Clock) CallInfo {
 	if cut := strings.IndexAny(requestURL, "?#"); cut >= 0 {
 		requestURL = requestURL[:cut]
 	}
@@ -286,12 +299,18 @@ func newCallInfo(operationID, method, urlTemplate, requestURL string, clk clock.
 	if parsed, err := url.Parse(requestURL); err == nil {
 		address = strings.ToLower(parsed.Hostname())
 	}
+	metadata = metadata.clone()
 	return CallInfo{
-		OperationID:   operationID,
+		OperationID:   metadata.OperationID,
 		Method:        strings.ToUpper(method),
-		URLTemplate:   urlTemplate,
+		URLTemplate:   metadata.URLTemplate,
 		URL:           requestURL,
 		ServerAddress: address,
 		Clock:         clk,
+		Tags:          metadata.Tags,
+		Summary:       metadata.Summary,
+		Deprecated:    metadata.Deprecated,
+		Security:      metadata.Security,
+		Extensions:    metadata.Extensions,
 	}
 }
