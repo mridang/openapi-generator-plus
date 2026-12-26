@@ -264,6 +264,9 @@ class _SharedServer(ThreadingHTTPServer):
     """The HTTP server the tests share. Each test mounts its handler under a path of its own,
     so no test opens a port, and none gives one back that something else could take."""
 
+    # Room for the tests that send many calls at once.
+    request_queue_size = 64
+
     def __init__(self):
         super().__init__(("127.0.0.1", 0), _MountedRequest)
         self.handlers = {}

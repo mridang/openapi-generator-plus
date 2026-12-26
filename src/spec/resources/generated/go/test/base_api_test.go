@@ -6307,10 +6307,10 @@ func backchannelSignIn(host, backchannelURL, tokenURL, clientID, clientSecret, l
 	}
 }
 
-// recipeServer is an API and an authorization server on one local port. The API
+// recipeServer is an API and an authorization server on the shared server. The API
 // accepts one token and refuses every other one with a challenge.
 type recipeServer struct {
-	*httptest.Server
+	*mountedServer
 	mu    sync.Mutex
 	sent  []string            // the Authorization header of each request to the API
 	forms map[string][]string // the form bodies posted to a path
@@ -6319,7 +6319,7 @@ type recipeServer struct {
 func newRecipeServer(t *testing.T, token string, status int, challenge string, pollAnswers ...string) *recipeServer {
 	t.Helper()
 	server := &recipeServer{forms: map[string][]string{}}
-	server.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server.mountedServer = mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		server.mu.Lock()
 		defer server.mu.Unlock()
@@ -6346,7 +6346,6 @@ func newRecipeServer(t *testing.T, token string, status int, challenge string, p
 			_, _ = io.WriteString(w, `{}`)
 		}
 	}))
-	t.Cleanup(server.Close)
 	return server
 }
 

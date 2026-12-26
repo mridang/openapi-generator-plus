@@ -5950,9 +5950,13 @@ class _ChallengingAnswer:
 
 
 class _ChallengingServer:
-    """An API and an authorization server on one local port; a function answers each request."""
+    """An API and an authorization server on the shared server; a function answers each request."""
 
-    def __init__(self, answers: Callable[[_Received], _ChallengingAnswer]) -> None:
+    def __init__(
+        self,
+        answers: Callable[[_Received], _ChallengingAnswer],
+        mount: Callable[[type], str],
+    ) -> None:
         self.requests: list[_Received] = []
         owner = self
 
@@ -5982,13 +5986,7 @@ class _ChallengingServer:
             def log_message(self, format: str, *args: object) -> None:
                 pass
 
-        class Server(ThreadingHTTPServer):
-            # Room for every call of the test with concurrent ones.
-            request_queue_size = 64
-
-        self._server = Server(("127.0.0.1", 0), Handler)
-        self.url = f"http://127.0.0.1:{self._server.server_address[1]}"
-        threading.Thread(target=self._server.serve_forever, daemon=True).start()
+        self.url = mount(Handler)
 
     def sent(self, path: str) -> list[str]:
         """The credentials of the requests to a path, in the order they arrived."""
@@ -6001,10 +5999,6 @@ class _ChallengingServer:
     def forms(self, path: str) -> list[str]:
         """The form bodies posted to a path, in the order they arrived."""
         return [received.body for received in self.requests if received.path == path]
-
-    def close(self) -> None:
-        self._server.shutdown()
-        self._server.server_close()
 
 
 _STEP_UP = 'Bearer error="insufficient_user_authentication", acr_values="urn:mfa", max_age="300"'
@@ -6021,16 +6015,8 @@ def _accepting(
 
 
 @pytest.fixture
-def challenging() -> Iterator[Any]:
-    servers: list[_ChallengingServer] = []
-
-    def start(answers: Callable[[_Received], _ChallengingAnswer]) -> _ChallengingServer:
-        servers.append(_ChallengingServer(answers))
-        return servers[-1]
-
-    yield start
-    for server in servers:
-        server.close()
+def challenging(mount: Any) -> Any:
+    return lambda answers: _ChallengingServer(answers, mount)
 
 
 def _challenge_transport(

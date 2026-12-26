@@ -1058,7 +1058,7 @@ public class BaseApiTest {
     }
   }
 
-  /** An API and an authorization server on one local port; a function answers each request. */
+  /** An API and an authorization server on the shared server; a function answers each request. */
   static final class ChallengingServer implements AutoCloseable {
 
     /** A received request. */
@@ -1078,41 +1078,36 @@ public class BaseApiTest {
 
     final List<Received> requests = new java.util.concurrent.CopyOnWriteArrayList<>();
     final String url;
-    private final com.sun.net.httpserver.HttpServer server;
-    private final java.util.concurrent.ExecutorService threads =
-        java.util.concurrent.Executors.newCachedThreadPool();
+    private final ChasmContainer.Mount server;
 
-    ChallengingServer(java.util.function.Function<Received, Answer> answers)
-        throws java.io.IOException {
+    ChallengingServer(java.util.function.Function<Received, Answer> answers) {
       server =
-          com.sun.net.httpserver.HttpServer.create(
-              new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
-      server.setExecutor(threads);
-      url = "http://127.0.0.1:" + server.getAddress().getPort();
-      server.createContext(
-          "/",
-          exchange -> {
-            Received received =
-                new Received(
-                    exchange.getRequestMethod(),
-                    exchange.getRequestURI().getPath(),
-                    exchange.getRequestHeaders().getFirst("Authorization"),
-                    new String(
-                        exchange.getRequestBody().readAllBytes(),
-                        java.nio.charset.StandardCharsets.UTF_8),
-                    exchange.getRequestHeaders());
-            requests.add(received);
-            Answer answer = answers.apply(received);
-            byte[] body = answer.body().getBytes(java.nio.charset.StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().add("Content-Type", "application/json");
-            for (String challenge : answer.challenges()) {
-              exchange.getResponseHeaders().add("WWW-Authenticate", challenge);
-            }
-            exchange.sendResponseHeaders(answer.status(), body.length);
-            exchange.getResponseBody().write(body);
-            exchange.close();
-          });
-      server.start();
+          ChasmContainer.mount(
+              exchange -> {
+                Received received =
+                    new Received(
+                        exchange.getRequestMethod(),
+                        exchange
+                            .getRequestURI()
+                            .getPath()
+                            .substring(exchange.getHttpContext().getPath().length()),
+                        exchange.getRequestHeaders().getFirst("Authorization"),
+                        new String(
+                            exchange.getRequestBody().readAllBytes(),
+                            java.nio.charset.StandardCharsets.UTF_8),
+                        exchange.getRequestHeaders());
+                requests.add(received);
+                Answer answer = answers.apply(received);
+                byte[] body = answer.body().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", "application/json");
+                for (String challenge : answer.challenges()) {
+                  exchange.getResponseHeaders().add("WWW-Authenticate", challenge);
+                }
+                exchange.sendResponseHeaders(answer.status(), body.length);
+                exchange.getResponseBody().write(body);
+                exchange.close();
+              });
+      url = server.url();
     }
 
     /** The credentials of the requests to a path, in the order they arrived. */
@@ -1133,8 +1128,7 @@ public class BaseApiTest {
 
     @Override
     public void close() {
-      server.stop(0);
-      threads.shutdownNow();
+      server.close();
     }
   }
 
@@ -1645,7 +1639,7 @@ public class BaseApiTest {
     }
 
     /** Runs the CIBA recipe against a server that gives the scripted answers to the polls. */
-    private ChallengingServer backchannelServer(String... pollAnswers) throws java.io.IOException {
+    private ChallengingServer backchannelServer(String... pollAnswers) {
       var polls = new java.util.concurrent.atomic.AtomicInteger();
       return new ChallengingServer(
           received -> {

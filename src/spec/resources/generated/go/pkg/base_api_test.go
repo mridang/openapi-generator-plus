@@ -1657,7 +1657,7 @@ type challengeReply struct {
 // challengingServer is an API and an authorization server on one local port; a
 // function answers each request.
 type challengingServer struct {
-	*httptest.Server
+	*mountedServer
 	mu       sync.Mutex
 	requests []challengedRequest
 }
@@ -1665,7 +1665,7 @@ type challengingServer struct {
 func newChallengingServer(t *testing.T, answer func(received challengedRequest) challengeReply) *challengingServer {
 	t.Helper()
 	server := &challengingServer{}
-	server.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server.mountedServer = mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		received := challengedRequest{method: r.Method, path: r.URL.Path, body: string(body), headers: r.Header.Clone()}
 		server.mu.Lock()
@@ -1679,7 +1679,6 @@ func newChallengingServer(t *testing.T, answer func(received challengedRequest) 
 		w.WriteHeader(reply.status)
 		_, _ = io.WriteString(w, reply.body)
 	}))
-	t.Cleanup(server.Close)
 	return server
 }
 
