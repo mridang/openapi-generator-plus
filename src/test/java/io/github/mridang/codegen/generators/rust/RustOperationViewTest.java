@@ -336,9 +336,9 @@ class RustOperationViewTest {
 
     @Test
     void theErrorSchemaTable() {
-        assertEquals(NO, view.when().getOrDefault("opHasErrorSchemaResponses", List.of()));
-        decisions.put("hasErrorSchemaResponses", true);
-        assertEquals(YES, view.when().getOrDefault("opHasErrorSchemaResponses", List.of()));
+        assertEquals(NO, view.when().getOrDefault("opHasErrorBuilders", List.of()));
+        decisions.put("hasErrorBuilders", true);
+        assertEquals(YES, view.when().getOrDefault("opHasErrorBuilders", List.of()));
     }
 
     @Test
@@ -714,7 +714,7 @@ class RustOperationViewTest {
         assertEquals(List.of("if !DECLARED_CONSUMES.contains(&request_content_type) {"), view.mediaRangeCheckLines());
         assertEquals(List.of("error_schemas: &[],"), view.emptyErrorSchemaLines());
         decisions.put("hasMediaRangeConsumes", true);
-        decisions.put("hasErrorSchemaResponses", true);
+        decisions.put("hasErrorBuilders", true);
         assertEquals(List.of(), view.mediaRangeCheckLines());
         assertEquals(List.of(), view.emptyErrorSchemaLines());
     }

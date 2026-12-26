@@ -4231,6 +4231,15 @@ class BaseApiTest {
         }
 
         @Test
+        @Tag("hooks029")
+        @DisplayName("finish gets the size of the encoded request body in bytes")
+        fun finishGetsTheSizeOfTheEncodedRequestBodyInBytes() {
+            val hook = RecordingHook()
+            runBlocking { HookedApi(CapturingApiClient(), hook).call(body = mapOf("a" to "\u00e9")) }
+            assertEquals(10L, hook.outcomes.single().requestBodySize)
+        }
+
+        @Test
         @Tag("hooks018")
         @DisplayName("an error thrown by start reaches the caller unchanged with nothing sent")
         fun aThrowingStartPropagates() {

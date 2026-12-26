@@ -867,14 +867,14 @@ import Testing
   )
   func testOauth2ServerExceptionMessageHasThreeForms() async {
     let cases: [(body: String, message: String)] = [
-      ("upstream down", "Token request failed with status 400: upstream down"),
+      ("upstream down", "upstream down"),
       (
         "{\"error\":\"invalid_grant\"}",
-        "Token request failed with status 400: invalid_grant"
+        "invalid_grant"
       ),
       (
         "{\"error\":\"invalid_grant\",\"error_description\":\"code expired\"}",
-        "Token request failed with status 400: invalid_grant -- code expired"
+        "code expired"
       ),
     ]
     for testCase in cases {
@@ -1397,8 +1397,7 @@ import Testing
     waiter.cancel()
     let outcome = await waiter.result
     #expect(throws: CancellationError.self) { try outcome.get() }
-    /* Before the answer of the token endpoint, which takes five seconds. */
-    #expect(Date().timeIntervalSince(started) < 5.0)
+    #expect(Date().timeIntervalSince(started) < 2.0)
 
     let token = try await manager.getAccessToken(
       tokenURL: "https://auth.example.com/token", params: params)
@@ -1501,8 +1500,8 @@ import Testing
   /// RFC 6749 §5.2: a 4xx response with a JSON error object must surface as a
   /// typed OAuth2ServerException carrying code/description/uri.
   // bhv: authoauthtwotokenmgr042
-  @Test("a token server error names the status and any error code and description")
-  func testATokenServerErrorNamesTheStatusAndAnyErrorCodeAndDescription() async {
+  @Test("a token server error shows the words of the server as its message")
+  func testATokenServerErrorShowsTheWordsOfTheServerAsItsMessage() async {
     let client = MockApiClient()
     client.responses.append(
       makeResponse(
@@ -1521,7 +1520,7 @@ import Testing
     } catch {
       #expect(
         error.localizedDescription
-          == "Token request failed with status 400: invalid_grant -- refresh token expired")
+          == "refresh token expired")
     }
   }
 
@@ -1557,10 +1556,10 @@ import Testing
 
   /* A non-2xx answer with no OAuth2 error code carries the raw body. */
   // bhv: authoauthtwotokenmgr047
-  @Test("an OAuth2 server error without an error code names the status and the raw body")
-  func testAnOAuth2ServerErrorWithoutAnErrorCodeNamesTheStatusAndTheRawBody() async {
+  @Test("an OAuth2 server error without an error code takes its message from the raw body")
+  func testAnOAuth2ServerErrorWithoutAnErrorCodeTakesItsMessageFromTheRawBody() async {
     let client = MockApiClient()
-    client.responses.append(makeResponse(body: "<html>bad gateway</html>", statusCode: 502))
+    client.responses.append(makeResponse(body: "Bad Gateway", statusCode: 502))
     let manager = OAuth2TokenManager()
     manager.setApiClient(client)
 
@@ -1573,9 +1572,8 @@ import Testing
     } catch let error as OAuth2ServerException {
       #expect(error.statusCode == 502)
       #expect(error.code == nil)
-      #expect(error.rawBody == "<html>bad gateway</html>")
-      #expect(
-        error.errorDescription == "Token request failed with status 502: <html>bad gateway</html>")
+      #expect(error.rawBody == "Bad Gateway")
+      #expect(error.errorDescription == "Bad Gateway")
     } catch {
       Issue.record("expected OAuth2ServerException, got \(error)")
     }

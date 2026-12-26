@@ -377,6 +377,83 @@ test('the error factory of an operation is chosen by exact status then range the
         ->toBe(\PetstoreClient\Errors\NotFoundException::class);
 })->group('errors203');
 
+test('the message of an API error is the words of the server read in one fixed order', function (): void {
+    foreach (
+        [
+        ['{"message":"first","error_description":"second","error":"third","detail":"fourth","title":"fifth"}', 'first'],
+        ['{"title":"fifth","detail":"fourth","error":"third","error_description":"second"}', 'second'],
+        ['{"title":"fifth","detail":"fourth","error":"third"}', 'third'],
+        ['{"error":{"code":"denied","message":"nested words"}}', 'nested words'],
+        ['{"title":"fifth","detail":"fourth"}', 'fourth'],
+        ['{"title":"fifth"}', 'fifth'],
+        ['{"message":" ","title":"fifth"}', 'fifth'],
+        ['{"message":7,"errors":[]}', 'API returned status code 400'],
+        ['"just words"', 'just words'],
+        ['["words"]', 'API returned status code 400'],
+        ] as [$body, $expected]
+    ) {
+        expect(ApiException::fromResponse(400, new ResponseHeaders([]), $body)->getMessage())->toBe($expected);
+    }
+})->group('errors209');
+
+test('a short line of plain text is the message of its error and markup is not', function (): void {
+    foreach (
+        [
+        ["gone\n", 'gone'],
+        ['<html>gone</html>', 'API returned status code 400'],
+        ['{"message":', 'API returned status code 400'],
+        ["one\ntwo", 'API returned status code 400'],
+        ['null', 'API returned status code 400'],
+        ['', 'API returned status code 400'],
+        ] as [$body, $expected]
+    ) {
+        expect(ApiException::fromResponse(400, new ResponseHeaders([]), $body)->getMessage())->toBe($expected);
+    }
+    expect(ApiException::fromResponse(400, new ResponseHeaders([]), str_repeat('a', 513))->getMessage())
+        ->toBe('API returned status code 400');
+})->group('errors210');
+
+test('a message taken from a response is one line and is cut at a fixed size', function (): void {
+    $messageOf = static fn (string $words): string => ApiException::fromResponse(
+        400,
+        new ResponseHeaders([]),
+        '{"message":"' . $words . '"}'
+    )->getMessage();
+
+    expect($messageOf('a\n\t b'))->toBe('a b');
+    expect($messageOf(str_repeat('a', 512)))->toBe(str_repeat('a', 512));
+    expect($messageOf(str_repeat('a', 600)))->toBe(str_repeat('a', 512) . '...');
+    expect($messageOf(str_repeat('a', 511) . "\u{e9}"))->toBe(str_repeat('a', 511) . '...');
+})->group('errors211');
+
+test('an error with no words from the server takes the description of its response', function (): void {
+    $factories = ['404' => ApiException::describedFactory('The thing does not exist')];
+
+    foreach (['', '{}', '<html></html>'] as $body) {
+        $ex = ApiException::fromResponse(404, new ResponseHeaders([]), $body, 'GET', '/x', $factories);
+        expect($ex->getMessage())->toBe('The thing does not exist');
+        expect($ex::class)->toBe(\PetstoreClient\Errors\NotFoundException::class);
+    }
+    $sent = ApiException::fromResponse(
+        404,
+        new ResponseHeaders([]),
+        '{"message":"server words"}',
+        'GET',
+        '/x',
+        $factories
+    );
+    expect($sent->getMessage())->toBe('server words');
+})->group('errors213');
+
+test('the member a declared error schema marks as its message is read first', function (): void {
+    foreach (['"other"', '7'] as $title) {
+        $body = '{"title":' . $title . ',"reason":"marked words"}';
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $ex = \PetstoreClient\Errors\NotImplementedModelException::fromErrorResponse(501, new ResponseHeaders([]), $body);
+        expect($ex->getMessage())->toBe('marked words');
+    }
+})->group('errors212');
+
 test('a body that does not match its declared error schema keeps the raw body and a cause', function (): void {
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $ex = \PetstoreClient\Errors\UnexpectedFailureException::fromErrorResponse(400, new ResponseHeaders([]), '[1, 2', 'GET', '/x');
@@ -425,7 +502,7 @@ test('the request method and path appear on their own line and never carry the q
     $ex = ApiException::fromResponse(404, new ResponseHeaders(['content-type' => 'text/plain']), 'gone', 'GET', '/items?api_key=secret');
 
     expect((string) $ex)->toBe(implode("\n", [
-        'API returned status code 404',
+        'gone',
         'HTTP status code: 404',
         'Request: GET /items',
         'Response headers: {"content-type":"text/plain"}',
@@ -642,10 +719,10 @@ test('the error carries the method and the path without the query string', funct
     expect($ex->getRequestPath())->toBe('/items');
 })->group('errors036');
 
-test('an OAuth2 server error message names the status and the error code', function (): void {
+test('an OAuth2 server error with no description takes the error code as its message', function (): void {
     $error = new \PetstoreClient\Errors\OAuth2ServerException(400, 'invalid_grant', null, null, '{}');
 
-    expect($error->getMessage())->toBe('Token request failed with status 400: invalid_grant');
+    expect($error->getMessage())->toBe('invalid_grant');
 })->group('errors049');
 
 test('the OAuth2 errors are rooted at the branded base not at API error', function (): void {
@@ -661,10 +738,9 @@ test('an OAuth2 server exception message takes one of three forms by which field
 
     expect($error->getMessage())->toBe($expected);
 })->group('errors046')->with([
-    'raw body' => [null, null, 'server exploded', 'Token request failed with status 400: server exploded'],
-    'code' => ['invalid_grant', null, '{}', 'Token request failed with status 400: invalid_grant'],
-    /* phpcs:ignore Generic.Files.LineLength.TooLong */
-    'code with description' => ['invalid_grant', 'expired', '{}', 'Token request failed with status 400: invalid_grant -- expired'],
+    'raw body' => [null, null, 'server exploded', 'server exploded'],
+    'code' => ['invalid_grant', null, '{}', 'invalid_grant'],
+    'code with description' => ['invalid_grant', 'expired', '{}', 'expired'],
 ]);
 
 test('a 400 response maps to the bad request error', function (): void {

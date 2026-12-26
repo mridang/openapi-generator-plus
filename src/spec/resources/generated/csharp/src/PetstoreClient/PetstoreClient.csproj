@@ -46,6 +46,10 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
         </PackageReference>
+        <!-- The ILogger interface of LoggingCallHook. NuGet has no optional dependency; the package
+         holds abstractions only, and nothing is logged until that hook is set. The major version
+         is that of the target framework: a newer one replaces assemblies of the framework. -->
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
         <!-- StyleCop.Analyzers dropped: hundreds of style-only SA violations
          (SA1200 using outside namespace, SA1513 brace blank-line, SA1633
          missing XML file header) that don't reflect real bugs and would

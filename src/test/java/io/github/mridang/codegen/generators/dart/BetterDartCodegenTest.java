@@ -1295,9 +1295,11 @@ class BetterDartCodegenTest {
     context.put("schemaName", "Clash");
     context.put("schemaFilename", "clash");
     context.put("statuses", List.of(409));
+    context.put("messageFieldLiteral", "'reason'");
     final BetterDartCodegen codegen = new BetterDartCodegen();
     assertThat(codegen.renderOptionsTemplate(codegen.errorSchemaTemplate(), context))
-        .contains("class ClashException extends ApiException");
+        .contains("class ClashException extends ApiException")
+        .contains("static const String? _messageField = 'reason';");
     assertThat(context).containsKeys("dartHeader", "dartStatuses");
   }
 

@@ -182,6 +182,7 @@ field petstore/pkg.CallInfo.URLTemplate string
 field petstore/pkg.CallOutcome.Duration time.Duration
 field petstore/pkg.CallOutcome.Error error
 field petstore/pkg.CallOutcome.Headers petstore/pkg.ResponseHeaders
+field petstore/pkg.CallOutcome.RequestBodySize int64
 field petstore/pkg.CallOutcome.StatusCode int
 field petstore/pkg.Client.Adoptions petstore/pkg.AdoptionsApiInterface
 field petstore/pkg.Client.Documents petstore/pkg.DocumentsApiInterface
@@ -1012,6 +1013,7 @@ func petstore/pkg.NewConfigurationBuilder() *petstore/pkg.ConfigurationBuilder
 func petstore/pkg.NewDefaultApiClient(*petstore/pkg.TransportOptions) *petstore/pkg.DefaultApiClient
 func petstore/pkg.NewDocumentsApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.DocumentsApi
 func petstore/pkg.NewHealthApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.HealthApi
+func petstore/pkg.NewLoggingCallHook(*log/slog.Logger) *petstore/pkg.LoggingCallHook
 func petstore/pkg.NewNamedServerConfiguration(string, string, string, map[string]petstore/pkg.ServerVariable) *petstore/pkg.ServerConfiguration
 func petstore/pkg.NewNoticesApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.NoticesApi
 func petstore/pkg.NewPetApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.PetApi
@@ -1087,6 +1089,16 @@ func petstore/pkg/auth/oauth.NewPkceAuthAuthorizationCodeAuthenticator(string, s
 func petstore/pkg/auth/oauth.NewPkceAuthImplicitAuthenticator(string, string) (*petstore/pkg/auth/oauth.PkceAuthImplicitAuthenticator, error)
 func petstore/pkg/auth/oauth.NewSsoAuthAuthenticator(string, string, string, string) (*petstore/pkg/auth/oauth.SsoAuthAuthenticator, error)
 func petstore/pkg/auth/oauth.NewUserAuthAuthorizationCodeAuthenticator(string, string, string, string) (*petstore/pkg/auth/oauth.UserAuthAuthorizationCodeAuthenticator, error)
+func petstore/pkg/errors.DescribedAccessRefusalException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedApiException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedMemberNotFoundException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedNotImplementedModelException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedProjectNotFoundException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedRejectedRequestException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedResponseTooLargeModelException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedStateConflictException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedUnexpectedFailureException(string) petstore/pkg/errors.ErrorFactory
+func petstore/pkg/errors.DescribedUpstreamFailureException(string) petstore/pkg/errors.ErrorFactory
 func petstore/pkg/errors.FromResponse(int, petstore/pkg/errors.ResponseHeaders, string) error
 func petstore/pkg/errors.FromResponseWith(string, string, int, petstore/pkg/errors.ResponseHeaders, string, map[string]petstore/pkg/errors.ErrorFactory) error
 func petstore/pkg/errors.IsRetryableStatus(int) bool
@@ -1577,6 +1589,7 @@ method (*petstore/pkg.JsonLinesStream).GoString() string
 method (*petstore/pkg.JsonLinesStream).Headers() petstore/pkg.ResponseHeaders
 method (*petstore/pkg.JsonLinesStream).StatusCode() int
 method (*petstore/pkg.JsonLinesStream).String() string
+method (*petstore/pkg.LoggingCallHook).Start(context.Context, petstore/pkg.CallInfo, map[string]string) (petstore/pkg.CallObserver, error)
 method (*petstore/pkg.NoticesApi).AcknowledgeNotice(context.Context, *petstore/pkg/options.AcknowledgeNoticeOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.NoticeAcknowledgement, error)
 method (*petstore/pkg.NoticesApi).AcknowledgeNoticeAsRequest(context.Context, *petstore/pkg/options.AcknowledgeNoticeOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.BuiltRequest, error)
 method (*petstore/pkg.NoticesApi).AcknowledgeNoticeWithHTTPInfo(context.Context, *petstore/pkg/options.AcknowledgeNoticeOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.NoticeAcknowledgement], error)
@@ -5238,6 +5251,7 @@ type petstore/pkg.HttpDoer interface
 type petstore/pkg.InternalServerErrorException = petstore/pkg/errors.InternalServerErrorException
 type petstore/pkg.JsonLinesStream[T any] struct
 type petstore/pkg.LockedException = petstore/pkg/errors.LockedException
+type petstore/pkg.LoggingCallHook struct
 type petstore/pkg.MemberNotFoundException = petstore/pkg/errors.MemberNotFoundException
 type petstore/pkg.MethodNotAllowedException = petstore/pkg/errors.MethodNotAllowedException
 type petstore/pkg.NetworkException = petstore/pkg/errors.NetworkException

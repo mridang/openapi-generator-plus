@@ -3268,7 +3268,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: "Pet",
       auth: auth,
       call: Keyword.put(call, :operation, {"addPet", "/pet"}),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid input"}
+      }
     })
   end
 
@@ -3503,7 +3505,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: nil,
       auth: auth,
       call: Keyword.put(call, :operation, {"addPetLabel", "/pet/{petId}/label"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -3706,7 +3710,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: nil,
       auth: auth,
       call: Keyword.put(call, :operation, {"addPetLabel_form", "/pet/{petId}/label"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -3926,7 +3932,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: "[Photo]",
       auth: auth,
       call: Keyword.put(call, :operation, {"addPetPhotos", "/pet/{petId}/photos"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -5406,7 +5414,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: nil,
       auth: auth,
       call: Keyword.put(call, :operation, {"deletePet", "/pet/{petId}"}),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid pet value"}
+      }
     })
   end
 
@@ -5649,7 +5659,9 @@ defmodule PetstoreClient.Api.PetApi do
           :operation,
           {"downloadPetDocument", "/pet/{petId}/documents/{documentId}"}
         ),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Document not found"}
+      }
     })
   end
 
@@ -6190,7 +6202,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: "[Pet]",
       auth: auth,
       call: Keyword.put(call, :operation, {"findPetsByStatus", "/pet/findByStatus"}),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid status value"}
+      }
     })
   end
 
@@ -6982,7 +6996,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: nil,
       auth: auth,
       call: Keyword.put(call, :operation, {"getPetAvatar", "/pet/{petId}/avatar"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -7193,7 +7209,9 @@ defmodule PetstoreClient.Api.PetApi do
       auth: auth,
       call:
         Keyword.put(call, :operation, {"getPetAvatarThumbnail", "/pet/{petId}/avatar/thumbnail"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -7486,7 +7504,10 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: "Pet",
       auth: auth,
       call: Keyword.put(call, :operation, {"getPetById", "/pet/{petId}"}),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid ID supplied"},
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -8278,7 +8299,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: "PetPassport",
       auth: auth,
       call: Keyword.put(call, :operation, {"getPetPassport", "/pet/{petId}/passport"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -8564,7 +8587,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: nil,
       auth: auth,
       call: Keyword.put(call, :operation, {"getPetPhoto", "/pet/{petId}/photos/{photoId}"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Photo not found"}
+      }
     })
   end
 
@@ -8807,7 +8832,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: nil,
       auth: auth,
       call: Keyword.put(call, :operation, {"getPetPhoto_jpeg", "/pet/{petId}/photos/{photoId}"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Photo not found"}
+      }
     })
   end
 
@@ -9062,7 +9089,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: nil,
       auth: auth,
       call: Keyword.put(call, :operation, {"getPetPhoto_png", "/pet/{petId}/photos/{photoId}"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Photo not found"}
+      }
     })
   end
 
@@ -9374,7 +9403,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: "String.t()",
       auth: auth,
       call: Keyword.put(call, :operation, {"getPetSummary", "/pet/{petId}/summary/{asOf}"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -13300,7 +13331,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: "Pet",
       auth: auth,
       call: Keyword.put(call, :operation, {"readPetAsMachine", "/pet/{petId}/machine-read"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -14125,7 +14158,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: nil,
       auth: auth,
       call: Keyword.put(call, :operation, {"schedulePetReminder", "/pet/{petId}/reminder"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -14720,7 +14755,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: nil,
       auth: auth,
       call: Keyword.put(call, :operation, {"setPetAvatar", "/pet/{petId}/avatar"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -14940,7 +14977,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: nil,
       auth: auth,
       call: Keyword.put(call, :operation, {"setPetAvatar_jpeg", "/pet/{petId}/avatar"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -15160,7 +15199,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: nil,
       auth: auth,
       call: Keyword.put(call, :operation, {"setPetAvatar_png", "/pet/{petId}/avatar"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -15408,7 +15449,9 @@ defmodule PetstoreClient.Api.PetApi do
       auth: auth,
       call:
         Keyword.put(call, :operation, {"setPetAvatarThumbnail", "/pet/{petId}/avatar/thumbnail"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -15725,7 +15768,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: "ApiResponse",
       auth: auth,
       call: Keyword.put(call, :operation, {"setPetPreferences", "/pet/{petId}/preferences"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -15984,7 +16029,10 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: "Pet",
       auth: auth,
       call: Keyword.put(call, :operation, {"updatePet", "/pet/{petId}"}),
-      errors: %{}
+      errors: %{
+        "400" => {PetstoreClient.Errors.ApiException, "Invalid ID supplied"},
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -16480,7 +16528,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: "ApiResponse",
       auth: auth,
       call: Keyword.put(call, :operation, {"uploadPetCertificate", "/pet/{petId}/certificate"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -16766,7 +16816,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: "ApiResponse",
       auth: auth,
       call: Keyword.put(call, :operation, {"uploadPetDocument", "/pet/{petId}/documents"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -17033,7 +17085,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: "ApiResponse",
       auth: auth,
       call: Keyword.put(call, :operation, {"uploadPetDocument_octet", "/pet/{petId}/documents"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 
@@ -17359,7 +17413,9 @@ defmodule PetstoreClient.Api.PetApi do
       return_type: nil,
       auth: auth,
       call: Keyword.put(call, :operation, {"uploadPetScan", "/pet/{petId}/scan"}),
-      errors: %{}
+      errors: %{
+        "404" => {PetstoreClient.Errors.ApiException, "Pet not found"}
+      }
     })
   end
 

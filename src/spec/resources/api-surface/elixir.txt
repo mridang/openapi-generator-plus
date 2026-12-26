@@ -958,7 +958,7 @@
 @type PetstoreClient.CallHook.headers() :: %{optional(String.t()) => String.t()}
 @type PetstoreClient.CallHook.t() :: module() | {module(), term()}
 @type PetstoreClient.CallInfo.t() :: %PetstoreClient.CallInfo{clock: module(), method: String.t(), operation_id: String.t(), server_address: String.t(), url: String.t(), url_template: String.t()}
-@type PetstoreClient.CallOutcome.t() :: %PetstoreClient.CallOutcome{duration: Duration.t(), error: Exception.t() | {:exit, term()} | {:throw, term()} | nil, headers: PetstoreClient.ResponseHeaders.t() | nil, status_code: non_neg_integer()}
+@type PetstoreClient.CallOutcome.t() :: %PetstoreClient.CallOutcome{duration: Duration.t(), error: Exception.t() | {:exit, term()} | {:throw, term()} | nil, headers: PetstoreClient.ResponseHeaders.t() | nil, request_body_size: non_neg_integer() | nil, status_code: non_neg_integer()}
 @type PetstoreClient.CancellationToken.t() :: %PetstoreClient.CancellationToken{ref: :atomics.atomics_ref()}
 @type PetstoreClient.Client.t() :: %PetstoreClient.Client{adoptions: PetstoreClient.Api.AdoptionsApi.t(), api_client: PetstoreClient.DefaultApiClient.t(), authenticator: term() | nil, config: PetstoreClient.Configuration.t(), documents: PetstoreClient.Api.DocumentsApi.t(), health: PetstoreClient.Api.HealthApi.t(), notices: PetstoreClient.Api.NoticesApi.t(), pet: PetstoreClient.Api.PetApi.t(), problems: PetstoreClient.Api.ProblemsApi.t(), schemes: %{optional(String.t()) => term()}, store: PetstoreClient.Api.StoreApi.t(), tasks: PetstoreClient.Api.TasksApi.t()}
 @type PetstoreClient.Configuration.t() :: %PetstoreClient.Configuration{base_url: String.t(), call_hook: PetstoreClient.CallHook.t() | nil, default_headers: %{optional(String.t()) => String.t()}, default_query_params: map() | [{String.t() | atom(), term()}], validate_constraints: boolean()}
@@ -2256,7 +2256,7 @@ def PetstoreClient.Errors.AccessRefusalException.from_error_response/3 (integer(
 def PetstoreClient.Errors.AccessRefusalException.typed_error_body/1 (t()) :: PetstoreClient.Models.AccessRefusal.t() | nil
 def PetstoreClient.Errors.ApiException.api_error?/1 (term()) :: boolean()
 def PetstoreClient.Errors.ApiException.from_response/3 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) :: Exception.t()
-def PetstoreClient.Errors.ApiException.from_response/4 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil, %{optional(String.t()) => module()}) :: Exception.t()
+def PetstoreClient.Errors.ApiException.from_response/4 (integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil, %{optional(String.t()) => module() | {module(), String.t() | nil}}) :: Exception.t()
 def PetstoreClient.Errors.ApiException.request_id/1 (term()) :: String.t() | nil
 def PetstoreClient.Errors.ApiException.retryable?/1 (term()) :: boolean()
 def PetstoreClient.Errors.ApiException.specialises?/2 (term(), module()) :: boolean()
@@ -2304,6 +2304,9 @@ def PetstoreClient.Errors.UpstreamFailureException.typed_error_body/1 (t()) :: P
 def PetstoreClient.JsonLinesStream.close/1 (t()) :: :ok
 def PetstoreClient.JsonLinesStream.from_source/4 (PetstoreClient.ByteStream.t(), (String.t() -> term()) | nil, pos_integer(), boolean()) :: t()
 def PetstoreClient.JsonLinesStream.open/3 ((keyword() -> {:ok, map()} | {:error, Exception.t()}), keyword(), keyword()) :: {:ok, t()} | {:error, Exception.t()}
+def PetstoreClient.LoggingCallHook.finish/2
+def PetstoreClient.LoggingCallHook.retry/2
+def PetstoreClient.LoggingCallHook.start/2
 def PetstoreClient.Models.AccessRefusal.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.AccessRefusal.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.AccessRefusal.json_key_order/0 () :: [String.t()]
@@ -4303,6 +4306,7 @@ defmodule PetstoreClient.Errors.UnprocessableEntityException
 defmodule PetstoreClient.Errors.UnsupportedMediaTypeException
 defmodule PetstoreClient.Errors.UpstreamFailureException
 defmodule PetstoreClient.JsonLinesStream
+defmodule PetstoreClient.LoggingCallHook
 defmodule PetstoreClient.Models
 defmodule PetstoreClient.Models.AccessRefusal
 defmodule PetstoreClient.Models.AccessRefusalError
@@ -4652,7 +4656,7 @@ defstruct PetstoreClient.BodySource [:content_type, :filename, :kind, :length, :
 defstruct PetstoreClient.BuiltRequest [:body, :headers, :method, :url]
 defstruct PetstoreClient.ByteStream [:closer, :counters, :headers, :request_path, :source, :status_code]
 defstruct PetstoreClient.CallInfo [:clock, :method, :operation_id, :server_address, :url, :url_template]
-defstruct PetstoreClient.CallOutcome [:duration, :error, :headers, :status_code]
+defstruct PetstoreClient.CallOutcome [:duration, :error, :headers, :request_body_size, :status_code]
 defstruct PetstoreClient.CancellationToken [:ref]
 defstruct PetstoreClient.Client [:adoptions, :api_client, :authenticator, :config, :documents, :health, :notices, :pet, :problems, :schemes, :store, :tasks]
 defstruct PetstoreClient.Configuration [:base_url, :call_hook, :default_headers, :default_query_params, :validate_constraints]

@@ -6479,6 +6479,19 @@ public class BaseApiTest {
     }
 
     @Test
+    @Tag("hooks029")
+    @DisplayName("finish gets the size of the encoded request body in bytes")
+    void finishGetsTheSizeOfTheEncodedRequestBodyInBytes() {
+      var hook = new RecordingHook();
+      Configuration config = new Configuration("http://localhost", Map.of(), hook);
+
+      new TestableApi(new FixedApiClient(200, "{}", JSON), config)
+          .hooked("POST", "/items/7", "/items/{id}", new HashMap<>(), Map.of("a", "é"), null);
+
+      assertEquals(10L, hook.outcomes.get(0).requestBodySize());
+    }
+
+    @Test
     @Tag("hooks018")
     @DisplayName("an error thrown by start reaches the caller unchanged with nothing sent")
     void anErrorThrownByStartReachesTheCallerUnchangedWithNothingSent() {

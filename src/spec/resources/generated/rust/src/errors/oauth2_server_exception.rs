@@ -18,7 +18,8 @@ use std::fmt;
 /// `description` and `uri` are the optional human-readable description and a
 /// URL to a page describing the error. `raw_body` preserves the original
 /// response payload for diagnostics when the body is not a well-formed OAuth2
-/// error object.
+/// error object. The text is the server's own words, such as `description`, by
+/// the rule of [`ApiException`](crate::errors::ApiException).
 #[derive(Debug, Clone)]
 pub struct OAuth2ServerException {
     status_code: u16,
@@ -74,23 +75,13 @@ impl OAuth2ServerException {
 
 impl fmt::Display for OAuth2ServerException {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match (&self.code, &self.description) {
-            (None, _) => write!(
-                f,
-                "Token request failed with status {}: {}",
-                self.status_code, self.raw_body
-            ),
-            (Some(code), Some(desc)) => write!(
-                f,
-                "Token request failed with status {}: {} -- {}",
-                self.status_code, code, desc
-            ),
-            (Some(code), None) => write!(
-                f,
-                "Token request failed with status {}: {}",
-                self.status_code, code
-            ),
-        }
+        let fallback = self.description.as_deref().or(self.code.as_deref());
+        f.write_str(&crate::errors::api_exception::message_of(
+            self.status_code,
+            &self.raw_body,
+            None,
+            fallback,
+        ))
     }
 }
 

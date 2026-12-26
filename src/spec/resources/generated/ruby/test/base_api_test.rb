@@ -3412,6 +3412,15 @@ describe Petstore::Client::Api::BaseApi do
     _(hook.outcomes.first.status_code).must_equal 0
   end
 
+  # bhv: hooks029
+  it 'finish gets the size of the encoded request body in bytes' do
+    hook = RecordingCallHook.new
+
+    hooked_call(hooked_api(hook), method: :post, body: { 'a' => "\u00e9" })
+
+    _(hook.outcomes.first.request_body_size).must_equal 10
+  end
+
   # bhv: hooks018
   it 'an error thrown by start reaches the caller unchanged with nothing sent' do
     client = CapturingApiClient.new
@@ -3721,7 +3730,7 @@ data: b
     _(header_named(client.sent_headers[2], 'Last-Event-ID')).must_equal '5'
   end
 
-  # ── D1123: a challenge callback answers the challenge of a refused call ──
+  # ── D1124: a challenge callback answers the challenge of a refused call ──
 
   describe 'challenge callback' do
     let(:step_up) { 'Bearer error="insufficient_user_authentication", acr_values="urn:mfa", max_age="300"' }

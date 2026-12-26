@@ -44,10 +44,11 @@ A `prefixItems` tuple (issue #85) is a Swift tuple, so `GeoPoint` with number, n
 
 ## Dependencies
 
-The library target has no package dependencies. It uses Foundation only. The manifest also lists packages that are used for tests and documentation:
+The library target uses Foundation and the `Logging` product of swift-log, an interface package, for `LoggingCallHook` (D1123). The manifest also lists packages that are used for tests and documentation:
 
 | Package | Version | Used for |
 |---|---|---|
+| `swift-log` | from 1.6.0 | The logger of `LoggingCallHook` |
 | `testcontainers-swift` | from 1.0.5 | Test fixtures |
 | `opentelemetry-swift` | from 1.13.0 | Test only: trace-context tests |
 | `swift-nio` | from 2.65.0 | Test only: the HTTPS loopback server of the redirect tests (already built for testcontainers-swift) |
@@ -141,7 +142,7 @@ The twelve generators register these options once and read them the same way (D1
 - The reason, the replacement, the version and the removal date of a deprecated operation, read from `x-speakeasy-deprecation-message`, `x-speakeasy-deprecation-replacement` and `x-ms-deprecation`, are in the message of `@available(*, deprecated)`, which the compiler prints (D971).
 - An operation marked `alpha`, `beta` or `preview` by `x-fern-availability` says in its documentation that it is a pre-release (D972). The language has no marker for it that leaves a caller's build alone, so the documentation is all there is.
 - `setTokenParams([String: String])`, `setTokenListener(TokenListener?)`, `restoreToken(OAuth2Token)` and `revokeToken(revocationURL:)` are on every OAuth2 authenticator that asks for tokens and on the OpenID Connect one (D951 to D953). A `TokenListener` is a `@Sendable (OAuth2Token) async throws -> Void`; its error is thrown by the call that obtained the token. `restoreToken` does not wait: the answer of a token request in flight serves the call that asked for it and is not kept. `expiresAt` is `nil` when the server gave no lifetime.
-- `setChallengeCallback(ChallengeCallback?)` is on every authenticator that extends `BaseAuthenticator`, which all the generated ones do (D1123). A `ChallengeCallback` is a `@Sendable (AuthenticationChallenge, CallInfo, AuthServerClient) async throws -> (any Authenticator)?`, so a closure is enough, and it returns `nil` to leave the error. It can wait with `call.clock.sleep(for:)`. It runs in the task of the call, so cancelling that task cancels it; a `CancellationToken` of the client ends the call only when it is sent again. A call that the callback makes with the client it answers for gets the error of the API instead of waiting for itself. `AuthenticationChallenge` is a struct with optional properties, and `AuthServerClient.postForm(url:fields:)` returns a `[String: AnyCodable]`.
+- `setChallengeCallback(ChallengeCallback?)` is on every authenticator that extends `BaseAuthenticator`, which all the generated ones do (D1124). A `ChallengeCallback` is a `@Sendable (AuthenticationChallenge, CallInfo, AuthServerClient) async throws -> (any Authenticator)?`, so a closure is enough, and it returns `nil` to leave the error. It can wait with `call.clock.sleep(for:)`. It runs in the task of the call, so cancelling that task cancels it; a `CancellationToken` of the client ends the call only when it is sent again. A call that the callback makes with the client it answers for gets the error of the API instead of waiting for itself. `AuthenticationChallenge` is a struct with optional properties, and `AuthServerClient.postForm(url:fields:)` returns a `[String: AnyCodable]`.
 - `OAuth2TokenManager.stop()` ends the manager: a later token request throws `OAuth2TokenException.stopped` ("The token manager has been stopped.") and sends nothing. Stopping twice does nothing.
 - **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is a `PatchValue<T>`: `.absent` (the default), `.null` or `.value(value)`. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default.
 
@@ -186,6 +187,14 @@ let client = try Client.withToken(
 ```
 
 To see every send of a call rather than the call as a whole (for example each retry), wrap the transport you hand to the SDK instead: see "Custom HTTP client" in the generated README. A transport you supply is never closed by the SDK, and the hook above still fires with it.
+
+### Logging every call
+
+The SDK logs nothing unless you add the logging hook: `Client(authenticator: authenticator, callHook: LoggingCallHook())`. It writes to a swift-log `Logger` labelled `PetstoreClient`, or to one of your own with `LoggingCallHook(logger: logger)`; the fields are its metadata.
+
+A call then writes one debug record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts` (one more than the retries; the replay after a `401` is not counted), `http.request.body.size` (bytes before compression; none for a streamed or multipart body), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one warning record before its wait, with the first four of those fields, the status, `trace_id`, `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). At trace level it also writes the names of the headers, never their values. The only header values in a record are the media type, the `Content-Length` and the `x-request-id` of the response. No record holds any other header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+A hook of your own reads the size of the request body from `outcome.requestBodySize`. The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `CallHooks.chain`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect swift-log to OpenTelemetry in your application. The decision is D1123 in [decisions](../decisions.md).
 
 ### Serving another region or tenant
 

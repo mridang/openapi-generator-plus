@@ -19,6 +19,16 @@ ErrorFactory = Callable[
     'ApiException',
 ]
 
+# The members of a JSON error body that hold a message, in the order they are read.
+_MESSAGE_FIELDS = ({{#errorMessageFields}}'{{name}}'{{comma}}{{/errorMessageFields}})
+# Most bytes of a message taken from a response.
+_MAX_MESSAGE_BYTES = {{errorMessageMaxBytes}}
+_BLANKS = re.compile(r'[\x00-\x20\x7f]+')
+# One printable line that is not markup and not broken JSON, with the white space
+# around it left out.
+_PLAIN_LINE = re.compile(
+    '[ \t\r\n]*([^\x00-\x20\x7f\ufffd<{\\[][^\x00-\x1f\x7f\ufffd]*?)[ \t\r\n]*'
+)
 # Most bytes of the response body that ``str(error)`` renders; the full body
 # stays on ``response_body``.
 _MAX_RENDERED_BODY_BYTES = 1024
@@ -27,6 +37,76 @@ _NAMED_ESCAPES = {'\n': '\\n', '\r': '\\r', '\t': '\\t'}
 _MASKED_RESPONSE_HEADERS = frozenset(
     ({{#sensitiveHeaderNames}}'{{name}}'{{comma}}{{/sensitiveHeaderNames}})
 )
+
+
+def _words(value: Any) -> Optional[str]:
+    """A text, or the ``message`` of an object, on one line and cut at a fixed
+    number of bytes, never inside a character; ``None`` for any other value and
+    for a blank text."""
+    text = value.get('message') if isinstance(value, dict) else value
+    if not isinstance(text, str):
+        return None
+    line = _BLANKS.sub(' ', text).strip(' ')
+    encoded = line.encode('utf-8', 'replace')
+    if len(encoded) > _MAX_MESSAGE_BYTES:
+        return encoded[:_MAX_MESSAGE_BYTES].decode('utf-8', 'ignore') + '...'
+    return line or None
+
+
+def _plain_text(body: Optional[str]) -> Optional[str]:
+    """The body itself when it is one short line of plain text; a page of
+    markup or broken JSON is not."""
+    if body is None or len(body.encode('utf-8', 'replace')) > _MAX_MESSAGE_BYTES:
+        return None
+    line = _PLAIN_LINE.fullmatch(body.removeprefix('\ufeff'))
+    return line.group(1) if line and line.group(1) != 'null' else None
+
+
+def _decode_json(body: Optional[str]) -> Any:
+    """The JSON value of an error body, or ``None`` for an empty body and one
+    that is not JSON."""
+    if not body:
+        return None
+    # Imported lazily so this module stays the foundational one in the
+    # import graph: object_serializer imports SerializationException
+    # from this package, so importing it at module top would form a
+    # cycle.
+    from {{packageName}}.object_serializer import ObjectSerializer
+
+    try:
+        # F5: route through parse_json so the depth-cap rejects
+        # malicious 100k-deep error payloads before they exhaust the
+        # interpreter's recursion limit.
+        return ObjectSerializer.parse_json(body)
+    except SerializationException:
+        return None
+
+
+def _server_message(body: Optional[str], marked_field: Optional[str]) -> Optional[str]:
+    """The words the server sent: a member of a JSON object, a JSON string or a
+    short plain text body."""
+    decoded = _decode_json(body)
+    if decoded is None:
+        return _plain_text(body)
+    if not isinstance(decoded, dict):
+        return _words(decoded)
+    names = _MESSAGE_FIELDS if marked_field is None else (marked_field, *_MESSAGE_FIELDS)
+    return next(filter(None, (_words(decoded.get(name)) for name in names)), None)
+
+
+def _message_of(
+    status_code: int,
+    body: Optional[str],
+    marked_field: Optional[str] = None,
+    description: Optional[str] = None,
+) -> str:
+    """The message of an error the API returned: the words the server sent, then
+    the description of the declared response, then the default text."""
+    return (
+        _server_message(body, marked_field)
+        or description
+        or f'API returned status code {status_code}'
+    )
 
 
 def _escape_control_character(match: 're.Match[str]') -> str:
@@ -199,26 +279,44 @@ class ApiException({{rootErrorClassName}}):
                 factory = error_schemas.get('default')
             if factory is not None:
                 return factory(status_code, headers, body, request_method, request_path)
-        message = f'API returned status code {status_code}'
+        return ApiException._status_error(status_code, headers, body, request_method, request_path)
+
+    @staticmethod
+    def _described_factory(description: Optional[str]) -> ErrorFactory:
+        """The factory of an error response the document describes without a
+        schema of its own: it builds the status exception, whose message is the
+        description when the server sent no words."""
+
+        def build(
+            status_code: int,
+            headers: Optional[ResponseHeaders],
+            body: Optional[str],
+            request_method: Optional[str],
+            request_path: Optional[str],
+        ) -> 'ApiException':
+            return ApiException._status_error(
+                status_code, headers, body, request_method, request_path, None, description
+            )
+
+        return build
+
+    @staticmethod
+    def _status_error(
+        status_code: int,
+        headers: Optional[ResponseHeaders],
+        body: Optional[str],
+        request_method: Optional[str],
+        request_path: Optional[str],
+        marked_field: Optional[str] = None,
+        description: Optional[str] = None,
+    ) -> 'ApiException':
+        """The exception of a status, with the message of ``_message_of``."""
+        message = _message_of(status_code, body, marked_field, description)
         # An empty header map is a real (if unusual) error response and is
         # passed through as an empty dict; ``None`` means no response arrived
         # at all and stays ``None``, as in every other SDK.
         response_headers = headers
-        error_body: Any = None
-        if body:
-            # Imported lazily so this module stays the foundational one in the
-            # import graph: object_serializer imports SerializationException
-            # from this package, so importing it at module top would form a
-            # cycle.
-            from {{packageName}}.object_serializer import ObjectSerializer
-
-            try:
-                # F5: route through parse_json so the depth-cap rejects
-                # malicious 100k-deep error payloads before they exhaust the
-                # interpreter's recursion limit.
-                error_body = ObjectSerializer.parse_json(body)
-            except SerializationException:
-                error_body = None
+        error_body = _decode_json(body)
         by_status: Dict[int, Type[ClientException] | Type[ServerException]] = {
             400: BadRequestException,
             401: UnauthorizedException,
@@ -303,13 +401,15 @@ class ApiException({{rootErrorClassName}}):
         body: Optional[str],
         request_method: Optional[str],
         request_path: Optional[str],
+        marked_field: Optional[str],
+        description: Optional[str],
         cause: BaseException,
     ) -> 'ApiException':
         """The status exception for a response whose body did not match its
         declared schema: the one :meth:`from_response` gives, with the raw body
         and the decoding failure as its cause."""
-        fallback = ApiException.from_response(
-            status_code, headers, body, request_method, request_path
+        fallback = ApiException._status_error(
+            status_code, headers, body, request_method, request_path, marked_field, description
         )
         if fallback.__cause__ is None:
             fallback.__cause__ = cause

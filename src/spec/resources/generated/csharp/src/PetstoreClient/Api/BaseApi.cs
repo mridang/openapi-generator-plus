@@ -1311,7 +1311,7 @@ public abstract class BaseApi
         {
             httpAware.SetApiClient(ApiClient);
         }
-        /* D1123: the credentials a challenge callback gave last take the place of their
+        /* D1124: the credentials a challenge callback gave last take the place of their
            authenticator before anything else reads it. */
         Challenged? challenged = Challenged.Of(configuredAuth);
         IAuthenticator? effectiveAuth = challenged is null
@@ -1554,6 +1554,7 @@ public abstract class BaseApi
         int callStatus = 0;
         ResponseHeaders? callHeaders = null;
         Exception? callError = null;
+        long? requestBodySize = null;
         ApiStreamResponse? openStream = null;
         try
         {
@@ -1701,6 +1702,16 @@ public abstract class BaseApi
                 }
             }
 
+            if (observer is not null)
+            {
+                requestBodySize = requestBody switch
+                {
+                    string text => System.Text.Encoding.UTF8.GetByteCount(text),
+                    byte[] bytes => bytes.LongLength,
+                    _ => null,
+                };
+            }
+
             /* D963: only a body the SDK serialized is text here; a source, bytes and the parts of a
                multipart body are sent as they are. */
             if (
@@ -1822,7 +1833,7 @@ public abstract class BaseApi
                 == true;
             bool isReplayable = DefaultApiClient.IsReplayableBody(requestBody);
             Dictionary<string, string>? replayHeaders = null;
-            /* D1123: the challenge callback is asked before the Digest answer and the token renewal. Its
+            /* D1124: the challenge callback is asked before the Digest answer and the token renewal. Its
                time is no part of the call, because a person may have to answer. */
             if (challenged is not null && response.StatusCode is 401 or 403 && !ownAuthorization)
             {
@@ -2121,7 +2132,8 @@ public abstract class BaseApi
                 callStatus,
                 callHeaders,
                 callError,
-                ApiClient.TimeProvider.GetElapsedTime(callDurationStart)
+                ApiClient.TimeProvider.GetElapsedTime(callDurationStart),
+                requestBodySize
             );
         }
     }
@@ -2135,7 +2147,8 @@ public abstract class BaseApi
         int status,
         ResponseHeaders? headers,
         Exception? error,
-        TimeSpan duration
+        TimeSpan duration,
+        long? requestBodySize
     )
     {
         if (observer is null)
@@ -2144,7 +2157,12 @@ public abstract class BaseApi
         }
         try
         {
-            observer.Finish(new CallOutcome(status, headers, error, duration));
+            observer.Finish(
+                new CallOutcome(status, headers, error, duration)
+                {
+                    RequestBodySize = requestBodySize,
+                }
+            );
         }
         catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException)
         {

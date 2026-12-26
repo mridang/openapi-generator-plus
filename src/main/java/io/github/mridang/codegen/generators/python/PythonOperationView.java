@@ -173,7 +173,7 @@ public final class PythonOperationView {
     }
 
     public boolean typedErrors() {
-        return flag("hasErrorSchemaResponses");
+        return flag("hasErrorBuilders");
     }
 
     public boolean scopeNotesFlag() {

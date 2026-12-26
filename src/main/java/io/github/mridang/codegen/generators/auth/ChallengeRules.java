@@ -5,7 +5,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 /**
- * The rules of the challenge callback, decided once for the twelve SDKs (D1123). A template prints
+ * The rules of the challenge callback, decided once for the twelve SDKs (D1124). A template prints
  * them from {@code challenges} and never writes a status, a message or a sentence itself.
  */
 public final class ChallengeRules {

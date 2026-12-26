@@ -1,0 +1,2 @@
+# Public Swift signatures allowed to name a third-party type: <signature> | <reason>
+PetstoreClient.LoggingCallHook: init(logger: Logger = Logging.Logger(label: "PetstoreClient")) [uses Logging.Logger] | the logging hook writes to the logger of swift-log that the caller hands it (D1123)

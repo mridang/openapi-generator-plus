@@ -469,7 +469,7 @@ loop variableSets
 loop variables
 loop vendorExtensions.constraintProps
 loop vendorExtensions.decided.callErrorResponses
-loop vendorExtensions.decided.callErrorSchemaResponses
+loop vendorExtensions.decided.callErrorBuilders
 loop vendorExtensions.decided.callSuccessResponses
 loop vendorExtensions.phpModel.classes
 loop vendorExtensions.phpModel.enumerations
@@ -562,6 +562,8 @@ loop wires
 loop writeOnlys
 loop writtenNullTables
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template php/secret_string.mustache
@@ -569,6 +571,7 @@ template php/serializer/secret_string_normalizer.mustache
 template php/tests/SecretStringTest.mustache
 template php/ordered_parts.mustache
 template php/code_samples.mustache
+template php/logging_call_hook.mustache
 template php/reference.mustache
 template php/reference_call.mustache
 loop vendorExtensions.phpView.orderedTable

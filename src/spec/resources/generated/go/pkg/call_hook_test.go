@@ -14,6 +14,8 @@ package petstore
 import (
 	"context"
 	"errors"
+	"fmt"
+	"log/slog"
 	"strings"
 	"testing"
 	"time"
@@ -176,5 +178,112 @@ func TestCallHook_AChainRefusedByALaterHookFinishesTheStartedObserverWithNoDurat
 	}
 	if got.Duration != 0 {
 		t.Errorf("expected the started observer to be finished with no duration, got %v", got.Duration)
+	}
+}
+
+// recordingHandler is a slog handler that keeps the records it is given.
+type recordingHandler struct {
+	lowest  slog.Level
+	records []slog.Record
+}
+
+func (h *recordingHandler) Enabled(_ context.Context, level slog.Level) bool {
+	return level >= h.lowest
+}
+
+func (h *recordingHandler) Handle(_ context.Context, record slog.Record) error {
+	h.records = append(h.records, record)
+	return nil
+}
+
+func (h *recordingHandler) WithAttrs(_ []slog.Attr) slog.Handler { return h }
+
+func (h *recordingHandler) WithGroup(_ string) slog.Handler { return h }
+
+// attributesOf are the names of the attributes of a record in order, and their values.
+func attributesOf(record slog.Record) ([]string, map[string]any) {
+	var names []string
+	values := map[string]any{}
+	record.Attrs(func(attribute slog.Attr) bool {
+		names = append(names, attribute.Key)
+		values[attribute.Key] = attribute.Value.Any()
+		return true
+	})
+	return names, values
+}
+
+// loggedCall runs the logging hook around a failed call with a query string, a credential and a
+// cookie, and returns the records it wrote.
+func loggedCall(t *testing.T, lowest slog.Level) []slog.Record {
+	t.Helper()
+	handler := &recordingHandler{lowest: lowest}
+	info := CallInfo{
+		OperationID: "getItem", Method: "GET", URLTemplate: "/items/{id}",
+		URL: "https://api.example.com/items/7?key=hidden-value", ServerAddress: "api.example.com",
+	}
+	observer, err := NewLoggingCallHook(slog.New(handler)).Start(context.Background(), info, map[string]string{
+		"Authorization": "Bearer hidden-value",
+		"traceparent":   "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	observer.Finish(CallOutcome{
+		StatusCode: 404,
+		Headers: NewResponseHeaders(map[string][]string{
+			"Content-Type":   {"application/json; charset=utf-8"},
+			"Content-Length": {"12"},
+			"X-Request-Id":   {"req-1"},
+			"Set-Cookie":     {"session=hidden-value"},
+		}),
+		Error:           errors.New("hidden-value"),
+		Duration:        250 * time.Millisecond,
+		RequestBodySize: 9,
+	})
+	return handler.records
+}
+
+// bhv: logging001
+func TestCallHook_TheLoggingHookWritesOneDebugRecordWithTheAgreedFields(t *testing.T) {
+	t.Parallel()
+	records := loggedCall(t, slog.LevelDebug)
+
+	if len(records) != 1 || records[0].Level != slog.LevelDebug {
+		t.Fatalf("expected one debug record, got %v", records)
+	}
+	names, _ := attributesOf(records[0])
+	if got, want := strings.Join(names, ","), "operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id"; got != want {
+		t.Errorf("expected %q, got %q", want, got)
+	}
+}
+
+// bhv: logging002
+func TestCallHook_NoRecordOfTheLoggingHookHoldsAQueryStringAHeaderValueOrACredential(t *testing.T) {
+	t.Parallel()
+	for _, record := range loggedCall(t, levelTrace) {
+		if _, values := attributesOf(record); strings.Contains(fmt.Sprint(values), "hidden-value") {
+			t.Errorf("expected no hidden value, got %v", values)
+		}
+	}
+}
+
+// bhv: logging003
+func TestCallHook_TheLoggingHookWritesOneWarningRecordForARetry(t *testing.T) {
+	t.Parallel()
+	handler := &recordingHandler{lowest: slog.LevelDebug}
+	observer, err := NewLoggingCallHook(slog.New(handler)).Start(context.Background(), CallInfo{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	observer.(RetryObserver).Retry(RetryInfo{Attempt: 1, Delay: 500 * time.Millisecond, StatusCode: 429})
+
+	if len(handler.records) != 1 || handler.records[0].Level != slog.LevelWarn {
+		t.Fatalf("expected one warning record, got %v", handler.records)
+	}
+	_, values := attributesOf(handler.records[0])
+	got := fmt.Sprint(values["retry.reason"], values["retry.attempt"], values["retry.delay"])
+	if want := fmt.Sprint("rate_limit", 1, 0.5); got != want {
+		t.Errorf("expected %q, got %q", want, got)
 	}
 }

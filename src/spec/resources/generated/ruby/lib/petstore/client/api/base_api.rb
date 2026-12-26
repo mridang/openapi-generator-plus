@@ -232,8 +232,10 @@ module Petstore::Client
         call_started_at = ::Petstore::Client.clock_of(@api_client).monotonic
         hook_delta = header_delta(before, request_headers) if before
         outcome = nil
+        body_size = nil
         begin
           serialized_body, compressed = encode_body(call, request_headers, body, content_type, raw_body)
+          body_size = serialized_body.bytesize if serialized_body.is_a?(String)
           # Every retry and replay is a fresh request: its headers (the
           # authentication among them, which may now hold a renewed token) are
           # rebuilt from the same inputs.
@@ -265,7 +267,7 @@ module Petstore::Client
           call_options = call_options.except(:plain_body) unless compressed
           answered = nil
           if challenged
-            # A challenge callback is asked first (D1123), and a call is sent
+            # A challenge callback is asked first (D1124), and a call is sent
             # again once at most. An error it raises closes the refused stream.
             asked_at = ::Petstore::Client.clock_of(@api_client).monotonic
             given = closing_on_error(stream ? response : nil) do
@@ -350,14 +352,14 @@ module Petstore::Client
           )
           outcome = ::Petstore::Client::CallOutcome.new(
             status_code: result.status_code, headers: result.headers, error: nil,
-            duration: call_duration(call_started_at)
+            duration: call_duration(call_started_at), request_body_size: body_size
           )
           result
         ensure
           # The one place the call ends, whatever way it does: a result, an
           # error, or an interruption raised into the thread. The outcome, and
           # so the end of the duration, is built before finish runs.
-          finish_call(observer, outcome || error_outcome($ERROR_INFO, call_started_at)) if observer
+          finish_call(observer, outcome || error_outcome($ERROR_INFO, call_started_at, body_size)) if observer
         end
       end
 
@@ -1010,11 +1012,11 @@ module Petstore::Client
       # How a call that raised ended: the status and headers of the response
       # the error carries (none for a failure before one arrived), the error
       # itself and the duration since +call_started_at+.
-      def error_outcome(error, call_started_at)
+      def error_outcome(error, call_started_at, body_size)
         status = error.respond_to?(:status_code) ? error.status_code.to_i : 0
         headers = status.positive? && error.respond_to?(:response_headers) ? error.response_headers : nil
         ::Petstore::Client::CallOutcome.new(status_code: status, headers: headers, error: error,
-                                            duration: call_duration(call_started_at))
+                                            duration: call_duration(call_started_at), request_body_size: body_size)
       end
 
       # The time from +call_started_at+, a reading of the client's clock taken

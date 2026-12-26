@@ -1537,6 +1537,7 @@ class BaseApi
 
         $statusCode = 0;
         $responseHeaders = null;
+        $requestBodySize = null;
         try {
             $serializedBody = $this->serializeBody($body, $contentType, $isMultipart, $rawBody, $allowReservedKeys);
             if ($hasExtraBody) {
@@ -1548,6 +1549,8 @@ class BaseApi
                     $extraBody
                 );
             }
+
+            $requestBodySize = is_string($serializedBody) ? strlen($serializedBody) : null;
 
             if ($build) {
                 $built = $this->builtRequest($method, $url, $headersForAttempt(), $serializedBody, $compress);
@@ -1597,7 +1600,7 @@ class BaseApi
                 $statusCode = $response->statusCode;
                 $responseHeaders = $response->headers;
 
-                /* A challenge callback is asked first (D1123), and a call is sent again once at most. */
+                /* A challenge callback is asked first (D1124), and a call is sent again once at most. */
                 [$answered, $leftOut] = $answerChallenge($statusCode, $responseHeaders, $serializedBody);
                 if ($answered) {
                     /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -1720,10 +1723,10 @@ class BaseApi
                 $result = new ApiResult($response->statusCode, $data, $response->body, $response->headers);
             }
         } catch (\Throwable $error) {
-            $this->finishCall($observer, $statusCode, $responseHeaders, $error, $clock, $startedAt);
+            $this->finishCall($observer, $statusCode, $responseHeaders, $error, $clock, $startedAt, $requestBodySize);
             throw $error;
         }
-        $this->finishCall($observer, $statusCode, $responseHeaders, null, $clock, $startedAt);
+        $this->finishCall($observer, $statusCode, $responseHeaders, null, $clock, $startedAt, $requestBodySize);
 
         return $result;
     }
@@ -2010,6 +2013,8 @@ class BaseApi
      * @param \Throwable|null            $error      the error the caller receives, or null on success
      * @param ClockInterface             $clock      the clock the call started on, which measures its duration
      * @param int                        $startedAt  the start of the call, in microseconds on $clock
+     * @param int|null                   $requestBodySize
+     *                                               the size of the encoded body in bytes, or null
      */
     private function finishCall(
         ?CallObserver $observer,
@@ -2017,7 +2022,8 @@ class BaseApi
         ?ResponseHeaders $headers,
         ?\Throwable $error,
         ClockInterface $clock,
-        int $startedAt
+        int $startedAt,
+        ?int $requestBodySize
     ): void {
         if (!$observer instanceof \PetstoreClient\CallObserver) {
             return;
@@ -2028,7 +2034,8 @@ class BaseApi
                     $statusCode,
                     $headers,
                     $error,
-                    PreciseDuration::ofMicroseconds($this->microseconds($clock) - $startedAt)
+                    PreciseDuration::ofMicroseconds($this->microseconds($clock) - $startedAt),
+                    $requestBodySize
                 )
             );
         } catch (\Throwable) {

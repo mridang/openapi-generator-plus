@@ -1,0 +1,122 @@
+# frozen_string_literal: true
+
+{{>api_info}}
+
+module {{moduleName}}
+  # A call hook that logs every call through a standard +Logger+. A client
+  # without it logs nothing.
+  #
+  # A call writes one debug record when it ends and one warning before the wait
+  # of each retry. A record is a Hash of field names to values, with its text
+  # under +message+: the default formatter prints it as it is, and a formatter
+  # of your own can write it as JSON. No record holds a request header value, a query
+  # string, a body, the URL that was sent or a credential. A failure is not
+  # logged as an error, because the caller receives it.
+  #
+  # In a {CallHook.chain}, put it after the OpenTelemetry hook, so that its
+  # records carry the trace id of the span of the call.
+  #
+  # @example
+  #   hook = LoggingCallHook.new(Logger.new($stdout))
+  class LoggingCallHook
+    # Writes the records of one call.
+    class Observer
+      def initialize(logger, info, trace_id)
+        @logger = logger
+        @described = {
+          '{{callLog.operation}}' => info.operation_id,
+          '{{callLog.method}}' => info.http_method,
+          '{{callLog.host}}' => info.server_address,
+          '{{callLog.template}}' => info.url_template
+        }
+        @trace_id = trace_id
+        @attempts = 1
+      end
+
+      def retry(info)
+        @attempts += 1
+        @logger.warn do
+          record('{{callLog.retryMessage}}',
+                 '{{callLog.retryReason}}' => retry_reason(info),
+                 '{{callLog.retryAttempt}}' => info.attempt,
+                 '{{callLog.retryDelay}}' => info.delay.to_seconds.to_f,
+                 '{{callLog.status}}' => status_of(info),
+                 '{{callLog.traceId}}' => @trace_id)
+        end
+      end
+
+      def finish(outcome)
+        @logger.debug do
+          record('{{callLog.finishedMessage}}',
+                 '{{callLog.status}}' => status_of(outcome),
+                 '{{callLog.duration}}' => outcome.duration.to_seconds.to_f,
+                 '{{callLog.attempts}}' => @attempts,
+                 '{{callLog.requestSize}}' => outcome.request_body_size,
+                 '{{callLog.responseSize}}' => Integer(outcome.headers&.get('content-length'), 10, exception: false),
+                 '{{callLog.contentType}}' => media_type_of(outcome.headers&.get('content-type')),
+                 '{{callLog.errorType}}' => error_type(outcome),
+                 '{{callLog.requestId}}' => outcome.headers&.get('x-request-id'),
+                 '{{callLog.traceId}}' => @trace_id)
+        end
+      end
+
+      private
+
+      def record(message, fields)
+        { 'message' => message }.merge(@described, fields.compact)
+      end
+
+      def status_of(ended)
+        ended.status_code if ended.status_code.positive?
+      end
+
+      def media_type_of(content_type)
+        content_type.sub(/;.*/, '').strip.downcase if content_type
+      end
+
+      def retry_reason(info)
+        return '{{callLog.reasonRateLimit}}' if info.status_code == 429
+        return '{{callLog.reasonStatus}}' if info.status_code.positive?
+
+        info.error.is_a?(Errors::NetworkTimeoutException) ? '{{callLog.reasonTimeout}}' : '{{callLog.reasonNetwork}}'
+      end
+
+      # What went wrong in the words of the span of the OpenTelemetry hook, or
+      # nil on success.
+      def error_type(outcome)
+        return outcome.status_code.to_s if outcome.status_code >= 400
+
+        case outcome.error
+        when nil then nil
+        when Errors::NetworkTimeoutException then 'timeout'
+        when Errors::NetworkException then 'network_error'
+        when Errors::SerializationException then 'serialization_error'
+        when Errors::CancelledException then 'cancelled'
+        else '_OTHER'
+        end
+      end
+    end
+    private_constant :Observer
+
+    # @param logger [#debug, #warn] the logger that takes the records
+    def initialize(logger)
+      @logger = logger
+    end
+
+    # @param info [CallInfo] what the call is
+    # @param headers [Hash{String => String}] the request headers, left as they are
+    # @return [#finish, #retry] the observer that writes the records
+    def start(info, headers)
+      Observer.new(@logger, info, trace_id_of(headers))
+    end
+
+    private
+
+    # The trace id of the +traceparent+ header, or nil when the call sends none.
+    def trace_id_of(headers)
+      traceparent = headers.find { |name, _value| name.casecmp?('traceparent') }&.last
+      trace_id = traceparent.to_s.split('-')[1]
+      trace_id if trace_id&.length == 32
+    end
+  end
+end

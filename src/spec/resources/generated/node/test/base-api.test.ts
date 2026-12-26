@@ -4486,6 +4486,25 @@ describe("BaseApi call hook", () => {
     expect(seen.outcomes[0]!.duration.total({ unit: "milliseconds" })).toBe(0);
   });
 
+  // bhv: hooks029
+  test("finish gets the size of the encoded request body in bytes", async () => {
+    const { client } = scripted({ status: 200 });
+    const { hook, seen } = recording();
+
+    await hooked(client, hook).callForResult(
+      "POST",
+      "/items",
+      {},
+      {},
+      { a: "\u00e9" },
+      ["application/json"],
+      "application/json",
+      null,
+    );
+
+    expect(seen.outcomes[0]!.requestBodySize).toBe(10);
+  });
+
   // bhv: hooks018
   test("an error thrown by start reaches the caller unchanged with nothing sent", async () => {
     const { client, sent } = scripted({ status: 200 });

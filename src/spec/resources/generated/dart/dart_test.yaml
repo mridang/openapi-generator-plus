@@ -1428,6 +1428,11 @@ tags:
   errors206:
   errors207:
   errors208:
+  errors209:
+  errors210:
+  errors211:
+  errors212:
+  errors213:
   serializationobject403:
   serializationobject404:
   serializationobject405:
@@ -1492,6 +1497,7 @@ tags:
   hooks026:
   hooks027:
   hooks028:
+  hooks029:
   readme001:
   examples001:
   examples002:
@@ -1562,6 +1568,9 @@ tags:
   lifecycle043:
   lifecycle044:
   lifecycle045:
+  logging001:
+  logging002:
+  logging003:
   misc003:
   misc004:
   misc005:

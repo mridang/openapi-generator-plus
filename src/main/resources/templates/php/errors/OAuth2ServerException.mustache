@@ -10,7 +10,9 @@ namespace {{invokerPackage}}\Errors;
  * `invalid_grant`, `invalid_client`); `description` and `uri` are the
  * optional human-readable description and a URL to a page describing the
  * error. `rawBody` preserves the original response payload for
- * diagnostics when the body is not a well-formed OAuth2 error object.
+ * diagnostics when the body is not a well-formed OAuth2 error object. The
+ * message is the server's own words, such as `description`, by the rule of
+ * {@see ApiException}.
  *
  * The property is named `errorCode`, not `code` as in the other SDKs: PHP's
  * SPL `\Exception` base already declares a `protected int $code`, so a
@@ -30,13 +32,6 @@ class OAuth2ServerException extends {{rootErrorClassName}}
         public readonly ?string $uri,
         public readonly string $rawBody,
     ) {
-        if ($errorCode === null) {
-            $message = 'Token request failed with status ' . $statusCode . ': ' . $rawBody;
-        } elseif ($description !== null) {
-            $message = 'Token request failed with status ' . $statusCode . ': ' . $errorCode . ' -- ' . $description;
-        } else {
-            $message = 'Token request failed with status ' . $statusCode . ': ' . $errorCode;
-        }
-        parent::__construct($message);
+        parent::__construct(ApiException::messageOf($statusCode, $rawBody, null, $description ?? $errorCode));
     }
 }

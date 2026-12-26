@@ -789,7 +789,7 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 
 An `ApiException` and every subclass carry `requestMethod` and `requestPath` (the
 path without its query string) next to `statusCode` and `responseBody`, and the
-error description shows them on a `Request:` line, such as `Request: GET /items/7`, and the message stays `API returned status code 404`. The query
+error description shows them on a `Request:` line, such as `Request: GET /items/7`, and the message is what the server sent, or `API returned status code 404` when it sent no words. The query
 string is left out so a key or token sent in it never reaches a log.
 
 When a body fails to decode inside a nested value, the error text ends with the path of the property, such as `items[2].price`.
@@ -828,9 +828,11 @@ To decode an encoding the SDK has no codec for, register a decoder on the transp
 
 ### Logging
 
-The SDK writes no logs. To see requests and responses, pass your own `URLSession`
-through `TransportOptionsBuilder.session(_:)` with a `URLProtocol` that records
-them, or wrap the `ApiClient` you inject.
+The SDK logs nothing unless you add the logging hook: `Client(authenticator: authenticator, callHook: LoggingCallHook())`. It writes to a swift-log `Logger` labelled `PetstoreClient`, or to one of your own with `LoggingCallHook(logger: logger)`; the fields are its metadata.
+
+A call then writes one debug record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts` (one more than the retries; the replay after a `401` is not counted), `http.request.body.size` (bytes before compression; none for a streamed or multipart body), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one warning record before its wait, with the first four of those fields, the status, `trace_id`, `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). At trace level it also writes the names of the headers, never their values. The only header values in a record are the media type, the `Content-Length` and the `x-request-id` of the response. No record holds any other header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+A hook of your own reads the size of the request body from `outcome.requestBodySize`. The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `CallHooks.chain`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect swift-log to OpenTelemetry in your application.
 
 ### Configuration and transport options
 

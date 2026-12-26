@@ -1205,6 +1205,11 @@ impl BaseApi {
             remove_header(&mut headers, "Content-Type");
         }
 
+        scope.record_request_body(match &serialized_body {
+            Some(RequestBody::Bytes(bytes)) => Some(bytes.len() as u64),
+            _ => None,
+        });
+
         /* The gzipped form of a serialized body, made once and sent in its place on
          * every attempt until a server answers 415 (D963); `None` when the
          * body goes out as it is. */
@@ -1379,7 +1384,7 @@ impl BaseApi {
                 }
             }
 
-            /* A challenge callback is asked before the credential is renewed (D1123). */
+            /* A challenge callback is asked before the credential is renewed (D1124). */
             if response.status_code() == 401 && !answered {
                 if let Some(challenged) = &challenged {
                     let refusal = Refusal::of(&response, replayable, call_info());
@@ -1525,7 +1530,7 @@ impl BaseApi {
         Ok(Outcome::Answered(response))
     }
 
-    /// Gives the challenge of a refused call to the callback of its authenticator (D1123). When
+    /// Gives the challenge of a refused call to the callback of its authenticator (D1124). When
     /// it gives new credentials, their headers are put on the call in place of the refused
     /// ones and the credentials are returned, or `Some(None)` when the authenticator itself
     /// is to be asked again. `None` leaves the response as the answer of a client without a
@@ -5100,6 +5105,41 @@ mod tests {
         assert!(err
             .downcast_ref::<crate::errors::SerializationException>()
             .is_some());
+    }
+
+    #[tokio::test]
+    /* bhv: hooks029 */
+    async fn finish_gets_the_size_of_the_encoded_request_body_in_bytes() {
+        struct SizeHook(Arc<std::sync::Mutex<Option<u64>>>);
+        impl CallHook for SizeHook {
+            fn start(
+                &self,
+                _info: &CallInfo,
+                _headers: &mut HashMap<String, String>,
+            ) -> Option<Box<dyn CallObserver>> {
+                Some(Box::new(SizeHook(self.0.clone())))
+            }
+        }
+        impl CallObserver for SizeHook {
+            fn finish(self: Box<Self>, outcome: &CallOutcome<'_>) {
+                *self.0.lock().unwrap() = outcome.request_body_size;
+            }
+        }
+        let size = Arc::new(std::sync::Mutex::new(None));
+        let api = hooked_api(
+            ScriptedClient::new(200),
+            "http://localhost",
+            Arc::new(SizeHook(size.clone())),
+        );
+        let params = InvokeApiParams {
+            method: "POST",
+            body: Some("{\"a\":\"\u{e9}\"}".as_bytes().to_vec()),
+            ..call_params(CallOptions::default())
+        };
+
+        api.invoke_api(params).await.expect("the call succeeds");
+
+        assert_eq!(Some(10), *size.lock().unwrap());
     }
 
     /* -- form-urlencoded keys and values (chunk 15) -- */

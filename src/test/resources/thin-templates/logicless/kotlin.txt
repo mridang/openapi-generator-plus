@@ -420,6 +420,8 @@ loop vendorExtensions.op.successVariants
 loop kotlinInfo.constraintParts
 loop partModels
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop idempotency.safeMethods
 template kotlin/secret_string.mustache
@@ -437,6 +439,7 @@ loop vendorExtensions.decided.when.opHasStreamingResponse
 template kotlin/api/content_type_selection.mustache
 template kotlin/models/written_equality.mustache
 template kotlin/code_samples.mustache
+template kotlin/logging_call_hook.mustache
 template kotlin/reference.mustache
 template kotlin/reference_call.mustache
 loop vendorExtensions.kotlinOrdered

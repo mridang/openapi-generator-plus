@@ -42,6 +42,9 @@ let package = Package(
         )
     ],
     dependencies: [
+        /* The logger of LoggingCallHook. SwiftPM has no optional dependency for a tools version
+           6.0 manifest; swift-log is an API only and nothing is logged until that hook is set. */
+        .package(url: "https://github.com/apple/swift-log", from: "1.6.0"),
         .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.3.0"),
         /* Test-only: the integration tests run the containers through testcontainers-swift. */
         .package(url: "https://github.com/mridang/testcontainers-swift", from: "1.0.5"),
@@ -59,6 +62,9 @@ let package = Package(
     targets: [
         .target(
             name: "PetstoreClient",
+            dependencies: [
+                .product(name: "Logging", package: "swift-log")
+            ],
             path: "Sources",
             swiftSettings: strictSettings
         ),
@@ -72,6 +78,7 @@ let package = Package(
             name: "PetstoreClientTests",
             dependencies: [
                 "PetstoreClient",
+                .product(name: "Logging", package: "swift-log"),
                 /* testcontainers-swift needs Docker and Process, which iOS, tvOS and watchOS lack; the
                    Docker-based tests are skipped there (containersSupported in TestContainersHelper). */
                 .product(

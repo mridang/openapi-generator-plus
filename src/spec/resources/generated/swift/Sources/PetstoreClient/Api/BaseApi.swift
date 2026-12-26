@@ -229,6 +229,8 @@ public class BaseApi: @unchecked Sendable {
     private let clock: any SDKClock
     private var started: Duration = .zero
     private var observer: (any CallObserver)?
+    /// The size of the encoded request body, or nil when there is none or it is streamed.
+    var requestBodySize: Int?
 
     init(hook: (any CallHook)?, clock: any SDKClock) {
       self.hook = hook
@@ -270,7 +272,7 @@ public class BaseApi: @unchecked Sendable {
       finish(
         CallOutcome(
           statusCode: status, headers: headers, error: nil,
-          duration: elapsed()))
+          duration: elapsed(), requestBodySize: requestBodySize))
       return result
     }
 
@@ -293,15 +295,17 @@ public class BaseApi: @unchecked Sendable {
         return CallOutcome(
           statusCode: apiError.statusCode,
           headers: apiError.responseHeaders, error: error,
-          duration: elapsed())
+          duration: elapsed(), requestBodySize: requestBodySize)
       }
       if let failure = error as? SerializationException {
         return CallOutcome(
           statusCode: failure.statusCode ?? 0,
           headers: failure.responseHeaders, error: error,
-          duration: elapsed())
+          duration: elapsed(), requestBodySize: requestBodySize)
       }
-      return CallOutcome(statusCode: 0, headers: nil, error: error, duration: elapsed())
+      return CallOutcome(
+        statusCode: 0, headers: nil, error: error,
+        duration: elapsed(), requestBodySize: requestBodySize)
     }
   }
 
@@ -673,7 +677,7 @@ public class BaseApi: @unchecked Sendable {
       shouldRetry: params.shouldRetry)
 
     /* The challenge callback is asked before the Digest answer and the token
-     * renewal, and a call is sent again once at most (D1123).
+     * renewal, and a call is sent again once at most (D1124).
      *
      * A 401 with a challenge the challenge authenticator (HTTP Digest)
      * accepts is answered: the request is replayed once with the answer. */
@@ -1069,7 +1073,7 @@ public class BaseApi: @unchecked Sendable {
       configuredAuth = self.authenticator
     }
     /* The credentials a challenge callback gave stand in for their authenticator, so
-     * everything below sees the real ones (D1123). */
+     * everything below sees the real ones (D1124). */
     let challenged = Challenged(configuredAuth)
     let effectiveAuth = challenged.map { currentCredentials($0.configured) } ?? configuredAuth
     if let auth = effectiveAuth {
@@ -1193,6 +1197,8 @@ public class BaseApi: @unchecked Sendable {
     if serializedBody == nil {
       headers.removeValue(forKey: "Content-Type")
     }
+
+    run.requestBodySize = (serializedBody as? Data)?.count
 
     /* A serialised body is compressed once, so every attempt sends the same
      * bytes. The header goes on with the bytes, in the send loop. */

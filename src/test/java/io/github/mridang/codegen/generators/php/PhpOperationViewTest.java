@@ -226,7 +226,7 @@ class PhpOperationViewTest {
         assertEquals(NO, view().get("successMaps"));
         assertEquals(NO, view().get("errorMaps"));
         decorators.put("hasMultiple2xx", true);
-        decorators.put("hasErrorSchemaResponses", true);
+        decorators.put("hasErrorBuilders", true);
         assertEquals(YES, view().get("successMaps"));
         assertEquals(YES, view().get("errorMaps"));
     }

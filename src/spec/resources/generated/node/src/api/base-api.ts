@@ -1229,9 +1229,12 @@ export abstract class BaseApi {
     let statusCode = 0;
     let responseHeaders: ResponseHeaders | null = null;
     let failure: unknown = null;
+    let requestBodySize: number | null = null;
     try {
       const written = await this.prepareBody(call, prepared);
       const { plainBody } = written;
+      if (observer !== undefined)
+        requestBodySize = BaseApi.sizeOf(plainBody ?? written.body);
       let sentBody = written.body;
 
       let retriesUsed = 0;
@@ -1311,7 +1314,7 @@ export abstract class BaseApi {
         };
       };
       /* The headers to send the call with once more when the challenge callback gave new credentials
-       * for it, else null (D1123). */
+       * for it, else null (D1124). */
       const answeredHeaders = async (
         status: number,
         refusal: ResponseHeaders,
@@ -1410,7 +1413,7 @@ export abstract class BaseApi {
       statusCode = response.statusCode;
       responseHeaders = response.headers;
 
-      /* The challenge callback is asked first (D1123), and a call is sent again once at most. */
+      /* The challenge callback is asked first (D1124), and a call is sent again once at most. */
       const answered = await answeredHeaders(
         response.statusCode,
         response.headers,
@@ -1551,6 +1554,7 @@ export abstract class BaseApi {
         responseHeaders,
         failure,
         BaseApi.durationSince(this.clockOf(), durationStart),
+        requestBodySize,
       );
     }
   }
@@ -1800,7 +1804,7 @@ export abstract class BaseApi {
    * Send the request for a stream result, with the 401 replay of a buffered
    * call: a refused response is closed unread, the authenticator drops its
    * token, and the request is sent once more with fresh headers. The challenge
-   * callback is asked first (D1123).
+   * callback is asked first (D1124).
    *
    * @throws TypeError if the transport does not implement `sendStreaming`
    */
@@ -2042,6 +2046,18 @@ export abstract class BaseApi {
   }
 
   /**
+   * The size in bytes of an encoded body, or null when there is none or it is streamed.
+   *
+   * @param body the body as the transport takes it, before any compression
+   * @returns the number of bytes
+   */
+  private static sizeOf(body: RequestBody): number | null {
+    if (typeof body === "string")
+      return new TextEncoder().encode(body).byteLength;
+    return body instanceof Uint8Array ? body.byteLength : null;
+  }
+
+  /**
    * Tell the observer how the call ended. An error the observer throws is
    * swallowed: it never changes the result or the error of the call.
    *
@@ -2050,6 +2066,7 @@ export abstract class BaseApi {
    * @param responseHeaders the response headers, or null when none arrived
    * @param error the error the caller receives, or null
    * @param duration the time from the start of the call to its end
+   * @param requestBodySize the size of the encoded request body, or null
    */
   private static finishCall(
     observer: CallObserver | undefined,
@@ -2057,6 +2074,7 @@ export abstract class BaseApi {
     responseHeaders: ResponseHeaders | null,
     error: unknown,
     duration: Temporal.Duration,
+    requestBodySize: number | null,
   ): void {
     if (observer === undefined) {
       return;
@@ -2067,6 +2085,7 @@ export abstract class BaseApi {
         headers: responseHeaders,
         error,
         duration,
+        requestBodySize,
       });
     } catch {
       /* A failing observer never changes the outcome of the call. */

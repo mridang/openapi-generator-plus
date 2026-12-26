@@ -95,7 +95,13 @@ debug = "line-tables-only"
 
 [features]
 default = []
+log = ["dep:log"]
 opentelemetry = ["dep:opentelemetry"]
+
+[dependencies.log]
+version = "0.4.21"
+optional = true
+features = ["kv"]
 
 [dependencies.opentelemetry]
 version = "0.32"

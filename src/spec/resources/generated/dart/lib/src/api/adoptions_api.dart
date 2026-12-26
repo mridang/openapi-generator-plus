@@ -394,6 +394,9 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '400': ApiException.describedFactory('Invalid status value'),
+        },
       ),
     );
   }
@@ -557,6 +560,9 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '404': ApiException.describedFactory('Adoption not found'),
+        },
       ),
     );
   }
@@ -676,6 +682,9 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '404': ApiException.describedFactory('Adoption not found'),
+        },
       ),
     );
   }

@@ -123,6 +123,7 @@ export 'src/errors/not_implemented_model_exception.dart';
 export 'src/errors/response_too_large_model_exception.dart';
 export 'src/iso8601_duration.dart';
 export 'src/json_lines_stream.dart';
+export 'src/logging_call_hook.dart';
 export 'src/object_serializer.dart' show Decimal, UuidValue;
 export 'src/models/access_refusal.dart';
 export 'src/models/access_refusal_error.dart';
