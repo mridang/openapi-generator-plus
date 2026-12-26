@@ -1552,6 +1552,11 @@ internal class CallSettings(
 internal class CallBudget {
     var timeout: TimeoutBudget? = null
     var retriesUsed: Int = 0
+
+    /** Leaves a wait that is no part of the call, such as that for a person, out of its time. */
+    fun leaveOut(wait: kotlin.time.Duration) {
+        timeout?.leaveOut(wait)
+    }
 }
 
 /**
@@ -1604,7 +1609,12 @@ internal class TimeoutBudget(
     private val clock: Clock,
     private val timeoutMillis: Long?,
 ) {
-    private val deadline: TimeMark? = timeoutMillis?.let { clock.markNow() + it.milliseconds }
+    private var deadline: TimeMark? = timeoutMillis?.let { clock.markNow() + it.milliseconds }
+
+    /** Moves the deadline back by a [wait] that is no part of the call. */
+    fun leaveOut(wait: kotlin.time.Duration) {
+        deadline = deadline?.plus(wait)
+    }
 
     /** Milliseconds left, or null when there is no timeout. May be zero or negative once spent. */
     fun remainingMillis(): Long? = deadline?.let { -it.elapsedNow().inWholeMilliseconds }

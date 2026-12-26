@@ -10,6 +10,7 @@
 package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
+import com.example.petstore.auth.BaseAuthenticator
 import com.example.petstore.auth.HttpAwareAuthenticator
 import java.net.URLEncoder
 
@@ -49,7 +50,8 @@ open class OAuth2AuthorizationCodeAuthenticator internal constructor(
      * so an authenticator rebuilt around the same manager (OIDC rediscovery)
      * keeps it. */
     internal val tokenManager: OAuth2TokenManager,
-) : HttpAwareAuthenticator {
+) : BaseAuthenticator(),
+    HttpAwareAuthenticator {
     constructor(
         host: String,
         clientId: String,

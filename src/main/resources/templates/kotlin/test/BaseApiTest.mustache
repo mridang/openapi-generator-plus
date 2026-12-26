@@ -2,7 +2,14 @@
 
 package {{invokerPackage}}
 
+import {{invokerPackage}}.auth.ApiKeyAuthenticator
+import {{invokerPackage}}.auth.ApiKeyLocation
+import {{invokerPackage}}.auth.AuthenticationChallenge
 import {{invokerPackage}}.auth.Authenticator
+import {{invokerPackage}}.auth.BearerAuthenticator
+import {{invokerPackage}}.auth.ChallengeCallback
+import {{invokerPackage}}.auth.oauth.AuthServerClient
+import {{invokerPackage}}.auth.oauth.OAuth2ClientCredentialsAuthenticator
 import {{invokerPackage}}.errors.*
 import {{apiPackage}}.PetApi
 import {{apiPackage}}.StoreApi
@@ -19,6 +26,7 @@ import io.opentelemetry.context.Scope
 import io.opentelemetry.context.propagation.ContextPropagators
 import io.opentelemetry.sdk.OpenTelemetrySdk
 import io.opentelemetry.sdk.trace.SdkTracerProvider
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.ThreadContextElement
@@ -32,9 +40,12 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
@@ -4844,6 +4855,631 @@ class BaseApiTest {
                 }
             assertEquals("Invalid request body: tier.serial must be less than or equal to 18014398509481983", refused.message)
             assertEquals(1, client.sentHeaders.size)
+        }
+    }
+
+    /* The two recipes of the README, run by the tests of the challenge callback. */
+    object Recipes {
+        {{>recipes/step_up}}
+
+        {{>recipes/backchannel_sign_in}}
+    }
+
+    /** A request that [ChallengingServer] received. */
+    class Received(
+        val method: String,
+        val path: String,
+        val authorization: String?,
+        val body: String,
+        val headers: com.sun.net.httpserver.Headers,
+    )
+
+    /** An answer of [ChallengingServer], with the lines of its `WWW-Authenticate` header. */
+    class Answer(val status: Int, val body: String, vararg val challenges: String)
+
+    /** An API and an authorization server on the shared local server; a function answers each request. */
+    class ChallengingServer(answers: (Received) -> Answer) : AutoCloseable {
+        val requests: MutableList<Received> = java.util.concurrent.CopyOnWriteArrayList()
+        private val server =
+            ChasmContainer.mount { exchange ->
+                val received =
+                    Received(
+                        exchange.requestMethod,
+                        exchange.requestURI.path.removePrefix(exchange.httpContext.path),
+                        exchange.requestHeaders.getFirst("Authorization"),
+                        String(exchange.requestBody.readAllBytes(), Charsets.UTF_8),
+                        exchange.requestHeaders,
+                    )
+                requests.add(received)
+                val answer = answers(received)
+                val body = answer.body.toByteArray()
+                exchange.responseHeaders.add("Content-Type", "application/json")
+                answer.challenges.forEach { exchange.responseHeaders.add("WWW-Authenticate", it) }
+                exchange.sendResponseHeaders(answer.status, body.size.toLong())
+                exchange.responseBody.write(body)
+                exchange.close()
+            }
+        val url = server.url
+
+        /** The credentials of the requests to a path, in the order they arrived. */
+        fun sent(path: String): List<String?> = requests.filter { it.path == path }.map { it.authorization }
+
+        /** The form bodies posted to a path, in the order they arrived. */
+        fun forms(path: String): List<String> = requests.filter { it.path == path }.map { it.body }
+
+        override fun close() = server.close()
+    }
+
+    @Nested
+    @DisplayName("challenge callback")
+    inner class ChallengeCallbacks {
+        private val stepUp = "Bearer error=\"insufficient_user_authentication\", acr_values=\"urn:mfa\", max_age=\"300\""
+        private val moreScope = "Bearer error=\"insufficient_scope\", scope=\"items:read items:write\""
+        private val runs = java.util.concurrent.atomic.AtomicInteger()
+
+        /** An API whose requests go to a [ChallengingServer]. */
+        private inner class ChallengedApi(
+            client: ApiClient,
+            url: String,
+            authenticator: Authenticator?,
+            schemes: Map<String, Authenticator> = emptyMap(),
+            hook: CallHook? = null,
+        ) : {{apiPackage}}.BaseApi(
+            client,
+            Configuration.builder().baseUrl(url).callHook(hook).build(),
+            authenticator,
+            schemes,
+        ) {
+            suspend fun get(
+                auth: Authenticator? = null,
+                callTimeout: Long? = null,
+            ): ApiHttpResponse =
+                invokeApi(
+                    "GET", "/items/7", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json",
+                    auth, callTimeout, operationId = "echo_operation", urlTemplate = "/items/{id}",
+                )
+
+            suspend fun post(body: BodySource): ApiHttpResponse =
+                invokeApi(
+                    "POST", "/items", mutableMapOf(), mutableMapOf(), body, arrayOf("application/json"),
+                    "application/octet-stream", null,
+                )
+
+            suspend fun stream(): ApiResult<ByteStream> =
+                invokeApiForStream(
+                    "GET", "/items/7", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"),
+                    "application/json", null,
+                )
+
+            fun firstRequirement(vararg schemes: String): Authenticator? = requirementAuthenticator(arrayOf(*schemes))
+        }
+
+        private fun transport(clock: Clock = FakeClock()) =
+            DefaultApiClient(TransportOptions.builder().clock(clock).jitter(false).build())
+
+        /** Runs [test] with an API over a transport of its own, which is closed after it. */
+        private fun calling(
+            server: ChallengingServer,
+            authenticator: Authenticator,
+            test: suspend (ChallengedApi) -> Unit,
+        ) = transport().use { client -> runBlocking<Unit> { test(ChallengedApi(client, server.url, authenticator)) } }
+
+        /** Accepts one token and refuses every other one with a challenge. */
+        private fun accepting(
+            received: Received,
+            token: String,
+            status: Int,
+            vararg challenges: String,
+        ): Answer =
+            if (received.authorization == "Bearer $token") Answer(200, "{\"ok\":true}") else Answer(status, "{}", *challenges)
+
+        private fun answering(host: String, newToken: String?): BearerAuthenticator {
+            val authenticator = BearerAuthenticator(host, "old")
+            authenticator.setChallengeCallback { _, _, _ ->
+                runs.incrementAndGet()
+                newToken?.let { BearerAuthenticator(host, it) }
+            }
+            return authenticator
+        }
+
+        @Test
+        @Tag("challenge001")
+        @DisplayName("a challenge header is read the same way by every SDK and a malformed one never fails")
+        fun aChallengeHeaderIsReadTheSameWayByEverySDKAndAMalformedOneNeverFails() {
+            val cases =
+                listOf(
+{{#challenges.cases}}
+                    {{{headerLiteral}}} to {{{expectedLiteral}}},
+{{/challenges.cases}}
+                )
+            for ((header, expected) in cases) {
+                val read =
+                    AuthenticationChallenge.parse(header).map { challenge ->
+                        assertEquals(header, challenge.rawHeader)
+                        assertEquals(challenge.error, challenge.parameters["error"])
+                        listOf(
+                            challenge.scheme, challenge.realm, challenge.error, challenge.errorDescription, challenge.scope,
+                            challenge.acrValues, challenge.maxAge,
+                        ).joinToString("|") { it?.toString() ?: "-" }
+                    }
+                assertEquals(expected, read.joinToString(";"), header)
+            }
+        }
+
+        @Test
+        @Tag("challenge002")
+        @DisplayName("new credentials from the callback are sent once more and kept for later calls")
+        fun newCredentialsFromTheCallbackAreSentOnceMoreAndKeptForLaterCalls() =
+            ChallengingServer { accepting(it, "new", 401, "Basic realm=\"items\"", stepUp) }.use { server ->
+                val authenticator = BearerAuthenticator(server.url, "old")
+                val asked = mutableListOf<List<Any?>>()
+                authenticator.setChallengeCallback { challenge, call, _ ->
+                    asked.add(
+                        listOf(
+                            challenge.scheme, challenge.error, challenge.acrValues, challenge.maxAge, call.operationId,
+                            call.method, call.urlTemplate, call.url,
+                        ),
+                    )
+                    BearerAuthenticator(server.url, "new")
+                }
+                calling(server, authenticator) { api ->
+                    assertEquals(200, api.get().statusCode)
+                    assertEquals(200, api.get().statusCode)
+                }
+                assertEquals(listOf("Bearer old", "Bearer new", "Bearer new"), server.sent("/items/7"))
+                assertEquals(
+                    listOf(
+                        listOf(
+                            "Bearer", "insufficient_user_authentication", "urn:mfa", 300, "echo_operation", "GET",
+                            "/items/{id}", "${server.url}/items/7",
+                        ),
+                    ),
+                    asked,
+                )
+            }
+
+        @Test
+        @Tag("challenge003")
+        @DisplayName("a callback that gives nothing leaves the error and sends nothing more")
+        fun aCallbackThatGivesNothingLeavesTheErrorAndSendsNothingMore() =
+            ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
+                calling(server, answering(server.url, null)) { api ->
+                    val refused = assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.get() } }
+                    assertEquals(listOf(stepUp), refused.responseHeaders?.getAll("www-authenticate"))
+                }
+                assertEquals(1, runs.get())
+                assertEquals(1, server.requests.size)
+            }
+
+        @Test
+        @Tag("challenge004")
+        @DisplayName("without a callback a challenge is the error it was before")
+        fun withoutACallbackAChallengeIsTheErrorItWasBefore() =
+            ChallengingServer { accepting(it, "new", 403, moreScope) }.use { server ->
+                calling(server, BearerAuthenticator(server.url, "old")) { api ->
+                    val refused = assertThrowsExactly(ForbiddenException::class.java) { runBlocking { api.get() } }
+                    assertEquals(listOf(moreScope), refused.responseHeaders?.getAll("www-authenticate"))
+                }
+                assertEquals(1, server.requests.size)
+            }
+
+        @Test
+        @Tag("challenge005")
+        @DisplayName("a second refusal is reported and the callback is not asked again")
+        fun aSecondRefusalIsReportedAndTheCallbackIsNotAskedAgain() =
+            ChallengingServer { accepting(it, "other", 401, stepUp) }.use { server ->
+                calling(server, answering(server.url, "new")) { api ->
+                    assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.get() } }
+                }
+                assertEquals(1, runs.get())
+                assertEquals(listOf("Bearer old", "Bearer new"), server.sent("/items/7"))
+            }
+
+        @Test
+        @Tag("challenge006")
+        @DisplayName("a body that can be sent only once is not sent again and the callback is not asked")
+        fun aBodyThatCanBeSentOnlyOnceIsNotSentAgainAndTheCallbackIsNotAsked() =
+            ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
+                calling(server, answering(server.url, "new")) { api ->
+                    assertThrowsExactly(UnauthorizedException::class.java) {
+                        runBlocking { api.post(BodySource.once(byteArrayOf(1, 2, 3).inputStream())) }
+                    }
+                }
+                assertEquals(0, runs.get())
+                assertEquals(1, server.requests.size)
+            }
+
+        @Test
+        @Tag("challenge007")
+        @DisplayName("concurrent calls that meet one challenge run the callback once and share its answer")
+        fun concurrentCallsThatMeetOneChallengeRunTheCallbackOnceAndShareItsAnswer() {
+            val calls = 8
+            val refused = java.util.concurrent.atomic.AtomicInteger()
+            val allRefused = CompletableDeferred<Unit>()
+            ChallengingServer { received ->
+                accepting(received, "new", 401, stepUp).also {
+                    if (it.status == 401 && refused.incrementAndGet() == calls) {
+                        allRefused.complete(Unit)
+                    }
+                }
+            }.use { server ->
+                val authenticator = BearerAuthenticator(server.url, "old")
+                authenticator.setChallengeCallback { _, _, _ ->
+                    // Every call has been sent with the old token before the first answer is given.
+                    withTimeout(30_000) { allRefused.await() }
+                    runs.incrementAndGet()
+                    BearerAuthenticator(server.url, "new")
+                }
+                calling(server, authenticator) { api ->
+                    val statuses =
+                        withContext(Dispatchers.IO) { List(calls) { async { api.get().statusCode } }.awaitAll() }
+                    assertEquals(List(calls) { 200 }, statuses)
+                }
+                assertEquals(1, runs.get())
+                assertEquals(2 * calls, server.requests.size)
+            }
+        }
+
+        @Test
+        @Tag("challenge007")
+        @DisplayName("a cancelled run of the callback answers nothing for the calls that wait for it")
+        fun aCancelledRunOfTheCallbackAnswersNothingForTheCallsThatWaitForIt() =
+            ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
+                val authenticator = BearerAuthenticator(server.url, "old")
+                val started = CompletableDeferred<Unit>()
+                authenticator.setChallengeCallback { _, _, _ ->
+                    if (runs.incrementAndGet() == 1) {
+                        started.complete(Unit)
+                        kotlinx.coroutines.awaitCancellation()
+                    }
+                    BearerAuthenticator(server.url, "new")
+                }
+                calling(server, authenticator) { api ->
+                    withContext(Dispatchers.IO) {
+                        val first = launch { api.get() }
+                        withTimeout(30_000) { started.await() }
+                        val waiting = async { api.get().statusCode }
+                        val impatient = launch { api.get() }
+                        withTimeout(30_000) {
+                            while (server.requests.size < 3) {
+                                delay(5.milliseconds)
+                            }
+                            // A call that is itself cancelled while it waits stops waiting.
+                            impatient.cancelAndJoin()
+                            assertEquals(1, runs.get())
+                            first.cancelAndJoin()
+                            assertEquals(200, waiting.await())
+                        }
+                    }
+                }
+                assertEquals(2, runs.get())
+                assertEquals(4, server.requests.size)
+            }
+
+        @Test
+        @Tag("challenge008")
+        @DisplayName("a 403 challenge is answered and a refusal without a challenge is not")
+        fun a403ChallengeIsAnsweredAndARefusalWithoutAChallengeIsNot() {
+            ChallengingServer { accepting(it, "new", 403, moreScope) }.use { server ->
+                calling(server, answering(server.url, "new")) { api -> assertEquals(200, api.get().statusCode) }
+                assertEquals(1, runs.get())
+            }
+            for (status in listOf(401, 403)) {
+                ChallengingServer { accepting(it, "new", status) }.use { server ->
+                    calling(server, answering(server.url, "new")) { api ->
+                        assertThrows(ClientException::class.java) { runBlocking { api.get() } }
+                    }
+                    assertEquals(1, server.requests.size)
+                }
+            }
+            assertEquals(1, runs.get())
+        }
+
+        @Test
+        @Tag("challenge009")
+        @DisplayName("the callback is asked before a token is renewed and the token is renewed when it gives nothing")
+        fun theCallbackIsAskedBeforeATokenIsRenewedAndTheTokenIsRenewedWhenItGivesNothing() {
+            val issued = java.util.concurrent.atomic.AtomicInteger()
+            ChallengingServer {
+                if (it.path == "/token") {
+                    Answer(200, "{\"access_token\":\"t${issued.incrementAndGet()}\"}")
+                } else {
+                    accepting(it, "t2", 401, "Bearer error=\"invalid_token\"")
+                }
+            }.use { server ->
+                val authenticator =
+                    OAuth2ClientCredentialsAuthenticator(server.url, "id", "secret", "${server.url}/token", emptyList())
+                val asked = mutableListOf<String>()
+                authenticator.setChallengeCallback { challenge, _, _ ->
+                    asked.add("${challenge.error} ${issued.get()}")
+                    null
+                }
+                transport().use { client ->
+                    authenticator.setApiClient(client)
+                    runBlocking { assertEquals(200, ChallengedApi(client, server.url, authenticator).get().statusCode) }
+                }
+                assertEquals(listOf("invalid_token 1"), asked)
+                assertEquals(listOf("Bearer t1", "Bearer t2"), server.sent("/items/7"))
+            }
+        }
+
+        @Test
+        @Tag("challenge010")
+        @DisplayName("a streamed call is answered like a buffered one")
+        fun aStreamedCallIsAnsweredLikeABufferedOne() =
+            ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
+                calling(server, answering(server.url, "new")) { api ->
+                    val body = checkNotNull(api.stream().data).use { it.readAll() }
+                    assertEquals("{\"ok\":true}", String(body, Charsets.UTF_8))
+                }
+                assertEquals(1, runs.get())
+                assertEquals(2, server.requests.size)
+            }
+
+        @Test
+        @Tag("challenge011")
+        @DisplayName("an error of the callback ends the call and reaches the caller")
+        fun anErrorOfTheCallbackEndsTheCallAndReachesTheCaller() =
+            ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
+                val authenticator = BearerAuthenticator(server.url, "old")
+                val failure = IllegalStateException("the user said no")
+                authenticator.setChallengeCallback { _, _, _ -> throw failure }
+                calling(server, authenticator) { api ->
+                    assertSame(failure, assertThrowsExactly(IllegalStateException::class.java) { runBlocking { api.get() } })
+                }
+                assertEquals(1, server.requests.size)
+
+                // The refused response of a streamed call is closed as well.
+                val refused = CloseTrackingBody(ByteArray(0))
+                val streaming =
+                    object : CapturingApiClient() {
+                        override suspend fun sendStreaming(
+                            method: String,
+                            url: String,
+                            headers: Map<String, String>,
+                            body: Any?,
+                        ) = ApiStreamResponse(401, ResponseHeaders.of(mapOf("WWW-Authenticate" to listOf(stepUp))), refused)
+                    }
+                assertThrowsExactly(IllegalStateException::class.java) {
+                    runBlocking { ChallengedApi(streaming, server.url, authenticator).stream() }
+                }
+                assertTrue(refused.closed)
+            }
+
+        @Test
+        @Tag("challenge012")
+        @DisplayName("the time of the callback does not count against the timeout of the call")
+        fun theTimeOfTheCallbackDoesNotCountAgainstTheTimeoutOfTheCall() =
+            ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
+                val authenticator = BearerAuthenticator(server.url, "old")
+                authenticator.setChallengeCallback { _, call, _ ->
+                    call.clock.sleep(10.minutes)
+                    BearerAuthenticator(server.url, "new")
+                }
+                calling(server, authenticator) { api -> assertEquals(200, api.get(callTimeout = 30_000).statusCode) }
+                assertEquals(2, server.requests.size)
+            }
+
+        @Test
+        @Tag("challenge013")
+        @DisplayName("credentials of the callback that a 401 refuses later are dropped for the authenticators own")
+        fun credentialsOfTheCallbackThatA401RefusesLaterAreDroppedForTheAuthenticatorsOwn() {
+            val accepted = java.util.concurrent.atomic.AtomicReference("new")
+            ChallengingServer { accepting(it, accepted.get(), 401, stepUp) }.use { server ->
+                val authenticator = BearerAuthenticator(server.url, "old")
+                authenticator.setChallengeCallback { _, _, _ ->
+                    if (runs.incrementAndGet() == 1) BearerAuthenticator(server.url, "new") else null
+                }
+                calling(server, authenticator) { api ->
+                    api.get()
+                    accepted.set("old")
+                    assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.get() } }
+                    assertEquals(200, api.get().statusCode)
+                }
+                assertEquals(listOf("Bearer old", "Bearer new", "Bearer new", "Bearer old"), server.sent("/items/7"))
+            }
+        }
+
+        @Test
+        @Tag("challenge014")
+        @DisplayName("the callback works on a credential of a security scheme that is sent together with another")
+        fun theCallbackWorksOnACredentialOfASecuritySchemeThatIsSentTogetherWithAnother() =
+            ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
+                val key = ApiKeyAuthenticator(server.url, "X-Api-Key", "k", ApiKeyLocation.HEADER)
+                val schemes = mapOf("key" to key, "token" to answering(server.url, "new"))
+                transport().use { client ->
+                    val api = ChallengedApi(client, server.url, null, schemes)
+                    runBlocking { assertEquals(200, api.get(api.firstRequirement("key", "token")).statusCode) }
+                }
+                assertEquals(listOf("Bearer old", "Bearer new"), server.sent("/items/7"))
+                assertEquals("k", server.requests[1].headers.getFirst("X-Api-Key"))
+            }
+
+        @Test
+        @Tag("challenge015")
+        @DisplayName("the client for the authorization server posts one form over the transport without its default headers")
+        fun theClientForTheAuthorizationServerPostsOneFormOverTheTransportWithoutItsDefaultHeaders() =
+            ChallengingServer {
+                when (it.path) {
+                    "/ok" -> Answer(200, "{\"interval\":2,\"id\":\"a\"}")
+                    "/list" -> Answer(200, "[\"secret-token\"]")
+                    else -> Answer(503, "{\"error\":\"busy\",\"error_description\":\"later\"}")
+                }
+            }.use { server ->
+                val options = TransportOptions.builder().clock(FakeClock()).defaultHeaders(mapOf("X-Internal" to "secret"))
+                DefaultApiClient(options.build()).use { client ->
+                    val authServer = AuthServerClient(client)
+
+                    val answer =
+                        runBlocking { authServer.postForm("${server.url}/ok", mapOf("scope" to "a b", "client_id" to "c&d")) }
+                    assertEquals(mapOf("interval" to 2L, "id" to "a"), answer)
+                    val sent = server.requests[0]
+                    assertEquals("POST", sent.method)
+                    assertEquals("client_id=c%26d&scope=a+b", sent.body)
+                    assertEquals("application/x-www-form-urlencoded", sent.headers.getFirst("Content-Type"))
+                    assertNull(sent.headers.getFirst("X-Internal"))
+
+                    val busy =
+                        assertThrowsExactly(OAuth2ServerException::class.java) {
+                            runBlocking { authServer.postForm("${server.url}/busy", emptyMap()) }
+                        }
+                    assertEquals(503, busy.statusCode)
+                    assertEquals("busy", busy.code)
+                    assertEquals("later", busy.description)
+                    assertEquals(2, server.requests.size)
+
+                    val list =
+                        assertThrowsExactly(OAuth2TokenException::class.java) {
+                            runBlocking { authServer.postForm("${server.url}/list", emptyMap()) }
+                        }
+                    assertEquals("{{{challenges.notAnObjectMessage}}}", list.message)
+                }
+            }
+
+        @Test
+        @Tag("challenge016")
+        @DisplayName("the step up recipe of the README signs the user in again for more authentication and more scopes")
+        fun theStepUpRecipeOfTheREADMESignsTheUserInAgainForMoreAuthenticationAndMoreScopes() {
+            for (challenge in listOf(stepUp, moreScope, "Bearer error=\"invalid_token\"")) {
+                val status = if (challenge == moreScope) 403 else 401
+                ChallengingServer { accepting(it, "stronger", status, challenge) }.use { server ->
+                    val signIns = mutableListOf<List<Any?>>()
+                    val stepUpClient =
+                        Recipes.createStepUpClient(server.url, "weak") { acrValues, maxAge, scope ->
+                            signIns.add(listOf(acrValues, maxAge, scope))
+                            "stronger"
+                        }
+                    stepUpClient.use { client ->
+                        if (challenge.contains("invalid_token")) {
+                            assertThrowsExactly(UnauthorizedException::class.java) {
+                                runBlocking { client.request("GET", "/items/7") }
+                            }
+                            assertEquals(emptyList<List<Any?>>(), signIns)
+                        } else {
+                            assertEquals(200, runBlocking { client.request("GET", "/items/7") }.statusCode)
+                            val asked = if (status == 403) listOf(null, null, "items:read items:write") else listOf("urn:mfa", 300, null)
+                            assertEquals(listOf(asked), signIns)
+                            assertEquals(listOf("Bearer weak", "Bearer stronger"), server.sent("/items/7"))
+                        }
+                    }
+                }
+            }
+        }
+
+        /** An API and an authorization server that gives the scripted answers to the polls of the CIBA recipe. */
+        private fun backchannelServer(vararg pollAnswers: String): ChallengingServer {
+            val polls = java.util.concurrent.atomic.AtomicInteger()
+            return ChallengingServer {
+                when (it.path) {
+                    "/bc-authorize" -> Answer(200, "{\"auth_req_id\":\"req-1\",\"expires_in\":120,\"interval\":2}")
+                    "/token" -> {
+                        val answer = pollAnswers[polls.getAndIncrement()]
+                        if (answer.startsWith("token:")) {
+                            Answer(200, "{\"access_token\":\"${answer.removePrefix("token:")}\"}")
+                        } else {
+                            Answer(400, "{\"error\":\"$answer\"}")
+                        }
+                    }
+                    else -> accepting(it, "approved", 401, stepUp)
+                }
+            }
+        }
+
+        private fun backchannelClient(server: ChallengingServer, clock: Clock): {{clientClassName}} {
+            val authenticator = BearerAuthenticator(server.url, "old")
+            authenticator.setChallengeCallback(
+                Recipes.backchannelSignIn(
+                    server.url, "${server.url}/bc-authorize", "${server.url}/token", "my-client", "my-secret", "ada@example.com",
+                ),
+            )
+            return {{clientClassName}}.withAuthenticator(authenticator, TransportOptions.builder().clock(clock).build())
+        }
+
+        @Test
+        @Tag("challenge017")
+        @DisplayName("the CIBA recipe of the README polls at the pace of the server and sends the call with the new token")
+        fun theCIBARecipeOfTheREADMEPollsAtThePaceOfTheServerAndSendsTheCallWithTheNewToken() {
+            val clock = FakeClock()
+            backchannelServer("authorization_pending", "slow_down", "token:approved").use { server ->
+                backchannelClient(server, clock).use { client ->
+                    assertEquals(200, runBlocking { client.request("GET", "/items/7") }.statusCode)
+                }
+                assertEquals(
+                    listOf(
+                        "client_id=my-client&client_secret=my-secret&scope=openid&acr_values=urn%3Amfa" +
+                            "&binding_message=Approve+request&login_hint=ada%40example.com",
+                    ),
+                    server.forms("/bc-authorize"),
+                )
+                val poll =
+                    "grant_type=urn%3Aopenid%3Aparams%3Agrant-type%3Aciba&client_id=my-client" +
+                        "&client_secret=my-secret&auth_req_id=req-1"
+                assertEquals(listOf(poll, poll, poll), server.forms("/token"))
+                assertEquals(listOf("Bearer old", "Bearer approved"), server.sent("/items/7"))
+                assertEquals(listOf(2_000L, 2_000L, 7_000L), clock.sleeps)
+            }
+        }
+
+        @Test
+        @Tag("challenge018")
+        @DisplayName("the CIBA recipe of the README leaves the error of the API when the user does not answer in time")
+        fun theCIBARecipeOfTheREADMELeavesTheErrorOfTheAPIWhenTheUserDoesNotAnswerInTime() =
+            backchannelServer("authorization_pending", "expired_token", "access_denied").use { server ->
+                backchannelClient(server, FakeClock()).use { client ->
+                    assertThrowsExactly(UnauthorizedException::class.java) {
+                        runBlocking { client.request("GET", "/items/7") }
+                    }
+                    assertEquals(2, server.forms("/token").size)
+
+                    val denied =
+                        assertThrowsExactly(OAuth2ServerException::class.java) {
+                            runBlocking { client.request("GET", "/items/7") }
+                        }
+                    assertEquals("access_denied", denied.code)
+                    assertEquals(listOf("Bearer old", "Bearer old"), server.sent("/items/7"))
+                }
+            }
+
+        @Test
+        @Tag("challenge020")
+        @DisplayName("a header that the call hook changed stays when the call is sent with new credentials")
+        fun aHeaderThatTheCallHookChangedStaysWhenTheCallIsSentWithNewCredentials() =
+            ChallengingServer { accepting(it, "new", 401, stepUp) }.use { server ->
+                val hook = RecordingHook { it["Authorization"] = "Bearer hooked" }
+                transport().use { client ->
+                    val api = ChallengedApi(client, server.url, answering(server.url, "new"), hook = hook)
+                    assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.get() } }
+                }
+                assertEquals(1, runs.get())
+                assertEquals(listOf("Bearer hooked", "Bearer hooked"), server.sent("/items/7"))
+            }
+
+        @Test
+        @Tag("challenge021")
+        @DisplayName("new credentials that cannot be read leave the error of the API")
+        fun newCredentialsThatCannotBeReadLeaveTheErrorOfTheAPI() =
+            ChallengingServer {
+                if (it.path == "/token") Answer(400, "{\"error\":\"invalid_client\"}") else accepting(it, "new", 401, stepUp)
+            }.use { server ->
+                val authenticator = BearerAuthenticator(server.url, "old")
+                authenticator.setChallengeCallback { _, _, _ ->
+                    OAuth2ClientCredentialsAuthenticator(server.url, "id", "secret", "${server.url}/token", emptyList())
+                }
+                calling(server, authenticator) { api ->
+                    assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.get() } }
+                }
+                assertEquals(listOf("Bearer old"), server.sent("/items/7"))
+                assertEquals(1, server.forms("/token").size)
+            }
+
+        @Test
+        @Tag("challenge019")
+        @DisplayName("the string form of a challenge names its scheme and error and nothing else")
+        fun theStringFormOfAChallengeNamesItsSchemeAndErrorAndNothingElse() {
+            assertEquals(
+                "AuthenticationChallenge(scheme=Bearer, error=insufficient_user_authentication)",
+                AuthenticationChallenge.parse(stepUp).single().toString(),
+            )
         }
     }
 }

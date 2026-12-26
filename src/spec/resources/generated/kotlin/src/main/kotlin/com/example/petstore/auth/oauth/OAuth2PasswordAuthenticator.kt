@@ -10,6 +10,7 @@
 package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
+import com.example.petstore.auth.BaseAuthenticator
 import com.example.petstore.auth.HttpAwareAuthenticator
 
 /**
@@ -40,7 +41,8 @@ open class OAuth2PasswordAuthenticator(
     private val scopes: List<String>,
     private val refreshUrl: String? = null,
     private val clientAuthMethod: ClientAuthMethod = ClientAuthMethod.BODY,
-) : HttpAwareAuthenticator {
+) : BaseAuthenticator(),
+    HttpAwareAuthenticator {
     private var tokenManager = OAuth2TokenManager()
 
     /**
@@ -63,6 +65,7 @@ open class OAuth2PasswordAuthenticator(
                 clientAuthMethod,
             )
         scoped.tokenManager = tokenManager.forScopes(scopes)
+        scoped.challengeResponder = challengeResponder
         return scoped
     }
 

@@ -10,6 +10,7 @@
 package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
+import com.example.petstore.auth.BaseAuthenticator
 import com.example.petstore.auth.HttpAwareAuthenticator
 import java.net.URLEncoder
 
@@ -36,7 +37,8 @@ open class OAuth2ImplicitAuthenticator(
     private val clientId: String,
     private val authorizationUrl: String,
     private val scopes: List<String>,
-) : HttpAwareAuthenticator {
+) : BaseAuthenticator(),
+    HttpAwareAuthenticator {
     @Volatile
     private var accessToken: String? = null
 

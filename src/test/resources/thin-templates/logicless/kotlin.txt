@@ -20,11 +20,15 @@ template kotlin/api_result.mustache
 template kotlin/api_stream_response.mustache
 template kotlin/auth/api_key_authenticator.mustache
 template kotlin/auth/api_key_location.mustache
+template kotlin/auth/authentication_challenge.mustache
 template kotlin/auth/base_authenticator.mustache
 template kotlin/auth/basic_authenticator.mustache
 template kotlin/auth/bearer_authenticator.mustache
+template kotlin/auth/challenge_callback.mustache
+template kotlin/auth/challenge_responder.mustache
 template kotlin/auth/digest_authenticator.mustache
 template kotlin/auth/http_aware_authenticator.mustache
+template kotlin/auth/oauth/auth_server_client.mustache
 template kotlin/auth/oauth/client_auth_method.mustache
 template kotlin/auth/oauth/oauth2_auth_code_authenticator.mustache
 template kotlin/auth/oauth/oauth2_client_credentials_authenticator.mustache
@@ -160,6 +164,7 @@ loop bareDeprecatedDocs
 loop bodyModels
 loop booleanParsers
 loop calls
+loop challenges.cases
 loop checks
 loop classes
 loop copies
@@ -474,5 +479,7 @@ loop plainCalls
 loop feedCalls
 loop downloadCalls
 template kotlin/models/union_match.mustache
+template kotlin/recipes/backchannel_sign_in.mustache
+template kotlin/recipes/step_up.mustache
 loop ktMatches
 loop matchCases
