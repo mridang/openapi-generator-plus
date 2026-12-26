@@ -2,23 +2,10 @@
 
 import type { ApiClient } from '../../api-client{{importFileExtension}}';
 import { systemClock, type Clock } from '../../clock{{importFileExtension}}';
-import { OAuth2ServerException } from '../../errors/oauth2-server-exception{{importFileExtension}}';
 import { OAuth2TokenException } from '../../errors/oauth2-token-exception{{importFileExtension}}';
 import { {{secretTypeName}} } from '../../secret-string{{importFileExtension}}';
+import { postAuthForm } from './auth-server-client{{importFileExtension}}';
 import type { OAuth2Token, TokenListener } from './oauth2-token{{importFileExtension}}';
-
-/** The fixed order of the token request body keys shared by every SDK; keys outside it follow, sorted. */
-const TOKEN_FORM_KEY_ORDER = [
-  'grant_type',
-  'code',
-  'refresh_token',
-  'username',
-  'password',
-  'client_id',
-  'client_secret',
-  'redirect_uri',
-  'scope',
-];
 
 /** What a token response says, before it is kept. */
 interface TokenResponse {
@@ -561,49 +548,7 @@ export class OAuth2TokenManager {
       );
     }
 
-    /* URLSearchParams emits '+' for a space (correct for the form body) and
-     * %7E for '~' while keeping '*' literal; the RFC 3986 unreserved set keeps
-     * '~' and escapes '*', so normalise both ('%7E' -> '~', '*' -> %2A) so
-     * every SDK emits byte-identical bodies. */
-    const keys = [
-      ...TOKEN_FORM_KEY_ORDER.filter((key) => key in params),
-      ...Object.keys(params)
-        .filter((key) => !TOKEN_FORM_KEY_ORDER.includes(key))
-        .sort(),
-    ];
-    const body = new URLSearchParams(keys.map((key): [string, string] => [key, params[key]]))
-      .toString()
-      .replace(/%7E/g, '~')
-      .replace(/\*/g, '%2A');
-    /* Gap 3.2: refuse to follow ANY 3xx on the token endpoint. The token
-     * POST carries credentials (client_secret, password grant password,
-     * refresh_token) in the form body; silently following a 307/308 from
-     * a compromised or misconfigured authorization server would replay
-     * those credentials to the redirect target. The transport is asked
-     * to surface 3xx responses untouched via `noRedirect: true`, and a 3xx
-     * fails below like every other non-2xx status, so the failure is loud
-     * rather than a mysterious "missing access_token" parse error. */
-    const response = await this.apiClient.sendRequest(
-      'POST',
-      url,
-      {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        Accept: 'application/json',
-        ...extraHeaders,
-      },
-      body,
-      { noRedirect: true, noDefaultHeaders: true, maxRetries: 0, ...(signal === undefined ? {} : { signal }) }
-    );
-
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      /* RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
-       * `error` (required), `error_description`, `error_uri`. Parse them
-       * into a typed OAuth2ServerException so callers can recover via
-       * `instanceof`. Fall back to the raw body when the response is not
-       * a valid error object. */
-      throw OAuth2TokenManager.parseOAuth2ServerException(response.statusCode, response.body);
-    }
-    return response.body;
+    return postAuthForm(this.apiClient, url, params, extraHeaders, signal);
   }
 
   /**
@@ -720,30 +665,6 @@ export class OAuth2TokenManager {
    */
   private static isCancellation(error: unknown): boolean {
     return typeof error === 'object' && error !== null && (error as { name?: unknown }).name === 'AbortError';
-  }
-
-  /**
-   * Parse an RFC 6749 §5.2 OAuth2 error response body into a typed
-   * {@link OAuth2ServerException}. Falls back to a generic error using the raw
-   * body when the body is not a valid OAuth2 error object.
-   */
-  private static parseOAuth2ServerException(statusCode: number, body: string): OAuth2ServerException {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(body);
-    } catch {
-      return new OAuth2ServerException(statusCode, null, null, null, body);
-    }
-    if (parsed !== null && typeof parsed === 'object') {
-      const obj = parsed as Record<string, unknown>;
-      const code = obj.error;
-      if (typeof code === 'string' && code.length > 0) {
-        const description = typeof obj.error_description === 'string' ? obj.error_description : null;
-        const uri = typeof obj.error_uri === 'string' ? obj.error_uri : null;
-        return new OAuth2ServerException(statusCode, code, description, uri, body);
-      }
-    }
-    return new OAuth2ServerException(statusCode, null, null, null, body);
   }
 
   /**

@@ -1,6 +1,7 @@
 {{>api_info}}
 namespace {{invokerPackage}}\Auth;
 
+use {{invokerPackage}}\CallInfo;
 use {{invokerPackage}}\CancellationToken;
 
 /**
@@ -20,6 +21,48 @@ abstract class BaseAuthenticator implements Authenticator
      * @var array<string, string>
      */
     protected const array ENV_VARS = [];
+
+    /** Made on first use, so an authenticator the caller wrote needs no constructor call. */
+    private ?ChallengeResponder $challengeResponder = null;
+
+    /**
+     * Set the callback that answers the challenge of a call the API refused with {{{challenges.unauthorizedStatus}}} or {{{challenges.forbiddenStatus}}}. When
+     * it returns new credentials the call is sent once more with them, and later calls use them too.
+     * When it returns null the caller gets the error of the API. Setting a callback goes back to the
+     * credentials of this authenticator.
+     *
+     * The callback is given the challenge (the first one of the response that names an error, else the
+     * first one), the refused call, with the clock and the sleeper of the client, and a client that posts
+     * forms to the authorization server over the transport of the SDK. An exception it throws ends the
+     * call and reaches the caller. It must not use the client it answers for.
+     *
+     * @param (\Closure(AuthenticationChallenge, CallInfo, AuthServerClient): ?Authenticator)|null $challengeCallback
+     *     the callback, or null to remove it
+     */
+    public function setChallengeCallback(?\Closure $challengeCallback): void
+    {
+        $this->challengeResponder()->setCallback($challengeCallback);
+    }
+
+    /**
+     * The state of the challenge callback.
+     *
+     * @internal The dispatch works on it.
+     */
+    final public function challengeResponder(): ChallengeResponder
+    {
+        return $this->challengeResponder ??= new ChallengeResponder();
+    }
+
+    /**
+     * Makes a view of the same credentials answer challenges together with this authenticator.
+     *
+     * @internal
+     */
+    final protected function shareChallengesWith(self $view): void
+    {
+        $view->challengeResponder = $this->challengeResponder();
+    }
 
     /**
      * The credential in the environment variable of the field, or null when the class names none,

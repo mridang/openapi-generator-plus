@@ -16,8 +16,16 @@ import type { ApiResult } from "../api-result.js";
 import { BuiltRequest } from "../built-request.js";
 import type { ResponseHeaders } from "../response-headers.js";
 import type { Authenticator } from "../auth/authenticator.js";
-import type { CallHook, CallObserver, RetryInfo } from "../call-hook.js";
+import type {
+  CallHook,
+  CallInfo,
+  CallObserver,
+  RetryInfo,
+} from "../call-hook.js";
 import { NO_AUTH, isNoAuth } from "../auth/authenticator.js";
+import { challengeResponderOf } from "../auth/base-authenticator.js";
+import { ChallengeResponder } from "../auth/challenge-responder.js";
+import { AuthServerClient } from "../auth/oauth/auth-server-client.js";
 import { isHttpAwareAuthenticator } from "../auth/http-aware-authenticator.js";
 import { isChallengeAuthenticator } from "../auth/digest-authenticator.js";
 import type { ChallengeAuthenticator } from "../auth/digest-authenticator.js";
@@ -130,6 +138,8 @@ interface PreparedCall {
   readonly effectiveAuth: Authenticator | null;
   /** The authenticator that a 401 may renew, or null when the caller sent its own Authorization. */
   readonly renewableAuth: Authenticator | null;
+  /** What answers a challenge of the API with new credentials, or null when no callback is set. */
+  readonly challenged: Challenged | null;
   /** The credential headers in the request. */
   readonly sentHeaders: Record<string, string>;
   /** The credential headers without those a per-call header replaces. */
@@ -138,6 +148,15 @@ interface PreparedCall {
   ) => Record<string, string>;
   /** The header that carries the attempt number, or null when the SDK sends none. */
   readonly attemptHeader: string | null;
+}
+
+/** The authenticator of a call whose challenge callback is set, and the state it was sent in. */
+interface Challenged {
+  readonly configured: Authenticator;
+  readonly owner: Authenticator;
+  readonly responder: ChallengeResponder;
+  readonly given: Authenticator | null;
+  readonly runs: number;
 }
 
 /**
@@ -942,17 +961,22 @@ export abstract class BaseApi {
      *     authenticator, if any.
      *   - auth is a real authenticator  -> the credential of the scheme the
      *     operation names; use it. */
-    const effectiveAuth = isNoAuth(auth) ? null : (auth ?? this.authenticator);
+    const configuredAuth = isNoAuth(auth) ? null : (auth ?? this.authenticator);
     /* The client injects its transport into the credentials it was built
      * with. A scheme credential handed straight to an API class was never
      * given one, so hand it this API's own client before it fetches a token. */
     if (
       auth != null &&
-      effectiveAuth === auth &&
+      configuredAuth === auth &&
       isHttpAwareAuthenticator(auth)
     ) {
       auth.setApiClient(this.apiClient);
     }
+    const answerable = BaseApi.challengedOf(configuredAuth);
+    const effectiveAuth =
+      answerable === null
+        ? configuredAuth
+        : this.currentCredentials(answerable.configured);
     const callHeaders = BaseApi.checkedCallHeaders(requestOptions?.headers);
     /* The client-level signal and the per-call signal are merged: either one
      * cancels the request. */
@@ -1016,9 +1040,9 @@ export abstract class BaseApi {
       );
     /* A 401 to the caller's own Authorization says nothing about the
      * authenticator's credential, so nothing is renewed and nothing is sent again. */
-    const renewableAuth = callHeaderNames.has("authorization")
-      ? null
-      : effectiveAuth;
+    const ownAuthorization = callHeaderNames.has("authorization");
+    const renewableAuth = ownAuthorization ? null : effectiveAuth;
+    const challenged = ownAuthorization ? null : answerable;
     const sentHeaders = withoutCallHeaders(credentialHeaders);
     if (effectiveAuth) {
       overlay(sentHeaders);
@@ -1057,6 +1081,7 @@ export abstract class BaseApi {
           BaseApi.requestTarget(url),
         );
         if (answer !== null) {
+          sentHeaders["Authorization"] = answer;
           overlay({ Authorization: answer });
         }
       }
@@ -1100,6 +1125,7 @@ export abstract class BaseApi {
       signal,
       effectiveAuth,
       renewableAuth,
+      challenged,
       sentHeaders,
       withoutCallHeaders,
       attemptHeader,
@@ -1170,11 +1196,11 @@ export abstract class BaseApi {
       url,
       headers,
       signal,
-      effectiveAuth,
-      renewableAuth,
+      challenged,
       withoutCallHeaders,
       attemptHeader,
     } = prepared;
+    let { effectiveAuth, renewableAuth } = prepared;
     /* The credential of the last attempt, as the authenticator produced it: a hook may
      * replace a header, which says nothing about the token to drop. A retry of the
      * transport asks for the headers again, so it may carry a newer token than the first one. */
@@ -1183,19 +1209,18 @@ export abstract class BaseApi {
     const callMaxRetries = requestOptions?.maxRetries;
     const callIdleTimeout = requestOptions?.idleTimeout;
 
+    const info = BaseApi.callInfoOf(
+      operationId,
+      method,
+      urlTemplate,
+      url,
+      this.clockOf(),
+    );
     const callHook = this.config.callHook;
     const observer =
       callHook === undefined
         ? undefined
-        : BaseApi.startCall(
-            callHook,
-            operationId,
-            method,
-            urlTemplate,
-            url,
-            headers,
-            this.clockOf(),
-          );
+        : BaseApi.startCall(callHook, info, headers);
     /* The duration starts once the hook's start has returned, so the time the
      * hook itself takes is not counted (D232). */
     const durationStart = this.clockOf().monotonic();
@@ -1247,7 +1272,7 @@ export abstract class BaseApi {
               refreshAuthHeaders: async (): Promise<Record<string, string>> => {
                 retriesUsed++;
                 sentHeaders = withoutCallHeaders(
-                  await effectiveAuth.getAuthHeadersAsync(),
+                  (await effectiveAuth?.getAuthHeadersAsync()) ?? {},
                 );
                 return sentHeaders;
               },
@@ -1262,7 +1287,7 @@ export abstract class BaseApi {
           : undefined;
       const budget = callTimeout !== undefined ? callTimeout : limits?.timeout;
       const retryLimit = callMaxRetries ?? limits?.maxRetries;
-      const sendStart = this.clockOf().monotonic();
+      let sendStart = this.clockOf().monotonic();
       const replayOptions = (): typeof sendOptions => {
         const left =
           budget == null
@@ -1284,6 +1309,45 @@ export abstract class BaseApi {
             : { maxRetries: Math.max(retryLimit - retriesUsed, 0) }),
         };
       };
+      /* The headers to send the call with once more when the challenge callback gave new credentials
+       * for it, else null (D1123). */
+      const answeredHeaders = async (
+        status: number,
+        refusal: ResponseHeaders,
+      ): Promise<Record<string, string> | null> => {
+        if (challenged === null) {
+          return null;
+        }
+        const asked = this.clockOf().monotonic();
+        const renewed = await this.answerOfCallback(
+          challenged,
+          status,
+          refusal,
+          sentBody,
+          info,
+          signal,
+        );
+        /* A person may have to answer, so that time is no part of the call. */
+        sendStart += this.clockOf().monotonic() - asked;
+        if (renewed === null) {
+          return null;
+        }
+        let fresh: Record<string, string>;
+        try {
+          fresh = withoutCallHeaders(
+            await BaseApi.untilAborted(renewed.getAuthHeadersAsync(), signal),
+          );
+        } catch (error) {
+          if (!(error instanceof OpenAPIException)) {
+            throw error;
+          }
+          /* Credentials that cannot be read leave the refused response as the answer. */
+          return null;
+        }
+        effectiveAuth = renewed;
+        sentHeaders = fresh;
+        return BaseApi.withCredentials(headers, prepared.sentHeaders, fresh);
+      };
       if (stream) {
         const opened = await this.sendStreamReplayingOnUnauthorized(
           method,
@@ -1293,6 +1357,7 @@ export abstract class BaseApi {
           renewableAuth,
           () => sentHeaders,
           signal,
+          answeredHeaders,
           sendOptions,
           replayOptions,
         );
@@ -1329,6 +1394,24 @@ export abstract class BaseApi {
       );
       statusCode = response.statusCode;
       responseHeaders = response.headers;
+
+      /* The challenge callback is asked first (D1123), and a call is sent again once at most. */
+      const answered = await answeredHeaders(
+        response.statusCode,
+        response.headers,
+      );
+      if (answered !== null) {
+        response = await this.apiClient.sendRequest(
+          method,
+          url,
+          answered,
+          sentBody,
+          replayOptions(),
+        );
+        statusCode = response.statusCode;
+        responseHeaders = response.headers;
+        renewableAuth = null;
+      }
 
       /* A revoked or rotated token keeps failing while it is cached. An OAuth2
        * or OpenID Connect authenticator drops it on a 401, obtains a new one (a
@@ -1564,13 +1647,123 @@ export abstract class BaseApi {
     }
   }
 
+  /** The first credential of a call that has a challenge callback, or null when none has. */
+  private static challengedOf(
+    configured: Authenticator | null,
+  ): Challenged | null {
+    if (configured === null) {
+      return null;
+    }
+    for (const owner of partsOf(configured) ?? [configured]) {
+      const responder = challengeResponderOf(owner);
+      if (responder?.isActive()) {
+        return {
+          configured,
+          owner,
+          responder,
+          given: responder.given(),
+          runs: responder.runs(),
+        };
+      }
+    }
+    return null;
+  }
+
+  /** The credentials to send now: those a challenge callback gave in place of their authenticator. */
+  private currentCredentials(configured: Authenticator): Authenticator {
+    const parts = partsOf(configured);
+    if (parts !== undefined) {
+      return allOfAuthenticator(
+        parts.map((part) => this.currentCredentials(part)),
+      );
+    }
+    const given = challengeResponderOf(configured)?.given() ?? null;
+    if (given !== null && isHttpAwareAuthenticator(given)) {
+      given.setApiClient(this.apiClient);
+    }
+    return given ?? configured;
+  }
+
+  /**
+   * Give the challenge of a refused call to the callback of its authenticator.
+   *
+   * @returns the credentials to send the call with once more, or null to leave the response as the
+   *   answer of a client without a callback
+   */
+  private async answerOfCallback(
+    challenged: Challenged,
+    status: number,
+    refusal: ResponseHeaders,
+    body: RequestBody,
+    info: CallInfo,
+    signal: AbortSignal | undefined,
+  ): Promise<Authenticator | null> {
+    if (status !== 401 && status !== 403) {
+      return null;
+    }
+    const { configured, owner, responder, given, runs } = challenged;
+    const challenge = ChallengeResponder.toAnswer(
+      refusal.getAll("www-authenticate").join(", "),
+    );
+    if (challenge !== undefined && BaseApi.isReplayableBody(body)) {
+      /* A call that is cancelled stops waiting; the run goes on for the calls that wait with it. */
+      const answer = responder.answer(
+        challenge,
+        info,
+        new AuthServerClient(this.apiClient),
+        owner,
+        runs,
+        signal,
+      );
+      if (await BaseApi.untilAborted(answer, signal)) {
+        return this.currentCredentials(configured);
+      }
+    }
+    if (status === 401 && given !== null) {
+      responder.forget(given);
+    }
+    return null;
+  }
+
+  /**
+   * The headers of a call with new credentials in place of the ones it was sent with. A header the
+   * call hook changed or removed stays as the hook left it.
+   *
+   * @param headers the headers of the call
+   * @param sent the credential headers the call was first sent with
+   * @param fresh the headers of the new credentials
+   * @returns the headers to send the call with once more
+   */
+  private static withCredentials(
+    headers: Readonly<Record<string, string>>,
+    sent: Readonly<Record<string, string>>,
+    fresh: Readonly<Record<string, string>>,
+  ): Record<string, string> {
+    const valueOf = (
+      layer: Readonly<Record<string, string>>,
+      name: string,
+    ): string | undefined =>
+      Object.entries(layer).find(
+        ([key]) => key.toLowerCase() === name.toLowerCase(),
+      )?.[1];
+    return Object.fromEntries([
+      ...Object.entries(headers).filter(
+        ([name, value]) => valueOf(sent, name) !== value,
+      ),
+      ...Object.entries(fresh).filter(
+        ([name]) => valueOf(headers, name) === valueOf(sent, name),
+      ),
+    ]);
+  }
+
   /** The most of an error body a stream call reads before it raises the error. */
   private static readonly STREAM_ERROR_BODY_LIMIT = 64 * 1024;
 
   /**
    * Send the request for a stream result, with the 401 replay of a buffered
    * call: a refused response is closed unread, the authenticator drops its
-   * token, and the request is sent once more with fresh headers.
+   * token, and the request is sent once more with fresh headers. The challenge
+   * callback is asked first (D1123).
    *
    * @throws TypeError if the transport does not implement `sendStreaming`
    */
@@ -1582,6 +1775,10 @@ export abstract class BaseApi {
     effectiveAuth: Authenticator | null,
     sentHeaders: () => Record<string, string>,
     signal: AbortSignal | undefined,
+    answeredHeaders: (
+      status: number,
+      refusal: ResponseHeaders,
+    ) => Promise<Record<string, string> | null>,
     sendOptions: SendStreamingOptions,
     replayOptions: () => SendStreamingOptions,
   ): Promise<ApiStreamResponse> {
@@ -1600,6 +1797,23 @@ export abstract class BaseApi {
       sentBody(),
       sendOptions,
     );
+    let answered: Record<string, string> | null;
+    try {
+      answered = await answeredHeaders(response.statusCode, response.headers);
+    } catch (error) {
+      await response.close();
+      throw error;
+    }
+    if (answered !== null) {
+      await response.close();
+      return transport.sendStreaming(
+        method,
+        url,
+        answered,
+        sentBody(),
+        replayOptions(),
+      );
+    }
     const renewable = effectiveAuth as RenewableAuthenticator | null;
     if (
       response.statusCode === 401 &&
@@ -1712,23 +1926,35 @@ export abstract class BaseApi {
    * unchanged: nothing has been sent yet.
    *
    * @param hook the call hook of the configuration
-   * @param operationId the operation id exactly as written in the spec
-   * @param method the upper-case HTTP method
-   * @param urlTemplate the spec path template of the operation
-   * @param url the request URL, query string included
+   * @param info what the hook is told of the call
    * @param headers the final request headers, which the hook may edit
-   * @param clock the clock the client was built with
    * @returns the observer the hook returned, if any
    */
   private static startCall(
     hook: CallHook,
+    info: CallInfo,
+    headers: Record<string, string>,
+  ): CallObserver | undefined {
+    return hook.start(info, headers) ?? undefined;
+  }
+
+  /**
+   * What a call hook and a challenge callback are told of a call.
+   *
+   * @param operationId the operation id exactly as written in the spec
+   * @param method the HTTP method
+   * @param urlTemplate the spec path template of the operation
+   * @param url the request URL, query string included
+   * @param clock the clock the client was built with
+   * @returns the description of the call
+   */
+  private static callInfoOf(
     operationId: string,
     method: string,
     urlTemplate: string,
     url: string,
-    headers: Record<string, string>,
     clock: Clock,
-  ): CallObserver | undefined {
+  ): CallInfo {
     const bare = url.split(/[?#]/)[0]!;
     let serverAddress = "";
     try {
@@ -1739,18 +1965,14 @@ export abstract class BaseApi {
     } catch {
       /* A relative base URL has no host. */
     }
-    const observer = hook.start(
-      {
-        operationId,
-        method: method.toUpperCase(),
-        urlTemplate,
-        url: bare,
-        serverAddress,
-        clock,
-      },
-      headers,
-    );
-    return observer ?? undefined;
+    return {
+      operationId,
+      method: method.toUpperCase(),
+      urlTemplate,
+      url: bare,
+      serverAddress,
+      clock,
+    };
   }
 
   /**
@@ -2498,6 +2720,14 @@ type RenewableAuthenticator = Authenticator & {
   invalidateRefusedToken?: (refusedToken: string) => void;
 };
 
+/** The key under which a composite holds the credentials it is made of. */
+const PARTS = Symbol("parts");
+
+/** The credentials a composite of {@link allOfAuthenticator} is made of, or undefined for any other one. */
+function partsOf(auth: Authenticator): readonly Authenticator[] | undefined {
+  return (auth as { readonly [PARTS]?: readonly Authenticator[] })[PARTS];
+}
+
 /**
  * The credentials of every scheme one security requirement names together: the headers, query
  * parameters and cookies of all of them are sent. One holding a token authenticator also hands
@@ -2510,7 +2740,9 @@ function allOfAuthenticator(parts: readonly Authenticator[]): Authenticator {
     Object.assign({}, ...parts.map(read)) as Record<string, string>;
   const composite: RenewableAuthenticator & {
     setApiClient?: (apiClient: ApiClient) => void;
+    readonly [PARTS]: readonly Authenticator[];
   } = {
+    [PARTS]: parts,
     getHost: () => (parts[0] as Authenticator).getHost(),
     getAuthHeaders: () => merge((part) => part.getAuthHeaders()),
     getAuthHeadersAsync: async () => {

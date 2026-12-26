@@ -5472,6 +5472,35 @@ class BaseApiTest {
                 assertEquals(1, server.forms("/token").size)
             }
 
+{{#kotlinClient.hasDigestAuth}}
+        @Test
+        @Tag("challenge022")
+        @DisplayName("new credentials replace the answer that a Digest authenticator sent up front")
+        fun newCredentialsReplaceTheAnswerThatADigestAuthenticatorSentUpFront() =
+            ChallengingServer {
+                val sent = it.authorization.orEmpty()
+                when {
+                    !sent.startsWith("Digest") -> accepting(it, "new", 401, "Digest realm=\"items\", nonce=\"n\", qop=\"auth\"")
+                    "nc=00000002" in sent -> Answer(401, "{}", stepUp)
+                    else -> Answer(200, "{}")
+                }
+            }.use { server ->
+                val authenticator =
+                    {{invokerPackage}}.auth.DigestAuthenticator(server.url, "ada", listOf("sec", "ret").joinToString(""))
+                authenticator.setChallengeCallback { challenge, _, _ ->
+                    if (challenge.error == null) null else BearerAuthenticator(server.url, "new")
+                }
+                calling(server, authenticator) { api ->
+                    api.get()
+                    api.get()
+                }
+                val sent = server.sent("/items/7").map { it.orEmpty() }
+                assertEquals(4, sent.size)
+                assertTrue(sent[1].startsWith("Digest ") && "nc=00000002" in sent[2], sent.toString())
+                assertEquals("Bearer new", sent[3])
+            }
+
+{{/kotlinClient.hasDigestAuth}}
         @Test
         @Tag("challenge019")
         @DisplayName("the string form of a challenge names its scheme and error and nothing else")

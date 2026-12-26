@@ -22,11 +22,14 @@ template node/api_result.mustache
 template node/api_stream_response.mustache
 template node/auth/api_key_authenticator.mustache
 template node/auth/api_key_location.mustache
+template node/auth/authentication_challenge.mustache
 template node/auth/base_authenticator.mustache
 template node/auth/basic_authenticator.mustache
 template node/auth/bearer_authenticator.mustache
+template node/auth/challenge_responder.mustache
 template node/auth/digest_authenticator.mustache
 template node/auth/http_aware_authenticator.mustache
+template node/auth/oauth/auth_server_client.mustache
 template node/auth/oauth/client_auth_method.mustache
 template node/auth/oauth/oauth2_auth_code_authenticator.mustache
 template node/auth/oauth/oauth2_client_credentials_authenticator.mustache
@@ -109,6 +112,8 @@ template node/paginator.mustache
 template node/prettierignore.mustache
 template node/prettierrc.mustache
 template node/readme.mustache
+template node/recipes/backchannel_sign_in.mustache
+template node/recipes/step_up.mustache
 template node/response_headers.mustache
 template node/server_configuration.mustache
 template node/server_sent_event.mustache
@@ -172,6 +177,7 @@ loop optionsBarrelBlocks
 loop exampleBlocks
 loop testBlocks
 loop decided.clientDigestAuthBlocks
+loop challenges.cases
 loop parentImportBlocks
 loop familyParents
 loop model.vendorExtensions.nestedModelRows

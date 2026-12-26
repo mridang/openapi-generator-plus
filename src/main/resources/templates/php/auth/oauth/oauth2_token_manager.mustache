@@ -7,6 +7,7 @@ use Psr\Clock\ClockInterface;
 use {{invokerPackage}}\Errors\OAuth2ServerException;
 use {{invokerPackage}}\Errors\OAuth2TokenException;
 use {{invokerPackage}}\ApiClient;
+use {{invokerPackage}}\Auth\AuthServerClient;
 use {{invokerPackage}}\CancellationScope;
 use {{invokerPackage}}\CancellationToken;
 use {{invokerPackage}}\{{secretTypeName}};
@@ -37,15 +38,6 @@ final class OAuth2TokenManager
 {
     /** Ceiling in seconds applied to a server-supplied expires_in (one year). */
     private const int MAX_EXPIRES_IN_SECONDS = 31536000;
-
-    /**
-     * The fixed order of the token-request body keys, shared by every SDK. Keys
-     * outside it follow in byte order.
-     */
-    private const array TOKEN_FORM_KEY_ORDER = [
-        'grant_type', 'code', 'refresh_token', 'username', 'password',
-        'client_id', 'client_secret', 'redirect_uri', 'scope',
-    ];
 
     /** @var ApiClient|null The shared API client for making token requests. */
     private ?ApiClient $apiClient = null;
@@ -603,76 +595,7 @@ final class OAuth2TokenManager
             );
         }
 
-        $headers = array_merge(
-            ['Content-Type' => 'application/x-www-form-urlencoded', 'Accept' => 'application/json'],
-            $extraHeaders
-        );
-        /* http_build_query defaults to PHP_QUERY_RFC1738 (space -> '+', correct
-         * for application/x-www-form-urlencoded) but escapes '~' to %7E; RFC
-         * 3986 keeps '~' unreserved, so map it back so every SDK emits
-         * byte-identical bodies. */
-        $body = str_replace('%7E', '~', http_build_query(self::orderTokenForm($params)));
-
-        /* Gap 3.2: token POSTs must not transparently follow ANY 3xx
-         * redirect (RFC 6749 §3.2 forbids redirects at the token
-         * endpoint). A malicious upstream proxy that rewrites a token
-         * endpoint Location to an attacker-controlled host would
-         * otherwise harvest client credentials (or a refresh token)
-         * sent in the body. We disable redirect following on the
-         * transport via $noRedirect=true so the 3xx surfaces here and is
-         * refused below. A transport failure propagates unchanged as
-         * NetworkException / NetworkTimeoutException. */
-        $response = $this->apiClient->sendRequest('POST', $url, $headers, $body, noRedirect: true, noDefaultHeaders: true);
-        if ($response->statusCode < 200 || $response->statusCode >= 300) {
-            /* Any non-2xx answer, a refused 3xx included, is an
-             * OAuth2ServerException. RFC 6749 §5.2: OAuth2 error responses
-             * are JSON bodies with `error` (required), `error_description`,
-             * `error_uri`. Parse them into the typed properties so callers
-             * can recover. Fall back to the raw body when the response is
-             * not a valid error object. */
-            throw self::parseOAuth2ServerError($response->statusCode, $response->body);
-        }
-
-        return $response->body;
-    }
-
-    /**
-     * Returns the token-request params in the fixed key order, then the other keys sorted.
-     *
-     * @param array<string, string> $params the token request parameters
-     * @return array<string, string> the same parameters in the shared order
-     */
-    private static function orderTokenForm(array $params): array
-    {
-        $ordered = [];
-        foreach (self::TOKEN_FORM_KEY_ORDER as $key) {
-            if (array_key_exists($key, $params)) {
-                $ordered[$key] = $params[$key];
-            }
-        }
-        $rest = array_diff_key($params, $ordered);
-        ksort($rest, SORT_STRING);
-        return $ordered + $rest;
-    }
-
-    /**
-     * Parse an RFC 6749 §5.2 OAuth2 error response body into a typed
-     * {@see OAuth2ServerException}. Falls back to a generic error using the raw
-     * body when the body is not a valid OAuth2 error object.
-     */
-    private static function parseOAuth2ServerError(int $statusCode, string $body): OAuth2ServerException
-    {
-        $parsed = json_decode($body, true);
-        if (is_array($parsed) && isset($parsed['error']) && is_string($parsed['error']) && $parsed['error'] !== '') {
-            $description = isset($parsed['error_description']) && is_string($parsed['error_description'])
-                ? $parsed['error_description']
-                : null;
-            $uri = isset($parsed['error_uri']) && is_string($parsed['error_uri'])
-                ? $parsed['error_uri']
-                : null;
-            return new OAuth2ServerException($statusCode, $parsed['error'], $description, $uri, $body);
-        }
-        return new OAuth2ServerException($statusCode, null, null, null, $body);
+        return AuthServerClient::post($this->apiClient, $url, $params, $extraHeaders);
     }
 
     /**

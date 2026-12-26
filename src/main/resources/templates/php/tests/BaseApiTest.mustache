@@ -7,11 +7,14 @@ namespace {{invokerPackage}}\Test;
 use {{apiPackage}}\BaseApi;
 use {{invokerPackage}}\ResponseHeaders;
 use {{invokerPackage}}\Configuration;
+use {{invokerPackage}}\{{clientClassName}};
 use {{invokerPackage}}\DefaultApiClient;
 use {{invokerPackage}}\Servers;
 use {{invokerPackage}}\TransportOptions;
 use {{invokerPackage}}\TransportOptionsBuilder;
+use {{invokerPackage}}\Auth\AuthenticationChallenge;
 use {{invokerPackage}}\Auth\Authenticator;
+use {{invokerPackage}}\Auth\AuthServerClient;
 use {{invokerPackage}}\Auth\BearerAuthenticator;
 {{#phpSupport.digests}}
 use {{invokerPackage}}\Auth\DigestAuthenticator;
@@ -21,6 +24,7 @@ use {{invokerPackage}}\Auth\ApiKeyLocation;
 use {{invokerPackage}}\Errors\ApiException;
 use {{invokerPackage}}\Errors\NetworkException;
 use {{invokerPackage}}\Errors\NetworkTimeoutException;
+use {{invokerPackage}}\Errors\OAuth2ServerException;
 use {{invokerPackage}}\Errors\SerializationException;
 use {{invokerPackage}}\CallHook;
 use {{invokerPackage}}\CallHookChain;
@@ -5061,3 +5065,638 @@ test('a body source, a multipart body and a call with its own content encoding a
         expect($own->body(1))->toBe('{"a":1}', $source);
     }
 })->group('transport962');
+
+{{>recipes/step_up}}
+
+{{>recipes/backchannel_sign_in}}
+
+const STEP_UP_CHALLENGE = 'Bearer error="insufficient_user_authentication", acr_values="urn:mfa", max_age="300"';
+const MORE_SCOPE_CHALLENGE = 'Bearer error="insufficient_scope", scope="items:read items:write"';
+
+/**
+ * A server that accepts one token and refuses every other one with a challenge.
+ *
+ * @param list<string> $challenges the lines of the `WWW-Authenticate` header of a refusal
+ * @param string       $other      code that runs first: it answers another path and returns, or changes $token
+ */
+function challengingServer(string $token, int $status, array $challenges, string $other = ''): RawServer
+{
+    $lines = array_map(static fn (string $line): string => 'WWW-Authenticate: ' . $line, $challenges);
+
+    return RawServer::serve(strtr(<<<'PHP'
+        $body = recordBody($socket, $head, $hit);
+        $path = explode(' ', $head)[1];
+        $token = TOKEN;
+        OTHER
+        if (preg_match('/^authorization: (.*)$/im', $head, $match) === 1 && trim($match[1]) === 'Bearer ' . $token) {
+            replyJson($socket, 200, '{"ok":true}');
+        } else {
+            replyJson($socket, STATUS, '{}', ...LINES);
+        }
+        PHP, [
+        'TOKEN' => var_export($token, true),
+        'OTHER' => $other,
+        'STATUS' => (string) $status,
+        'LINES' => var_export($lines, true),
+    ]));
+}
+
+/**
+ * The credentials of the requests to a path, in the order they arrived.
+ *
+ * @return list<string|null>
+ */
+function credentialsSentTo(RawServer $server, string $path): array
+{
+    $sent = [];
+    foreach (array_keys($server->heads()) as $connection) {
+        if ($server->path($connection) === $path) {
+            $sent[] = $server->header('Authorization', $connection);
+        }
+    }
+
+    return $sent;
+}
+
+/**
+ * The form bodies posted to a path, in the order they arrived.
+ *
+ * @return list<string>
+ */
+function formsPostedTo(RawServer $server, string $path): array
+{
+    $forms = [];
+    foreach (array_keys($server->heads()) as $connection) {
+        if ($server->path($connection) === $path) {
+            $forms[] = $server->body($connection + 1);
+        }
+    }
+
+    return $forms;
+}
+
+/**
+ * An authenticator with the token `old` whose callback counts its runs and gives a new token.
+ *
+ * @param \ArrayObject<int, string>|null $asked the error of the challenge of every run
+ */
+function answeringWith(RawServer $server, ?string $newToken, ?\ArrayObject $asked = null): BearerAuthenticator
+{
+    $host = $server->url('');
+    $authenticator = new BearerAuthenticator($host, 'old');
+    $authenticator->setChallengeCallback(
+        static function (AuthenticationChallenge $challenge) use ($host, $newToken, $asked): ?Authenticator {
+            $asked?->append((string) $challenge->error);
+
+            return $newToken === null ? null : new BearerAuthenticator($host, $newToken);
+        }
+    );
+
+    return $authenticator;
+}
+
+/** @return \{{invokerPackage}}\ApiResult<mixed> */
+function getChallengedItem(TestableApi $api): \{{invokerPackage}}\ApiResult
+{
+    return $api->callOperation('echo_operation', '/items/{id}', 'GET', '/items/7');
+}
+
+test('a challenge header is read the same way by every SDK and a malformed one never fails', function (): void {
+    $cases = [
+{{#challenges.cases}}
+        [{{{headerLiteral}}}, {{{expectedLiteral}}}],
+{{/challenges.cases}}
+    ];
+    foreach ($cases as [$header, $expected]) {
+        $read = [];
+        foreach (AuthenticationChallenge::parse($header) as $challenge) {
+            expect($challenge->rawHeader)->toBe($header);
+            expect($challenge->parameters['error'] ?? null)->toBe($challenge->error);
+            $read[] = implode('|', array_map(static fn (string|int|null $value): string => (string) ($value ?? '-'), [
+                $challenge->scheme,
+                $challenge->realm,
+                $challenge->error,
+                $challenge->errorDescription,
+                $challenge->scope,
+                $challenge->acrValues,
+                $challenge->maxAge,
+            ]));
+        }
+        expect(implode(';', $read))->toBe($expected, $header);
+    }
+})->group('challenge001');
+
+test('new credentials from the callback are sent once more and kept for later calls', function (): void {
+    $server = challengingServer('new', 401, ['Basic realm="items"', STEP_UP_CHALLENGE]);
+    $host = $server->url('');
+    /** @var \ArrayObject<int, list<string|int|null>> $asked */
+    $asked = new \ArrayObject();
+    $authenticator = new BearerAuthenticator($host, 'old');
+    $authenticator->setChallengeCallback(
+        static function (AuthenticationChallenge $challenge, CallInfo $call) use ($host, $asked): Authenticator {
+            $asked->append([
+                $challenge->scheme, $challenge->error, $challenge->acrValues, $challenge->maxAge,
+                $call->operationId, $call->method, $call->urlTemplate, $call->url,
+            ]);
+
+            return new BearerAuthenticator($host, 'new');
+        }
+    );
+    $api = attemptApi($server, auth: $authenticator);
+
+    expect(getChallengedItem($api)->statusCode)->toBe(200);
+    expect(getChallengedItem($api)->statusCode)->toBe(200);
+
+    expect(credentialsSentTo($server, '/items/7'))->toBe(['Bearer old', 'Bearer new', 'Bearer new']);
+    expect($asked->getArrayCopy())->toBe([[
+        'Bearer', 'insufficient_user_authentication', 'urn:mfa', 300,
+        'echo_operation', 'GET', '/items/{id}', $host . '/items/7',
+    ]]);
+
+    /* A call that was under way while another one ran the callback takes the outcome of that run. */
+    /** @var \ArrayObject<int, string> $errors */
+    $errors = new \ArrayObject();
+    $shared = challengingServer('new', 401, [STEP_UP_CHALLENGE]);
+    $answering = answeringWith($shared, 'new', $errors);
+    $meanwhile = attemptApi($shared, auth: $answering);
+    $hook = new RecordingCallHook(edit: static function (array $headers) use ($meanwhile): array {
+        getChallengedItem($meanwhile);
+
+        return $headers;
+    });
+    getChallengedItem(attemptApi($shared, hook: $hook, auth: $answering));
+    expect($errors)->toHaveCount(1);
+    expect(credentialsSentTo($shared, '/items/7'))->toBe(['Bearer old', 'Bearer new', 'Bearer old', 'Bearer new']);
+})->group('challenge002');
+
+test('a callback that gives nothing leaves the error and sends nothing more', function (): void {
+    $server = challengingServer('new', 401, [STEP_UP_CHALLENGE]);
+    /** @var \ArrayObject<int, string> $asked */
+    $asked = new \ArrayObject();
+    $api = attemptApi($server, auth: answeringWith($server, null, $asked));
+
+    try {
+        getChallengedItem($api);
+        test()->fail('Expected exception not thrown');
+    } catch (UnauthorizedException $refused) {
+        expect($refused->getResponseHeaders()?->getHeader('www-authenticate'))->toBe([STEP_UP_CHALLENGE]);
+    }
+    expect($asked)->toHaveCount(1);
+    expect($server->hits())->toBe(1);
+})->group('challenge003');
+
+test('without a callback a challenge is the error it was before', function (): void {
+    $server = challengingServer('new', 403, [MORE_SCOPE_CHALLENGE]);
+    $api = attemptApi($server, auth: new BearerAuthenticator($server->url(''), 'old'));
+
+    try {
+        getChallengedItem($api);
+        test()->fail('Expected exception not thrown');
+    } catch (ForbiddenException $refused) {
+        expect($refused->getResponseHeaders()?->getHeader('www-authenticate'))->toBe([MORE_SCOPE_CHALLENGE]);
+    }
+    expect($server->hits())->toBe(1);
+})->group('challenge004');
+
+test('a second refusal is reported and the callback is not asked again', function (): void {
+    $server = challengingServer('other', 401, [STEP_UP_CHALLENGE]);
+    /** @var \ArrayObject<int, string> $asked */
+    $asked = new \ArrayObject();
+    $api = attemptApi($server, auth: answeringWith($server, 'new', $asked));
+
+    expect(fn () => getChallengedItem($api))->toThrow(UnauthorizedException::class);
+    expect($asked)->toHaveCount(1);
+    expect(credentialsSentTo($server, '/items/7'))->toBe(['Bearer old', 'Bearer new']);
+})->group('challenge005');
+
+test('a body that can be sent only once is not sent again and the callback is not asked', function (): void {
+    $server = challengingServer('new', 401, [STEP_UP_CHALLENGE]);
+    /** @var \ArrayObject<int, string> $asked */
+    $asked = new \ArrayObject();
+    $api = attemptApi($server, auth: answeringWith($server, 'new', $asked));
+    $bytes = fopen('php://memory', 'r+b');
+    assert($bytes !== false);
+    fwrite($bytes, "\x01\x02\x03");
+    rewind($bytes);
+
+    expect(fn (): mixed => $api->call(
+        'POST',
+        '/items',
+        [],
+        [],
+        BodySource::once($bytes),
+        ['application/json'],
+        'application/octet-stream'
+    ))->toThrow(UnauthorizedException::class);
+    expect($asked)->toHaveCount(0);
+    expect($server->hits())->toBe(1);
+})->group('challenge006');
+
+test('a 403 challenge is answered and a refusal without a challenge is not', function (): void {
+    $server = challengingServer('new', 403, [MORE_SCOPE_CHALLENGE]);
+    /** @var \ArrayObject<int, string> $asked */
+    $asked = new \ArrayObject();
+    expect(getChallengedItem(attemptApi($server, auth: answeringWith($server, 'new', $asked)))->statusCode)->toBe(200);
+    expect($asked)->toHaveCount(1);
+
+    foreach ([401, 403] as $status) {
+        $silent = challengingServer('new', $status, []);
+        $api = attemptApi($silent, auth: answeringWith($silent, 'new', $asked));
+        expect(fn () => getChallengedItem($api))->toThrow(ClientException::class);
+        expect($silent->hits())->toBe(1);
+    }
+    expect($asked)->toHaveCount(1);
+})->group('challenge008');
+
+test('the callback is asked before a token is renewed and the token is renewed when it gives nothing', function (): void {
+    $server = challengingServer('t2', 401, ['Bearer error="invalid_token"'], <<<'PHP'
+        global $issued;
+        if ($path === '/token') {
+            replyJson($socket, 200, '{"access_token":"t' . ++$issued . '"}');
+            return;
+        }
+        PHP);
+    $authenticator = new \{{invokerPackage}}\Auth\OAuth\OAuth2ClientCredentialsAuthenticator(
+        $server->url(''),
+        'id',
+        'secret',
+        $server->url('/token'),
+        []
+    );
+    /** @var \ArrayObject<int, string> $asked */
+    $asked = new \ArrayObject();
+    $authenticator->setChallengeCallback(
+        static function (AuthenticationChallenge $challenge) use ($server, $asked): ?Authenticator {
+            $asked->append($challenge->error . ' ' . count(formsPostedTo($server, '/token')));
+
+            return null;
+        }
+    );
+    $transport = new DefaultApiClient();
+    $authenticator->setApiClient($transport);
+    $config = new Configuration($server->url(''));
+
+    expect(getChallengedItem(new TestableApi($transport, $config, $authenticator))->statusCode)->toBe(200);
+    expect($asked->getArrayCopy())->toBe(['invalid_token 1']);
+    expect(credentialsSentTo($server, '/items/7'))->toBe(['Bearer t1', 'Bearer t2']);
+})->group('challenge009');
+
+test('a streamed call is answered like a buffered one', function (): void {
+    $server = challengingServer('new', 401, [STEP_UP_CHALLENGE]);
+    /** @var \ArrayObject<int, string> $asked */
+    $asked = new \ArrayObject();
+    $api = attemptApi($server, auth: answeringWith($server, 'new', $asked));
+
+    expect($api->stream('GET', '/items/7')->data?->readAll())->toBe('{"ok":true}');
+    expect($asked)->toHaveCount(1);
+    expect($server->hits())->toBe(2);
+})->group('challenge010');
+
+test('an error of the callback ends the call and reaches the caller', function (): void {
+    $server = challengingServer('new', 401, [STEP_UP_CHALLENGE]);
+    $failure = new \DomainException('the user said no');
+    $authenticator = new BearerAuthenticator($server->url(''), 'old');
+    $authenticator->setChallengeCallback(static function () use ($failure): never {
+        throw $failure;
+    });
+    $api = attemptApi($server, auth: $authenticator);
+
+    try {
+        getChallengedItem($api);
+        test()->fail('Expected exception not thrown');
+    } catch (\DomainException $thrown) {
+        expect($thrown)->toBe($failure);
+    }
+    expect($server->hits())->toBe(1);
+
+    /* A streamed call closes the refused response, which nobody else can. */
+    $streaming = new class implements ApiClient, StreamingApiClient {
+        public bool $closed = false;
+
+        public function close(): void
+        {
+        }
+
+        /** @param array<string, string> $headers */
+        public function sendRequest(
+            string $method,
+            string $url,
+            array $headers,
+            mixed $body,
+            bool $noRedirect = false,
+            bool $noDefaultHeaders = false,
+        ): ApiHttpResponse {
+            throw new \LogicException('only a streamed call is expected');
+        }
+
+        /** @param array<string, string> $headers */
+        public function sendStreaming(
+            string $method,
+            string $url,
+            array $headers,
+            mixed $body,
+            ?int $timeoutMs = null,
+            ?int $maxRetries = null,
+            ?int $idleTimeoutMs = null,
+        ): ByteStream {
+            return new ByteStream(
+                401,
+                new ResponseHeaders(['WWW-Authenticate' => STEP_UP_CHALLENGE]),
+                static fn (): ?string => null,
+                function (): void {
+                    $this->closed = true;
+                }
+            );
+        }
+    };
+    $streamed = new TestableApi($streaming, new Configuration('http://api.invalid'), $authenticator);
+    try {
+        $streamed->stream('GET', '/items/7');
+        test()->fail('Expected exception not thrown');
+    } catch (\DomainException $thrown) {
+        expect($thrown)->toBe($failure);
+    }
+    expect($streaming->closed)->toBeTrue();
+})->group('challenge011');
+
+test('the time of the callback does not count against the timeout of the call', function (): void {
+    $server = challengingServer('new', 401, [STEP_UP_CHALLENGE]);
+    $host = $server->url('');
+    $authenticator = new BearerAuthenticator($host, 'old');
+    $authenticator->setChallengeCallback(
+        static function (AuthenticationChallenge $challenge, CallInfo $call) use ($host): Authenticator {
+            $call->sleeper->sleep(600);
+
+            return new BearerAuthenticator($host, 'new');
+        }
+    );
+    $clock = new FakeClock();
+    /** @var \ArrayObject<int, int> $slept */
+    $slept = new \ArrayObject();
+    $options = TransportOptions::builder()->timeout(30_000)->clock($clock)->sleeper(new FakeSleeper($clock, $slept));
+
+    expect(getChallengedItem(attemptApi($server, $options, auth: $authenticator))->statusCode)->toBe(200);
+    expect($slept->getArrayCopy())->toBe([600]);
+    expect($server->hits())->toBe(2);
+})->group('challenge012');
+
+test('credentials of the callback that a 401 refuses later are dropped for the authenticators own', function (): void {
+    $server = challengingServer('new', 401, [STEP_UP_CHALLENGE], <<<'PHP'
+        $token = $hit > 2 ? 'old' : 'new';
+        PHP);
+    $host = $server->url('');
+    $runs = 0;
+    $authenticator = new BearerAuthenticator($host, 'old');
+    $authenticator->setChallengeCallback(static function () use ($host, &$runs): ?Authenticator {
+        return ++$runs === 1 ? new BearerAuthenticator($host, 'new') : null;
+    });
+    $api = attemptApi($server, auth: $authenticator);
+
+    getChallengedItem($api);
+    expect(fn () => getChallengedItem($api))->toThrow(UnauthorizedException::class);
+    expect(getChallengedItem($api)->statusCode)->toBe(200);
+    expect(credentialsSentTo($server, '/items/7'))->toBe(['Bearer old', 'Bearer new', 'Bearer new', 'Bearer old']);
+})->group('challenge013');
+
+test('the callback works on a credential of a security scheme that is sent together with another', function (): void {
+    $server = challengingServer('new', 401, [STEP_UP_CHALLENGE]);
+    $api = new TestableApi(
+        new DefaultApiClient(),
+        new Configuration($server->url('')),
+        null,
+        [
+            'key' => new ApiKeyAuthenticator($server->url(''), 'X-Api-Key', 'k', ApiKeyLocation::HEADER),
+            'token' => answeringWith($server, 'new'),
+        ]
+    );
+    $api->callWithRequirements(['application/json'], [['key', 'token']]);
+
+    expect(sentValues($server, 'Authorization'))->toBe(['Bearer old', 'Bearer new']);
+    expect($server->header('X-Api-Key', 1))->toBe('k');
+})->group('challenge014');
+
+test('the client for the authorization server posts one form over the transport without its default headers', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        recordBody($socket, $head, $hit);
+        match (explode(' ', $head)[1]) {
+            '/ok' => replyJson($socket, 200, '{"interval":2,"id":"a"}'),
+            '/list' => replyJson($socket, 200, '["secret-token"]'),
+            default => replyJson($socket, 503, '{"error":"busy","error_description":"later"}'),
+        };
+        PHP);
+    $authServer = new AuthServerClient(
+        new DefaultApiClient(TransportOptions::builder()->defaultHeader('X-Internal', 'secret')->build())
+    );
+
+    expect($authServer->postForm($server->url('/ok'), ['scope' => 'a b', 'client_id' => 'c&d']))
+        ->toBe(['interval' => 2, 'id' => 'a']);
+    expect(explode(' ', $server->heads()[0])[0])->toBe('POST');
+    expect($server->body())->toBe('client_id=c%26d&scope=a+b');
+    expect($server->header('Content-Type'))->toBe('application/x-www-form-urlencoded');
+    expect($server->header('X-Internal'))->toBeNull();
+
+    try {
+        $authServer->postForm($server->url('/busy'), []);
+        test()->fail('Expected exception not thrown');
+    } catch (OAuth2ServerException $busy) {
+        expect([$busy->statusCode, $busy->errorCode, $busy->description])->toBe([503, 'busy', 'later']);
+    }
+    expect($server->hits())->toBe(2);
+
+    try {
+        $authServer->postForm($server->url('/list'), []);
+        test()->fail('Expected exception not thrown');
+    } catch (\{{invokerPackage}}\Errors\OAuth2TokenException $list) {
+        expect($list->getMessage())->toBe('{{{challenges.notAnObjectMessage}}}');
+    }
+})->group('challenge015');
+
+test('the step up recipe of the README signs the user in again for more authentication and more scopes', function (): void {
+    $wanted = [
+        STEP_UP_CHALLENGE => [['urn:mfa', 300, null]],
+        MORE_SCOPE_CHALLENGE => [[null, null, 'items:read items:write']],
+        'Bearer error="invalid_token"' => [],
+    ];
+    foreach ($wanted as $challenge => $expected) {
+        $server = challengingServer('stronger', $challenge === MORE_SCOPE_CHALLENGE ? 403 : 401, [$challenge]);
+        /** @var \ArrayObject<int, list<string|int|null>> $signIns */
+        $signIns = new \ArrayObject();
+        $client = createStepUpClient(
+            $server->url(''),
+            'weak',
+            static function (?string $acrValues, ?int $maxAge, ?string $scope) use ($signIns): string {
+                $signIns->append([$acrValues, $maxAge, $scope]);
+
+                return 'stronger';
+            }
+        );
+        if ($expected === []) {
+            expect(fn () => $client->request('GET', '/items/7'))->toThrow(UnauthorizedException::class);
+        } else {
+            expect($client->request('GET', '/items/7')->statusCode)->toBe(200);
+            expect(credentialsSentTo($server, '/items/7'))->toBe(['Bearer weak', 'Bearer stronger']);
+        }
+        expect($signIns->getArrayCopy())->toBe($expected);
+    }
+})->group('challenge016');
+
+/**
+ * A server that gives the scripted answers to the polls of the CIBA recipe.
+ */
+function backchannelServer(string ...$pollAnswers): RawServer
+{
+    return challengingServer('approved', 401, [STEP_UP_CHALLENGE], str_replace(
+        'ANSWERS',
+        var_export($pollAnswers, true),
+        <<<'PHP'
+        global $polls;
+        if ($path === '/bc-authorize') {
+            replyJson($socket, 200, '{"auth_req_id":"req-1","expires_in":120,"interval":2}');
+            return;
+        }
+        if ($path === '/token') {
+            $answer = ANSWERS[(int) $polls++];
+            if (str_starts_with($answer, 'token:')) {
+                replyJson($socket, 200, '{"access_token":"' . substr($answer, 6) . '"}');
+            } else {
+                replyJson($socket, 400, '{"error":"' . $answer . '"}');
+            }
+            return;
+        }
+        PHP
+    ));
+}
+
+/** @param \ArrayObject<int, int> $slept the waits of the client */
+function backchannelClient(RawServer $server, \ArrayObject $slept): {{clientClassName}}
+{
+    $authenticator = new BearerAuthenticator($server->url(''), 'old');
+    $authenticator->setChallengeCallback(backchannelSignIn(
+        $server->url(''),
+        $server->url('/bc-authorize'),
+        $server->url('/token'),
+        'my-client',
+        'my-secret',
+        'ada@example.com'
+    ));
+    $clock = new FakeClock();
+
+    return {{clientClassName}}::withAuthenticator(
+        $authenticator,
+        TransportOptions::builder()->clock($clock)->sleeper(new FakeSleeper($clock, $slept))->build()
+    );
+}
+
+test('the CIBA recipe of the README polls at the pace of the server and sends the call with the new token', function (): void {
+    $server = backchannelServer('authorization_pending', 'slow_down', 'token:approved');
+    /** @var \ArrayObject<int, int> $slept */
+    $slept = new \ArrayObject();
+    expect(backchannelClient($server, $slept)->request('GET', '/items/7')->statusCode)->toBe(200);
+
+    expect(formsPostedTo($server, '/bc-authorize'))->toBe([
+        'client_id=my-client&client_secret=my-secret&scope=openid&acr_values=urn%3Amfa'
+        . '&binding_message=Approve+request&login_hint=ada%40example.com',
+    ]);
+    $poll = 'grant_type=urn%3Aopenid%3Aparams%3Agrant-type%3Aciba&client_id=my-client'
+        . '&client_secret=my-secret&auth_req_id=req-1';
+    expect(formsPostedTo($server, '/token'))->toBe([$poll, $poll, $poll]);
+    expect(credentialsSentTo($server, '/items/7'))->toBe(['Bearer old', 'Bearer approved']);
+    expect($slept->getArrayCopy())->toBe([2, 2, 7]);
+})->group('challenge017');
+
+test('the CIBA recipe of the README leaves the error of the API when the user does not answer in time', function (): void {
+    $server = backchannelServer('authorization_pending', 'expired_token', 'access_denied');
+    /** @var \ArrayObject<int, int> $slept */
+    $slept = new \ArrayObject();
+    $client = backchannelClient($server, $slept);
+    expect(fn () => $client->request('GET', '/items/7'))->toThrow(UnauthorizedException::class);
+    expect(formsPostedTo($server, '/token'))->toHaveCount(2);
+
+    try {
+        $client->request('GET', '/items/7');
+        test()->fail('Expected exception not thrown');
+    } catch (OAuth2ServerException $denied) {
+        expect($denied->errorCode)->toBe('access_denied');
+    }
+    expect(credentialsSentTo($server, '/items/7'))->toBe(['Bearer old', 'Bearer old']);
+})->group('challenge018');
+
+test('the string form of a challenge names its scheme and error and nothing else', function (): void {
+    [$challenge] = AuthenticationChallenge::parse(STEP_UP_CHALLENGE);
+
+    expect((string) $challenge)
+        ->toBe('AuthenticationChallenge(scheme=Bearer, error=insufficient_user_authentication)');
+    expect(print_r($challenge, true))->not->toContain('urn:mfa');
+})->group('challenge019');
+
+test('a header that the call hook changed stays when the call is sent with new credentials', function (): void {
+    $server = challengingServer('new', 401, [STEP_UP_CHALLENGE]);
+    /** @var \ArrayObject<int, string> $asked */
+    $asked = new \ArrayObject();
+    $hook = new RecordingCallHook(
+        edit: static fn (array $headers): array => ['Authorization' => 'Bearer hooked'] + $headers
+    );
+    $api = attemptApi($server, hook: $hook, auth: answeringWith($server, 'new', $asked));
+
+    expect(fn () => getChallengedItem($api))->toThrow(UnauthorizedException::class);
+    expect($asked)->toHaveCount(1);
+    expect(credentialsSentTo($server, '/items/7'))->toBe(['Bearer hooked', 'Bearer hooked']);
+})->group('challenge020');
+
+test('new credentials that cannot be read leave the error of the API', function (): void {
+    $server = challengingServer('new', 401, [STEP_UP_CHALLENGE], <<<'PHP'
+        if ($path === '/token') {
+            replyJson($socket, 400, '{"error":"invalid_client"}');
+            return;
+        }
+        PHP);
+    $authenticator = new BearerAuthenticator($server->url(''), 'old');
+    $authenticator->setChallengeCallback(
+        static fn (): Authenticator => new \{{invokerPackage}}\Auth\OAuth\OAuth2ClientCredentialsAuthenticator(
+            $server->url(''),
+            'id',
+            'secret',
+            $server->url('/token'),
+            []
+        )
+    );
+
+    expect(fn () => getChallengedItem(attemptApi($server, auth: $authenticator)))->toThrow(UnauthorizedException::class);
+    expect(credentialsSentTo($server, '/items/7'))->toBe(['Bearer old']);
+    expect(formsPostedTo($server, '/token'))->toHaveCount(1);
+})->group('challenge021');
+{{#phpSupport.digests}}
+
+test('new credentials replace the answer that a Digest authenticator sent up front', function (): void {
+    $server = challengingServer('new', 401, ['Digest realm="items", nonce="n", qop="auth"'], str_replace(
+        'STEP_UP',
+        var_export('WWW-Authenticate: ' . STEP_UP_CHALLENGE, true),
+        <<<'PHP'
+        if (preg_match('/^authorization: digest .*nc=(\d+)/im', $head, $count) === 1) {
+            if ($count[1] === '00000002') {
+                replyJson($socket, 401, '{}', STEP_UP);
+            } else {
+                replyJson($socket, 200, '{}');
+            }
+            return;
+        }
+        PHP
+    ));
+    $host = $server->url('');
+    $authenticator = new DigestAuthenticator($host, 'ada', 'secret');
+    $authenticator->setChallengeCallback(
+        static fn (AuthenticationChallenge $challenge): ?Authenticator => $challenge->error === null
+            ? null
+            : new BearerAuthenticator($host, 'new')
+    );
+    $api = attemptApi($server, auth: $authenticator);
+    getChallengedItem($api);
+    getChallengedItem($api);
+
+    $schemes = array_map(
+        static fn (?string $sent): ?string => str_starts_with((string) $sent, 'Digest') ? 'Digest' : $sent,
+        credentialsSentTo($server, '/items/7')
+    );
+    expect($schemes)->toBe([null, 'Digest', 'Digest', 'Bearer new']);
+})->group('challenge022');
+{{/phpSupport.digests}}

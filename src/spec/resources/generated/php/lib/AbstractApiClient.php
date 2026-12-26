@@ -1348,25 +1348,25 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
-     * What the call that was sent last leaves for its replay after a 401, which is part of the same
+     * What the call that was sent last leaves for its one replay, which is part of the same
      * call (D137, D1061). Read it before anything else is sent through this client.
      *
      * @internal Not part of the public API; the operations use it.
      *
-     * @return \Closure(string, string): array{int|null, int} given the method and the URL, the milliseconds
-     *                                                       (null without a timeout) and the retries that are left;
-     *                                                       it throws when the time is spent
+     * @return \Closure(string, string, float): array{int|null, int} given the method, the URL and the seconds that are
+     *     no part of the call, such as the wait for a person, the milliseconds (null without a timeout) and the
+     *     retries that are left; it throws when the time is spent
      */
     public function callBudget(): \Closure
     {
         $budgetEnd = $this->lastBudgetEnd;
         $retriesLeft = $this->lastRetriesLeft;
 
-        return function (string $method, string $url) use ($budgetEnd, $retriesLeft): array {
+        return function (string $method, string $url, float $leftOut) use ($budgetEnd, $retriesLeft): array {
             if ($budgetEnd === null) {
                 return [null, $retriesLeft];
             }
-            $left = (int) floor(($budgetEnd - $this->monotonic()) * 1000);
+            $left = (int) floor(($budgetEnd + $leftOut - $this->monotonic()) * 1000);
             if ($left <= 0) {
                 throw new NetworkTimeoutException(
                     'API Request timed out: the timeout of the call was spent before the replay after a 401',

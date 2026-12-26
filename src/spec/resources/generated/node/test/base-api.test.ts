@@ -22,6 +22,7 @@ import { NO_AUTH } from "../src/auth/authenticator.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import * as http from "node:http";
 import * as net from "node:net";
+import { inspect } from "node:util";
 import { gunzipSync } from "node:zlib";
 import { ApiException } from "../src/errors/api-exception.js";
 import { ClientException } from "../src/errors/client-exception.js";
@@ -53,6 +54,12 @@ import type { StreamOptions } from "../src/stream-options.js";
 import type { ApiResult } from "../src/api-result.js";
 import { PetApi } from "../src/api/pet-api.js";
 import { StoreApi } from "../src/api/store-api.js";
+import {
+  AuthenticationChallenge,
+  type ChallengeCallback,
+} from "../src/auth/authentication-challenge.js";
+import { AuthServerClient } from "../src/auth/oauth/auth-server-client.js";
+import { Client } from "../src/client.js";
 import { BearerAuthenticator } from "../src/auth/bearer-authenticator.js";
 import { DigestAuthenticator } from "../src/auth/digest-authenticator.js";
 import { ApiKeyAuthenticator } from "../src/auth/api-key-authenticator.js";
@@ -69,6 +76,8 @@ import {
   OpenAPIException,
   NetworkException,
   NetworkTimeoutException,
+  OAuth2ServerException,
+  OAuth2TokenException,
   SerializationException,
 } from "../src/errors/index.js";
 import { chain } from "../src/call-hook.js";
@@ -131,6 +140,12 @@ class TestableApi extends BaseApi {
 
   resolve(schemes: readonly string[]): Authenticator | undefined {
     return this.resolveSchemeAuth(schemes);
+  }
+
+  requirement(
+    groups: ReadonlyArray<readonly string[]>,
+  ): Authenticator | undefined {
+    return this.resolveRequirementAuth(groups);
   }
 
   /* Mirrors the generated convenience methods: a body-returning operation that
@@ -6703,6 +6718,1099 @@ describe("BaseApi request controls", () => {
       expect(values(seen, "Content-Encoding")).toEqual(["x-mine"]);
       expect(seen[0]!.body.toString()).toBe('{"name":"rex"}');
     }
+  });
+});
+
+/* The two recipes of the README, run by the tests of the challenge callback. */
+/** Your own sign-in: it sends the user to the authorization server and returns the new access token. */
+type SignIn = (
+  acrValues: string | null,
+  maxAge: number | null,
+  scope: string | null,
+) => Promise<string>;
+
+function createStepUpClient(
+  host: string,
+  token: string,
+  signIn: SignIn,
+): Client {
+  const authenticator = new BearerAuthenticator(host, token);
+  authenticator.setChallengeCallback(async (challenge) => {
+    const error = challenge.error;
+    // Any other challenge keeps its error.
+    if (
+      error !== "insufficient_user_authentication" &&
+      error !== "insufficient_scope"
+    ) {
+      return null;
+    }
+    const newToken = await signIn(
+      challenge.acrValues,
+      challenge.maxAge,
+      challenge.scope,
+    );
+    return new BearerAuthenticator(host, newToken);
+  });
+  return new Client(authenticator);
+}
+
+function backchannelSignIn(
+  host: string,
+  backchannelUrl: string,
+  tokenUrl: string,
+  clientId: string,
+  clientSecret: string,
+  loginHint: string,
+): ChallengeCallback {
+  return async (challenge, call, authServer) => {
+    // Any other challenge keeps its error.
+    if (challenge.error !== "insufficient_user_authentication") {
+      return null;
+    }
+
+    // Ask the authorization server to contact the user.
+    const request: Record<string, string> = {
+      client_id: clientId,
+      client_secret: clientSecret,
+      login_hint: loginHint,
+      scope: "openid",
+      binding_message: `Approve ${call.operationId}`,
+    };
+    if (challenge.acrValues !== null) {
+      request.acr_values = challenge.acrValues;
+    }
+    const started = await authServer.postForm(backchannelUrl, request);
+
+    // Poll the token endpoint until the user has answered.
+    const poll = {
+      grant_type: "urn:openid:params:grant-type:ciba",
+      auth_req_id: String(started.auth_req_id),
+      client_id: clientId,
+      client_secret: clientSecret,
+    };
+    let interval = typeof started.interval === "number" ? started.interval : 5;
+    while (true) {
+      await call.clock.sleep(interval * 1000);
+      try {
+        const token = await authServer.postForm(tokenUrl, poll);
+        return new BearerAuthenticator(host, String(token.access_token));
+      } catch (refusal) {
+        const code =
+          refusal instanceof OAuth2ServerException ? refusal.code : null;
+        if (code === "slow_down") {
+          // The server asks for five more seconds between two polls.
+          interval += 5;
+        } else if (code === "expired_token") {
+          // The user did not answer in time, so the caller gets the error of the API.
+          return null;
+        } else if (code !== "authorization_pending") {
+          // Any other refusal, such as access_denied, reaches the caller.
+          throw refusal;
+        }
+      }
+    }
+  };
+}
+
+/** A request the local server received. */
+interface ReceivedRequest {
+  readonly method: string;
+  readonly path: string;
+  readonly authorization: string | undefined;
+  readonly body: string;
+  readonly headers: http.IncomingHttpHeaders;
+}
+
+/** An answer of the local server, with the lines of its `WWW-Authenticate` header. */
+interface Reply {
+  readonly status: number;
+  readonly body: string;
+  readonly challenges?: readonly string[];
+}
+
+/** An API and an authorization server under a path of the shared server; a function answers each request. */
+class ChallengingServer {
+  readonly requests: ReceivedRequest[] = [];
+
+  constructor(
+    readonly url: string,
+    private readonly answers: (received: ReceivedRequest) => Reply,
+  ) {}
+
+  /** Answers a request whose target is `path` once the path of this server is left out. */
+  handle(
+    path: string,
+    request: http.IncomingMessage,
+    response: http.ServerResponse,
+  ): void {
+    const chunks: Buffer[] = [];
+    request.on("data", (chunk: Buffer) => chunks.push(chunk));
+    request.on("end", () => {
+      const received: ReceivedRequest = {
+        method: request.method!,
+        path,
+        authorization: request.headers.authorization,
+        body: Buffer.concat(chunks).toString(),
+        headers: request.headers,
+      };
+      this.requests.push(received);
+      const { status, body, challenges = [] } = this.answers(received);
+      response.writeHead(status, {
+        "Content-Type": "application/json",
+        ...(challenges.length > 0
+          ? { "WWW-Authenticate": [...challenges] }
+          : {}),
+      });
+      response.end(body);
+    });
+  }
+
+  /** The credentials of the requests to a path, in the order they arrived. */
+  sent(path: string): Array<string | undefined> {
+    return this.requests
+      .filter((received) => received.path === path)
+      .map((received) => received.authorization);
+  }
+
+  /** The form bodies posted to a path, in the order they arrived. */
+  forms(path: string): string[] {
+    return this.requests
+      .filter((received) => received.path === path)
+      .map((received) => received.body);
+  }
+}
+
+describe("BaseApi challenge callback", () => {
+  const STEP_UP =
+    'Bearer error="insufficient_user_authentication", acr_values="urn:mfa", max_age="300"';
+  const MORE_SCOPE =
+    'Bearer error="insufficient_scope", scope="items:read items:write"';
+  const opened: Array<{ close(): Promise<void> }> = [];
+  /* One HTTP server for these tests. Each test mounts its own under a path of the server, so no
+   * test opens a port or gives one back. */
+  const mounts = new Map<string, ChallengingServer>();
+  let shared: http.Server;
+  let runs = 0;
+
+  beforeAll(async () => {
+    shared = http.createServer((request, response) => {
+      const [, name, path] = /^\/([^/]*)(.*)$/.exec(request.url!)!;
+      mounts.get(name!)!.handle(path!, request, response);
+    });
+    await new Promise<void>((resolve) =>
+      shared.listen(0, "127.0.0.1", resolve),
+    );
+  });
+
+  afterAll(async () => {
+    shared.closeAllConnections();
+    await new Promise<void>((resolve) => shared.close(() => resolve()));
+  });
+
+  beforeEach(() => {
+    runs = 0;
+  });
+
+  afterEach(async () => {
+    for (const resource of opened.splice(0)) {
+      await resource.close();
+    }
+  });
+
+  function serving(
+    answers: (received: ReceivedRequest) => Reply,
+  ): ChallengingServer {
+    const name = `mount-${mounts.size + 1}`;
+    const { port } = shared.address() as net.AddressInfo;
+    const server = new ChallengingServer(
+      `http://127.0.0.1:${port}/${name}`,
+      answers,
+    );
+    mounts.set(name, server);
+    return server;
+  }
+
+  /** A transport that never waits; its clock is moved by hand. */
+  function transport(
+    clock = new FakeClock(),
+    builder = TransportOptions.builder(),
+  ): DefaultApiClient {
+    const client = new DefaultApiClient(builder.build(), clock);
+    opened.push(client);
+    return client;
+  }
+
+  /** Accepts one token and refuses every other one with a challenge. */
+  function accepting(
+    received: ReceivedRequest,
+    token: string,
+    status: number,
+    ...challenges: string[]
+  ): Reply {
+    return received.authorization === `Bearer ${token}`
+      ? { status: 200, body: '{"ok":true}' }
+      : { status, body: "{}", challenges };
+  }
+
+  function answering(
+    host: string,
+    newToken: string | null,
+  ): BearerAuthenticator {
+    const authenticator = new BearerAuthenticator(host, "old");
+    authenticator.setChallengeCallback(() => {
+      runs++;
+      return newToken === null ? null : new BearerAuthenticator(host, newToken);
+    });
+    return authenticator;
+  }
+
+  function apiOf(
+    server: ChallengingServer,
+    authenticator: Authenticator,
+    client = transport(),
+    hook?: CallHook,
+  ): TestableApi {
+    return new TestableApi(
+      client,
+      new Configuration({ baseUrl: server.url, callHook: hook }),
+      authenticator,
+    );
+  }
+
+  function get(
+    api: TestableApi,
+    options?: RequestOptions,
+    auth?: Authenticator,
+  ): Promise<ApiResult<unknown>> {
+    return api.callForResult(
+      "GET",
+      "/items/7",
+      {},
+      {},
+      null,
+      ["application/json"],
+      "application/json",
+      (json) => json,
+      auth,
+      options,
+      "echo_operation",
+      "/items/{id}",
+    );
+  }
+
+  function stream(api: TestableApi): Promise<ApiResult<ByteStream>> {
+    return api.streamed([
+      "GET",
+      "/items/7",
+      {},
+      {},
+      null,
+      ["*/*"],
+      "application/json",
+    ]);
+  }
+
+  async function failureOf(work: Promise<unknown>): Promise<unknown> {
+    return work.then(
+      () => undefined,
+      (error: unknown) => error,
+    );
+  }
+
+  // bhv: challenge001
+  test("a challenge header is read the same way by every SDK and a malformed one never fails", () => {
+    const cases: Array<readonly [string, string]> = [
+      [
+        'Bearer error="insufficient_user_authentication", error_description="Sign in again", acr_values="urn:mfa urn:hardware", max_age="300"',
+        "Bearer|-|insufficient_user_authentication|Sign in again|-|urn:mfa urn:hardware|300",
+      ],
+      [
+        'Bearer realm="orders", error="insufficient_scope", scope="orders:read orders:write"',
+        "Bearer|orders|insufficient_scope|-|orders:read orders:write|-|-",
+      ],
+      [
+        "Bearer realm=orders, error=invalid_token, max_age=60",
+        "Bearer|orders|invalid_token|-|-|-|60",
+      ],
+      [
+        'bEaReR ERROR="insufficient_scope", Scope="a"',
+        "bEaReR|-|insufficient_scope|-|a|-|-",
+      ],
+      [
+        'Basic realm="files", Bearer error="insufficient_scope", scope="a"',
+        "Basic|files|-|-|-|-|-;Bearer|-|insufficient_scope|-|a|-|-",
+      ],
+      [
+        'Negotiate, Basic realm="files"',
+        "Negotiate|-|-|-|-|-|-;Basic|files|-|-|-|-|-",
+      ],
+      [
+        'Negotiate YIIB/a+b==, Bearer error="invalid_token"',
+        "Negotiate|-|-|-|-|-|-;Bearer|-|invalid_token|-|-|-|-",
+      ],
+      [
+        'Bearer realm="a \\"quoted\\" name, with a comma", error="invalid_token"',
+        'Bearer|a "quoted" name, with a comma|invalid_token|-|-|-|-',
+      ],
+      [
+        'Bearer realm = "spaced" ,, error = invalid_token',
+        "Bearer|spaced|invalid_token|-|-|-|-",
+      ],
+      [
+        'Bearer realm="no commas" error="invalid_token" scope="a b"',
+        "Bearer|no commas|invalid_token|-|a b|-|-",
+      ],
+      ['Bearer error="first", error="second"', "Bearer|-|first|-|-|-|-"],
+      ['Bearer error="", scope="a"', "Bearer|-||-|a|-|-"],
+      ['Bearer max_age="soon"', "Bearer|-|-|-|-|-|-"],
+      ['Bearer max_age="-1"', "Bearer|-|-|-|-|-|-"],
+      ['Bearer max_age="4000000000"', "Bearer|-|-|-|-|-|-"],
+      [
+        'Bearer error="never closed, scope=a',
+        "Bearer|-|never closed, scope=a|-|-|-|-",
+      ],
+      [
+        'Bearer error="ends with a backslash\\',
+        "Bearer|-|ends with a backslash\\|-|-|-|-",
+      ],
+      ['Bearer @ error="invalid_token"', "Bearer|-|invalid_token|-|-|-|-"],
+      ['error="no scheme", Bearer scope="a"', "Bearer|-|-|-|a|-|-"],
+      ['="stray", Bearer scope="a"', "Bearer|-|-|-|a|-|-"],
+      ["Bearer", "Bearer|-|-|-|-|-|-"],
+      [" , ,", ""],
+      ["", ""],
+    ];
+    for (const [header, expected] of cases) {
+      const read = AuthenticationChallenge.parse(header).map((challenge) => {
+        expect(challenge.rawHeader).toBe(header);
+        expect(challenge.parameters.error ?? null).toBe(challenge.error);
+        return [
+          challenge.scheme,
+          challenge.realm,
+          challenge.error,
+          challenge.errorDescription,
+          challenge.scope,
+          challenge.acrValues,
+          challenge.maxAge,
+        ]
+          .map((value) => value ?? "-")
+          .join("|");
+      });
+      expect([header, read.join(";")]).toEqual([header, expected]);
+    }
+  });
+
+  // bhv: challenge002
+  test("new credentials from the callback are sent once more and kept for later calls", async () => {
+    const server = serving((received) =>
+      accepting(received, "new", 401, 'Basic realm="items"', STEP_UP),
+    );
+    const authenticator = new BearerAuthenticator(server.url, "old");
+    const asked: string[] = [];
+    authenticator.setChallengeCallback(async (challenge, call) => {
+      asked.push(
+        [
+          challenge.scheme,
+          challenge.error,
+          challenge.acrValues,
+          challenge.maxAge,
+          call.operationId,
+          call.method,
+          call.urlTemplate,
+          call.url,
+        ].join(" "),
+      );
+      return new BearerAuthenticator(server.url, "new");
+    });
+    const api = apiOf(server, authenticator);
+
+    expect((await get(api)).statusCode).toBe(200);
+    expect((await get(api)).statusCode).toBe(200);
+
+    expect(server.sent("/items/7")).toEqual([
+      "Bearer old",
+      "Bearer new",
+      "Bearer new",
+    ]);
+    expect(asked).toEqual([
+      `Bearer insufficient_user_authentication urn:mfa 300 echo_operation GET /items/{id} ${server.url}/items/7`,
+    ]);
+  });
+
+  // bhv: challenge002
+  test("a header of the refused credentials that the new ones do not have is not sent again", async () => {
+    const server = serving((received) =>
+      accepting(received, "new", 401, STEP_UP),
+    );
+    const key = new ApiKeyAuthenticator(
+      server.url,
+      "X-Api-Key",
+      "k",
+      ApiKeyLocation.HEADER,
+    );
+    key.setChallengeCallback(() => new BearerAuthenticator(server.url, "new"));
+    await get(apiOf(server, key));
+    expect(server.requests.map(({ headers }) => headers["x-api-key"])).toEqual([
+      "k",
+      undefined,
+    ]);
+    expect(server.sent("/items/7")).toEqual([undefined, "Bearer new"]);
+  });
+
+  // bhv: challenge003
+  test("a callback that gives nothing leaves the error and sends nothing more", async () => {
+    const server = serving((received) =>
+      accepting(received, "new", 401, STEP_UP),
+    );
+    const refused = await failureOf(
+      get(apiOf(server, answering(server.url, null))),
+    );
+    expect((refused as Error).constructor).toBe(UnauthorizedException);
+    expect(
+      (refused as ApiException).responseHeaders?.getAll("www-authenticate"),
+    ).toEqual([STEP_UP]);
+    expect(runs).toBe(1);
+    expect(server.requests).toHaveLength(1);
+  });
+
+  // bhv: challenge004
+  test("without a callback a challenge is the error it was before", async () => {
+    const server = serving((received) =>
+      accepting(received, "new", 403, MORE_SCOPE),
+    );
+    const refused = await failureOf(
+      get(apiOf(server, new BearerAuthenticator(server.url, "old"))),
+    );
+    expect((refused as Error).constructor).toBe(ForbiddenException);
+    expect(
+      (refused as ApiException).responseHeaders?.getAll("www-authenticate"),
+    ).toEqual([MORE_SCOPE]);
+    expect(server.requests).toHaveLength(1);
+  });
+
+  // bhv: challenge005
+  test("a second refusal is reported and the callback is not asked again", async () => {
+    const server = serving((received) =>
+      accepting(received, "other", 401, STEP_UP),
+    );
+    const refused = await failureOf(
+      get(apiOf(server, answering(server.url, "new"))),
+    );
+    expect((refused as Error).constructor).toBe(UnauthorizedException);
+    expect(runs).toBe(1);
+    expect(server.sent("/items/7")).toEqual(["Bearer old", "Bearer new"]);
+  });
+
+  // bhv: challenge006
+  test("a body that can be sent only once is not sent again and the callback is not asked", async () => {
+    const server = serving((received) =>
+      accepting(received, "new", 401, STEP_UP),
+    );
+    const body = BodySource.once(new Blob([Uint8Array.of(1, 2, 3)]).stream());
+    const refused = await failureOf(
+      apiOf(server, answering(server.url, "new")).callForResult(
+        "POST",
+        "/items",
+        {},
+        {},
+        body,
+        ["application/json"],
+        "application/octet-stream",
+        null,
+      ),
+    );
+    expect((refused as Error).constructor).toBe(UnauthorizedException);
+    expect(runs).toBe(0);
+    expect(server.requests).toHaveLength(1);
+  });
+
+  // bhv: challenge006
+  test("a call that carries its own Authorization header is left alone", async () => {
+    const server = serving((received) =>
+      accepting(received, "new", 401, STEP_UP),
+    );
+    const api = apiOf(server, answering(server.url, "new"));
+    const refused = await failureOf(
+      get(api, { headers: { authorization: "Bearer mine" } }),
+    );
+    expect((refused as Error).constructor).toBe(UnauthorizedException);
+    expect(runs).toBe(0);
+    expect(server.sent("/items/7")).toEqual(["Bearer mine"]);
+  });
+
+  interface Gathering {
+    readonly server: ChallengingServer;
+    readonly authenticator: BearerAuthenticator;
+  }
+
+  /** An authenticator whose callback gives its answer once `calls` calls have been refused. */
+  function gathering(calls: number): Gathering {
+    let refusals = 0;
+    let release: () => void;
+    const refused = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const server = serving((received) => {
+      const reply = accepting(received, "new", 401, STEP_UP);
+      if (reply.status === 401 && ++refusals === calls) {
+        release();
+      }
+      return reply;
+    });
+    const authenticator = new BearerAuthenticator(server.url, "old");
+    authenticator.setChallengeCallback(async () => {
+      /* Every call has been sent with the old token before the first answer is given. */
+      await refused;
+      runs++;
+      return new BearerAuthenticator(server.url, "new");
+    });
+    return { server, authenticator };
+  }
+
+  // bhv: challenge007
+  test("concurrent calls that meet one challenge run the callback once and share its answer", async () => {
+    const calls = 8;
+    const { server, authenticator } = gathering(calls);
+    const api = apiOf(server, authenticator);
+    const results = await Promise.all(
+      Array.from({ length: calls }, () => get(api)),
+    );
+    expect(results.map((result) => result.statusCode)).toEqual(
+      Array(calls).fill(200),
+    );
+    expect(runs).toBe(1);
+    expect(server.requests).toHaveLength(2 * calls);
+  });
+
+  // bhv: challenge007
+  test("a call that is cancelled while it waits for the callback stops alone", async () => {
+    /* One call starts the run and one waits for it; either may be the one that is cancelled. */
+    for (const cancelled of [0, 1]) {
+      runs = 0;
+      const { server, authenticator } = gathering(3);
+      const api = apiOf(server, authenticator);
+      const cancellation = new AbortController();
+      const reason = new Error("the caller gave up");
+      const calls = [0, 1].map((index) =>
+        get(api, index === cancelled ? { signal: cancellation.signal } : {}),
+      );
+      const stopped = failureOf(calls[cancelled]!);
+      while (server.requests.length < 2) {
+        await new Promise((resolve) => setImmediate(resolve));
+      }
+      cancellation.abort(reason);
+      expect(await stopped).toBe(reason);
+      expect(runs).toBe(0);
+
+      expect(
+        (await Promise.all([calls[1 - cancelled]!, get(api)])).map(
+          (result) => result.statusCode,
+        ),
+      ).toEqual([200, 200]);
+      expect(runs).toBe(1);
+      expect(server.requests).toHaveLength(5);
+    }
+  });
+
+  // bhv: challenge007
+  test("a cancelled run is no outcome and a failed one is shared", async () => {
+    for (const { name, expected } of [
+      { name: "AbortError", expected: 2 },
+      { name: "Error", expected: 1 },
+    ]) {
+      runs = 0;
+      const { server, authenticator } = gathering(2);
+      const failure = Object.assign(new Error("stopped"), { name });
+      authenticator.setChallengeCallback(async () => {
+        runs++;
+        while (server.requests.length < 2) {
+          await new Promise((resolve) => setImmediate(resolve));
+        }
+        throw failure;
+      });
+      const api = apiOf(server, authenticator);
+      expect(
+        await Promise.all([failureOf(get(api)), failureOf(get(api))]),
+      ).toEqual([failure, failure]);
+      expect(runs).toBe(expected);
+      expect(server.requests).toHaveLength(2);
+    }
+  });
+
+  // bhv: challenge008
+  test("a 403 challenge is answered and a refusal without a challenge is not", async () => {
+    const challenged = serving((received) =>
+      accepting(received, "new", 403, MORE_SCOPE),
+    );
+    expect(
+      (await get(apiOf(challenged, answering(challenged.url, "new"))))
+        .statusCode,
+    ).toBe(200);
+    expect(runs).toBe(1);
+    for (const status of [401, 403]) {
+      const server = serving((received) => accepting(received, "new", status));
+      expect(
+        await failureOf(get(apiOf(server, answering(server.url, "new")))),
+      ).toBeInstanceOf(ClientException);
+      expect(server.requests).toHaveLength(1);
+    }
+    expect(runs).toBe(1);
+  });
+
+  // bhv: challenge009
+  test("the callback is asked before a token is renewed and the token is renewed when it gives nothing", async () => {
+    let issued = 0;
+    const server = serving((received) =>
+      received.path === "/token"
+        ? { status: 200, body: `{"access_token":"t${++issued}"}` }
+        : accepting(received, "t2", 401, 'Bearer error="invalid_token"'),
+    );
+    const authenticator = new OAuth2ClientCredentialsAuthenticator(
+      server.url,
+      "id",
+      "secret",
+      `${server.url}/token`,
+      [],
+    );
+    const asked: string[] = [];
+    authenticator.setChallengeCallback((challenge) => {
+      asked.push(`${challenge.error} ${issued}`);
+      return null;
+    });
+    const client = transport();
+    authenticator.setApiClient(client);
+    expect((await get(apiOf(server, authenticator, client))).statusCode).toBe(
+      200,
+    );
+    expect(asked).toEqual(["invalid_token 1"]);
+    expect(server.sent("/items/7")).toEqual(["Bearer t1", "Bearer t2"]);
+  });
+
+  // bhv: challenge009
+  test("a view for the scopes of an operation shares the callback and given credentials get the transport", async () => {
+    const server = serving((received) =>
+      received.path === "/token"
+        ? { status: 200, body: '{"access_token":"t"}' }
+        : received.path === "/stronger"
+          ? { status: 200, body: '{"access_token":"new"}' }
+          : accepting(received, "new", 403, MORE_SCOPE),
+    );
+    const authenticator = new OAuth2ClientCredentialsAuthenticator(
+      server.url,
+      "id",
+      "secret",
+      `${server.url}/token`,
+      [],
+    );
+    const client = transport();
+    authenticator.setApiClient(client);
+    const view = authenticator.withScopes(["items:read"]);
+    view.setChallengeCallback(() => {
+      runs++;
+      return new OAuth2ClientCredentialsAuthenticator(
+        server.url,
+        "id",
+        "secret",
+        `${server.url}/stronger`,
+        [],
+      );
+    });
+    const api = apiOf(server, authenticator, client);
+    await get(api, undefined, view);
+    await get(api);
+    expect(runs).toBe(1);
+    expect(server.sent("/items/7")).toEqual([
+      "Bearer t",
+      "Bearer new",
+      "Bearer new",
+    ]);
+  });
+
+  // bhv: challenge010
+  test("a streamed call is answered like a buffered one", async () => {
+    const server = serving((received) =>
+      accepting(received, "new", 401, STEP_UP),
+    );
+    const { data } = await stream(apiOf(server, answering(server.url, "new")));
+    const chunks: Uint8Array[] = [];
+    for await (const chunk of data!) {
+      chunks.push(chunk);
+    }
+    expect(Buffer.concat(chunks).toString()).toBe('{"ok":true}');
+    expect(runs).toBe(1);
+    expect(server.sent("/items/7")).toEqual(["Bearer old", "Bearer new"]);
+  });
+
+  // bhv: challenge011
+  test("an error of the callback ends the call and reaches the caller", async () => {
+    const server = serving((received) =>
+      accepting(received, "new", 401, STEP_UP),
+    );
+    const authenticator = new BearerAuthenticator(server.url, "old");
+    const failure = new Error("the user said no");
+    authenticator.setChallengeCallback(() => {
+      throw failure;
+    });
+    expect(await failureOf(get(apiOf(server, authenticator)))).toBe(failure);
+    expect(server.requests).toHaveLength(1);
+
+    /* A streamed call closes the refused response, which nobody else can. */
+    let closed = 0;
+    const streaming: ApiClient = {
+      sendRequest: () => Promise.reject(new Error("the call is a stream")),
+      sendStreaming: async () =>
+        new ApiStreamResponse(
+          401,
+          new ResponseHeaders({ "www-authenticate": STEP_UP }),
+          new ReadableStream<Uint8Array>({ cancel: () => void closed++ }),
+        ),
+    };
+    const streamed = new TestableApi(
+      streaming,
+      new Configuration({ baseUrl: server.url }),
+      authenticator,
+    );
+    expect(await failureOf(stream(streamed))).toBe(failure);
+    expect(closed).toBe(1);
+  });
+
+  // bhv: challenge012
+  test("the time of the callback does not count against the timeout of the call", async () => {
+    const server = serving((received) =>
+      accepting(received, "new", 401, STEP_UP),
+    );
+    const authenticator = new BearerAuthenticator(server.url, "old");
+    authenticator.setChallengeCallback(async (_challenge, call) => {
+      await call.clock.sleep(10 * 60_000);
+      return new BearerAuthenticator(server.url, "new");
+    });
+    expect(
+      (await get(apiOf(server, authenticator), { timeout: 30_000 })).statusCode,
+    ).toBe(200);
+    expect(server.requests).toHaveLength(2);
+  });
+
+  // bhv: challenge013
+  test("credentials of the callback that a 401 refuses later are dropped for the authenticators own", async () => {
+    let accepted = "new";
+    const server = serving((received) =>
+      accepting(received, accepted, 401, STEP_UP),
+    );
+    const authenticator = new BearerAuthenticator(server.url, "old");
+    authenticator.setChallengeCallback(() =>
+      ++runs === 1 ? new BearerAuthenticator(server.url, "new") : null,
+    );
+    const api = apiOf(server, authenticator);
+    await get(api);
+    accepted = "old";
+    expect(((await failureOf(get(api))) as Error).constructor).toBe(
+      UnauthorizedException,
+    );
+    expect((await get(api)).statusCode).toBe(200);
+    expect(server.sent("/items/7")).toEqual([
+      "Bearer old",
+      "Bearer new",
+      "Bearer new",
+      "Bearer old",
+    ]);
+  });
+
+  // bhv: challenge014
+  test("the callback works on a credential of a security scheme that is sent together with another", async () => {
+    const server = serving((received) =>
+      accepting(received, "new", 401, STEP_UP),
+    );
+    const key = new ApiKeyAuthenticator(
+      server.url,
+      "X-Api-Key",
+      "k",
+      ApiKeyLocation.HEADER,
+    );
+    const api = new TestableApi(
+      transport(),
+      new Configuration({ baseUrl: server.url }),
+      null,
+      {
+        key,
+        token: answering(server.url, "new"),
+      },
+    );
+    expect(
+      (await get(api, undefined, api.requirement([["key", "token"]])))
+        .statusCode,
+    ).toBe(200);
+    expect(server.sent("/items/7")).toEqual(["Bearer old", "Bearer new"]);
+    expect(server.requests[1]!.headers["x-api-key"]).toBe("k");
+  });
+
+  // bhv: challenge015
+  test("the client for the authorization server posts one form over the transport without its default headers", async () => {
+    const server = serving(({ path }) =>
+      path === "/ok"
+        ? { status: 200, body: '{"interval":2,"id":"a"}' }
+        : path === "/list"
+          ? { status: 200, body: '["secret-token"]' }
+          : {
+              status: 503,
+              body: '{"error":"busy","error_description":"later"}',
+            },
+    );
+    const authServer = new AuthServerClient(
+      transport(
+        undefined,
+        TransportOptions.builder().defaultHeaders({ "X-Internal": "secret" }),
+      ),
+    );
+
+    expect(
+      await authServer.postForm(`${server.url}/ok`, {
+        scope: "a b",
+        client_id: "c&d",
+      }),
+    ).toEqual({ interval: 2, id: "a" });
+    const sent = server.requests[0]!;
+    expect(sent.method).toBe("POST");
+    expect(sent.body).toBe("client_id=c%26d&scope=a+b");
+    expect(sent.headers["content-type"]).toBe(
+      "application/x-www-form-urlencoded",
+    );
+    expect(sent.headers["x-internal"]).toBeUndefined();
+
+    const busy = (await failureOf(
+      authServer.postForm(`${server.url}/busy`, {}),
+    )) as OAuth2ServerException;
+    expect(busy.constructor).toBe(OAuth2ServerException);
+    expect([busy.statusCode, busy.code, busy.description]).toEqual([
+      503,
+      "busy",
+      "later",
+    ]);
+    expect(server.requests).toHaveLength(2);
+
+    const list = (await failureOf(
+      authServer.postForm(`${server.url}/list`, {}),
+    )) as Error;
+    expect(list.constructor).toBe(OAuth2TokenException);
+    expect(list.message).toBe(
+      "The authorization server did not answer with a JSON object",
+    );
+  });
+
+  // bhv: challenge016
+  test("the step up recipe of the README signs the user in again for more authentication and more scopes", async () => {
+    for (const challenge of [
+      STEP_UP,
+      MORE_SCOPE,
+      'Bearer error="invalid_token"',
+    ]) {
+      const status = challenge === MORE_SCOPE ? 403 : 401;
+      const server = serving((received) =>
+        accepting(received, "stronger", status, challenge),
+      );
+      const signIns: unknown[] = [];
+      const client = createStepUpClient(
+        server.url,
+        "weak",
+        async (...asked) => {
+          signIns.push(asked);
+          return "stronger";
+        },
+      );
+      opened.push(client);
+      if (challenge.includes("invalid_token")) {
+        expect(
+          ((await failureOf(client.request("GET", "/items/7"))) as Error)
+            .constructor,
+        ).toBe(UnauthorizedException);
+        expect(signIns).toEqual([]);
+        continue;
+      }
+      expect((await client.request("GET", "/items/7")).statusCode).toBe(200);
+      expect(signIns).toEqual([
+        status === 403
+          ? [null, null, "items:read items:write"]
+          : ["urn:mfa", 300, null],
+      ]);
+      expect(server.sent("/items/7")).toEqual([
+        "Bearer weak",
+        "Bearer stronger",
+      ]);
+    }
+  });
+
+  /** Runs the CIBA recipe against a server that gives the scripted answers to the polls. */
+  function backchannelServer(...pollAnswers: string[]): ChallengingServer {
+    let polls = 0;
+    return serving((received) => {
+      if (received.path === "/bc-authorize") {
+        return {
+          status: 200,
+          body: '{"auth_req_id":"req-1","expires_in":120,"interval":2}',
+        };
+      }
+      if (received.path === "/token") {
+        const answer = pollAnswers[polls++]!;
+        return answer.startsWith("token:")
+          ? { status: 200, body: `{"access_token":"${answer.slice(6)}"}` }
+          : { status: 400, body: `{"error":"${answer}"}` };
+      }
+      return accepting(received, "approved", 401, STEP_UP);
+    });
+  }
+
+  function backchannelClient(
+    server: ChallengingServer,
+    clock: FakeClock,
+  ): Client {
+    const authenticator = new BearerAuthenticator(server.url, "old");
+    authenticator.setChallengeCallback(
+      backchannelSignIn(
+        server.url,
+        `${server.url}/bc-authorize`,
+        `${server.url}/token`,
+        "my-client",
+        "my-secret",
+        "ada@example.com",
+      ),
+    );
+    const client = new Client(authenticator, undefined, { clock });
+    opened.push(client);
+    return client;
+  }
+
+  // bhv: challenge017
+  test("the CIBA recipe of the README polls at the pace of the server and sends the call with the new token", async () => {
+    const clock = new FakeClock();
+    const server = backchannelServer(
+      "authorization_pending",
+      "slow_down",
+      "token:approved",
+    );
+    expect(
+      (await backchannelClient(server, clock).request("GET", "/items/7"))
+        .statusCode,
+    ).toBe(200);
+
+    expect(server.forms("/bc-authorize")).toEqual([
+      "client_id=my-client&client_secret=my-secret&scope=openid&acr_values=urn%3Amfa" +
+        "&binding_message=Approve+request&login_hint=ada%40example.com",
+    ]);
+    const poll =
+      "grant_type=urn%3Aopenid%3Aparams%3Agrant-type%3Aciba&client_id=my-client" +
+      "&client_secret=my-secret&auth_req_id=req-1";
+    expect(server.forms("/token")).toEqual([poll, poll, poll]);
+    expect(server.sent("/items/7")).toEqual(["Bearer old", "Bearer approved"]);
+    expect(clock.monotonic()).toBe((2 + 2 + 7) * 1000);
+  });
+
+  // bhv: challenge018
+  test("the CIBA recipe of the README leaves the error of the API when the user does not answer in time", async () => {
+    const server = backchannelServer(
+      "authorization_pending",
+      "expired_token",
+      "access_denied",
+    );
+    const client = backchannelClient(server, new FakeClock());
+    expect(
+      ((await failureOf(client.request("GET", "/items/7"))) as Error)
+        .constructor,
+    ).toBe(UnauthorizedException);
+    expect(server.forms("/token")).toHaveLength(2);
+
+    const denied = (await failureOf(
+      client.request("GET", "/items/7"),
+    )) as OAuth2ServerException;
+    expect(denied.constructor).toBe(OAuth2ServerException);
+    expect(denied.code).toBe("access_denied");
+    expect(server.sent("/items/7")).toEqual(["Bearer old", "Bearer old"]);
+  });
+
+  // bhv: challenge020
+  test("a header that the call hook changed stays when the call is sent with new credentials", async () => {
+    const server = serving((received) =>
+      accepting(received, "new", 401, STEP_UP),
+    );
+    const hook: CallHook = {
+      start: (_info, headers) => {
+        headers["Authorization"] = "Bearer hooked";
+      },
+    };
+    const refused = await failureOf(
+      get(apiOf(server, answering(server.url, "new"), transport(), hook)),
+    );
+    expect((refused as Error).constructor).toBe(UnauthorizedException);
+    expect(runs).toBe(1);
+    expect(server.sent("/items/7")).toEqual(["Bearer hooked", "Bearer hooked"]);
+  });
+
+  // bhv: challenge021
+  test("new credentials that cannot be read leave the error of the API", async () => {
+    const server = serving((received) =>
+      received.path === "/token"
+        ? { status: 400, body: '{"error":"invalid_client"}' }
+        : accepting(received, "new", 401, STEP_UP),
+    );
+    const authenticator = new BearerAuthenticator(server.url, "old");
+    authenticator.setChallengeCallback(
+      () =>
+        new OAuth2ClientCredentialsAuthenticator(
+          server.url,
+          "id",
+          "secret",
+          `${server.url}/token`,
+          [],
+        ),
+    );
+    expect(
+      ((await failureOf(get(apiOf(server, authenticator)))) as Error)
+        .constructor,
+    ).toBe(UnauthorizedException);
+    expect(server.sent("/items/7")).toEqual(["Bearer old"]);
+    expect(server.forms("/token")).toHaveLength(1);
+  });
+
+  // bhv: challenge022
+  test("new credentials replace the answer that a Digest authenticator sent up front", async () => {
+    const server = serving((received) => {
+      const sent = received.authorization ?? "";
+      if (sent.startsWith("Digest")) {
+        return sent.includes("nc=00000002")
+          ? { status: 401, body: "{}", challenges: [STEP_UP] }
+          : { status: 200, body: "{}" };
+      }
+      return accepting(
+        received,
+        "new",
+        401,
+        'Digest realm="items", nonce="n", qop="auth"',
+      );
+    });
+    const authenticator = new DigestAuthenticator(server.url, "ada", "secret");
+    authenticator.setChallengeCallback((challenge) =>
+      challenge.error === null
+        ? null
+        : new BearerAuthenticator(server.url, "new"),
+    );
+    const api = apiOf(server, authenticator);
+    await get(api);
+    await get(api);
+    expect(
+      server
+        .sent("/items/7")
+        .map((sent) => (sent?.startsWith("Digest") ? "Digest" : sent)),
+    ).toEqual([undefined, "Digest", "Digest", "Bearer new"]);
+  });
+
+  // bhv: challenge019
+  test("the string form of a challenge names its scheme and error and nothing else", () => {
+    const challenge = AuthenticationChallenge.parse(STEP_UP)[0]!;
+    const text =
+      "AuthenticationChallenge(scheme=Bearer, error=insufficient_user_authentication)";
+    expect(String(challenge)).toBe(text);
+    expect(inspect(challenge)).toBe(text);
+    expect(JSON.stringify(challenge)).toBe(
+      '{"scheme":"Bearer","error":"insufficient_user_authentication"}',
+    );
   });
 });
 

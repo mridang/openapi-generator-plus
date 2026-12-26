@@ -1654,7 +1654,7 @@ type challengeReply struct {
 	challenges []string
 }
 
-// challengingServer is an API and an authorization server on one local port; a
+// challengingServer is an API and an authorization server on the shared server; a
 // function answers each request.
 type challengingServer struct {
 	*mountedServer
@@ -2318,6 +2318,50 @@ func TestBaseApiUnit_NewCredentialsThatCannotBeReadLeaveTheErrorOfTheAPI(t *test
 	server.expectSent(t, "Bearer old", "Bearer own", "Bearer own")
 	if got := tokenRequests(); got != 2 {
 		t.Errorf("expected one more token request, got %d", got)
+	}
+}
+
+// bhv: challenge022
+func TestBaseApiUnit_NewCredentialsReplaceTheAnswerThatADigestAuthenticatorSentUpFront(t *testing.T) {
+	t.Parallel()
+	server := newChallengingServer(t, func(received challengedRequest) challengeReply {
+		sent := received.headers.Get("Authorization")
+		if !strings.HasPrefix(sent, "Digest") {
+			return accepting(received, "new", 401, `Digest realm="items", nonce="n", qop="auth"`)
+		}
+		if strings.Contains(sent, "nc=00000002") {
+			return challengeReply{status: 401, body: "{}", challenges: []string{stepUpChallenge}}
+		}
+		return challengeReply{status: 200, body: "{}"}
+	})
+	authenticator, err := auth.NewDigestAuthenticator(server.URL, "ada", "secret")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	authenticator.SetChallengeCallback(func(_ context.Context, challenge auth.AuthenticationChallenge, _ CallInfo, _ *auth.AuthServerClient) (auth.Authenticator, error) {
+		if challenge.Error == "" {
+			return nil, nil
+		}
+		return bearer(t, "new"), nil
+	})
+	api := challengedAPI(t, server, authenticator)
+	for range 2 {
+		if err := getItem(api); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	}
+	server.mu.Lock()
+	defer server.mu.Unlock()
+	var sent []string
+	for _, received := range server.requests {
+		value := received.headers.Get("Authorization")
+		if strings.HasPrefix(value, "Digest") {
+			value = "Digest"
+		}
+		sent = append(sent, value)
+	}
+	if want := []string{"", "Digest", "Digest", "Bearer new"}; !slices.Equal(sent, want) {
+		t.Errorf("expected the credentials %q, got %q", want, sent)
 	}
 }
 

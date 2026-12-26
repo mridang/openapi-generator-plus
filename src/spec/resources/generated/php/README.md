@@ -83,11 +83,131 @@ $transport = TransportOptions::builder()->idempotencyHeader('Idempotency-Key')->
 
 ### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again unless a challenge callback gives new credentials, and a call that carries its own `Authorization` header is never sent again.
 
 ### Saving and revoking a token
 
 An OAuth2 or OpenID Connect authenticator keeps its token in memory. To use it again in a later process, save the token that `setTokenListener` hands you after every grant and refresh, and give it to `restoreToken` before the first call. `setTokenParams` adds parameters such as `audience` to every token request. `revokeToken` ends the token at the revocation URL of the server (RFC 7009) and forgets it, for a sign-out.
+
+### Step-up authentication
+
+An API can refuse a call and say what would make it succeed: `insufficient_user_authentication` asks the user to sign in again, with a stronger method or more recently (RFC 9470), and `insufficient_scope` asks for a token with more scopes (RFC 6750). Set a challenge callback on the authenticator to answer it. The callback is given the challenge of the `WWW-Authenticate` header, the description of the call and a client for the authorization server. When it returns an authenticator, the SDK sends the call once more with those credentials and keeps them for later calls. When it returns nothing, the caller gets the error of the API.
+
+```php file
+use PetstoreClient\Auth\AuthenticationChallenge;
+use PetstoreClient\Auth\Authenticator;
+use PetstoreClient\Auth\BearerAuthenticator;
+use PetstoreClient\Client;
+
+/**
+ * @param \Closure(?string, ?int, ?string): string $signIn Your own sign-in: it sends the user to the authorization server and returns the new access token.
+ */
+function createStepUpClient(string $host, string $token, \Closure $signIn): Client
+{
+    $authenticator = new BearerAuthenticator($host, $token);
+    $authenticator->setChallengeCallback(
+        static function (AuthenticationChallenge $challenge) use ($host, $signIn): ?Authenticator {
+            $error = $challenge->error;
+            // Any other challenge keeps its error.
+            if ($error !== 'insufficient_user_authentication' && $error !== 'insufficient_scope') {
+                return null;
+            }
+            $newToken = $signIn($challenge->acrValues, $challenge->maxAge, $challenge->scope);
+
+            return new BearerAuthenticator($host, $newToken);
+        }
+    );
+
+    return Client::withAuthenticator($authenticator);
+}
+```
+
+Calls that meet the same challenge at the same time wait for one run of the callback and share its answer, and the time it takes does not count against the timeout of the call. An error it raises reaches the caller. A call is sent again once at most, and never when its body can be sent only once or when it carries its own `Authorization` header. When the API later refuses the new credentials with 401 and the callback returns nothing, the authenticator goes back to its own. The callback must not use the client it answers for.
+
+### Client-initiated backchannel authentication (CIBA)
+
+With CIBA the user approves a sign-in on another device, such as a phone, while the call waits. The SDK has no authenticator for it, because an OpenAPI document cannot describe it, but a challenge callback is enough to build one. The callback below asks the authorization server to contact the user, then polls the token endpoint at the pace the server sets and returns the new token. Set it on the authenticator as in the section above. The client it is given posts forms over the transport of the SDK, with its proxy, TLS and timeout settings, sends each form once and raises the OAuth 2 server error for a refusal. The clock of the call does the waiting, so a test can replace it.
+
+```php file
+use PetstoreClient\Auth\AuthenticationChallenge;
+use PetstoreClient\Auth\Authenticator;
+use PetstoreClient\Auth\AuthServerClient;
+use PetstoreClient\Auth\BearerAuthenticator;
+use PetstoreClient\CallInfo;
+use PetstoreClient\Errors\OAuth2ServerException;
+
+/** @return \Closure(AuthenticationChallenge, CallInfo, AuthServerClient): ?Authenticator */
+function backchannelSignIn(
+    string $host,
+    string $backchannelUrl,
+    string $tokenUrl,
+    string $clientId,
+    string $clientSecret,
+    string $loginHint
+): \Closure {
+    return static function (
+        AuthenticationChallenge $challenge,
+        CallInfo $call,
+        AuthServerClient $authServer
+    ) use (
+        $host,
+        $backchannelUrl,
+        $tokenUrl,
+        $clientId,
+        $clientSecret,
+        $loginHint
+    ): ?Authenticator {
+        // Any other challenge keeps its error.
+        if ($challenge->error !== 'insufficient_user_authentication') {
+            return null;
+        }
+
+        // Ask the authorization server to contact the user.
+        $request = [
+            'client_id' => $clientId,
+            'client_secret' => $clientSecret,
+            'login_hint' => $loginHint,
+            'scope' => 'openid',
+            'binding_message' => 'Approve ' . $call->operationId,
+        ];
+        if ($challenge->acrValues !== null) {
+            $request['acr_values'] = $challenge->acrValues;
+        }
+        /** @var array{auth_req_id: string, interval?: int} $started */
+        $started = $authServer->postForm($backchannelUrl, $request);
+
+        // Poll the token endpoint until the user has answered.
+        $poll = [
+            'grant_type' => 'urn:openid:params:grant-type:ciba',
+            'auth_req_id' => $started['auth_req_id'],
+            'client_id' => $clientId,
+            'client_secret' => $clientSecret,
+        ];
+        $interval = $started['interval'] ?? 5;
+        while (true) {
+            $call->sleeper->sleep($interval);
+            try {
+                /** @var array{access_token: string} $token */
+                $token = $authServer->postForm($tokenUrl, $poll);
+
+                return new BearerAuthenticator($host, $token['access_token']);
+            } catch (OAuth2ServerException $refusal) {
+                $code = $refusal->errorCode;
+                if ($code === 'slow_down') {
+                    // The server asks for five more seconds between two polls.
+                    $interval += 5;
+                } elseif ($code === 'expired_token') {
+                    // The user did not answer in time, so the caller gets the error of the API.
+                    return null;
+                } elseif ($code !== 'authorization_pending') {
+                    // Any other refusal, such as access_denied, reaches the caller.
+                    throw $refusal;
+                }
+            }
+        }
+    };
+}
+```
 
 ### Request id
 
