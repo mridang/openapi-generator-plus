@@ -57,9 +57,9 @@ module {{moduleName}}
 
       # The authenticator of a call whose challenge callback is set, and the state it
       # was sent in: the +configured+ authenticator of the call, which may be the
-      # composite of several, the +owner+ of the callback, its +responder+, the
-      # credentials the callback had +given+ and the number of its finished +runs+.
-      ChallengedCall = Data.define(:configured, :owner, :responder, :given, :runs)
+      # composite of several, the +responder+ of the callback, the credentials the
+      # callback had +given+ and the number of its finished +runs+.
+      ChallengedCall = Data.define(:configured, :responder, :given, :runs)
       private_constant :CallDescription, :PreparedCall, :ChallengedCall
 
       # The methods a +request+ call accepts.
@@ -825,7 +825,7 @@ module {{moduleName}}
           next unless responder&.active?
 
           runs = responder.runs
-          return ChallengedCall.new(configured: configured, owner: part, responder: responder, given: responder.given, runs: runs)
+          return ChallengedCall.new(configured: configured, responder: responder, given: responder.given, runs: runs)
         end
         nil
       end
@@ -859,7 +859,7 @@ module {{moduleName}}
         challenge = responder.to_answer(response.headers.get_fields('WWW-Authenticate').join(', '))
         if challenge && replayable_body?(body)
           auth_server = ::{{moduleName}}::Auth::AuthServerClient.new(@api_client)
-          return true if responder.answer(challenge, info, auth_server, challenged.owner, challenged.runs)
+          return true if responder.answer(challenge, info, auth_server, challenged.runs)
         end
         refused = challenged.given
         responder.forget(refused) if status == {{{challenges.unauthorizedStatus}}} && refused
@@ -903,7 +903,8 @@ module {{moduleName}}
       def credentialed_headers(base_headers, call, method)
         headers = base_headers.dup
         credentials = call.credentials
-        headers.merge!(credentials.auth_headers) if credentials
+        # They replace a default header of the same name, whatever its casing.
+        credentials&.auth_headers&.each { |name, value| replace_header(headers, name, value) }
         if credentials.respond_to?(:accept_challenge)
           answer = credentials.authorization(method.to_s.upcase, request_target_of(call.url))
           headers['Authorization'] = answer unless answer.nil?
@@ -977,8 +978,8 @@ module {{moduleName}}
 
       # Puts a hook's changes onto +headers+, leaving alone the +skip+ names.
       def apply_header_delta(headers, delta, skip)
-        delta[:removed].each { |name| headers.delete(name) unless skip.include?(name) }
-        delta[:set].each { |name, value| headers[name] = value unless skip.include?(name) }
+        delta[:removed].each { |name| headers.delete_if { |existing, _| existing.casecmp?(name) } unless skip.include?(name) }
+        delta[:set].each { |name, value| replace_header(headers, name, value) unless skip.include?(name) }
       end
 
       # The call hook's view of a call: the spec operation id and path template
@@ -1272,10 +1273,13 @@ module {{moduleName}}
           raise ArgumentError, "Invalid headers: must be a Hash of String names to String values (got #{extra.inspect})"
         end
 
-        extra.each do |name, value|
-          headers.delete_if { |existing, _| existing.casecmp?(name) }
-          headers[name] = value
-        end
+        extra.each { |name, value| replace_header(headers, name, value) }
+      end
+
+      # Sets one header in place of those of the same name in any casing.
+      def replace_header(headers, name, value)
+        headers.delete_if { |existing, _| existing.casecmp?(name) }
+        headers[name] = value
       end
 
       # The path of +url+ without its scheme, host and query string.

@@ -3762,6 +3762,27 @@ data: b
       _(server.requests.length).must_equal 1
     end
 
+    # bhv: challenge003
+    it 'a callback that uses the client it answers for gets the error of the API' do
+      server, url = challenging { |request| accepting(request, 'new', 401, step_up) }
+      authenticator = bearer(url, 'old')
+      api = challenged_api(url, authenticator)
+      seen = []
+      # On the fiber of the call, and on another fiber of its thread.
+      [false, true].each_case do |on_a_fiber|
+        authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+          on_a_fiber ? Fiber.new { get(api) }.resume : get(api)
+        rescue StandardError => e
+          seen << e.class
+          nil
+        end
+        assert_raises({{moduleName}}::Errors::UnauthorizedException) { get(api) }
+      end
+
+      _(seen).must_equal [{{moduleName}}::Errors::UnauthorizedException] * 2
+      _(server.requests.length).must_equal 4
+    end
+
     # bhv: challenge004
     it 'without a callback a challenge is the error it was before' do
       server, url = challenging { |request| accepting(request, 'new', 403, more_scope) }
@@ -4077,6 +4098,90 @@ data: b
         .must_equal [nil, 'Digest', 'Digest', 'Bearer new']
     end
 {{/rubyDigestBlocks}}
+
+    # bhv: challenge023
+    it 'a callback that returns the authenticator itself sends its own credentials with the scopes of the call' do
+      server, url = challenging do |request|
+        request.line.end_with?('/token') ? [200, '{"access_token":"issued"}'] : accepting(request, 'restored', 401, step_up)
+      end
+      scopes = ['items:write']
+      authenticator = {{moduleName}}::Auth::OAuth::OAuth2ClientCredentialsAuthenticator.new(
+        url, 'id', 'secret', "#{url}/token", ['items:read']
+      )
+      authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+        runs << true
+        restored = {{moduleName}}::{{secretTypeName}}.new('restored')
+        authenticator.restore_token({{moduleName}}::Auth::OAuth::OAuth2Token.new(access_token: restored, scopes: scopes))
+        authenticator
+      end
+      api = challenged_api(url, authenticator)
+
+      2.times { _(get(api, authenticator.with_scopes(scopes))).must_equal 200 }
+      _(runs.length).must_equal 1
+      _(server.sent('/items/7')).must_equal ['Bearer issued', 'Bearer restored', 'Bearer restored']
+      _(server.forms('/token').length).must_equal 1
+    end
+
+    # bhv: challenge024
+    it 'new credentials replace a default header of the same name and remove the header of the old ones' do
+      %w[X-Api-Key x-api-key].each_case do |default_name|
+        server, url = challenging do |request|
+          request.headers['x-api-key'] == 'secret' ? [200, '{}'] : [401, '{}', step_up]
+        end
+        authenticator = bearer(url, 'old')
+        authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+          TestAuthenticator.new(headers: { 'X-Api-Key' => 'secret' })
+        end
+        config = {{moduleName}}::Configuration.builder.base_url(url).default_header(default_name, 'public').build
+
+        _(get(TestableApi.new(nil, config, authenticator))).must_equal 200
+        _(server.requests.map { |request| request.headers['x-api-key'] }).must_equal %w[public secret]
+        _(server.sent('/items/7')).must_equal ['Bearer old', nil]
+      end
+    end
+
+    # bhv: challenge025
+    it 'the replay takes the headers of new credentials only and a later call their query as well' do
+      requests = Queue.new
+      server, url = challenging do |_request|
+        requests << true
+        requests.length == 1 ? [401, '{}', step_up] : [200, '{}']
+      end
+      authenticator = {{moduleName}}::Auth::ApiKeyAuthenticator.new(url, 'key', 'old', {{moduleName}}::Auth::ApiKeyLocation::QUERY)
+      authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+        TestAuthenticator.new(headers: { 'X-New' => 'yes' }, query_params: { 'key' => 'new' }, cookies: { 'session' => 'new' })
+      end
+      api = challenged_api(url, authenticator)
+
+      2.times { get(api) }
+      _(server.requests.map { |request| request.line.split('?').last }).must_equal %w[key=old key=old key=new]
+      _(server.requests.map { |request| request.headers['x-new'] }).must_equal [nil, 'yes', 'yes']
+      _(server.requests.map { |request| request.headers['cookie'] }).must_equal [nil, nil, 'session=new']
+    end
+
+    # bhv: challenge026
+    it 'a callback that is replaced while it runs gives nothing' do
+      failure = IOError.new('the user said no')
+      # The state is free while a callback runs, for the callback itself and for another thread.
+      [[false, nil], [true, nil], [false, failure]].each_case do |elsewhere, error|
+        server, url = challenging { |request| accepting(request, 'new', 401, step_up) }
+        authenticator = bearer(url, 'old')
+        replaced = []
+        authenticator.challenge_callback = lambda do |_challenge, _call, _auth_server|
+          replace = -> { authenticator.challenge_callback = nil }
+          replaced << (elsewhere ? !Thread.new(&replace).join(10).nil? : replace.call.nil?)
+          raise error if error
+
+          bearer(url, 'new')
+        end
+        api = challenged_api(url, authenticator)
+
+        raised = assert_raises(IOError, {{moduleName}}::Errors::UnauthorizedException) { get(api) }
+        _(raised.is_a?(IOError)).must_equal !error.nil?
+        _(replaced).must_equal [true]
+        _(server.sent('/items/7')).must_equal ['Bearer old']
+      end
+    end
 
     # bhv: challenge019
     it 'the string form of a challenge names its scheme and error and nothing else' do

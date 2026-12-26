@@ -22,8 +22,14 @@ module {{moduleName}}
       attr_reader :runs
 
       def initialize
-        @mutex = Mutex.new
+        # Held while the callback runs. The state has a mutex of its own, because a
+        # person may have to answer and nobody else is to wait for that.
+        @running = Mutex.new
+        @runner = nil
+        @state = Mutex.new
         @callback = nil
+        # How often the callback was set, which tells a run of an earlier one.
+        @settings = 0
         @given = nil
         @runs = 0
         @answers = {} # : Hash[Array[untyped], Answer]
@@ -31,8 +37,9 @@ module {{moduleName}}
 
       # Sets the callback and goes back to the credentials of the authenticator itself.
       def callback=(callback)
-        @mutex.synchronize do
+        @state.synchronize do
           @callback = callback
+          @settings += 1
           @given = nil
           @answers.clear
         end
@@ -45,7 +52,7 @@ module {{moduleName}}
 
       # Drops the credentials the API refused, unless newer ones have replaced them.
       def forget(refused)
-        @mutex.synchronize { @given = nil if @given.equal?(refused) }
+        @state.synchronize { @given = nil if @given.equal?(refused) }
       end
 
       # The challenge of a response that the callback answers: the first one that
@@ -62,40 +69,46 @@ module {{moduleName}}
       # @param challenge [AuthenticationChallenge] the challenge of the refused call
       # @param call [CallInfo] the refused call
       # @param auth_server [AuthServerClient] the client handed to the callback
-      # @param owner [Authenticator] the authenticator the callback is set on
       # @param runs_when_sent [Integer] what {#runs} was before the call was sent
       # @return [Boolean] whether there are new credentials to send the call with
-      def answer(challenge, call, auth_server, owner, runs_when_sent)
+      def answer(challenge, call, auth_server, runs_when_sent)
+        # The callback used the client it answers for, and its own call cannot wait for it.
+        return false if running_here?
+
         # A challenge is the same one when the server asks for the same thing. The
         # description and any other parameter may differ from one response to the next.
         asked = [challenge.scheme.downcase, challenge.realm, challenge.error, challenge.scope,
                  challenge.acr_values, challenge.max_age]
-        @mutex.synchronize do
-          earlier = @answers[asked]
+        @running.synchronize do
+          callback, setting, earlier = @state.synchronize { [@callback, @settings, @answers[asked]] }
           return outcome_of(earlier) if earlier && earlier.run > runs_when_sent
-
-          callback = @callback
           return false if callback.nil?
 
-          run(asked, owner) { callback.call(challenge, call, auth_server) }
+          run(asked, setting) { callback.call(challenge, call, auth_server) }
         end
       end
 
       private
 
-      # The mutex is held. An interruption raised into the thread is no
+      # Whether the callback runs on this fiber, or on this thread when no fiber
+      # scheduler could let one fiber wait for another.
+      def running_here?
+        @running.owned? || (@runner.equal?(Thread.current) && Fiber.current_scheduler.nil?)
+      end
+
+      # The mutex of the run is held. An interruption raised into the thread is no
       # StandardError, so like a cancelled call it is not remembered: the caller of
       # this one call gave up, which answers nothing for the others.
-      def run(asked, owner)
-        credentials = yield
-        @given = credentials.equal?(owner) ? nil : credentials unless credentials.nil?
-        remember(asked, !credentials.nil?, nil)
-        !credentials.nil?
+      def run(asked, setting)
+        @runner = Thread.current
+        remember(asked, setting, yield, nil)
       rescue ::{{moduleName}}::Errors::CancelledException
         raise
       rescue StandardError => e
-        remember(asked, false, e)
+        remember(asked, setting, nil, e)
         raise
+      ensure
+        @runner = nil
       end
 
       def outcome_of(earlier)
@@ -105,11 +118,25 @@ module {{moduleName}}
         earlier.given
       end
 
-      def remember(asked, given, failure)
-        # A server that names a new scope on every call must not make this grow.
-        @answers.clear if @answers.length >= {{{challenges.rememberedAnswers}}}
-        @runs += 1
-        @answers[asked] = Answer.new(run: @runs, given: given, failure: failure)
+      # Keeps how a run ended, and tells whether there are new credentials. A run of a
+      # callback that was replaced meanwhile gives nothing.
+      def remember(asked, setting, credentials, failure)
+        @state.synchronize do
+          return false if setting != @settings
+
+          given = !credentials.nil?
+          # The authenticator itself, or a view of it, means that its own credentials are good again.
+          @given = own?(credentials) ? nil : credentials if given
+          # A server that names a new scope on every call must not make this grow.
+          @answers.clear if @answers.length >= {{{challenges.rememberedAnswers}}}
+          @runs += 1
+          @answers[asked] = Answer.new(run: @runs, given: given, failure: failure)
+          given
+        end
+      end
+
+      def own?(credentials)
+        credentials.is_a?(BaseAuthenticator) && credentials.__send__(:challenge_responder).equal?(self)
       end
     end
     private_constant :ChallengeResponder

@@ -1172,7 +1172,10 @@ module Petstore::Client
         attr_reader failure: StandardError?
         def self.new: (run: Integer, given: bool, failure: StandardError?) -> Answer
       end
-      @mutex: Thread::Mutex
+      @running: Thread::Mutex
+      @runner: Thread?
+      @state: Thread::Mutex
+      @settings: Integer
       @callback: (^(AuthenticationChallenge, CallInfo, AuthServerClient) -> Authenticator?)?
       @given: Authenticator?
       @runs: Integer
@@ -1184,13 +1187,15 @@ module Petstore::Client
       def active?: () -> bool
       def forget: (Authenticator) -> void
       def to_answer: (String) -> AuthenticationChallenge?
-      def answer: (AuthenticationChallenge, CallInfo, AuthServerClient, Authenticator, Integer) -> bool
+      def answer: (AuthenticationChallenge, CallInfo, AuthServerClient, Integer) -> bool
 
       private
 
-      def run: (Array[untyped], Authenticator) { () -> Authenticator? } -> bool
+      def running_here?: () -> bool
+      def run: (Array[untyped], Integer) { () -> Authenticator? } -> bool
       def outcome_of: (Answer) -> bool
-      def remember: (Array[untyped], bool, StandardError?) -> void
+      def remember: (Array[untyped], Integer, Authenticator?, StandardError?) -> bool
+      def own?: (untyped) -> bool
     end
 
     class BaseAuthenticator < Authenticator
@@ -1529,11 +1534,10 @@ module Petstore::Client
       end
       class ChallengedCall < Data
         attr_reader configured: Auth::Authenticator
-        attr_reader owner: Auth::Authenticator
         attr_reader responder: Auth::ChallengeResponder
         attr_reader given: Auth::Authenticator?
         attr_reader runs: Integer
-        def self.new: (configured: Auth::Authenticator, owner: Auth::Authenticator, responder: Auth::ChallengeResponder, given: Auth::Authenticator?, runs: Integer) -> ChallengedCall
+        def self.new: (configured: Auth::Authenticator, responder: Auth::ChallengeResponder, given: Auth::Authenticator?, runs: Integer) -> ChallengedCall
       end
       private
       def prepare_call: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, untyped, bool, untyped) -> PreparedCall
@@ -1574,6 +1578,7 @@ module Petstore::Client
       def throw_api_error: (ApiHttpResponse, Symbol, String, ?Hash[String, untyped]?) -> void
       def request_path_of: (String) -> String
       def merge_call_headers: (Hash[String, String], untyped) -> void
+      def replace_header: (Hash[String, String], String, String) -> void
       def drop_refused_token: (untyped, Hash[String, String], Hash[Symbol, untyped]?) -> void
       RAW_QUERY_PATTERN: Regexp
       REQUEST_METHODS: Array[String]

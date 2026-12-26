@@ -2526,11 +2526,10 @@ module Petstore::Client
           arg0: AuthenticationChallenge,
           arg1: CallInfo,
           arg2: AuthServerClient,
-          arg3: Authenticator,
-          arg4: Integer
+          arg3: Integer
         ).returns(T::Boolean)
       end
-      def answer(arg0, arg1, arg2, arg3, arg4); end
+      def answer(arg0, arg1, arg2, arg3); end
     end
 
     class BaseAuthenticator < Authenticator
@@ -3294,9 +3293,6 @@ module Petstore::Client
         sig { returns(Auth::Authenticator) }
         attr_reader :configured
 
-        sig { returns(Auth::Authenticator) }
-        attr_reader :owner
-
         sig { returns(Auth::ChallengeResponder) }
         attr_reader :responder
 
@@ -3309,13 +3305,12 @@ module Petstore::Client
         sig do
           params(
             configured: Auth::Authenticator,
-            owner: Auth::Authenticator,
             responder: Auth::ChallengeResponder,
             given: T.nilable(Auth::Authenticator),
             runs: Integer
           ).returns(ChallengedCall)
         end
-        def self.new(configured:, owner:, responder:, given:, runs:); end
+        def self.new(configured:, responder:, given:, runs:); end
       end
 
       RAW_QUERY_PATTERN = T.let(T.unsafe(nil), Regexp)
