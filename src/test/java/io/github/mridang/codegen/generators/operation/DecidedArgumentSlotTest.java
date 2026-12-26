@@ -23,6 +23,20 @@ class DecidedArgumentSlotTest {
         assertEquals("t:Pet", slot.slotSignatureType());
     }
 
+    @Test
+    void theAcceptedTypeIsTheArgumentsTypeUnlessALanguageWidensIt() {
+        java.util.Map<String, Object> entry = new java.util.HashMap<>();
+        DecidedArgumentSlot slot = new DecidedArgumentSlot("body")
+                .withSignatureType(entry, type -> type)
+                .withSyntax(new ArgumentSyntax().form("parameter", "*", "%{type} %{accepted}"));
+        entry.put("dataType", "Pet");
+        assertEquals("Pet Pet", slot.slotText().get("parameter"));
+
+        entry.put("acceptedType", "Union[Pet, PetDict]");
+
+        assertEquals("Pet Union[Pet, PetDict]", slot.slotText().get("parameter"));
+    }
+
     private static List<Boolean> slots(String kind) {
         DecidedArgumentSlot slot = new DecidedArgumentSlot(kind);
         return List.of(slot.slotPath(), slot.slotBody(), slot.slotOptions(), slot.slotServer());

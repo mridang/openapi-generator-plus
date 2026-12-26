@@ -140,6 +140,13 @@ class LabelOrNote(ApiModel):
         )
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.note import NoteDict
+
+LabelOrNoteDict: typing.TypeAlias = Union["NoteDict"]
+
 from petstore_client.models.note import Note
 
 LabelOrNote.model_rebuild(raise_errors=False)

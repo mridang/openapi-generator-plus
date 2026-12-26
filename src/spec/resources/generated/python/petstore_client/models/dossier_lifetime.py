@@ -58,6 +58,17 @@ class DossierLifetime(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+DossierLifetimeDict = typing.TypedDict(
+    "DossierLifetimeDict",
+    {
+        "seconds": "Optional[DossierSeconds]",
+        "channels": "Optional[List[DossierLifetimeChannelsEnum]]",
+    },
+    total=False,
+)
+
 from petstore_client.models.dossier_seconds import DossierSeconds
 
 DossierLifetime.model_rebuild(raise_errors=False)

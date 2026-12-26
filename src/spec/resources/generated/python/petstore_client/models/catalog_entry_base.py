@@ -40,4 +40,13 @@ class CatalogEntryBase(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+CatalogEntryBaseDict = typing.TypedDict(
+    "CatalogEntryBaseDict",
+    {
+        "legacyCode": "StrictStr",
+    },
+)
+
 CatalogEntryBase.model_rebuild(raise_errors=False)

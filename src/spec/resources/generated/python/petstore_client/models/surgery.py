@@ -39,4 +39,27 @@ class Surgery(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_SurgeryDictRequired = typing.TypedDict(
+    "_SurgeryDictRequired",
+    {
+        "procedureName": "StrictStr",
+    },
+)
+
+_SurgeryDictOptional = typing.TypedDict(
+    "_SurgeryDictOptional",
+    {
+        "durationMinutes": "Optional[Int32]",
+        "notes": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class SurgeryDict(_SurgeryDictRequired, _SurgeryDictOptional):
+    """The dict form of :class:`Surgery`."""
+
+
 Surgery.model_rebuild(raise_errors=False)

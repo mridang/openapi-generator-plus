@@ -165,6 +165,14 @@ class ConstUnion(ApiModel):
             super().__init__(**kwargs)
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.const_child_a import ConstChildADict
+    from petstore_client.models.const_child_b import ConstChildBDict
+
+ConstUnionDict: typing.TypeAlias = Union["ConstChildADict", "ConstChildBDict"]
+
 from petstore_client.models.const_child_a import ConstChildA
 from petstore_client.models.const_child_b import ConstChildB
 

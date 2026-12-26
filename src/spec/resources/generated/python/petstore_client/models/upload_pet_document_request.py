@@ -60,6 +60,35 @@ class UploadPetDocumentRequest(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_UploadPetDocumentRequestDictRequired = typing.TypedDict(
+    "_UploadPetDocumentRequestDictRequired",
+    {
+        "file": "bytes",
+    },
+)
+
+_UploadPetDocumentRequestDictOptional = typing.TypedDict(
+    "_UploadPetDocumentRequestDictOptional",
+    {
+        "documentType": "Optional[UploadPetDocumentRequestDocumentTypeEnum]",
+        "notes": "Optional[StrictStr]",
+        "isPrimary": "Optional[StrictBool]",
+        "pageCount": "Optional[Int64]",
+        "takenAt": "Optional[OffsetDateTime]",
+        "swatch": "Optional[Swatch]",
+    },
+    total=False,
+)
+
+
+class UploadPetDocumentRequestDict(
+    _UploadPetDocumentRequestDictRequired, _UploadPetDocumentRequestDictOptional
+):
+    """The dict form of :class:`UploadPetDocumentRequest`."""
+
+
 from petstore_client.models.swatch import Swatch
 
 UploadPetDocumentRequest.model_rebuild(raise_errors=False)

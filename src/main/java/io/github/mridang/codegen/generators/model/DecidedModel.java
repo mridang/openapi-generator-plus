@@ -1432,6 +1432,8 @@ public final class DecidedModel {
     }
 
     /** The discriminator values and the types they select, ordered by value. */
+    @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP",
+            justification = "the list is stored unmodifiable, or is the empty list")
     public List<Mapping> discriminatorMapping() {
         return discriminatorMapping;
     }
@@ -1448,6 +1450,8 @@ public final class DecidedModel {
      * variant belongs to another union too, so the language cannot make this union its base; empty for every other
      * model.
      */
+    @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP",
+            justification = "the list is stored unmodifiable, or is the empty list")
     public List<Dispatch> dispatches() {
         return dispatches;
     }
@@ -1496,6 +1500,8 @@ public final class DecidedModel {
      * them, because no model file or class backs them; a language that selects the variant by name
      * adds them to what it reads, so the value still decodes.
      */
+    @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP",
+            justification = "the list is stored unmodifiable, or is the empty list")
     public List<Mapping> plainMapping() {
         return plainMapping;
     }
@@ -1540,6 +1546,8 @@ public final class DecidedModel {
      * The members of a union alias: its variant types, less those that only lead back to the alias
      * through other aliases, or the any type when nothing is left.
      */
+    @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP",
+            justification = "the list is stored unmodifiable, or is the empty list")
     public List<String> aliasTypes() {
         return aliasTypes;
     }
@@ -2372,6 +2380,8 @@ public final class DecidedModel {
     }
 
     /** The files of the other models this one names, in the order of the model names. */
+    @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP",
+            justification = "the list is stored unmodifiable, or is the empty list")
     public List<String> modelFiles() {
         return modelFiles;
     }
@@ -2396,6 +2406,8 @@ public final class DecidedModel {
     }
 
     /** The discriminator values that select a model composing this one; empty when nothing extends it. */
+    @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP",
+            justification = "the list is stored unmodifiable, or is the empty list")
     public List<Mapping> composed() {
         return composed;
     }

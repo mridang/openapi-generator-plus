@@ -165,6 +165,16 @@ class AdoptionResult(ApiModel):
             super().__init__(**kwargs)
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.approved_adoption import ApprovedAdoptionDict
+    from petstore_client.models.rejected_adoption import RejectedAdoptionDict
+
+AdoptionResultDict: typing.TypeAlias = Union[
+    "ApprovedAdoptionDict", "RejectedAdoptionDict"
+]
+
 from petstore_client.models.approved_adoption import ApprovedAdoption
 from petstore_client.models.rejected_adoption import RejectedAdoption
 

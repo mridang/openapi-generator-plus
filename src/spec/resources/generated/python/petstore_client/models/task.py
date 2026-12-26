@@ -37,4 +37,14 @@ class Task(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+TaskDict = typing.TypedDict(
+    "TaskDict",
+    {
+        "title": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Task.model_rebuild(raise_errors=False)

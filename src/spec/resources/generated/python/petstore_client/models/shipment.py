@@ -39,4 +39,27 @@ class Shipment(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_ShipmentDictRequired = typing.TypedDict(
+    "_ShipmentDictRequired",
+    {
+        "kind": "StrictStr",
+    },
+)
+
+_ShipmentDictOptional = typing.TypedDict(
+    "_ShipmentDictOptional",
+    {
+        "customsCode": "Optional[StrictStr]",
+        "postcode": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class ShipmentDict(_ShipmentDictRequired, _ShipmentDictOptional):
+    """The dict form of :class:`Shipment`."""
+
+
 Shipment.model_rebuild(raise_errors=False)

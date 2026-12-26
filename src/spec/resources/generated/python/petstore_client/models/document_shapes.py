@@ -89,4 +89,17 @@ class DocumentShapes(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+DocumentShapesDict = typing.TypedDict(
+    "DocumentShapesDict",
+    {
+        "signers": "Optional[List[List[DocumentShapesSignersEnum]]]",
+        "mode": "Optional[DocumentShapesModeEnum]",
+        "validation": "Optional[StrictStr]",
+        "direction": "Optional[DocumentShapesDirectionEnum]",
+    },
+    total=False,
+)
+
 DocumentShapes.model_rebuild(raise_errors=False)

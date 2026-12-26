@@ -45,6 +45,9 @@
 
 {{/vendorExtensions.py.when.requiredFlag}}
 {{/cookieParams}}
+{{#vendorExtensions.py.dictConversions}}
+        {{{.}}}
+{{/vendorExtensions.py.dictConversions}}
         path = '{{{vendorExtensions.decided.opUrlTemplate}}}'
 {{#pathParams}}
 {{#vendorExtensions.py.pathContentLines}}

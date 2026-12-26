@@ -55,4 +55,17 @@ class Category(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+CategoryDict = typing.TypedDict(
+    "CategoryDict",
+    {
+        "id": "Optional[Int64]",
+        "name": "Optional[StrictStr]",
+        "annotation": "Optional[object]",
+        "type": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Category.model_rebuild(raise_errors=False)

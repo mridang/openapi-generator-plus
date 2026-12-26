@@ -2883,3 +2883,14 @@ collection vendorExtensions.rust.writeOnlyNotes
 collection vendorExtensions.go.argumentExamples
 collection goExamples
 collection swiftExamples
+# The dict form of the Python models (D1125).
+collection vendorExtensions.py.dicts
+collection model.vendorExtensions.py.dictNames
+collection vendorExtensions.py.dictConversions
+collection pyDictConversions
+collection typeCheckingBlocks
+collection typedDicts
+collection partialLines
+collection combined
+collection aliases
+collection dictExample

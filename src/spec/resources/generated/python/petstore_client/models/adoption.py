@@ -78,6 +78,36 @@ class Adoption(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_AdoptionDictRequired = typing.TypedDict(
+    "_AdoptionDictRequired",
+    {
+        "id": "CanonicalUuid",
+        "petId": "Int64",
+        "adoptedAt": "OffsetDateTime",
+        "homeVisit": "StrictBool",
+        "status": "AdoptionStatusEnum",
+    },
+)
+
+_AdoptionDictOptional = typing.TypedDict(
+    "_AdoptionDictOptional",
+    {
+        "feeUsd": "Optional[JsonNumber]",
+        "coverage": "Optional[Coverage]",
+        "object": "Optional[StrictStr]",
+        "type": "Optional[StrictStr]",
+        "class": "Optional[AdoptionClassEnum]",
+    },
+    total=False,
+)
+
+
+class AdoptionDict(_AdoptionDictRequired, _AdoptionDictOptional):
+    """The dict form of :class:`Adoption`."""
+
+
 from petstore_client.models.coverage import Coverage
 
 Adoption.model_rebuild(raise_errors=False)

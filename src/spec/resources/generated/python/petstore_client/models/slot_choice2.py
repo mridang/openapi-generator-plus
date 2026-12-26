@@ -172,6 +172,13 @@ class SlotChoice2(ApiModel):
         return merged
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.slot_choice import SlotChoiceDict
+
+SlotChoice2Dict: typing.TypeAlias = Union["SlotChoiceDict"]
+
 from petstore_client.models.slot_choice import SlotChoice
 
 SlotChoice2.model_rebuild(raise_errors=False)

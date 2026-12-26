@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Optional, Set
+from typing import Optional, Set, Union
 
 from pydantic import ConfigDict, Field
 
@@ -37,6 +37,21 @@ class UniqueRanking(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.label import LabelDict
+    from petstore_client.models.measurement import MeasurementDict
+
+UniqueRankingDict = typing.TypedDict(
+    "UniqueRankingDict",
+    {
+        "measurements": "Optional[Union[Set[Measurement], typing.Sequence[Union[Measurement, MeasurementDict]]]]",
+        "labels": "Optional[Union[Set[Label], typing.Sequence[Union[Label, LabelDict]]]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.label import Label
 from petstore_client.models.measurement import Measurement

@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Callable, ClassVar, Dict, Optional
+from typing import TYPE_CHECKING, Any, Callable, ClassVar, Dict, Optional, Union
 
 from pydantic import (
     ConfigDict,
@@ -137,5 +137,36 @@ class PetHousingUpdate(ApiModel):
             context=info.context,
         )
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.pet_kennel_update import PetKennelUpdateDict
+
+_PetHousingUpdateDictRequired = typing.TypedDict(
+    "_PetHousingUpdateDictRequired",
+    {
+        "kind": "StrictStr",
+    },
+)
+
+_PetHousingUpdateDictOptional = typing.TypedDict(
+    "_PetHousingUpdateDictOptional",
+    {
+        "address": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class _PetHousingUpdateDictFields(
+    _PetHousingUpdateDictRequired, _PetHousingUpdateDictOptional
+):
+    """The dict form of :class:`PetHousingUpdate`."""
+
+
+PetHousingUpdateDict: typing.TypeAlias = Union[
+    "_PetHousingUpdateDictFields", "PetKennelUpdateDict"
+]
 
 PetHousingUpdate.model_rebuild(raise_errors=False)

@@ -36,4 +36,14 @@ class ReservedWordRequired(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ReservedWordRequiredDict = typing.TypedDict(
+    "ReservedWordRequiredDict",
+    {
+        "type": "StrictStr",
+        "event": "StrictStr",
+    },
+)
+
 ReservedWordRequired.model_rebuild(raise_errors=False)

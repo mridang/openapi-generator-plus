@@ -40,6 +40,17 @@ class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorW
         return hash_model(self)
 
 
+import typing
+
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsDict = typing.TypedDict(
+    "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsDict",
+    {
+        "label": "Optional[StrictStr]",
+        "note": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.model_rebuild(
     raise_errors=False
 )

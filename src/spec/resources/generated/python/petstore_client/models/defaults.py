@@ -12,7 +12,7 @@ from __future__ import annotations
 import datetime
 from decimal import Decimal
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Union
 
 from pydantic import (
     ConfigDict,
@@ -149,6 +149,39 @@ class Defaults(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.category import CategoryDict
+
+DefaultsDict = typing.TypedDict(
+    "DefaultsDict",
+    {
+        "retries": "Optional[Int32]",
+        "mode": "Optional[DefaultsModeEnum]",
+        "label": "Optional[StrictStr]",
+        "greeting": "Optional[StrictStr]",
+        "swatch": "Optional[Swatch]",
+        "ratio": "Optional[JsonNumber]",
+        "scale": "Optional[LaxFloat]",
+        "weight": "Optional[LaxFloat]",
+        "ceiling": "Optional[Int64]",
+        "enabled": "Optional[StrictBool]",
+        "tags": "Optional[List[StrictStr]]",
+        "limits": "Optional[Dict[str, Int32]]",
+        "since": "Optional[CalendarDate]",
+        "swatches": "Optional[List[Swatch]]",
+        "dates": "Optional[List[CalendarDate]]",
+        "stamps": "Optional[List[OffsetDateTime]]",
+        "categories": "Optional[typing.Sequence[Union[Category, CategoryDict]]]",
+        "modes": "Optional[List[DefaultsModesEnum]]",
+        "amounts": "Optional[List[JsonNumber]]",
+        "measure": "Optional[DefaultsMeasure]",
+        "readings": "Optional[List[ReadingLevel]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.category import Category
 from petstore_client.models.defaults_measure import DefaultsMeasure

@@ -38,4 +38,15 @@ class UnexpectedFailure(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+UnexpectedFailureDict = typing.TypedDict(
+    "UnexpectedFailureDict",
+    {
+        "code": "Optional[Int32]",
+        "message": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 UnexpectedFailure.model_rebuild(raise_errors=False)

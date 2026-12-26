@@ -69,6 +69,11 @@ __all__ = [
 {{/pySdk.httpSigningExports}}
     {{#pySdk.modelExports}}'{{classname}}',{{#pyMore}}
     {{/pyMore}}{{/pySdk.modelExports}}
+{{#models}}
+{{#model.vendorExtensions.py.dictNames}}
+    '{{.}}',
+{{/model.vendorExtensions.py.dictNames}}
+{{/models}}
 ]
 
 # import apis into sdk package
@@ -146,6 +151,11 @@ from {{packageName}}.errors import OAuth2TokenException as OAuth2TokenException
 from {{modelPackage}}.{{model.classFilename}} import (
     {{model.classname}} as {{model.classname}},
 )
+{{#model.vendorExtensions.py.dictNames}}
+from {{modelPackage}}.{{model.classFilename}} import (
+    {{.}} as {{.}},
+)
+{{/model.vendorExtensions.py.dictNames}}
 {{/models}}
 {{#pySdk.recursionLimits}}
 

@@ -37,4 +37,14 @@ class GetStagingPetInfoServerModel(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+GetStagingPetInfoServerModelDict = typing.TypedDict(
+    "GetStagingPetInfoServerModelDict",
+    {
+        "region": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 GetStagingPetInfoServerModel.model_rebuild(raise_errors=False)

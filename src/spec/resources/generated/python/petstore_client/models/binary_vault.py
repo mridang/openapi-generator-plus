@@ -51,4 +51,16 @@ class BinaryVault(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+BinaryVaultDict = typing.TypedDict(
+    "BinaryVaultDict",
+    {
+        "seal": "Optional[Base64Bytes]",
+        "shards": "Optional[List[Base64Bytes]]",
+        "labels": "Optional[Dict[str, Base64Bytes]]",
+    },
+    total=False,
+)
+
 BinaryVault.model_rebuild(raise_errors=False)

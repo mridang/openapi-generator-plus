@@ -37,4 +37,14 @@ class LooseListing(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+LooseListingDict = typing.TypedDict(
+    "LooseListingDict",
+    {
+        "members": "Optional[List[object]]",
+    },
+    total=False,
+)
+
 LooseListing.model_rebuild(raise_errors=False)

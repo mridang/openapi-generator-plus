@@ -37,4 +37,15 @@ class ApprovedAdoption(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ApprovedAdoptionDict = typing.TypedDict(
+    "ApprovedAdoptionDict",
+    {
+        "outcome": "StrictStr",
+        "adoptionId": "CanonicalUuid",
+        "approvedAt": "OffsetDateTime",
+    },
+)
+
 ApprovedAdoption.model_rebuild(raise_errors=False)

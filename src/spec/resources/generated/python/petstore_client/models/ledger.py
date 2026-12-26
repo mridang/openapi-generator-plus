@@ -38,4 +38,26 @@ class Ledger(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_LedgerDictRequired = typing.TypedDict(
+    "_LedgerDictRequired",
+    {
+        "entryId": "Int64",
+    },
+)
+
+_LedgerDictOptional = typing.TypedDict(
+    "_LedgerDictOptional",
+    {
+        "entryIds": "Optional[List[Int64]]",
+    },
+    total=False,
+)
+
+
+class LedgerDict(_LedgerDictRequired, _LedgerDictOptional):
+    """The dict form of :class:`Ledger`."""
+
+
 Ledger.model_rebuild(raise_errors=False)

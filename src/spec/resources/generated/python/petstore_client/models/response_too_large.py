@@ -37,4 +37,14 @@ class ResponseTooLarge(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ResponseTooLargeDict = typing.TypedDict(
+    "ResponseTooLargeDict",
+    {
+        "reason": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 ResponseTooLarge.model_rebuild(raise_errors=False)

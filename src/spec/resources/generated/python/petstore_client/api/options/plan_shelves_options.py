@@ -9,10 +9,12 @@
 
 from __future__ import annotations
 
+import typing
 from dataclasses import dataclass
-from petstore_client.models.shelf_label import ShelfLabel
-from petstore_client.models.shelf_slot import ShelfSlot
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
+from petstore_client.models.shelf_label import ShelfLabel, ShelfLabelDict
+from petstore_client.models.shelf_slot import ShelfSlot, ShelfSlotDict
+from petstore_client.object_serializer import as_model
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Union
 from petstore_client.call_hook import RetryInfo
 from petstore_client.transport_options import (
     _validated_call_headers,
@@ -66,8 +68,10 @@ class PlanShelvesOptions:
     call. It is a plain function called on the event loop, so it must not block.
     """
 
-    slots: Dict[str, ShelfSlot]
-    labels: Optional[Dict[str, List[ShelfLabel]]] = None
+    slots: typing.Mapping[str, Union[ShelfSlot, ShelfSlotDict]]
+    labels: Optional[
+        typing.Mapping[str, typing.Sequence[Union[ShelfLabel, ShelfLabelDict]]]
+    ] = None
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None
     max_retries: Optional[int] = None
@@ -93,4 +97,8 @@ class PlanShelvesOptions:
         )
         object.__setattr__(
             self, "omit_headers", _validated_omit_headers(self.omit_headers)
+        )
+        object.__setattr__(self, "slots", as_model(Dict[str, ShelfSlot], self.slots))
+        object.__setattr__(
+            self, "labels", as_model(Dict[str, List[ShelfLabel]], self.labels)
         )

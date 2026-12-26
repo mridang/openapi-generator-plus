@@ -464,4 +464,13 @@ class PythonOperationViewTest {
         decorators.put("exposedExtensions", List.of(Map.of("name", "x-path", "value", "C:\\Users \"\"\"")));
         assertEquals(List.of("Extension x-path: C:\\\\Users \\\"\\\"\\\""), view().extensionLines());
     }
+
+    @Test
+    void theDictConversionsAreTheLinesTheOperationWasGiven() {
+        assertEquals(List.of(), view().dictConversions());
+
+        op.vendorExtensions.put("dictConversions", List.of("pet = as_model(Pet, pet)"));
+
+        assertEquals(List.of("pet = as_model(Pet, pet)"), view().dictConversions());
+    }
 }

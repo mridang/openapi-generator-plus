@@ -42,4 +42,15 @@ class StrictTag(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+StrictTagDict = typing.TypedDict(
+    "StrictTagDict",
+    {
+        "id": "Optional[Int64]",
+        "name": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 StrictTag.model_rebuild(raise_errors=False)

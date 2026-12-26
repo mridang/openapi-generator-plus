@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import datetime
 from dataclasses import dataclass
-from petstore_client.models.photo_metadata import PhotoMetadata
+from petstore_client.models.photo_metadata import PhotoMetadata, PhotoMetadataDict
+from petstore_client.object_serializer import as_model
 from pydantic import StrictStr
-from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Set
+from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Set, Union
 from petstore_client.call_hook import RetryInfo
 from petstore_client.transport_options import (
     _validated_call_headers,
@@ -70,7 +71,7 @@ class SearchStoreOptions:
         q: JSON-encoded query parameter (OAS \`content\`, not \`schema\`)
     """
 
-    q: Optional[PhotoMetadata] = None
+    q: Optional[Union[PhotoMetadata, PhotoMetadataDict]] = None
     labels: Optional[Set[StrictStr]] = None
     at: Optional[datetime.time] = None
     x_filter: Optional[Dict[str, StrictStr]] = None
@@ -100,3 +101,4 @@ class SearchStoreOptions:
         object.__setattr__(
             self, "omit_headers", _validated_omit_headers(self.omit_headers)
         )
+        object.__setattr__(self, "q", as_model(PhotoMetadata, self.q))

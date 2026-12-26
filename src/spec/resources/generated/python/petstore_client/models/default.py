@@ -37,4 +37,14 @@ class Default(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+DefaultDict = typing.TypedDict(
+    "DefaultDict",
+    {
+        "kind": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Default.model_rebuild(raise_errors=False)

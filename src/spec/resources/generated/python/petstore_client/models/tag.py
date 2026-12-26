@@ -41,4 +41,15 @@ class Tag(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+TagDict = typing.TypedDict(
+    "TagDict",
+    {
+        "id": "Optional[Int64]",
+        "name": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Tag.model_rebuild(raise_errors=False)

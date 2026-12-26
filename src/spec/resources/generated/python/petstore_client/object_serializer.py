@@ -15,7 +15,7 @@ import math
 import re
 import types
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from datetime import timezone
 from enum import Enum
 from typing import (
@@ -176,6 +176,39 @@ def _refuse_foreign_value(union: Any) -> None:
             raise SerializationException(
                 f"{type(union).__name__} holds a value that is not one of its variants"
             ) from error
+
+
+def _holds_mapping(value: Any) -> bool:
+    """Whether ``value`` is a mapping, or a list, tuple or set that holds one at any depth."""
+    if isinstance(value, Mapping):
+        return True
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return any(_holds_mapping(item) for item in value)
+    return False
+
+
+def as_model(annotation: Any, value: Any) -> Any:
+    """Convert the dict form of a model argument to the model of ``annotation``.
+
+    pydantic validates the value as it validates a model. A value that holds no
+    mapping is returned as it is, so a model is sent exactly as the caller built
+    it. A dict that does not fit the model raises ``SerializationException``,
+    which names the keys and not their values.
+    """
+    if not _holds_mapping(value):
+        return value
+    try:
+        return TypeAdapter(annotation).validate_python(value)
+    except ValidationError as error:
+        problems = "; ".join(
+            ": ".join(
+                filter(None, [".".join(map(str, problem["loc"])), problem["msg"]])
+            )
+            for problem in error.errors(include_url=False, include_input=False)
+        )
+        raise SerializationException(
+            f"Failed to serialize object to JSON: {problems}", error
+        ) from error
 
 
 def _in_wire_order(value: Any) -> Any:

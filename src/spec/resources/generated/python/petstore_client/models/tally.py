@@ -139,6 +139,13 @@ class Tally(ApiModel):
         )
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.medication import MedicationDict
+
+TallyDict: typing.TypeAlias = Union["MedicationDict"]
+
 from petstore_client.models.medication import Medication
 
 Tally.model_rebuild(raise_errors=False)

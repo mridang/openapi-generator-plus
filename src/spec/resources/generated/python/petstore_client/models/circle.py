@@ -40,6 +40,29 @@ class Circle(Shape):
         return hash_model(self)
 
 
+import typing
+
+_CircleDictRequired = typing.TypedDict(
+    "_CircleDictRequired",
+    {
+        "shapeType": "StrictStr",
+        "radius": "LaxFloat",
+    },
+)
+
+_CircleDictOptional = typing.TypedDict(
+    "_CircleDictOptional",
+    {
+        "label": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class CircleDict(_CircleDictRequired, _CircleDictOptional):
+    """The dict form of :class:`Circle`."""
+
+
 from petstore_client.models.shape import Shape
 
 Circle.model_rebuild(raise_errors=False)

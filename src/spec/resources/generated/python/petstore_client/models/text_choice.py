@@ -37,4 +37,14 @@ class TextChoice(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+TextChoiceDict = typing.TypedDict(
+    "TextChoiceDict",
+    {
+        "text": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 TextChoice.model_rebuild(raise_errors=False)

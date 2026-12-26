@@ -108,3 +108,6 @@ class {{className}}:
             ),
         )
         object.__setattr__(self, 'omit_headers', _validated_omit_headers(self.omit_headers))
+{{#pyDictConversions}}
+        {{{.}}}
+{{/pyDictConversions}}

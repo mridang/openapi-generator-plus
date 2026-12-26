@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Union
 
 from pydantic import ConfigDict, Field, StrictStr
 
@@ -108,6 +108,37 @@ class Allowance(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.allowance_badge import AllowanceBadgeDict
+    from petstore_client.models.allowance_tier import AllowanceTierDict
+
+AllowanceDict = typing.TypedDict(
+    "AllowanceDict",
+    {
+        "label": "Optional[StrictStr]",
+        "count": "Optional[Int32]",
+        "ratio": "Optional[LaxFloat]",
+        "grade": "Optional[AllowanceGradeEnum]",
+        "offset": "Optional[AllowanceOffsetEnum]",
+        "weight": "Optional[AllowanceWeightEnum]",
+        "confirmed": "Optional[AllowanceConfirmedEnum]",
+        "step": "Optional[Int32]",
+        "fee": "Optional[JsonNumber]",
+        "codes": "Optional[List[StrictStr]]",
+        "limits": "Optional[Dict[str, Int32]]",
+        "tier": "Optional[Union[AllowanceTier, AllowanceTierDict]]",
+        "parts": "Optional[typing.Sequence[Union[AllowanceTier, AllowanceTierDict]]]",
+        "rows": "Optional[typing.Sequence[typing.Sequence[Union[AllowanceTier, AllowanceTierDict]]]]",
+        "byGroup": "Optional[typing.Mapping[str, typing.Sequence[Union[AllowanceTier, AllowanceTierDict]]]]",
+        "reference": "Optional[Reference]",
+        "referencesByName": "Optional[Dict[str, Reference]]",
+        "badges": "Optional[Union[Set[AllowanceBadge], typing.Sequence[Union[AllowanceBadge, AllowanceBadgeDict]]]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.allowance_badge import AllowanceBadge
 from petstore_client.models.allowance_tier import AllowanceTier

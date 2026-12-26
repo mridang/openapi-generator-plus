@@ -37,4 +37,14 @@ class Platform(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+PlatformDict = typing.TypedDict(
+    "PlatformDict",
+    {
+        "name": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Platform.model_rebuild(raise_errors=False)

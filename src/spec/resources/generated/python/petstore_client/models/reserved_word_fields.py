@@ -35,4 +35,13 @@ class ReservedWordFields(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ReservedWordFieldsDict = typing.TypedDict(
+    "ReservedWordFieldsDict",
+    {
+        "default": "StrictStr",
+    },
+)
+
 ReservedWordFields.model_rebuild(raise_errors=False)

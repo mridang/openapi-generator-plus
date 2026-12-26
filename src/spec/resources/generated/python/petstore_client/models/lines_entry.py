@@ -49,4 +49,14 @@ class LinesEntry(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+LinesEntryDict = typing.TypedDict(
+    "LinesEntryDict",
+    {
+        "type": "LinesEntryTypeEnum",
+        "lines": "List[StrictStr]",
+    },
+)
+
 LinesEntry.model_rebuild(raise_errors=False)

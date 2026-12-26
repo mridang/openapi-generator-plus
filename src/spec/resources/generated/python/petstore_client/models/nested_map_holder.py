@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Dict, Optional
+from typing import Dict, Optional, Union
 
 from pydantic import ConfigDict, Field
 
@@ -36,6 +36,19 @@ class NestedMapHolder(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.tag import TagDict
+
+NestedMapHolderDict = typing.TypedDict(
+    "NestedMapHolderDict",
+    {
+        "scopes": "Optional[typing.Mapping[str, typing.Mapping[str, Union[Tag, TagDict]]]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.tag import Tag
 

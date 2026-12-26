@@ -36,4 +36,14 @@ class ParcelSealKeyed(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ParcelSealKeyedDict = typing.TypedDict(
+    "ParcelSealKeyedDict",
+    {
+        "kind": "StrictStr",
+        "key": "StrictStr",
+    },
+)
+
 ParcelSealKeyed.model_rebuild(raise_errors=False)

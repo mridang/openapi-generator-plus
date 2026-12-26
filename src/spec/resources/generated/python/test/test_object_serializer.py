@@ -3,7 +3,7 @@ import datetime
 import ipaddress
 import json
 import warnings
-from typing import Any, cast
+from typing import Any, List, cast
 from decimal import Decimal
 import pytest
 from faker import Faker
@@ -14,7 +14,11 @@ from petstore_client.configuration import Configuration
 from petstore_client.secret_string import SecretString
 from petstore_client.errors import OpenAPIException
 from petstore_client.errors import SerializationException
-from petstore_client.object_serializer import ObjectSerializer
+from petstore_client.object_serializer import ObjectSerializer, as_model
+from petstore_client.models.car import Car
+from petstore_client.models.pet import PetDict
+from petstore_client.models.pet_food import PetFood
+from petstore_client.models.vehicle import Vehicle
 from petstore_client.models.category import Category
 from petstore_client.models.defaults import Defaults, DefaultsModeEnum
 from petstore_client.models.department import Department
@@ -7024,3 +7028,38 @@ def test_a_union_value_in_a_list_and_a_union_default_serialise_to_the_branch_wir
     )
     assert wire["readings"] == ["high"]
     assert wire["measure"] == 7
+
+
+class TestDictFormOfModels:
+    @pytest.mark.bhv("langpython264")
+    def test_a_dict_is_converted_to_the_union_and_the_subtype_its_discriminator_names(
+        self,
+    ) -> None:
+        food = as_model(PetFood, {"foodType": "dry", "weightKg": 2.5})
+        vehicle = as_model(
+            Vehicle, {"vehicleType": "car", "plate": "A1", "doorCount": 5}
+        )
+
+        assert json.loads(ObjectSerializer().serialize(food)) == {
+            "foodType": "dry",
+            "weightKg": 2.5,
+        }
+        assert isinstance(vehicle, Car)
+
+    @pytest.mark.bhv("langpython265")
+    def test_only_a_value_that_holds_a_dict_is_validated(self) -> None:
+        kept = Pet(name="a", photoUrls=set())
+        unchecked = Pet(name=cast(str, 7), photoUrls=set())
+
+        mixed = as_model(List[Pet], [kept, {"name": "b", "photoUrls": []}])
+
+        assert mixed[0] is kept
+        assert mixed[1] == Pet(name="b", photoUrls=set())
+        assert as_model(Pet, unchecked) is unchecked
+
+    @pytest.mark.bhv("langpython266")
+    def test_the_dict_form_declares_the_required_and_optional_keys_of_the_model(
+        self,
+    ) -> None:
+        assert PetDict.__required_keys__ == {"name", "photoUrls"}
+        assert {"id", "category", "status", "microchipId"} <= PetDict.__optional_keys__

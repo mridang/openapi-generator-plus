@@ -37,4 +37,14 @@ class ShelfLabel(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ShelfLabelDict = typing.TypedDict(
+    "ShelfLabelDict",
+    {
+        "text": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 ShelfLabel.model_rebuild(raise_errors=False)

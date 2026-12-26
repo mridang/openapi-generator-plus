@@ -63,4 +63,14 @@ class PetKeeperUpdate(ApiModel):
         )
 
 
+import typing
+
+PetKeeperUpdateDict = typing.TypedDict(
+    "PetKeeperUpdateDict",
+    {
+        "phone": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 PetKeeperUpdate.model_rebuild(raise_errors=False)

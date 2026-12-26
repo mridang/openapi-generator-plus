@@ -137,6 +137,16 @@ class ReserveStockResponse(ApiModel):
         )
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.reservation import ReservationDict
+    from petstore_client.models.reservation_receipt import ReservationReceiptDict
+
+ReserveStockResponseDict: typing.TypeAlias = Union[
+    "ReservationDict", "ReservationReceiptDict"
+]
+
 from petstore_client.models.reservation import Reservation
 from petstore_client.models.reservation_receipt import ReservationReceipt
 

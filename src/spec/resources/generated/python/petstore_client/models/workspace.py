@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import ConfigDict, Field, StrictStr
 
@@ -61,6 +61,42 @@ class Workspace(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.default import DefaultDict
+    from petstore_client.models.environment import EnvironmentDict
+    from petstore_client.models.file import FileDict
+    from petstore_client.models.ipam import IPAMDict
+    from petstore_client.models.network import NetworkDict
+    from petstore_client.models.parcel_list import ParcelListDict
+    from petstore_client.models.parcel_seal import ParcelSealDict
+    from petstore_client.models.platform import PlatformDict
+    from petstore_client.models.range import RangeDict
+    from petstore_client.models.runtime import RuntimeDict
+    from petstore_client.models.thread import ThreadDict
+
+WorkspaceDict = typing.TypedDict(
+    "WorkspaceDict",
+    {
+        "accept": "Optional[StrictStr]",
+        "attachment": "Optional[Union[File, FileDict]]",
+        "worker": "Optional[Union[Thread, ThreadDict]]",
+        "stage": "Optional[Union[Environment, EnvironmentDict]]",
+        "fallback": "Optional[Union[Default, DefaultDict]]",
+        "channels": "Optional[WorkspaceChannels]",
+        "span": "Optional[Union[Range, RangeDict]]",
+        "route": "Optional[Union[Network, NetworkDict]]",
+        "parcels": "Optional[Union[ParcelList, ParcelListDict]]",
+        "seal": "Optional[Union[ParcelSeal, ParcelSealDict]]",
+        "engine": "Optional[Union[Runtime, RuntimeDict]]",
+        "host": "Optional[Union[Platform, PlatformDict]]",
+        "IPAM": "Optional[Union[IPAM, IPAMDict]]",
+        "outcome": "Optional[WorkspaceOutcomeEnum]",
+    },
+    total=False,
+)
 
 from petstore_client.models.default import Default
 from petstore_client.models.environment import Environment

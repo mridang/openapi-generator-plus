@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import ConfigDict, Field
 
@@ -36,6 +36,19 @@ class Slot(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.slot_choice2 import SlotChoice2Dict
+
+SlotDict = typing.TypedDict(
+    "SlotDict",
+    {
+        "choice": "Optional[Union[SlotChoice2, SlotChoice2Dict]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.slot_choice2 import SlotChoice2
 

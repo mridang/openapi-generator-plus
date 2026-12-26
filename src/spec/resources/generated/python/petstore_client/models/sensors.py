@@ -156,4 +156,15 @@ class Sensors(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+SensorsDict = typing.TypedDict(
+    "SensorsDict",
+    {
+        "site": "Optional[StrictStr]",
+        "additional_properties": "typing.Mapping[str, Int32]",
+    },
+    total=False,
+)
+
 Sensors.model_rebuild(raise_errors=False)

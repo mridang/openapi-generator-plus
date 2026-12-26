@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import ConfigDict, Field, StrictStr
 
@@ -36,6 +36,31 @@ class Employee(ApiModel):
 
     def __hash__(self) -> int:
         return hash_model(self)
+
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.department import DepartmentDict
+
+_EmployeeDictRequired = typing.TypedDict(
+    "_EmployeeDictRequired",
+    {
+        "name": "StrictStr",
+    },
+)
+
+_EmployeeDictOptional = typing.TypedDict(
+    "_EmployeeDictOptional",
+    {
+        "department": "Optional[Union[Department, DepartmentDict]]",
+    },
+    total=False,
+)
+
+
+class EmployeeDict(_EmployeeDictRequired, _EmployeeDictOptional):
+    """The dict form of :class:`Employee`."""
 
 
 from petstore_client.models.department import Department

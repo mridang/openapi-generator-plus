@@ -54,4 +54,26 @@ class SubmitTicket(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_SubmitTicketDictRequired = typing.TypedDict(
+    "_SubmitTicketDictRequired",
+    {
+        "subject": "StrictStr",
+    },
+)
+
+_SubmitTicketDictOptional = typing.TypedDict(
+    "_SubmitTicketDictOptional",
+    {
+        "reply_channels": "Optional[List[SubmitTicketReplyChannelsEnum]]",
+    },
+    total=False,
+)
+
+
+class SubmitTicketDict(_SubmitTicketDictRequired, _SubmitTicketDictOptional):
+    """The dict form of :class:`SubmitTicket`."""
+
+
 SubmitTicket.model_rebuild(raise_errors=False)

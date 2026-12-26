@@ -156,4 +156,15 @@ class Metadata(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+MetadataDict = typing.TypedDict(
+    "MetadataDict",
+    {
+        "createdAt": "Optional[OffsetDateTime]",
+        "additional_properties": "typing.Mapping[str, StrictStr]",
+    },
+    total=False,
+)
+
 Metadata.model_rebuild(raise_errors=False)

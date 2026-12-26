@@ -36,4 +36,14 @@ class WetFood(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+WetFoodDict = typing.TypedDict(
+    "WetFoodDict",
+    {
+        "foodType": "StrictStr",
+        "volumeMl": "Int32",
+    },
+)
+
 WetFood.model_rebuild(raise_errors=False)

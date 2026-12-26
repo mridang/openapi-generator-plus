@@ -9,11 +9,13 @@
 
 from __future__ import annotations
 
+import typing
 from dataclasses import dataclass
 from petstore_client._types import Int64
-from petstore_client.models.tag import Tag
+from petstore_client.models.tag import Tag, TagDict
+from petstore_client.object_serializer import as_model
 from pydantic import StrictStr
-from typing import Any, Callable, List, Mapping, Optional, Sequence
+from typing import Any, Callable, List, Mapping, Optional, Sequence, Union
 from petstore_client.call_hook import RetryInfo
 from petstore_client.transport_options import (
     _validated_call_headers,
@@ -85,7 +87,7 @@ class SearchPetsByOwnerOptions:
     #
     # >>> [1,2,3]
     ids: Optional[List[Int64]] = None
-    owners: Optional[List[Tag]] = None
+    owners: Optional[typing.Sequence[Union[Tag, TagDict]]] = None
     cursor: Optional[StrictStr] = None
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None
@@ -113,3 +115,4 @@ class SearchPetsByOwnerOptions:
         object.__setattr__(
             self, "omit_headers", _validated_omit_headers(self.omit_headers)
         )
+        object.__setattr__(self, "owners", as_model(List[Tag], self.owners))

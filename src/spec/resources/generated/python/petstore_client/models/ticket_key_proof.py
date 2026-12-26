@@ -36,4 +36,14 @@ class TicketKeyProof(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+TicketKeyProofDict = typing.TypedDict(
+    "TicketKeyProofDict",
+    {
+        "method": "StrictStr",
+        "signature": "StrictStr",
+    },
+)
+
 TicketKeyProof.model_rebuild(raise_errors=False)

@@ -1,0 +1,39 @@
+{{! The dict form of the model (D1125): the keys are the wire names, which pydantic reads and a
+    type checker knows from the alias. Every type is a string, so nothing here is imported at
+    run time. The functional form holds a key that is no identifier, and two classes stand in
+    for Required and NotRequired, which Python 3.10 does not have. }}
+
+import typing
+{{#typeCheckingBlocks}}
+
+if typing.TYPE_CHECKING:
+{{#imports}}
+    {{{.}}}
+{{/imports}}
+{{/typeCheckingBlocks}}
+{{#typedDicts}}
+
+
+{{name}} = typing.TypedDict(
+    '{{name}}',
+    {
+{{#entries}}
+        {{{key}}}: {{{type}}},
+{{/entries}}
+    },
+{{#partialLines}}
+    {{{.}}}
+{{/partialLines}}
+)
+{{/typedDicts}}
+{{#combined}}
+
+
+class {{name}}({{{bases}}}):
+    """The dict form of :class:`{{model}}`."""
+{{/combined}}
+{{#aliases}}
+
+
+{{name}}: typing.TypeAlias = Union[{{{members}}}]
+{{/aliases}}

@@ -39,6 +39,18 @@ class DossierRemainder(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+DossierRemainderDict = typing.TypedDict(
+    "DossierRemainderDict",
+    {
+        "other": "Optional[StrictStr]",
+        "form": "Optional[DossierFormType]",
+        "seal": "Optional[Base64Bytes]",
+    },
+    total=False,
+)
+
 from petstore_client.models.dossier_form_type import DossierFormType
 
 DossierRemainder.model_rebuild(raise_errors=False)

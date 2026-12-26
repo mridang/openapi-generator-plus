@@ -40,6 +40,29 @@ class Boat(Vessel):
         return hash_model(self)
 
 
+import typing
+
+_BoatDictRequired = typing.TypedDict(
+    "_BoatDictRequired",
+    {
+        "registration": "StrictStr",
+    },
+)
+
+_BoatDictOptional = typing.TypedDict(
+    "_BoatDictOptional",
+    {
+        "vesselType": "Optional[StrictStr]",
+        "oarCount": "Optional[Int32]",
+    },
+    total=False,
+)
+
+
+class BoatDict(_BoatDictRequired, _BoatDictOptional):
+    """The dict form of :class:`Boat`."""
+
+
 from petstore_client.models.vessel import Vessel
 
 Boat.model_rebuild(raise_errors=False)

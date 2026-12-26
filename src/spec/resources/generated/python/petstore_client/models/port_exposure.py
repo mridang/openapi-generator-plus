@@ -40,4 +40,15 @@ class PortExposure(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+PortExposureDict = typing.TypedDict(
+    "PortExposureDict",
+    {
+        "exposedPorts": "Optional[Dict[str, Dict[str, object]]]",
+        "marker": "Optional[object]",
+    },
+    total=False,
+)
+
 PortExposure.model_rebuild(raise_errors=False)

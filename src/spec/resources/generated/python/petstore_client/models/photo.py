@@ -40,4 +40,17 @@ class Photo(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+PhotoDict = typing.TypedDict(
+    "PhotoDict",
+    {
+        "id": "Optional[Int64]",
+        "caption": "Optional[StrictStr]",
+        "isPrimary": "Optional[StrictBool]",
+        "url": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Photo.model_rebuild(raise_errors=False)

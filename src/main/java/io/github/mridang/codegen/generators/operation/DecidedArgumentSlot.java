@@ -61,8 +61,10 @@ public final class DecidedArgumentSlot {
     public Map<String, String> slotText() {
         final Object name = argument.get("paramName");
         final Object type = argument.get("dataType");
+        final Object accepted = argument.getOrDefault("acceptedType", type);
         return syntax.write(kind, Boolean.TRUE.equals(argument.get("nullable")),
-                name == null ? "" : name.toString(), type == null ? "" : type.toString());
+                name == null ? "" : name.toString(), type == null ? "" : type.toString(),
+                accepted == null ? "" : accepted.toString());
     }
 
     /**

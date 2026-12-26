@@ -35,4 +35,13 @@ class LabelMatch(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+LabelMatchDict = typing.TypedDict(
+    "LabelMatchDict",
+    {
+        "label": "StrictStr",
+    },
+)
+
 LabelMatch.model_rebuild(raise_errors=False)

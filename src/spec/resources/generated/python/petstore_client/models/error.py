@@ -38,4 +38,15 @@ class Error(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ErrorDict = typing.TypedDict(
+    "ErrorDict",
+    {
+        "code": "Optional[Int32]",
+        "message": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Error.model_rebuild(raise_errors=False)

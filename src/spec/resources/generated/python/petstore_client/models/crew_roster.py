@@ -37,4 +37,13 @@ class CrewRoster(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+CrewRosterDict = typing.TypedDict(
+    "CrewRosterDict",
+    {
+        "names": "List[StrictStr]",
+    },
+)
+
 CrewRoster.model_rebuild(raise_errors=False)

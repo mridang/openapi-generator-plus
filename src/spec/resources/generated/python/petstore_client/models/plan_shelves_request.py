@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Dict
+from typing import Dict, Union
 
 from pydantic import ConfigDict, Field
 
@@ -36,6 +36,18 @@ class PlanShelvesRequest(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.shelf_slot import ShelfSlotDict
+
+PlanShelvesRequestDict = typing.TypedDict(
+    "PlanShelvesRequestDict",
+    {
+        "slots": "typing.Mapping[str, Union[ShelfSlot, ShelfSlotDict]]",
+    },
+)
 
 from petstore_client.models.shelf_slot import ShelfSlot
 

@@ -38,4 +38,15 @@ class ProjectNotFound(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+ProjectNotFoundDict = typing.TypedDict(
+    "ProjectNotFoundDict",
+    {
+        "code": "Optional[Int32]",
+        "message": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 ProjectNotFound.model_rebuild(raise_errors=False)

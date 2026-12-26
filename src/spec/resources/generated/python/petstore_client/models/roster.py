@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, Optional, Set
+from typing import Any, Callable, Dict, Optional, Set, Union
 
 from pydantic import (
     ConfigDict,
@@ -155,6 +155,20 @@ class Roster(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.category import CategoryDict
+
+RosterDict = typing.TypedDict(
+    "RosterDict",
+    {
+        "label": "Optional[StrictStr]",
+        "additional_properties": "typing.Mapping[str, Union[Category, CategoryDict]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.category import Category
 

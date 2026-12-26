@@ -156,4 +156,15 @@ class Blobs(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+BlobsDict = typing.TypedDict(
+    "BlobsDict",
+    {
+        "label": "Optional[StrictStr]",
+        "additional_properties": "typing.Mapping[str, Base64Bytes]",
+    },
+    total=False,
+)
+
 Blobs.model_rebuild(raise_errors=False)

@@ -38,4 +38,15 @@ class PetEventPage(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+PetEventPageDict = typing.TypedDict(
+    "PetEventPageDict",
+    {
+        "events": "Optional[List[StrictStr]]",
+        "upto": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 PetEventPage.model_rebuild(raise_errors=False)

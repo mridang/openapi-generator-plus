@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import List, Optional, Set
+from typing import List, Optional, Set, Union
 
 from pydantic import ConfigDict, Field, StrictStr
 
@@ -106,6 +106,44 @@ class Pet(ApiModel):
 
     def __hash__(self) -> int:
         return hash_model(self)
+
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.category import CategoryDict
+    from petstore_client.models.tag import TagDict
+
+_PetDictRequired = typing.TypedDict(
+    "_PetDictRequired",
+    {
+        "name": "StrictStr",
+        "photoUrls": "Union[Set[StrictStr], List[StrictStr]]",
+    },
+)
+
+_PetDictOptional = typing.TypedDict(
+    "_PetDictOptional",
+    {
+        "id": "Optional[Int64]",
+        "microchipId": "Optional[Int64]",
+        "category": "Optional[Union[Category, CategoryDict]]",
+        "tags": "Optional[typing.Sequence[Union[Tag, TagDict]]]",
+        "status": "Optional[PetStatusEnum]",
+        "location": "Optional[GeoPoint]",
+        "homepageUrl": "Optional[UrlStr]",
+        "thumbnailRef": "Optional[StrictStr]",
+        "linkTemplate": "Optional[StrictStr]",
+        "ownerEmail": "Optional[StrictStr]",
+        "weightKg": "Optional[JsonNumber]",
+        "nickname": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class PetDict(_PetDictRequired, _PetDictOptional):
+    """The dict form of :class:`Pet`."""
 
 
 from petstore_client.models.category import Category

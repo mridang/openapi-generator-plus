@@ -335,6 +335,219 @@ __all__ = [
     "WorkspaceChannels",
     "Wrapper",
     "WrapperInner",
+    "AccessRefusalDict",
+    "AccessRefusalErrorDict",
+    "AccountDict",
+    "AcknowledgeNoticeRequestDict",
+    "AddPetPhotosRequestDict",
+    "AdoptionDict",
+    "AdoptionOutcomeDict",
+    "AdoptionResultDict",
+    "AliasContainersDict",
+    "AliasOfUnionDict",
+    "AllowanceDict",
+    "AllowanceBadgeDict",
+    "AllowanceTierDict",
+    "ApiResponseDict",
+    "AppendPetNoteRequestDict",
+    "ApprovedAdoptionDict",
+    "AttachPetFilesRequestDict",
+    "AttachPetImageRequestDict",
+    "AuditDict",
+    "BinaryVaultDict",
+    "BlobsDict",
+    "BoatDict",
+    "CarDict",
+    "CatalogEntryDict",
+    "CatalogEntryBaseDict",
+    "CategoryDict",
+    "CircleDict",
+    "ClientErrorModelDict",
+    "ConflictErrorModelDict",
+    "ConstChildADict",
+    "ConstChildBDict",
+    "ConstUnionDict",
+    "CountShelvesResponseDict",
+    "CountersDict",
+    "CrewRosterDict",
+    "DayRestrictionDict",
+    "DecimalContainersDict",
+    "DefaultDict",
+    "DefaultedUnionHolderDict",
+    "DefaultsDict",
+    "DepartmentDict",
+    "DocumentShapesDict",
+    "DossierClassificationDict",
+    "DossierEitherDict",
+    "DossierEnvelopeDict",
+    "DossierHighlightDict",
+    "DossierHighlightSubjectDict",
+    "DossierLetterDict",
+    "DossierLifetimeDict",
+    "DossierOriginDict",
+    "DossierParcelDict",
+    "DossierRecordDict",
+    "DossierRemainderDict",
+    "DossierSignerDict",
+    "DossierStandingDict",
+    "DossierStepDict",
+    "DossierStepGateDict",
+    "DossierTagDict",
+    "DryFoodDict",
+    "EdgeCasesDict",
+    "EmployeeDict",
+    "EnumFlagsDict",
+    "EnvironmentDict",
+    "EpisodeEntryDict",
+    "ErrorDict",
+    "ExportShelvesResponseDict",
+    "FileDict",
+    "File2Dict",
+    "FormatDefaultsDict",
+    "FreeformDict",
+    "GetStagingPetInfoServerModelDict",
+    "GetWorkspaceWindowParameterDict",
+    "IPAMDict",
+    "JournalEntryDict",
+    "LabelDict",
+    "LabelFilterDict",
+    "LabelMatchDict",
+    "LabelNotDict",
+    "LabelOrNoteDict",
+    "LedgerDict",
+    "LetterDict",
+    "LinesEntryDict",
+    "LooseListingDict",
+    "MeasurementDict",
+    "MedicationDict",
+    "MemberNotFoundDict",
+    "MemoDict",
+    "MetadataDict",
+    "Model2faSettingsValueValueDict",
+    "MomentsDict",
+    "NativeValuesDict",
+    "NestedMapHolderDict",
+    "NetworkDict",
+    "NotImplementedDict",
+    "NoteDict",
+    "NoticeAcknowledgementDict",
+    "NullableBalanceDict",
+    "NullableContainersDict",
+    "NumberChoiceDict",
+    "OrderDict",
+    "PackageRootsDict",
+    "PacketDict",
+    "ParcelDict",
+    "ParcelListDict",
+    "ParcelListParcelsItemDict",
+    "ParcelSealDict",
+    "ParcelSealKeyedDict",
+    "PetDict",
+    "PetAfterPageDict",
+    "PetArchivePageDict",
+    "PetCatalogPageDict",
+    "PetCriteriaDict",
+    "PetEventPageDict",
+    "PetFoodDict",
+    "PetHousingUpdateDict",
+    "PetKeeperUpdateDict",
+    "PetKennelUpdateDict",
+    "PetLabelDict",
+    "PetMatchPageDict",
+    "PetNextUrlPageDict",
+    "PetNotePageDict",
+    "PetOffsetPageDict",
+    "PetPageNumberPageDict",
+    "PetPassportDict",
+    "PetProfileUpdateDict",
+    "PetStoreCatalogEntryBatchOfRevisionHistoryEntriesDict",
+    "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsDict",
+    "PetTreatmentDict",
+    "PetWithOwnerDict",
+    "PhaseHolderDict",
+    "PhotoDict",
+    "PhotoMetadataDict",
+    "PhotoMetadataLocationDict",
+    "PlanShelvesRequestDict",
+    "PlatformDict",
+    "PortExposureDict",
+    "PostNoteRequestDict",
+    "PriceBoundsDict",
+    "ProjectNotFoundDict",
+    "QuotaDict",
+    "RangeDict",
+    "ReadingDict",
+    "RegisterPetWebhookRequestDict",
+    "RejectedAdoptionDict",
+    "RejectedRequestDict",
+    "RequiredNullableDict",
+    "ReservationDict",
+    "ReservationReceiptDict",
+    "ReserveStockResponseDict",
+    "ReservedWordFieldsDict",
+    "ReservedWordRequiredDict",
+    "ResponseTooLargeDict",
+    "ResultDict",
+    "RosterDict",
+    "RuntimeDict",
+    "SensorsDict",
+    "SetPetAvatarRequestDict",
+    "SetPetPreferencesRequestDict",
+    "ShapeDict",
+    "ShelfCountsDict",
+    "ShelfLabelDict",
+    "ShelfSlotDict",
+    "ShipDict",
+    "ShipmentDict",
+    "SlotDict",
+    "SlotChoiceDict",
+    "SlotChoice2Dict",
+    "SparseDict",
+    "SquareDict",
+    "StampBaseDict",
+    "StampedRecordDict",
+    "StateConflictDict",
+    "StockItemDict",
+    "StrictTagDict",
+    "SubmitTicketDict",
+    "SubmitTicketOptionsModelDict",
+    "SubscriptionDict",
+    "SurgeryDict",
+    "TagDict",
+    "TaggedDict",
+    "TallyDict",
+    "TaskDict",
+    "TextChoiceDict",
+    "TextEntryDict",
+    "ThreadDict",
+    "TicketKeyProofDict",
+    "TicketProofDict",
+    "TicketSettingsDict",
+    "TitledDiscriminatedMembersDict",
+    "TitledMembersDict",
+    "TokenDict",
+    "TracingConfigurationDict",
+    "TracingConfiguration2Dict",
+    "TrackEntryDict",
+    "TreatmentChoiceDict",
+    "TreatmentRecordDict",
+    "TreeNodeDict",
+    "TruckDict",
+    "UnexpectedFailureDict",
+    "UniqueRankingDict",
+    "UniqueRostersDict",
+    "UploadPetCertificateRequestDict",
+    "UploadPetDocumentRequestDict",
+    "UpstreamFailureDict",
+    "VehicleDict",
+    "VesselDict",
+    "WarehouseStockEntryCafeDict",
+    "WeeklyRestrictionDict",
+    "WetFoodDict",
+    "WireNameShapesDict",
+    "WorkspaceDict",
+    "WrapperDict",
+    "WrapperInnerDict",
 ]
 
 # import apis into sdk package
@@ -441,59 +654,116 @@ from petstore_client.errors import OAuth2TokenException as OAuth2TokenException
 from petstore_client.models.access_refusal import (
     AccessRefusal as AccessRefusal,
 )
+from petstore_client.models.access_refusal import (
+    AccessRefusalDict as AccessRefusalDict,
+)
 from petstore_client.models.access_refusal_error import (
     AccessRefusalError as AccessRefusalError,
+)
+from petstore_client.models.access_refusal_error import (
+    AccessRefusalErrorDict as AccessRefusalErrorDict,
 )
 from petstore_client.models.account import (
     Account as Account,
 )
+from petstore_client.models.account import (
+    AccountDict as AccountDict,
+)
 from petstore_client.models.acknowledge_notice_request import (
     AcknowledgeNoticeRequest as AcknowledgeNoticeRequest,
+)
+from petstore_client.models.acknowledge_notice_request import (
+    AcknowledgeNoticeRequestDict as AcknowledgeNoticeRequestDict,
 )
 from petstore_client.models.add_pet_photos_request import (
     AddPetPhotosRequest as AddPetPhotosRequest,
 )
+from petstore_client.models.add_pet_photos_request import (
+    AddPetPhotosRequestDict as AddPetPhotosRequestDict,
+)
 from petstore_client.models.adoption import (
     Adoption as Adoption,
+)
+from petstore_client.models.adoption import (
+    AdoptionDict as AdoptionDict,
 )
 from petstore_client.models.adoption_outcome import (
     AdoptionOutcome as AdoptionOutcome,
 )
+from petstore_client.models.adoption_outcome import (
+    AdoptionOutcomeDict as AdoptionOutcomeDict,
+)
 from petstore_client.models.adoption_result import (
     AdoptionResult as AdoptionResult,
+)
+from petstore_client.models.adoption_result import (
+    AdoptionResultDict as AdoptionResultDict,
 )
 from petstore_client.models.alias_containers import (
     AliasContainers as AliasContainers,
 )
+from petstore_client.models.alias_containers import (
+    AliasContainersDict as AliasContainersDict,
+)
 from petstore_client.models.alias_of_union import (
     AliasOfUnion as AliasOfUnion,
+)
+from petstore_client.models.alias_of_union import (
+    AliasOfUnionDict as AliasOfUnionDict,
 )
 from petstore_client.models.allowance import (
     Allowance as Allowance,
 )
+from petstore_client.models.allowance import (
+    AllowanceDict as AllowanceDict,
+)
 from petstore_client.models.allowance_badge import (
     AllowanceBadge as AllowanceBadge,
+)
+from petstore_client.models.allowance_badge import (
+    AllowanceBadgeDict as AllowanceBadgeDict,
 )
 from petstore_client.models.allowance_tier import (
     AllowanceTier as AllowanceTier,
 )
+from petstore_client.models.allowance_tier import (
+    AllowanceTierDict as AllowanceTierDict,
+)
 from petstore_client.models.api_response import (
     ApiResponse as ApiResponse,
+)
+from petstore_client.models.api_response import (
+    ApiResponseDict as ApiResponseDict,
 )
 from petstore_client.models.append_pet_note_request import (
     AppendPetNoteRequest as AppendPetNoteRequest,
 )
+from petstore_client.models.append_pet_note_request import (
+    AppendPetNoteRequestDict as AppendPetNoteRequestDict,
+)
 from petstore_client.models.approved_adoption import (
     ApprovedAdoption as ApprovedAdoption,
+)
+from petstore_client.models.approved_adoption import (
+    ApprovedAdoptionDict as ApprovedAdoptionDict,
 )
 from petstore_client.models.attach_pet_files_request import (
     AttachPetFilesRequest as AttachPetFilesRequest,
 )
+from petstore_client.models.attach_pet_files_request import (
+    AttachPetFilesRequestDict as AttachPetFilesRequestDict,
+)
 from petstore_client.models.attach_pet_image_request import (
     AttachPetImageRequest as AttachPetImageRequest,
 )
+from petstore_client.models.attach_pet_image_request import (
+    AttachPetImageRequestDict as AttachPetImageRequestDict,
+)
 from petstore_client.models.audit import (
     Audit as Audit,
+)
+from petstore_client.models.audit import (
+    AuditDict as AuditDict,
 )
 from petstore_client.models.audit_shelves_response import (
     AuditShelvesResponse as AuditShelvesResponse,
@@ -504,11 +774,20 @@ from petstore_client.models.availability import (
 from petstore_client.models.binary_vault import (
     BinaryVault as BinaryVault,
 )
+from petstore_client.models.binary_vault import (
+    BinaryVaultDict as BinaryVaultDict,
+)
 from petstore_client.models.blobs import (
     Blobs as Blobs,
 )
+from petstore_client.models.blobs import (
+    BlobsDict as BlobsDict,
+)
 from petstore_client.models.boat import (
     Boat as Boat,
+)
+from petstore_client.models.boat import (
+    BoatDict as BoatDict,
 )
 from petstore_client.models.bucket import (
     Bucket as Bucket,
@@ -516,20 +795,38 @@ from petstore_client.models.bucket import (
 from petstore_client.models.car import (
     Car as Car,
 )
+from petstore_client.models.car import (
+    CarDict as CarDict,
+)
 from petstore_client.models.catalog_entry import (
     CatalogEntry as CatalogEntry,
+)
+from petstore_client.models.catalog_entry import (
+    CatalogEntryDict as CatalogEntryDict,
 )
 from petstore_client.models.catalog_entry_base import (
     CatalogEntryBase as CatalogEntryBase,
 )
+from petstore_client.models.catalog_entry_base import (
+    CatalogEntryBaseDict as CatalogEntryBaseDict,
+)
 from petstore_client.models.category import (
     Category as Category,
+)
+from petstore_client.models.category import (
+    CategoryDict as CategoryDict,
 )
 from petstore_client.models.circle import (
     Circle as Circle,
 )
+from petstore_client.models.circle import (
+    CircleDict as CircleDict,
+)
 from petstore_client.models.client_error_model import (
     ClientErrorModel as ClientErrorModel,
+)
+from petstore_client.models.client_error_model import (
+    ClientErrorModelDict as ClientErrorModelDict,
 )
 from petstore_client.models.color import (
     Color as Color,
@@ -537,20 +834,38 @@ from petstore_client.models.color import (
 from petstore_client.models.conflict_error_model import (
     ConflictErrorModel as ConflictErrorModel,
 )
+from petstore_client.models.conflict_error_model import (
+    ConflictErrorModelDict as ConflictErrorModelDict,
+)
 from petstore_client.models.const_child_a import (
     ConstChildA as ConstChildA,
+)
+from petstore_client.models.const_child_a import (
+    ConstChildADict as ConstChildADict,
 )
 from petstore_client.models.const_child_b import (
     ConstChildB as ConstChildB,
 )
+from petstore_client.models.const_child_b import (
+    ConstChildBDict as ConstChildBDict,
+)
 from petstore_client.models.const_union import (
     ConstUnion as ConstUnion,
+)
+from petstore_client.models.const_union import (
+    ConstUnionDict as ConstUnionDict,
 )
 from petstore_client.models.count_shelves_response import (
     CountShelvesResponse as CountShelvesResponse,
 )
+from petstore_client.models.count_shelves_response import (
+    CountShelvesResponseDict as CountShelvesResponseDict,
+)
 from petstore_client.models.counters import (
     Counters as Counters,
+)
+from petstore_client.models.counters import (
+    CountersDict as CountersDict,
 )
 from petstore_client.models.coverage import (
     Coverage as Coverage,
@@ -558,20 +873,38 @@ from petstore_client.models.coverage import (
 from petstore_client.models.crew_roster import (
     CrewRoster as CrewRoster,
 )
+from petstore_client.models.crew_roster import (
+    CrewRosterDict as CrewRosterDict,
+)
 from petstore_client.models.day_restriction import (
     DayRestriction as DayRestriction,
+)
+from petstore_client.models.day_restriction import (
+    DayRestrictionDict as DayRestrictionDict,
 )
 from petstore_client.models.decimal_containers import (
     DecimalContainers as DecimalContainers,
 )
+from petstore_client.models.decimal_containers import (
+    DecimalContainersDict as DecimalContainersDict,
+)
 from petstore_client.models.default import (
     Default as Default,
+)
+from petstore_client.models.default import (
+    DefaultDict as DefaultDict,
 )
 from petstore_client.models.defaulted_union_holder import (
     DefaultedUnionHolder as DefaultedUnionHolder,
 )
+from petstore_client.models.defaulted_union_holder import (
+    DefaultedUnionHolderDict as DefaultedUnionHolderDict,
+)
 from petstore_client.models.defaults import (
     Defaults as Defaults,
+)
+from petstore_client.models.defaults import (
+    DefaultsDict as DefaultsDict,
 )
 from petstore_client.models.defaults_measure import (
     DefaultsMeasure as DefaultsMeasure,
@@ -579,17 +912,32 @@ from petstore_client.models.defaults_measure import (
 from petstore_client.models.department import (
     Department as Department,
 )
+from petstore_client.models.department import (
+    DepartmentDict as DepartmentDict,
+)
 from petstore_client.models.document_shapes import (
     DocumentShapes as DocumentShapes,
+)
+from petstore_client.models.document_shapes import (
+    DocumentShapesDict as DocumentShapesDict,
 )
 from petstore_client.models.dossier_classification import (
     DossierClassification as DossierClassification,
 )
+from petstore_client.models.dossier_classification import (
+    DossierClassificationDict as DossierClassificationDict,
+)
 from petstore_client.models.dossier_either import (
     DossierEither as DossierEither,
 )
+from petstore_client.models.dossier_either import (
+    DossierEitherDict as DossierEitherDict,
+)
 from petstore_client.models.dossier_envelope import (
     DossierEnvelope as DossierEnvelope,
+)
+from petstore_client.models.dossier_envelope import (
+    DossierEnvelopeDict as DossierEnvelopeDict,
 )
 from petstore_client.models.dossier_form_type import (
     DossierFormType as DossierFormType,
@@ -597,14 +945,26 @@ from petstore_client.models.dossier_form_type import (
 from petstore_client.models.dossier_highlight import (
     DossierHighlight as DossierHighlight,
 )
+from petstore_client.models.dossier_highlight import (
+    DossierHighlightDict as DossierHighlightDict,
+)
 from petstore_client.models.dossier_highlight_subject import (
     DossierHighlightSubject as DossierHighlightSubject,
+)
+from petstore_client.models.dossier_highlight_subject import (
+    DossierHighlightSubjectDict as DossierHighlightSubjectDict,
 )
 from petstore_client.models.dossier_letter import (
     DossierLetter as DossierLetter,
 )
+from petstore_client.models.dossier_letter import (
+    DossierLetterDict as DossierLetterDict,
+)
 from petstore_client.models.dossier_lifetime import (
     DossierLifetime as DossierLifetime,
+)
+from petstore_client.models.dossier_lifetime import (
+    DossierLifetimeDict as DossierLifetimeDict,
 )
 from petstore_client.models.dossier_mode import (
     DossierMode as DossierMode,
@@ -612,14 +972,26 @@ from petstore_client.models.dossier_mode import (
 from petstore_client.models.dossier_origin import (
     DossierOrigin as DossierOrigin,
 )
+from petstore_client.models.dossier_origin import (
+    DossierOriginDict as DossierOriginDict,
+)
 from petstore_client.models.dossier_parcel import (
     DossierParcel as DossierParcel,
+)
+from petstore_client.models.dossier_parcel import (
+    DossierParcelDict as DossierParcelDict,
 )
 from petstore_client.models.dossier_record import (
     DossierRecord as DossierRecord,
 )
+from petstore_client.models.dossier_record import (
+    DossierRecordDict as DossierRecordDict,
+)
 from petstore_client.models.dossier_remainder import (
     DossierRemainder as DossierRemainder,
+)
+from petstore_client.models.dossier_remainder import (
+    DossierRemainderDict as DossierRemainderDict,
 )
 from petstore_client.models.dossier_seconds import (
     DossierSeconds as DossierSeconds,
@@ -627,14 +999,26 @@ from petstore_client.models.dossier_seconds import (
 from petstore_client.models.dossier_signer import (
     DossierSigner as DossierSigner,
 )
+from petstore_client.models.dossier_signer import (
+    DossierSignerDict as DossierSignerDict,
+)
 from petstore_client.models.dossier_standing import (
     DossierStanding as DossierStanding,
+)
+from petstore_client.models.dossier_standing import (
+    DossierStandingDict as DossierStandingDict,
 )
 from petstore_client.models.dossier_step import (
     DossierStep as DossierStep,
 )
+from petstore_client.models.dossier_step import (
+    DossierStepDict as DossierStepDict,
+)
 from petstore_client.models.dossier_step_gate import (
     DossierStepGate as DossierStepGate,
+)
+from petstore_client.models.dossier_step_gate import (
+    DossierStepGateDict as DossierStepGateDict,
 )
 from petstore_client.models.dossier_step_kind import (
     DossierStepKind as DossierStepKind,
@@ -642,44 +1026,83 @@ from petstore_client.models.dossier_step_kind import (
 from petstore_client.models.dossier_tag import (
     DossierTag as DossierTag,
 )
+from petstore_client.models.dossier_tag import (
+    DossierTagDict as DossierTagDict,
+)
 from petstore_client.models.dossier_verdict import (
     DossierVerdict as DossierVerdict,
 )
 from petstore_client.models.dry_food import (
     DryFood as DryFood,
 )
+from petstore_client.models.dry_food import (
+    DryFoodDict as DryFoodDict,
+)
 from petstore_client.models.edge_cases import (
     EdgeCases as EdgeCases,
+)
+from petstore_client.models.edge_cases import (
+    EdgeCasesDict as EdgeCasesDict,
 )
 from petstore_client.models.employee import (
     Employee as Employee,
 )
+from petstore_client.models.employee import (
+    EmployeeDict as EmployeeDict,
+)
 from petstore_client.models.enum_flags import (
     EnumFlags as EnumFlags,
+)
+from petstore_client.models.enum_flags import (
+    EnumFlagsDict as EnumFlagsDict,
 )
 from petstore_client.models.environment import (
     Environment as Environment,
 )
+from petstore_client.models.environment import (
+    EnvironmentDict as EnvironmentDict,
+)
 from petstore_client.models.episode_entry import (
     EpisodeEntry as EpisodeEntry,
+)
+from petstore_client.models.episode_entry import (
+    EpisodeEntryDict as EpisodeEntryDict,
 )
 from petstore_client.models.error import (
     Error as Error,
 )
+from petstore_client.models.error import (
+    ErrorDict as ErrorDict,
+)
 from petstore_client.models.export_shelves_response import (
     ExportShelvesResponse as ExportShelvesResponse,
+)
+from petstore_client.models.export_shelves_response import (
+    ExportShelvesResponseDict as ExportShelvesResponseDict,
 )
 from petstore_client.models.file import (
     File as File,
 )
+from petstore_client.models.file import (
+    FileDict as FileDict,
+)
 from petstore_client.models.file2 import (
     File2 as File2,
+)
+from petstore_client.models.file2 import (
+    File2Dict as File2Dict,
 )
 from petstore_client.models.format_defaults import (
     FormatDefaults as FormatDefaults,
 )
+from petstore_client.models.format_defaults import (
+    FormatDefaultsDict as FormatDefaultsDict,
+)
 from petstore_client.models.freeform import (
     Freeform as Freeform,
+)
+from petstore_client.models.freeform import (
+    FreeformDict as FreeformDict,
 )
 from petstore_client.models.fulfilment_state import (
     FulfilmentState as FulfilmentState,
@@ -690,11 +1113,20 @@ from petstore_client.models.geo_point import (
 from petstore_client.models.get_staging_pet_info_server_model import (
     GetStagingPetInfoServerModel as GetStagingPetInfoServerModel,
 )
+from petstore_client.models.get_staging_pet_info_server_model import (
+    GetStagingPetInfoServerModelDict as GetStagingPetInfoServerModelDict,
+)
 from petstore_client.models.get_workspace_window_parameter import (
     GetWorkspaceWindowParameter as GetWorkspaceWindowParameter,
 )
+from petstore_client.models.get_workspace_window_parameter import (
+    GetWorkspaceWindowParameterDict as GetWorkspaceWindowParameterDict,
+)
 from petstore_client.models.ipam import (
     IPAM as IPAM,
+)
+from petstore_client.models.ipam import (
+    IPAMDict as IPAMDict,
 )
 from petstore_client.models.id_or_code import (
     IdOrCode as IdOrCode,
@@ -702,26 +1134,50 @@ from petstore_client.models.id_or_code import (
 from petstore_client.models.journal_entry import (
     JournalEntry as JournalEntry,
 )
+from petstore_client.models.journal_entry import (
+    JournalEntryDict as JournalEntryDict,
+)
 from petstore_client.models.label import (
     Label as Label,
+)
+from petstore_client.models.label import (
+    LabelDict as LabelDict,
 )
 from petstore_client.models.label_filter import (
     LabelFilter as LabelFilter,
 )
+from petstore_client.models.label_filter import (
+    LabelFilterDict as LabelFilterDict,
+)
 from petstore_client.models.label_match import (
     LabelMatch as LabelMatch,
+)
+from petstore_client.models.label_match import (
+    LabelMatchDict as LabelMatchDict,
 )
 from petstore_client.models.label_not import (
     LabelNot as LabelNot,
 )
+from petstore_client.models.label_not import (
+    LabelNotDict as LabelNotDict,
+)
 from petstore_client.models.label_or_note import (
     LabelOrNote as LabelOrNote,
+)
+from petstore_client.models.label_or_note import (
+    LabelOrNoteDict as LabelOrNoteDict,
 )
 from petstore_client.models.ledger import (
     Ledger as Ledger,
 )
+from petstore_client.models.ledger import (
+    LedgerDict as LedgerDict,
+)
 from petstore_client.models.letter import (
     Letter as Letter,
+)
+from petstore_client.models.letter import (
+    LetterDict as LetterDict,
 )
 from petstore_client.models.letter_route import (
     LetterRoute as LetterRoute,
@@ -729,101 +1185,200 @@ from petstore_client.models.letter_route import (
 from petstore_client.models.lines_entry import (
     LinesEntry as LinesEntry,
 )
+from petstore_client.models.lines_entry import (
+    LinesEntryDict as LinesEntryDict,
+)
 from petstore_client.models.loose_listing import (
     LooseListing as LooseListing,
+)
+from petstore_client.models.loose_listing import (
+    LooseListingDict as LooseListingDict,
 )
 from petstore_client.models.measurement import (
     Measurement as Measurement,
 )
+from petstore_client.models.measurement import (
+    MeasurementDict as MeasurementDict,
+)
 from petstore_client.models.medication import (
     Medication as Medication,
+)
+from petstore_client.models.medication import (
+    MedicationDict as MedicationDict,
 )
 from petstore_client.models.member_not_found import (
     MemberNotFound as MemberNotFound,
 )
+from petstore_client.models.member_not_found import (
+    MemberNotFoundDict as MemberNotFoundDict,
+)
 from petstore_client.models.memo import (
     Memo as Memo,
+)
+from petstore_client.models.memo import (
+    MemoDict as MemoDict,
 )
 from petstore_client.models.metadata import (
     Metadata as Metadata,
 )
+from petstore_client.models.metadata import (
+    MetadataDict as MetadataDict,
+)
 from petstore_client.models.model2fa_settings_value_value import (
     Model2faSettingsValueValue as Model2faSettingsValueValue,
+)
+from petstore_client.models.model2fa_settings_value_value import (
+    Model2faSettingsValueValueDict as Model2faSettingsValueValueDict,
 )
 from petstore_client.models.moments import (
     Moments as Moments,
 )
+from petstore_client.models.moments import (
+    MomentsDict as MomentsDict,
+)
 from petstore_client.models.native_values import (
     NativeValues as NativeValues,
+)
+from petstore_client.models.native_values import (
+    NativeValuesDict as NativeValuesDict,
 )
 from petstore_client.models.nested_map_holder import (
     NestedMapHolder as NestedMapHolder,
 )
+from petstore_client.models.nested_map_holder import (
+    NestedMapHolderDict as NestedMapHolderDict,
+)
 from petstore_client.models.network import (
     Network as Network,
+)
+from petstore_client.models.network import (
+    NetworkDict as NetworkDict,
 )
 from petstore_client.models.not_implemented import (
     NotImplemented as NotImplemented,
 )
+from petstore_client.models.not_implemented import (
+    NotImplementedDict as NotImplementedDict,
+)
 from petstore_client.models.note import (
     Note as Note,
+)
+from petstore_client.models.note import (
+    NoteDict as NoteDict,
 )
 from petstore_client.models.notice_acknowledgement import (
     NoticeAcknowledgement as NoticeAcknowledgement,
 )
+from petstore_client.models.notice_acknowledgement import (
+    NoticeAcknowledgementDict as NoticeAcknowledgementDict,
+)
 from petstore_client.models.nullable_balance import (
     NullableBalance as NullableBalance,
+)
+from petstore_client.models.nullable_balance import (
+    NullableBalanceDict as NullableBalanceDict,
 )
 from petstore_client.models.nullable_containers import (
     NullableContainers as NullableContainers,
 )
+from petstore_client.models.nullable_containers import (
+    NullableContainersDict as NullableContainersDict,
+)
 from petstore_client.models.number_choice import (
     NumberChoice as NumberChoice,
+)
+from petstore_client.models.number_choice import (
+    NumberChoiceDict as NumberChoiceDict,
 )
 from petstore_client.models.order import (
     Order as Order,
 )
+from petstore_client.models.order import (
+    OrderDict as OrderDict,
+)
 from petstore_client.models.package_roots import (
     PackageRoots as PackageRoots,
+)
+from petstore_client.models.package_roots import (
+    PackageRootsDict as PackageRootsDict,
 )
 from petstore_client.models.packet import (
     Packet as Packet,
 )
+from petstore_client.models.packet import (
+    PacketDict as PacketDict,
+)
 from petstore_client.models.parcel import (
     Parcel as Parcel,
+)
+from petstore_client.models.parcel import (
+    ParcelDict as ParcelDict,
 )
 from petstore_client.models.parcel_list import (
     ParcelList as ParcelList,
 )
+from petstore_client.models.parcel_list import (
+    ParcelListDict as ParcelListDict,
+)
 from petstore_client.models.parcel_list_parcels_item import (
     ParcelListParcelsItem as ParcelListParcelsItem,
+)
+from petstore_client.models.parcel_list_parcels_item import (
+    ParcelListParcelsItemDict as ParcelListParcelsItemDict,
 )
 from petstore_client.models.parcel_seal import (
     ParcelSeal as ParcelSeal,
 )
+from petstore_client.models.parcel_seal import (
+    ParcelSealDict as ParcelSealDict,
+)
 from petstore_client.models.parcel_seal_keyed import (
     ParcelSealKeyed as ParcelSealKeyed,
+)
+from petstore_client.models.parcel_seal_keyed import (
+    ParcelSealKeyedDict as ParcelSealKeyedDict,
 )
 from petstore_client.models.pet import (
     Pet as Pet,
 )
+from petstore_client.models.pet import (
+    PetDict as PetDict,
+)
 from petstore_client.models.pet_after_page import (
     PetAfterPage as PetAfterPage,
+)
+from petstore_client.models.pet_after_page import (
+    PetAfterPageDict as PetAfterPageDict,
 )
 from petstore_client.models.pet_archive_page import (
     PetArchivePage as PetArchivePage,
 )
+from petstore_client.models.pet_archive_page import (
+    PetArchivePageDict as PetArchivePageDict,
+)
 from petstore_client.models.pet_catalog_page import (
     PetCatalogPage as PetCatalogPage,
+)
+from petstore_client.models.pet_catalog_page import (
+    PetCatalogPageDict as PetCatalogPageDict,
 )
 from petstore_client.models.pet_criteria import (
     PetCriteria as PetCriteria,
 )
+from petstore_client.models.pet_criteria import (
+    PetCriteriaDict as PetCriteriaDict,
+)
 from petstore_client.models.pet_event_page import (
     PetEventPage as PetEventPage,
 )
+from petstore_client.models.pet_event_page import (
+    PetEventPageDict as PetEventPageDict,
+)
 from petstore_client.models.pet_food import (
     PetFood as PetFood,
+)
+from petstore_client.models.pet_food import (
+    PetFoodDict as PetFoodDict,
 )
 from petstore_client.models.pet_food_type import (
     PetFoodType as PetFoodType,
@@ -831,41 +1386,80 @@ from petstore_client.models.pet_food_type import (
 from petstore_client.models.pet_housing_update import (
     PetHousingUpdate as PetHousingUpdate,
 )
+from petstore_client.models.pet_housing_update import (
+    PetHousingUpdateDict as PetHousingUpdateDict,
+)
 from petstore_client.models.pet_keeper_update import (
     PetKeeperUpdate as PetKeeperUpdate,
+)
+from petstore_client.models.pet_keeper_update import (
+    PetKeeperUpdateDict as PetKeeperUpdateDict,
 )
 from petstore_client.models.pet_kennel_update import (
     PetKennelUpdate as PetKennelUpdate,
 )
+from petstore_client.models.pet_kennel_update import (
+    PetKennelUpdateDict as PetKennelUpdateDict,
+)
 from petstore_client.models.pet_label import (
     PetLabel as PetLabel,
+)
+from petstore_client.models.pet_label import (
+    PetLabelDict as PetLabelDict,
 )
 from petstore_client.models.pet_match_page import (
     PetMatchPage as PetMatchPage,
 )
+from petstore_client.models.pet_match_page import (
+    PetMatchPageDict as PetMatchPageDict,
+)
 from petstore_client.models.pet_next_url_page import (
     PetNextUrlPage as PetNextUrlPage,
+)
+from petstore_client.models.pet_next_url_page import (
+    PetNextUrlPageDict as PetNextUrlPageDict,
 )
 from petstore_client.models.pet_note_page import (
     PetNotePage as PetNotePage,
 )
+from petstore_client.models.pet_note_page import (
+    PetNotePageDict as PetNotePageDict,
+)
 from petstore_client.models.pet_offset_page import (
     PetOffsetPage as PetOffsetPage,
+)
+from petstore_client.models.pet_offset_page import (
+    PetOffsetPageDict as PetOffsetPageDict,
 )
 from petstore_client.models.pet_page_number_page import (
     PetPageNumberPage as PetPageNumberPage,
 )
+from petstore_client.models.pet_page_number_page import (
+    PetPageNumberPageDict as PetPageNumberPageDict,
+)
 from petstore_client.models.pet_passport import (
     PetPassport as PetPassport,
+)
+from petstore_client.models.pet_passport import (
+    PetPassportDict as PetPassportDict,
 )
 from petstore_client.models.pet_profile_update import (
     PetProfileUpdate as PetProfileUpdate,
 )
+from petstore_client.models.pet_profile_update import (
+    PetProfileUpdateDict as PetProfileUpdateDict,
+)
 from petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_entries import (
     PetStoreCatalogEntryBatchOfRevisionHistoryEntries as PetStoreCatalogEntryBatchOfRevisionHistoryEntries,
 )
+from petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_entries import (
+    PetStoreCatalogEntryBatchOfRevisionHistoryEntriesDict as PetStoreCatalogEntryBatchOfRevisionHistoryEntriesDict,
+)
 from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields import (
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields as PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+)
+from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields import (
+    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsDict as PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsDict,
 )
 from petstore_client.models.pet_treat_update import (
     PetTreatUpdate as PetTreatUpdate,
@@ -873,8 +1467,14 @@ from petstore_client.models.pet_treat_update import (
 from petstore_client.models.pet_treatment import (
     PetTreatment as PetTreatment,
 )
+from petstore_client.models.pet_treatment import (
+    PetTreatmentDict as PetTreatmentDict,
+)
 from petstore_client.models.pet_with_owner import (
     PetWithOwner as PetWithOwner,
+)
+from petstore_client.models.pet_with_owner import (
+    PetWithOwnerDict as PetWithOwnerDict,
 )
 from petstore_client.models.phase2 import (
     Phase2 as Phase2,
@@ -882,29 +1482,56 @@ from petstore_client.models.phase2 import (
 from petstore_client.models.phase_holder import (
     PhaseHolder as PhaseHolder,
 )
+from petstore_client.models.phase_holder import (
+    PhaseHolderDict as PhaseHolderDict,
+)
 from petstore_client.models.photo import (
     Photo as Photo,
+)
+from petstore_client.models.photo import (
+    PhotoDict as PhotoDict,
 )
 from petstore_client.models.photo_metadata import (
     PhotoMetadata as PhotoMetadata,
 )
+from petstore_client.models.photo_metadata import (
+    PhotoMetadataDict as PhotoMetadataDict,
+)
 from petstore_client.models.photo_metadata_location import (
     PhotoMetadataLocation as PhotoMetadataLocation,
+)
+from petstore_client.models.photo_metadata_location import (
+    PhotoMetadataLocationDict as PhotoMetadataLocationDict,
 )
 from petstore_client.models.plan_shelves_request import (
     PlanShelvesRequest as PlanShelvesRequest,
 )
+from petstore_client.models.plan_shelves_request import (
+    PlanShelvesRequestDict as PlanShelvesRequestDict,
+)
 from petstore_client.models.platform import (
     Platform as Platform,
+)
+from petstore_client.models.platform import (
+    PlatformDict as PlatformDict,
 )
 from petstore_client.models.port_exposure import (
     PortExposure as PortExposure,
 )
+from petstore_client.models.port_exposure import (
+    PortExposureDict as PortExposureDict,
+)
 from petstore_client.models.post_note_request import (
     PostNoteRequest as PostNoteRequest,
 )
+from petstore_client.models.post_note_request import (
+    PostNoteRequestDict as PostNoteRequestDict,
+)
 from petstore_client.models.price_bounds import (
     PriceBounds as PriceBounds,
+)
+from petstore_client.models.price_bounds import (
+    PriceBoundsDict as PriceBoundsDict,
 )
 from petstore_client.models.priority import (
     Priority as Priority,
@@ -915,8 +1542,14 @@ from petstore_client.models.probe_health_probe_parameter import (
 from petstore_client.models.project_not_found import (
     ProjectNotFound as ProjectNotFound,
 )
+from petstore_client.models.project_not_found import (
+    ProjectNotFoundDict as ProjectNotFoundDict,
+)
 from petstore_client.models.quota import (
     Quota as Quota,
+)
+from petstore_client.models.quota import (
+    QuotaDict as QuotaDict,
 )
 from petstore_client.models.quota_roles_value import (
     QuotaRolesValue as QuotaRolesValue,
@@ -924,11 +1557,17 @@ from petstore_client.models.quota_roles_value import (
 from petstore_client.models.range import (
     Range as Range,
 )
+from petstore_client.models.range import (
+    RangeDict as RangeDict,
+)
 from petstore_client.models.rank import (
     Rank as Rank,
 )
 from petstore_client.models.reading import (
     Reading as Reading,
+)
+from petstore_client.models.reading import (
+    ReadingDict as ReadingDict,
 )
 from petstore_client.models.reading_inline_level import (
     ReadingInlineLevel as ReadingInlineLevel,
@@ -945,35 +1584,68 @@ from petstore_client.models.reference import (
 from petstore_client.models.register_pet_webhook_request import (
     RegisterPetWebhookRequest as RegisterPetWebhookRequest,
 )
+from petstore_client.models.register_pet_webhook_request import (
+    RegisterPetWebhookRequestDict as RegisterPetWebhookRequestDict,
+)
 from petstore_client.models.rejected_adoption import (
     RejectedAdoption as RejectedAdoption,
+)
+from petstore_client.models.rejected_adoption import (
+    RejectedAdoptionDict as RejectedAdoptionDict,
 )
 from petstore_client.models.rejected_request import (
     RejectedRequest as RejectedRequest,
 )
+from petstore_client.models.rejected_request import (
+    RejectedRequestDict as RejectedRequestDict,
+)
 from petstore_client.models.required_nullable import (
     RequiredNullable as RequiredNullable,
+)
+from petstore_client.models.required_nullable import (
+    RequiredNullableDict as RequiredNullableDict,
 )
 from petstore_client.models.reservation import (
     Reservation as Reservation,
 )
+from petstore_client.models.reservation import (
+    ReservationDict as ReservationDict,
+)
 from petstore_client.models.reservation_receipt import (
     ReservationReceipt as ReservationReceipt,
+)
+from petstore_client.models.reservation_receipt import (
+    ReservationReceiptDict as ReservationReceiptDict,
 )
 from petstore_client.models.reserve_stock_response import (
     ReserveStockResponse as ReserveStockResponse,
 )
+from petstore_client.models.reserve_stock_response import (
+    ReserveStockResponseDict as ReserveStockResponseDict,
+)
 from petstore_client.models.reserved_word_fields import (
     ReservedWordFields as ReservedWordFields,
+)
+from petstore_client.models.reserved_word_fields import (
+    ReservedWordFieldsDict as ReservedWordFieldsDict,
 )
 from petstore_client.models.reserved_word_required import (
     ReservedWordRequired as ReservedWordRequired,
 )
+from petstore_client.models.reserved_word_required import (
+    ReservedWordRequiredDict as ReservedWordRequiredDict,
+)
 from petstore_client.models.response_too_large import (
     ResponseTooLarge as ResponseTooLarge,
 )
+from petstore_client.models.response_too_large import (
+    ResponseTooLargeDict as ResponseTooLargeDict,
+)
 from petstore_client.models.result import (
     Result as Result,
+)
+from petstore_client.models.result import (
+    ResultDict as ResultDict,
 )
 from petstore_client.models.retention_length import (
     RetentionLength as RetentionLength,
@@ -981,11 +1653,20 @@ from petstore_client.models.retention_length import (
 from petstore_client.models.roster import (
     Roster as Roster,
 )
+from petstore_client.models.roster import (
+    RosterDict as RosterDict,
+)
 from petstore_client.models.runtime import (
     Runtime as Runtime,
 )
+from petstore_client.models.runtime import (
+    RuntimeDict as RuntimeDict,
+)
 from petstore_client.models.sensors import (
     Sensors as Sensors,
+)
+from petstore_client.models.sensors import (
+    SensorsDict as SensorsDict,
 )
 from petstore_client.models.separator import (
     Separator as Separator,
@@ -993,44 +1674,83 @@ from petstore_client.models.separator import (
 from petstore_client.models.set_pet_avatar_request import (
     SetPetAvatarRequest as SetPetAvatarRequest,
 )
+from petstore_client.models.set_pet_avatar_request import (
+    SetPetAvatarRequestDict as SetPetAvatarRequestDict,
+)
 from petstore_client.models.set_pet_avatar_thumbnail_request import (
     SetPetAvatarThumbnailRequest as SetPetAvatarThumbnailRequest,
 )
 from petstore_client.models.set_pet_preferences_request import (
     SetPetPreferencesRequest as SetPetPreferencesRequest,
 )
+from petstore_client.models.set_pet_preferences_request import (
+    SetPetPreferencesRequestDict as SetPetPreferencesRequestDict,
+)
 from petstore_client.models.shape import (
     Shape as Shape,
+)
+from petstore_client.models.shape import (
+    ShapeDict as ShapeDict,
 )
 from petstore_client.models.shelf_counts import (
     ShelfCounts as ShelfCounts,
 )
+from petstore_client.models.shelf_counts import (
+    ShelfCountsDict as ShelfCountsDict,
+)
 from petstore_client.models.shelf_label import (
     ShelfLabel as ShelfLabel,
+)
+from petstore_client.models.shelf_label import (
+    ShelfLabelDict as ShelfLabelDict,
 )
 from petstore_client.models.shelf_slot import (
     ShelfSlot as ShelfSlot,
 )
+from petstore_client.models.shelf_slot import (
+    ShelfSlotDict as ShelfSlotDict,
+)
 from petstore_client.models.ship import (
     Ship as Ship,
+)
+from petstore_client.models.ship import (
+    ShipDict as ShipDict,
 )
 from petstore_client.models.shipment import (
     Shipment as Shipment,
 )
+from petstore_client.models.shipment import (
+    ShipmentDict as ShipmentDict,
+)
 from petstore_client.models.slot import (
     Slot as Slot,
+)
+from petstore_client.models.slot import (
+    SlotDict as SlotDict,
 )
 from petstore_client.models.slot_choice import (
     SlotChoice as SlotChoice,
 )
+from petstore_client.models.slot_choice import (
+    SlotChoiceDict as SlotChoiceDict,
+)
 from petstore_client.models.slot_choice2 import (
     SlotChoice2 as SlotChoice2,
+)
+from petstore_client.models.slot_choice2 import (
+    SlotChoice2Dict as SlotChoice2Dict,
 )
 from petstore_client.models.sparse import (
     Sparse as Sparse,
 )
+from petstore_client.models.sparse import (
+    SparseDict as SparseDict,
+)
 from petstore_client.models.square import (
     Square as Square,
+)
+from petstore_client.models.square import (
+    SquareDict as SquareDict,
 )
 from petstore_client.models.stage import (
     Stage as Stage,
@@ -1038,29 +1758,56 @@ from petstore_client.models.stage import (
 from petstore_client.models.stamp_base import (
     StampBase as StampBase,
 )
+from petstore_client.models.stamp_base import (
+    StampBaseDict as StampBaseDict,
+)
 from petstore_client.models.stamped_record import (
     StampedRecord as StampedRecord,
+)
+from petstore_client.models.stamped_record import (
+    StampedRecordDict as StampedRecordDict,
 )
 from petstore_client.models.state_conflict import (
     StateConflict as StateConflict,
 )
+from petstore_client.models.state_conflict import (
+    StateConflictDict as StateConflictDict,
+)
 from petstore_client.models.stock_item import (
     StockItem as StockItem,
+)
+from petstore_client.models.stock_item import (
+    StockItemDict as StockItemDict,
 )
 from petstore_client.models.strict_tag import (
     StrictTag as StrictTag,
 )
+from petstore_client.models.strict_tag import (
+    StrictTagDict as StrictTagDict,
+)
 from petstore_client.models.submit_ticket import (
     SubmitTicket as SubmitTicket,
+)
+from petstore_client.models.submit_ticket import (
+    SubmitTicketDict as SubmitTicketDict,
 )
 from petstore_client.models.submit_ticket_options_model import (
     SubmitTicketOptionsModel as SubmitTicketOptionsModel,
 )
+from petstore_client.models.submit_ticket_options_model import (
+    SubmitTicketOptionsModelDict as SubmitTicketOptionsModelDict,
+)
 from petstore_client.models.subscription import (
     Subscription as Subscription,
 )
+from petstore_client.models.subscription import (
+    SubscriptionDict as SubscriptionDict,
+)
 from petstore_client.models.surgery import (
     Surgery as Surgery,
+)
+from petstore_client.models.surgery import (
+    SurgeryDict as SurgeryDict,
 )
 from petstore_client.models.swatch import (
     Swatch as Swatch,
@@ -1068,26 +1815,50 @@ from petstore_client.models.swatch import (
 from petstore_client.models.tag import (
     Tag as Tag,
 )
+from petstore_client.models.tag import (
+    TagDict as TagDict,
+)
 from petstore_client.models.tagged import (
     Tagged as Tagged,
+)
+from petstore_client.models.tagged import (
+    TaggedDict as TaggedDict,
 )
 from petstore_client.models.tally import (
     Tally as Tally,
 )
+from petstore_client.models.tally import (
+    TallyDict as TallyDict,
+)
 from petstore_client.models.task import (
     Task as Task,
+)
+from petstore_client.models.task import (
+    TaskDict as TaskDict,
 )
 from petstore_client.models.text_choice import (
     TextChoice as TextChoice,
 )
+from petstore_client.models.text_choice import (
+    TextChoiceDict as TextChoiceDict,
+)
 from petstore_client.models.text_entry import (
     TextEntry as TextEntry,
+)
+from petstore_client.models.text_entry import (
+    TextEntryDict as TextEntryDict,
 )
 from petstore_client.models.thread import (
     Thread as Thread,
 )
+from petstore_client.models.thread import (
+    ThreadDict as ThreadDict,
+)
 from petstore_client.models.ticket_key_proof import (
     TicketKeyProof as TicketKeyProof,
+)
+from petstore_client.models.ticket_key_proof import (
+    TicketKeyProofDict as TicketKeyProofDict,
 )
 from petstore_client.models.ticket_mood import (
     TicketMood as TicketMood,
@@ -1095,8 +1866,14 @@ from petstore_client.models.ticket_mood import (
 from petstore_client.models.ticket_proof import (
     TicketProof as TicketProof,
 )
+from petstore_client.models.ticket_proof import (
+    TicketProofDict as TicketProofDict,
+)
 from petstore_client.models.ticket_settings import (
     TicketSettings as TicketSettings,
+)
+from petstore_client.models.ticket_settings import (
+    TicketSettingsDict as TicketSettingsDict,
 )
 from petstore_client.models.ticket_settings_pace import (
     TicketSettingsPace as TicketSettingsPace,
@@ -1110,71 +1887,140 @@ from petstore_client.models.tier import (
 from petstore_client.models.titled_discriminated_members import (
     TitledDiscriminatedMembers as TitledDiscriminatedMembers,
 )
+from petstore_client.models.titled_discriminated_members import (
+    TitledDiscriminatedMembersDict as TitledDiscriminatedMembersDict,
+)
 from petstore_client.models.titled_members import (
     TitledMembers as TitledMembers,
+)
+from petstore_client.models.titled_members import (
+    TitledMembersDict as TitledMembersDict,
 )
 from petstore_client.models.token import (
     Token as Token,
 )
+from petstore_client.models.token import (
+    TokenDict as TokenDict,
+)
 from petstore_client.models.tracing_configuration import (
     TracingConfiguration as TracingConfiguration,
+)
+from petstore_client.models.tracing_configuration import (
+    TracingConfigurationDict as TracingConfigurationDict,
 )
 from petstore_client.models.tracing_configuration2 import (
     TracingConfiguration2 as TracingConfiguration2,
 )
+from petstore_client.models.tracing_configuration2 import (
+    TracingConfiguration2Dict as TracingConfiguration2Dict,
+)
 from petstore_client.models.track_entry import (
     TrackEntry as TrackEntry,
+)
+from petstore_client.models.track_entry import (
+    TrackEntryDict as TrackEntryDict,
 )
 from petstore_client.models.treatment_choice import (
     TreatmentChoice as TreatmentChoice,
 )
+from petstore_client.models.treatment_choice import (
+    TreatmentChoiceDict as TreatmentChoiceDict,
+)
 from petstore_client.models.treatment_record import (
     TreatmentRecord as TreatmentRecord,
+)
+from petstore_client.models.treatment_record import (
+    TreatmentRecordDict as TreatmentRecordDict,
 )
 from petstore_client.models.tree_node import (
     TreeNode as TreeNode,
 )
+from petstore_client.models.tree_node import (
+    TreeNodeDict as TreeNodeDict,
+)
 from petstore_client.models.truck import (
     Truck as Truck,
+)
+from petstore_client.models.truck import (
+    TruckDict as TruckDict,
 )
 from petstore_client.models.unexpected_failure import (
     UnexpectedFailure as UnexpectedFailure,
 )
+from petstore_client.models.unexpected_failure import (
+    UnexpectedFailureDict as UnexpectedFailureDict,
+)
 from petstore_client.models.unique_ranking import (
     UniqueRanking as UniqueRanking,
+)
+from petstore_client.models.unique_ranking import (
+    UniqueRankingDict as UniqueRankingDict,
 )
 from petstore_client.models.unique_rosters import (
     UniqueRosters as UniqueRosters,
 )
+from petstore_client.models.unique_rosters import (
+    UniqueRostersDict as UniqueRostersDict,
+)
 from petstore_client.models.upload_pet_certificate_request import (
     UploadPetCertificateRequest as UploadPetCertificateRequest,
+)
+from petstore_client.models.upload_pet_certificate_request import (
+    UploadPetCertificateRequestDict as UploadPetCertificateRequestDict,
 )
 from petstore_client.models.upload_pet_document_request import (
     UploadPetDocumentRequest as UploadPetDocumentRequest,
 )
+from petstore_client.models.upload_pet_document_request import (
+    UploadPetDocumentRequestDict as UploadPetDocumentRequestDict,
+)
 from petstore_client.models.upstream_failure import (
     UpstreamFailure as UpstreamFailure,
+)
+from petstore_client.models.upstream_failure import (
+    UpstreamFailureDict as UpstreamFailureDict,
 )
 from petstore_client.models.vehicle import (
     Vehicle as Vehicle,
 )
+from petstore_client.models.vehicle import (
+    VehicleDict as VehicleDict,
+)
 from petstore_client.models.vessel import (
     Vessel as Vessel,
+)
+from petstore_client.models.vessel import (
+    VesselDict as VesselDict,
 )
 from petstore_client.models.warehouse_stock_entry_cafe import (
     WarehouseStockEntryCafe as WarehouseStockEntryCafe,
 )
+from petstore_client.models.warehouse_stock_entry_cafe import (
+    WarehouseStockEntryCafeDict as WarehouseStockEntryCafeDict,
+)
 from petstore_client.models.weekly_restriction import (
     WeeklyRestriction as WeeklyRestriction,
+)
+from petstore_client.models.weekly_restriction import (
+    WeeklyRestrictionDict as WeeklyRestrictionDict,
 )
 from petstore_client.models.wet_food import (
     WetFood as WetFood,
 )
+from petstore_client.models.wet_food import (
+    WetFoodDict as WetFoodDict,
+)
 from petstore_client.models.wire_name_shapes import (
     WireNameShapes as WireNameShapes,
 )
+from petstore_client.models.wire_name_shapes import (
+    WireNameShapesDict as WireNameShapesDict,
+)
 from petstore_client.models.workspace import (
     Workspace as Workspace,
+)
+from petstore_client.models.workspace import (
+    WorkspaceDict as WorkspaceDict,
 )
 from petstore_client.models.workspace_channels import (
     WorkspaceChannels as WorkspaceChannels,
@@ -1182,6 +2028,12 @@ from petstore_client.models.workspace_channels import (
 from petstore_client.models.wrapper import (
     Wrapper as Wrapper,
 )
+from petstore_client.models.wrapper import (
+    WrapperDict as WrapperDict,
+)
 from petstore_client.models.wrapper_inner import (
     WrapperInner as WrapperInner,
+)
+from petstore_client.models.wrapper_inner import (
+    WrapperInnerDict as WrapperInnerDict,
 )

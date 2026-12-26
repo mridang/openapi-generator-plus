@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Optional, Union
 
 from pydantic import ConfigDict, Field
 
@@ -39,6 +39,22 @@ class ParcelList(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.parcel_list_parcels_item import (
+        ParcelListParcelsItemDict,
+    )
+
+ParcelListDict = typing.TypedDict(
+    "ParcelListDict",
+    {
+        "page_size": "Optional[Int64]",
+        "parcels": "Optional[typing.Sequence[Union[ParcelListParcelsItem, ParcelListParcelsItemDict]]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.parcel_list_parcels_item import ParcelListParcelsItem
 

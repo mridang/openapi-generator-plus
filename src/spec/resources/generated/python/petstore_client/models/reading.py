@@ -42,6 +42,30 @@ class Reading(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_ReadingDictRequired = typing.TypedDict(
+    "_ReadingDictRequired",
+    {
+        "level": "ReadingLevel",
+    },
+)
+
+_ReadingDictOptional = typing.TypedDict(
+    "_ReadingDictOptional",
+    {
+        "shape": "Optional[ReadingShape]",
+        "inlineLevel": "Optional[ReadingInlineLevel]",
+        "nothing": "Optional[object]",
+    },
+    total=False,
+)
+
+
+class ReadingDict(_ReadingDictRequired, _ReadingDictOptional):
+    """The dict form of :class:`Reading`."""
+
+
 from petstore_client.models.reading_inline_level import ReadingInlineLevel
 from petstore_client.models.reading_level import ReadingLevel
 from petstore_client.models.reading_shape import ReadingShape

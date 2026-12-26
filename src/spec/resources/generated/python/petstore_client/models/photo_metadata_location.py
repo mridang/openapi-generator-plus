@@ -38,4 +38,15 @@ class PhotoMetadataLocation(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+PhotoMetadataLocationDict = typing.TypedDict(
+    "PhotoMetadataLocationDict",
+    {
+        "lat": "Optional[LaxFloat]",
+        "lng": "Optional[LaxFloat]",
+    },
+    total=False,
+)
+
 PhotoMetadataLocation.model_rebuild(raise_errors=False)

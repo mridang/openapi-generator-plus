@@ -38,4 +38,15 @@ class UpstreamFailure(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+UpstreamFailureDict = typing.TypedDict(
+    "UpstreamFailureDict",
+    {
+        "code": "Optional[Int32]",
+        "message": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 UpstreamFailure.model_rebuild(raise_errors=False)

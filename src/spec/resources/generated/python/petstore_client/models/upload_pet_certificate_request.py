@@ -35,4 +35,13 @@ class UploadPetCertificateRequest(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+UploadPetCertificateRequestDict = typing.TypedDict(
+    "UploadPetCertificateRequestDict",
+    {
+        "file": "bytes",
+    },
+)
+
 UploadPetCertificateRequest.model_rebuild(raise_errors=False)

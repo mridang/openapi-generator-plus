@@ -37,6 +37,16 @@ class DefaultedUnionHolder(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+DefaultedUnionHolderDict = typing.TypedDict(
+    "DefaultedUnionHolderDict",
+    {
+        "mode": "Optional[IdOrCode]",
+    },
+    total=False,
+)
+
 from petstore_client.models.id_or_code import IdOrCode
 
 DefaultedUnionHolder.model_rebuild(raise_errors=False)

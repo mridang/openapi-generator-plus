@@ -50,4 +50,15 @@ class WrapperInner(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+WrapperInnerDict = typing.TypedDict(
+    "WrapperInnerDict",
+    {
+        "modes": "Optional[List[WrapperInnerModesEnum]]",
+        "extra": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 WrapperInner.model_rebuild(raise_errors=False)

@@ -38,4 +38,15 @@ class TracingConfiguration2(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+TracingConfiguration2Dict = typing.TypedDict(
+    "TracingConfiguration2Dict",
+    {
+        "workflowName": "Optional[StrictStr]",
+        "teamKey": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 TracingConfiguration2.model_rebuild(raise_errors=False)

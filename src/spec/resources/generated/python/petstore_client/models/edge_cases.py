@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import ConfigDict, Field, StrictBool, StrictStr
 
@@ -79,6 +79,39 @@ class EdgeCases(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.error import ErrorDict
+    from petstore_client.models.result import ResultDict
+
+EdgeCasesDict = typing.TypedDict(
+    "EdgeCasesDict",
+    {
+        "freeFormAny": "Optional[object]",
+        "favoriteColor": "Optional[Color]",
+        "permissionsNote": "Optional[StrictStr]",
+        "and": "Optional[StrictBool]",
+        "or": "Optional[StrictBool]",
+        "not": "Optional[StrictBool]",
+        "class": "Optional[StrictStr]",
+        "return": "Optional[StrictStr]",
+        "retryAfter": "Optional[ProtobufDuration]",
+        "expiresAt": "Optional[OffsetDateTime]",
+        "2fa": "Optional[StrictBool]",
+        "separator": "Optional[Separator]",
+        "null": "Optional[StrictStr]",
+        "true": "Optional[StrictBool]",
+        "false": "Optional[StrictBool]",
+        "lastError": "Optional[Union[Error, ErrorDict]]",
+        "outcome": "Optional[Union[Result, ResultDict]]",
+        "cutoff": "Optional[TimeOfDay]",
+        "phase": "Optional[EdgeCasesPhaseEnum]",
+        "slug": "Optional[StrictStr]",
+    },
+    total=False,
+)
 
 from petstore_client.models.color import Color
 from petstore_client.models.error import Error

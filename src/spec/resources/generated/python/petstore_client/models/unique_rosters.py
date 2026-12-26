@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Optional, Set
+from typing import Optional, Set, Union
 
 from pydantic import ConfigDict, Field
 
@@ -36,6 +36,19 @@ class UniqueRosters(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.crew_roster import CrewRosterDict
+
+UniqueRostersDict = typing.TypedDict(
+    "UniqueRostersDict",
+    {
+        "rosters": "Optional[Union[Set[CrewRoster], typing.Sequence[Union[CrewRoster, CrewRosterDict]]]]",
+    },
+    total=False,
+)
 
 from petstore_client.models.crew_roster import CrewRoster
 

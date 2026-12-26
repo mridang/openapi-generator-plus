@@ -37,4 +37,14 @@ class AcknowledgeNoticeRequest(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+AcknowledgeNoticeRequestDict = typing.TypedDict(
+    "AcknowledgeNoticeRequestDict",
+    {
+        "reference": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 AcknowledgeNoticeRequest.model_rebuild(raise_errors=False)

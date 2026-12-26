@@ -165,6 +165,13 @@ class ParcelSeal(ApiModel):
             super().__init__(**kwargs)
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.parcel_seal_keyed import ParcelSealKeyedDict
+
+ParcelSealDict: typing.TypeAlias = Union["ParcelSealKeyedDict"]
+
 from petstore_client.models.parcel_seal_keyed import ParcelSealKeyed
 
 ParcelSeal.model_rebuild(raise_errors=False)

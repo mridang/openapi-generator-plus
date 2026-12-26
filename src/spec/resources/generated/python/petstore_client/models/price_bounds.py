@@ -35,4 +35,13 @@ class PriceBounds(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+PriceBoundsDict = typing.TypedDict(
+    "PriceBoundsDict",
+    {
+        "amount": "JsonNumber",
+    },
+)
+
 PriceBounds.model_rebuild(raise_errors=False)

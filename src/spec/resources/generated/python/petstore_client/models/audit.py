@@ -43,4 +43,16 @@ class Audit(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+AuditDict = typing.TypedDict(
+    "AuditDict",
+    {
+        "tags": "Optional[List[StrictStr]]",
+        "score": "Optional[Int32]",
+        "payload": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Audit.model_rebuild(raise_errors=False)

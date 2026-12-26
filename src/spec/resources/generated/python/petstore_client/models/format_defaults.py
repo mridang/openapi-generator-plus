@@ -85,4 +85,24 @@ class FormatDefaults(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+FormatDefaultsDict = typing.TypedDict(
+    "FormatDefaultsDict",
+    {
+        "identifier": "Optional[CanonicalUuid]",
+        "homepage": "Optional[UrlStr]",
+        "alarm": "Optional[TimeOfDay]",
+        "interval": "Optional[ProtobufDuration]",
+        "token": "Optional[Base64Bytes]",
+        "gateway": "Optional[Ipv4Address]",
+        "relay": "Optional[Ipv6Address]",
+        "fee": "Optional[JsonNumber]",
+        "total": "Optional[DecimalStr]",
+        "createdOn": "Optional[CalendarDate]",
+        "createdAt": "Optional[OffsetDateTime]",
+    },
+    total=False,
+)
+
 FormatDefaults.model_rebuild(raise_errors=False)

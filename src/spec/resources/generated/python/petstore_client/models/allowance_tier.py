@@ -43,4 +43,20 @@ class AllowanceTier(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+AllowanceTierDict = typing.TypedDict(
+    "AllowanceTierDict",
+    {
+        "level": "Optional[Int32]",
+        "name": "Optional[StrictStr]",
+        "meta": "Optional[object]",
+        "serial": "Optional[Int64]",
+        "note": "Optional[StrictStr]",
+        "tags": "Optional[List[StrictStr]]",
+        "extras": "Optional[Dict[str, StrictStr]]",
+    },
+    total=False,
+)
+
 AllowanceTier.model_rebuild(raise_errors=False)

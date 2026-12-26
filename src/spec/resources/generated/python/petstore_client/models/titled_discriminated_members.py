@@ -135,6 +135,14 @@ class TitledDiscriminatedMembers(ApiModel):
         )
 
 
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.dry_food import DryFoodDict
+    from petstore_client.models.wet_food import WetFoodDict
+
+TitledDiscriminatedMembersDict: typing.TypeAlias = Union["DryFoodDict", "WetFoodDict"]
+
 from petstore_client.models.dry_food import DryFood
 from petstore_client.models.wet_food import WetFood
 

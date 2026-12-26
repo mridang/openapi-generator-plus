@@ -156,4 +156,15 @@ class Freeform(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+FreeformDict = typing.TypedDict(
+    "FreeformDict",
+    {
+        "label": "Optional[StrictStr]",
+        "additional_properties": "typing.Mapping[str, Any]",
+    },
+    total=False,
+)
+
 Freeform.model_rebuild(raise_errors=False)

@@ -234,4 +234,17 @@ class PythonModelViewTest {
         assertEquals(true, lines.get(0).startsWith("from pkg."));
         assertEquals(true, lines.get(0).endsWith("import Animal"));
     }
+
+    @Test
+    void theDictFormAndItsNameAreOneItemOrNone() {
+        final CodegenModel model = new CodegenModel();
+        assertEquals(List.of(), view(model).dicts());
+        assertEquals(List.of(), view(model).dictNames());
+
+        model.vendorExtensions.put("dicts", Map.of());
+        model.vendorExtensions.put("dictName", "ThingDict");
+
+        assertEquals(List.of(Map.of()), view(model).dicts());
+        assertEquals(List.of("ThingDict"), view(model).dictNames());
+    }
 }

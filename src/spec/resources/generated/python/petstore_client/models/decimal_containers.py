@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Union
 
 from pydantic import ConfigDict, Field
 
@@ -42,5 +42,17 @@ class DecimalContainers(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+DecimalContainersDict = typing.TypedDict(
+    "DecimalContainersDict",
+    {
+        "amounts": "Optional[List[JsonNumber]]",
+        "uniqueAmounts": "Optional[Union[Set[JsonNumber], List[JsonNumber]]]",
+        "amountsByName": "Optional[Dict[str, JsonNumber]]",
+    },
+    total=False,
+)
 
 DecimalContainers.model_rebuild(raise_errors=False)

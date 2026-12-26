@@ -4713,7 +4713,8 @@ class AbstractBetterCodegenTest {
     private static final Map<String, GoldenLanguage> GOLDEN_LANGUAGES = Map.of(
             "python", new GoldenLanguage("python/petstore_client", "python/petstore_client/models", ".py",
                     Pattern.compile("(?m)^class (\\w+)"),
-                    Pattern.compile("(?m)^(?:from|import) [^\\n]*"),
+                    // An import that only the type checker runs stands in its own block.
+                    Pattern.compile("(?m)^(?:from|import) [^\\n]*|^if (?:typing\\.)?TYPE_CHECKING:\\n(?:    [^\\n]*\\n)+"),
                     Pattern.compile("(?s)\"\"\".*?\"\"\"|'''.*?'''|#[^\\n]*")),
             "node", new GoldenLanguage("node/src", "node/src/models", ".ts",
                     Pattern.compile("(?m)^export (?:abstract )?(?:class|interface|type|enum|const) (\\w+)"),

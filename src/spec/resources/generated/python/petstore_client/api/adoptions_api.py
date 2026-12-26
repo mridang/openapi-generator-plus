@@ -16,6 +16,9 @@ from petstore_client.models.adoption_result import AdoptionResult
 from petstore_client.models.pet import Pet
 from petstore_client.body_source import BodySource
 from petstore_client.byte_stream import ByteStream
+from petstore_client.models.adoption import AdoptionDict
+from petstore_client.object_serializer import as_model
+from typing import Union
 import uuid
 
 from ..api_client import ApiClient
@@ -45,7 +48,7 @@ class AdoptionsApiProtocol(Protocol):
 
     async def create_adoption(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> Adoption:
         """The ``create_adoption`` operation.
@@ -56,7 +59,7 @@ class AdoptionsApiProtocol(Protocol):
 
     async def create_adoption_with_http_info(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> "ApiResult[Adoption]":
         """The ``create_adoption`` operation with its status code, headers and body.
@@ -67,7 +70,7 @@ class AdoptionsApiProtocol(Protocol):
 
     async def create_adoption_as_request(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``create_adoption`` operation, not sent.
@@ -78,7 +81,7 @@ class AdoptionsApiProtocol(Protocol):
 
     async def create_adoption_with_streaming_response(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> ByteStream:
         """The ``create_adoption`` operation with its unread response body.
@@ -244,7 +247,7 @@ class AdoptionsApi(BaseApi):
     @_operation_details(_create_adoption_operation)
     async def create_adoption(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> Adoption:
         """Create an adoption request
@@ -277,7 +280,7 @@ class AdoptionsApi(BaseApi):
     @_operation_details(_create_adoption_operation)
     async def create_adoption_with_http_info(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> "ApiResult[Adoption]":
         """Create an adoption request, with its status code, headers and body.
@@ -297,7 +300,7 @@ class AdoptionsApi(BaseApi):
 
     def _create_adoption_call(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``create_adoption`` and describe its call."""
@@ -306,6 +309,7 @@ class AdoptionsApi(BaseApi):
                 "Missing the required parameter 'adoption' when calling AdoptionsApi.create_adoption"
             )
 
+        adoption = as_model(Adoption, adoption)
         path = "/adoptions"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
@@ -333,7 +337,7 @@ class AdoptionsApi(BaseApi):
     @_operation_details(_create_adoption_operation)
     async def create_adoption_as_request(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``create_adoption`` and return it without sending it.
@@ -355,7 +359,7 @@ class AdoptionsApi(BaseApi):
     @_operation_details(_create_adoption_operation)
     async def create_adoption_with_streaming_response(
         self,
-        adoption: Adoption,
+        adoption: Union[Adoption, AdoptionDict],
         options: Optional[CreateAdoptionOptions] = None,
     ) -> ByteStream:
         """Perform the ``create_adoption`` operation and return once the response headers arrive.

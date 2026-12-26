@@ -11,8 +11,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from petstore_client.body_source import BodySource
-from petstore_client.models.photo_metadata import PhotoMetadata
-from typing import Any, Callable, List, Mapping, Optional, Sequence
+from petstore_client.models.photo_metadata import PhotoMetadata, PhotoMetadataDict
+from petstore_client.object_serializer import as_model
+from typing import Any, Callable, List, Mapping, Optional, Sequence, Union
 from petstore_client.call_hook import RetryInfo
 from petstore_client.transport_options import (
     _validated_call_headers,
@@ -67,7 +68,7 @@ class AddPetPhotosOptions:
     """
 
     files: List[BodySource]
-    metadata: PhotoMetadata
+    metadata: Union[PhotoMetadata, PhotoMetadataDict]
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None
     max_retries: Optional[int] = None
@@ -94,3 +95,4 @@ class AddPetPhotosOptions:
         object.__setattr__(
             self, "omit_headers", _validated_omit_headers(self.omit_headers)
         )
+        object.__setattr__(self, "metadata", as_model(PhotoMetadata, self.metadata))

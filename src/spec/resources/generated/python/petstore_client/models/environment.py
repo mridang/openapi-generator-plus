@@ -37,4 +37,14 @@ class Environment(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+EnvironmentDict = typing.TypedDict(
+    "EnvironmentDict",
+    {
+        "region": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Environment.model_rebuild(raise_errors=False)

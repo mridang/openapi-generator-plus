@@ -40,6 +40,29 @@ class Square(Shape):
         return hash_model(self)
 
 
+import typing
+
+_SquareDictRequired = typing.TypedDict(
+    "_SquareDictRequired",
+    {
+        "shapeType": "StrictStr",
+        "side": "LaxFloat",
+    },
+)
+
+_SquareDictOptional = typing.TypedDict(
+    "_SquareDictOptional",
+    {
+        "label": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
+
+class SquareDict(_SquareDictRequired, _SquareDictOptional):
+    """The dict form of :class:`Square`."""
+
+
 from petstore_client.models.shape import Shape
 
 Square.model_rebuild(raise_errors=False)

@@ -45,6 +45,29 @@ class StockItem(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+_StockItemDictRequired = typing.TypedDict(
+    "_StockItemDictRequired",
+    {
+        "priority": "Priority",
+    },
+)
+
+_StockItemDictOptional = typing.TypedDict(
+    "_StockItemDictOptional",
+    {
+        "availability": "Optional[Availability]",
+        "matrix": "Optional[List[List[Int32]]]",
+    },
+    total=False,
+)
+
+
+class StockItemDict(_StockItemDictRequired, _StockItemDictOptional):
+    """The dict form of :class:`StockItem`."""
+
+
 from petstore_client.models.availability import Availability
 from petstore_client.models.priority import Priority
 

@@ -38,4 +38,15 @@ class PetNotePage(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+PetNotePageDict = typing.TypedDict(
+    "PetNotePageDict",
+    {
+        "rows": "Optional[List[StrictStr]]",
+        "following": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 PetNotePage.model_rebuild(raise_errors=False)

@@ -49,4 +49,14 @@ class TextEntry(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+TextEntryDict = typing.TypedDict(
+    "TextEntryDict",
+    {
+        "type": "TextEntryTypeEnum",
+        "text": "StrictStr",
+    },
+)
+
 TextEntry.model_rebuild(raise_errors=False)

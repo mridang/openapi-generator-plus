@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Union
 
 from pydantic import ConfigDict, Field, StrictStr
 
@@ -38,6 +38,34 @@ class Memo(ApiModel):
 
     def __hash__(self) -> int:
         return hash_model(self)
+
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.package_roots import PackageRootsDict
+    from petstore_client.models.quota import QuotaDict
+
+_MemoDictRequired = typing.TypedDict(
+    "_MemoDictRequired",
+    {
+        "memoId": "StrictStr",
+    },
+)
+
+_MemoDictOptional = typing.TypedDict(
+    "_MemoDictOptional",
+    {
+        "text": "Optional[StrictStr]",
+        "roots": "Optional[Union[PackageRoots, PackageRootsDict]]",
+        "quota": "Optional[Union[Quota, QuotaDict]]",
+    },
+    total=False,
+)
+
+
+class MemoDict(_MemoDictRequired, _MemoDictOptional):
+    """The dict form of :class:`Memo`."""
 
 
 from petstore_client.models.package_roots import PackageRoots

@@ -37,4 +37,14 @@ class Label(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+LabelDict = typing.TypedDict(
+    "LabelDict",
+    {
+        "text": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Label.model_rebuild(raise_errors=False)

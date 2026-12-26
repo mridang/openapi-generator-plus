@@ -38,8 +38,15 @@ from petstore_client._types import Int64
 from petstore_client._types import JsonNumber
 from petstore_client.byte_stream import ByteStream
 from petstore_client.json_lines_stream import JsonLinesStream
+from petstore_client.models.account import AccountDict
+from petstore_client.models.allowance import AllowanceDict
+from petstore_client.models.memo import MemoDict
+from petstore_client.models.order import OrderDict
+from petstore_client.models.submit_ticket import SubmitTicketDict
+from petstore_client.object_serializer import as_model
 from petstore_client.sse_stream import SseStream
 from petstore_client.stream_options import StreamOptions
+from typing import Union
 import uuid
 
 from ..api_client import ApiClient
@@ -232,7 +239,7 @@ class StoreApiProtocol(Protocol):
 
     async def create_account(
         self,
-        account: Account,
+        account: Union[Account, AccountDict],
         options: Optional[CreateAccountOptions] = None,
     ) -> Account:
         """The ``create_account`` operation.
@@ -243,7 +250,7 @@ class StoreApiProtocol(Protocol):
 
     async def create_account_with_http_info(
         self,
-        account: Account,
+        account: Union[Account, AccountDict],
         options: Optional[CreateAccountOptions] = None,
     ) -> "ApiResult[Account]":
         """The ``create_account`` operation with its status code, headers and body.
@@ -254,7 +261,7 @@ class StoreApiProtocol(Protocol):
 
     async def create_account_as_request(
         self,
-        account: Account,
+        account: Union[Account, AccountDict],
         options: Optional[CreateAccountOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``create_account`` operation, not sent.
@@ -265,7 +272,7 @@ class StoreApiProtocol(Protocol):
 
     async def create_account_with_streaming_response(
         self,
-        account: Account,
+        account: Union[Account, AccountDict],
         options: Optional[CreateAccountOptions] = None,
     ) -> ByteStream:
         """The ``create_account`` operation with its unread response body.
@@ -1342,7 +1349,7 @@ class StoreApiProtocol(Protocol):
     async def patch_memo(
         self,
         memo_id: StrictStr,
-        memo: Memo,
+        memo: Union[Memo, MemoDict],
         options: Optional[PatchMemoOptions] = None,
     ) -> Memo:
         """The ``patch_memo`` operation.
@@ -1353,7 +1360,7 @@ class StoreApiProtocol(Protocol):
     async def patch_memo_with_http_info(
         self,
         memo_id: StrictStr,
-        memo: Memo,
+        memo: Union[Memo, MemoDict],
         options: Optional[PatchMemoOptions] = None,
     ) -> "ApiResult[Memo]":
         """The ``patch_memo`` operation with its status code, headers and body.
@@ -1364,7 +1371,7 @@ class StoreApiProtocol(Protocol):
     async def patch_memo_as_request(
         self,
         memo_id: StrictStr,
-        memo: Memo,
+        memo: Union[Memo, MemoDict],
         options: Optional[PatchMemoOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``patch_memo`` operation, not sent.
@@ -1375,7 +1382,7 @@ class StoreApiProtocol(Protocol):
     async def patch_memo_with_streaming_response(
         self,
         memo_id: StrictStr,
-        memo: Memo,
+        memo: Union[Memo, MemoDict],
         options: Optional[PatchMemoOptions] = None,
     ) -> ByteStream:
         """The ``patch_memo`` operation with its unread response body.
@@ -1385,7 +1392,7 @@ class StoreApiProtocol(Protocol):
 
     async def place_order(
         self,
-        order: Optional[Order] = None,
+        order: Optional[Union[Order, OrderDict]] = None,
         options: Optional[PlaceOrderOptions] = None,
     ) -> Order:
         """The ``place_order`` operation.
@@ -1396,7 +1403,7 @@ class StoreApiProtocol(Protocol):
 
     async def place_order_with_http_info(
         self,
-        order: Optional[Order] = None,
+        order: Optional[Union[Order, OrderDict]] = None,
         options: Optional[PlaceOrderOptions] = None,
     ) -> "ApiResult[Order]":
         """The ``place_order`` operation with its status code, headers and body.
@@ -1407,7 +1414,7 @@ class StoreApiProtocol(Protocol):
 
     async def place_order_as_request(
         self,
-        order: Optional[Order] = None,
+        order: Optional[Union[Order, OrderDict]] = None,
         options: Optional[PlaceOrderOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``place_order`` operation, not sent.
@@ -1418,7 +1425,7 @@ class StoreApiProtocol(Protocol):
 
     async def place_order_with_streaming_response(
         self,
-        order: Optional[Order] = None,
+        order: Optional[Union[Order, OrderDict]] = None,
         options: Optional[PlaceOrderOptions] = None,
     ) -> ByteStream:
         """The ``place_order`` operation with its unread response body.
@@ -1537,7 +1544,7 @@ class StoreApiProtocol(Protocol):
 
     async def submit_allowance(
         self,
-        allowance: Allowance,
+        allowance: Union[Allowance, AllowanceDict],
         options: Optional[SubmitAllowanceOptions] = None,
     ) -> None:
         """The ``submit_allowance`` operation.
@@ -1548,7 +1555,7 @@ class StoreApiProtocol(Protocol):
 
     async def submit_allowance_with_http_info(
         self,
-        allowance: Allowance,
+        allowance: Union[Allowance, AllowanceDict],
         options: Optional[SubmitAllowanceOptions] = None,
     ) -> "ApiResult[None]":
         """The ``submit_allowance`` operation with its status code, headers and body.
@@ -1559,7 +1566,7 @@ class StoreApiProtocol(Protocol):
 
     async def submit_allowance_as_request(
         self,
-        allowance: Allowance,
+        allowance: Union[Allowance, AllowanceDict],
         options: Optional[SubmitAllowanceOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``submit_allowance`` operation, not sent.
@@ -1570,7 +1577,7 @@ class StoreApiProtocol(Protocol):
 
     async def submit_ticket(
         self,
-        submit_ticket: SubmitTicket,
+        submit_ticket: Union[SubmitTicket, SubmitTicketDict],
         options: Optional[SubmitTicketOptions] = None,
     ) -> SubmitTicket:
         """The ``submit_ticket`` operation.
@@ -1580,7 +1587,7 @@ class StoreApiProtocol(Protocol):
 
     async def submit_ticket_with_http_info(
         self,
-        submit_ticket: SubmitTicket,
+        submit_ticket: Union[SubmitTicket, SubmitTicketDict],
         options: Optional[SubmitTicketOptions] = None,
     ) -> "ApiResult[SubmitTicket]":
         """The ``submit_ticket`` operation with its status code, headers and body.
@@ -1590,7 +1597,7 @@ class StoreApiProtocol(Protocol):
 
     async def submit_ticket_as_request(
         self,
-        submit_ticket: SubmitTicket,
+        submit_ticket: Union[SubmitTicket, SubmitTicketDict],
         options: Optional[SubmitTicketOptions] = None,
     ) -> BuiltRequest:
         """The finished request of the ``submit_ticket`` operation, not sent.
@@ -1600,7 +1607,7 @@ class StoreApiProtocol(Protocol):
 
     async def submit_ticket_with_streaming_response(
         self,
-        submit_ticket: SubmitTicket,
+        submit_ticket: Union[SubmitTicket, SubmitTicketDict],
         options: Optional[SubmitTicketOptions] = None,
     ) -> ByteStream:
         """The ``submit_ticket`` operation with its unread response body.
@@ -2142,7 +2149,7 @@ class StoreApi(BaseApi):
     @_operation_details(_create_account_operation)
     async def create_account(
         self,
-        account: Account,
+        account: Union[Account, AccountDict],
         options: Optional[CreateAccountOptions] = None,
     ) -> Account:
         """Create an account
@@ -2174,7 +2181,7 @@ class StoreApi(BaseApi):
     @_operation_details(_create_account_operation)
     async def create_account_with_http_info(
         self,
-        account: Account,
+        account: Union[Account, AccountDict],
         options: Optional[CreateAccountOptions] = None,
     ) -> "ApiResult[Account]":
         """Create an account, with its status code, headers and body.
@@ -2193,7 +2200,7 @@ class StoreApi(BaseApi):
 
     def _create_account_call(
         self,
-        account: Account,
+        account: Union[Account, AccountDict],
         options: Optional[CreateAccountOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``create_account`` and describe its call."""
@@ -2202,6 +2209,7 @@ class StoreApi(BaseApi):
                 "Missing the required parameter 'account' when calling StoreApi.create_account"
             )
 
+        account = as_model(Account, account)
         path = "/store/account"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
@@ -2225,7 +2233,7 @@ class StoreApi(BaseApi):
     @_operation_details(_create_account_operation)
     async def create_account_as_request(
         self,
-        account: Account,
+        account: Union[Account, AccountDict],
         options: Optional[CreateAccountOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``create_account`` and return it without sending it.
@@ -2247,7 +2255,7 @@ class StoreApi(BaseApi):
     @_operation_details(_create_account_operation)
     async def create_account_with_streaming_response(
         self,
-        account: Account,
+        account: Union[Account, AccountDict],
         options: Optional[CreateAccountOptions] = None,
     ) -> ByteStream:
         """Perform the ``create_account`` operation and return once the response headers arrive.
@@ -6209,7 +6217,7 @@ class StoreApi(BaseApi):
     async def patch_memo(
         self,
         memo_id: StrictStr,
-        memo: Memo,
+        memo: Union[Memo, MemoDict],
         options: Optional[PatchMemoOptions] = None,
     ) -> Memo:
         """Changes a memo with a PATCH request
@@ -6256,7 +6264,7 @@ class StoreApi(BaseApi):
     async def patch_memo_with_http_info(
         self,
         memo_id: StrictStr,
-        memo: Memo,
+        memo: Union[Memo, MemoDict],
         options: Optional[PatchMemoOptions] = None,
     ) -> "ApiResult[Memo]":
         """Changes a memo with a PATCH request, with its status code, headers and body.
@@ -6278,7 +6286,7 @@ class StoreApi(BaseApi):
     def _patch_memo_call(
         self,
         memo_id: StrictStr,
-        memo: Memo,
+        memo: Union[Memo, MemoDict],
         options: Optional[PatchMemoOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``patch_memo`` and describe its call."""
@@ -6292,6 +6300,7 @@ class StoreApi(BaseApi):
                 "Missing the required parameter 'memo' when calling StoreApi.patch_memo"
             )
 
+        memo = as_model(Memo, memo)
         path = "/store/memos/{memoId}/revisions"
         path = path.replace(
             "{" + "memoId" + "}",
@@ -6323,7 +6332,7 @@ class StoreApi(BaseApi):
     async def patch_memo_as_request(
         self,
         memo_id: StrictStr,
-        memo: Memo,
+        memo: Union[Memo, MemoDict],
         options: Optional[PatchMemoOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``patch_memo`` and return it without sending it.
@@ -6346,7 +6355,7 @@ class StoreApi(BaseApi):
     async def patch_memo_with_streaming_response(
         self,
         memo_id: StrictStr,
-        memo: Memo,
+        memo: Union[Memo, MemoDict],
         options: Optional[PatchMemoOptions] = None,
     ) -> ByteStream:
         """Perform the ``patch_memo`` operation and return once the response headers arrive.
@@ -6382,7 +6391,7 @@ class StoreApi(BaseApi):
     @_operation_details(_place_order_operation)
     async def place_order(
         self,
-        order: Optional[Order] = None,
+        order: Optional[Union[Order, OrderDict]] = None,
         options: Optional[PlaceOrderOptions] = None,
     ) -> Order:
         """Place an order for a pet
@@ -6415,7 +6424,7 @@ class StoreApi(BaseApi):
     @_operation_details(_place_order_operation)
     async def place_order_with_http_info(
         self,
-        order: Optional[Order] = None,
+        order: Optional[Union[Order, OrderDict]] = None,
         options: Optional[PlaceOrderOptions] = None,
     ) -> "ApiResult[Order]":
         """Place an order for a pet, with its status code, headers and body.
@@ -6435,10 +6444,11 @@ class StoreApi(BaseApi):
 
     def _place_order_call(
         self,
-        order: Optional[Order] = None,
+        order: Optional[Union[Order, OrderDict]] = None,
         options: Optional[PlaceOrderOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``place_order`` and describe its call."""
+        order = as_model(Order, order)
         path = "/store/order"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
@@ -6466,7 +6476,7 @@ class StoreApi(BaseApi):
     @_operation_details(_place_order_operation)
     async def place_order_as_request(
         self,
-        order: Optional[Order] = None,
+        order: Optional[Union[Order, OrderDict]] = None,
         options: Optional[PlaceOrderOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``place_order`` and return it without sending it.
@@ -6488,7 +6498,7 @@ class StoreApi(BaseApi):
     @_operation_details(_place_order_operation)
     async def place_order_with_streaming_response(
         self,
-        order: Optional[Order] = None,
+        order: Optional[Union[Order, OrderDict]] = None,
         options: Optional[PlaceOrderOptions] = None,
     ) -> ByteStream:
         """Perform the ``place_order`` operation and return once the response headers arrive.
@@ -6949,7 +6959,7 @@ class StoreApi(BaseApi):
     @_operation_details(_submit_allowance_operation)
     async def submit_allowance(
         self,
-        allowance: Allowance,
+        allowance: Union[Allowance, AllowanceDict],
         options: Optional[SubmitAllowanceOptions] = None,
     ) -> None:
         """Submit an allowance whose schema uses every validation keyword
@@ -6969,7 +6979,7 @@ class StoreApi(BaseApi):
     @_operation_details(_submit_allowance_operation)
     async def submit_allowance_with_http_info(
         self,
-        allowance: Allowance,
+        allowance: Union[Allowance, AllowanceDict],
         options: Optional[SubmitAllowanceOptions] = None,
     ) -> "ApiResult[None]":
         """Submit an allowance whose schema uses every validation keyword, with its status code, headers and body.
@@ -6988,7 +6998,7 @@ class StoreApi(BaseApi):
 
     def _submit_allowance_call(
         self,
-        allowance: Allowance,
+        allowance: Union[Allowance, AllowanceDict],
         options: Optional[SubmitAllowanceOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``submit_allowance`` and describe its call."""
@@ -6997,6 +7007,7 @@ class StoreApi(BaseApi):
                 "Missing the required parameter 'allowance' when calling StoreApi.submit_allowance"
             )
 
+        allowance = as_model(Allowance, allowance)
         path = "/store/allowance"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
@@ -7019,7 +7030,7 @@ class StoreApi(BaseApi):
     @_operation_details(_submit_allowance_operation)
     async def submit_allowance_as_request(
         self,
-        allowance: Allowance,
+        allowance: Union[Allowance, AllowanceDict],
         options: Optional[SubmitAllowanceOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``submit_allowance`` and return it without sending it.
@@ -7052,7 +7063,7 @@ class StoreApi(BaseApi):
     @_operation_details(_submit_ticket_operation)
     async def submit_ticket(
         self,
-        submit_ticket: SubmitTicket,
+        submit_ticket: Union[SubmitTicket, SubmitTicketDict],
         options: Optional[SubmitTicketOptions] = None,
     ) -> SubmitTicket:
         """Submits a support ticket
@@ -7090,7 +7101,7 @@ class StoreApi(BaseApi):
     @_operation_details(_submit_ticket_operation)
     async def submit_ticket_with_http_info(
         self,
-        submit_ticket: SubmitTicket,
+        submit_ticket: Union[SubmitTicket, SubmitTicketDict],
         options: Optional[SubmitTicketOptions] = None,
     ) -> "ApiResult[SubmitTicket]":
         """Submits a support ticket, with its status code, headers and body.
@@ -7111,7 +7122,7 @@ class StoreApi(BaseApi):
 
     def _submit_ticket_call(
         self,
-        submit_ticket: SubmitTicket,
+        submit_ticket: Union[SubmitTicket, SubmitTicketDict],
         options: Optional[SubmitTicketOptions] = None,
     ) -> _ApiCall:
         """Check the arguments of ``submit_ticket`` and describe its call."""
@@ -7120,6 +7131,7 @@ class StoreApi(BaseApi):
                 "Missing the required parameter 'submit_ticket' when calling StoreApi.submit_ticket"
             )
 
+        submit_ticket = as_model(SubmitTicket, submit_ticket)
         path = "/store/tickets"
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
@@ -7167,7 +7179,7 @@ class StoreApi(BaseApi):
     @_operation_details(_submit_ticket_operation)
     async def submit_ticket_as_request(
         self,
-        submit_ticket: SubmitTicket,
+        submit_ticket: Union[SubmitTicket, SubmitTicketDict],
         options: Optional[SubmitTicketOptions] = None,
     ) -> BuiltRequest:
         """Build the request of ``submit_ticket`` and return it without sending it.
@@ -7188,7 +7200,7 @@ class StoreApi(BaseApi):
     @_operation_details(_submit_ticket_operation)
     async def submit_ticket_with_streaming_response(
         self,
-        submit_ticket: SubmitTicket,
+        submit_ticket: Union[SubmitTicket, SubmitTicketDict],
         options: Optional[SubmitTicketOptions] = None,
     ) -> ByteStream:
         """Perform the ``submit_ticket`` operation and return once the response headers arrive.

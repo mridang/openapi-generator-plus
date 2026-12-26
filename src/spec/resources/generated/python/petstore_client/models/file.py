@@ -37,4 +37,14 @@ class File(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+FileDict = typing.TypedDict(
+    "FileDict",
+    {
+        "size": "Optional[Int64]",
+    },
+    total=False,
+)
+
 File.model_rebuild(raise_errors=False)

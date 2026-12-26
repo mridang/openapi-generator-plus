@@ -48,4 +48,13 @@ class DossierOrigin(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+DossierOriginDict = typing.TypedDict(
+    "DossierOriginDict",
+    {
+        "system": "DossierOriginSystemEnum",
+    },
+)
+
 DossierOrigin.model_rebuild(raise_errors=False)

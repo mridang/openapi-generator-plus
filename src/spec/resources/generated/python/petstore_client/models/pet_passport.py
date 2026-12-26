@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Optional, Union
 
 from pydantic import ConfigDict, Field
 
@@ -51,6 +51,23 @@ class PetPassport(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
+
+import typing
+
+if typing.TYPE_CHECKING:
+    from petstore_client.models.pet import PetDict
+
+PetPassportDict = typing.TypedDict(
+    "PetPassportDict",
+    {
+        "pet": "Optional[Union[Pet, PetDict]]",
+        "thumbnail": "Optional[Base64Bytes]",
+        "scans": "Optional[List[Base64Bytes]]",
+        "issuedAt": "Optional[OffsetDateTime]",
+        "biometricChip": "Optional[Base64Bytes]",
+    },
+    total=False,
+)
 
 from petstore_client.models.pet import Pet
 

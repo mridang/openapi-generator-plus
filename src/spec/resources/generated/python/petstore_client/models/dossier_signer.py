@@ -37,4 +37,14 @@ class DossierSigner(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+DossierSignerDict = typing.TypedDict(
+    "DossierSignerDict",
+    {
+        "initials": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 DossierSigner.model_rebuild(raise_errors=False)

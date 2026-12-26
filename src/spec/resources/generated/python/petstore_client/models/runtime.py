@@ -37,4 +37,14 @@ class Runtime(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+RuntimeDict = typing.TypedDict(
+    "RuntimeDict",
+    {
+        "path": "Optional[StrictStr]",
+    },
+    total=False,
+)
+
 Runtime.model_rebuild(raise_errors=False)

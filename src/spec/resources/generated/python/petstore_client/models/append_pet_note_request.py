@@ -38,4 +38,15 @@ class AppendPetNoteRequest(ApiModel):
         return hash_model(self)
 
 
+import typing
+
+AppendPetNoteRequestDict = typing.TypedDict(
+    "AppendPetNoteRequestDict",
+    {
+        "note": "Optional[StrictStr]",
+        "pinned": "Optional[StrictBool]",
+    },
+    total=False,
+)
+
 AppendPetNoteRequest.model_rebuild(raise_errors=False)
