@@ -1156,6 +1156,38 @@ public class BaseApiTest {
                 TestableApi api = api(server, authenticator);
                 assertSame(failure, assertThrowsExactly(IllegalStateException.class, () -> get(api)));
                 assertEquals(1, server.requests.size());
+
+                /* A streamed call closes the refused response, which nobody else can. */
+                var body = new CloseTrackingBody(new byte[0]);
+                var streaming =
+                        new ApiClient() {
+                            @Override
+                            public ApiHttpResponse sendRequest(
+                                    String method, String url, Map<String, String> headers, @Nullable Object sent) {
+                                throw new UnsupportedOperationException();
+                            }
+
+                            @Override
+                            public ApiStreamResponse sendStreaming(
+                                    String method,
+                                    String url,
+                                    Map<String, String> headers,
+                                    @Nullable Object sent,
+                                    @Nullable Integer timeoutMillis,
+                                    @Nullable Integer maxRetries,
+                                    @Nullable Integer idleTimeoutMillis) {
+                                return new ApiStreamResponse(
+                                        401,
+                                        ApiHttpResponse.ResponseHeaders.of(
+                                                Map.of("WWW-Authenticate", List.of(STEP_UP))),
+                                        body);
+                            }
+                        };
+                TestableApi streamed = new TestableApi(streaming, server.url, authenticator);
+                assertSame(
+                        failure,
+                        assertThrowsExactly(IllegalStateException.class, () -> streamed.stream("GET", "/items/7")));
+                assertTrue(body.closed);
             }
         }
 
@@ -1399,6 +1431,35 @@ public class BaseApiTest {
             }
         }
 
+{{#decided.clientWhen.hasDigestAuth}}
+        @Test
+        @Tag("challenge022")
+        @DisplayName("new credentials replace the answer that a Digest authenticator sent up front")
+        void newCredentialsReplaceTheAnswerThatADigestAuthenticatorSentUpFront() throws Exception {
+            try (var server = new ChallengingServer(received -> {
+                String sent = String.valueOf(received.authorization());
+                if (sent.startsWith("Digest") && !sent.contains("nc=00000002")) {
+                    return new ChallengingServer.Answer(200, "{}");
+                }
+                return sent.startsWith("Digest")
+                        ? new ChallengingServer.Answer(401, "{}", STEP_UP)
+                        : accepting(received, "new", 401, "Digest realm=\"items\", nonce=\"n\", qop=\"auth\"");
+            })) {
+                var authenticator = new {{invokerPackage}}.auth.DigestAuthenticator(server.url, "ada", "secret");
+                authenticator.setChallengeCallback((challenge, call, authServer) ->
+                        challenge.error() == null ? null : new BearerAuthenticator(server.url, "new"));
+                TestableApi api = api(server, authenticator);
+                get(api);
+                get(api);
+                assertEquals(
+                        List.of("null", "Digest", "Digest", "Bearer new"),
+                        server.sent("/items/7").stream()
+                                .map(sent -> sent.startsWith("Digest") ? "Digest" : sent)
+                                .toList());
+            }
+        }
+
+{{/decided.clientWhen.hasDigestAuth}}
         @Test
         @Tag("challenge019")
         @DisplayName("the string form of a challenge names its scheme and error and nothing else")

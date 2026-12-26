@@ -361,7 +361,7 @@ challenge007 | Concurrent calls that meet the same challenge run the callback on
 challenge008 | A challenge of a 403 is answered, and a 401 or 403 without a WWW-Authenticate header is not
 challenge009 | The challenge callback is asked before an OAuth 2 token is renewed, and when it gives nothing the token is renewed as without a callback
 challenge010 | A streamed call is answered and sent once more like a buffered one
-challenge011 | An error of the challenge callback ends the call and reaches the caller unchanged
+challenge011 | An error of the challenge callback ends the call and reaches the caller unchanged, and the refused response of a streamed call is closed
 challenge012 | The time the challenge callback takes does not count against the timeout of the call
 challenge013 | Credentials of the challenge callback that a later 401 refuses are dropped when the callback gives nothing, and the next call sends the authenticator's own
 challenge014 | A challenge callback on one of the credentials that a call sends together replaces that credential and keeps the other
@@ -372,6 +372,7 @@ challenge018 | The CIBA recipe of the README leaves the error of the API after e
 challenge019 | The string form of a challenge names its scheme and error and nothing else
 challenge020 | A header that the call hook changed stays when the call is sent once more with the credentials of the challenge callback
 challenge021 | When the credentials of the challenge callback cannot be read, because their own token request is refused, the error of the API is reported and the call is not sent again
+challenge022 | New credentials from the challenge callback replace the answer that a Digest authenticator sent up front for the nonce it remembers
 clock001 | A call hook is told the duration of the call measured on the injected clock | multi
 clock002 | A call timeout ends a call once the injected clock passes it
 clock003 | A call that finishes before the injected clock passes its timeout is not cancelled | multi
