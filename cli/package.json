@@ -1,0 +1,52 @@
+{
+  "name": "kaminoid",
+  "version": "0.0.0",
+  "description": "Generates API client SDKs in twelve languages from an OpenAPI document, without Java",
+  "license": "Apache-2.0",
+  "keywords": [
+    "openapi",
+    "codegen",
+    "sdk",
+    "oclif"
+  ],
+  "type": "module",
+  "bin": {
+    "kaminoid": "./bin/run.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "oclif": {
+    "bin": "kaminoid",
+    "dirname": "kaminoid",
+    "commands": "./dist/commands",
+    "topicSeparator": " "
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "npm run build && rm -rf dist-test && tsc -p tsconfig.test.json && node --test \"dist-test/test/*.test.js\"",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@mridang/kaminoid": ">=1.10.0",
+    "@oclif/core": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-oclif": "^6.0.0",
+    "eslint-config-prettier": "^10.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.0.0"
+  }
+}
