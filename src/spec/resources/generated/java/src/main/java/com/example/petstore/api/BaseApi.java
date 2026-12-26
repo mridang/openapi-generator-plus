@@ -1316,6 +1316,9 @@ public abstract class BaseApi {
         if (answer != null) {
           headers.keySet().removeIf(name -> name.equalsIgnoreCase("Authorization"));
           headers.put("Authorization", answer);
+          /* It is a header of the authenticator too, so new credentials may replace it. */
+          sentAuthHeaders = new java.util.HashMap<>(sentAuthHeaders);
+          sentAuthHeaders.put("Authorization", answer);
         }
       }
       /* A header of the caller replaces the one of the authenticator (D21). */
@@ -2071,7 +2074,14 @@ public abstract class BaseApi {
             request.call.timeoutMillis(),
             request.call.maxRetries(),
             budget.retryListener);
-    if (answeredByCallback(request, response.statusCode(), response.headers(), budget)) {
+    final boolean answered;
+    try {
+      answered = answeredByCallback(request, response.statusCode(), response.headers(), budget);
+    } catch (RuntimeException | Error failure) {
+      response.close();
+      throw failure;
+    }
+    if (answered) {
       response.close();
       return sendStream(
           request,
