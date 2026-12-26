@@ -651,8 +651,9 @@ class BaseApi {
   /// [headers]. The second value says whether the body was compressed.
   Future<(Object?, bool)> _writeBody(
     _PreparedCall prepared,
-    Map<String, String> headers,
-  ) async {
+    Map<String, String> headers, {
+    _CallRun? run,
+  }) async {
     final _PreparedCall(:call, :multipartType, :mergedBody) = prepared;
     final body = call.body;
     final Object? serializedBody;
@@ -673,6 +674,9 @@ class BaseApi {
         rawBody: call.rawBody,
       );
     }
+    run?.requestBodySize = serializedBody is Uint8List
+        ? serializedBody.length
+        : null;
     if (serializedBody == null) {
       headers.removeWhere((name, _) => name.toLowerCase() == 'content-type');
     }
@@ -771,7 +775,11 @@ class BaseApi {
       run.beforeSend(method, prepared.targetUrl, headers, built.authNames);
       sentHeaders = headers;
       final Object? serializedBody;
-      (serializedBody, compressed) = await _writeBody(prepared, headers);
+      (serializedBody, compressed) = await _writeBody(
+        prepared,
+        headers,
+        run: run,
+      );
 
       /* A deadline that passed while the credentials were being obtained is a
        * timeout, and the request never reaches the transport. */
@@ -2626,6 +2634,10 @@ class _CallRun {
   final Clock _clock;
   bool _started = false;
   Duration? _startedAt;
+
+  /// The size of the encoded request body, or null when there is none or it is
+  /// streamed.
+  int? requestBodySize;
   CallObserver? _observer;
 
   /// The edits the hook made to the headers, by header name; null removes it.
@@ -2734,6 +2746,7 @@ class _CallRun {
         headers: headers,
         error: null,
         duration: _duration(),
+        requestBodySize: requestBodySize,
       ),
     );
     return result;
@@ -2761,6 +2774,7 @@ class _CallRun {
         headers: error.responseHeaders,
         error: error,
         duration: _duration(),
+        requestBodySize: requestBodySize,
       );
     }
     if (error is SerializationException) {
@@ -2769,6 +2783,7 @@ class _CallRun {
         headers: error.responseHeaders,
         error: error,
         duration: _duration(),
+        requestBodySize: requestBodySize,
       );
     }
     return CallOutcome(
@@ -2776,6 +2791,7 @@ class _CallRun {
       headers: null,
       error: error,
       duration: _duration(),
+      requestBodySize: requestBodySize,
     );
   }
 }

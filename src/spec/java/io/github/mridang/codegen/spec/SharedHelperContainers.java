@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
 import org.testcontainers.utility.MountableFile;
 
 /**
@@ -81,16 +82,17 @@ final class SharedHelperContainers {
             .withNetwork(network)
             .withTmpFs(
                 Map.of("/var/log/squid", "rw,mode=1777", "/var/spool/squid", "rw,mode=1777"))
-            .withStartupTimeout(Duration.ofMinutes(2))
+            /* Squid answers 400 to a request that names no target, so an answer on both ports
+             * means it serves; an open port alone does not. */
+            .waitingFor(
+                new WaitAllStrategy()
+                    .withStrategy(Wait.forHttp("/").forPort(3128).forStatusCode(400))
+                    .withStrategy(Wait.forHttp("/").forPort(3129).forStatusCode(400))
+                    .withStartupTimeout(Duration.ofMinutes(2)))
             .withLabel("com.mridang.openapi.testcontainer", "true")
             .withLabel("com.mridang.openapi.workdir", workdir);
     squid.start();
     started.add(squid);
-    try {
-      Thread.sleep(3000);
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-    }
 
     String chasmHttp = "http://" + HOST + ":" + chasm.getMappedPort(4010);
     Map<String, String> values = new LinkedHashMap<>();

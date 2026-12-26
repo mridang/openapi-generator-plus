@@ -1960,7 +1960,7 @@ describe 'DefaultApiClientUnit' do
     wait_until { client.instance_variable_get(:@in_flight) == 1 }
     client.close
 
-    err = assert_raises(RuntimeError) { client.send_request('GET', 'http://127.0.0.1:1/late', {}, nil) }
+    err = assert_raises(RuntimeError) { client.send_request('GET', 'http://api.invalid/late', {}, nil) }
 
     _(err.message).must_equal 'ApiClient has been closed and can no longer send requests'
     release << true
@@ -2311,10 +2311,9 @@ describe 'DefaultApiClientUnit' do
 
   # bhv: transport032
   it 'connection refused raises NetworkError' do
-    # Nothing listens on port 1, so the connect is refused for real.
     client = {{moduleName}}::DefaultApiClient.new(single_attempt)
-    err = assert_raises({{moduleName}}::Errors::NetworkException) do
-      client.send_request('GET', 'http://127.0.0.1:1/refused', {}, nil)
+    err = with_refused_url do |url|
+      assert_raises({{moduleName}}::Errors::NetworkException) { client.send_request('GET', "#{url}/refused", {}, nil) }
     end
     _(err).must_be_instance_of {{moduleName}}::Errors::NetworkException
     _(err).must_be_kind_of {{moduleName}}::Errors::ApiException
@@ -3304,28 +3303,12 @@ describe 'DefaultApiClientUnit' do
 
   # bhv: retries048
   it 'the default client retries a 503 over a real connection and returns the later success' do
-    server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
-    port = server.addr[1]
-    replies = [
-      "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 4\r\nConnection: close\r\n\r\nbusy",
-      "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
-    ]
-    thread = Thread.new do
-      replies.each do |raw|
-        conn = server.accept
-        conn.gets
-        while (line = conn.gets)
-          break if line.strip.empty?
-        end
-        conn.write(raw)
-        conn.close
-      end
-    end
+    replies = [[503, 'text/plain', 'busy'], [200, 'text/plain', 'ok']]
+    url = mount { |socket, _head| RawHttp.reply(socket, *replies.shift) }
 
-    outcome = {{moduleName}}::DefaultApiClient.new.send_request('GET', "http://127.0.0.1:#{port}/r", {}, nil)
-    thread.join
-    server.close
+    outcome = {{moduleName}}::DefaultApiClient.new.send_request('GET', "#{url}/r", {}, nil)
 
+    _(replies).must_be_empty
     _(outcome.status_code).must_equal 200
     _(outcome.body).must_equal 'ok'
   end
@@ -4180,45 +4163,29 @@ describe 'DefaultApiClientUnit' do
     _(sizes.uniq).must_equal [4_000_000]
   end
 
-  # Serves one request on a loopback port: a made-up encoding the SDK has no
+  # Mounts a handler on the shared server: a made-up encoding the SDK has no
   # codec for, the body bytes reversed, with the request's Accept-Encoding
   # echoed back.
   def serve_content_encoding_reverse
-    server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
-    port = server.addr[1]
-    thread = Thread.new do
-      socket = server.accept
-      accept_encoding = ''
-      loop do
-        line = socket.gets.to_s.strip
-        break if line.empty?
-
-        name, value = line.split(':', 2)
-        accept_encoding = value.to_s.strip if name.to_s.casecmp?('accept-encoding')
-      end
+    mount do |socket, head|
       body = '{"ok":true}'.reverse
-      socket.print("HTTP/1.1 200 OK\r\nContent-Encoding: x-reverse\r\nContent-Type: application/json\r\n" \
-                   "X-Seen-Accept-Encoding: #{accept_encoding}\r\nContent-Length: #{body.bytesize}\r\n" \
-                   "Connection: close\r\n\r\n#{body}")
-    ensure
-      socket&.close
-      server.close
+      RawHttp.head(socket, 200, 'Content-Encoding: x-reverse', 'Content-Type: application/json',
+                   "X-Seen-Accept-Encoding: #{RawHttp.fields(head).to_h['accept-encoding']}", "Content-Length: #{body.bytesize}")
+      socket.write(body)
     end
-    [port, thread]
   end
 
   # bhv: transport801
   it 'a registered decoder is advertised in Accept-Encoding after the built in codecs and decodes it' do
-    port, thread = serve_content_encoding_reverse
+    url = serve_content_encoding_reverse
     options = {{moduleName}}::TransportOptions.builder.content_decoder('X-Reverse', :reverse.to_proc).build
     client = {{moduleName}}::DefaultApiClient.new(options)
-    response = client.send_request('GET', "http://127.0.0.1:#{port}/content-encoding-reverse", {}, nil)
+    response = client.send_request('GET', "#{url}/content-encoding-reverse", {}, nil)
 
     _(response.status_code).must_equal 200
     _(response.body).must_equal '{"ok":true}'
     _(response.headers.get('x-seen-accept-encoding').end_with?(', x-reverse')).must_equal true
     _(response.headers.get('content-encoding')).must_be_nil
-    thread.join
   end
 
   # bhv: transport076

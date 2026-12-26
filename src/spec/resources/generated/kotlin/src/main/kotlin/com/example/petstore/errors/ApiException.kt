@@ -12,6 +12,7 @@ package com.example.petstore.errors
 import com.example.petstore.ObjectSerializer
 import com.example.petstore.ResponseHeaders
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -223,34 +224,63 @@ open class ApiException : OpenAPIException {
             cause: Throwable,
         ): ApiException = build(statusCode, responseHeaders, responseBody, requestMethod, requestPath, cause)
 
-        private fun build(
+        /**
+         * The factory of an error response the document describes without a schema of its own: it
+         * builds the status exception, whose message is the [description] when the server sent no words.
+         */
+        internal fun describedFactory(description: String?): ErrorFactory =
+            ErrorFactory { method, path, status, headers, body ->
+                build(status, headers, body, method, path, null, null, description)
+            }
+
+        /**
+         * The message of an error the API returned: the words the server sent, then the
+         * [description] of the declared response, then the default text. The document marks
+         * [markedField] as the message, if it marks one.
+         */
+        internal fun messageOf(
+            statusCode: Int,
+            responseBody: String?,
+            markedField: String? = null,
+            description: String? = null,
+        ): String =
+            serverMessage(decodeJson(responseBody), responseBody, markedField)
+                ?: description
+                ?: "API returned status code $statusCode"
+
+        /** The JSON value of an error body, or null for an empty body and one that is not JSON. */
+        private fun decodeJson(responseBody: String?): JsonElement? {
+            // kotlinx reads a bare token such as <html> as a non-string primitive
+            // even with isLenient off, so only a real JSON number, true, false or
+            // null counts as a JSON body here.
+            val jsonLiteral = Regex("true|false|null|-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?")
+            if (responseBody.isNullOrEmpty()) {
+                return null
+            }
+            return try {
+                // Route through ObjectSerializer so the nesting-depth
+                // cap refuses a deeply-nested error payload before it
+                // can recurse through the call stack.
+                ObjectSerializer()
+                    .parseToJsonElement(responseBody)
+                    .takeIf { it !is JsonPrimitive || it.isString || jsonLiteral.matches(it.content) }
+            } catch (_: SerializationException) {
+                null
+            }
+        }
+
+        internal fun build(
             statusCode: Int,
             responseHeaders: ResponseHeaders?,
             responseBody: String?,
             requestMethod: String?,
             requestPath: String?,
             cause: Throwable?,
+            markedField: String? = null,
+            description: String? = null,
         ): ApiException {
-            val message = "API returned status code $statusCode"
-            // kotlinx reads a bare token such as <html> as a non-string primitive
-            // even with isLenient off, so only a real JSON number, true, false or
-            // null counts as a JSON body here.
-            val jsonLiteral = Regex("true|false|null|-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?")
-            val errorBody: Any? =
-                if (responseBody.isNullOrEmpty()) {
-                    null
-                } else {
-                    try {
-                        // Route through ObjectSerializer so the nesting-depth
-                        // cap refuses a deeply-nested error payload before it
-                        // can recurse through the call stack.
-                        ObjectSerializer()
-                            .parseToJsonElement(responseBody)
-                            .takeIf { it !is JsonPrimitive || it.isString || jsonLiteral.matches(it.content) }
-                    } catch (_: SerializationException) {
-                        null
-                    }
-                }
+            val message = messageOf(statusCode, responseBody, markedField, description)
+            val errorBody: Any? = decodeJson(responseBody)
             return when (statusCode) {
                 400 -> BadRequestException(message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath)
                 401 -> UnauthorizedException(message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath)
@@ -341,6 +371,60 @@ open class ApiException : OpenAPIException {
         }
         return rendered.toString()
     }
+}
+
+/** The members of a JSON error body that hold a message, in the order they are read. */
+private val MESSAGE_FIELDS: List<String> = listOf("message", "error_description", "error", "detail", "title")
+
+/** The most UTF-8 bytes of a message taken from a response. */
+private const val MAX_MESSAGE_BYTES = 512
+
+private val BLANKS = Regex("[\\x00-\\x20\\x7f]+")
+
+/** One printable line that is not markup and not broken JSON, with the white space around it left out. */
+private val PLAIN_LINE =
+    Regex("[ \\t\\r\\n]*([^\\x00-\\x20\\x7f\\uFFFD<{\\[][^\\x00-\\x1f\\x7f\\uFFFD]*?)[ \\t\\r\\n]*")
+
+/** The words the server sent: a member of a JSON object, a JSON string or a short plain text body. */
+private fun serverMessage(
+    decoded: JsonElement?,
+    responseBody: String?,
+    markedField: String?,
+): String? =
+    when (decoded) {
+        null -> plainText(responseBody)
+        is JsonObject -> (listOfNotNull(markedField) + MESSAGE_FIELDS).firstNotNullOfOrNull { words(decoded[it]) }
+        else -> words(decoded)
+    }
+
+/**
+ * A text, or the `message` of an object, on one line and cut at [MAX_MESSAGE_BYTES] bytes, never
+ * inside a character; null for any other value and for a blank text.
+ */
+private fun words(value: JsonElement?): String? {
+    val text = (if (value is JsonObject) value["message"] else value) as? JsonPrimitive
+    if (text == null || !text.isString) {
+        return null
+    }
+    val line = BLANKS.replace(text.content, " ").trim(' ')
+    val bytes = line.toByteArray(Charsets.UTF_8)
+    if (bytes.size <= MAX_MESSAGE_BYTES) {
+        return line.ifEmpty { null }
+    }
+    var end = MAX_MESSAGE_BYTES
+    while (end > 0 && (bytes[end].toInt() and 0xC0) == 0x80) {
+        end--
+    }
+    return String(bytes, 0, end, Charsets.UTF_8) + "..."
+}
+
+/** The body itself when it is one short line of plain text; a page of markup or broken JSON is not. */
+private fun plainText(body: String?): String? {
+    if (body == null || body.toByteArray(Charsets.UTF_8).size > MAX_MESSAGE_BYTES) {
+        return null
+    }
+    val line = PLAIN_LINE.matchEntire(body.removePrefix("\uFEFF"))?.groupValues?.get(1)
+    return line.takeIf { it != "null" }
 }
 
 /** The most body bytes the rendered form shows; the full body stays on [ApiException.responseBody]. */

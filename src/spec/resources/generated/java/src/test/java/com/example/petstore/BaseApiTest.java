@@ -518,19 +518,15 @@ public class BaseApiTest {
         "a retry after a wait sends the authentication headers the authenticator gives then")
     void retryAfterAWaitSendsTheAuthenticationHeadersTheAuthenticatorGivesThen() throws Exception {
       List<String> sent = new java.util.concurrent.CopyOnWriteArrayList<>();
-      com.sun.net.httpserver.HttpServer server =
-          com.sun.net.httpserver.HttpServer.create(
-              new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
-      server.createContext(
-          "/test/echo",
-          exchange -> {
-            sent.add(String.valueOf(exchange.getRequestHeaders().getFirst("Authorization")));
-            exchange.sendResponseHeaders(sent.size() == 1 ? 503 : 200, -1);
-            exchange.close();
-          });
-      server.start();
+      ChasmContainer.Mount server =
+          ChasmContainer.mount(
+              exchange -> {
+                sent.add(String.valueOf(exchange.getRequestHeaders().getFirst("Authorization")));
+                exchange.sendResponseHeaders(sent.size() == 1 ? 503 : 200, -1);
+                exchange.close();
+              });
       try {
-        String base = "http://127.0.0.1:" + server.getAddress().getPort();
+        String base = server.url();
         java.util.concurrent.atomic.AtomicInteger issued =
             new java.util.concurrent.atomic.AtomicInteger();
         Authenticator auth =
@@ -559,7 +555,7 @@ public class BaseApiTest {
                 auth);
         assertEquals(List.of("Bearer t1", "Bearer t2"), sent);
       } finally {
-        server.stop(0);
+        server.close();
       }
     }
 
@@ -568,19 +564,15 @@ public class BaseApiTest {
     @DisplayName(
         "a retry whose credential the SDK cannot renew reports the failure that asked for it")
     void retryWhoseCredentialTheSdkCannotRenewReportsTheFailureThatAskedForIt() throws Exception {
-      com.sun.net.httpserver.HttpServer server =
-          com.sun.net.httpserver.HttpServer.create(
-              new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
-      server.createContext(
-          "/",
-          exchange -> {
-            exchange.getResponseHeaders().set("Retry-After", "0");
-            exchange.sendResponseHeaders(503, -1);
-            exchange.close();
-          });
-      server.start();
+      ChasmContainer.Mount server =
+          ChasmContainer.mount(
+              exchange -> {
+                exchange.getResponseHeaders().set("Retry-After", "0");
+                exchange.sendResponseHeaders(503, -1);
+                exchange.close();
+              });
       try {
-        String base = "http://127.0.0.1:" + server.getAddress().getPort();
+        String base = server.url();
         for (RuntimeException failure :
             List.of(
                 new com.example.petstore.errors.OAuth2TokenException("no token"),
@@ -628,7 +620,7 @@ public class BaseApiTest {
               raised.getClass());
         }
       } finally {
-        server.stop(0);
+        server.close();
       }
     }
 
@@ -6068,30 +6060,21 @@ public class BaseApiTest {
       var requests = new java.util.concurrent.atomic.AtomicInteger();
       var hookHeaders = new java.util.concurrent.CopyOnWriteArrayList<String>();
       var server =
-          com.sun.net.httpserver.HttpServer.create(
-              new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
-      server.createContext(
-          "/",
-          exchange -> {
-            hookHeaders.add(String.valueOf(exchange.getRequestHeaders().getFirst("X-Hook")));
-            byte[] body = "{}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().add("Content-Type", "application/json");
-            exchange.sendResponseHeaders(requests.incrementAndGet() == 1 ? 503 : 200, body.length);
-            exchange.getResponseBody().write(body);
-            exchange.close();
-          });
-      server.start();
+          ChasmContainer.mount(
+              exchange -> {
+                hookHeaders.add(String.valueOf(exchange.getRequestHeaders().getFirst("X-Hook")));
+                byte[] body = "{}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", "application/json");
+                exchange.sendResponseHeaders(
+                    requests.incrementAndGet() == 1 ? 503 : 200, body.length);
+                exchange.getResponseBody().write(body);
+                exchange.close();
+              });
       try {
         var hook = new RecordingHook();
         hook.edit = headers -> headers.put("X-Hook", "on");
         var transport = new DefaultApiClient(TransportOptions.builder().maxRetries(2).build());
-        var result =
-            hookedCall(
-                transport,
-                hook,
-                "http://127.0.0.1:" + server.getAddress().getPort(),
-                "/items/7",
-                new HashMap<>());
+        var result = hookedCall(transport, hook, server.url(), "/items/7", new HashMap<>());
 
         assertEquals(200, result.statusCode());
         assertEquals(2, requests.get());
@@ -6099,7 +6082,7 @@ public class BaseApiTest {
         assertEquals(1, hook.infos.size());
         assertEquals(1, hook.outcomes.size());
       } finally {
-        server.stop(0);
+        server.close();
       }
     }
 
@@ -6272,6 +6255,19 @@ public class BaseApiTest {
       assertEquals(1, hook.outcomes.size());
       assertEquals(0, hook.outcomes.get(0).statusCode());
       assertSame(caught, hook.outcomes.get(0).error());
+    }
+
+    @Test
+    @Tag("hooks029")
+    @DisplayName("finish gets the size of the encoded request body in bytes")
+    void finishGetsTheSizeOfTheEncodedRequestBodyInBytes() {
+      var hook = new RecordingHook();
+      Configuration config = new Configuration("http://localhost", Map.of(), hook);
+
+      new TestableApi(new FixedApiClient(200, "{}", JSON), config)
+          .hooked("POST", "/items/7", "/items/{id}", new HashMap<>(), Map.of("a", "é"), null);
+
+      assertEquals(10L, hook.outcomes.get(0).requestBodySize());
     }
 
     @Test
@@ -6598,26 +6594,21 @@ public class BaseApiTest {
   void streamBodyIsNeverRetried() throws Exception {
     var requests = new java.util.concurrent.atomic.AtomicInteger();
     var server =
-        com.sun.net.httpserver.HttpServer.create(
-            new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
-    server.createContext(
-        "/",
-        exchange -> {
-          requests.incrementAndGet();
-          exchange.getRequestBody().readAllBytes();
-          byte[] reply = "{}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
-          exchange.getResponseHeaders().add("Content-Type", "application/json");
-          exchange.getResponseHeaders().add("Retry-After", "0");
-          exchange.sendResponseHeaders(503, reply.length);
-          exchange.getResponseBody().write(reply);
-          exchange.close();
-        });
-    server.start();
+        ChasmContainer.mount(
+            exchange -> {
+              requests.incrementAndGet();
+              exchange.getRequestBody().readAllBytes();
+              byte[] reply = "{}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+              exchange.getResponseHeaders().add("Content-Type", "application/json");
+              exchange.getResponseHeaders().add("Retry-After", "0");
+              exchange.sendResponseHeaders(503, reply.length);
+              exchange.getResponseBody().write(reply);
+              exchange.close();
+            });
     try {
       var api =
           new TestableApi(
-              new DefaultApiClient(TransportOptions.builder().maxRetries(2).build()),
-              "http://127.0.0.1:" + server.getAddress().getPort());
+              new DefaultApiClient(TransportOptions.builder().maxRetries(2).build()), server.url());
       ApiException refused =
           assertThrows(
               ApiException.class,
@@ -6637,7 +6628,7 @@ public class BaseApiTest {
       assertEquals(503, refused.getStatusCode());
       assertEquals(1, requests.get());
     } finally {
-      server.stop(0);
+      server.close();
     }
   }
 

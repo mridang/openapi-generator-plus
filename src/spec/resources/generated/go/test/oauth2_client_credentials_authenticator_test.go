@@ -17,7 +17,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -668,12 +667,11 @@ func TestOAuth2ClientCredentialsAuthenticator_ANetworkFailureDuringATokenRequest
 func TestOAuth2ClientCredentialsAuthenticator_TheTokenEndpointRequestNeverCarriesTheTransportsDefaultHeaders(t *testing.T) {
 	t.Parallel()
 	seen := make(chan http.Header, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen <- r.Header.Clone()
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"access_token":"token-1","expires_in":3600}`))
 	}))
-	defer server.Close()
 
 	transport, err := petstore.NewTransportOptionsBuilder().DefaultHeader("X-Default-Header", "transport-default").Build()
 	if err != nil {
@@ -709,12 +707,11 @@ func TestOAuth2ClientCredentialsAuthenticator_TheTokenEndpointRequestNeverCarrie
 func TestOAuth2ClientCredentialsAuthenticator_ACredentialThatSendsHTTPRequestsUsesTheClientsTransport(t *testing.T) {
 	t.Parallel()
 	var hits atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hits.Add(1)
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"access_token":"token-1","expires_in":3600}`))
 	}))
-	defer server.Close()
 
 	transport, err := petstore.NewTransportOptionsBuilder().Build()
 	if err != nil {
@@ -778,7 +775,7 @@ func TestOAuth2ClientCredentialsAuthenticator_SendsItsTokenParametersHandsItsTok
 func TestOAuth2ClientCredentialsAuthenticator_AnErrorOfTheTokenListenerOnTheRenewalAfterA401ReachesTheCaller(t *testing.T) {
 	t.Parallel()
 	var tokens atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.URL.Path != "/token" {
 			w.WriteHeader(http.StatusUnauthorized)
@@ -786,7 +783,6 @@ func TestOAuth2ClientCredentialsAuthenticator_AnErrorOfTheTokenListenerOnTheRene
 		}
 		_, _ = fmt.Fprintf(w, `{"access_token":"tok%d"}`, tokens.Add(1))
 	}))
-	t.Cleanup(server.Close)
 	authObj := oauth.NewOAuth2ClientCredentialsAuthenticator(server.URL, "id", "sec", server.URL+"/token", nil)
 	failure := errors.New("the disk is full")
 	authObj.SetTokenListener(func(_ context.Context, token oauth.OAuth2Token) error {

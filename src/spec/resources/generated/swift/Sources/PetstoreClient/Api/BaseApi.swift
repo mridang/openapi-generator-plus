@@ -229,6 +229,8 @@ public class BaseApi: @unchecked Sendable {
     private let clock: any SDKClock
     private var started: Duration = .zero
     private var observer: (any CallObserver)?
+    /// The size of the encoded request body, or nil when there is none or it is streamed.
+    var requestBodySize: Int?
 
     init(hook: (any CallHook)?, clock: any SDKClock) {
       self.hook = hook
@@ -275,7 +277,7 @@ public class BaseApi: @unchecked Sendable {
       finish(
         CallOutcome(
           statusCode: status, headers: headers, error: nil,
-          duration: elapsed()))
+          duration: elapsed(), requestBodySize: requestBodySize))
       return result
     }
 
@@ -298,15 +300,17 @@ public class BaseApi: @unchecked Sendable {
         return CallOutcome(
           statusCode: apiError.statusCode,
           headers: apiError.responseHeaders, error: error,
-          duration: elapsed())
+          duration: elapsed(), requestBodySize: requestBodySize)
       }
       if let failure = error as? SerializationException {
         return CallOutcome(
           statusCode: failure.statusCode ?? 0,
           headers: failure.responseHeaders, error: error,
-          duration: elapsed())
+          duration: elapsed(), requestBodySize: requestBodySize)
       }
-      return CallOutcome(statusCode: 0, headers: nil, error: error, duration: elapsed())
+      return CallOutcome(
+        statusCode: 0, headers: nil, error: error,
+        duration: elapsed(), requestBodySize: requestBodySize)
     }
   }
 
@@ -1054,6 +1058,8 @@ public class BaseApi: @unchecked Sendable {
     if serializedBody == nil {
       headers.removeValue(forKey: "Content-Type")
     }
+
+    run.requestBodySize = (serializedBody as? Data)?.count
 
     /* A serialised body is compressed once, so every attempt sends the same
      * bytes. The header goes on with the bytes, in the send loop. */

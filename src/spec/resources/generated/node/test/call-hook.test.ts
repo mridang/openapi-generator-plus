@@ -15,6 +15,8 @@ import type {
   CallObserver,
   CallOutcome,
 } from "../src/call-hook.js";
+import { createLoggingCallHook } from "../src/logging-call-hook.js";
+import type { CallLogFields, CallLogger } from "../src/logging-call-hook.js";
 import { FakeClock } from "./fake-clock.js";
 import { Temporal } from "temporal-polyfill";
 
@@ -143,5 +145,93 @@ describe("chain", () => {
     };
 
     expect(() => chain(refusing).start(info, {})).toThrow(failure);
+  });
+});
+
+describe("createLoggingCallHook", () => {
+  /** A logger that keeps the level and the fields of each record. */
+  const recordingLogger = (): {
+    logger: CallLogger;
+    records: [string, CallLogFields][];
+  } => {
+    const records: [string, CallLogFields][] = [];
+    const at =
+      (level: string) =>
+      (_message: string, fields: CallLogFields): void =>
+        void records.push([level, fields]);
+    return {
+      logger: {
+        debug: at("debug"),
+        info: at("info"),
+        warn: at("warn"),
+        error: at("error"),
+      },
+      records,
+    };
+  };
+
+  /** The records of a failed call with a query string, a credential and a cookie. */
+  const logged = (): [string, CallLogFields][] => {
+    const { logger, records } = recordingLogger();
+    const headers = {
+      Authorization: "Bearer hidden-value",
+      traceparent: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+    };
+    const response = new ResponseHeaders({
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Length": "12",
+      "X-Request-Id": "req-1",
+      "Set-Cookie": "session=hidden-value",
+    });
+    createLoggingCallHook(logger)
+      .start(
+        { ...info, url: "https://api.example.com/items?key=hidden-value" },
+        headers,
+      )
+      ?.finish({
+        statusCode: 404,
+        headers: response,
+        error: new Error("hidden-value"),
+        duration: Temporal.Duration.from({ milliseconds: 250 }),
+        requestBodySize: 9,
+      });
+    return records;
+  };
+
+  // bhv: logging001
+  test("the logging hook writes one debug record with the agreed fields", () => {
+    expect(
+      logged().map(([level, fields]) => [level, Object.keys(fields).join(",")]),
+    ).toEqual([
+      [
+        "debug",
+        "operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id",
+      ],
+    ]);
+  });
+
+  // bhv: logging002
+  test("no record of the logging hook holds a query string a header value or a credential", () => {
+    expect(JSON.stringify(logged())).not.toContain("hidden-value");
+  });
+
+  // bhv: logging003
+  test("the logging hook writes one warning record for a retry", () => {
+    const { logger, records } = recordingLogger();
+
+    createLoggingCallHook(logger)
+      .start(info, {})
+      ?.retry?.({
+        attempt: 1,
+        delay: Temporal.Duration.from({ milliseconds: 500 }),
+        statusCode: 429,
+        error: null,
+      });
+
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject([
+      "warn",
+      { "retry.reason": "rate_limit", "retry.attempt": 1, "retry.delay": 0.5 },
+    ]);
   });
 });

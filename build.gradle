@@ -369,6 +369,102 @@ tasks.register('nativeCompile') {
 	}
 }
 
+// The archive of a release and the image ghcr.io/mridang/kaminoid:native hold the same binary: Dockerfile.native
+// builds it once, with the GraalVM and the musl libraries of Oracle's image, so these tasks need Docker and no
+// GraalVM. native-image does not compile for another platform, so they build for the platform of the Docker host.
+def nativeSmokeImage = 'kaminoid-native:smoke'
+def nativeImageDir = layout.buildDirectory.dir('native-image')
+
+tasks.register('nativeImage', Exec) {
+	group = 'build'
+	description = 'Builds the image of the native command line with Docker.'
+	commandLine 'docker', 'build', '--file', 'Dockerfile.native', '--tag', nativeSmokeImage, '.'
+}
+
+tasks.register('nativeImageBinary', Exec) {
+	group = 'build'
+	description = 'Copies the binary out of the image build to build/native-image.'
+	dependsOn 'nativeImage'
+	// Every layer comes from the build of nativeImage.
+	commandLine 'docker', 'build', '--file', 'Dockerfile.native', '--target', 'binary',
+		'--output', "type=local,dest=${nativeImageDir.get().asFile.path}", '.'
+}
+
+// The jars nativeCompile puts into the binary, for etc/native-smoke.sh, which runs them on the JVM.
+tasks.register('nativeSmokeClasspath') {
+	dependsOn 'jar', 'copyOpenapiGeneratorCli'
+	def output = layout.buildDirectory.file('native-smoke-classpath.txt')
+	def jars = nativeClasspath
+	inputs.files(jars)
+	outputs.file(output)
+	doLast {
+		output.get().asFile.text = jars.files*.path.join('\n') + '\n'
+	}
+}
+
+tasks.register('nativeImageSmokeTest', Exec) {
+	group = 'verification'
+	description = 'Generates all twelve SDKs with the image of the native command line.'
+	dependsOn 'nativeImage'
+	environment 'WORK', 'build/native-smoke/image'
+	commandLine 'etc/native-smoke.sh', 'docker', nativeSmokeImage
+}
+
+tasks.register('nativeSmokeTest', Exec) {
+	group = 'verification'
+	description = 'Compares what the native binary generates with what the JVM generates.'
+	dependsOn 'nativeImageBinary', 'nativeSmokeClasspath'
+	def launcher = javaToolchains.launcherFor(java.toolchain)
+	environment 'WORK', 'build/native-smoke/binary'
+	environment 'CLASSPATH_FILE', 'build/native-smoke-classpath.txt'
+	doFirst {
+		environment 'JAVA_HOME', launcher.get().metadata.installationPath.asFile.path
+	}
+	commandLine 'etc/native-smoke.sh', nativeImageDir.get().file('kaminoid').asFile.path
+}
+
+tasks.register('nativeDist', Tar) {
+	group = 'build'
+	description = 'Writes the tested native binary and its checksum to build/native-dist, as a release has them.'
+	dependsOn 'nativeSmokeTest', 'nativeImageSmokeTest'
+	def platform = System.getProperty('os.arch') == 'aarch64' ? 'linux-arm64' : 'linux-x64'
+	def folder = "kaminoid-${project.version}-${platform}"
+	compression = Compression.GZIP
+	archiveFileName = "${folder}.tar.gz"
+	destinationDirectory = layout.buildDirectory.dir('native-dist')
+	from(nativeImageDir) {
+		include 'kaminoid'
+		// Gradle gives every file of an archive the same permissions, without the one to run it.
+		filePermissions {
+			unix('rwxr-xr-x')
+		}
+	}
+	from 'LICENSE', 'README.md'
+	into folder
+	def checksum = destinationDirectory.file("${folder}.tar.gz.sha256")
+	outputs.file(checksum)
+	doLast {
+		def archive = archiveFile.get().asFile
+		def digest = java.security.MessageDigest.getInstance('SHA-256').digest(archive.bytes).encodeHex()
+		// The format that sha256sum --check reads.
+		checksum.get().asFile.text = "${digest}  ${archive.name}\n"
+	}
+	finalizedBy 'nativeDistTest'
+}
+
+tasks.register('nativeDistTest', Exec) {
+	group = 'verification'
+	description = 'Checks the checksum of the release archive, unpacks it and runs the binary in it.'
+	def archive = tasks.named('nativeDist').flatMap { it.archiveFile }
+	dependsOn 'nativeDist'
+	workingDir layout.buildDirectory.dir('native-dist')
+	doFirst {
+		def name = archive.get().asFile.name
+		commandLine 'sh', '-ec', 'sha256sum --check "$1.sha256"; tar -xzf "$1" -C "$2"; "$2/${1%.tar.gz}/kaminoid" version',
+			'sh', name, temporaryDir.path
+	}
+}
+
 // Runs the commands below under the tracing agent, one JVM each, and merges what it saw with the lists that
 // ReachabilityMetadata makes from the class path. The document is a small one, because the agent stops the JVM at
 // every reflective call: what a larger document reaches is in the lists.

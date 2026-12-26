@@ -62,6 +62,11 @@ import org.openapitools.codegen.model.OperationsMap;
 @SuppressWarnings("unused")
 public class BetterRubyCodegen extends AbstractBetterCodegen implements WithTypeSignatureSupport {
 
+    @Override
+    protected String errorTextLiteral(@Nullable String text) {
+        return text == null ? "nil" : modelDescriptor().stringLiteral(text);
+    }
+
     /** A character a Ruby constant cannot hold. */
     private static final Pattern NOT_A_CONSTANT_CHARACTER = Pattern.compile("[^A-Z0-9_]");
 
@@ -89,6 +94,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     private static final String DEFAULT_GEM_VERSION = "1.0.0";
     private static final String DEFAULT_API_ERROR_PARENT = "StandardError";
     private static final String LIB_FOLDER = "lib";
+
+    /** The folder of the Sorbet RBI files (D480). */
+    private static final String RBI_FOLDER = "rbi";
 
     @Nullable protected String gemName;
     protected String moduleName = "Opigen::Client";
@@ -142,6 +150,19 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return "Generates a minimal Ruby client with Faraday.";
     }
 
+    /** The API and model folders are repeated under the folders of the RBS and the RBI files. */
+    @Override
+    protected List<String> generatedFilePatterns() {
+        final List<String> patterns = new ArrayList<>(super.generatedFilePatterns());
+        final List<String> sources = List.copyOf(patterns);
+        for (final String root : List.of(getSignatureDir(), RBI_FOLDER)) {
+            for (final String source : sources) {
+                patterns.add(root + source.substring(LIB_FOLDER.length()));
+            }
+        }
+        return patterns;
+    }
+
     /**
      * The Sorbet RBI file of an RBS file (D480), at the same place under {@code rbi/}. The stubs of other gems
      * get none, since a caller has the RBI files of those gems from Tapioca.
@@ -155,7 +176,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         final Map<String, Object> context = new HashMap<>();
         context.put("rbiDeclarations", declarations);
         final String name = signaturePath.substring(0, signaturePath.length() - getSignatureFileExtension().length());
-        return Map.of("rbi/" + name + ".rbi", renderOptionsTemplate("rbi.mustache", context));
+        return Map.of(RBI_FOLDER + "/" + name + ".rbi", renderOptionsTemplate("rbi.mustache", context));
     }
 
     @Override
@@ -303,6 +324,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             filePlan.add("call_outcome.mustache", libPath, "call_outcome.rb");
             filePlan.add("retry_info.mustache", libPath, "retry_info.rb");
             filePlan.add("call_hook.mustache", libPath, "call_hook.rb");
+            filePlan.add("logging_call_hook.mustache", libPath, "logging_call_hook.rb");
             filePlan.add("api_response.mustache", libPath, "api_http_response.rb");
             filePlan.add("api_result.mustache", libPath, "api_result.rb");
         filePlan.add("built_request.mustache", libPath, "built_request.rb");
@@ -345,6 +367,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("yardopts.mustache", "", ".yardopts");
             filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add("gitattributes.mustache", "", ".gitattributes");
         
         filePlan.when(FileCondition.EXAMPLES, () -> {
             /* A script outside lib/: the Makefile runs it with -Ilib and the Steepfile's

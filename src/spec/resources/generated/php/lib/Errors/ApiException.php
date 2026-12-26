@@ -31,6 +31,12 @@ use Throwable;
  */
 class ApiException extends OpenAPIException
 {
+    /** The members of a JSON error body that hold a message, in the order they are read. */
+    private const array MESSAGE_FIELDS = ['message', 'error_description', 'error', 'detail', 'title'];
+
+    /** Most bytes of a message taken from a response. */
+    private const int MAX_MESSAGE_BYTES = 512;
+
     /** Most response-body bytes shown by {@see __toString()}. */
     private const int MAX_RENDERED_BODY_BYTES = 1024;
 
@@ -155,24 +161,163 @@ class ApiException extends OpenAPIException
                 return $factory($statusCode, $responseHeaders, $responseBody, $requestMethod, $requestPath);
             }
         }
-        $message = "API returned status code $statusCode";
-        $errorBody = null;
-        if ($responseBody !== null && trim($responseBody) !== '') {
-            try {
-                /* Cap the nesting depth so a deeply-nested error payload is
-                 * refused before it can recurse through the stack. The depth
-                 * argument is one past the container cap because json_decode
-                 * counts the outermost container as a level. */
-                $errorBody = json_decode(
-                    str_starts_with($responseBody, "\xEF\xBB\xBF") ? substr($responseBody, 3) : $responseBody,
-                    true,
-                    ObjectSerializer::JSON_DECODE_DEPTH,
-                    JSON_THROW_ON_ERROR
-                );
-            } catch (\JsonException) {
-                /* non-JSON or over-deep body, errorBody stays null */
+
+        return self::statusError(
+            $statusCode,
+            $responseHeaders,
+            $responseBody,
+            $requestMethod,
+            $requestPath,
+            null,
+            null,
+            $previous
+        );
+    }
+
+    /**
+     * The factory of an error response the document describes without a schema of its own: it
+     * builds the exception of the status, whose message is the description when the server sent
+     * no words.
+     *
+     * @return \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): self
+     * @internal used by the generated operations
+     */
+    public static function describedFactory(?string $description): \Closure
+    {
+        return static fn (
+            int $statusCode,
+            ?ResponseHeaders $responseHeaders,
+            ?string $responseBody,
+            ?string $requestMethod,
+            ?string $requestPath
+        ): self => self::statusError(
+            $statusCode,
+            $responseHeaders,
+            $responseBody,
+            $requestMethod,
+            $requestPath,
+            null,
+            $description
+        );
+    }
+
+    /**
+     * The message of an error the API returned: the words the server sent, then the description of
+     * the declared response, then the default text.
+     *
+     * @param string|null $markedField the member of the body the document marks as the message
+     * @param string|null $description the description of the declared response
+     * @internal used by the errors of the SDK
+     */
+    public static function messageOf(
+        int $statusCode,
+        ?string $responseBody,
+        ?string $markedField = null,
+        ?string $description = null
+    ): string {
+        return self::serverMessage(self::decodeJson($responseBody), $responseBody, $markedField)
+            ?? $description
+            ?? "API returned status code $statusCode";
+    }
+
+    /**
+     * The words the server sent: a member of a JSON object, a JSON string or a short plain text body.
+     */
+    private static function serverMessage(mixed $decoded, ?string $responseBody, ?string $markedField): ?string
+    {
+        if ($decoded === null) {
+            return self::plainText($responseBody);
+        }
+        if (!is_array($decoded)) {
+            return self::words($decoded);
+        }
+        foreach ($markedField === null ? self::MESSAGE_FIELDS : [$markedField, ...self::MESSAGE_FIELDS] as $name) {
+            $words = self::words($decoded[$name] ?? null);
+            if ($words !== null) {
+                return $words;
             }
         }
+
+        return null;
+    }
+
+    /**
+     * A text, or the `message` of an object, on one line and cut at a fixed number of bytes, never
+     * inside a character; null for any other value and for a blank text.
+     */
+    private static function words(mixed $value): ?string
+    {
+        $text = is_array($value) ? ($value['message'] ?? null) : $value;
+        if (!is_string($text)) {
+            return null;
+        }
+        $line = trim((string) preg_replace('/[\x00-\x20\x7F]+/', ' ', $text), ' ');
+        if (strlen($line) > self::MAX_MESSAGE_BYTES) {
+            /* mb_strcut cuts at a byte offset without splitting a multi-byte character. */
+            return mb_strcut($line, 0, self::MAX_MESSAGE_BYTES, 'UTF-8') . '...';
+        }
+
+        return $line === '' ? null : $line;
+    }
+
+    /**
+     * The body itself when it is one short line of plain text; a page of markup or broken JSON is not.
+     */
+    private static function plainText(?string $body): ?string
+    {
+        if ($body === null || strlen($body) > self::MAX_MESSAGE_BYTES) {
+            return null;
+        }
+        $line = '/\A(?:\x{FEFF})?[ \t\r\n]*([^\x00-\x20\x7F\x{FFFD}<{\[][^\x00-\x1F\x7F\x{FFFD}]*?)[ \t\r\n]*\z/u';
+
+        /* The u modifier fails on a body that is not UTF-8, which is not plain text either. */
+        return preg_match($line, $body, $match) === 1 && $match[1] !== 'null' ? $match[1] : null;
+    }
+
+    /**
+     * The JSON value of an error body, or null for an empty body and one that is not JSON.
+     */
+    private static function decodeJson(?string $responseBody): mixed
+    {
+        if ($responseBody === null || trim($responseBody) === '') {
+            return null;
+        }
+        try {
+            /* Cap the nesting depth so a deeply-nested error payload is
+             * refused before it can recurse through the stack. The depth
+             * argument is one past the container cap because json_decode
+             * counts the outermost container as a level. */
+            return json_decode(
+                str_starts_with($responseBody, "\xEF\xBB\xBF") ? substr($responseBody, 3) : $responseBody,
+                true,
+                ObjectSerializer::JSON_DECODE_DEPTH,
+                JSON_THROW_ON_ERROR
+            );
+        } catch (\JsonException) {
+            return null;
+        }
+    }
+
+    /**
+     * The exception of a status, with the message of {@see messageOf()}.
+     *
+     * @param ResponseHeaders|null $responseHeaders HTTP response headers
+     * @param string|null $markedField the member of the body the document marks as the message
+     * @param string|null $description the description of the declared response
+     * @internal used by the typed error of a declared schema
+     */
+    public static function statusError(
+        int $statusCode,
+        ?ResponseHeaders $responseHeaders,
+        ?string $responseBody,
+        ?string $requestMethod,
+        ?string $requestPath,
+        ?string $markedField,
+        ?string $description,
+        ?Throwable $previous = null
+    ): self {
+        $message = self::messageOf($statusCode, $responseBody, $markedField, $description);
+        $errorBody = self::decodeJson($responseBody);
 
         $context = [$requestMethod, $requestPath];
 

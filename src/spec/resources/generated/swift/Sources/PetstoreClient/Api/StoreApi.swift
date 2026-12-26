@@ -478,7 +478,11 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "400": ApiException.describedFactory("Invalid ID supplied"),
+          "404": ApiException.describedFactory("Order not found"),
+        ]
       ))
   }
 
@@ -1778,7 +1782,11 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "404": ApiException.describedFactory("The memo does not exist"),
+          "5XX": ApiException.describedFactory("The server failed"),
+        ]
       ))
   }
 
@@ -2075,7 +2083,11 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "400": ApiException.describedFactory("Invalid ID supplied"),
+          "404": ApiException.describedFactory("Order not found"),
+        ]
       ))
   }
 
@@ -3235,7 +3247,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "400": ApiException.describedFactory("Invalid Order")
+        ]
       ))
   }
 
@@ -3450,7 +3465,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         shouldRetry: options?.shouldRetry,
         rawQuery: options?.rawQuery,
         rawBodyFields: options?.rawBody,
-        requestUrl: options?.requestUrl
+        requestUrl: options?.requestUrl,
+        errorSchemas: [
+          "400": ApiException.describedFactory("Invalid reservation")
+        ]
       ))
   }
 
@@ -3728,9 +3746,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,
         errorSchemas: [
-          "403": AccessRefusalException.fromErrorResponse,
-          "501": NotImplementedModelException.fromErrorResponse,
-          "503": ResponseTooLargeModelException.fromErrorResponse,
+          "403": AccessRefusalException.describedFactory("The caller may not submit tickets"),
+          "501": NotImplementedModelException.describedFactory("Tickets are not supported here"),
+          "503": ResponseTooLargeModelException.describedFactory(
+            "The answer of the ticket system is too large"),
         ]
       ))
   }

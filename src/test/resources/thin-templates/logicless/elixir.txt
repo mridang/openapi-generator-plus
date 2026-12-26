@@ -82,6 +82,7 @@ template elixir/errors/unsupported_media_type_error.mustache
 template elixir/event_stream.mustache
 template elixir/examples/quickstart.mustache
 template elixir/formatter_exs.mustache
+template elixir/gitattributes.mustache
 template elixir/gitignore.mustache
 template elixir/header_selector.mustache
 template elixir/json_lines_stream.mustache
@@ -254,6 +255,7 @@ loop pathParams
 loop queryParams
 loop serverTypeDefs
 loop serverVariables
+loop generatedFilePatterns
 loop threeStateSections
 loop twoStateSections
 loop variants
@@ -279,6 +281,8 @@ loop vendorExtensions.ex.plainBodies
 loop vendorExtensions.ex.produces
 loop vendorExtensions.ex.singleFileParameters
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop idempotency.safeMethods
@@ -308,6 +312,7 @@ template elixir/test/response_headers_test.mustache
 template elixir/api/api_server_url_template.mustache
 template elixir/models/model_open_properties.mustache
 template elixir/code_samples.mustache
+template elixir/logging_call_hook.mustache
 template elixir/reference.mustache
 template elixir/reference_call.mustache
 loop vendorExtensions.ex.orderedBodies

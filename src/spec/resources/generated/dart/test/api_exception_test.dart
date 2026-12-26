@@ -873,6 +873,131 @@ void main() {
     );
 
     test(
+      'the message of an API error is the words of the server read in one fixed order',
+      tags: ['errors209'],
+      () {
+        for (final (body, expected) in [
+          (
+            '{"message":"first","error_description":"second","error":"third","detail":"fourth","title":"fifth"}',
+            'first',
+          ),
+          (
+            '{"title":"fifth","detail":"fourth","error":"third","error_description":"second"}',
+            'second',
+          ),
+          ('{"title":"fifth","detail":"fourth","error":"third"}', 'third'),
+          (
+            '{"error":{"code":"denied","message":"nested words"}}',
+            'nested words',
+          ),
+          ('{"title":"fifth","detail":"fourth"}', 'fourth'),
+          ('{"title":"fifth"}', 'fifth'),
+          ('{"message":" ","title":"fifth"}', 'fifth'),
+          ('{"message":7,"errors":[]}', 'API returned status code 400'),
+          ('"just words"', 'just words'),
+          ('["words"]', 'API returned status code 400'),
+        ]) {
+          expect(
+            ApiException.fromResponse(400, ResponseHeaders.empty, body).message,
+            equals(expected),
+            reason: body,
+          );
+        }
+      },
+    );
+
+    test(
+      'a short line of plain text is the message of its error and markup is not',
+      tags: ['errors210'],
+      () {
+        for (final (body, expected) in [
+          ("gone\n", 'gone'),
+          ('<html>gone</html>', 'API returned status code 400'),
+          ('{"message":', 'API returned status code 400'),
+          ("one\ntwo", 'API returned status code 400'),
+          ('null', 'API returned status code 400'),
+          ('', 'API returned status code 400'),
+        ]) {
+          expect(
+            ApiException.fromResponse(400, ResponseHeaders.empty, body).message,
+            equals(expected),
+            reason: body,
+          );
+        }
+        expect(
+          ApiException.fromResponse(
+            400,
+            ResponseHeaders.empty,
+            'a' * 513,
+          ).message,
+          equals('API returned status code 400'),
+        );
+      },
+    );
+
+    test(
+      'a message taken from a response is one line and is cut at a fixed size',
+      tags: ['errors211'],
+      () {
+        String messageOf(String words) => ApiException.fromResponse(
+          400,
+          ResponseHeaders.empty,
+          '{"message":"$words"}',
+        ).message;
+
+        expect(messageOf(r'a\n\t b'), equals('a b'));
+        expect(messageOf('a' * 512), equals('a' * 512));
+        expect(messageOf('a' * 600), equals('${'a' * 512}...'));
+        expect(messageOf('${'a' * 511}\u00e9'), equals('${'a' * 511}...'));
+      },
+    );
+
+    test(
+      'an error with no words from the server takes the description of its response',
+      tags: ['errors213'],
+      () {
+        final factories = {
+          '404': ApiException.describedFactory('The thing does not exist'),
+        };
+
+        for (final body in ['', '{}', '<html></html>']) {
+          final err = ApiException.fromResponse(
+            404,
+            ResponseHeaders.empty,
+            body,
+            errorSchemas: factories,
+          );
+          expect(err.message, equals('The thing does not exist'), reason: body);
+          expect(err, isA<NotFoundException>());
+        }
+        expect(
+          ApiException.fromResponse(
+            404,
+            ResponseHeaders.empty,
+            '{"message":"server words"}',
+            errorSchemas: factories,
+          ).message,
+          equals('server words'),
+        );
+      },
+    );
+
+    test(
+      'the member a declared error schema marks as its message is read first',
+      tags: ['errors212'],
+      () {
+        for (final title in ['"other"', '7']) {
+          final err = NotImplementedModelException.fromErrorResponse(
+            statusCode: 501,
+            responseHeaders: ResponseHeaders.empty,
+            responseBody: '{"title":$title,"reason":"marked words"}',
+          );
+          expect(err.message, equals('marked words'));
+        }
+      },
+    );
+
+    test(
       'a body that does not match its declared error schema keeps the raw body and a cause',
       tags: ['errors204'],
       () {
@@ -1679,7 +1804,7 @@ void main() {
     },
   );
   test(
-    'an OAuth server error message names both its HTTP status and its OAuth error code',
+    'an OAuth server error keeps both its HTTP status and its OAuth error code',
     tags: ['misc286'],
     () {
       final err = OAuth2ServerException(
@@ -1690,8 +1815,8 @@ void main() {
         '{}',
       );
 
-      expect(err.toString(), contains('401'));
-      expect(err.toString(), contains('invalid_client'));
+      expect(err.statusCode, equals(401));
+      expect(err.code, equals('invalid_client'));
     },
   );
 }

@@ -74,6 +74,8 @@ export type {
 export type { Clock } from "./clock.js";
 export { systemClock } from "./clock.js";
 export { chain } from "./call-hook.js";
+export { createLoggingCallHook } from "./logging-call-hook.js";
+export type { CallLogFields, CallLogger } from "./logging-call-hook.js";
 
 /* Configuration and transport tuning. */
 export { VERSION } from "./version.js";

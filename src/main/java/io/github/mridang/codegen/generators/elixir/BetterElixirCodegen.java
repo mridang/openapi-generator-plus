@@ -57,6 +57,11 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     /** A line break. */
     private static final Pattern LINE_BREAK = Pattern.compile("\\r?\\n");
 
+    @Override
+    protected String errorTextLiteral(@Nullable String text) {
+        return text == null ? "nil" : modelDescriptor().stringLiteral(text);
+    }
+
     /** A run of white space. */
     private static final Pattern WHITE_SPACE = Pattern.compile("\\s+");
 
@@ -764,6 +769,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             filePlan.add("call_outcome.mustache", libDir, "call_outcome.ex");
             filePlan.add("retry_info.mustache", libDir, "retry_info.ex");
             filePlan.add("call_hook.mustache", libDir, "call_hook.ex");
+            filePlan.add("logging_call_hook.mustache", libDir, "logging_call_hook.ex");
             filePlan.add("api_response.mustache", libDir, "api_http_response.ex");
             filePlan.add("api_result.mustache", libDir, "api_result.ex");
             filePlan.add("built_request.mustache", libDir, "built_request.ex");
@@ -792,6 +798,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             filePlan.add("makefile.mustache", "", "Makefile");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add("gitattributes.mustache", "", ".gitattributes");
             filePlan.add(
                 "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
         

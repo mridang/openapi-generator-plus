@@ -11,7 +11,7 @@ import javax.annotation.Nullable;
 
 /**
  * One challenge of a {@code WWW-Authenticate} header (RFC 9110 section 11.6.1), read the way every SDK
- * reads it (D1123).
+ * reads it (D1124).
  *
  * <p>This is the reference the twelve parsers are written from: the expected results of the cases in
  * {@link ChallengeRules#cases()}, which the test suite of every SDK runs, are computed here.

@@ -21,6 +21,7 @@ import type { Authenticator } from "../src/auth/authenticator.js";
 import { NO_AUTH } from "../src/auth/authenticator.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import * as http from "node:http";
+import * as net from "node:net";
 import { gunzipSync } from "node:zlib";
 import { ApiException } from "../src/errors/api-exception.js";
 import { ClientException } from "../src/errors/client-exception.js";
@@ -290,19 +291,31 @@ function api(): TestableApi {
   );
 }
 
-/* The first request to a freshly started container can fail with a connection
- * error before its port is serving. Warm the connection up once, retrying, so
- * no test below observes that cold start. */
+/* A URL of 127.0.0.1 that refuses every connection with the error of the operating system: one end
+ * of an open connection holds its port, so nothing listens on it and nothing can take it. */
+let refusedUrl: string;
+let portHolder: net.Server;
+let heldPort: net.Socket;
+
 beforeAll(async () => {
-  for (let attempt = 0; attempt < 10; attempt++) {
-    try {
-      await fetch(`${chasmUrl}/test/status/404`);
-      return;
-    } catch {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-    }
-  }
-}, 30_000);
+  portHolder = net.createServer();
+  await new Promise<void>((resolve) =>
+    portHolder.listen(0, "127.0.0.1", resolve),
+  );
+  const { port } = portHolder.address() as net.AddressInfo;
+  heldPort = net.connect({
+    port,
+    host: "127.0.0.1",
+    localAddress: "127.0.0.1",
+  });
+  await new Promise<void>((resolve) => heldPort.once("connect", resolve));
+  refusedUrl = `http://127.0.0.1:${heldPort.localPort}`;
+});
+
+afterAll(async () => {
+  heldPort.destroy();
+  await new Promise<void>((resolve) => portHolder.close(() => resolve()));
+});
 
 describe("BaseApi", () => {
   const cases: [number, new (...args: never[]) => ApiException][] = [
@@ -4457,6 +4470,25 @@ describe("BaseApi call hook", () => {
     expect(seen.outcomes[0]!.duration.total({ unit: "milliseconds" })).toBe(0);
   });
 
+  // bhv: hooks029
+  test("finish gets the size of the encoded request body in bytes", async () => {
+    const { client } = scripted({ status: 200 });
+    const { hook, seen } = recording();
+
+    await hooked(client, hook).callForResult(
+      "POST",
+      "/items",
+      {},
+      {},
+      { a: "\u00e9" },
+      ["application/json"],
+      "application/json",
+      null,
+    );
+
+    expect(seen.outcomes[0]!.requestBodySize).toBe(10);
+  });
+
   // bhv: hooks018
   test("an error thrown by start reaches the caller unchanged with nothing sent", async () => {
     const { client, sent } = scripted({ status: 200 });
@@ -5019,7 +5051,7 @@ describe("BaseApi misc behaviours", () => {
   test("a transport failure keeps the underlying transport error reachable as its cause", async () => {
     const testApi = new TestableApi(
       new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
-      new Configuration({ baseUrl: "http://127.0.0.1:1" }),
+      new Configuration({ baseUrl: refusedUrl }),
     );
     const error = await testApi
       .callForResult(
@@ -5064,7 +5096,7 @@ describe("BaseApi misc behaviours", () => {
   test("a transport failure with no response becomes a timeout or network error with its cause", async () => {
     const testApi = new TestableApi(
       new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
-      new Configuration({ baseUrl: "http://127.0.0.1:1" }),
+      new Configuration({ baseUrl: refusedUrl }),
     );
     const error = await testApi
       .callForResult(

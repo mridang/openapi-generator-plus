@@ -520,7 +520,7 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 
 ### Response compression, logging and versioning
 
-A compressed response is decoded for you, and [README.md](README.md) lists the encodings. The SDK writes no logs; the README shows how to see the requests. The package follows semantic versioning.
+A compressed response is decoded for you, and [README.md](README.md) lists the encodings. The SDK logs nothing unless you add the logging hook; the README shows how, and lists the fields it writes. The package follows semantic versioning.
 
 ### Hooks and telemetry
 

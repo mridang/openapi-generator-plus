@@ -6,9 +6,13 @@ use PetstoreClient\ResponseHeaders;
 use PetstoreClient\CallHookChain;
 use PetstoreClient\CallInfo;
 use PetstoreClient\CallOutcome;
+use PetstoreClient\LoggingCallHook;
 use PetstoreClient\PreciseDuration;
+use PetstoreClient\RetryInfo;
 use PetstoreClient\SystemClock;
 use PetstoreClient\Test\RecordingCallHook;
+use Psr\Log\AbstractLogger;
+use Psr\Log\LoggerInterface;
 
 function chainTestInfo(): CallInfo
 {
@@ -89,3 +93,78 @@ test('a hook sees the headers as edited by the hooks before it', function (): vo
     expect($headers)->toBe(['X-Base' => 'b', 'X-One' => '1', 'X-Two' => '2']);
     expect($addTwo->headersSeen[0])->toBe(['X-Base' => 'b', 'X-One' => '1']);
 })->group('hooks024');
+
+/**
+ * A PSR-3 logger that adds the level and the context of each record to a list.
+ *
+ * @param \ArrayObject<int, array{mixed, array<mixed>}> $records
+ */
+function recordingLogger(\ArrayObject $records): LoggerInterface
+{
+    return new class ($records) extends AbstractLogger {
+        /** @param \ArrayObject<int, array{mixed, array<mixed>}> $records */
+        public function __construct(private readonly \ArrayObject $records)
+        {
+        }
+
+        /** @param array<mixed> $context */
+        public function log($level, string|\Stringable $message, array $context = []): void
+        {
+            $this->records->append([$level, $context]);
+        }
+    };
+}
+
+/**
+ * The records of the logging hook around a failed call with a query string, a credential and a cookie.
+ *
+ * @return array<int, array{mixed, array<mixed>}>
+ */
+function loggedCall(): array
+{
+    /** @var \ArrayObject<int, array{mixed, array<mixed>}> $records */
+    $records = new \ArrayObject();
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $info = new CallInfo('getItem', 'GET', '/items/{id}', 'https://api.example.com/items/7?key=hidden-value', 'api.example.com', new SystemClock());
+    $headers = [
+        'Authorization' => 'Bearer hidden-value',
+        'traceparent' => '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01',
+    ];
+    $response = new ResponseHeaders([
+        'Content-Type' => 'application/json; charset=utf-8',
+        'Content-Length' => '12',
+        'X-Request-Id' => 'req-1',
+        'Set-Cookie' => 'session=hidden-value',
+    ]);
+    (new LoggingCallHook(recordingLogger($records)))->start($info, $headers)
+        ->finish(new CallOutcome(404, $response, new \RuntimeException('hidden-value'), new PreciseDuration(), 9));
+
+    return $records->getArrayCopy();
+}
+
+test('the logging hook writes one debug record with the agreed fields', function (): void {
+    $records = loggedCall();
+
+    expect($records)->toHaveCount(1);
+    expect($records[0][0])->toBe('debug');
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    expect(implode(',', array_keys($records[0][1])))->toBe('operation.name,http.request.method,server.address,url.template,http.response.status_code,http.client.request.duration,http.request.attempts,http.request.body.size,http.response.body.size,http.response.content_type,error.type,http.response.request_id,trace_id');
+})->group('logging001');
+
+test('no record of the logging hook holds a query string a header value or a credential', function (): void {
+    expect(json_encode(loggedCall(), JSON_THROW_ON_ERROR))->not->toContain('hidden-value');
+})->group('logging002');
+
+test('the logging hook writes one warning record for a retry', function (): void {
+    /** @var \ArrayObject<int, array{mixed, array<mixed>}> $records */
+    $records = new \ArrayObject();
+    $headers = [];
+
+    (new LoggingCallHook(recordingLogger($records)))->start(chainTestInfo(), $headers)
+        ->retry(new RetryInfo(1, PreciseDuration::ofMicroseconds(500000), 429, null));
+
+    [$level, $context] = $records->getArrayCopy()[0];
+    expect($level)->toBe('warning');
+    expect([$context['retry.reason'], $context['retry.attempt'], $context['retry.delay']])
+        ->toBe(['rate_limit', 1, 0.5]);
+})->group('logging003');

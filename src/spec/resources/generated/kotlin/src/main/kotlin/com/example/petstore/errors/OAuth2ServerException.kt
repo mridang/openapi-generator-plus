@@ -17,7 +17,8 @@ package com.example.petstore.errors
  * `invalid_client`); [description] and [uri] are the optional
  * human-readable description and a URL to a page describing the error.
  * [rawBody] preserves the original response payload for diagnostics when
- * the body is not a well-formed OAuth2 error object.
+ * the body is not a well-formed OAuth2 error object. The message is the
+ * server's own words, such as [description], by the rule of [ApiException].
  *
  * @property statusCode the HTTP status code of the error response
  * @property code the RFC 6749 §5.2 error code, if present
@@ -31,18 +32,4 @@ class OAuth2ServerException(
     val description: String?,
     val uri: String?,
     val rawBody: String,
-) : OpenAPIException(buildMessage(statusCode, code, description, rawBody)) {
-    private companion object {
-        private fun buildMessage(
-            statusCode: Int,
-            code: String?,
-            description: String?,
-            rawBody: String,
-        ): String =
-            when {
-                code == null -> "Token request failed with status $statusCode: $rawBody"
-                description != null -> "Token request failed with status $statusCode: $code -- $description"
-                else -> "Token request failed with status $statusCode: $code"
-            }
-    }
-}
+) : OpenAPIException(ApiException.messageOf(statusCode, rawBody, null, description ?: code))

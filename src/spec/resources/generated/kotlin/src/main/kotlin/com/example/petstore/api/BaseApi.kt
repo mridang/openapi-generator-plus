@@ -739,6 +739,7 @@ abstract class BaseApi {
         tracker.start({ callInfo(call.method, call.operationId, call.urlTemplate, request.url) }, request.headers)
         try {
             encodeBody(request)
+            tracker.bodyEncoded(request.plainBody ?: request.body)
             return sendCall(request, beforeHook, tracker.retryListener, transport, idleTimeout)
         } catch (e: Throwable) {
             tracker.finishError(e)

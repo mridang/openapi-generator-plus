@@ -160,7 +160,7 @@ import Testing
     #expect(body.split(separator: "&").contains("scope=read+write"))
   }
 
-  /* A non-success token response surfaces as an OAuth2 server error that names the status and the body. */
+  /* A non-success token response surfaces as an OAuth2 server error that carries the status and the body. */
   // bhv: auth054
   @Test("a non success token response surfaces as an OAuth2 server error with status and body")
   func testANonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody() async throws {
@@ -557,7 +557,7 @@ import Testing
   @Test("an error of the token listener on the renewal after a 401 reaches the caller")
   func testAnErrorOfTheTokenListenerOnTheRenewalAfterA401ReachesTheCaller() async throws {
     let issued = SavedTokens()
-    let server = try LoopbackServer { request, _ in
+    let server = try LoopbackServer.mount { request, _ in
       guard request.target == "/token" else { return LoopbackResponse(status: 401) }
       issued.append(OAuth2Token(accessToken: ""))
       return .ok("{\"access_token\":\"tok\(issued.tokens.count)\"}")

@@ -64,7 +64,7 @@ loop vendorExtensions.cs.statusDecoders
 loop branches
 loop fallbacks
 loop tries
-loop vendorExtensions.decided.callErrorSchemaResponses
+loop vendorExtensions.decided.callErrorBuilders
 loop linkTexts
 loop exampleHeadings
 loop exampleValues
@@ -81,6 +81,7 @@ template csharp/nested_enums.mustache
 loop vendorExtensions.cs.nestedEnums
 loop integers
 loop texts
+loop generatedFilePatterns
 loop threeStateSections
 loop members
 loop docTexts
@@ -166,6 +167,7 @@ template csharp/errors/UnprocessableEntityException.mustache
 template csharp/errors/UnsupportedMediaTypeException.mustache
 template csharp/event_stream.mustache
 template csharp/examples/Quickstart.csproj.mustache
+template csharp/gitattributes.mustache
 template csharp/gitignore.mustache
 template csharp/header_selector.mustache
 template csharp/json_lines_stream.mustache
@@ -351,6 +353,8 @@ loop csParameters
 loop vendorExtensions.cs.pageArguments
 template csharp/api/declared_argument.mustache
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template csharp/secret_string.mustache
@@ -375,6 +379,7 @@ template csharp/models/model_own_deserialization.mustache
 template csharp/models/model_object_has_noted_required_open_properties.mustache
 template csharp/models/model_guards_any.mustache
 template csharp/code_samples.mustache
+template csharp/logging_call_hook.mustache
 template csharp/reference.mustache
 template csharp/reference_call.mustache
 loop vendorExtensions.cs.orderedTable

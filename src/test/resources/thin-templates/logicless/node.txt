@@ -92,6 +92,7 @@ template node/errors/unsupported-media-type-error.mustache
 template node/eslint_config.mustache
 template node/event_stream.mustache
 template node/examples/quickstart.mustache
+template node/gitattributes.mustache
 template node/gitignore.mustache
 template node/header_selector.mustache
 template node/index.mustache
@@ -305,6 +306,7 @@ loop parsedListBlocks
 loop textListBlocks
 loop parsedScalarBlocks
 loop textScalarBlocks
+loop generatedFilePatterns
 loop threeStateSections
 loop parserBlocks
 loop integerBlocks
@@ -538,6 +540,8 @@ loop gapBlocks
 loop links
 loop secretBlocks
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop idempotency.safeMethods
@@ -546,6 +550,7 @@ template node/secret_string.mustache
 template node/test/paginator.test.mustache
 template node/test/secret-string.test.mustache
 template node/code_samples.mustache
+template node/logging_call_hook.mustache
 template node/reference.mustache
 template node/reference_call.mustache
 loop vendorExtensions.nodeView.openKeyScopes

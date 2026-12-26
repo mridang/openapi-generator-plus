@@ -74,6 +74,7 @@ template python/errors/unauthorized_exception.mustache
 template python/errors/unprocessable_entity_exception.mustache
 template python/errors/unsupported_media_type_exception.mustache
 template python/event_stream.mustache
+template python/gitattributes.mustache
 template python/gitignore.mustache
 template python/header_selector.mustache
 template python/json_lines_stream.mustache
@@ -144,11 +145,12 @@ loop pyWithoutVariables
 loop queryParams
 loop requiredParams
 loop serverVariables
+loop generatedFilePatterns
 loop threeStateSections
 loop variants
 loop vendorExtensions.decided.callSignatureNoServer
 loop vendorExtensions.decided.callSignatureNoServerNoOptions
-loop vendorExtensions.op.errorSchemaResponses
+loop vendorExtensions.op.errorBuilders
 loop vendorExtensions.py.bodies
 loop vendorExtensions.py.consumes
 loop vendorExtensions.py.examples
@@ -290,6 +292,8 @@ template python/skills.mustache
 loop vendorExtensions.py.parents
 loop vendorExtensions.py.additionalTypes
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template python/secret_string.mustache
@@ -313,6 +317,7 @@ template python/api/api_streaming_response.mustache
 template python/api/operation_forward.mustache
 template python/built_request.mustache
 template python/code_samples.mustache
+template python/logging_call_hook.mustache
 template python/reference.mustache
 template python/reference_call.mustache
 loop vendorExtensions.py.orderedTable

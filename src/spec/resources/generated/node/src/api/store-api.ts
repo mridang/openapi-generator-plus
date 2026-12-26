@@ -1664,7 +1664,10 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       rawBody: false,
       operationName: "deleteOrder",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "400": ApiException.describedFactory("Invalid ID supplied"),
+        "404": ApiException.describedFactory("Order not found"),
+      },
       operationId: "deleteOrder",
       urlTemplate: "/store/order/{orderId}",
     });
@@ -3163,7 +3166,10 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       rawBody: false,
       operationName: "getMemo",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "404": ApiException.describedFactory("The memo does not exist"),
+        "5XX": ApiException.describedFactory("The server failed"),
+      },
       operationId: "getMemo",
       urlTemplate: "/store/memos/{memoId}",
     });
@@ -3578,7 +3584,10 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       rawBody: false,
       operationName: "getOrderById",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "400": ApiException.describedFactory("Invalid ID supplied"),
+        "404": ApiException.describedFactory("Order not found"),
+      },
       operationId: "getOrderById",
       urlTemplate: "/store/order/{orderId}",
     });
@@ -5083,7 +5092,9 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       rawBody: false,
       operationName: "placeOrder",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "400": ApiException.describedFactory("Invalid Order"),
+      },
       operationId: "placeOrder",
       urlTemplate: "/store/order",
       bodyType: "Order",
@@ -5335,7 +5346,9 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       rawBody: false,
       operationName: "reserveStock",
       requestOptions,
-      errorSchemas: undefined,
+      errorSchemas: {
+        "400": ApiException.describedFactory("Invalid reservation"),
+      },
       operationId: "reserveStock",
       urlTemplate: "/store/reservation",
     });
@@ -5694,27 +5707,15 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       operationName: "submitTicket",
       requestOptions,
       errorSchemas: {
-        "403": (statusCode, responseHeaders, responseBody, request) =>
-          AccessRefusalException.fromErrorResponse(
-            statusCode,
-            responseHeaders,
-            responseBody,
-            request,
-          ),
-        "501": (statusCode, responseHeaders, responseBody, request) =>
-          NotImplementedModelException.fromErrorResponse(
-            statusCode,
-            responseHeaders,
-            responseBody,
-            request,
-          ),
-        "503": (statusCode, responseHeaders, responseBody, request) =>
-          ResponseTooLargeModelException.fromErrorResponse(
-            statusCode,
-            responseHeaders,
-            responseBody,
-            request,
-          ),
+        "403": AccessRefusalException.describedFactory(
+          "The caller may not submit tickets",
+        ),
+        "501": NotImplementedModelException.describedFactory(
+          "Tickets are not supported here",
+        ),
+        "503": ResponseTooLargeModelException.describedFactory(
+          "The answer of the ticket system is too large",
+        ),
       },
       operationId: "submitTicket",
       urlTemplate: "/store/tickets",

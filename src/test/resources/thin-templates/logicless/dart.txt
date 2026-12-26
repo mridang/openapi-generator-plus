@@ -99,6 +99,7 @@ template dart/errors/unprocessable_entity_exception.mustache
 template dart/errors/unsupported_media_type_exception.mustache
 template dart/event_stream.mustache
 template dart/examples/quickstart.mustache
+template dart/gitattributes.mustache
 template dart/gitignore.mustache
 template dart/header_selector.mustache
 template dart/iso8601_duration.mustache
@@ -373,6 +374,7 @@ loop textList
 loop textValue
 loop threeStateModels
 loop threeStateReads
+loop generatedFilePatterns
 loop threeStateSections
 loop threeStateWrites
 loop triedDecoders
@@ -433,9 +435,11 @@ loop vendorExtensions.dartQueryLeads
 loop vendorExtensions.dartRequiredChecks
 loop vendorExtensions.dartStyledCookies
 loop vendorExtensions.dartUnguarded
-loop vendorExtensions.decided.opErrorSchemaResponses
+loop vendorExtensions.decided.opErrorBuilders
 loop writeOnlyNotes
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop idempotency.safeMethods
@@ -447,6 +451,7 @@ template dart/api/api_interface_buffered_call.mustache
 template dart/api/operation_prelude_op_has_multiple_consumes.mustache
 template dart/api/operation_prelude_form_flag.mustache
 template dart/code_samples.mustache
+template dart/logging_call_hook.mustache
 template dart/reference.mustache
 template dart/reference_call.mustache
 loop vendorExtensions.dartOp.orderedTable

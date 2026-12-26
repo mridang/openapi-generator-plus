@@ -22,13 +22,13 @@
                 {{{vendorExtensions.javaOp.authArgument}}},
                 {{{vendorExtensions.javaOp.timeoutArgument}}},
                 {{{vendorExtensions.javaOp.maxRetriesArgument}}},
-{{#vendorExtensions.javaOp.when.callTypedErrors}}
+{{#vendorExtensions.javaOp.when.callErrorsBuilt}}
                 java.util.Map.ofEntries(
 {{#vendorExtensions.javaOp.errorFactories}}
-                        java.util.Map.entry("{{{status}}}", ({{{invokerPackage}}}.errors.ErrorFactory) {{{invokerPackage}}}.errors.{{{schemaClassName}}}::fromErrorResponse){{trail}}
+                        java.util.Map.entry("{{{status}}}", {{{invokerPackage}}}.errors.{{{builderClassName}}}.{{{builderMethod}}}({{{descriptionLiteral}}})){{trail}}
 {{/vendorExtensions.javaOp.errorFactories}}
                 ),
-{{/vendorExtensions.javaOp.when.callTypedErrors}}
+{{/vendorExtensions.javaOp.when.callErrorsBuilt}}
 {{#vendorExtensions.javaOp.untypedErrorLines}}
                 {{{.}}}
 {{/vendorExtensions.javaOp.untypedErrorLines}}

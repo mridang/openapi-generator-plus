@@ -231,14 +231,14 @@
             ExtraBody = options?.RawBody,
             RawQuery = options?.RawQuery,
             RequestUrl = options?.RequestUrl,
-{{#vendorExtensions.cs.when.callTypedErrors}}
+{{#vendorExtensions.cs.when.callErrorsBuilt}}
             ErrorSchemas = new Dictionary<string, ErrorFactory>
             {
-{{#vendorExtensions.decided.callErrorSchemaResponses}}
-                ["{{{status}}}"] = {{{schemaClassName}}}.FromErrorResponse,
-{{/vendorExtensions.decided.callErrorSchemaResponses}}
+{{#vendorExtensions.decided.callErrorBuilders}}
+                ["{{{status}}}"] = {{{builderClassName}}}.DescribedFactory({{{descriptionLiteral}}}),
+{{/vendorExtensions.decided.callErrorBuilders}}
             },
-{{/vendorExtensions.cs.when.callTypedErrors}}
+{{/vendorExtensions.cs.when.callErrorsBuilt}}
         });
     }
 

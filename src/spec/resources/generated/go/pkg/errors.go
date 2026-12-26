@@ -125,6 +125,21 @@ var (
 	NewResponseTooLargeModelExceptionFromResponse = errors_pkg.NewResponseTooLargeModelExceptionFromResponse
 )
 
+// The factories the operations hand to FromResponseWith, each with the
+// description the document gives its response.
+var (
+	describedApiException                   = errors_pkg.DescribedApiException
+	describedUnexpectedFailureException     = errors_pkg.DescribedUnexpectedFailureException
+	describedMemberNotFoundException        = errors_pkg.DescribedMemberNotFoundException
+	describedProjectNotFoundException       = errors_pkg.DescribedProjectNotFoundException
+	describedRejectedRequestException       = errors_pkg.DescribedRejectedRequestException
+	describedUpstreamFailureException       = errors_pkg.DescribedUpstreamFailureException
+	describedStateConflictException         = errors_pkg.DescribedStateConflictException
+	describedAccessRefusalException         = errors_pkg.DescribedAccessRefusalException
+	describedNotImplementedModelException   = errors_pkg.DescribedNotImplementedModelException
+	describedResponseTooLargeModelException = errors_pkg.DescribedResponseTooLargeModelException
+)
+
 // FromResponseWith is FromResponse for an operation that declares error
 // responses: it picks the factory for the status that arrived.
 var FromResponseWith = errors_pkg.FromResponseWith

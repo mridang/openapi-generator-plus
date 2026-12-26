@@ -393,11 +393,10 @@ func TestDefaultApiClient_GeneratesUniqueRequestIds(t *testing.T) {
 func TestDefaultApiClient_ARequestOptingOutOfDefaultHeadersSendsNoneAndTheNextRequestSendsThemAgain(t *testing.T) {
 	t.Parallel()
 	var seen []string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = append(seen, r.Header.Get("X-Custom"))
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 	transport, err := NewTransportOptionsBuilder().DefaultHeader("X-Custom", "custom-value").Build()
 	if err != nil {
 		t.Fatal(err)
@@ -879,7 +878,7 @@ func TestDefaultApiClient_MultipartFieldNameWithCrlfRejectedOnStringValue(t *tes
 	badFields := map[string]any{
 		"name\r\nInjected: yes": "string-value",
 	}
-	_, err := client.SendRequest("POST", "http://127.0.0.1:1/unused",
+	_, err := client.SendRequest("POST", "http://api.invalid/unused",
 		map[string]string{}, badFields)
 	if err == nil {
 		t.Fatal("expected SendRequest to fail on CR/LF in multipart field name with String value")
@@ -1504,13 +1503,12 @@ func TestDefaultApiClient_ClosingTheClientLetsARunningRequestFinish(t *testing.T
 	t.Parallel()
 	started := make(chan struct{})
 	release := make(chan struct{})
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		close(started)
 		<-release
 		w.WriteHeader(200)
 		_, _ = w.Write([]byte("done"))
 	}))
-	defer server.Close()
 	client := NewDefaultApiClient(nil)
 	type outcome struct {
 		resp *ApiHttpResponse
@@ -1548,8 +1546,7 @@ func TestDefaultApiClient_ClosingTheClientLetsARunningRequestFinish(t *testing.T
 // bhv: lifecycle020
 func TestDefaultApiClient_CloseNeverClosesACallerSuppliedHttpClient(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) }))
-	defer server.Close()
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) }))
 	own := &http.Client{}
 	transport, err := NewTransportOptionsBuilder().HttpClient(own).Build()
 	if err != nil {
@@ -1571,13 +1568,12 @@ func TestDefaultApiClient_ACallWhoseCancellationHasAlreadyHappenedRaisesTheCance
 	t.Parallel()
 	var hits int
 	var mu sync.Mutex
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		hits++
 		mu.Unlock()
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 	client := NewDefaultApiClient(nil)
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
@@ -1615,8 +1611,7 @@ func (c *closeTrackingTransport) CloseIdleConnections() { c.closed = true }
 // bhv: transport040
 func TestDefaultApiClient_InjectedHttpClientReceivesTheRequestWithSdkDefaultsApplied(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) }))
-	defer server.Close()
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) }))
 	recorder := &closeTrackingTransport{recordingRoundTripper: recordingRoundTripper{inner: http.DefaultTransport.(*http.Transport).Clone()}}
 	userAgent := "Injected/1.0"
 	transport, err := NewTransportOptionsBuilder().RoundTripper(recorder).UserAgent(&userAgent).Build()
@@ -1742,11 +1737,10 @@ func TestDefaultApiClient_GeneratesUniqueXRequestIDPerRequest(t *testing.T) {
 	t.Parallel()
 	const requests = 20
 	seen := make(chan string, requests)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen <- r.Header.Get("X-Request-ID")
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 
 	transport, buildErr := NewTransportOptionsBuilder().InjectRequestID(true).Build()
 	if buildErr != nil {
@@ -1774,11 +1768,10 @@ func TestDefaultApiClient_GeneratesUniqueXRequestIDPerRequest(t *testing.T) {
 func TestDefaultApiClient_InjectsXRequestIDHeaderWithUUIDFormat(t *testing.T) {
 	t.Parallel()
 	seen := make(chan string, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen <- r.Header.Get("X-Request-ID")
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 
 	transport, buildErr := NewTransportOptionsBuilder().InjectRequestID(true).Build()
 	if buildErr != nil {
@@ -1800,11 +1793,10 @@ func TestDefaultApiClient_InjectsXRequestIDHeaderWithUUIDFormat(t *testing.T) {
 func TestDefaultApiClient_IncludesTransportLevelDefaultHeaders(t *testing.T) {
 	t.Parallel()
 	seen := make(chan http.Header, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen <- r.Header.Clone()
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 
 	transport, buildErr := NewTransportOptionsBuilder().
 		DefaultHeader("X-Transport-Level", "transport").
@@ -1830,11 +1822,10 @@ func TestDefaultApiClient_IncludesTransportLevelDefaultHeaders(t *testing.T) {
 func TestDefaultApiClient_ACallersLowerCaseAcceptEncodingSuppressesTheSDKsOwn(t *testing.T) {
 	t.Parallel()
 	seen := make(chan http.Header, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen <- r.Header.Clone()
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 
 	client := NewDefaultApiClient(nil)
 	if _, err := client.SendRequest("GET", server.URL+"/test", map[string]string{"accept-encoding": "identity"}, nil); err != nil {
@@ -1873,11 +1864,10 @@ func TestDefaultApiClient_KeepsACallerSuppliedAcceptEncoding(t *testing.T) {
 func TestDefaultApiClient_LeavesProxyAuthHeaderNullWhenNoProxyConfigured(t *testing.T) {
 	t.Parallel()
 	seen := make(chan http.Header, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen <- r.Header.Clone()
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 
 	if _, err := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/test", map[string]string{}, nil); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -1893,11 +1883,10 @@ func TestDefaultApiClient_LeavesProxyAuthHeaderNullWhenNoProxyConfigured(t *test
 func TestDefaultApiClient_SendsAnEmptyUserAgentHeaderWhenTheOptionIsTheEmptyString(t *testing.T) {
 	t.Parallel()
 	seen := make(chan http.Header, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen <- r.Header.Clone()
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 
 	empty := ""
 	transport, buildErr := NewTransportOptionsBuilder().UserAgent(&empty).Build()
@@ -1917,13 +1906,12 @@ func TestDefaultApiClient_SendsAnEmptyUserAgentHeaderWhenTheOptionIsTheEmptyStri
 func TestDefaultApiClient_DecompressesAValidGzipEncodedResponseBody(t *testing.T) {
 	t.Parallel()
 	const payload = `{"ok":true}`
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Content-Encoding", "gzip")
 		w.WriteHeader(200)
 		_, _ = w.Write(gzipPayloadForTest(payload))
 	}))
-	defer server.Close()
 
 	resp, err := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/test", map[string]string{}, nil)
 	if err != nil {
@@ -1939,13 +1927,12 @@ func TestDefaultApiClient_DecompressesAValidGzipEncodedResponseBody(t *testing.T
 // bhv: transport027
 func TestDefaultApiClient_ADecodedBodyDropsTheContentEncodingAndContentLengthHeaders(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Content-Encoding", "gzip")
 		w.WriteHeader(200)
 		_, _ = w.Write(gzipPayloadForTest(`{"ok":true}`))
 	}))
-	defer server.Close()
 
 	resp, err := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/test", map[string]string{}, nil)
 	if err != nil {
@@ -1965,14 +1952,13 @@ func TestDefaultApiClient_ADecodedBodyDropsTheContentEncodingAndContentLengthHea
 // bhv: transport028
 func TestDefaultApiClient_APerCallTimeoutReplacesTheTransportTimeout(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-time.After(300 * time.Millisecond):
 			w.WriteHeader(200)
 		case <-r.Context().Done():
 		}
 	}))
-	defer server.Close()
 
 	shortMs := 100
 	transport, buildErr := NewTransportOptionsBuilder().Timeout(&shortMs).Build()
@@ -2075,14 +2061,13 @@ func TestDefaultApiClient_CloseLetsAnInFlightRequestFinishAndRefusesANewOne(t *t
 	t.Parallel()
 	started := make(chan struct{})
 	release := make(chan struct{})
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.ReadAll(r.Body)
 		close(started)
 		<-release
 		w.WriteHeader(201)
 		_, _ = w.Write([]byte("created"))
 	}))
-	defer server.Close()
 	client := NewDefaultApiClient(nil)
 	type outcome struct {
 		resp *ApiHttpResponse
@@ -2302,10 +2287,9 @@ func TestDefaultApiClient_ABodyIsReplayedAcrossAnHttpsToHttpsRedirectBecauseNoSe
 // bhv: transport067
 func TestDefaultApiClient_ASuccessfulResponseWithNoBodyIsReturnedAsASuccessWithAnEmptyBody(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
-	defer server.Close()
 
 	resp, err := NewDefaultApiClient(nil).SendRequest("DELETE", server.URL+"/items/1", map[string]string{}, nil)
 	if err != nil {
@@ -2323,14 +2307,13 @@ func TestDefaultApiClient_ASuccessfulResponseWithNoBodyIsReturnedAsASuccessWithA
 func TestDefaultApiClient_ASingleConfiguredTimeoutAppliesToEveryTimedPhaseOfARequestAndTheOverallDeadline(t *testing.T) {
 	t.Parallel()
 	release := make(chan struct{})
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-release:
 		case <-r.Context().Done():
 		}
 		w.WriteHeader(http.StatusOK)
 	}))
-	defer server.Close()
 	defer close(release)
 
 	timeout := 200
@@ -2369,10 +2352,11 @@ func TestDefaultApiClient_ADeadlineThatExpiresDuringConnectionOrBodySendRaisesTh
 		t.Fatalf("expected *NetworkTimeoutException for an expired deadline, got %T: %v", err, err)
 	}
 
-	closed := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	closedURL := closed.URL
-	closed.Close()
-	_, err = NewDefaultApiClient(nil).SendRequest("GET", closedURL+"/gone", map[string]string{}, nil)
+	refusing, err := NewTransportOptionsBuilder().RoundTripper(refusingTransport()).Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = NewDefaultApiClient(refusing).SendRequest("GET", "http://api.invalid/gone", map[string]string{}, nil)
 	var netErr *pkgerrors.NetworkException
 	if !errors.As(err, &netErr) {
 		t.Fatalf("expected *NetworkException for a refused connection, got %T: %v", err, err)
@@ -2385,12 +2369,11 @@ func TestDefaultApiClient_ADeadlineThatExpiresDuringConnectionOrBodySendRaisesTh
 // bhv: transport073
 func TestDefaultApiClient_AResponseClaimingACompressionEncodingWithACorruptStreamRaisesTheAPIError(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Encoding", "gzip")
 		w.Header().Set("Content-Type", "text/plain")
 		_, _ = w.Write([]byte("definitely not gzip"))
 	}))
-	defer server.Close()
 
 	resp, err := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/corrupt", map[string]string{}, nil)
 	var apiErr *pkgerrors.ApiException
@@ -2408,12 +2391,11 @@ func TestDefaultApiClient_AResponseClaimingACompressionEncodingWithACorruptStrea
 // bhv: transport074
 func TestDefaultApiClient_AResponseCompressedWithAnUninstalledCodecRaisesAnErrorNotTheEncodedBody(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Encoding", "x-unavailable-codec")
 		w.Header().Set("Content-Type", "text/plain")
 		_, _ = w.Write([]byte("still encoded"))
 	}))
-	defer server.Close()
 
 	resp, err := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/codec", map[string]string{}, nil)
 	var apiErr *pkgerrors.ApiException
@@ -2440,12 +2422,11 @@ func TestDefaultApiClient_AZstdBodyWhoseFrameDoesNotDeclareItsSizeIsDecodedWhate
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Encoding", "zstd")
 		w.Header().Set("Content-Type", "text/plain")
 		_, _ = w.Write(encoded.Bytes())
 	}))
-	defer server.Close()
 
 	resp, err := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/zstd", map[string]string{}, nil)
 	if err != nil {
@@ -2459,10 +2440,9 @@ func TestDefaultApiClient_AZstdBodyWhoseFrameDoesNotDeclareItsSizeIsDecodedWhate
 // bhv: transport082
 func TestDefaultApiClient_AClientBuiltWithDefaultConfigurationOrOnlyATimeoutCompletesARequest(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte("ok"))
 	}))
-	defer server.Close()
 
 	timeout := 5000
 	timed, err := NewTransportOptionsBuilder().Timeout(&timeout).Build()
@@ -2489,11 +2469,10 @@ func TestDefaultApiClient_AClientBuiltWithDefaultConfigurationOrOnlyATimeoutComp
 func TestDefaultApiClient_ARequestWithNoCredentialIsSentWithNoAuthorizationHeaderAndIsNotRefused(t *testing.T) {
 	t.Parallel()
 	seen := make(chan string, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen <- r.Header.Get("Authorization")
 		w.WriteHeader(http.StatusOK)
 	}))
-	defer server.Close()
 
 	resp, err := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/open", map[string]string{}, nil)
 	if err != nil {
@@ -2511,11 +2490,10 @@ func TestDefaultApiClient_ARequestWithNoCredentialIsSentWithNoAuthorizationHeade
 func TestDefaultApiClient_ARequestHeaderValueWithACarriageReturnOrLineFeedIsRefusedBeforeSending(t *testing.T) {
 	t.Parallel()
 	var hits int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		atomic.AddInt32(&hits, 1)
 		w.WriteHeader(http.StatusOK)
 	}))
-	defer server.Close()
 
 	for _, value := range []string{"a\r\nX-Evil: 1", "a\nb", "a\rb", "a\x00b"} {
 		defaults, err := NewTransportOptionsBuilder().DefaultHeaders(map[string]string{"X-Injected": value}).Build()
@@ -2539,11 +2517,10 @@ func TestDefaultApiClient_ARequestHeaderValueWithACarriageReturnOrLineFeedIsRefu
 func TestDefaultApiClient_AnUnauthorizedResponseIsReturnedAfterOneRequestWhenNoAuthenticatorCanRefresh(t *testing.T) {
 	t.Parallel()
 	var hits int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		atomic.AddInt32(&hits, 1)
 		w.WriteHeader(http.StatusUnauthorized)
 	}))
-	defer server.Close()
 
 	_, _ = NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/secure", map[string]string{}, nil)
 	if got := atomic.LoadInt32(&hits); got != 1 {
@@ -3053,7 +3030,7 @@ func TestDefaultApiClient_ARequestWithABodyFailsWithStatus307WhenARedirectDowngr
 // bhv: transport088
 func TestDefaultApiClient_AResponseBodyThatIsValidlyGzipEncodedIsDecodedBeforeItIsReturned(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var buf bytes.Buffer
 		zw := gzip.NewWriter(&buf)
 		_, _ = zw.Write([]byte("hello"))
@@ -3061,7 +3038,6 @@ func TestDefaultApiClient_AResponseBodyThatIsValidlyGzipEncodedIsDecodedBeforeIt
 		w.Header().Set("Content-Encoding", "gzip")
 		_, _ = w.Write(buf.Bytes())
 	}))
-	defer server.Close()
 	opts, err := NewTransportOptionsBuilder().Build()
 	if err != nil {
 		t.Fatal(err)
@@ -3079,11 +3055,10 @@ func TestDefaultApiClient_AResponseBodyThatIsValidlyGzipEncodedIsDecodedBeforeIt
 // bhv: transport089
 func TestDefaultApiClient_AResponseWhoseContentEncodingDoesNotMatchItsBodyRaisesTheAPIErrorNotACrash(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Encoding", "gzip")
 		_, _ = w.Write([]byte("not gzip at all"))
 	}))
-	defer server.Close()
 	opts, err := NewTransportOptionsBuilder().Build()
 	if err != nil {
 		t.Fatal(err)
@@ -3102,11 +3077,10 @@ func TestDefaultApiClient_AResponseWhoseContentEncodingDoesNotMatchItsBodyRaises
 // bhv: transport090
 func TestDefaultApiClient_ResponseHeadersRepeatedOnTheWireAreReturnedWithEveryValuePresent(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Add("X-Multi", "first")
 		w.Header().Add("X-Multi", "second")
 	}))
-	defer server.Close()
 	opts, err := NewTransportOptionsBuilder().Build()
 	if err != nil {
 		t.Fatal(err)
@@ -3159,10 +3133,8 @@ func TestDefaultApiClient_ACallerSuppliedHTTPClientOrConnectionPoolReceivesTheSD
 // bhv: misc019
 func TestDefaultApiClient_ARequestTargetShownInAnErrorIsReducedToItsPathWithoutQueryOrFragment(t *testing.T) {
 	t.Parallel()
-	/* Port 1 refuses the connection; a closed test server's port can be taken by a
-	 * parallel test, which then answers this request. */
-	url := "http://127.0.0.1:1"
-	opts, err := NewTransportOptionsBuilder().Build()
+	url := "http://api.invalid"
+	opts, err := NewTransportOptionsBuilder().RoundTripper(refusingTransport()).Build()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3210,11 +3182,10 @@ func TestDefaultApiClient_AProxyCredentialIsSentToTheProxyExactlyWhenTheProxyURL
 // bhv: misc040
 func TestDefaultApiClient_ResponseHeaderNamesAreReturnedInLowerCase(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Custom-Thing", "v")
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 	opts, err := NewTransportOptionsBuilder().Build()
 	if err != nil {
 		t.Fatal(err)
@@ -3233,13 +3204,12 @@ func TestDefaultApiClient_ResponseHeaderNamesAreReturnedInLowerCase(t *testing.T
 func TestDefaultApiClient_ARequestWithAnHTTPMethodOutsideTheStandardSetIsSentWithItsBodyIntact(t *testing.T) {
 	t.Parallel()
 	var gotMethod, gotBody string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotMethod = r.Method
 		b, _ := io.ReadAll(r.Body)
 		gotBody = string(b)
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 	opts, err := NewTransportOptionsBuilder().Build()
 	if err != nil {
 		t.Fatal(err)
@@ -3259,12 +3229,11 @@ func TestDefaultApiClient_ARequestWithAnHTTPMethodOutsideTheStandardSetIsSentWit
 // bhv: misc032
 func TestDefaultApiClient_TheRawHTTPResponseExposesItsStatusCodeBodyAndHeadersUnderPublicNames(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Raw", "yes")
 		w.WriteHeader(201)
 		_, _ = w.Write([]byte("raw-body"))
 	}))
-	defer server.Close()
 	opts, err := NewTransportOptionsBuilder().Build()
 	if err != nil {
 		t.Fatal(err)
@@ -3282,9 +3251,7 @@ func TestDefaultApiClient_TheRawHTTPResponseExposesItsStatusCodeBodyAndHeadersUn
 // bhv: misc036
 func TestDefaultApiClient_ACallersBodyPartStaysReadableAfterTheRequestItWasSentWithFails(t *testing.T) {
 	t.Parallel()
-	/* Port 1 refuses the connection; a closed test server's port can be taken by a
-	 * parallel test, which then answers this request. */
-	url := "http://127.0.0.1:1"
+	url := "http://api.invalid"
 	path := t.TempDir() + "/part.txt"
 	if err := os.WriteFile(path, []byte("content"), 0o600); err != nil {
 		t.Fatal(err)
@@ -3294,7 +3261,7 @@ func TestDefaultApiClient_ACallersBodyPartStaysReadableAfterTheRequestItWasSentW
 		t.Fatal(err)
 	}
 	defer func() { _ = f.Close() }()
-	opts, err := NewTransportOptionsBuilder().Build()
+	opts, err := NewTransportOptionsBuilder().RoundTripper(refusingTransport()).Build()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3302,7 +3269,7 @@ func TestDefaultApiClient_ACallersBodyPartStaysReadableAfterTheRequestItWasSentW
 	defer func() { _ = client.Close() }()
 
 	if _, err := client.SendRequest("POST", url, nil, map[string]any{"doc": f}); err == nil {
-		t.Fatal("expected the request to fail against a closed server")
+		t.Fatal("expected the request to fail when the connection is refused")
 	}
 	if _, err := f.Stat(); err != nil {
 		t.Errorf("expected the caller's part still open, got %v", err)
@@ -3313,11 +3280,10 @@ func TestDefaultApiClient_ACallersBodyPartStaysReadableAfterTheRequestItWasSentW
 // bhv: misc037
 func TestDefaultApiClient_AResponseBodyThatIsNotDecodedKeepsItsContentLengthHeader(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Length", "5")
 		_, _ = w.Write([]byte("hello"))
 	}))
-	defer server.Close()
 	opts, err := NewTransportOptionsBuilder().Build()
 	if err != nil {
 		t.Fatal(err)
@@ -3418,7 +3384,7 @@ func TestDefaultApiClient_ClearingTheProxyWithNoValueRemovesAProxySetEarlierAndA
 		w.WriteHeader(200)
 	}))
 	defer server.Close()
-	opts, err := NewTransportOptionsBuilder().Proxy("http://127.0.0.1:1").ClearProxy().Build()
+	opts, err := NewTransportOptionsBuilder().Proxy("http://proxy.invalid").ClearProxy().Build()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3434,7 +3400,7 @@ func TestDefaultApiClient_ClearingTheProxyWithNoValueRemovesAProxySetEarlierAndA
 		t.Error("expected the request to reach the server directly")
 	}
 
-	if _, err := NewTransportOptionsBuilder().Proxy("http://127.0.0.1:1").Proxy("").Build(); !errors.Is(err, ErrInvalidProxyURL) {
+	if _, err := NewTransportOptionsBuilder().Proxy("http://proxy.invalid").Proxy("").Build(); !errors.Is(err, ErrInvalidProxyURL) {
 		t.Errorf("expected an empty proxy string to be refused as ErrInvalidProxyURL, got %v", err)
 	}
 }
@@ -3522,12 +3488,11 @@ func TestDefaultApiClient_ARequestBodyIsNotReplayedAcrossA301FromHTTPSToHTTPAndT
 // bhv: misc237
 func TestDefaultApiClient_AnISO88591ErrorResponseBodyDecodesToUTF8TextInTheError(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=ISO-8859-1")
 		w.WriteHeader(http.StatusBadRequest)
 		_, _ = w.Write([]byte{'c', 'a', 'f', 0xE9})
 	}))
-	defer server.Close()
 	transport, buildErr := NewTransportOptionsBuilder().Build()
 	if buildErr != nil {
 		t.Fatal(buildErr)
@@ -3548,14 +3513,13 @@ func TestDefaultApiClient_AnISO88591ErrorResponseBodyDecodesToUTF8TextInTheError
 // bhv: misc262
 func TestDefaultApiClient_CancellingRequestsOnTheUnderlyingHTTPClientSurfacesTheCancellationUnwrapped(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-time.After(2 * time.Second):
 			w.WriteHeader(200)
 		case <-r.Context().Done():
 		}
 	}))
-	defer server.Close()
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	_, err := NewDefaultApiClient(nil).SendRequestWithOptions("GET", server.URL+"/slow", map[string]string{}, nil, &RequestOptions{Context: ctx})
@@ -3568,14 +3532,13 @@ func TestDefaultApiClient_CancellingRequestsOnTheUnderlyingHTTPClientSurfacesThe
 // bhv: misc263
 func TestDefaultApiClient_APerCallTimeoutLongerThanTheClientTimeoutLetsASlowResponseComplete(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-time.After(300 * time.Millisecond):
 			w.WriteHeader(200)
 		case <-r.Context().Done():
 		}
 	}))
-	defer server.Close()
 	shortMs := 50
 	transport, buildErr := NewTransportOptionsBuilder().Timeout(&shortMs).Build()
 	if buildErr != nil {
@@ -3593,11 +3556,10 @@ func TestDefaultApiClient_APerCallTimeoutLongerThanTheClientTimeoutLetsASlowResp
 func TestDefaultApiClient_DefaultHeadersTheCallerSuppliesReplaceTheSDKUserAgentAndRequestIdOnTheWire(t *testing.T) {
 	t.Parallel()
 	seen := make(chan http.Header, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen <- r.Header.Clone()
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 	transport, buildErr := NewTransportOptionsBuilder().
 		InjectRequestID(true).
 		DefaultHeader("USER-AGENT", "MyApp").
@@ -3633,11 +3595,10 @@ func (m callerHeaderTransport) RoundTrip(req *http.Request) (*http.Response, err
 func TestDefaultApiClient_ACallerSuppliedHTTPClientsOwnDefaultHeadersAreSentOnTheWireWithEachRequest(t *testing.T) {
 	t.Parallel()
 	seen := make(chan http.Header, 1)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen <- r.Header.Clone()
 		w.WriteHeader(200)
 	}))
-	defer server.Close()
 	own := &http.Client{Transport: callerHeaderTransport{base: http.DefaultTransport}}
 	transport, buildErr := NewTransportOptionsBuilder().HttpClient(own).Build()
 	if buildErr != nil {
@@ -3678,11 +3639,10 @@ func TestDefaultApiClient_AServerCertificateFromATrustedCAIsStillRejectedWhenThe
 // bhv: misc240
 func TestDefaultApiClient_AMultipartFormUploadSendsItsFilePartWithTheFileContentInTheRequest(t *testing.T) {
 	t.Parallel()
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := mount(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		_, _ = w.Write(body)
 	}))
-	defer server.Close()
 	transport, buildErr := NewTransportOptionsBuilder().Build()
 	if buildErr != nil {
 		t.Fatal(buildErr)

@@ -362,6 +362,10 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["400"] = ApiException.DescribedFactory("Invalid status value"),
+                },
             }
         );
     }
@@ -554,6 +558,10 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Adoption not found"),
+                },
             }
         );
     }
@@ -694,6 +702,10 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("Adoption not found"),
+                },
             }
         );
     }

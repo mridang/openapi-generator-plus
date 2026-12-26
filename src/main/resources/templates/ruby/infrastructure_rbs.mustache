@@ -46,6 +46,12 @@
     def call: (String) -> String
   end
 
+  # What the logging call hook writes to; a standard Logger is one.
+  interface _CallLogger
+    def debug: () { () -> untyped } -> untyped
+    def warn: () { () -> untyped } -> untyped
+  end
+
   interface _CallHook
     def start: (CallInfo, Hash[String, String]) -> _CallObserver?
   end
@@ -66,8 +72,10 @@
     attr_reader headers: ResponseHeaders?
     attr_reader error: Exception?
     attr_reader duration: ISO8601::Duration
-    def self.new: (status_code: Integer, headers: ResponseHeaders?, error: Exception?, duration: ISO8601::Duration) -> CallOutcome
-                | (Integer, ResponseHeaders?, Exception?, ISO8601::Duration) -> CallOutcome
+    attr_reader request_body_size: Integer?
+    def self.new: (status_code: Integer, headers: ResponseHeaders?, error: Exception?, duration: ISO8601::Duration, ?request_body_size: Integer?) -> CallOutcome
+                | (Integer, ResponseHeaders?, Exception?, ISO8601::Duration, ?Integer?) -> CallOutcome
+    def initialize: (status_code: Integer, headers: ResponseHeaders?, error: Exception?, duration: ISO8601::Duration, ?request_body_size: Integer?) -> void
   end
 
   class RetryInfo < Data
@@ -90,6 +98,29 @@
       def start: (CallInfo, Hash[String, String]) -> ChainObserver
     end
     def self.chain: (*untyped) -> Chain
+  end
+
+  class LoggingCallHook
+    class Observer
+      def initialize: (_CallLogger, CallInfo, String?) -> void
+      def retry: (RetryInfo) -> void
+      def finish: (CallOutcome) -> void
+
+      private
+
+      def record: (String, Hash[String, untyped]) -> Hash[String, untyped]
+      def status_of: (CallOutcome | RetryInfo) -> Integer?
+      def media_type_of: (String?) -> String?
+      def retry_reason: (RetryInfo) -> String
+      def error_type: (CallOutcome) -> String?
+    end
+
+    def initialize: (_CallLogger) -> void
+    def start: (CallInfo, Hash[String, String]) -> Observer
+
+    private
+
+    def trace_id_of: (Hash[String, String]) -> String?
   end
 
   class Configuration
@@ -592,7 +623,16 @@
       attr_reader request_path: String?
       def self.from_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?, ?error_schemas: Hash[String, untyped]?) -> ApiException
       private def self.declared_error_class: (Hash[String, untyped]?, Integer) -> untyped
-      def self.status_fallback: (Integer, (ResponseHeaders | Hash[String, String])?, String?, Exception, ?request_method: String?, ?request_path: String?) -> ApiException
+      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?, ?description: String?) -> ApiException
+      def self.status_error: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?, ?marked_field: String?, ?description: String?) -> ApiException
+      def self.status_fallback: (Integer, (ResponseHeaders | Hash[String, String])?, String?, Exception, ?request_method: String?, ?request_path: String?, ?marked_field: String?, ?description: String?) -> ApiException
+      def self.message_of: (Integer, String?, ?marked_field: String?, ?description: String?) -> String
+      private def self.server_message: (String?, String?) -> String?
+      private def self.words: (untyped) -> String?
+      private def self.plain_text: (String?) -> String?
+      MESSAGE_FIELDS: Array[String]
+      MAX_MESSAGE_BYTES: Integer
+      PLAIN_LINE: Regexp
       private def self.parse_error_body: (String?) -> untyped
       def initialize: (?untyped) -> void
       def detail_message: () -> String
@@ -728,7 +768,8 @@
 
 {{#errorSchemas}}
     class {{className}} < {{parentClassName}}
-      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?) -> ApiException
+      MESSAGE_FIELD: String?
+      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?, ?description: String?) -> ApiException
       def error_body: () -> ::{{moduleName}}::Models::{{schemaName}}
     end
 
@@ -743,8 +784,6 @@
       attr_reader uri: String?
       attr_reader raw_body: String
       def initialize: (Integer, String?, String?, String?, String) -> void
-      private
-      def build_message: () -> String
     end
   end
 
@@ -1456,7 +1495,7 @@
       def apply_header_delta: (Hash[String, String], Hash[Symbol, untyped], Array[String]) -> void
       def call_info_of: (Symbol, String, String, String?) -> CallInfo
       def server_address_of: (String) -> String
-      def error_outcome: (untyped, untyped) -> CallOutcome
+      def error_outcome: (untyped, untyped, Integer?) -> CallOutcome
       def call_duration: (untyped) -> ISO8601::Duration
       def finish_call: (_CallObserver, CallOutcome) -> void
       def dispatch_request: (Symbol, String, Hash[String, String], untyped, ^(?bool) -> Hash[String, String], ?Hash[Symbol, untyped]) -> ApiHttpResponse

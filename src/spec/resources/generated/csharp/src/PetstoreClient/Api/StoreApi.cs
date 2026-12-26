@@ -776,6 +776,11 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["400"] = ApiException.DescribedFactory("Invalid ID supplied"),
+                    ["404"] = ApiException.DescribedFactory("Order not found"),
+                },
             }
         );
     }
@@ -2782,6 +2787,11 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["404"] = ApiException.DescribedFactory("The memo does not exist"),
+                    ["5XX"] = ApiException.DescribedFactory("The server failed"),
+                },
             }
         );
     }
@@ -3287,6 +3297,11 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["400"] = ApiException.DescribedFactory("Invalid ID supplied"),
+                    ["404"] = ApiException.DescribedFactory("Order not found"),
+                },
             }
         );
     }
@@ -5238,6 +5253,10 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["400"] = ApiException.DescribedFactory("Invalid Order"),
+                },
             }
         );
     }
@@ -5556,6 +5575,10 @@ public class StoreApi : BaseApi, IStoreApi
                 ExtraBody = options?.RawBody,
                 RawQuery = options?.RawQuery,
                 RequestUrl = options?.RequestUrl,
+                ErrorSchemas = new Dictionary<string, ErrorFactory>
+                {
+                    ["400"] = ApiException.DescribedFactory("Invalid reservation"),
+                },
             }
         );
     }
@@ -5991,9 +6014,15 @@ public class StoreApi : BaseApi, IStoreApi
                 RequestUrl = options?.RequestUrl,
                 ErrorSchemas = new Dictionary<string, ErrorFactory>
                 {
-                    ["403"] = AccessRefusalException.FromErrorResponse,
-                    ["501"] = NotImplementedModelException.FromErrorResponse,
-                    ["503"] = ResponseTooLargeModelException.FromErrorResponse,
+                    ["403"] = AccessRefusalException.DescribedFactory(
+                        "The caller may not submit tickets"
+                    ),
+                    ["501"] = NotImplementedModelException.DescribedFactory(
+                        "Tickets are not supported here"
+                    ),
+                    ["503"] = ResponseTooLargeModelException.DescribedFactory(
+                        "The answer of the ticket system is too large"
+                    ),
                 },
             }
         );

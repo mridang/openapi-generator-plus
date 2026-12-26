@@ -113,6 +113,8 @@ kotlin {
                 // (DefaultApiClient.decodeViaInputStream) and advertised in
                 // Accept-Encoding only when present — so they appear only in jvmTest.
                 compileOnly("io.opentelemetry:opentelemetry-api:1.62.0")
+                // Optional: only LoggingCallHook names SLF4J, so a client without it needs none.
+                compileOnly("org.slf4j:slf4j-api:2.0.17")
             }
         }
         val jvmTest by getting {
@@ -125,6 +127,7 @@ kotlin {
                 implementation("com.fasterxml.jackson.core:jackson-databind:2.22.0")
                 implementation("io.opentelemetry:opentelemetry-sdk:1.62.0")
                 implementation("io.opentelemetry:opentelemetry-sdk-testing:1.62.0")
+                implementation("org.slf4j:slf4j-api:2.0.17")
                 // Optional codecs are compileOnly in main; the compression tests
                 // exercise the br/zstd decode paths, so provide them to the test runtime.
                 implementation("org.brotli:dec:0.1.2")

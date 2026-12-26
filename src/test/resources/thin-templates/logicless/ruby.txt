@@ -102,6 +102,7 @@ template ruby/faraday_rbs.mustache
 template ruby/gem.mustache
 template ruby/gemfile.mustache
 template ruby/gemspec.mustache
+template ruby/gitattributes.mustache
 template ruby/gitignore.mustache
 template ruby/header_selector.mustache
 template ruby/infrastructure_rbs.mustache
@@ -456,14 +457,18 @@ loop operations
 loop urls
 loop streams
 loop threeStateNames
+loop generatedFilePatterns
 loop threeStateSections
 loop calls
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template ruby/secret_string.mustache
 template ruby/test/secret_string_test.mustache
 template ruby/code_samples.mustache
+template ruby/logging_call_hook.mustache
 template ruby/reference.mustache
 template ruby/reference_call.mustache
 loop vendorExtensions.rubyOp.orderedTable

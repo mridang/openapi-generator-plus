@@ -568,6 +568,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             filePlan.add("trace_context_util.mustache", invokerFolder, "TraceContextUtil.kt");
             filePlan.add("call_hook.mustache", invokerFolder, "CallHook.kt");
             filePlan.add("open_telemetry_call_hook.mustache", jvmInvokerFolder, "OpenTelemetryCallHook.kt");
+            filePlan.add("logging_call_hook.mustache", jvmInvokerFolder, "LoggingCallHook.kt");
             filePlan.add("http_client_factory_jvm.mustache", jvmInvokerFolder, "HttpClientFactory.kt");
             filePlan.add("trace_context_util_jvm.mustache", jvmInvokerFolder, "TraceContextUtil.kt");
             filePlan.add("build_gradle.mustache", "", "build.gradle.kts");
@@ -581,6 +582,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("detekt_yml.mustache", "", "detekt.yml");
             filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add("gitattributes.mustache", "", ".gitattributes");
             filePlan.add(
                 "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
         

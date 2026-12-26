@@ -81,6 +81,7 @@ template go/errors/unsupported_media_type_error.mustache
 template go/errors_exports.mustache
 template go/event_stream.mustache
 template go/examples/quickstart.mustache
+template go/gitattributes.mustache
 template go/gitignore.mustache
 template go/go_mod.mustache
 template go/golangci.mustache
@@ -223,9 +224,10 @@ loop splitLines
 loop textItemLines
 loop textScalarLines
 loop texts
+loop generatedFilePatterns
 loop threeStateSections
 loop variants
-loop vendorExtensions.decided.opErrorSchemaResponses
+loop vendorExtensions.decided.opErrorBuilders
 loop vendorExtensions.decided.opExposedExtensions
 loop vendorExtensions.decided.opSignatureArgs
 loop vendorExtensions.go.absentBodyLines
@@ -427,6 +429,8 @@ loop vendorExtensions.go.fixedContentTypes
 loop vendorExtensions.op.scopedCalls
 loop scopes
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop vendorExtensions.go.secretFields
@@ -452,6 +456,7 @@ template go/api/api_streaming_response.mustache
 template go/api/api_streaming_response_interface.mustache
 template go/built_request.mustache
 template go/code_samples.mustache
+template go/logging_call_hook.mustache
 template go/reference.mustache
 template go/reference_call.mustache
 loop vendorExtensions.go.orderedTable

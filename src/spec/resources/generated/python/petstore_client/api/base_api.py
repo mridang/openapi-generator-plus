@@ -1282,7 +1282,9 @@ class BaseApi:
                     raw_body="",
                     headers=stream_response.headers,
                 )
-                self._finish_call(observer, response, None, started)
+                self._finish_call(
+                    observer, response, None, started, prepared.payload.plain
+                )
                 return stream_result
 
             try:
@@ -1383,9 +1385,11 @@ class BaseApi:
                 headers=response.headers,
             )
         except BaseException as error:
-            self._finish_call(observer, response, error, started)
+            self._finish_call(
+                observer, response, error, started, prepared.payload.plain
+            )
             raise
-        self._finish_call(observer, response, None, started)
+        self._finish_call(observer, response, None, started, prepared.payload.plain)
         return result
 
     async def _request(
@@ -1499,15 +1503,17 @@ class BaseApi:
         response: Optional[ApiHttpResponse],
         error: Optional[BaseException],
         started: float,
+        body: Any,
     ) -> None:
         """Tell the call hook's observer how the call ended; its own errors are swallowed.
 
         ``started`` is the client clock reading taken when the hook's start returned,
         so the duration is the time from that reading to this end, which is read
-        before the observer's finish runs.
+        before the observer's finish runs. ``body`` is the encoded request body.
         """
         if observer is None:
             return
+        encoded = body.encode("utf-8") if isinstance(body, str) else body
         try:
             observer.finish(
                 CallOutcome(
@@ -1517,6 +1523,9 @@ class BaseApi:
                     duration=timedelta(
                         seconds=clock_of(self._api_client).monotonic() - started
                     ),
+                    request_body_size=len(encoded)
+                    if isinstance(encoded, bytes)
+                    else None,
                 )
             )
         except Exception:

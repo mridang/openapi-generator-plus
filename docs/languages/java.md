@@ -7,6 +7,7 @@ The Java generator (`java-plus`, class `BetterJavaCodegen`) produces a Maven pro
 | What | Version | Where it comes from |
 |---|---|---|
 | Minimum Java | 21 | `<release>21</release>` in the generated `pom.xml` |
+| JDK to build the client with | 25 | `mvn compile` fails on JDK 21, which does not know the compiler option `--sun-misc-unsafe-memory-access` in the generated `pom.xml`. The compiled client runs on Java 21. |
 | Build tool | Maven 3.9 or newer | the generated README |
 | JDK the generator's own checks run on | Temurin 25 | the spec container image |
 
@@ -55,6 +56,7 @@ A positional `prefixItems` tuple is a Java `record` named after its schema, such
 | `jackson-datatype-jsr310` 2.19.4 | `java.time` support in Jackson |
 | `jsr305` 3.0.2 | `@Nullable` annotations, checked by NullAway at build time |
 | `opentelemetry-api` 1.62.0 (optional) | W3C trace context on outgoing requests, and the `OpenTelemetryCallHook` adapter, when OpenTelemetry is on the class path |
+| `slf4j-api` 2.0.17 (optional) | the logger of `LoggingCallHook`; no other class names it |
 | `org.brotli:dec` 0.1.2 and `zstd-jni` 1.5.6-4 (optional) | decoding `br` and `zstd` responses; without them only `gzip` and `deflate` are advertised |
 | `spotbugs-annotations` (provided scope) | compile-time annotations only |
 
@@ -144,7 +146,7 @@ The twelve generators register these options once and read them the same way (D1
 - The reason, the replacement, the version and the removal date of a deprecated operation, read from `x-speakeasy-deprecation-message`, `x-speakeasy-deprecation-replacement` and `x-ms-deprecation`, are in the `@deprecated` tag of the method, beside the bare `@Deprecated` annotation, which holds no text (D971).
 - An operation marked `alpha`, `beta` or `preview` by `x-fern-availability` says in its documentation that it is a pre-release (D972). The language has no marker for it that leaves a caller's build alone, so the documentation is all there is.
 - `setTokenParams(Map)`, `setTokenListener(Consumer<OAuth2Token>)`, `restoreToken(OAuth2Token)` and `revokeToken(revocationUrl)` are on every OAuth2 authenticator that asks for tokens and on the OpenID Connect one (D951 to D953). An exception the listener throws reaches the caller of the call that obtained the token. `OAuth2Token` is a record; `refreshToken` and `expiresAt` are `null` when the server gave none.
-- `setChallengeCallback(ChallengeCallback)` is on every authenticator that extends `BaseAuthenticator`, which all the generated ones do (D1123). The callback is `(AuthenticationChallenge challenge, CallInfo call, AuthServerClient authServer) -> Authenticator` and returns `null` to leave the error. It may throw `InterruptedException`, so it can wait with `call.clock().sleep(...)`. `AuthenticationChallenge` is a record with nullable components, and `AuthServerClient.postForm(url, fields)` returns a `Map<String, Object>`.
+- `setChallengeCallback(ChallengeCallback)` is on every authenticator that extends `BaseAuthenticator`, which all the generated ones do (D1124). The callback is `(AuthenticationChallenge challenge, CallInfo call, AuthServerClient authServer) -> Authenticator` and returns `null` to leave the error. It may throw `InterruptedException`, so it can wait with `call.clock().sleep(...)`. `AuthenticationChallenge` is a record with nullable components, and `AuthServerClient.postForm(url, fields)` returns a `Map<String, Object>`.
 - `OAuth2TokenManager.stop()` ends the manager: a later token request throws `OAuth2TokenException` with the message "The token manager has been stopped." and sends nothing. Stopping twice does nothing.
 - **Three states in a PATCH body (D460).** With `threeStateOptional` on, an optional nullable property of a JSON `PATCH` body is a `PatchValue<T>` on the model; its builder method takes the value or `null`, and one that is not called leaves the property absent. An absent one is not written, a null one is written as `null`, and no optional property of such a body takes its schema default. A three-state secret is set with `new SecretString("...")`, since a plain-text overload would make `null` ambiguous.
 
@@ -172,6 +174,14 @@ Client client = Client.builder("https://api.example.com")
 ```
 
 To see every send of a call rather than the call as a whole (for example each retry), wrap the transport you hand to the SDK instead: see "Custom HTTP client" in the generated README. A transport you supply is never closed by the SDK, and the hook above still fires with it.
+
+### Logging every call
+
+The SDK logs nothing unless you add the logging hook: `Client.builder(host).callHook(LoggingCallHook.create()).build()`. It writes to SLF4J: add `org.slf4j:slf4j-api` 2 to your build, or hand it a logger of your own with `LoggingCallHook.create(logger)`.
+
+A call then writes one debug record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts` (one more than the retries; the replay after a `401` is not counted), `http.request.body.size` (bytes before compression; none for a streamed or multipart body), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one warn record before its wait, with the first four of those fields, the status, `trace_id`, `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). At trace level it also writes the names of the headers, never their values. The only header values in a record are the media type, the `Content-Length` and the `x-request-id` of the response. No record holds any other header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+A hook of your own reads the size of the request body from `outcome.requestBodySize()`. The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `CallHook.chain`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect SLF4J to OpenTelemetry in your application. The decision is D1123 in [decisions](../decisions.md).
 
 ### Serving another region or tenant
 
@@ -204,7 +214,7 @@ TransportOptions options = TransportOptions.builder().clock(clock).jitter(false)
 
 ### Renaming types, fields and parameters
 
-The names come from the specification, so the seam is the normaliser: the `RUN_SCRIPT` rule runs your own JavaScript over the document before generation (see [how it works](../how-it-works.md#renaming-with-a-script)). A schema renamed to `Animal` is generated as `models/Animal.java`, and this language's own casing, escaping of reserved words and file naming are applied to the new name like to any other. The SDK has no configuration map of names and never reads a vendor extension for a name. The name of a property or a parameter is also its name on the wire, so renaming one in the script renames it in the requests and responses as well: there is no rename that changes only the SDK name.
+The names come from the specification, so the seam is the normaliser: the `RUN_SCRIPT` rule runs your own JavaScript over the document before generation (see [how it works](../how-it-works.md#normalising-the-specification)). A schema renamed to `Animal` is generated as `models/Animal.java`, and this language's own casing, escaping of reserved words and file naming are applied to the new name like to any other. The SDK has no configuration map of names and never reads a vendor extension for a name. The name of a property or a parameter is also its name on the wire, so renaming one in the script renames it in the requests and responses as well: there is no rename that changes only the SDK name.
 
 ### Status, headers and the raw body
 
@@ -251,7 +261,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - Only `http://` and `https://` proxies are accepted; SOCKS is rejected.
 - A property that is optional and one that is nullable both read as `null`.
 - A header sent on several lines keeps every line as its own value: `firstValue(name)` returns the first and `allValues(name)` returns every one; nothing is joined.
-- The SDK writes no logs and has no logging hook.
+- The SDK writes no logs unless you add `LoggingCallHook` (D1123).
 - No `LICENSE` file is generated next to the pom.
 - Operations are blocking only, as a plain method call that blocks the calling thread, by decisions D111 and D303. There is no asynchronous variant of an operation, because each SDK follows the style of its own language. Run the call on your own thread or task when you need concurrency.
 - An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. The `threeStateOptional` option adds one for PATCH bodies (D460).

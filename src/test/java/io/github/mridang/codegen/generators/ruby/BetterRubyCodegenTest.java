@@ -734,4 +734,17 @@ class BetterRubyCodegenTest {
     void aModelNamedLikeTheSorbetModuleTakesTheModelSuffix() {
         assertTrue(new BetterRubyCodegen().sdkOwnTypeNames().contains("T"));
     }
+
+    @Test
+    void theSignaturesOfTheApiAndTheModelsAreMarkedAsGeneratedToo(@TempDir Path outputDir) {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        codegen.setOutputDir(outputDir.toString());
+        codegen.additionalProperties().put("moduleName", "Acme::Client");
+        codegen.processOpts();
+        assertEquals(
+                List.of("lib/acme/client/api/**", "lib/acme/client/models/**",
+                        "sig/acme/client/api/**", "sig/acme/client/models/**",
+                        "rbi/acme/client/api/**", "rbi/acme/client/models/**"),
+                codegen.generatedFilePatterns());
+    }
 }

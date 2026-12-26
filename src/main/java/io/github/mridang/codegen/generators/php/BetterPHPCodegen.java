@@ -457,6 +457,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             filePlan.add("call_hook_chain.mustache", invokerFolder, "CallHookChain.php");
             filePlan.add(
                 "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.php");
+            filePlan.add("logging_call_hook.mustache", invokerFolder, "LoggingCallHook.php");
             filePlan.add("api_response.mustache", invokerFolder, "ApiHttpResponse.php");
             filePlan.add("api_result.mustache", invokerFolder, "ApiResult.php");
             filePlan.add("built_request.mustache", invokerFolder, "BuiltRequest.php");
@@ -507,6 +508,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             filePlan.add("makefile.mustache", "", "Makefile");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add("gitattributes.mustache", "", ".gitattributes");
             filePlan.add(
                 "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
         

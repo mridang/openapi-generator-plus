@@ -13,11 +13,8 @@ package petstore_test
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"net/http"
-	"net/http/httptest"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -268,17 +265,6 @@ func TestOAuth2TokenManager_TheTokenManagerStoresTheRefreshTokenFromATokenRespon
 // bhv: authoauthtwotokenmgr025
 func TestOAuth2TokenManager_ReturnsCachedTokenWhenNotExpired(t *testing.T) {
 	t.Parallel()
-	callCount := int32(0)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		atomic.AddInt32(&callCount, 1)
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"access_token": "tok1",
-			"expires_in":   3600,
-		})
-	}))
-	defer server.Close()
-
 	client := newFakeTokenClient(fakeResponse{
 		body:       `{"access_token":"tok1","expires_in":3600}`,
 		statusCode: 200,
@@ -976,7 +962,7 @@ func TestOAuth2TokenManager_TokenEndpointErrorResponseParsedToTypedError(t *test
 	if typed.URI() != "https://docs.example.com/errors/invalid_grant" {
 		t.Errorf("unexpected URI: %q", typed.URI())
 	}
-	want := "Token request failed with status 400: invalid_grant -- refresh token expired"
+	want := "refresh token expired"
 	if typed.Error() != want {
 		t.Errorf("expected message %q, got %q", want, typed.Error())
 	}
@@ -1000,41 +986,41 @@ func TestOAuth2TokenManager_ATokenErrorKeepsAValidErrorCodeWhenItsOptionalFields
 			name:        "numeric description",
 			body:        `{"error":"invalid_grant","error_description":123}`,
 			wantCode:    "invalid_grant",
-			wantMessage: "Token request failed with status 400: invalid_grant",
+			wantMessage: "invalid_grant",
 		},
 		{
 			name:        "object description",
 			body:        `{"error":"invalid_grant","error_description":{"en":"x"}}`,
 			wantCode:    "invalid_grant",
-			wantMessage: "Token request failed with status 400: invalid_grant",
+			wantMessage: "invalid_grant",
 		},
 		{
 			name:            "array uri keeps the description",
 			body:            `{"error":"invalid_grant","error_description":"expired","error_uri":["a"]}`,
 			wantCode:        "invalid_grant",
 			wantDescription: "expired",
-			wantMessage:     "Token request failed with status 400: invalid_grant -- expired",
+			wantMessage:     "expired",
 		},
 		{
 			name:        "boolean uri keeps the code",
 			body:        `{"error":"invalid_client","error_uri":true}`,
 			wantCode:    "invalid_client",
-			wantMessage: "Token request failed with status 400: invalid_client",
+			wantMessage: "invalid_client",
 		},
 		{
 			name:        "numeric error is not a code",
 			body:        `{"error":400}`,
-			wantMessage: `Token request failed with status 400: {"error":400}`,
+			wantMessage: `API returned status code 400`,
 		},
 		{
 			name:        "empty error is not a code",
 			body:        `{"error":""}`,
-			wantMessage: `Token request failed with status 400: {"error":""}`,
+			wantMessage: `API returned status code 400`,
 		},
 		{
 			name:        "array body is not an error object",
 			body:        `["invalid_grant"]`,
-			wantMessage: `Token request failed with status 400: ["invalid_grant"]`,
+			wantMessage: `API returned status code 400`,
 		},
 	}
 	for _, tc := range cases {
@@ -1599,9 +1585,9 @@ func TestOAuth2TokenManager_NonStringRefreshTokenIsIgnored(t *testing.T) {
 	}
 }
 
-// A token error with a code and no description names the status and the code.
+// A token error with a code and no description has the code as its message.
 // bhv: authoauthtwotokenmgr042
-func TestOAuth2TokenManager_ATokenServerErrorNamesTheStatusAndAnyErrorCodeAndDescription(t *testing.T) {
+func TestOAuth2TokenManager_ATokenServerErrorShowsTheWordsOfTheServerAsItsMessage(t *testing.T) {
 	t.Parallel()
 	client := newFakeTokenClient(fakeResponse{
 		body:       `{"error":"invalid_grant"}`,
@@ -1616,7 +1602,7 @@ func TestOAuth2TokenManager_ATokenServerErrorNamesTheStatusAndAnyErrorCodeAndDes
 	if err == nil {
 		t.Fatal("expected error when the token endpoint answers with an error, got nil")
 	}
-	if want := "Token request failed with status 400: invalid_grant"; err.Error() != want {
+	if want := "invalid_grant"; err.Error() != want {
 		t.Errorf("expected message %q, got %q", want, err.Error())
 	}
 }

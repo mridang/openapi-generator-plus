@@ -1362,9 +1362,9 @@ async fn a_2xx_token_response_that_is_not_a_json_object_is_refused_and_its_body_
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr047 */
-async fn an_oauth2_server_error_without_an_error_code_names_the_status_and_the_raw_body() {
+async fn an_oauth2_server_error_without_an_error_code_takes_its_message_from_the_raw_body() {
     let client = Arc::new(FakeApiClient::new());
-    client.enqueue("<html>bad gateway</html>", 502);
+    client.enqueue("Bad Gateway", 502);
     let manager = OAuth2TokenManager::new();
     manager.set_api_client(client);
 
@@ -1379,10 +1379,7 @@ async fn an_oauth2_server_error_without_an_error_code_names_the_status_and_the_r
         .downcast_ref::<OAuth2ServerException>()
         .expect("expected OAuth2ServerException");
     assert_eq!(None, server_err.code());
-    assert_eq!(
-        "Token request failed with status 502: <html>bad gateway</html>",
-        err.to_string()
-    );
+    assert_eq!("Bad Gateway", err.to_string());
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -1935,10 +1932,10 @@ async fn a_request_that_needs_a_new_token_uses_the_refresh_grant_first_when_a_re
     );
 }
 
-/* D07: a token server error names the status, then the code and the description when present. */
+/* D1120: a token server error shows the words of the server as its message. */
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr042 */
-async fn a_token_server_error_names_the_status_and_any_error_code_and_description() {
+async fn a_token_server_error_shows_the_words_of_the_server_as_its_message() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"error":"invalid_client","error_description":"unknown client"}"#,
@@ -1957,10 +1954,7 @@ async fn a_token_server_error_names_the_status_and_any_error_code_and_descriptio
     let server_err = err
         .downcast_ref::<OAuth2ServerException>()
         .unwrap_or_else(|| panic!("expected OAuth2ServerException, got: {}", err));
-    assert_eq!(
-        "Token request failed with status 401: invalid_client -- unknown client",
-        server_err.to_string()
-    );
+    assert_eq!("unknown client", server_err.to_string());
 }
 
 /// The token request body is written in the shared key order on every run.
@@ -2076,11 +2070,7 @@ async fn when_refresh_and_the_fallback_grant_both_fail_the_caller_gets_the_fallb
     let server_err = err
         .downcast_ref::<OAuth2ServerException>()
         .unwrap_or_else(|| panic!("expected OAuth2ServerException, got: {}", err));
-    assert!(
-        server_err.to_string().contains("status 401"),
-        "{}",
-        server_err
-    );
+    assert_eq!(server_err.status_code(), 401);
     assert_eq!(3, client.requests().len());
 }
 

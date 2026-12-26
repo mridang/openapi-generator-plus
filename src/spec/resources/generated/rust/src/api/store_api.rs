@@ -697,7 +697,28 @@ impl StoreApi {
             content_type: request_content_type.to_string(),
             return_type: "",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[
+                ("400", |status, headers, body, method, path| {
+                    crate::errors::ApiException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("Invalid ID supplied"),
+                    )
+                }),
+                ("404", |status, headers, body, method, path| {
+                    crate::errors::ApiException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("Order not found"),
+                    )
+                }),
+            ],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -2740,7 +2761,28 @@ impl StoreApi {
             content_type: request_content_type.to_string(),
             return_type: "Memo",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[
+                ("404", |status, headers, body, method, path| {
+                    crate::errors::ApiException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("The memo does not exist"),
+                    )
+                }),
+                ("5XX", |status, headers, body, method, path| {
+                    crate::errors::ApiException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("The server failed"),
+                    )
+                }),
+            ],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
              * suppress auth entirely rather than fall back to the client-level
@@ -3278,7 +3320,28 @@ impl StoreApi {
             content_type: request_content_type.to_string(),
             return_type: "Order",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[
+                ("400", |status, headers, body, method, path| {
+                    crate::errors::ApiException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("Invalid ID supplied"),
+                    )
+                }),
+                ("404", |status, headers, body, method, path| {
+                    crate::errors::ApiException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("Order not found"),
+                    )
+                }),
+            ],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -5192,7 +5255,16 @@ impl StoreApi {
             content_type: request_content_type.to_string(),
             return_type: "Order",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("400", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Invalid Order"),
+                )
+            })],
             /* Secured operation: pass the resolved credential; without one
              * BaseApi falls back to the client-level authenticator. */
             auth: CallAuth::held(credential),
@@ -5458,7 +5530,16 @@ impl StoreApi {
             content_type: request_content_type.to_string(),
             return_type: "ReserveStockResponse",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[],
+            error_schemas: &[("400", |status, headers, body, method, path| {
+                crate::errors::ApiException::from_described_response(
+                    status,
+                    headers,
+                    body,
+                    method,
+                    path,
+                    Some("Invalid reservation"),
+                )
+            })],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi
              * suppress auth entirely rather than fall back to the client-level
@@ -5907,21 +5988,36 @@ impl StoreApi {
             return_type: "SubmitTicket",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[
-                (
-                    "403",
-                    crate::errors::AccessRefusalException::from_error_response
-                        as crate::errors::api_exception::ErrorFactory,
-                ),
-                (
-                    "501",
-                    crate::errors::NotImplementedModelException::from_error_response
-                        as crate::errors::api_exception::ErrorFactory,
-                ),
-                (
-                    "503",
-                    crate::errors::ResponseTooLargeModelException::from_error_response
-                        as crate::errors::api_exception::ErrorFactory,
-                ),
+                ("403", |status, headers, body, method, path| {
+                    crate::errors::AccessRefusalException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("The caller may not submit tickets"),
+                    )
+                }),
+                ("501", |status, headers, body, method, path| {
+                    crate::errors::NotImplementedModelException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("Tickets are not supported here"),
+                    )
+                }),
+                ("503", |status, headers, body, method, path| {
+                    crate::errors::ResponseTooLargeModelException::from_described_response(
+                        status,
+                        headers,
+                        body,
+                        method,
+                        path,
+                        Some("The answer of the ticket system is too large"),
+                    )
+                }),
             ],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). NoAuth makes BaseApi

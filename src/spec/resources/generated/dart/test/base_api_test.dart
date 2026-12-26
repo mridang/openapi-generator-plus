@@ -743,15 +743,11 @@ void main() {
       'an API exception exposes its response body and headers as nullable values',
       tags: ['langdart011'],
       () async {
+        final url = await refusedUrl();
         final client = DefaultApiClient();
         try {
-          // Nothing listens on port 1: the request gets no HTTP response.
-          await client.sendRequest(
-            'GET',
-            'http://127.0.0.1:1/refused',
-            {},
-            null,
-          );
+          // Nothing listens on the port: the request gets no HTTP response.
+          await client.sendRequest('GET', '$url/refused', {}, null);
           fail('Expected NetworkException for a refused connection');
         } on ApiException catch (e) {
           expect(e.statusCode, equals(0));
@@ -933,8 +929,7 @@ void main() {
       tags: ['authintegration018'],
       () async {
         String? receivedAuth;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedAuth = request.headers.value('authorization');
           request.response
             ..statusCode = 200
@@ -943,28 +938,22 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            authenticator: BearerAuthenticator(
-              host: 'http://localhost:${server.port}',
-              token: 'configured-token',
-            ),
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          authenticator: BearerAuthenticator(
+            host: serverUrl,
+            token: 'configured-token',
+          ),
+        );
 
-          await api.addPet(
-            Pet(name: 'Fido', photoUrls: <String>{}),
-            const AddPetOptions(),
-          );
+        await api.addPet(
+          Pet(name: 'Fido', photoUrls: <String>{}),
+          const AddPetOptions(),
+        );
 
-          expect(receivedAuth, equals('Bearer configured-token'));
-        } finally {
-          await server.close();
-        }
+        expect(receivedAuth, equals('Bearer configured-token'));
       },
     );
 
@@ -973,35 +962,28 @@ void main() {
       tags: ['authintegration019'],
       () async {
         var requests = 0;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           requests++;
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            authenticator: _BaseApiAuth(cookies: {'session': 'bad value'}),
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          authenticator: _BaseApiAuth(cookies: {'session': 'bad value'}),
+        );
 
-          await expectLater(
-            api.addPet(
-              Pet(name: 'Fido', photoUrls: <String>{}),
-              const AddPetOptions(),
-            ),
-            throwsA(isA<ArgumentError>()),
-          );
-          expect(requests, equals(0));
-        } finally {
-          await server.close();
-        }
+        await expectLater(
+          api.addPet(
+            Pet(name: 'Fido', photoUrls: <String>{}),
+            const AddPetOptions(),
+          ),
+          throwsA(isA<ArgumentError>()),
+        );
+        expect(requests, equals(0));
       },
     );
 
@@ -1010,44 +992,37 @@ void main() {
       tags: ['misc191'],
       () async {
         var requests = 0;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           requests++;
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            authenticator: _BaseApiAuth(cookies: {'session': 'bad value'}),
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          authenticator: _BaseApiAuth(cookies: {'session': 'bad value'}),
+        );
 
-          await expectLater(
-            api.addPet(
-              Pet(name: 'Fido', photoUrls: <String>{}),
-              const AddPetOptions(),
-            ),
-            throwsA(
-              allOf(
-                isA<ArgumentError>().having(
-                  (e) => e.message,
-                  'message',
-                  "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
-                ),
-                isNot(isA<OpenAPIException>()),
+        await expectLater(
+          api.addPet(
+            Pet(name: 'Fido', photoUrls: <String>{}),
+            const AddPetOptions(),
+          ),
+          throwsA(
+            allOf(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
               ),
+              isNot(isA<OpenAPIException>()),
             ),
-          );
-          expect(requests, equals(0));
-        } finally {
-          await server.close();
-        }
+          ),
+        );
+        expect(requests, equals(0));
       },
     );
 
@@ -1056,8 +1031,7 @@ void main() {
       tags: ['authintegration017'],
       () async {
         String? receivedCookie;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedCookie = request.headers.value('cookie');
           request.response
             ..statusCode = 200
@@ -1066,22 +1040,16 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final auth = _BaseApiAuth(cookies: {'session': 'abc123'});
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            schemeAuthenticators: {'petStoreBearer': auth},
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final auth = _BaseApiAuth(cookies: {'session': 'abc123'});
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          schemeAuthenticators: {'petStoreBearer': auth},
+        );
 
-          await api.addPet(Pet(name: 'Test', photoUrls: <String>{}), null);
-          expect(receivedCookie, equals('session=abc123'));
-        } finally {
-          await server.close();
-        }
+        await api.addPet(Pet(name: 'Test', photoUrls: <String>{}), null);
+        expect(receivedCookie, equals('session=abc123'));
       },
     );
 
@@ -1090,8 +1058,7 @@ void main() {
       tags: ['misc192'],
       () async {
         String? receivedCookie;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedCookie = request.headers.value('cookie');
           request.response
             ..statusCode = 200
@@ -1100,29 +1067,22 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final auth = _BaseApiAuth(cookies: {'session': 'abc123'});
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            schemeAuthenticators: {'petStoreBearer': auth},
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final auth = _BaseApiAuth(cookies: {'session': 'abc123'});
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          schemeAuthenticators: {'petStoreBearer': auth},
+        );
 
-          await api.addPet(Pet(name: 'Test', photoUrls: <String>{}), null);
-          expect(receivedCookie, equals('session=abc123'));
-        } finally {
-          await server.close();
-        }
+        await api.addPet(Pet(name: 'Test', photoUrls: <String>{}), null);
+        expect(receivedCookie, equals('session=abc123'));
       },
     );
 
     test('appends query params to URL', tags: ['serializationwire002'], () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       String? receivedQuery;
-      server.listen((request) {
+      final serverUrl = await mount((request) {
         receivedQuery = request.uri.query;
         request.response
           ..statusCode = 200
@@ -1131,25 +1091,19 @@ void main() {
           ..close();
       });
 
-      try {
-        final config = ConfigurationBuilder()
-            .baseUrl('http://localhost:${server.port}')
-            .build();
-        final auth = _BaseApiAuth(query: {'api_key': 'test123'});
-        final api = PetApi(
-          apiClient: DefaultApiClient(),
-          config: config,
-          authenticator: auth,
-        );
+      final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+      final auth = _BaseApiAuth(query: {'api_key': 'test123'});
+      final api = PetApi(
+        apiClient: DefaultApiClient(),
+        config: config,
+        authenticator: auth,
+      );
 
-        // deletePet is a secured op, so the client-level authenticator's query
-        // params ARE applied. (getInventory is the security:[] op that
-        // suppresses the client credential — it can't be used to test forwarding.)
-        await api.deletePet(1, null);
-        expect(receivedQuery, contains('api_key=test123'));
-      } finally {
-        await server.close();
-      }
+      // deletePet is a secured op, so the client-level authenticator's query
+      // params ARE applied. (getInventory is the security:[] op that
+      // suppresses the client credential — it can't be used to test forwarding.)
+      await api.deletePet(1, null);
+      expect(receivedQuery, contains('api_key=test123'));
     });
 
     // -- TypedErrorBodyTests --
@@ -1160,8 +1114,7 @@ void main() {
       'the typed error body is the raw body deserialized into the requested type',
       tags: ['errors029'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 400
             ..headers.set('Content-Type', 'application/json')
@@ -1169,26 +1122,18 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          try {
-            await api.getPetById(1, null, null);
-            fail('expected BadRequestException');
-          } on BadRequestException catch (e) {
-            final typed = e.getTypedErrorBody<ApiResponse>(
-              ApiResponse.fromJson,
-            );
-            expect(typed, isNotNull);
-            expect(typed!.code, equals(400));
-            expect(typed.type, equals('validation'));
-            expect(typed.message, equals('bad input'));
-          }
-        } finally {
-          await server.close();
+        try {
+          await api.getPetById(1, null, null);
+          fail('expected BadRequestException');
+        } on BadRequestException catch (e) {
+          final typed = e.getTypedErrorBody<ApiResponse>(ApiResponse.fromJson);
+          expect(typed, isNotNull);
+          expect(typed!.code, equals(400));
+          expect(typed.type, equals('validation'));
+          expect(typed.message, equals('bad input'));
         }
       },
     );
@@ -1197,30 +1142,21 @@ void main() {
       'the typed error body is null for an empty body',
       tags: ['errors028'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 400
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          try {
-            await api.getPetById(1, null, null);
-            fail('expected BadRequestException');
-          } on BadRequestException catch (e) {
-            final typed = e.getTypedErrorBody<ApiResponse>(
-              ApiResponse.fromJson,
-            );
-            expect(typed, isNull);
-          }
-        } finally {
-          await server.close();
+        try {
+          await api.getPetById(1, null, null);
+          fail('expected BadRequestException');
+        } on BadRequestException catch (e) {
+          final typed = e.getTypedErrorBody<ApiResponse>(ApiResponse.fromJson);
+          expect(typed, isNull);
         }
       },
     );
@@ -1233,8 +1169,7 @@ void main() {
       'the with http info variant returns a result with status data headers and raw body',
       tags: ['operations018'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('Content-Type', 'application/json')
@@ -1243,21 +1178,15 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          final result = await api.getPetByIdWithHttpInfo(1, null, null);
-          expect(result, isA<ApiResult<dynamic>>());
-          expect(result.statusCode, equals(200));
-          expect(result.data, isNotNull);
-          expect(result.rawBody, contains('Fido'));
-          expect(result.headers.value('x-test-header'), equals('present'));
-        } finally {
-          await server.close();
-        }
+        final result = await api.getPetByIdWithHttpInfo(1, null, null);
+        expect(result, isA<ApiResult<dynamic>>());
+        expect(result.statusCode, equals(200));
+        expect(result.data, isNotNull);
+        expect(result.rawBody, contains('Fido'));
+        expect(result.headers.value('x-test-header'), equals('present'));
       },
     );
 
@@ -1283,9 +1212,8 @@ void main() {
       'falls back to client level authenticator when no per call auth is supplied',
       tags: ['authintegration009'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedAuth;
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedAuth = request.headers.value('authorization');
           request.response
             ..statusCode = 200
@@ -1294,26 +1222,20 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final clientAuth = _BaseApiAuth(
-            headers: {'Authorization': 'Bearer client-level'},
-          );
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            authenticator: clientAuth,
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final clientAuth = _BaseApiAuth(
+          headers: {'Authorization': 'Bearer client-level'},
+        );
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          authenticator: clientAuth,
+        );
 
-          // No `auth:` passed → falls back to client-level authenticator.
-          // deletePet is a secured op (security:[] ops no longer fall back).
-          await api.deletePet(1, null);
-          expect(receivedAuth, equals('Bearer client-level'));
-        } finally {
-          await server.close();
-        }
+        // No `auth:` passed → falls back to client-level authenticator.
+        // deletePet is a secured op (security:[] ops no longer fall back).
+        await api.deletePet(1, null);
+        expect(receivedAuth, equals('Bearer client-level'));
       },
     );
 
@@ -1321,9 +1243,8 @@ void main() {
       'a per call auth option overrides the client level authenticator',
       tags: ['authintegration013'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedAuth;
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedAuth = request.headers.value('authorization');
           request.response
             ..statusCode = 200
@@ -1332,28 +1253,22 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final clientAuth = _BaseApiAuth(
-            headers: {'Authorization': 'Bearer client-level'},
-          );
-          final opAuth = _BaseApiAuth(
-            headers: {'Authorization': 'Bearer op-level'},
-          );
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            authenticator: clientAuth,
-            schemeAuthenticators: {'petStoreBearer': opAuth},
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final clientAuth = _BaseApiAuth(
+          headers: {'Authorization': 'Bearer client-level'},
+        );
+        final opAuth = _BaseApiAuth(
+          headers: {'Authorization': 'Bearer op-level'},
+        );
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          authenticator: clientAuth,
+          schemeAuthenticators: {'petStoreBearer': opAuth},
+        );
 
-          await api.addPet(Pet(name: 'Fido', photoUrls: <String>{}), null);
-          expect(receivedAuth, equals('Bearer op-level'));
-        } finally {
-          await server.close();
-        }
+        await api.addPet(Pet(name: 'Fido', photoUrls: <String>{}), null);
+        expect(receivedAuth, equals('Bearer op-level'));
       },
     );
 
@@ -1369,8 +1284,7 @@ void main() {
       tags: ['authintegration006'],
       () async {
         String? receivedAuth;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedAuth = request.headers.value('authorization');
           request.response
             ..statusCode = 200
@@ -1379,33 +1293,27 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            authenticator: BearerAuthenticator(
-              host: 'http://localhost:${server.port}',
-              token: 'secret-token',
-            ),
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          authenticator: BearerAuthenticator(
+            host: serverUrl,
+            token: 'secret-token',
+          ),
+        );
 
-          await api.addPet(
-            Pet(name: 'Fido', photoUrls: <String>{}),
-            const AddPetOptions(),
-          );
+        await api.addPet(
+          Pet(name: 'Fido', photoUrls: <String>{}),
+          const AddPetOptions(),
+        );
 
-          expect(
-            receivedAuth,
-            equals('Bearer secret-token'),
-            reason:
-                'configured authenticator must reach the wire on a secured op',
-          );
-        } finally {
-          await server.close();
-        }
+        expect(
+          receivedAuth,
+          equals('Bearer secret-token'),
+          reason:
+              'configured authenticator must reach the wire on a secured op',
+        );
       },
     );
 
@@ -1420,8 +1328,7 @@ void main() {
       tags: ['authintegration012'],
       () async {
         String? receivedAuth;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedAuth = request.headers.value('authorization');
           request.response
             ..statusCode = 200
@@ -1430,30 +1337,24 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            authenticator: BearerAuthenticator(
-              host: 'http://localhost:${server.port}',
-              token: 'secret-token',
-            ),
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          authenticator: BearerAuthenticator(
+            host: serverUrl,
+            token: 'secret-token',
+          ),
+        );
 
-          await api.getPetById(1, null, null);
+        await api.getPetById(1, null, null);
 
-          expect(
-            receivedAuth,
-            equals('Bearer secret-token'),
-            reason:
-                'configured authenticator must reach the wire on an inherited-security op',
-          );
-        } finally {
-          await server.close();
-        }
+        expect(
+          receivedAuth,
+          equals('Bearer secret-token'),
+          reason:
+              'configured authenticator must reach the wire on an inherited-security op',
+        );
       },
     );
 
@@ -1476,8 +1377,7 @@ void main() {
         String? receivedApiKeyHeader;
         String? receivedCookie;
         String? receivedQuery;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedAuth = request.headers.value('authorization');
           receivedApiKeyHeader = request.headers.value('api-key');
           receivedCookie = request.headers.value('cookie');
@@ -1489,51 +1389,45 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          // Configure ALL three credential channels on the client authenticator.
-          final clientAuth = _BaseApiAuth(
-            headers: {
-              'Authorization': 'Bearer client-secret',
-              'api-key': 'header-key',
-            },
-            query: {'api-key': 'query-key'},
-            cookies: {'session': 'cookie-value'},
-          );
-          final api = StoreApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            authenticator: clientAuth,
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        // Configure ALL three credential channels on the client authenticator.
+        final clientAuth = _BaseApiAuth(
+          headers: {
+            'Authorization': 'Bearer client-secret',
+            'api-key': 'header-key',
+          },
+          query: {'api-key': 'query-key'},
+          cookies: {'session': 'cookie-value'},
+        );
+        final api = StoreApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          authenticator: clientAuth,
+        );
 
-          // getInventory is declared `security: []` → fully unauthenticated.
-          await api.getInventory(null);
+        // getInventory is declared `security: []` → fully unauthenticated.
+        await api.getInventory(null);
 
-          expect(
-            receivedAuth,
-            isNull,
-            reason: 'no Authorization header may be sent on a security:[] op',
-          );
-          expect(
-            receivedApiKeyHeader,
-            isNull,
-            reason: 'no api-key header may be sent on a security:[] op',
-          );
-          expect(
-            receivedCookie,
-            isNull,
-            reason: 'no auth cookie may be sent on a security:[] op',
-          );
-          expect(
-            receivedQuery,
-            isNull,
-            reason: 'no api-key query param may be sent on a security:[] op',
-          );
-        } finally {
-          await server.close();
-        }
+        expect(
+          receivedAuth,
+          isNull,
+          reason: 'no Authorization header may be sent on a security:[] op',
+        );
+        expect(
+          receivedApiKeyHeader,
+          isNull,
+          reason: 'no api-key header may be sent on a security:[] op',
+        );
+        expect(
+          receivedCookie,
+          isNull,
+          reason: 'no auth cookie may be sent on a security:[] op',
+        );
+        expect(
+          receivedQuery,
+          isNull,
+          reason: 'no api-key query param may be sent on a security:[] op',
+        );
       },
     );
 
@@ -1691,8 +1585,7 @@ void main() {
       tags: ['authintegration004'],
       () async {
         String? receivedCookie;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedCookie = request.headers.value('cookie');
           request.response
             ..statusCode = 200
@@ -1701,27 +1594,21 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            authenticator: _BaseApiAuth(cookies: {'auth': 'xyz'}),
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          authenticator: _BaseApiAuth(cookies: {'auth': 'xyz'}),
+        );
 
-          await api.getPetSummary(
-            1,
-            DateTime.utc(2024, 1, 15),
-            GetPetSummaryOptions(session: 'abc'),
-          );
-          expect(receivedCookie, isNotNull);
-          expect(receivedCookie!, contains('session=abc'));
-          expect(receivedCookie!, contains('auth=xyz'));
-        } finally {
-          await server.close();
-        }
+        await api.getPetSummary(
+          1,
+          DateTime.utc(2024, 1, 15),
+          GetPetSummaryOptions(session: 'abc'),
+        );
+        expect(receivedCookie, isNotNull);
+        expect(receivedCookie!, contains('session=abc'));
+        expect(receivedCookie!, contains('auth=xyz'));
       },
     );
 
@@ -1731,8 +1618,7 @@ void main() {
       () async {
         String? receivedApiKeyHeader;
         String? receivedQuery;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedApiKeyHeader = request.headers.value('api-key');
           receivedQuery = request.uri.queryParameters['api-key'];
           request.response
@@ -1742,26 +1628,20 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            authenticator: _BaseApiAuth(
-              headers: {'api-key': 'header-key'},
-              query: {'api-key': 'query-key'},
-            ),
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = StoreApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          authenticator: _BaseApiAuth(
+            headers: {'api-key': 'header-key'},
+            query: {'api-key': 'query-key'},
+          ),
+        );
 
-          await api.getInventory(null);
+        await api.getInventory(null);
 
-          expect(receivedApiKeyHeader, isNull);
-          expect(receivedQuery, isNull);
-        } finally {
-          await server.close();
-        }
+        expect(receivedApiKeyHeader, isNull);
+        expect(receivedQuery, isNull);
       },
     );
 
@@ -1801,8 +1681,7 @@ void main() {
       tags: ['operations131'],
       () async {
         String? contentType = 'unset';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           await request.drain<void>();
           contentType = request.headers.value('content-type');
           request.response
@@ -1812,19 +1691,12 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://localhost:${server.port}/test/echo',
-            {'Content-Type': 'application/json'},
-            null,
-          );
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/test/echo', {
+          'Content-Type': 'application/json',
+        }, null);
 
-          expect(contentType, isNull);
-        } finally {
-          await server.close(force: true);
-        }
+        expect(contentType, isNull);
       },
     );
 
@@ -1832,9 +1704,8 @@ void main() {
       'all headers from selector flow through',
       tags: ['operations002'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         Map<String, String> receivedHeaders = {};
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.headers.forEach((name, values) {
             receivedHeaders[name] = values.first;
           });
@@ -1845,30 +1716,24 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.getPetById(1, null, null);
-          expect(
-            receivedHeaders.containsKey('accept'),
-            isTrue,
-            reason: 'Expected Accept header from selector',
-          );
-          /* GET requests carry no body, so the SDK strips the
-         * Content-Type header before sending (DefaultApiClient drops
-         * it whenever body == null). This matches RFC 7231 §3.1.1.5
-         * and the behaviour of the Java / Kotlin / C# SDKs. */
-          expect(
-            receivedHeaders.containsKey('content-type'),
-            isFalse,
-            reason: 'GET without body must not carry Content-Type',
-          );
-        } finally {
-          await server.close();
-        }
+        await api.getPetById(1, null, null);
+        expect(
+          receivedHeaders.containsKey('accept'),
+          isTrue,
+          reason: 'Expected Accept header from selector',
+        );
+        /* GET requests carry no body, so the SDK strips the
+       * Content-Type header before sending (DefaultApiClient drops
+       * it whenever body == null). This matches RFC 7231 §3.1.1.5
+       * and the behaviour of the Java / Kotlin / C# SDKs. */
+        expect(
+          receivedHeaders.containsKey('content-type'),
+          isFalse,
+          reason: 'GET without body must not carry Content-Type',
+        );
       },
     );
 
@@ -1882,9 +1747,8 @@ void main() {
       'config default header overrides operation negotiated Accept',
       tags: ['options001'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedAccept;
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedAccept = request.headers.value('accept');
           request.response
             ..statusCode = 200
@@ -1893,26 +1757,22 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .defaultHeader('Accept', 'application/xml')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder()
+            .baseUrl(serverUrl)
+            .defaultHeader('Accept', 'application/xml')
+            .build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          // getPetById negotiates Accept: application/json via the selector;
-          // the config default Accept: application/xml must win on the wire.
-          await api.getPetById(1, null, null);
-          expect(
-            receivedAccept,
-            equals('application/xml'),
-            reason:
-                'config default Accept must override the '
-                'operation-negotiated application/json',
-          );
-        } finally {
-          await server.close();
-        }
+        // getPetById negotiates Accept: application/json via the selector;
+        // the config default Accept: application/xml must win on the wire.
+        await api.getPetById(1, null, null);
+        expect(
+          receivedAccept,
+          equals('application/xml'),
+          reason:
+              'config default Accept must override the '
+              'operation-negotiated application/json',
+        );
       },
     );
 
@@ -1946,9 +1806,8 @@ void main() {
       'an explicit Accept header parameter beats the config default and the negotiated Accept',
       tags: ['operations004'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedAccept;
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedAccept = request.headers.value('accept');
           request.response
             ..statusCode = 200
@@ -1957,23 +1816,19 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .defaultHeader('Accept', 'application/xml')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder()
+            .baseUrl(serverUrl)
+            .defaultHeader('Accept', 'application/xml')
+            .build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.invokeApi(
-            method: 'GET',
-            path: '/x',
-            headerParams: {'Accept': 'text/plain'},
-            accepts: ['application/json'],
-          );
-          expect(receivedAccept, equals('text/plain'));
-        } finally {
-          await server.close();
-        }
+        await api.invokeApi(
+          method: 'GET',
+          path: '/x',
+          headerParams: {'Accept': 'text/plain'},
+          accepts: ['application/json'],
+        );
+        expect(receivedAccept, equals('text/plain'));
       },
     );
 
@@ -1981,8 +1836,7 @@ void main() {
       'a text plain body for a model return is rejected naming the content type',
       tags: ['errors035'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.contentType = ContentType.text
@@ -1990,30 +1844,24 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await expectLater(
-            api.getPetByIdWithHttpInfo(1, null, null),
-            throwsA(
-              isA<SerializationException>().having(
-                (e) => e.toString(),
-                'message',
-                allOf(
-                  contains("Unexpected response Content-Type 'text/plain'"),
-                  contains('for PetApi.getPetById'),
-                  isNot(contains('GET')),
-                  isNot(contains('PetApi.get:')),
-                ),
+        await expectLater(
+          api.getPetByIdWithHttpInfo(1, null, null),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.toString(),
+              'message',
+              allOf(
+                contains("Unexpected response Content-Type 'text/plain'"),
+                contains('for PetApi.getPetById'),
+                isNot(contains('GET')),
+                isNot(contains('PetApi.get:')),
               ),
             ),
-          );
-        } finally {
-          await server.close();
-        }
+          ),
+        );
       },
     );
 
@@ -2021,8 +1869,7 @@ void main() {
       'vendor JSON media types such as application problem json are parsed as JSON',
       tags: ['serializationwire005'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('content-type', 'application/problem+json')
@@ -2032,23 +1879,17 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          final result = await api.getPetByIdWithHttpInfo(1, null, null);
-          expect(result.statusCode, equals(200));
-          expect(
-            result.data,
-            isNotNull,
-            reason:
-                'Data should not be null for vendor JSON MIME type application/problem+json',
-          );
-        } finally {
-          await server.close();
-        }
+        final result = await api.getPetByIdWithHttpInfo(1, null, null);
+        expect(result.statusCode, equals(200));
+        expect(
+          result.data,
+          isNotNull,
+          reason:
+              'Data should not be null for vendor JSON MIME type application/problem+json',
+        );
       },
     );
 
@@ -2056,8 +1897,7 @@ void main() {
       'an unexpected content type error names the operation rather than the HTTP verb',
       tags: ['errors054'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.contentType = ContentType.html
@@ -2065,29 +1905,23 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await expectLater(
-            api.getPetByIdWithHttpInfo(1, null, null),
-            throwsA(
-              isA<SerializationException>().having(
-                (e) => e.toString(),
-                'message',
-                allOf(
-                  contains('for PetApi.getPetById'),
-                  isNot(contains('GET')),
-                  isNot(contains('PetApi.get:')),
-                ),
+        await expectLater(
+          api.getPetByIdWithHttpInfo(1, null, null),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.toString(),
+              'message',
+              allOf(
+                contains('for PetApi.getPetById'),
+                isNot(contains('GET')),
+                isNot(contains('PetApi.get:')),
               ),
             ),
-          );
-        } finally {
-          await server.close();
-        }
+          ),
+        );
       },
     );
 
@@ -2137,9 +1971,8 @@ void main() {
       'serializes boolean query params',
       tags: ['serializationwire020'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUrl = request.uri.toString();
           request.response
             ..statusCode = 200
@@ -2148,19 +1981,13 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.findPetsByStatus(
-            FindPetsByStatusOptions(status: 'available'),
-          );
-          expect(capturedUrl, contains('status=available'));
-        } finally {
-          await server.close();
-        }
+        await api.findPetsByStatus(
+          FindPetsByStatusOptions(status: 'available'),
+        );
+        expect(capturedUrl, contains('status=available'));
       },
     );
 
@@ -2168,9 +1995,8 @@ void main() {
       'options with no value leave out the allowEmptyValue parameter',
       tags: ['options002'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUrl = request.uri.toString();
           request.response
             ..statusCode = 200
@@ -2179,24 +2005,18 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          try {
-            await api.findPetsByStatus(null);
-          } catch (_) {}
-          expect(
-            capturedUrl,
-            isNot(contains('status=')),
-            reason:
-                'Expected no status param when options is null, got: $capturedUrl',
-          );
-        } finally {
-          await server.close();
-        }
+        try {
+          await api.findPetsByStatus(null);
+        } catch (_) {}
+        expect(
+          capturedUrl,
+          isNot(contains('status=')),
+          reason:
+              'Expected no status param when options is null, got: $capturedUrl',
+        );
       },
     );
 
@@ -2210,9 +2030,8 @@ void main() {
       'omitting an optional status array sends no status key in the query',
       tags: ['serializationwire010'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUrl = request.uri.toString();
           request.response
             ..statusCode = 200
@@ -2221,24 +2040,18 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          try {
-            await api.findPetsByStatus(FindPetsByStatusOptions());
-          } catch (_) {}
-          expect(
-            capturedUrl,
-            isNot(contains('status=')),
-            reason:
-                'Expected no status param when status is omitted, got: $capturedUrl',
-          );
-        } finally {
-          await server.close();
-        }
+        try {
+          await api.findPetsByStatus(FindPetsByStatusOptions());
+        } catch (_) {}
+        expect(
+          capturedUrl,
+          isNot(contains('status=')),
+          reason:
+              'Expected no status param when status is omitted, got: $capturedUrl',
+        );
       },
     );
 
@@ -2246,9 +2059,8 @@ void main() {
       'an allowEmptyValue query parameter is omitted when its value is null',
       tags: ['serializationwire001'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUrl = request.uri.toString();
           request.response
             ..statusCode = 200
@@ -2257,24 +2069,18 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          try {
-            await api.findPetsByStatus(FindPetsByStatusOptions(status: null));
-          } catch (_) {}
-          expect(
-            capturedUrl,
-            isNot(contains('status=')),
-            reason:
-                'Expected no status param when status is null, got: $capturedUrl',
-          );
-        } finally {
-          await server.close();
-        }
+        try {
+          await api.findPetsByStatus(FindPetsByStatusOptions(status: null));
+        } catch (_) {}
+        expect(
+          capturedUrl,
+          isNot(contains('status=')),
+          reason:
+              'Expected no status param when status is null, got: $capturedUrl',
+        );
       },
     );
 
@@ -2282,9 +2088,8 @@ void main() {
       'includes empty value param in query string when value is empty string',
       tags: ['serializationwire016'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUrl = request.uri.toString();
           request.response
             ..statusCode = 200
@@ -2293,17 +2098,11 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.findPetsByStatus(FindPetsByStatusOptions(status: ''));
-          expect(capturedUrl, contains('status='));
-        } finally {
-          await server.close();
-        }
+        await api.findPetsByStatus(FindPetsByStatusOptions(status: ''));
+        expect(capturedUrl, contains('status='));
       },
     );
 
@@ -2328,9 +2127,8 @@ void main() {
       'an array query parameter is expanded into one pair per element by default',
       tags: ['serializationwire009'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUrl = request.uri.toString();
           request.response
             ..statusCode = 200
@@ -2339,38 +2137,30 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.getPetTag(
-            1,
-            'favorite',
-            GetPetTagOptions(colors: ['red', 'blue']),
-          );
-          expect(
-            capturedUrl,
-            contains('colors='),
-            reason:
-                'expected URL to contain array query param colors=, got: $capturedUrl',
-          );
-          expect(
-            capturedUrl,
-            contains('red'),
-            reason:
-                'expected URL to contain array value red, got: $capturedUrl',
-          );
-          expect(
-            capturedUrl,
-            contains('blue'),
-            reason:
-                'expected URL to contain array value blue, got: $capturedUrl',
-          );
-        } finally {
-          await server.close();
-        }
+        await api.getPetTag(
+          1,
+          'favorite',
+          GetPetTagOptions(colors: ['red', 'blue']),
+        );
+        expect(
+          capturedUrl,
+          contains('colors='),
+          reason:
+              'expected URL to contain array query param colors=, got: $capturedUrl',
+        );
+        expect(
+          capturedUrl,
+          contains('red'),
+          reason: 'expected URL to contain array value red, got: $capturedUrl',
+        );
+        expect(
+          capturedUrl,
+          contains('blue'),
+          reason: 'expected URL to contain array value blue, got: $capturedUrl',
+        );
       },
     );
 
@@ -2378,9 +2168,8 @@ void main() {
       'a call with no query parameters sends no query string',
       tags: ['serializationwire015'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUrl = request.uri.toString();
           request.response
             ..statusCode = 200
@@ -2389,17 +2178,11 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.getPetById(1, null, null);
-          expect(capturedUrl, isNot(contains('?')));
-        } finally {
-          await server.close();
-        }
+        await api.getPetById(1, null, null);
+        expect(capturedUrl, isNot(contains('?')));
       },
     );
 
@@ -2407,9 +2190,8 @@ void main() {
       'serializes number query params',
       tags: ['serializationwire023'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUrl = request.uri.toString();
           request.response
             ..statusCode = 200
@@ -2418,21 +2200,15 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.getPetById(10, null, null);
-          expect(
-            capturedUrl,
-            isNot(contains('10.0')),
-            reason: 'should not contain 10.0, got: $capturedUrl',
-          );
-        } finally {
-          await server.close();
-        }
+        await api.getPetById(10, null, null);
+        expect(
+          capturedUrl,
+          isNot(contains('10.0')),
+          reason: 'should not contain 10.0, got: $capturedUrl',
+        );
       },
     );
 
@@ -2742,9 +2518,8 @@ void main() {
       'serializes JSON body for POST',
       tags: ['serializationwire022'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await utf8.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -2753,22 +2528,16 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final auth = _BaseApiAuth();
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            schemeAuthenticators: {'petStoreBearer': auth},
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final auth = _BaseApiAuth();
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          schemeAuthenticators: {'petStoreBearer': auth},
+        );
 
-          await api.addPet(Pet(name: 'TestPet', photoUrls: <String>{}), null);
-          expect(receivedBody, contains('TestPet'));
-        } finally {
-          await server.close();
-        }
+        await api.addPet(Pet(name: 'TestPet', photoUrls: <String>{}), null);
+        expect(receivedBody, contains('TestPet'));
       },
     );
 
@@ -2776,9 +2545,8 @@ void main() {
       'a text plain body is serialized as text',
       tags: ['serializationwire024'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await utf8.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -2787,18 +2555,11 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://localhost:${server.port}/api/test',
-            {'Content-Type': 'text/plain'},
-            utf8.encode('hello world'),
-          );
-          expect(receivedBody, contains('hello world'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/api/test', {
+          'Content-Type': 'text/plain',
+        }, utf8.encode('hello world'));
+        expect(receivedBody, contains('hello world'));
       },
     );
 
@@ -2806,9 +2567,8 @@ void main() {
       'form urlencoded body keeps a well formed surrogate pair',
       tags: ['serializationwire013'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await utf8.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -2817,23 +2577,17 @@ void main() {
             ..close();
         });
 
-        try {
-          final api = BaseApi(
-            apiClient: DefaultApiClient(),
-            config: ConfigurationBuilder()
-                .baseUrl('http://localhost:${server.port}')
-                .build(),
-          );
-          await api.invokeApi(
-            method: 'POST',
-            path: '/api/test',
-            body: <String, Object?>{'name': '\u{1F600}'},
-            contentType: 'application/x-www-form-urlencoded',
-          );
-          expect(receivedBody, equals('name=%F0%9F%98%80'));
-        } finally {
-          await server.close();
-        }
+        final api = BaseApi(
+          apiClient: DefaultApiClient(),
+          config: ConfigurationBuilder().baseUrl(serverUrl).build(),
+        );
+        await api.invokeApi(
+          method: 'POST',
+          path: '/api/test',
+          body: <String, Object?>{'name': '\u{1F600}'},
+          contentType: 'application/x-www-form-urlencoded',
+        );
+        expect(receivedBody, equals('name=%F0%9F%98%80'));
       },
     );
 
@@ -2841,9 +2595,8 @@ void main() {
       'serializes form urlencoded body',
       tags: ['serializationwire021'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await utf8.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -2852,18 +2605,11 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://localhost:${server.port}/api/test',
-            {'Content-Type': 'application/x-www-form-urlencoded'},
-            utf8.encode('name=alice'),
-          );
-          expect(receivedBody, contains('name=alice'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/api/test', {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        }, utf8.encode('name=alice'));
+        expect(receivedBody, contains('name=alice'));
       },
     );
 
@@ -2883,9 +2629,8 @@ void main() {
       'an array form field emits repeated keys',
       tags: ['serializationwire053'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await utf8.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -2894,32 +2639,26 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.setPetPreferences(
-            1,
-            const SetPetPreferencesOptions(
-              nickname: 'Rex',
-              tags: ['red', 'blue'],
-            ),
-          );
+        await api.setPetPreferences(
+          1,
+          const SetPetPreferencesOptions(
+            nickname: 'Rex',
+            tags: ['red', 'blue'],
+          ),
+        );
 
-          expect(receivedBody, contains('tags=red'));
-          expect(receivedBody, contains('tags=blue'));
-          expect(
-            receivedBody,
-            isNot(contains('%5B')),
-            reason:
-                'array must not be encoded as a `[...]` literal, got: $receivedBody',
-          );
-          expect(receivedBody, contains('nickname=Rex'));
-        } finally {
-          await server.close();
-        }
+        expect(receivedBody, contains('tags=red'));
+        expect(receivedBody, contains('tags=blue'));
+        expect(
+          receivedBody,
+          isNot(contains('%5B')),
+          reason:
+              'array must not be encoded as a `[...]` literal, got: $receivedBody',
+        );
+        expect(receivedBody, contains('nickname=Rex'));
       },
     );
 
@@ -2930,9 +2669,8 @@ void main() {
       'an optional form field that is null is left out of the form body',
       tags: ['serializationwire011'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await utf8.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -2941,32 +2679,26 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          // note is left null; tags omitted too.
-          await api.setPetPreferences(
-            1,
-            const SetPetPreferencesOptions(nickname: 'Rex'),
-          );
+        // note is left null; tags omitted too.
+        await api.setPetPreferences(
+          1,
+          const SetPetPreferencesOptions(nickname: 'Rex'),
+        );
 
-          expect(receivedBody, contains('nickname=Rex'));
-          expect(
-            receivedBody,
-            isNot(contains('note')),
-            reason: 'a null optional field must be omitted, got: $receivedBody',
-          );
-          expect(
-            receivedBody,
-            isNot(contains('tags')),
-            reason: 'an absent array field must be omitted, got: $receivedBody',
-          );
-        } finally {
-          await server.close();
-        }
+        expect(receivedBody, contains('nickname=Rex'));
+        expect(
+          receivedBody,
+          isNot(contains('note')),
+          reason: 'a null optional field must be omitted, got: $receivedBody',
+        );
+        expect(
+          receivedBody,
+          isNot(contains('tags')),
+          reason: 'an absent array field must be omitted, got: $receivedBody',
+        );
       },
     );
 
@@ -2976,9 +2708,8 @@ void main() {
       'a form-urlencoded body encodes a space as a plus sign and never as %20',
       tags: ['serializationwire012'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await utf8.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -2987,27 +2718,21 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.setPetPreferences(
-            1,
-            const SetPetPreferencesOptions(nickname: 'good boy', note: 'a b'),
-          );
+        await api.setPetPreferences(
+          1,
+          const SetPetPreferencesOptions(nickname: 'good boy', note: 'a b'),
+        );
 
-          expect(receivedBody, contains('nickname=good+boy'));
-          expect(receivedBody, contains('note=a+b'));
-          expect(
-            receivedBody,
-            isNot(contains('%20')),
-            reason: 'space must be `+`, not %20, got: $receivedBody',
-          );
-        } finally {
-          await server.close();
-        }
+        expect(receivedBody, contains('nickname=good+boy'));
+        expect(receivedBody, contains('note=a+b'));
+        expect(
+          receivedBody,
+          isNot(contains('%20')),
+          reason: 'space must be `+`, not %20, got: $receivedBody',
+        );
       },
     );
 
@@ -3015,9 +2740,8 @@ void main() {
       'a form field whose encoding sets allowReserved keeps reserved characters literal',
       tags: ['serializationwire501'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await utf8.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -3026,27 +2750,21 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.setPetPreferences(
-            1,
-            const SetPetPreferencesOptions(
-              nickname: 'rex',
-              route: 'v1.0/beta:rc1 a#b',
-            ),
-          );
+        await api.setPetPreferences(
+          1,
+          const SetPetPreferencesOptions(
+            nickname: 'rex',
+            route: 'v1.0/beta:rc1 a#b',
+          ),
+        );
 
-          expect(
-            receivedBody,
-            equals('nickname=rex&route=v1.0/beta:rc1%20a%23b'),
-          );
-        } finally {
-          await server.close();
-        }
+        expect(
+          receivedBody,
+          equals('nickname=rex&route=v1.0/beta:rc1%20a%23b'),
+        );
       },
     );
 
@@ -3054,9 +2772,8 @@ void main() {
       'a form field whose encoding declares a style is written with that styles separator',
       tags: ['serializationwire502'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await utf8.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -3065,24 +2782,18 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.setPetPreferences(
-            1,
-            const SetPetPreferencesOptions(
-              nickname: 'rex',
-              aliases: ['a b', 'c'],
-            ),
-          );
+        await api.setPetPreferences(
+          1,
+          const SetPetPreferencesOptions(
+            nickname: 'rex',
+            aliases: ['a b', 'c'],
+          ),
+        );
 
-          expect(receivedBody, equals('nickname=rex&aliases=a+b%7Cc'));
-        } finally {
-          await server.close();
-        }
+        expect(receivedBody, equals('nickname=rex&aliases=a+b%7Cc'));
       },
     );
 
@@ -3090,9 +2801,8 @@ void main() {
       'a multipart part whose encoding declares a content type sends it after its disposition',
       tags: ['serializationwire503'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await latin1.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -3101,38 +2811,32 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.attachPetFiles(
-            1,
-            AttachPetFilesOptions(
-              file: BodySource.of([1, 2, 3]),
-              caption: 'hello',
-            ),
-          );
+        await api.attachPetFiles(
+          1,
+          AttachPetFilesOptions(
+            file: BodySource.of([1, 2, 3]),
+            caption: 'hello',
+          ),
+        );
 
-          expect(
-            receivedBody,
-            contains(
-              'Content-Disposition: form-data; name="caption"\r\n'
-              'Content-Type: text/markdown\r\n'
-              'X-Caption-Format: commonmark\r\n\r\nhello',
-            ),
-          );
-          expect(
-            receivedBody,
-            contains(
-              'Content-Disposition: form-data; name="file"; filename="file"\r\n'
-              'Content-Type: application/octet-stream\r\n\r\n',
-            ),
-          );
-        } finally {
-          await server.close();
-        }
+        expect(
+          receivedBody,
+          contains(
+            'Content-Disposition: form-data; name="caption"\r\n'
+            'Content-Type: text/markdown\r\n'
+            'X-Caption-Format: commonmark\r\n\r\nhello',
+          ),
+        );
+        expect(
+          receivedBody,
+          contains(
+            'Content-Disposition: form-data; name="file"; filename="file"\r\n'
+            'Content-Type: application/octet-stream\r\n\r\n',
+          ),
+        );
       },
     );
 
@@ -3141,8 +2845,7 @@ void main() {
       tags: ['serializationwire504'],
       () async {
         String receivedBody = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await latin1.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -3151,30 +2854,24 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.attachPetImage(
-            1,
-            AttachPetImageOptions(
-              image: BodySource.of([97, 98, 99]),
-              imageContentType: 'image/jpeg',
-            ),
-          );
+        await api.attachPetImage(
+          1,
+          AttachPetImageOptions(
+            image: BodySource.of([97, 98, 99]),
+            imageContentType: 'image/jpeg',
+          ),
+        );
 
-          expect(
-            receivedBody,
-            contains(
-              'Content-Disposition: form-data; name="image"; filename="image"\r\n'
-              'Content-Type: image/jpeg\r\n\r\nabc',
-            ),
-          );
-        } finally {
-          await server.close();
-        }
+        expect(
+          receivedBody,
+          contains(
+            'Content-Disposition: form-data; name="image"; filename="image"\r\n'
+            'Content-Type: image/jpeg\r\n\r\nabc',
+          ),
+        );
       },
     );
 
@@ -3183,8 +2880,7 @@ void main() {
       tags: ['serializationwire505'],
       () async {
         String receivedBody = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await latin1.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -3193,27 +2889,21 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.attachPetImage(
-            1,
-            AttachPetImageOptions(image: BodySource.of([97, 98, 99])),
-          );
+        await api.attachPetImage(
+          1,
+          AttachPetImageOptions(image: BodySource.of([97, 98, 99])),
+        );
 
-          expect(
-            receivedBody,
-            contains(
-              'Content-Disposition: form-data; name="image"; filename="image"\r\n'
-              'Content-Type: application/octet-stream\r\n\r\nabc',
-            ),
-          );
-        } finally {
-          await server.close();
-        }
+        expect(
+          receivedBody,
+          contains(
+            'Content-Disposition: form-data; name="image"; filename="image"\r\n'
+            'Content-Type: application/octet-stream\r\n\r\nabc',
+          ),
+        );
       },
     );
 
@@ -3222,8 +2912,7 @@ void main() {
       tags: ['serializationwire506'],
       () async {
         var requests = 0;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           requests++;
           await latin1.decoder.bind(request).join();
           request.response
@@ -3233,34 +2922,28 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await expectLater(
-            api.attachPetImage(
-              1,
-              AttachPetImageOptions(
-                image: BodySource.of([97, 98, 99]),
-                imageContentType: 'text/html',
+        await expectLater(
+          api.attachPetImage(
+            1,
+            AttachPetImageOptions(
+              image: BodySource.of([97, 98, 99]),
+              imageContentType: 'text/html',
+            ),
+          ),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.toString(),
+              'message',
+              contains(
+                "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg",
               ),
             ),
-            throwsA(
-              isA<SerializationException>().having(
-                (e) => e.toString(),
-                'message',
-                contains(
-                  "Part 'image' content type 'text/html' is not one of: image/png, image/jpeg",
-                ),
-              ),
-            ),
-          );
-          expect(requests, 0);
-        } finally {
-          await server.close();
-        }
+          ),
+        );
+        expect(requests, 0);
       },
     );
 
@@ -3269,8 +2952,7 @@ void main() {
       tags: ['serializationwire507'],
       () async {
         String receivedBody = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await latin1.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -3279,33 +2961,27 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.attachPetImage(
-            1,
-            AttachPetImageOptions(
-              image: BodySource.of([97, 98, 99]),
-              note: 'hi',
-              noteXNoteId: 'n-42',
-            ),
-          );
+        await api.attachPetImage(
+          1,
+          AttachPetImageOptions(
+            image: BodySource.of([97, 98, 99]),
+            note: 'hi',
+            noteXNoteId: 'n-42',
+          ),
+        );
 
-          expect(
-            receivedBody,
-            contains(
-              'Content-Disposition: form-data; name="note"\r\n'
-              'Content-Type: text/plain\r\n'
-              'X-Note-Format: plain\r\n'
-              'X-Note-Id: n-42\r\n\r\nhi',
-            ),
-          );
-        } finally {
-          await server.close();
-        }
+        expect(
+          receivedBody,
+          contains(
+            'Content-Disposition: form-data; name="note"\r\n'
+            'Content-Type: text/plain\r\n'
+            'X-Note-Format: plain\r\n'
+            'X-Note-Id: n-42\r\n\r\nhi',
+          ),
+        );
       },
     );
 
@@ -3314,8 +2990,7 @@ void main() {
       tags: ['serializationwire508'],
       () async {
         var requests = 0;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           requests++;
           await latin1.decoder.bind(request).join();
           request.response
@@ -3325,35 +3000,29 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await expectLater(
-            api.attachPetImage(
-              1,
-              AttachPetImageOptions(
-                image: BodySource.of([97, 98, 99]),
-                note: 'hi',
-                noteXNoteId: 'n-42\r\nX-Injected: yes',
+        await expectLater(
+          api.attachPetImage(
+            1,
+            AttachPetImageOptions(
+              image: BodySource.of([97, 98, 99]),
+              note: 'hi',
+              noteXNoteId: 'n-42\r\nX-Injected: yes',
+            ),
+          ),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.toString(),
+              'message',
+              contains(
+                "Part header 'X-Note-Id' of part 'note' contains a line break or control character",
               ),
             ),
-            throwsA(
-              isA<SerializationException>().having(
-                (e) => e.toString(),
-                'message',
-                contains(
-                  "Part header 'X-Note-Id' of part 'note' contains a line break or control character",
-                ),
-              ),
-            ),
-          );
-          expect(requests, 0);
-        } finally {
-          await server.close();
-        }
+          ),
+        );
+        expect(requests, 0);
       },
     );
 
@@ -3362,8 +3031,7 @@ void main() {
       tags: ['serializationwire509'],
       () async {
         String receivedBody = '';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await latin1.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -3372,32 +3040,23 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.attachPetImage(
-            1,
-            AttachPetImageOptions(
-              image: BodySource.of([97, 98, 99]),
-              note: 'hi',
-            ),
-          );
+        await api.attachPetImage(
+          1,
+          AttachPetImageOptions(image: BodySource.of([97, 98, 99]), note: 'hi'),
+        );
 
-          expect(
-            receivedBody,
-            contains(
-              'Content-Disposition: form-data; name="note"\r\n'
-              'Content-Type: text/plain\r\n'
-              'X-Note-Format: plain\r\n\r\nhi',
-            ),
-          );
-          expect(receivedBody, isNot(contains('X-Note-Id')));
-        } finally {
-          await server.close();
-        }
+        expect(
+          receivedBody,
+          contains(
+            'Content-Disposition: form-data; name="note"\r\n'
+            'Content-Type: text/plain\r\n'
+            'X-Note-Format: plain\r\n\r\nhi',
+          ),
+        );
+        expect(receivedBody, isNot(contains('X-Note-Id')));
       },
     );
 
@@ -3587,8 +3246,7 @@ void main() {
       () async {
         String? capturedQuery;
         String? capturedHeader;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedQuery = request.uri.query;
           capturedHeader = request.headers.value('report-date');
           request.response
@@ -3598,30 +3256,24 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.findPetsByStatus(
-            FindPetsByStatusOptions(
-              bornAfter: DateTime.utc(2024, 1, 1),
-              reportDate: DateTime.utc(2024, 1, 1),
-            ),
-          );
+        await api.findPetsByStatus(
+          FindPetsByStatusOptions(
+            bornAfter: DateTime.utc(2024, 1, 1),
+            reportDate: DateTime.utc(2024, 1, 1),
+          ),
+        );
 
-          final decoded = Uri.decodeQueryComponent(capturedQuery ?? '');
-          expect(decoded, contains('bornAfter=2024-01-01'));
-          expect(
-            decoded,
-            isNot(contains('bornAfter=2024-01-01T')),
-            reason: 'date-only query value must carry no time, got: $decoded',
-          );
-          expect(capturedHeader, equals('2024-01-01'));
-        } finally {
-          await server.close();
-        }
+        final decoded = Uri.decodeQueryComponent(capturedQuery ?? '');
+        expect(decoded, contains('bornAfter=2024-01-01'));
+        expect(
+          decoded,
+          isNot(contains('bornAfter=2024-01-01T')),
+          reason: 'date-only query value must carry no time, got: $decoded',
+        );
+        expect(capturedHeader, equals('2024-01-01'));
       },
     );
 
@@ -3629,9 +3281,8 @@ void main() {
       'a date only form field serializes as YYYY MM DD',
       tags: ['operations019'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await utf8.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -3640,36 +3291,29 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.setPetPreferences(
-            1,
-            SetPetPreferencesOptions(
-              nickname: 'Rex',
-              renewalDate: DateTime.utc(2024, 1, 1),
-            ),
-          );
+        await api.setPetPreferences(
+          1,
+          SetPetPreferencesOptions(
+            nickname: 'Rex',
+            renewalDate: DateTime.utc(2024, 1, 1),
+          ),
+        );
 
-          expect(receivedBody, contains('renewalDate=2024-01-01'));
-          expect(
-            receivedBody,
-            isNot(contains('renewalDate=2024-01-01T')),
-            reason:
-                'date-only form value must carry no time, got: $receivedBody',
-          );
-          expect(
-            receivedBody,
-            isNot(contains('%3A')),
-            reason:
-                'a time component would add an encoded colon, got: $receivedBody',
-          );
-        } finally {
-          await server.close();
-        }
+        expect(receivedBody, contains('renewalDate=2024-01-01'));
+        expect(
+          receivedBody,
+          isNot(contains('renewalDate=2024-01-01T')),
+          reason: 'date-only form value must carry no time, got: $receivedBody',
+        );
+        expect(
+          receivedBody,
+          isNot(contains('%3A')),
+          reason:
+              'a time component would add an encoded colon, got: $receivedBody',
+        );
       },
     );
 
@@ -3683,9 +3327,8 @@ void main() {
       'a call with no scheme credential falls back to the client level authenticator',
       tags: ['authintegration008'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = (await utf8.decoder.bind(request).join())
               .toLowerCase();
           request.response
@@ -3695,41 +3338,35 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.uploadPetDocument(
-            1,
-            UploadPetDocumentOptions(
-              file: BodySource.of([0x25, 0x50, 0x44, 0x46]),
-              documentType: 'vaccination_record',
-            ),
-          );
+        await api.uploadPetDocument(
+          1,
+          UploadPetDocumentOptions(
+            file: BodySource.of([0x25, 0x50, 0x44, 0x46]),
+            documentType: 'vaccination_record',
+          ),
+        );
 
-          // The binary part must travel as a file part with a Content-Type,
-          // not stringified bytes inlined as a plain field value.
-          expect(
-            receivedBody,
-            contains('content-type: application/octet-stream'),
-          );
-          expect(receivedBody, contains('name="file"'));
-          expect(
-            receivedBody,
-            contains('filename='),
-            reason:
-                'binary part must carry a filename directive, got: $receivedBody',
-          );
-          expect(
-            receivedBody,
-            isNot(contains('[37, 80, 68, 70]')),
-            reason: 'binary bytes must not be stringified into the part body',
-          );
-        } finally {
-          await server.close();
-        }
+        // The binary part must travel as a file part with a Content-Type,
+        // not stringified bytes inlined as a plain field value.
+        expect(
+          receivedBody,
+          contains('content-type: application/octet-stream'),
+        );
+        expect(receivedBody, contains('name="file"'));
+        expect(
+          receivedBody,
+          contains('filename='),
+          reason:
+              'binary part must carry a filename directive, got: $receivedBody',
+        );
+        expect(
+          receivedBody,
+          isNot(contains('[37, 80, 68, 70]')),
+          reason: 'binary bytes must not be stringified into the part body',
+        );
       },
     );
 
@@ -3747,9 +3384,8 @@ void main() {
       'multipart raw bytes part reuses field name as filename with octet stream',
       tags: ['serializationwire049'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = (await utf8.decoder.bind(request).join())
               .toLowerCase();
           request.response
@@ -3759,43 +3395,37 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.uploadPetDocument(
-            1,
-            UploadPetDocumentOptions(
-              // Raw binary bytes, no explicit filename: 0x00, 0x01, 0x02.
-              file: BodySource.of([0x00, 0x01, 0x02]),
-              documentType: 'vaccination_record',
-            ),
-          );
+        await api.uploadPetDocument(
+          1,
+          UploadPetDocumentOptions(
+            // Raw binary bytes, no explicit filename: 0x00, 0x01, 0x02.
+            file: BodySource.of([0x00, 0x01, 0x02]),
+            documentType: 'vaccination_record',
+          ),
+        );
 
-          // (a) the field name `file` is reused as the filename.
-          expect(
-            receivedBody,
-            contains('name="file"'),
-            reason: 'raw-bytes part must carry name="file", got: $receivedBody',
-          );
-          expect(
-            receivedBody,
-            contains('filename="file"'),
-            reason:
-                'raw-bytes part must reuse the field name as filename="file", got: $receivedBody',
-          );
-          // (b) an extensionless name falls back to octet-stream.
-          expect(
-            receivedBody,
-            contains('content-type: application/octet-stream'),
-            reason:
-                'extensionless raw-bytes part must fall back to application/octet-stream, got: $receivedBody',
-          );
-        } finally {
-          await server.close();
-        }
+        // (a) the field name `file` is reused as the filename.
+        expect(
+          receivedBody,
+          contains('name="file"'),
+          reason: 'raw-bytes part must carry name="file", got: $receivedBody',
+        );
+        expect(
+          receivedBody,
+          contains('filename="file"'),
+          reason:
+              'raw-bytes part must reuse the field name as filename="file", got: $receivedBody',
+        );
+        // (b) an extensionless name falls back to octet-stream.
+        expect(
+          receivedBody,
+          contains('content-type: application/octet-stream'),
+          reason:
+              'extensionless raw-bytes part must fall back to application/octet-stream, got: $receivedBody',
+        );
       },
     );
 
@@ -3809,41 +3439,36 @@ void main() {
       'every multipart filename becomes one canonical content disposition',
       tags: ['misc099'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await utf8.decoder.bind(request).join();
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://localhost:${server.port}/upload',
-            {'Content-Type': 'multipart/form-data; boundary=X'},
-            // Directly drive the live multipart builder used by operations.
-            // A Map<String, Object?> body routes through DefaultApiClient's
-            // multipart path; the non-ASCII name must produce filename*.
-            {
-              '日本.pdf': Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
-            },
-          );
+        final client = DefaultApiClient();
+        await client.sendRequest(
+          'POST',
+          '$serverUrl/upload',
+          {'Content-Type': 'multipart/form-data; boundary=X'},
+          // Directly drive the live multipart builder used by operations.
+          // A Map<String, Object?> body routes through DefaultApiClient's
+          // multipart path; the non-ASCII name must produce filename*.
+          {
+            '日本.pdf': Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
+          },
+        );
 
-          // The wire bytes are produced by package:http's MultipartRequest
-          // for the direct-Map path; the canonical RFC 5987 encoding is
-          // additionally asserted on the generated helper below so the
-          // operation path (BaseApi._buildMultipartBody) is covered too.
-          final directive = buildFilenameDirective('日本.pdf');
-          expect(directive, contains("filename*=UTF-8''"));
-          expect(directive, contains('%E6%97%A5%E6%9C%AC'));
-          expect(directive, startsWith('filename="'));
-          expect(receivedBody, isNotEmpty);
-        } finally {
-          await server.close();
-        }
+        // The wire bytes are produced by package:http's MultipartRequest
+        // for the direct-Map path; the canonical RFC 5987 encoding is
+        // additionally asserted on the generated helper below so the
+        // operation path (BaseApi._buildMultipartBody) is covered too.
+        final directive = buildFilenameDirective('日本.pdf');
+        expect(directive, contains("filename*=UTF-8''"));
+        expect(directive, contains('%E6%97%A5%E6%9C%AC'));
+        expect(directive, startsWith('filename="'));
+        expect(receivedBody, isNotEmpty);
       },
     );
 
@@ -3867,36 +3492,26 @@ void main() {
       tags: ['serializationwire510'],
       () async {
         final bodies = <String>[];
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           bodies.add(await utf8.decoder.bind(request).join());
           request.response
             ..statusCode = 204
             ..close();
         });
-        try {
-          final form = <String, Object?>{
-            'price': Decimal.parse('12.5'),
-            'code': const SecretString('abc'),
-            'sizes': <int>[1, 300],
-            'labels': {'a': 1},
-          };
-          final base = 'http://127.0.0.1:${server.port}';
-          await _RecordingApi(DefaultApiClient(), baseUrl: base).invokeApi(
-            method: 'POST',
-            path: '/upload',
-            body: form,
-            contentType: 'multipart/form-data',
-          );
-          await DefaultApiClient().sendRequest(
-            'POST',
-            '$base/upload',
-            {},
-            form,
-          );
-        } finally {
-          await server.close();
-        }
+        final form = <String, Object?>{
+          'price': Decimal.parse('12.5'),
+          'code': const SecretString('abc'),
+          'sizes': <int>[1, 300],
+          'labels': {'a': 1},
+        };
+        final base = serverUrl;
+        await _RecordingApi(DefaultApiClient(), baseUrl: base).invokeApi(
+          method: 'POST',
+          path: '/upload',
+          body: form,
+          contentType: 'multipart/form-data',
+        );
+        await DefaultApiClient().sendRequest('POST', '$base/upload', {}, form);
         expect(
           bodies[0],
           contains(
@@ -3945,9 +3560,8 @@ void main() {
       'a multipart model part is sent with wire property names and ISO date time values',
       tags: ['langdart013'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           // Do NOT lowercase: the JSON keys (`isPrimary`, `takenAt`) are
           // case-sensitive and must survive verbatim.
           receivedBody = await utf8.decoder.bind(request).join();
@@ -3958,68 +3572,62 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.addPetPhotos(
-            1,
-            AddPetPhotosOptions(
-              files: [
-                BodySource.of(Uint8List.fromList([1, 2, 3])),
-              ],
-              metadata: PhotoMetadata(
-                isPrimary: true,
-                takenAt: DateTime.utc(2020, 1, 2, 3, 4, 5, 123),
-              ),
+        await api.addPetPhotos(
+          1,
+          AddPetPhotosOptions(
+            files: [
+              BodySource.of(Uint8List.fromList([1, 2, 3])),
+            ],
+            metadata: PhotoMetadata(
+              isPrimary: true,
+              takenAt: DateTime.utc(2020, 1, 2, 3, 4, 5, 123),
             ),
-          );
+          ),
+        );
 
-          // The model part must travel as a JSON object keyed by the WIRE
-          // property names, never the snake_case codegen field names.
-          expect(
-            receivedBody,
-            contains('"isPrimary"'),
-            reason:
-                'model part must use the wire key isPrimary, got: $receivedBody',
-          );
-          expect(
-            receivedBody,
-            isNot(contains('is_primary')),
-            reason:
-                'model part must NOT use snake_case is_primary, got: $receivedBody',
-          );
-          expect(
-            receivedBody,
-            contains('"takenAt"'),
-            reason:
-                'model part must use the wire key takenAt, got: $receivedBody',
-          );
-          expect(
-            receivedBody,
-            isNot(contains('taken_at')),
-            reason:
-                'model part must NOT use snake_case taken_at, got: $receivedBody',
-          );
-          // The boolean keeps its JSON form and the date-time carries the
-          // SDK's canonical ISO-8601 string (millisecond precision, UTC).
-          expect(
-            receivedBody,
-            contains('"isPrimary":true'),
-            reason:
-                'isPrimary must serialize as a JSON boolean, got: $receivedBody',
-          );
-          expect(
-            receivedBody,
-            contains('2020-01-02T03:04:05.123+00:00'),
-            reason:
-                'takenAt must carry the SDK date-time string, got: $receivedBody',
-          );
-        } finally {
-          await server.close();
-        }
+        // The model part must travel as a JSON object keyed by the WIRE
+        // property names, never the snake_case codegen field names.
+        expect(
+          receivedBody,
+          contains('"isPrimary"'),
+          reason:
+              'model part must use the wire key isPrimary, got: $receivedBody',
+        );
+        expect(
+          receivedBody,
+          isNot(contains('is_primary')),
+          reason:
+              'model part must NOT use snake_case is_primary, got: $receivedBody',
+        );
+        expect(
+          receivedBody,
+          contains('"takenAt"'),
+          reason:
+              'model part must use the wire key takenAt, got: $receivedBody',
+        );
+        expect(
+          receivedBody,
+          isNot(contains('taken_at')),
+          reason:
+              'model part must NOT use snake_case taken_at, got: $receivedBody',
+        );
+        // The boolean keeps its JSON form and the date-time carries the
+        // SDK's canonical ISO-8601 string (millisecond precision, UTC).
+        expect(
+          receivedBody,
+          contains('"isPrimary":true'),
+          reason:
+              'isPrimary must serialize as a JSON boolean, got: $receivedBody',
+        );
+        expect(
+          receivedBody,
+          contains('2020-01-02T03:04:05.123+00:00'),
+          reason:
+              'takenAt must carry the SDK date-time string, got: $receivedBody',
+        );
       },
     );
 
@@ -4044,9 +3652,8 @@ void main() {
     );
 
     test('passes binary body as is', tags: ['operations014'], () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       List<int> receivedBytes = [];
-      server.listen((request) async {
+      final serverUrl = await mount((request) async {
         await for (final chunk in request) {
           receivedBytes.addAll(chunk);
         }
@@ -4057,18 +3664,11 @@ void main() {
           ..close();
       });
 
-      try {
-        final client = DefaultApiClient();
-        await client.sendRequest(
-          'POST',
-          'http://localhost:${server.port}/api/test',
-          {'Content-Type': 'application/octet-stream'},
-          Uint8List.fromList([0x01, 0x02, 0x03]),
-        );
-        expect(receivedBytes, equals([0x01, 0x02, 0x03]));
-      } finally {
-        await server.close();
-      }
+      final client = DefaultApiClient();
+      await client.sendRequest('POST', '$serverUrl/api/test', {
+        'Content-Type': 'application/octet-stream',
+      }, Uint8List.fromList([0x01, 0x02, 0x03]));
+      expect(receivedBytes, equals([0x01, 0x02, 0x03]));
     });
 
     test(
@@ -4077,8 +3677,7 @@ void main() {
       () async {
         List<int> receivedBytes = [];
         String? receivedType;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedType = request.headers.contentType?.mimeType;
           receivedBytes = await request.fold<List<int>>(
             <int>[],
@@ -4089,27 +3688,16 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://localhost:${server.port}/upload',
-            {'Content-Type': 'application/octet-stream'},
-            Uint8List.fromList([0x01, 0x02, 0x03]),
-          );
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/upload', {
+          'Content-Type': 'application/octet-stream',
+        }, Uint8List.fromList([0x01, 0x02, 0x03]));
 
-          expect(receivedType, equals('application/octet-stream'));
-          expect(receivedBytes, equals([0x01, 0x02, 0x03]));
-        } finally {
-          await server.close();
-        }
+        expect(receivedType, equals('application/octet-stream'));
+        expect(receivedBytes, equals([0x01, 0x02, 0x03]));
 
         String? capturedQuery;
-        final petServer = await HttpServer.bind(
-          InternetAddress.loopbackIPv4,
-          0,
-        );
-        petServer.listen((request) {
+        final petUrl = await mount((request) {
           capturedQuery = request.uri.query;
           request.response
             ..statusCode = 200
@@ -4118,26 +3706,20 @@ void main() {
             ..close();
         });
 
-        try {
-          final petApi = PetApi(
-            apiClient: DefaultApiClient(),
-            config: ConfigurationBuilder()
-                .baseUrl('http://localhost:${petServer.port}')
-                .build(),
-          );
+        final petApi = PetApi(
+          apiClient: DefaultApiClient(),
+          config: ConfigurationBuilder().baseUrl(petUrl).build(),
+        );
 
-          await petApi.getPetByNote(
-            const GetPetByNoteOptions(note: null, rank: 3),
-          );
+        await petApi.getPetByNote(
+          const GetPetByNoteOptions(note: null, rank: 3),
+        );
 
-          expect(
-            capturedQuery,
-            'note=&rank=3',
-            reason: 'a null note is sent as the key with an empty value',
-          );
-        } finally {
-          await petServer.close(force: true);
-        }
+        expect(
+          capturedQuery,
+          'note=&rank=3',
+          reason: 'a null note is sent as the key with an empty value',
+        );
       },
     );
 
@@ -4145,8 +3727,7 @@ void main() {
       'a text plain response is returned as raw text and never decoded even if it looks like base64',
       tags: ['operations161'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.contentType = ContentType.text
@@ -4154,18 +3735,14 @@ void main() {
             ..close();
         });
 
-        try {
-          final response = await DefaultApiClient().sendRequest(
-            'GET',
-            'http://localhost:${server.port}/text',
-            {},
-            null,
-          );
+        final response = await DefaultApiClient().sendRequest(
+          'GET',
+          '$serverUrl/text',
+          {},
+          null,
+        );
 
-          expect(response.body, equals('aGVsbG8='));
-        } finally {
-          await server.close();
-        }
+        expect(response.body, equals('aGVsbG8='));
       },
     );
 
@@ -4257,27 +3834,20 @@ void main() {
       'an operation with no return type returns nothing',
       tags: ['operations015'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final auth = _BaseApiAuth();
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            schemeAuthenticators: {'adminBasic': auth},
-          );
-          await expectLater(api.deletePet(1, null), completes);
-        } finally {
-          await server.close();
-        }
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final auth = _BaseApiAuth();
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          schemeAuthenticators: {'adminBasic': auth},
+        );
+        await expectLater(api.deletePet(1, null), completes);
       },
     );
 
@@ -4285,27 +3855,20 @@ void main() {
       'a void operation ignores a success body of any kind and returns no data',
       tags: ['misc209'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final auth = _BaseApiAuth();
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            schemeAuthenticators: {'adminBasic': auth},
-          );
-          await expectLater(api.deletePet(1, null), completes);
-        } finally {
-          await server.close();
-        }
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final auth = _BaseApiAuth();
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          schemeAuthenticators: {'adminBasic': auth},
+        );
+        await expectLater(api.deletePet(1, null), completes);
       },
     );
 
@@ -4313,9 +3876,8 @@ void main() {
       'an empty content type defaults to application json',
       tags: ['serializationwire007'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedContentType;
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedContentType = request.headers.contentType?.toString();
           request.response
             ..statusCode = 200
@@ -4324,27 +3886,21 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          /* addPet is a POST with a JSON body — the HeaderSelector
-         * defaults the empty contentType parameter to
-         * application/json and DefaultApiClient retains it because
-         * a body is present. GET endpoints can't exercise this
-         * because the client strips Content-Type when body is null
-         * (see RFC 7231 §3.1.1.5). */
-          await api.addPet(
-            Pet(name: 'Fido', photoUrls: <String>{}),
-            const AddPetOptions(),
-          );
-          expect(receivedContentType, isNotNull);
-          expect(receivedContentType, contains('application/json'));
-        } finally {
-          await server.close();
-        }
+        /* addPet is a POST with a JSON body — the HeaderSelector
+       * defaults the empty contentType parameter to
+       * application/json and DefaultApiClient retains it because
+       * a body is present. GET endpoints can't exercise this
+       * because the client strips Content-Type when body is null
+       * (see RFC 7231 §3.1.1.5). */
+        await api.addPet(
+          Pet(name: 'Fido', photoUrls: <String>{}),
+          const AddPetOptions(),
+        );
+        expect(receivedContentType, isNotNull);
+        expect(receivedContentType, contains('application/json'));
       },
     );
 
@@ -4352,9 +3908,8 @@ void main() {
       'a text body sent with no declared content type goes out as JSON with no parameters',
       tags: ['misc202'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedContentType;
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedContentType = request.headers.contentType?.toString();
           request.response
             ..statusCode = 200
@@ -4363,27 +3918,21 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          /* addPet is a POST with a JSON body — the HeaderSelector
-         * defaults the empty contentType parameter to
-         * application/json and DefaultApiClient retains it because
-         * a body is present. GET endpoints can't exercise this
-         * because the client strips Content-Type when body is null
-         * (see RFC 7231 §3.1.1.5). */
-          await api.addPet(
-            Pet(name: 'Fido', photoUrls: <String>{}),
-            const AddPetOptions(),
-          );
-          expect(receivedContentType, isNotNull);
-          expect(receivedContentType, contains('application/json'));
-        } finally {
-          await server.close();
-        }
+        /* addPet is a POST with a JSON body — the HeaderSelector
+       * defaults the empty contentType parameter to
+       * application/json and DefaultApiClient retains it because
+       * a body is present. GET endpoints can't exercise this
+       * because the client strips Content-Type when body is null
+       * (see RFC 7231 §3.1.1.5). */
+        await api.addPet(
+          Pet(name: 'Fido', photoUrls: <String>{}),
+          const AddPetOptions(),
+        );
+        expect(receivedContentType, isNotNull);
+        expect(receivedContentType, contains('application/json'));
       },
     );
 
@@ -4457,8 +4006,7 @@ void main() {
           0x1a,
           0x0a,
         ]);
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           // The server returns the RAW binary bytes; the transport is the
           // layer responsible for base64-encoding a non-text body into
           // `resp.body` (see DefaultApiClient._handleResponse). Writing the
@@ -4472,21 +4020,17 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/api/test',
-            {},
-            null,
-          );
-          expect(resp.body, isNotEmpty);
-          // The body is the base64-encoded form of the binary data
-          final decoded = base64.decode(resp.body);
-          expect(decoded, equals(binaryData));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/api/test',
+          {},
+          null,
+        );
+        expect(resp.body, isNotEmpty);
+        // The body is the base64-encoded form of the binary data
+        final decoded = base64.decode(resp.body);
+        expect(decoded, equals(binaryData));
       },
     );
 
@@ -4508,8 +4052,7 @@ void main() {
           0x00,
           0x0d,
         ]);
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           // Raw image bytes on the wire; the transport base64-encodes the
           // non-text body into `resp.body`, which the test then decodes once.
           request.response
@@ -4519,20 +4062,16 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/api/img',
-            {},
-            null,
-          );
-          expect(resp.body, isNotEmpty);
-          final decoded = base64.decode(resp.body);
-          expect(decoded, equals(binaryData));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/api/img',
+          {},
+          null,
+        );
+        expect(resp.body, isNotEmpty);
+        final decoded = base64.decode(resp.body);
+        expect(decoded, equals(binaryData));
       },
     );
 
@@ -4597,8 +4136,7 @@ void main() {
       'octet stream binary response roundtrips exactly via base64 decode',
       tags: ['serializationwire017'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.contentType = ContentType.json
@@ -4606,17 +4144,11 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          final bytes = await api.getPetAvatarThumbnail(1, null);
-          expect(bytes, equals(utf8.encode('test-image')));
-        } finally {
-          await server.close();
-        }
+        final bytes = await api.getPetAvatarThumbnail(1, null);
+        expect(bytes, equals(utf8.encode('test-image')));
       },
     );
 
@@ -4624,8 +4156,7 @@ void main() {
       'an application json response is parsed to an object',
       tags: ['serializationwire003'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.contentType = ContentType.json
@@ -4633,20 +4164,16 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/api/test',
-            {},
-            null,
-          );
-          expect(resp.statusCode, equals(200));
-          final parsed = jsonDecode(resp.body) as Map<String, dynamic>;
-          expect(parsed['id'], equals(42));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/api/test',
+          {},
+          null,
+        );
+        expect(resp.statusCode, equals(200));
+        final parsed = jsonDecode(resp.body) as Map<String, dynamic>;
+        expect(parsed['id'], equals(42));
       },
     );
 
@@ -4654,8 +4181,7 @@ void main() {
       'a text plain response returns a string',
       tags: ['operations017'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.contentType = ContentType.text
@@ -4663,18 +4189,14 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/api/test',
-            {},
-            null,
-          );
-          expect(resp.body, equals('hello world'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/api/test',
+          {},
+          null,
+        );
+        expect(resp.body, equals('hello world'));
       },
     );
 
@@ -4682,26 +4204,21 @@ void main() {
       'an empty response body yields a null result',
       tags: ['operations010'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('content-type', 'application/octet-stream')
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/api/test',
-            {},
-            null,
-          );
-          expect(resp.body, isEmpty);
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/api/test',
+          {},
+          null,
+        );
+        expect(resp.body, isEmpty);
       },
     );
 
@@ -4711,8 +4228,7 @@ void main() {
       'a response body with a declared ISO-8859-1 charset is decoded to UTF-8 text',
       tags: ['serializationwire032'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           /* The parameter is found by its exact name, with optional spaces around the equals sign. */
           final spaced = request.uri.path == '/spaced';
           final lookalike = request.uri.path == '/lookalike';
@@ -4730,30 +4246,26 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/api/test',
+          {},
+          null,
+        );
+        expect(
+          resp.body,
+          equals('é'),
+          reason: 'byte 0xE9 under ISO-8859-1 should decode to é (U+00E9)',
+        );
+        for (final path in ['/spaced', '/lookalike']) {
+          final other = await client.sendRequest(
             'GET',
-            'http://localhost:${server.port}/api/test',
+            '$serverUrl$path',
             {},
             null,
           );
-          expect(
-            resp.body,
-            equals('é'),
-            reason: 'byte 0xE9 under ISO-8859-1 should decode to é (U+00E9)',
-          );
-          for (final path in ['/spaced', '/lookalike']) {
-            final other = await client.sendRequest(
-              'GET',
-              'http://localhost:${server.port}$path',
-              {},
-              null,
-            );
-            expect(other.body, equals('é'), reason: path);
-          }
-        } finally {
-          await server.close();
+          expect(other.body, equals('é'), reason: path);
         }
       },
     );
@@ -4762,8 +4274,7 @@ void main() {
       'a response body with bytes invalid in its charset decodes each bad byte to the replacement character',
       tags: ['misc095'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('content-type', 'text/plain; charset=utf-8')
@@ -4771,18 +4282,14 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/api/test',
-            {},
-            null,
-          );
-          expect(resp.body, equals('a\uFFFDb\uFFFD'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/api/test',
+          {},
+          null,
+        );
+        expect(resp.body, equals('a\uFFFDb\uFFFD'));
       },
     );
 
@@ -4790,8 +4297,7 @@ void main() {
       'a response body with no declared charset is decoded as UTF-8',
       tags: ['serializationwire034'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set('content-type', 'text/plain')
@@ -4799,18 +4305,14 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/api/test',
-            {},
-            null,
-          );
-          expect(resp.body, equals('café'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/api/test',
+          {},
+          null,
+        );
+        expect(resp.body, equals('café'));
       },
     );
 
@@ -4818,8 +4320,7 @@ void main() {
       'an unknown charset in a response falls back to UTF-8 without raising an error',
       tags: ['langdart014'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..headers.set(
@@ -4830,22 +4331,18 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          final resp = await client.sendRequest(
-            'GET',
-            'http://localhost:${server.port}/api/test',
-            {},
-            null,
-          );
-          expect(
-            resp.body,
-            equals('hello'),
-            reason: 'unknown charset must fall back to UTF-8, not throw',
-          );
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        final resp = await client.sendRequest(
+          'GET',
+          '$serverUrl/api/test',
+          {},
+          null,
+        );
+        expect(
+          resp.body,
+          equals('hello'),
+          reason: 'unknown charset must fall back to UTF-8, not throw',
+        );
       },
     );
 
@@ -4855,9 +4352,8 @@ void main() {
       'a POST with a null body sends no Content-Type header',
       tags: ['operations013'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         Map<String, String> receivedHeaders = {};
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.headers.forEach((name, values) {
             receivedHeaders[name.toLowerCase()] = values.first;
           });
@@ -4868,22 +4364,13 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://localhost:${server.port}/api/test',
-            {},
-            null,
-          );
-          expect(
-            receivedHeaders.containsKey('content-type'),
-            isFalse,
-            reason: 'Content-Type must NOT be sent when body is null',
-          );
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/api/test', {}, null);
+        expect(
+          receivedHeaders.containsKey('content-type'),
+          isFalse,
+          reason: 'Content-Type must NOT be sent when body is null',
+        );
       },
     );
 
@@ -4891,9 +4378,8 @@ void main() {
       'empty string body includes content type',
       tags: ['operations011'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedContentType;
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedContentType = request.headers.value('content-type');
           request.response
             ..statusCode = 200
@@ -4902,22 +4388,15 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://localhost:${server.port}/api/test',
-            {'Content-Type': 'application/json'},
-            utf8.encode(''),
-          );
-          expect(
-            receivedContentType,
-            isNotNull,
-            reason: 'Content-Type must be sent when body is an empty string',
-          );
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/api/test', {
+          'Content-Type': 'application/json',
+        }, utf8.encode(''));
+        expect(
+          receivedContentType,
+          isNotNull,
+          reason: 'Content-Type must be sent when body is an empty string',
+        );
       },
     );
 
@@ -4925,9 +4404,8 @@ void main() {
       'empty json object body includes content type',
       tags: ['serializationwire008'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedContentType;
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedContentType = request.headers.value('content-type');
           request.response
             ..statusCode = 200
@@ -4936,23 +4414,16 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient();
-          await client.sendRequest(
-            'POST',
-            'http://localhost:${server.port}/api/test',
-            {'Content-Type': 'application/json'},
-            utf8.encode('{}'),
-          );
-          expect(
-            receivedContentType,
-            isNotNull,
-            reason: 'Content-Type must be sent when body is {}',
-          );
-          expect(receivedContentType, contains('application/json'));
-        } finally {
-          await server.close();
-        }
+        final client = DefaultApiClient();
+        await client.sendRequest('POST', '$serverUrl/api/test', {
+          'Content-Type': 'application/json',
+        }, utf8.encode('{}'));
+        expect(
+          receivedContentType,
+          isNotNull,
+          reason: 'Content-Type must be sent when body is {}',
+        );
+        expect(receivedContentType, contains('application/json'));
       },
     );
 
@@ -4961,8 +4432,7 @@ void main() {
       tags: ['operations003'],
       () async {
         Uri? capturedUri;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUri = request.uri;
           request.response
             ..statusCode = 200
@@ -4971,17 +4441,11 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.findPetsByStatus(FindPetsByStatusOptions(status: ''));
-          expect(capturedUri!.queryParametersAll['status'], equals(['']));
-        } finally {
-          await server.close();
-        }
+        await api.findPetsByStatus(FindPetsByStatusOptions(status: ''));
+        expect(capturedUri!.queryParametersAll['status'], equals(['']));
       },
     );
 
@@ -4990,8 +4454,7 @@ void main() {
       tags: ['operations040'],
       () async {
         Uri? capturedUri;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUri = request.uri;
           request.response
             ..statusCode = 200
@@ -5000,17 +4463,11 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.findPetsByStatus(FindPetsByStatusOptions(status: ''));
-          expect(capturedUri!.query, equals('status='));
-        } finally {
-          await server.close();
-        }
+        await api.findPetsByStatus(FindPetsByStatusOptions(status: ''));
+        expect(capturedUri!.query, equals('status='));
       },
     );
 
@@ -5019,8 +4476,7 @@ void main() {
       tags: ['operations041'],
       () async {
         Uri? capturedUri;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUri = request.uri;
           request.response
             ..statusCode = 200
@@ -5029,17 +4485,11 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.findPetsByStatus(const FindPetsByStatusOptions());
-          expect(capturedUri!.queryParameters.containsKey('status'), isFalse);
-        } finally {
-          await server.close();
-        }
+        await api.findPetsByStatus(const FindPetsByStatusOptions());
+        expect(capturedUri!.queryParameters.containsKey('status'), isFalse);
       },
     );
 
@@ -5048,8 +4498,7 @@ void main() {
       tags: ['operations008'],
       () async {
         String? accept;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           accept = request.headers.value('accept');
           request.response
             ..statusCode = 200
@@ -5058,18 +4507,14 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .defaultHeader('Accept', 'application/xml')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder()
+            .baseUrl(serverUrl)
+            .defaultHeader('Accept', 'application/xml')
+            .build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.getPetById(1, null, null);
-          expect(accept, equals('application/xml'));
-        } finally {
-          await server.close();
-        }
+        await api.getPetById(1, null, null);
+        expect(accept, equals('application/xml'));
       },
     );
 
@@ -5077,24 +4522,17 @@ void main() {
       'the raw body is a string and never null even for an empty body',
       tags: ['operations006'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           request.response
             ..statusCode = 200
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-          final result = await api.deleteOrderWithHttpInfo(1, null);
-          expect(result.rawBody, equals(''));
-        } finally {
-          await server.close();
-        }
+        final result = await api.deleteOrderWithHttpInfo(1, null);
+        expect(result.rawBody, equals(''));
       },
     );
   });
@@ -5385,8 +4823,7 @@ void main() {
       tags: ['operations043'],
       () async {
         String? capturedPath;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedPath = request.uri.path;
           request.response
             ..statusCode = 200
@@ -5395,18 +4832,12 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.findPetsBornOn(DateTime.utc(2024, 1, 1), null);
+        await api.findPetsBornOn(DateTime.utc(2024, 1, 1), null);
 
-          expect(capturedPath, equals('/pet/born-on/2024-01-01'));
-        } finally {
-          await server.close();
-        }
+        expect(capturedPath, equals('/pet/born-on/2024-01-01'));
       },
     );
 
@@ -5417,8 +4848,7 @@ void main() {
         String? capturedPath;
         String? capturedQuery;
         String? capturedHeader;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedPath = request.uri.path;
           capturedQuery = request.uri.query;
           capturedHeader = request.headers.value('preferred-swatch');
@@ -5429,27 +4859,21 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-          final result = await api.getBySwatch(
-            Swatch.red,
-            GetBySwatchOptions(
-              querySwatch: Swatch.green,
-              preferredSwatch: Swatch.blue,
-            ),
-          );
+        final result = await api.getBySwatch(
+          Swatch.red,
+          GetBySwatchOptions(
+            querySwatch: Swatch.green,
+            preferredSwatch: Swatch.blue,
+          ),
+        );
 
-          expect(result.name, equals('sample'));
-          expect(capturedPath, equals('/store/by-swatch/red'));
-          expect(capturedQuery, equals('querySwatch=green'));
-          expect(capturedHeader, equals('blue'));
-        } finally {
-          await server.close();
-        }
+        expect(result.name, equals('sample'));
+        expect(capturedPath, equals('/store/by-swatch/red'));
+        expect(capturedQuery, equals('querySwatch=green'));
+        expect(capturedHeader, equals('blue'));
       },
     );
   });
@@ -5905,28 +5329,20 @@ void main() {
       tags: ['retries028'],
       () async {
         var requests = 0;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           requests++;
           request.response
             ..statusCode = 503
             ..close();
         });
 
-        try {
-          final api = _ClosingApi(
-            DefaultApiClient(),
-            'http://localhost:${server.port}',
-          );
+        final api = _ClosingApi(DefaultApiClient(), serverUrl);
 
-          await expectLater(
-            api.invokeApi(method: 'GET', path: '/x'),
-            throwsA(isA<StateError>()),
-          );
-          expect(requests, equals(1));
-        } finally {
-          await server.close(force: true);
-        }
+        await expectLater(
+          api.invokeApi(method: 'GET', path: '/x'),
+          throwsA(isA<StateError>()),
+        );
+        expect(requests, equals(1));
       },
     );
 
@@ -6752,31 +6168,24 @@ void main() {
       tags: ['retries049'],
       () async {
         var requests = 0;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           requests++;
           request.response
             ..statusCode = 503
             ..close();
         });
 
-        try {
-          final api = BaseApi(
-            apiClient: DefaultApiClient(
-              transportOptions: TransportOptionsBuilder().maxRetries(2).build(),
-            ),
-            config: ConfigurationBuilder()
-                .baseUrl('http://127.0.0.1:${server.port}')
-                .build(),
-          );
-          await expectLater(
-            api.invokeApi(method: 'GET', path: '/x'),
-            throwsA(isA<ServerException>()),
-          );
-          expect(requests, equals(3));
-        } finally {
-          await server.close();
-        }
+        final api = BaseApi(
+          apiClient: DefaultApiClient(
+            transportOptions: TransportOptionsBuilder().maxRetries(2).build(),
+          ),
+          config: ConfigurationBuilder().baseUrl(serverUrl).build(),
+        );
+        await expectLater(
+          api.invokeApi(method: 'GET', path: '/x'),
+          throwsA(isA<ServerException>()),
+        );
+        expect(requests, equals(3));
       },
     );
 
@@ -6785,8 +6194,7 @@ void main() {
       tags: ['retries050'],
       () async {
         var requests = 0;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           requests++;
           if (requests == 1) {
             request.response
@@ -6805,20 +6213,14 @@ void main() {
             ..close();
         });
 
-        try {
-          final api = BaseApi(
-            apiClient: DefaultApiClient(),
-            config: ConfigurationBuilder()
-                .baseUrl('http://127.0.0.1:${server.port}')
-                .build(),
-          );
-          final response = await api.invokeApi(method: 'GET', path: '/x');
+        final api = BaseApi(
+          apiClient: DefaultApiClient(),
+          config: ConfigurationBuilder().baseUrl(serverUrl).build(),
+        );
+        final response = await api.invokeApi(method: 'GET', path: '/x');
 
-          expect(requests, equals(2));
-          expect(response.statusCode, equals(200));
-        } finally {
-          await server.close();
-        }
+        expect(requests, equals(2));
+        expect(response.statusCode, equals(200));
       },
     );
 
@@ -6827,8 +6229,7 @@ void main() {
       tags: ['retries048'],
       () async {
         var requests = 0;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           requests++;
           request.response
             ..statusCode = requests == 1 ? 503 : 200
@@ -6836,21 +6237,15 @@ void main() {
             ..write('{}')
             ..close();
         });
-        try {
-          final api = BaseApi(
-            apiClient: DefaultApiClient(),
-            config: ConfigurationBuilder()
-                .baseUrl('http://localhost:${server.port}')
-                .build(),
-          );
+        final api = BaseApi(
+          apiClient: DefaultApiClient(),
+          config: ConfigurationBuilder().baseUrl(serverUrl).build(),
+        );
 
-          final response = await api.invokeApi(method: 'GET', path: '/x');
+        final response = await api.invokeApi(method: 'GET', path: '/x');
 
-          expect(response.statusCode, equals(200));
-          expect(requests, equals(2));
-        } finally {
-          await server.close();
-        }
+        expect(response.statusCode, equals(200));
+        expect(requests, equals(2));
       },
     );
 
@@ -6859,33 +6254,26 @@ void main() {
       tags: ['retries047'],
       () async {
         var requests = 0;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           requests++;
           request.response
             ..statusCode = 503
             ..write('{}')
             ..close();
         });
-        try {
-          final api = BaseApi(
-            apiClient: DefaultApiClient(
-              transportOptions: TransportOptions.builder().timeout(200).build(),
-            ),
-            config: ConfigurationBuilder()
-                .baseUrl('http://localhost:${server.port}')
-                .build(),
-          );
+        final api = BaseApi(
+          apiClient: DefaultApiClient(
+            transportOptions: TransportOptions.builder().timeout(200).build(),
+          ),
+          config: ConfigurationBuilder().baseUrl(serverUrl).build(),
+        );
 
-          await expectLater(
-            api.invokeApi(method: 'GET', path: '/x'),
-            throwsA(isA<ServerException>()),
-          );
+        await expectLater(
+          api.invokeApi(method: 'GET', path: '/x'),
+          throwsA(isA<ServerException>()),
+        );
 
-          expect(requests, equals(1));
-        } finally {
-          await server.close();
-        }
+        expect(requests, equals(1));
       },
     );
 
@@ -7227,8 +6615,7 @@ void main() {
       tags: ['misc061'],
       () async {
         final sent = <String, String>{};
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           if (request.uri.path == '/token') {
             request.response.write('fetched-061');
           } else {
@@ -7239,15 +6626,10 @@ void main() {
           await request.response.close();
         });
         final transport = DefaultApiClient();
-        final auth = _FetchingAuth(
-          transport,
-          'http://127.0.0.1:${server.port}/token',
-        );
+        final auth = _FetchingAuth(transport, '$serverUrl/token');
         final api = BaseApi(
           apiClient: transport,
-          config: ConfigurationBuilder()
-              .baseUrl('http://127.0.0.1:${server.port}')
-              .build(),
+          config: ConfigurationBuilder().baseUrl(serverUrl).build(),
           authenticator: auth,
         );
         final cancellation = CancellationToken();
@@ -7265,7 +6647,6 @@ void main() {
           expect(sent['x-fetched'], equals('fetched-061'));
         } finally {
           transport.close();
-          await server.close(force: true);
         }
       },
     );
@@ -7310,11 +6691,7 @@ void main() {
         expect(client.sentHeaders.last.containsKey('X-Once'), isFalse);
 
         String? capturedQuery;
-        final petServer = await HttpServer.bind(
-          InternetAddress.loopbackIPv4,
-          0,
-        );
-        petServer.listen((request) {
+        final petUrl = await mount((request) {
           capturedQuery = request.uri.query;
           request.response
             ..statusCode = 200
@@ -7323,26 +6700,20 @@ void main() {
             ..close();
         });
 
-        try {
-          final petApi = PetApi(
-            apiClient: DefaultApiClient(),
-            config: ConfigurationBuilder()
-                .baseUrl('http://localhost:${petServer.port}')
-                .build(),
-          );
+        final petApi = PetApi(
+          apiClient: DefaultApiClient(),
+          config: ConfigurationBuilder().baseUrl(petUrl).build(),
+        );
 
-          await petApi.getPetByNote(
-            const GetPetByNoteOptions(note: null, rank: null),
-          );
+        await petApi.getPetByNote(
+          const GetPetByNoteOptions(note: null, rank: null),
+        );
 
-          expect(
-            capturedQuery,
-            'note=&rank=',
-            reason: 'every null is sent in declaration order',
-          );
-        } finally {
-          await petServer.close(force: true);
-        }
+        expect(
+          capturedQuery,
+          'note=&rank=',
+          reason: 'every null is sent in declaration order',
+        );
       },
     );
 
@@ -8370,9 +7741,8 @@ void main() {
       'an operation sends its query parameters in the order the specification declares them',
       tags: ['operations155'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUrl = request.uri.toString();
           request.response
             ..statusCode = 200
@@ -8381,39 +7751,33 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.getPetTag(
-            1,
-            'favorite',
-            GetPetTagOptions(
-              revision: '2',
-              filter: 'soft',
-              sizes: ['small'],
-              colors: ['red'],
-            ),
-          );
+        await api.getPetTag(
+          1,
+          'favorite',
+          GetPetTagOptions(
+            revision: '2',
+            filter: 'soft',
+            sizes: ['small'],
+            colors: ['red'],
+          ),
+        );
 
-          final keys = ['colors=', 'sizes=', 'filter=', 'revision='];
-          final positions = keys.map((k) => capturedUrl.indexOf(k)).toList();
-          expect(
-            positions,
-            everyElement(greaterThanOrEqualTo(0)),
-            reason: 'expected every query key in $capturedUrl',
-          );
-          final sorted = List<int>.of(positions)..sort();
-          expect(
-            positions,
-            equals(sorted),
-            reason: 'query keys out of declared order in $capturedUrl',
-          );
-        } finally {
-          await server.close();
-        }
+        final keys = ['colors=', 'sizes=', 'filter=', 'revision='];
+        final positions = keys.map((k) => capturedUrl.indexOf(k)).toList();
+        expect(
+          positions,
+          everyElement(greaterThanOrEqualTo(0)),
+          reason: 'expected every query key in $capturedUrl',
+        );
+        final sorted = List<int>.of(positions)..sort();
+        expect(
+          positions,
+          equals(sorted),
+          reason: 'query keys out of declared order in $capturedUrl',
+        );
       },
     );
 
@@ -8421,9 +7785,8 @@ void main() {
       'an operation sends its form encoded body fields in the order the specification declares them',
       tags: ['operations156'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = await utf8.decoder.bind(request).join();
           request.response
             ..statusCode = 200
@@ -8432,30 +7795,24 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.setPetPreferences(
-            1,
-            const SetPetPreferencesOptions(
-              note: 'quiet',
-              tags: ['red'],
-              nickname: 'Rex',
-            ),
-          );
+        await api.setPetPreferences(
+          1,
+          const SetPetPreferencesOptions(
+            note: 'quiet',
+            tags: ['red'],
+            nickname: 'Rex',
+          ),
+        );
 
-          final nickname = receivedBody.indexOf('nickname=');
-          final tags = receivedBody.indexOf('tags=');
-          final note = receivedBody.indexOf('note=');
-          expect(nickname, greaterThanOrEqualTo(0), reason: receivedBody);
-          expect(tags, greaterThan(nickname), reason: receivedBody);
-          expect(note, greaterThan(tags), reason: receivedBody);
-        } finally {
-          await server.close();
-        }
+        final nickname = receivedBody.indexOf('nickname=');
+        final tags = receivedBody.indexOf('tags=');
+        final note = receivedBody.indexOf('note=');
+        expect(nickname, greaterThanOrEqualTo(0), reason: receivedBody);
+        expect(tags, greaterThan(nickname), reason: receivedBody);
+        expect(note, greaterThan(tags), reason: receivedBody);
       },
     );
 
@@ -8478,9 +7835,8 @@ void main() {
       'when request ids are supplied each retry is sent with an identifier that differs from earlier ones',
       tags: ['retries044'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         final ids = <String?>[];
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           ids.add(request.headers.value('x-request-id'));
           request.response
             ..statusCode = ids.length < 3 ? 503 : 200
@@ -8489,28 +7845,22 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final transport = TransportOptionsBuilder()
-              .injectRequestId(true)
-              .build();
-          final api = PetApi(
-            apiClient: DefaultApiClient(transportOptions: transport),
-            config: config,
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final transport = TransportOptionsBuilder()
+            .injectRequestId(true)
+            .build();
+        final api = PetApi(
+          apiClient: DefaultApiClient(transportOptions: transport),
+          config: config,
+        );
 
-          await api.getPetTag(1, 'favorite', null);
-          expect(ids, hasLength(3));
-          expect(
-            ids.whereType<String>().toSet(),
-            hasLength(3),
-            reason: 'request ids repeated across retries: $ids',
-          );
-        } finally {
-          await server.close();
-        }
+        await api.getPetTag(1, 'favorite', null);
+        expect(ids, hasLength(3));
+        expect(
+          ids.whereType<String>().toSet(),
+          hasLength(3),
+          reason: 'request ids repeated across retries: $ids',
+        );
       },
     );
 
@@ -8518,9 +7868,8 @@ void main() {
       'a request id the caller sends stays the same on every retry',
       tags: ['retries060'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         final ids = <String?>[];
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           ids.add(request.headers.value('x-request-id'));
           request.response
             ..statusCode = ids.length < 3 ? 503 : 200
@@ -8529,27 +7878,21 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final transport = TransportOptionsBuilder()
-              .injectRequestId(true)
-              .build();
-          final api = PetApi(
-            apiClient: DefaultApiClient(transportOptions: transport),
-            config: config,
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final transport = TransportOptionsBuilder()
+            .injectRequestId(true)
+            .build();
+        final api = PetApi(
+          apiClient: DefaultApiClient(transportOptions: transport),
+          config: config,
+        );
 
-          await api.getPetTag(
-            1,
-            'favorite',
-            GetPetTagOptions(headers: {'X-Request-ID': 'mine'}),
-          );
-          expect(ids, equals(['mine', 'mine', 'mine']));
-        } finally {
-          await server.close();
-        }
+        await api.getPetTag(
+          1,
+          'favorite',
+          GetPetTagOptions(headers: {'X-Request-ID': 'mine'}),
+        );
+        expect(ids, equals(['mine', 'mine', 'mine']));
       },
     );
 
@@ -8599,8 +7942,7 @@ void main() {
       tags: ['retries062'],
       () async {
         final authorizations = <String?>[];
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           authorizations.add(request.headers.value('authorization'));
           request.response
             ..statusCode = authorizations.length == 1 ? 503 : 200
@@ -8608,21 +7950,17 @@ void main() {
             ..close();
         });
 
-        try {
-          final client = DefaultApiClient(
-            transportOptions: TransportOptionsBuilder().maxRetries(2).build(),
-          );
-          final api = _RecordingApi(
-            client,
-            authenticator: _TokenSequenceAuth(['t1', 't2']),
-            baseUrl: 'http://localhost:${server.port}',
-          );
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder().maxRetries(2).build(),
+        );
+        final api = _RecordingApi(
+          client,
+          authenticator: _TokenSequenceAuth(['t1', 't2']),
+          baseUrl: serverUrl,
+        );
 
-          await api.invokeApi(method: 'GET', path: '/items');
-          expect(authorizations, equals(['Bearer t1', 'Bearer t2']));
-        } finally {
-          await server.close();
-        }
+        await api.invokeApi(method: 'GET', path: '/items');
+        expect(authorizations, equals(['Bearer t1', 'Bearer t2']));
       },
     );
 
@@ -8630,8 +7968,7 @@ void main() {
       'a per call timeout is passed to the transport and never exceeded by the request deadline',
       tags: ['transport070'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           await Future<void>.delayed(const Duration(seconds: 3));
           try {
             request.response
@@ -8641,26 +7978,16 @@ void main() {
           } catch (_) {}
         });
 
-        try {
-          final client = DefaultApiClient(
-            transportOptions: TransportOptionsBuilder().timeout(60000).build(),
-          );
-          final watch = Stopwatch()..start();
-          await expectLater(
-            client.sendRequest(
-              'GET',
-              'http://localhost:${server.port}/slow',
-              {},
-              null,
-              timeout: 200,
-            ),
-            throwsA(isA<NetworkTimeoutException>()),
-          );
-          expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
-          client.close();
-        } finally {
-          await server.close(force: true);
-        }
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder().timeout(60000).build(),
+        );
+        final watch = Stopwatch()..start();
+        await expectLater(
+          client.sendRequest('GET', '$serverUrl/slow', {}, null, timeout: 200),
+          throwsA(isA<NetworkTimeoutException>()),
+        );
+        expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+        client.close();
       },
     );
 
@@ -8668,8 +7995,7 @@ void main() {
       'a single configured timeout applies to every timed phase of a request and the overall deadline',
       tags: ['transport071'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           await Future<void>.delayed(const Duration(seconds: 3));
           try {
             request.response
@@ -8679,25 +8005,16 @@ void main() {
           } catch (_) {}
         });
 
-        try {
-          final client = DefaultApiClient(
-            transportOptions: TransportOptionsBuilder().timeout(200).build(),
-          );
-          final watch = Stopwatch()..start();
-          await expectLater(
-            client.sendRequest(
-              'GET',
-              'http://localhost:${server.port}/slow',
-              {},
-              null,
-            ),
-            throwsA(isA<NetworkTimeoutException>()),
-          );
-          expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
-          client.close();
-        } finally {
-          await server.close(force: true);
-        }
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder().timeout(200).build(),
+        );
+        final watch = Stopwatch()..start();
+        await expectLater(
+          client.sendRequest('GET', '$serverUrl/slow', {}, null),
+          throwsA(isA<NetworkTimeoutException>()),
+        );
+        expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+        client.close();
       },
     );
 
@@ -8705,9 +8022,8 @@ void main() {
       'an operation accepts per call request options alongside its other arguments',
       tags: ['options054'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? seenHeader;
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           seenHeader = request.headers.value('x-call');
           request.response
             ..statusCode = 200
@@ -8716,27 +8032,21 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          final pet = await api.getPetTag(
-            1,
-            'favorite',
-            GetPetTagOptions(
-              timeout: 5000,
-              headers: {'X-Call': 'one'},
-              maxRetries: 0,
-            ),
-          );
+        final pet = await api.getPetTag(
+          1,
+          'favorite',
+          GetPetTagOptions(
+            timeout: 5000,
+            headers: {'X-Call': 'one'},
+            maxRetries: 0,
+          ),
+        );
 
-          expect(pet.name, equals('Fido'));
-          expect(seenHeader, equals('one'));
-        } finally {
-          await server.close();
-        }
+        expect(pet.name, equals('Fido'));
+        expect(seenHeader, equals('one'));
       },
     );
 
@@ -8744,9 +8054,8 @@ void main() {
       'a call made without per call options keeps the client timeout retry limit and headers',
       tags: ['options055'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? seenHeader;
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           seenHeader = request.headers.value('x-client');
           request.response
             ..statusCode = 200
@@ -8755,24 +8064,18 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final transport = TransportOptionsBuilder()
-              .defaultHeader('X-Client', 'base')
-              .build();
-          final api = PetApi(
-            apiClient: DefaultApiClient(transportOptions: transport),
-            config: config,
-          );
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final transport = TransportOptionsBuilder()
+            .defaultHeader('X-Client', 'base')
+            .build();
+        final api = PetApi(
+          apiClient: DefaultApiClient(transportOptions: transport),
+          config: config,
+        );
 
-          await api.getPetTag(1, 'favorite', null);
+        await api.getPetTag(1, 'favorite', null);
 
-          expect(seenHeader, equals('base'));
-        } finally {
-          await server.close();
-        }
+        expect(seenHeader, equals('base'));
       },
     );
 
@@ -8781,7 +8084,7 @@ void main() {
       tags: ['options056'],
       () async {
         final config = ConfigurationBuilder()
-            .baseUrl('http://127.0.0.1:1')
+            .baseUrl('http://api.invalid')
             .build();
         final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
@@ -8810,7 +8113,7 @@ void main() {
         expect(() => TransportOptionsBuilder().idleTimeout(-1), refused);
         final api = BaseApi(
           apiClient: DefaultApiClient(),
-          config: ConfigurationBuilder().baseUrl('http://127.0.0.1:1').build(),
+          config: ConfigurationBuilder().baseUrl('http://api.invalid').build(),
         );
         await expectLater(
           api.invokeApiForStream(method: 'GET', path: '/x', idleTimeout: -1),
@@ -8824,7 +8127,7 @@ void main() {
       tags: ['options057'],
       () async {
         final config = ConfigurationBuilder()
-            .baseUrl('http://127.0.0.1:1')
+            .baseUrl('http://api.invalid')
             .build();
         final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
@@ -8840,7 +8143,7 @@ void main() {
       tags: ['options070'],
       () async {
         final config = ConfigurationBuilder()
-            .baseUrl('http://127.0.0.1:1')
+            .baseUrl('http://api.invalid')
             .build();
         final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
@@ -8877,9 +8180,8 @@ void main() {
       'a request with no credential is sent with no Authorization header and is not refused',
       tags: ['auth021'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? seenAuthorization = 'unset';
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           seenAuthorization = request.headers.value('authorization');
           request.response
             ..statusCode = 200
@@ -8888,19 +8190,13 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          final pet = await api.getPetTag(1, 'favorite', null);
+        final pet = await api.getPetTag(1, 'favorite', null);
 
-          expect(pet.name, equals('Fido'));
-          expect(seenAuthorization, isNull);
-        } finally {
-          await server.close();
-        }
+        expect(pet.name, equals('Fido'));
+        expect(seenAuthorization, isNull);
       },
     );
 
@@ -8926,9 +8222,8 @@ void main() {
       'each API group of a client holds the default and scheme credentials it was built with',
       tags: ['misc072'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? receivedAuth;
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           receivedAuth = request.headers.value('authorization');
           request.response
             ..statusCode = 200
@@ -8937,28 +8232,22 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            authenticator: _BaseApiAuth(
-              headers: {'Authorization': 'Bearer default'},
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          authenticator: _BaseApiAuth(
+            headers: {'Authorization': 'Bearer default'},
+          ),
+          schemeAuthenticators: {
+            'adminBasic': _BaseApiAuth(
+              headers: {'Authorization': 'Bearer scheme'},
             ),
-            schemeAuthenticators: {
-              'adminBasic': _BaseApiAuth(
-                headers: {'Authorization': 'Bearer scheme'},
-              ),
-            },
-          );
+          },
+        );
 
-          await api.addPet(Pet(name: 'Fido', photoUrls: <String>{}), null);
-          expect(receivedAuth, equals('Bearer default'));
-        } finally {
-          await server.close();
-        }
+        await api.addPet(Pet(name: 'Fido', photoUrls: <String>{}), null);
+        expect(receivedAuth, equals('Bearer default'));
       },
     );
 
@@ -8966,9 +8255,8 @@ void main() {
       'a query parameter whose value is empty or unset produces no query entry at all',
       tags: ['serialization014'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUrl = request.uri.toString();
           request.response
             ..statusCode = 200
@@ -8977,28 +8265,22 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.getPetTag(1, 'favorite', GetPetTagOptions());
+        await api.getPetTag(1, 'favorite', GetPetTagOptions());
 
-          expect(capturedUrl, isNot(contains('colors')), reason: capturedUrl);
-          expect(capturedUrl, isNot(contains('sizes')), reason: capturedUrl);
-          expect(capturedUrl, isNot(contains('revision')), reason: capturedUrl);
+        expect(capturedUrl, isNot(contains('colors')), reason: capturedUrl);
+        expect(capturedUrl, isNot(contains('sizes')), reason: capturedUrl);
+        expect(capturedUrl, isNot(contains('revision')), reason: capturedUrl);
 
-          final wire = _CapturingApiClient();
-          await _RecordingApi(wire).invokeApi(
-            method: 'GET',
-            path: '/test/echo',
-            queryParams: {'unset': null, 'tags': <String>[], 'q': ''},
-          );
-          expect(wire.capturedUrl.toString(), endsWith('/test/echo?q='));
-        } finally {
-          await server.close();
-        }
+        final wire = _CapturingApiClient();
+        await _RecordingApi(wire).invokeApi(
+          method: 'GET',
+          path: '/test/echo',
+          queryParams: {'unset': null, 'tags': <String>[], 'q': ''},
+        );
+        expect(wire.capturedUrl.toString(), endsWith('/test/echo?q='));
       },
     );
 
@@ -9006,9 +8288,8 @@ void main() {
       'a body is sent with exactly the content type the caller declared with no charset added',
       tags: ['serialization010'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? contentType;
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           contentType = request.headers.value('content-type');
           await utf8.decoder.bind(request).join();
           request.response
@@ -9018,19 +8299,13 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.addPet(Pet(name: 'TestPet', photoUrls: <String>{}), null);
+        await api.addPet(Pet(name: 'TestPet', photoUrls: <String>{}), null);
 
-          expect(contentType, startsWith('application/json'));
-          expect(contentType, isNot(contains('charset')));
-        } finally {
-          await server.close();
-        }
+        expect(contentType, startsWith('application/json'));
+        expect(contentType, isNot(contains('charset')));
       },
     );
 
@@ -9038,9 +8313,8 @@ void main() {
       'the Accept header lists media types without quality weights',
       tags: ['headers032'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String? seenAccept;
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           seenAccept = request.headers.value('accept');
           request.response
             ..statusCode = 200
@@ -9049,19 +8323,13 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.getPetTag(1, 'favorite', null);
+        await api.getPetTag(1, 'favorite', null);
 
-          expect(seenAccept, isNotNull);
-          expect(seenAccept, isNot(contains('q=')), reason: seenAccept);
-        } finally {
-          await server.close();
-        }
+        expect(seenAccept, isNotNull);
+        expect(seenAccept, isNot(contains('q=')), reason: seenAccept);
       },
     );
 
@@ -9069,9 +8337,8 @@ void main() {
       'a multipart part with no filename is sent as application octet stream',
       tags: ['serialization058'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String receivedBody = '';
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           receivedBody = (await utf8.decoder.bind(request).join())
               .toLowerCase();
           request.response
@@ -9081,28 +8348,22 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.uploadPetDocument(
-            1,
-            UploadPetDocumentOptions(
-              file: BodySource.of([0x25, 0x50]),
-              documentType: 'vaccination_record',
-            ),
-          );
+        await api.uploadPetDocument(
+          1,
+          UploadPetDocumentOptions(
+            file: BodySource.of([0x25, 0x50]),
+            documentType: 'vaccination_record',
+          ),
+        );
 
-          expect(
-            receivedBody,
-            contains('content-type: application/octet-stream'),
-            reason: receivedBody,
-          );
-        } finally {
-          await server.close();
-        }
+        expect(
+          receivedBody,
+          contains('content-type: application/octet-stream'),
+          reason: receivedBody,
+        );
       },
     );
 
@@ -9110,9 +8371,8 @@ void main() {
       'a byte stream or raw binary value sent as a multipart part is a file part with exactly its bytes',
       tags: ['serialization059'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         List<int> received = const [];
-        server.listen((request) async {
+        final serverUrl = await mount((request) async {
           received = await request.fold<List<int>>(
             <int>[],
             (previous, chunk) => previous..addAll(chunk),
@@ -9124,25 +8384,19 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = PetApi(apiClient: DefaultApiClient(), config: config);
-          const payload = [0, 1, 2, 255];
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
+        const payload = [0, 1, 2, 255];
 
-          await api.uploadPetDocument(
-            1,
-            UploadPetDocumentOptions(
-              file: BodySource.of(payload),
-              documentType: 'vaccination_record',
-            ),
-          );
+        await api.uploadPetDocument(
+          1,
+          UploadPetDocumentOptions(
+            file: BodySource.of(payload),
+            documentType: 'vaccination_record',
+          ),
+        );
 
-          expect(latin1.decode(received), contains(latin1.decode(payload)));
-        } finally {
-          await server.close();
-        }
+        expect(latin1.decode(received), contains(latin1.decode(payload)));
       },
     );
 
@@ -9150,9 +8404,8 @@ void main() {
       'a content typed parameter is JSON encoded once then encoded by its location only as needed',
       tags: ['serialization008'],
       () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         String capturedUrl = '';
-        server.listen((request) {
+        final serverUrl = await mount((request) {
           capturedUrl = request.uri.toString();
           request.response
             ..statusCode = 200
@@ -9161,25 +8414,15 @@ void main() {
             ..close();
         });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+        final config = ConfigurationBuilder().baseUrl(serverUrl).build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.searchStore(
-            SearchStoreOptions(q: const PhotoMetadata(caption: 'hi')),
-          );
+        await api.searchStore(
+          SearchStoreOptions(q: const PhotoMetadata(caption: 'hi')),
+        );
 
-          expect(
-            capturedUrl,
-            contains('%7B%22caption%22'),
-            reason: capturedUrl,
-          );
-          expect(capturedUrl, isNot(contains('%257B')), reason: capturedUrl);
-        } finally {
-          await server.close();
-        }
+        expect(capturedUrl, contains('%7B%22caption%22'), reason: capturedUrl);
+        expect(capturedUrl, isNot(contains('%257B')), reason: capturedUrl);
       },
     );
   });
@@ -10251,6 +9494,23 @@ void main() {
         expect(client.sentHeaders, isEmpty);
         expect(hook.outcomes, hasLength(1));
         expect(identical(hook.outcomes.single.error, thrown), isTrue);
+      },
+    );
+
+    test(
+      'finish gets the size of the encoded request body in bytes',
+      tags: ['hooks029'],
+      () async {
+        final hook = _RecordingHook();
+
+        await _HookedApi(_ScriptedApiClient([_reply(200)]), hook).invokeApi(
+          method: 'POST',
+          path: '/x',
+          contentType: 'application/json',
+          body: <String, Object?>{'a': '\u00e9'},
+        );
+
+        expect(hook.outcomes.single.requestBodySize, equals(10));
       },
     );
 

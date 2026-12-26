@@ -278,7 +278,7 @@ public final class PhpOperationView {
             row.put("deserializedType", bytes ? "byte" : Objects.toString(row.get("returnType"), ""));
         }
         out.put("successMaps", OptionalBlock.when(!binary && flag("hasMultiple2xx")));
-        out.put("errorMaps", OptionalBlock.when(flag("hasErrorSchemaResponses")));
+        out.put("errorMaps", OptionalBlock.when(flag("hasErrorBuilders")));
     }
 
     /**

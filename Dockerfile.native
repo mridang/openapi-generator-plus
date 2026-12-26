@@ -26,6 +26,11 @@ COPY . .
 
 RUN /opt/gradle/bin/gradle --no-daemon nativeCompile -PnativeLinkage=${NATIVE_LINKAGE}
 
+# Only the binary, for the archive of a release: docker build --target binary --output <folder>
+FROM scratch AS binary
+
+COPY --from=builder /app/build/native/kaminoid /kaminoid
+
 FROM gcr.io/distroless/static-debian13 AS runtime-amd64
 
 FROM gcr.io/distroless/base-debian13 AS runtime-arm64

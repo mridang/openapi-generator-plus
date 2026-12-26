@@ -3,6 +3,7 @@
 {{>api_info}}
 
 require_relative '{{apiErrorParentFile}}'
+require_relative 'api_exception'
 
 module {{moduleName}}
   module Errors
@@ -13,7 +14,8 @@ module {{moduleName}}
     # +invalid_client+); +description+ and +uri+ are the optional
     # human-readable description and a URL to a page describing the error.
     # +raw_body+ preserves the original response payload for diagnostics
-    # when the body is not a well-formed OAuth2 error object.
+    # when the body is not a well-formed OAuth2 error object. The message is
+    # the server's own words, such as +description+, by the rule of ApiException.
     class OAuth2ServerException < {{apiErrorParent}}
       attr_reader :status_code, :code, :description, :uri, :raw_body
 
@@ -23,19 +25,7 @@ module {{moduleName}}
         @description = description
         @uri = uri
         @raw_body = raw_body
-        super(build_message)
-      end
-
-      private
-
-      def build_message
-        if @code.nil?
-          "Token request failed with status #{@status_code}: #{@raw_body}"
-        elsif @description
-          "Token request failed with status #{@status_code}: #{@code} -- #{@description}"
-        else
-          "Token request failed with status #{@status_code}: #{@code}"
-        end
+        super(ApiException.message_of(status_code, raw_body, description: description || code))
       end
     end
   end

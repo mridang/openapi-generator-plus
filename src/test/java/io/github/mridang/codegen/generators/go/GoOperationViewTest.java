@@ -72,7 +72,7 @@ class GoOperationViewTest {
     assertEquals(OFF, v.jsonLinesReturnLines());
     for (final String key : List.of("hasPagesMethod", "streamsBinary", "streamsSse", "streamsJsonLines",
         "hasScopeSummary", "hasOperationExamples", "hasExposedExtensions", "hasErrorResponses",
-        "hasErrorSchemaResponses", "hasMultiple2xx")) {
+        "hasErrorBuilders", "hasMultiple2xx")) {
       decisions.put(key, true);
     }
     op.isDeprecated = true;

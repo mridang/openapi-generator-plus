@@ -1158,6 +1158,19 @@ public abstract class BaseApi {
       this.attemptHeader = attemptHeader;
     }
 
+    /**
+     * The size of the encoded body before any compression, or null when there is none or it is
+     * streamed.
+     */
+    @Nullable
+    Long bodySize() {
+      final Object encoded = plainBody != null ? plainBody : body;
+      if (encoded instanceof String text) {
+        return (long) text.getBytes(StandardCharsets.UTF_8).length;
+      }
+      return encoded instanceof byte[] bytes ? (long) bytes.length : null;
+    }
+
     /** Gives up the compression: the plain body replaces the gzipped one in every later send. */
     String sendPlainBody() {
       String plain = java.util.Objects.requireNonNull(plainBody);
@@ -1192,7 +1205,10 @@ public abstract class BaseApi {
     } catch (RuntimeException | Error failure) {
       finishQuietly(
           observer,
-          outcomeOf(failure, Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos)));
+          outcomeOf(
+              failure,
+              Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos),
+              request.bodySize()));
       throw failure;
     }
     finishQuietly(
@@ -1201,7 +1217,8 @@ public abstract class BaseApi {
             result.statusCode(),
             result.headers(),
             null,
-            Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos)));
+            Duration.ofNanos(apiClient.clock().nanoTime() - observedFromNanos),
+            request.bodySize()));
     return result;
   }
 
@@ -1493,15 +1510,17 @@ public abstract class BaseApi {
   }
 
   /** The outcome of a call that ended with an error: the response it carries, if any. */
-  private static CallOutcome outcomeOf(Throwable failure, Duration duration) {
+  private static CallOutcome outcomeOf(
+      Throwable failure, Duration duration, @Nullable Long requestBodySize) {
     if (failure instanceof ApiException api) {
-      return new CallOutcome(api.getStatusCode(), api.getResponseHeaders(), failure, duration);
+      return new CallOutcome(
+          api.getStatusCode(), api.getResponseHeaders(), failure, duration, requestBodySize);
     }
     if (failure instanceof SerializationException decode) {
       return new CallOutcome(
-          decode.getStatusCode(), decode.getResponseHeaders(), failure, duration);
+          decode.getStatusCode(), decode.getResponseHeaders(), failure, duration, requestBodySize);
     }
-    return new CallOutcome(0, null, failure, duration);
+    return new CallOutcome(0, null, failure, duration, requestBodySize);
   }
 
   /** Finish an observer; an error it throws never replaces the result or the error of the call. */
@@ -2220,7 +2239,7 @@ public abstract class BaseApi {
   /**
    * Send the request, and when an OAuth2 or OpenID Connect authenticator was refused with {@code
    * 401}, drop its cached access token and send the request once more with the fresh authentication
-   * headers. A challenge callback is asked first (D1123), and a call is sent again once at most.
+   * headers. A challenge callback is asked first (D1124), and a call is sent again once at most.
    *
    * <p>A second {@code 401} is returned as is, so the caller sees the usual {@code
    * UnauthorizedException}. The request is not sent again when its body is single use, or a

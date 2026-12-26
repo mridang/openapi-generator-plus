@@ -3248,6 +3248,15 @@ test('finish is called when the request body cannot be encoded and nothing is se
     expect($hook->outcomes[0]->error)->toBeInstanceOf(SerializationException::class);
 })->group('hooks017');
 
+test('finish gets the size of the encoded request body in bytes', function (): void {
+    $hook = new RecordingCallHook();
+    $api = new TestableApi(new ScriptedApiClient(), new Configuration('http://localhost', [], $hook));
+
+    $api->callOperation('createThing', '/things', 'POST', '/things', body: ['a' => "\u{e9}"]);
+
+    expect($hook->outcomes[0]->requestBodySize)->toBe(10);
+})->group('hooks029');
+
 test('an error thrown by start reaches the caller unchanged with nothing sent', function (): void {
     $refusal = new \DomainException('refused by the hook');
     $hook = new RecordingCallHook(failOnStart: $refusal);

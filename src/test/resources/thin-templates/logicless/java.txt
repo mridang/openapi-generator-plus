@@ -93,6 +93,7 @@ template java/errors/UnprocessableEntityException.mustache
 template java/errors/UnsupportedMediaTypeException.mustache
 template java/event_stream.mustache
 template java/examples/Quickstart.mustache
+template java/gitattributes.mustache
 template java/gitignore.mustache
 template java/header_selector.mustache
 template java/json_lines_stream.mustache
@@ -255,6 +256,7 @@ loop cookieReads
 loop textListReads
 loop parsedListReads
 loop textReads
+loop generatedFilePatterns
 loop threeStateSections
 loop threeStates
 loop plains
@@ -403,6 +405,8 @@ loop javaFiles.constrainedParts
 loop partModels
 loop secretOverloads
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop idempotency.safeMethods
@@ -478,6 +482,7 @@ template java/api/api_stream_request_interface.mustache
 template java/api/api_streaming_response.mustache
 template java/api/api_streaming_response_interface.mustache
 template java/code_samples.mustache
+template java/logging_call_hook.mustache
 template java/reference.mustache
 template java/reference_call.mustache
 loop calls

@@ -96,7 +96,8 @@ If `devbox run` fails in your environment, set `JAVA_HOME` to the devbox JDK and
 - One language end to end: `./gradlew verify -Pgroups=<lang>` (`java`, `kotlin`, `csharp`, `php`, `python`, `ruby`, `node`, `dart`, `go`, `rust`, `swift`, `elixir`)
 - Everything: `./gradlew verify`. The integration specs run only here and in `integrationTest`, because they need Docker; `./gradlew build` and `./gradlew check` run the linters and the unit tests.
 - One class: `./gradlew test --tests <Class>` or `./gradlew integrationTest --tests <Spec>`. A `-D` option on the command line reaches the test JVM.
-- The browser build: `npm ci --prefix web`, then `./gradlew wasmSite wasmReference` with `GRAALVM_HOME` set, then `npm test` in `web`, which compares all twelve languages with the normal output in Chromium. Every path of an output file goes through `AbstractBetterCodegen.outputPath`, because the browser build has no disk.
+- The browser build: `./gradlew wasmTest`, which compares all twelve languages with the normal output in Chromium. Gradle downloads GraalVM on Linux x64; elsewhere `GRAALVM_HOME` names it. Every path of an output file goes through `AbstractBetterCodegen.outputPath`, because the browser build has no disk.
+- What a release publishes is built by Gradle tasks that `.releaserc.json` runs, so `release.yml` needs no step of its own for it. `./gradlew nativeDist` builds and tests the native image and the release archive with Docker alone, and `./gradlew wasmDist` tests and packs the npm package.
 - The native binary: `./gradlew nativeCompile` with `GRAALVM_HOME` set, then `etc/native-smoke.sh build/native/kaminoid`, which compares its output with the JVM. When `ReachabilityMetadataTest` names something missing, run `./gradlew refreshNativeMetadata`. See "The native command line" in `docs/how-it-works.md`.
 - Refactor loop (raw generator output must not change; formatter-written files are not compared). One baseline: from the current HEAD, run `SNAPSHOT_DIR=<baseline-root> etc/benchmarks/run.sh <spec> snapshot` for each spec. One self-check: the same run into a second directory, `<self-check-root>`, which must differ from the baseline root; `etc/benchmarks/snapshot-diff.sh <baseline-root> <self-check-root> <lang...>` must print no differences before the baseline is trusted. Then after each change, snapshot one language into a new directory with `SNAPSHOT_DIR=<new-root> LANGUAGES=<lang> etc/benchmarks/run.sh <spec> snapshot`, and run `etc/benchmarks/snapshot-diff.sh <baseline-root> <new-root> <lang>` (pass the languages explicitly), which must print no differences. A snapshot directory is never overwritten: use a new root each time. A crash in both trees with the same error is reported and not a difference; exit 2 means nothing was compared. `etc/benchmarks/snapshot-diff.test.sh` runs in `etc/ci-local.sh check`. See `etc/benchmarks/README.md`.
 
@@ -120,6 +121,20 @@ The error contract, the test layout, the linting rules, the guardrails that bit 
 - Do not add test files: extend the test templates that exist, and make a fix visible to the petstore tests of all twelve languages.
 - No generated file may disable a whole tool or rule set; a rule that cannot be met is named in the shipped config with a one-line reason.
 - A difference between two languages is a defect until a named language feature forces it; the forced ones are listed there so that nobody aligns them away.
+
+## Dependencies of the generated clients
+
+The goal is a client with the fewest dependencies possible, so that nobody has to manage them after the client is generated. These are the owner's rules.
+
+- Each SDK is one package and one module. Do not split a client into extra modules or packages to make a dependency optional. Do not split the test or tool requirements into another module.
+- Make a feature optional with the mechanism of the language, inside that one package: an optional dependency in Java, an extra in Python, a rescued require in Ruby, `suggest` in PHP, an optional peer dependency in Node, a Cargo feature in Rust, an optional dependency in Elixir, and in Go a separate package of the same module that the user imports.
+- Compression codecs such as brotli and zstd, and OpenTelemetry, are optional in every language.
+- If a language uses a library, the other languages use the same library or have a reason that is written down. If the code that a library replaces is small and simple, write it inline and drop the library.
+- Do not ship a test, build or documentation tool to consumers. Test-only packages stay in the test scope, and the documentation plugin stays out of the runtime manifest.
+- Use the BOM of a library family when one is published, such as `jackson-bom`. Declare each artifact that the code imports directly.
+- Use the current major version of a library when it exists and the tests pass. A new major version that adds a dependency is still allowed, but the issue says so.
+- Tests are identical across all SDKs. Do not use a faker library. Use the same hard-coded sample values in every language.
+- Every dependency has a reason that can be checked in the code. Remove a dependency that nothing imports.
 
 ## The client SDKs
 

@@ -35,6 +35,9 @@ import javax.annotation.Nullable;
  */
 final class RustWorkspaceLayout {
 
+    /** The pattern of the model files of a split SDK, relative to its root. */
+    static final String MODEL_CRATE_SOURCES = "crates/models_*/src/**";
+
     /** A character a module path cannot hold. */
     private static final Pattern NOT_A_PATH_CHARACTER = Pattern.compile("[^a-z_0-9:]");
 

@@ -27,10 +27,12 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedErrors;
+import io.github.mridang.codegen.generators.operation.ErrorMessages;
 import io.github.mridang.codegen.generators.operation.ErrorResponses;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.files.GenerationThreads;
 import io.github.mridang.codegen.generators.files.LineLengthGuard;
+import io.github.mridang.codegen.generators.files.LinguistPatterns;
 import io.github.mridang.codegen.generators.files.PackageOptions;
 import io.github.mridang.codegen.generators.files.ProjectMetadata;
 import io.github.mridang.codegen.generators.files.RequestControls;
@@ -148,6 +150,7 @@ import io.github.mridang.codegen.generators.files.BlankLines;
 import io.github.mridang.codegen.generators.files.PendingFiles;
 import io.github.mridang.codegen.generators.files.SharedData;
 import io.github.mridang.codegen.generators.files.DecodePathSyntax;
+import io.github.mridang.codegen.generators.files.CallLogFields;
 import io.github.mridang.codegen.generators.files.IdempotencyRules;
 import io.github.mridang.codegen.generators.files.TransportDefaults;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
@@ -885,6 +888,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("secretPlaceholder", SensitiveValues.PLACEHOLDER);
         additionalProperties.put("sensitiveHeaderNames", SensitiveValues.headerNameRows());
         additionalProperties.put("sensitiveHeaderWords", SensitiveValues.headerWordRows());
+        additionalProperties.putAll(ErrorMessages.templateValues());
         additionalProperties.put("fileMediaTypes", FileMediaTypes.rows());
         additionalProperties.put(UndocumentedRequests.KEY, UndocumentedRequests.templateValues());
         dropNameCaches();
@@ -923,6 +927,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put(IdempotencyRules.KEY, new IdempotencyRules());
         additionalProperties.put(RequestControls.KEY, new RequestControls());
         additionalProperties.put(ChallengeRules.KEY, new ChallengeRules());
+        additionalProperties.put(CallLogFields.KEY, new CallLogFields());
         additionalProperties.put(DecodePathSyntax.KEY, new DecodePathSyntax());
         additionalProperties.put("hasUnitTests", emitUnitTests());
         additionalProperties.put("emitUnitTests", emitUnitTests());
@@ -1007,8 +1012,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // No files by default.
     }
 
+    /**
+     * The patterns {@code .gitattributes} marks as generated: everything in the API folder and everything
+     * in the model folder. A language whose layout puts such files elsewhere too overrides this.
+     *
+     * @return the patterns, relative to the root of the SDK
+     */
+    protected List<String> generatedFilePatterns() {
+        return List.of(
+                LinguistPatterns.everythingIn(outputFolder, apiFileFolder()),
+                LinguistPatterns.everythingIn(outputFolder, modelFileFolder()));
+    }
+
     /** Registers the planned files, now that the options and the security schemes are known. */
     private void registerPlannedFiles() {
+        additionalProperties.put("generatedFilePatterns", generatedFilePatterns());
         planAuthFiles();
         if (writesCodeSamples()) {
             filePlan.add("code_samples.mustache", "", "code-samples.overlay.yaml");
@@ -1779,7 +1797,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Declares the files of the challenge callback (D1123), which every SDK has whatever schemes its
+     * Declares the files of the challenge callback (D1124), which every SDK has whatever schemes its
      * document declares. A language that needs a file of its own for the callback type adds it here.
      */
     protected void planChallengeFiles() {
@@ -6511,6 +6529,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * How the language writes a text that an error may take its message from (D1120): the description
+     * of a declared response, or the name of the property that holds the message.
+     *
+     * @param text the text, or null when the document has none
+     * @return the literal, or the language's word for no text
+     */
+    protected String errorTextLiteral(@Nullable String text) {
+        return text == null ? modelDescriptor().nullLiteral() : modelDescriptor().stringLiteral(text);
+    }
+
+    /**
      * Exposes the error responses an operation declares on its decorator map and refreshes the
      * spec-level {@code errorSchemas} list, which covers the operations seen so far. The error
      * type files are written from that list once every operation has been seen, in
@@ -6522,12 +6551,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             decidedErrors = new DecidedErrors(
                     stem -> codeNames().statusClassName(stem, errorSuffix()),
                     this::toModelFilename,
-                    rootErrorName(errorSuffix()));
+                    rootErrorName(errorSuffix()),
+                    this::errorTextLiteral);
         }
         d.putAll(decidedErrors.add(op));
         final List<Map<String, Object>> schemas = decidedErrors.schemas();
         additionalProperties.put(ERROR_SCHEMAS, schemas);
         additionalProperties.put("hasErrorSchemas", !schemas.isEmpty());
+        additionalProperties.put("markedErrorSchemas", decidedErrors.markedSchemas());
     }
 
     /**
@@ -9542,6 +9573,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String resourcePath = Objects.requireNonNull(http.path());
         final String method = Objects.requireNonNull(http.method());
         final CodegenOperation op = super.fromOperation(resourcePath, method, operation, servers);
+        ErrorMessages.describe(op, operation, openAPI);
         giveServersAndParametersTheirOwnExtensions(op);
         if (http.declared()) {
             op.httpMethod = method;

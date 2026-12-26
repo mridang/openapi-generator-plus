@@ -204,6 +204,12 @@ class AdoptionsApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "400" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Invalid status value"),
+                ),
             operation = "AdoptionsApi.findPetsByStatus",
             operationId = "findPetsByStatus",
             urlTemplate = "/pet/findByStatus",
@@ -295,6 +301,12 @@ class AdoptionsApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Adoption not found"),
+                ),
             operation = "AdoptionsApi.getAdoption",
             operationId = "getAdoption",
             urlTemplate = "/adoptions/{adoptionId}",
@@ -382,6 +394,12 @@ class AdoptionsApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Adoption not found"),
+                ),
             operation = "AdoptionsApi.uploadAdoptionContract",
             operationId = "uploadAdoptionContract",
             urlTemplate = "/adoptions/{adoptionId}/contract",

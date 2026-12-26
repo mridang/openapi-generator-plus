@@ -83,6 +83,7 @@ template kotlin/errors/UnprocessableEntityException.mustache
 template kotlin/errors/UnsupportedMediaTypeException.mustache
 template kotlin/event_stream.mustache
 template kotlin/examples/Quickstart.mustache
+template kotlin/gitattributes.mustache
 template kotlin/gitignore.mustache
 template kotlin/gradle_properties.mustache
 template kotlin/header_selector.mustache
@@ -354,6 +355,7 @@ loop rows
 loop schemaBodies
 loop styledAllowEmpty
 loop textListReads
+loop generatedFilePatterns
 loop threeStateSections
 loop urls
 loop validated
@@ -413,6 +415,8 @@ loop vendorExtensions.op.successVariants
 loop kotlinInfo.constraintParts
 loop partModels
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop idempotency.safeMethods
 template kotlin/secret_string.mustache
@@ -430,6 +434,7 @@ loop vendorExtensions.decided.when.opHasStreamingResponse
 template kotlin/api/content_type_selection.mustache
 template kotlin/models/written_equality.mustache
 template kotlin/code_samples.mustache
+template kotlin/logging_call_hook.mustache
 template kotlin/reference.mustache
 template kotlin/reference_call.mustache
 loop vendorExtensions.kotlinOrdered

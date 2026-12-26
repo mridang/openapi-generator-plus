@@ -514,6 +514,10 @@ Why: a new method on the `CallObserver` protocol would fail the type check of ev
 Where: `call_hook.mustache`, `base_api.mustache`, `__init__.mustache`.
 Test: `test_base_api.mustache` (`TestRetryNotification`, hooks026 to 028).
 
+### The logging call hook (D1123)
+
+`logging_call_hook.mustache` emits `LoggingCallHook(logger=None)`. The pairs are the `extra` of the record and also its text, because the default formatter prints no `extra`. The trace level is 5.
+
 ### Default query, retry decision and retry switch (D1100 to D1103)
 Rule (D1100): `BaseApi._with_default_query` appends the defaults after the query of the call and before its raw query, so before the Digest answer is computed; `_present_query` drops the `None` values for it and for `request`. The client argument is the last positional one, after `clock`, so no existing call moves. Rule (D1101): `should_retry` is a plain `Callable[[RetryInfo, bool], bool]`, called on the event loop in `BaseApi._send_with_retries` after the budget check and before the notification. A held response is let go of when it raises. Rule (D1102): `PythonOperationView.maxRetriesArgument` prints `max_retries=0` on the `_ApiCall`, so every method of the operation gets it, and it wins over the Options object. Rule (D1103): Python has no `match` method on a union.
 Test: `test_pet_api`, `test_client`, `test_configuration` (options970 to options973), `test_base_api`, `test_store_api` (retries971 to retries977).
@@ -559,6 +563,7 @@ The first command runs the Python specs end to end (client tests, ruff format, r
 - The facade and API classes are async-capable: tests that call them must `await` or use the sync wrapper consistently, and never block inside a running loop. Catch it with the client specs.
 - Chasm: the test must use the host-mapped URL for the client under test and the internal alias (`chasm_internal_http_url`, host `chasm`) only for the proxy container; a certificate names `chasm` and `localhost`, so a new host needs a SAN. Chasm lower-cases header keys and returns empty bodies in static mode, so do not assert absent headers (urllib3 sends a default User-Agent) or case-sensitive keys.
 - Never use a 1 ms total timeout in tests; use 1000 ms, or it expires during connect under load and raises a network error.
+- A test that needs a plain HTTP answer mounts its handler class on the shared server with the `mount` fixture of `conftest.py`. Use `own_server` only when the test needs an origin or the whole path (redirects, two origins), `raw_server` for a scripted socket and `refused_url` for a refused connection; never use a fixed or a released port.
 - Output JSON is compact (no spaces), matching the other SDKs; the Makefile `format` target must keep the `ruff check --select F401,F811 --fix` step before `ruff format`.
 - Run the whole existing Python suite after any change, not just the new test: a non-ASCII multipart field name broke `TestMultipartFieldNameUtf8`. Check `docker ps -q | wc -l` before a run; above 20 leaked chasm or squid containers cause exit 137 and `409 not running`.
 

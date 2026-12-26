@@ -1400,7 +1400,7 @@ test('the request method ends a call that was cancelled before or during the req
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('the request method sends an absolute URL as it is and a path with a query keeps it and appends the query it was given with an ampersand', function (): void {
     $server = requestEchoServer();
-    $client = new Client(new BearerAuthenticator('http://127.0.0.1:1', 'test-token'));
+    $client = new Client(new BearerAuthenticator('http://api.invalid', 'test-token'));
 
     $client->request('GET', $server->url('/other?a=1'), ['b' => 2]);
     $client = new Client(new BearerAuthenticator($server->url(''), 'test-token'));

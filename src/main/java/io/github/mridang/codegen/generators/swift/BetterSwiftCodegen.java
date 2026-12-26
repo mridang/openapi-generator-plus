@@ -54,6 +54,11 @@ import org.openapitools.codegen.model.OperationsMap;
 @SuppressWarnings("unused")
 public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
+    @Override
+    protected String errorTextLiteral(@Nullable String text) {
+        return text == null ? "nil" : modelDescriptor().stringLiteral(text);
+    }
+
     /** Every Swift model decision is read from {@link SwiftModelDescriptor}. */
     @Override
     protected ModelDescriptor modelDescriptor() {
@@ -458,6 +463,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             filePlan.add("value_serializer.mustache", srcDir, "ValueSerializer.swift");
             filePlan.add("trace_context_util.mustache", srcDir, "TraceContextUtil.swift");
             filePlan.add("call_hook.mustache", srcDir, "CallHook.swift");
+            filePlan.add("logging_call_hook.mustache", srcDir, "LoggingCallHook.swift");
             filePlan.add("call_info.mustache", srcDir, "CallInfo.swift");
             filePlan.add("call_outcome.mustache", srcDir, "CallOutcome.swift");
             filePlan.add("retry_info.mustache", srcDir, "RetryInfo.swift");
@@ -494,6 +500,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             filePlan.add("makefile.mustache", "", "Makefile");
             filePlan.add("editorconfig.mustache", "", ".editorconfig");
             filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add("gitattributes.mustache", "", ".gitattributes");
             filePlan.add(
                 "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
             filePlan.add("swiftlint_yml.mustache", "", ".swiftlint.yml");

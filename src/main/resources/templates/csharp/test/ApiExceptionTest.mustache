@@ -999,6 +999,98 @@ public class ApiExceptionTest
         );
         Assert.IsType<NotFoundException>(ApiException.FromResponse(404, none, "{}", "GET", "/x", null));
     }
+
+    [Fact(DisplayName = "the message of an API error is the words of the server read in one fixed order")]
+    [Trait("bhv", "errors209")]
+    public void TheMessageOfAnAPIErrorIsTheWordsOfTheServerReadInOneFixedOrder()
+    {
+        foreach ((string body, string expected) in new[]
+        {
+            ("{\"message\":\"first\",\"error_description\":\"second\",\"error\":\"third\",\"detail\":\"fourth\",\"title\":\"fifth\"}", "first"),
+            ("{\"title\":\"fifth\",\"detail\":\"fourth\",\"error\":\"third\",\"error_description\":\"second\"}", "second"),
+            ("{\"title\":\"fifth\",\"detail\":\"fourth\",\"error\":\"third\"}", "third"),
+            ("{\"error\":{\"code\":\"denied\",\"message\":\"nested words\"}}", "nested words"),
+            ("{\"title\":\"fifth\",\"detail\":\"fourth\"}", "fourth"),
+            ("{\"title\":\"fifth\"}", "fifth"),
+            ("{\"message\":\" \",\"title\":\"fifth\"}", "fifth"),
+            ("{\"message\":7,\"errors\":[]}", "API returned status code 400"),
+            ("\"just words\"", "just words"),
+            ("[\"words\"]", "API returned status code 400"),
+        })
+        {
+            Assert.Equal(expected, ApiException.FromResponse(400, ResponseHeaders.Empty, body).Message);
+        }
+    }
+
+    [Fact(DisplayName = "a short line of plain text is the message of its error and markup is not")]
+    [Trait("bhv", "errors210")]
+    public void AShortLineOfPlainTextIsTheMessageOfItsErrorAndMarkupIsNot()
+    {
+        foreach ((string body, string expected) in new[]
+        {
+            ("gone\n", "gone"),
+            ("<html>gone</html>", "API returned status code 400"),
+            ("{\"message\":", "API returned status code 400"),
+            ("one\ntwo", "API returned status code 400"),
+            ("null", "API returned status code 400"),
+            ("", "API returned status code 400"),
+        })
+        {
+            Assert.Equal(expected, ApiException.FromResponse(400, ResponseHeaders.Empty, body).Message);
+        }
+        Assert.Equal(
+            "API returned status code 400",
+            ApiException.FromResponse(400, ResponseHeaders.Empty, new string('a', 513)).Message);
+    }
+
+    [Fact(DisplayName = "a message taken from a response is one line and is cut at a fixed size")]
+    [Trait("bhv", "errors211")]
+    public void AMessageTakenFromAResponseIsOneLineAndIsCutAtAFixedSize()
+    {
+        static string MessageOf(string words) =>
+            ApiException.FromResponse(400, ResponseHeaders.Empty, "{\"message\":\"" + words + "\"}").Message;
+
+        Assert.Equal("a b", MessageOf("a\\n\\t b"));
+        Assert.Equal(new string('a', 512), MessageOf(new string('a', 512)));
+        Assert.Equal(new string('a', 512) + "...", MessageOf(new string('a', 600)));
+        Assert.Equal(new string('a', 511) + "...", MessageOf(new string('a', 511) + "\u00e9"));
+    }
+
+    [Fact(DisplayName = "an error with no words from the server takes the description of its response")]
+    [Trait("bhv", "errors213")]
+    public void AnErrorWithNoWordsFromTheServerTakesTheDescriptionOfItsResponse()
+    {
+        var factories = new Dictionary<string, ErrorFactory>
+        {
+            ["404"] = ApiException.DescribedFactory("The thing does not exist"),
+        };
+
+        foreach (string body in new[] { "", "{}", "<html></html>" })
+        {
+            var ex = ApiException.FromResponse(404, ResponseHeaders.Empty, body, "GET", "/x", factories);
+            Assert.Equal("The thing does not exist", ex.Message);
+            Assert.IsType<NotFoundException>(ex);
+        }
+        Assert.Equal(
+            "server words",
+            ApiException.FromResponse(
+                404, ResponseHeaders.Empty, "{\"message\":\"server words\"}", "GET", "/x", factories).Message);
+    }
+{{#markedErrorSchemas}}
+
+    [Fact(DisplayName = "the member a declared error schema marks as its message is read first")]
+    [Trait("bhv", "errors212")]
+    public void TheMemberADeclaredErrorSchemaMarksAsItsMessageIsReadFirst()
+    {
+        foreach (string title in new[] { "\"other\"", "7" })
+        {
+            string body = "{\"title\":" + title + ",\"{{messageField}}\":\"marked words\"}";
+            Assert.Equal(
+                "marked words",
+                {{className}}.FromErrorResponse("GET", "/x", {{sampleStatus}}, ResponseHeaders.Empty, body).Message);
+        }
+    }
+{{/markedErrorSchemas}}
 {{#csFirstErrorSchemas}}
 
     [Fact(DisplayName = "a body that does not match its declared error schema keeps the raw body and a cause")]
@@ -1136,12 +1228,12 @@ public class ApiExceptionTest
         Assert.Equal(0, new ApiException().StatusCode);
     }
 
-    [Fact(DisplayName = "an OAuth2 server error message names the status and the error code")]
+    [Fact(DisplayName = "an OAuth2 server error with no description takes the error code as its message")]
     [Trait("bhv", "errors049")]
-    public void AnOAuth2ServerErrorMessageNamesTheStatusAndTheErrorCode()
+    public void AnOAuth2ServerErrorWithNoDescriptionTakesTheErrorCodeAsItsMessage()
     {
         Assert.Equal(
-            "Token request failed with status 400: invalid_grant",
+            "invalid_grant",
             new OAuth2ServerException(400, "invalid_grant", null, null, "{}").Message);
     }
 

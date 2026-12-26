@@ -150,11 +150,11 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors049")
-    @DisplayName("an OAuth2 server error message names the status and the error code")
-    void anOAuth2ServerErrorMessageNamesTheStatusAndTheErrorCode() {
+    @DisplayName("an OAuth2 server error with no description takes the error code as its message")
+    void anOAuth2ServerErrorWithNoDescriptionTakesTheErrorCodeAsItsMessage() {
         OAuth2ServerException error =
                 new OAuth2ServerException(400, "invalid_grant", null, null, "{}");
-        assertEquals("Token request failed with status 400: invalid_grant", error.getMessage());
+        assertEquals("invalid_grant", error.getMessage());
     }
 
     @Test
@@ -659,11 +659,11 @@ class ApiExceptionTest {
                 new {{invokerPackage}}.errors.OAuth2ServerException(
                         400, "invalid_grant", "refresh token expired", null, "{}");
 
-        assertEquals("Token request failed with status 502: <html>bad gateway</html>",
+        assertEquals("API returned status code 502",
                 raw.getMessage());
-        assertEquals("Token request failed with status 400: invalid_grant", code.getMessage());
+        assertEquals("invalid_grant", code.getMessage());
         assertEquals(
-                "Token request failed with status 400: invalid_grant -- refresh token expired",
+                "refresh token expired",
                 described.getMessage());
     }
 
@@ -759,6 +759,88 @@ class ApiExceptionTest {
                 {{invokerPackage}}.errors.NotFoundException.class,
                 ApiException.fromResponse("GET", "/x", 404, ApiHttpResponse.ResponseHeaders.empty(), "{}", null).getClass());
     }
+
+    @Test
+    @Tag("errors209")
+    @DisplayName("the message of an API error is the words of the server read in one fixed order")
+    void messageOfAnAPIErrorIsTheWordsOfTheServerReadInOneFixedOrder() {
+        for (String[] row : new String[][] {
+            {"{\"message\":\"first\",\"error_description\":\"second\",\"error\":\"third\",\"detail\":\"fourth\",\"title\":\"fifth\"}", "first"},
+            {"{\"title\":\"fifth\",\"detail\":\"fourth\",\"error\":\"third\",\"error_description\":\"second\"}", "second"},
+            {"{\"title\":\"fifth\",\"detail\":\"fourth\",\"error\":\"third\"}", "third"},
+            {"{\"error\":{\"code\":\"denied\",\"message\":\"nested words\"}}", "nested words"},
+            {"{\"title\":\"fifth\",\"detail\":\"fourth\"}", "fourth"},
+            {"{\"title\":\"fifth\"}", "fifth"},
+            {"{\"message\":\" \",\"title\":\"fifth\"}", "fifth"},
+            {"{\"message\":7,\"errors\":[]}", "API returned status code 400"},
+            {"\"just words\"", "just words"},
+            {"[\"words\"]", "API returned status code 400"},
+        }) {
+            assertEquals(row[1], ApiException.fromResponse(400, ApiHttpResponse.ResponseHeaders.empty(), row[0]).getMessage(), row[0]);
+        }
+    }
+
+    @Test
+    @Tag("errors210")
+    @DisplayName("a short line of plain text is the message of its error and markup is not")
+    void shortLineOfPlainTextIsTheMessageOfItsErrorAndMarkupIsNot() {
+        for (String[] row : new String[][] {
+            {"gone\n", "gone"},
+            {"<html>gone</html>", "API returned status code 400"},
+            {"{\"message\":", "API returned status code 400"},
+            {"one\ntwo", "API returned status code 400"},
+            {"null", "API returned status code 400"},
+            {"", "API returned status code 400"},
+        }) {
+            assertEquals(row[1], ApiException.fromResponse(400, ApiHttpResponse.ResponseHeaders.empty(), row[0]).getMessage(), row[0]);
+        }
+        assertEquals("API returned status code 400",
+                ApiException.fromResponse(400, ApiHttpResponse.ResponseHeaders.empty(), "a".repeat(513)).getMessage());
+    }
+
+    @Test
+    @Tag("errors211")
+    @DisplayName("a message taken from a response is one line and is cut at a fixed size")
+    void messageTakenFromAResponseIsOneLineAndIsCutAtAFixedSize() {
+        java.util.function.UnaryOperator<String> messageOf = words -> ApiException.fromResponse(
+                400, ApiHttpResponse.ResponseHeaders.empty(), "{\"message\":\"" + words + "\"}").getMessage();
+
+        assertEquals("a b", messageOf.apply("a\\n\\t b"));
+        assertEquals("a".repeat(512), messageOf.apply("a".repeat(512)));
+        assertEquals("a".repeat(512) + "...", messageOf.apply("a".repeat(600)));
+        assertEquals("a".repeat(511) + "...", messageOf.apply("a".repeat(511) + "é"));
+    }
+
+    @Test
+    @Tag("errors213")
+    @DisplayName("an error with no words from the server takes the description of its response")
+    void errorWithNoWordsFromTheServerTakesTheDescriptionOfItsResponse() {
+        Map<String, {{invokerPackage}}.errors.ErrorFactory> factories =
+                Map.of("404", ApiException.describedFactory("The thing does not exist"));
+
+        for (String body : new String[] {"", "{}", "<html></html>"}) {
+            ApiException ex = ApiException.fromResponse("GET", "/x", 404, ApiHttpResponse.ResponseHeaders.empty(), body, factories);
+            assertEquals("The thing does not exist", ex.getMessage(), body);
+            assertInstanceOf(NotFoundException.class, ex);
+        }
+        assertEquals("server words", ApiException.fromResponse(
+                "GET", "/x", 404, ApiHttpResponse.ResponseHeaders.empty(), "{\"message\":\"server words\"}", factories).getMessage());
+    }
+{{#markedErrorSchemas}}
+
+    @Test
+    @Tag("errors212")
+    @DisplayName("the member a declared error schema marks as its message is read first")
+    void memberADeclaredErrorSchemaMarksAsItsMessageIsReadFirst() {
+        for (String body : new String[] {
+            "{\"title\":\"other\",\"{{messageField}}\":\"marked words\"}",
+            "{\"title\":7,\"{{messageField}}\":\"marked words\"}",
+        }) {
+            assertEquals("marked words", {{invokerPackage}}.errors.{{className}}.fromErrorResponse(
+                    "GET", "/x", {{sampleStatus}}, ApiHttpResponse.ResponseHeaders.empty(), body).getMessage());
+        }
+    }
+{{/markedErrorSchemas}}
 {{#javaFiles.firstErrorSchemas}}
 
     @Test
@@ -1122,11 +1204,11 @@ class ApiExceptionTest {
 
     @Test
     @Tag("misc286")
-    @DisplayName("an OAuth server error message names both its HTTP status and its OAuth error code")
-    void anOAuthServerErrorMessageNamesBothItsHTTPStatusAndItsOAuthErrorCode() {
+    @DisplayName("an OAuth server error keeps both its HTTP status and its OAuth error code")
+    void anOAuthServerErrorKeepsBothItsHTTPStatusAndItsOAuthErrorCode() {
         OAuth2ServerException err = new OAuth2ServerException(401, "invalid_client", null, null, "{}");
 
-        assertTrue(err.getMessage().contains("401"), err.getMessage());
-        assertTrue(err.getMessage().contains("invalid_client"), err.getMessage());
+        assertEquals(401, err.getStatusCode());
+        assertEquals("invalid_client", err.getCode());
     }
 }

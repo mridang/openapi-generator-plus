@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 	"unicode/utf8"
@@ -137,6 +138,106 @@ func (h ResponseHeaders) Values(name string) []string {
 		return nil
 	}
 	return append([]string(nil), lines...)
+}
+
+// messageFields are the members of a JSON error body that hold a message, in
+// the order they are read.
+var messageFields = []string{ {{#errorMessageFields}}"{{name}}"{{comma}}{{/errorMessageFields}} }
+
+// maxMessageBytes is the most bytes of a message taken from a response.
+const maxMessageBytes = {{errorMessageMaxBytes}}
+
+var blanks = regexp.MustCompile(`[\x00-\x20\x7f]+`)
+
+// plainLine is one printable line that is not markup and not broken JSON, with
+// the white space around it left out. An invalid UTF-8 byte reads as U+FFFD.
+var plainLine = regexp.MustCompile(`\A[ \t\r\n]*([^\x00-\x20\x7f\x{FFFD}<{\[][^\x00-\x1f\x7f\x{FFFD}]*?)[ \t\r\n]*\z`)
+
+// messageOf is the message of an error the API returned: the words the server
+// sent, then the description of the declared response, then the default text.
+// markedField is the member of the body the document marks as the message; it
+// and the description are empty when the document has none.
+func messageOf(statusCode int, body, markedField, description string) string {
+	if sent := serverMessage(body, markedField); sent != "" {
+		return sent
+	}
+	if description != "" {
+		return description
+	}
+	return fmt.Sprintf("API returned status code %d", statusCode)
+}
+
+// serverMessage returns the words the server sent: a member of a JSON object, a
+// JSON string or a short plain text body. It is empty when there are none.
+func serverMessage(body, markedField string) string {
+	decoded := decodeErrorBody(body)
+	if decoded == nil {
+		return plainText(body)
+	}
+	members, ok := decoded.(map[string]any)
+	if !ok {
+		return words(decoded)
+	}
+	if markedField != "" {
+		if found := words(members[markedField]); found != "" {
+			return found
+		}
+	}
+	for _, name := range messageFields {
+		if found := words(members[name]); found != "" {
+			return found
+		}
+	}
+	return ""
+}
+
+// words returns a text, or the "message" of an object, on one line and cut at
+// maxMessageBytes bytes, never inside a character. It is empty for any other value.
+func words(value any) string {
+	if nested, ok := value.(map[string]any); ok {
+		value = nested["message"]
+	}
+	text, ok := value.(string)
+	if !ok {
+		return ""
+	}
+	line := strings.Trim(blanks.ReplaceAllString(text, " "), " ")
+	if len(line) <= maxMessageBytes {
+		return line
+	}
+	end := maxMessageBytes
+	for end > 0 && !utf8.RuneStart(line[end]) {
+		end--
+	}
+	return line[:end] + "..."
+}
+
+// plainText returns the body itself when it is one short line of plain text; a
+// page of markup or broken JSON is not.
+func plainText(body string) string {
+	if len(body) > maxMessageBytes {
+		return ""
+	}
+	line := plainLine.FindStringSubmatch(strings.TrimPrefix(body, "\ufeff"))
+	if line == nil || line[1] == "null" {
+		return ""
+	}
+	return line[1]
+}
+
+// decodeErrorBody returns the JSON value of an error body, or nil for an empty
+// body and one that is not JSON.
+func decodeErrorBody(body string) any {
+	if body == "" {
+		return nil
+	}
+	// Depth-capped parse: a deeply-nested error body must not be able to
+	// stack-overflow the process (see unmarshalErrorBody).
+	var decoded any
+	if err := unmarshalErrorBody([]byte(body), &decoded); err != nil {
+		return nil
+	}
+	return decoded
 }
 
 // ApiException is the base error for all API (transport-level) errors, including
@@ -431,16 +532,18 @@ func NewStreamException(msg string, cause error) *StreamException {
 // any other 5xx, and the bare *ApiException for everything else. The statusCode is
 // the HTTP status code of the response, headers the response headers, and body
 // the raw response body; a JSON body is also parsed into the error body.
+//
+// The message is the server's own words where the body has them, else the
+// default text.
 func FromResponse(statusCode int, headers ResponseHeaders, body string) error {
-	var errorBody any
-	if body != "" {
-		// Depth-capped parse: a deeply-nested error body must not be able to
-		// stack-overflow the process (see unmarshalErrorBody). On cap-exceed or
-		// parse failure errorBody stays nil and the raw body is still retained.
-		_ = unmarshalErrorBody([]byte(body), &errorBody)
-	}
-	base := newApiErrorBase(statusCode, headers, body)
-	base.errorBody = errorBody
+	return statusError(statusCode, headers, body, "", "")
+}
+
+// statusError is FromResponse with what the document says about the message:
+// the member of the body it marks, and the description of the response.
+func statusError(statusCode int, headers ResponseHeaders, body, markedField, description string) error {
+	base := newApiErrorBase(statusCode, headers, body, markedField, description)
+	base.errorBody = decodeErrorBody(body)
 
 	if statusCode >= 400 && statusCode < 500 {
 		clientErr := newClientExceptionFromBase(base)
@@ -501,11 +604,11 @@ func FromResponse(statusCode int, headers ResponseHeaders, body string) error {
 }
 
 // newApiErrorBase builds the ApiException state every error of a response shares,
-// with the default message and no parsed body.
-func newApiErrorBase(statusCode int, headers ResponseHeaders, body string) ApiException {
+// with the message of messageOf and no parsed body.
+func newApiErrorBase(statusCode int, headers ResponseHeaders, body, markedField, description string) ApiException {
 	return ApiException{
 		statusCode:      statusCode,
-		msg:             fmt.Sprintf("API returned status code %d", statusCode),
+		msg:             messageOf(statusCode, body, markedField, description),
 		responseBody:    body,
 		responseHeaders: headers,
 	}
@@ -545,14 +648,23 @@ func FromResponseWith(method, path string, statusCode int, headers ResponseHeade
 			}
 		}
 	}
-	return statusFallback(method, path, statusCode, headers, body, nil)
+	return statusFallback(method, path, statusCode, headers, body, "", "", nil)
+}
+
+// DescribedApiException returns the factory of an error response the document
+// describes without a schema of its own: it builds the status error, whose
+// message is the description when the server sent no words.
+func DescribedApiException(description string) ErrorFactory {
+	return func(method, path string, statusCode int, headers ResponseHeaders, body string) error {
+		return statusFallback(method, path, statusCode, headers, body, "", description, nil)
+	}
 }
 
 // statusFallback is the plain status error of a response with the request
 // recorded and, when the body did not match its declared schema, the decoding
 // failure as its cause. The raw body stays on the error.
-func statusFallback(method, path string, statusCode int, headers ResponseHeaders, body string, cause error) error {
-	failure := FromResponse(statusCode, headers, body)
+func statusFallback(method, path string, statusCode int, headers ResponseHeaders, body, markedField, description string, cause error) error {
+	failure := statusError(statusCode, headers, body, markedField, description)
 	if holder, ok := failure.(interface{ apiError() *ApiException }); ok {
 		apiErr := holder.apiError()
 		apiErr.cause = cause

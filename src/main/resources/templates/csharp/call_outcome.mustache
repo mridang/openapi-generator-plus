@@ -14,4 +14,11 @@ public sealed record CallOutcome(
     ResponseHeaders? Headers,
     Exception? Error,
     TimeSpan Duration
-);
+)
+{
+    /// <summary>
+    /// The size of the encoded request body in bytes before any compression, or null when the call
+    /// has no body or streams it (a source or a multipart body).
+    /// </summary>
+    public long? RequestBodySize { get; init; }
+}
