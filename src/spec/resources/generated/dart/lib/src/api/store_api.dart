@@ -1343,6 +1343,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '400': ApiException.describedFactory('Invalid ID supplied'),
+          '404': ApiException.describedFactory('Order not found'),
+        },
       ),
     );
   }
@@ -2919,6 +2923,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '404': ApiException.describedFactory('The memo does not exist'),
+          '5XX': ApiException.describedFactory('The server failed'),
+        },
       ),
     );
   }
@@ -3303,6 +3311,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '400': ApiException.describedFactory('Invalid ID supplied'),
+          '404': ApiException.describedFactory('Order not found'),
+        },
       ),
     );
   }
@@ -4746,6 +4758,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {'400': ApiException.describedFactory('Invalid Order')},
       ),
     );
   }
@@ -4981,6 +4994,9 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
+        errorSchemas: {
+          '400': ApiException.describedFactory('Invalid reservation'),
+        },
       ),
     );
   }
@@ -5290,10 +5306,16 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         extraBody: options?.rawBody,
         requestUrl: options?.requestUrl,
         cancellationToken: options?.cancellationToken,
-        errorSchemas: const {
-          '403': AccessRefusalException.fromErrorResponse,
-          '501': NotImplementedModelException.fromErrorResponse,
-          '503': ResponseTooLargeModelException.fromErrorResponse,
+        errorSchemas: {
+          '403': AccessRefusalException.describedFactory(
+            'The caller may not submit tickets',
+          ),
+          '501': NotImplementedModelException.describedFactory(
+            'Tickets are not supported here',
+          ),
+          '503': ResponseTooLargeModelException.describedFactory(
+            'The answer of the ticket system is too large',
+          ),
         },
       ),
     );

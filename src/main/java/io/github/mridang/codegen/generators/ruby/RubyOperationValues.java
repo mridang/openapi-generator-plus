@@ -435,12 +435,13 @@ final class RubyOperationValues {
         view.put("terminatorLiteral", terminated ? "'" + properties.get("sseTerminator") + "'" : "nil");
         putAuthenticator(view, call, properties);
         putSuccess(view, op, call);
-        view.put("typedErrorBlocks", when(call.callTypedErrors()));
+        view.put("typedErrorBlocks", when(call.callErrorsBuilt()));
         final List<Map<String, Object>> errors = new ArrayList<>();
-        final List<?> schemas = list(call.callErrorSchemaResponses());
+        final List<?> schemas = list(call.callErrorBuilders());
         for (int i = 0; i < schemas.size(); i++) {
             final Map<?, ?> schema = (Map<?, ?>) schemas.get(i);
-            errors.add(Map.of("status", schema.get("status"), "schemaClassName", schema.get("schemaClassName"),
+            errors.add(Map.of("status", schema.get("status"), "builderClassName", schema.get("builderClassName"),
+                    "descriptionLiteral", schema.get("descriptionLiteral"),
                     "separator", isSet(schema.get("isLast")) ? "" : ","));
         }
         view.put("errorSchemas", errors);

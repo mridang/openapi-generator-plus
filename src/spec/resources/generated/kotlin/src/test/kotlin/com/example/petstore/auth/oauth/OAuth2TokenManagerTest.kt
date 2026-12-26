@@ -1166,10 +1166,10 @@ class OAuth2TokenManagerTest {
     @DisplayName("non string refresh token is ignored")
     fun nonStringRefreshTokenIsIgnored() {
         // RFC 6749 §5.2: error is a string. A numeric error must not be coerced
-        // into the code "400"; the code stays null and the raw body is reported.
+        // into the code "400"; the code stays null and the raw body is kept.
         val ex = oauth2ErrorFor("""{"error":400}""")
         assertNull(ex.code)
-        assertTrue(ex.message!!.contains("""{"error":400}"""), "message was: ${ex.message}")
+        assertEquals("""{"error":400}""", ex.rawBody)
     }
 
     @Test
@@ -1590,11 +1590,11 @@ class OAuth2TokenManagerTest {
 
     @Test
     @Tag("authoauthtwotokenmgr047")
-    @DisplayName("an OAuth2 server error without an error code names the status and the raw body")
-    fun anOAuth2ServerErrorWithoutAnErrorCodeNamesTheStatusAndTheRawBody() {
+    @DisplayName("an OAuth2 server error without an error code takes its message from the raw body")
+    fun anOAuth2ServerErrorWithoutAnErrorCodeTakesItsMessageFromTheRawBody() {
         val raw = oauth2ErrorFor("upstream exploded")
 
-        assertEquals("Token request failed with status 400: upstream exploded", raw.message)
+        assertEquals("upstream exploded", raw.message)
     }
 
     @Test
@@ -1604,35 +1604,35 @@ class OAuth2TokenManagerTest {
         // Three message forms: raw body when the answer is not an OAuth2 error
         // object, the code alone, and the code with its description.
         val raw = oauth2ErrorFor("upstream exploded")
-        assertEquals("Token request failed with status 400: upstream exploded", raw.message)
+        assertEquals("upstream exploded", raw.message)
 
         val codeOnly = oauth2ErrorFor("""{"error":"invalid_grant"}""")
-        assertEquals("Token request failed with status 400: invalid_grant", codeOnly.message)
+        assertEquals("invalid_grant", codeOnly.message)
 
         val full =
             oauth2ErrorFor(
                 """{"error":"invalid_grant","error_description":"refresh token expired"}""",
             )
         assertEquals(
-            "Token request failed with status 400: invalid_grant -- refresh token expired",
+            "refresh token expired",
             full.message,
         )
     }
 
     @Test
     @Tag("errors049")
-    @DisplayName("an OAuth2 server error message names the status and the error code")
-    fun serverErrorMessageNamesTheStatusAndTheErrorCode() {
+    @DisplayName("an OAuth2 server error with no description takes the error code as its message")
+    fun serverErrorWithNoDescriptionTakesTheErrorCodeAsItsMessage() {
         val ex = oauth2ErrorFor("""{"error":"invalid_grant"}""")
         assertEquals(400, ex.statusCode)
         assertEquals("invalid_grant", ex.code)
-        assertEquals("Token request failed with status 400: invalid_grant", ex.message)
+        assertEquals("invalid_grant", ex.message)
     }
 
     @Test
     @Tag("auth054")
     @DisplayName("a non success token response surfaces as an OAuth2 server error with status and body")
-    fun aNonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody() = tokenServerErrorMessageNamesTheStatusCodeAndDescription()
+    fun aNonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody() = tokenServerErrorShowsTheWordsOfTheServerAsItsMessage()
 
     @Test
     @Tag("auth057")
@@ -1670,18 +1670,18 @@ class OAuth2TokenManagerTest {
 
     @Test
     @Tag("authoauthtwotokenmgr042")
-    @DisplayName("a token server error names the status and any error code and description")
-    fun tokenServerErrorMessageNamesTheStatusCodeAndDescription() {
+    @DisplayName("a token server error shows the words of the server as its message")
+    fun tokenServerErrorShowsTheWordsOfTheServerAsItsMessage() {
         val withDescription =
             oauth2ErrorFor(
                 """{"error":"invalid_grant","error_description":"refresh token expired"}""",
             )
         assertEquals(
-            "Token request failed with status 400: invalid_grant -- refresh token expired",
+            "refresh token expired",
             withDescription.message,
         )
         val withoutDescription = oauth2ErrorFor("""{"error":"invalid_grant"}""")
-        assertEquals("Token request failed with status 400: invalid_grant", withoutDescription.message)
+        assertEquals("invalid_grant", withoutDescription.message)
     }
 
     @Test
@@ -1750,13 +1750,13 @@ class OAuth2TokenManagerTest {
 
     @Test
     @Tag("misc286")
-    @DisplayName("an OAuth server error message names both its HTTP status and its OAuth error code")
-    fun anOAuthServerErrorMessageNamesBothItsHTTPStatusAndItsOAuthErrorCode() =
+    @DisplayName("an OAuth server error keeps both its HTTP status and its OAuth error code")
+    fun anOAuthServerErrorKeepsBothItsHTTPStatusAndItsOAuthErrorCode() =
         runBlocking<Unit> {
             val ex = oauth2ErrorFor("""{"error":"invalid_client"}""")
             assertEquals(400, ex.statusCode)
             assertEquals("invalid_client", ex.code)
-            assertTrue(ex.message!!.contains("400") && ex.message!!.contains("invalid_client"), ex.message)
+            assertEquals("invalid_client", ex.message)
         }
 
     @Test

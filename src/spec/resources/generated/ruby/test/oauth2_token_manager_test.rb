@@ -541,7 +541,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
   end
 
   # bhv: authoauthtwotokenmgr042
-  it 'a token server error names the status and any error code and description' do
+  it 'a token server error shows the words of the server as its message' do
     client = FakeTokenClient.new([{ status: 400, body: { 'error' => 'invalid_grant' } }])
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
@@ -549,7 +549,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     error = assert_raises(Petstore::Client::Errors::OAuth2ServerException) do
       manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
     end
-    _(error.message).must_equal 'Token request failed with status 400: invalid_grant'
+    _(error.message).must_equal 'invalid_grant'
   end
 
   # bhv: authoauthtwotokenmgr043

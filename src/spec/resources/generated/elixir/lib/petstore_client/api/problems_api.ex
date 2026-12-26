@@ -568,7 +568,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
       auth: auth,
       call: Keyword.put(call, :operation, {"getFallback", "/fallbacks/{fallbackId}"}),
       errors: %{
-        "default" => PetstoreClient.Errors.UnexpectedFailureException
+        "default" => {PetstoreClient.Errors.UnexpectedFailureException, "Any other failure"}
       }
     })
   end
@@ -817,7 +817,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
       auth: auth,
       call: Keyword.put(call, :operation, {"getMember", "/members/{memberId}"}),
       errors: %{
-        "404" => PetstoreClient.Errors.MemberNotFoundException
+        "404" => {PetstoreClient.Errors.MemberNotFoundException, "The member does not exist"}
       }
     })
   end
@@ -1069,7 +1069,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
       auth: auth,
       call: Keyword.put(call, :operation, {"getProject", "/projects/{projectId}"}),
       errors: %{
-        "404" => PetstoreClient.Errors.ProjectNotFoundException
+        "404" => {PetstoreClient.Errors.ProjectNotFoundException, "The project does not exist"}
       }
     })
   end
@@ -1318,7 +1318,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
       auth: auth,
       call: Keyword.put(call, :operation, {"getRange", "/ranges/{rangeId}"}),
       errors: %{
-        "4XX" => PetstoreClient.Errors.RejectedRequestException
+        "4XX" => {PetstoreClient.Errors.RejectedRequestException, "The request was rejected"}
       }
     })
   end
@@ -1565,7 +1565,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
       auth: auth,
       call: Keyword.put(call, :operation, {"getUpstream", "/upstreams/{upstreamId}"}),
       errors: %{
-        "5XX" => PetstoreClient.Errors.UpstreamFailureException
+        "5XX" => {PetstoreClient.Errors.UpstreamFailureException, "The upstream failed"}
       }
     })
   end
@@ -1816,8 +1816,9 @@ defmodule PetstoreClient.Api.ProblemsApi do
       auth: auth,
       call: Keyword.put(call, :operation, {"takeLock", "/locks/{lockId}"}),
       errors: %{
-        "409" => PetstoreClient.Errors.StateConflictException,
-        "423" => PetstoreClient.Errors.StateConflictException
+        "409" =>
+          {PetstoreClient.Errors.StateConflictException, "The lock is in a conflicting state"},
+        "423" => {PetstoreClient.Errors.StateConflictException, "The lock is held elsewhere"}
       }
     })
   end

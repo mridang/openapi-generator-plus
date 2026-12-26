@@ -16,6 +16,10 @@ import 'client_exception.dart';
 /// Exception for a response whose body is a [StateConflict], declared under HTTP
 /// 409, 423.
 class StateConflictException extends ClientException {
+  /// The member of the body the document marks as the message, or null when it
+  /// marks none.
+  static const String? _messageField = null;
+
   const StateConflictException({
     required super.statusCode,
     required super.message,
@@ -41,13 +45,31 @@ class StateConflictException extends ClientException {
     String? responseBody,
     String? requestMethod,
     String? requestPath,
-  }) {
+  }) => _build(
+    statusCode,
+    responseHeaders,
+    responseBody,
+    requestMethod,
+    requestPath,
+    null,
+  );
+
+  static ApiException _build(
+    int statusCode,
+    ResponseHeaders? responseHeaders,
+    String? responseBody,
+    String? requestMethod,
+    String? requestPath,
+    String? description,
+  ) {
     final status = ApiException.fromResponse(
       statusCode,
       responseHeaders,
       responseBody,
       requestMethod: requestMethod,
       requestPath: requestPath,
+      messageField: _messageField,
+      description: description,
     );
     if (responseBody == null || responseBody.isEmpty) {
       return status;
@@ -74,7 +96,27 @@ class StateConflictException extends ClientException {
         requestMethod: requestMethod,
         requestPath: requestPath,
         cause: e,
+        messageField: _messageField,
+        description: description,
       );
     }
   }
+
+  /// The factory of a response declared with this schema, with the
+  /// [description] the document gives it.
+  static ErrorFactory describedFactory(String? description) =>
+      ({
+        required int statusCode,
+        ResponseHeaders? responseHeaders,
+        String? responseBody,
+        String? requestMethod,
+        String? requestPath,
+      }) => _build(
+        statusCode,
+        responseHeaders,
+        responseBody,
+        requestMethod,
+        requestPath,
+        description,
+      );
 }

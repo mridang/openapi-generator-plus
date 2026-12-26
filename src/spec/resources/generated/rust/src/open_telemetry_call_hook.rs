@@ -343,6 +343,7 @@ mod tests {
             },
             error,
             duration: chrono::TimeDelta::zero(),
+            request_body_size: None,
         });
         headers
     }
@@ -620,6 +621,7 @@ mod tests {
                 headers: None,
                 error: None,
                 duration: chrono::TimeDelta::zero(),
+                request_body_size: None,
             });
         }
 
@@ -682,6 +684,7 @@ mod tests {
             headers: None,
             error: None,
             duration: chrono::TimeDelta::zero(),
+            request_body_size: None,
         });
 
         let child = &finished(&h)[0];
@@ -722,6 +725,7 @@ mod tests {
             headers: None,
             error: None,
             duration: chrono::TimeDelta::zero(),
+            request_body_size: None,
         });
 
         let child = &finished(&h)[0];
@@ -798,6 +802,7 @@ mod tests {
             headers: None,
             error: None,
             duration: chrono::TimeDelta::milliseconds(250),
+            request_body_size: None,
         });
         let clock_durations: Vec<_> = points(&h2)
             .into_iter()
@@ -844,6 +849,7 @@ mod tests {
                 headers: None,
                 error: None,
                 duration: chrono::TimeDelta::zero(),
+                request_body_size: None,
             });
         assert!(
             finished(&h).is_empty(),

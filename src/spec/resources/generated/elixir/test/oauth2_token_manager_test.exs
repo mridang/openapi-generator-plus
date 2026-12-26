@@ -309,7 +309,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
     end
 
     @tag bhv: "misc286"
-    test "an OAuth server error message names both its HTTP status and its OAuth error code" do
+    test "an OAuth server error keeps both its HTTP status and its OAuth error code" do
       err =
         PetstoreClient.Errors.OAuth2ServerException.exception(
           status_code: 400,
@@ -317,7 +317,9 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
           description: "Code expired"
         )
 
-      assert err.message == "Token request failed with status 400: invalid_grant -- Code expired"
+      assert err.status_code == 400
+      assert err.code == "invalid_grant"
+      assert err.message == "Code expired"
     end
 
     @tag bhv: "authoauthtwotokenmgr028"

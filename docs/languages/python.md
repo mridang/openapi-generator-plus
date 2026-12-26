@@ -207,6 +207,14 @@ client = Client(authenticator, call_hook=TenantHook())
 
 To see every send of a call rather than the call as a whole (for example each retry), wrap the transport you hand to the SDK instead: see "Custom HTTP client" in the generated README. A transport you supply is never closed by the SDK, and the hook above still fires with it.
 
+### Logging every call
+
+The SDK logs nothing unless you add the logging hook: `Client(authenticator, call_hook=LoggingCallHook())`. It is exported from the package. It writes to the logger `petstore_client` of the standard `logging` module, or to one of your own with `LoggingCallHook(logger)`.
+
+A call then writes one `DEBUG` record when it ends, with the fields `operation.name`, `http.request.method`, `server.address`, `url.template`, `http.response.status_code`, `http.client.request.duration` (seconds), `http.request.attempts` (one more than the retries; the replay after a `401` is not counted), `http.request.body.size` (bytes before compression; none for a streamed or multipart body), `http.response.body.size` (the `Content-Length`), `http.response.content_type`, `error.type`, `http.response.request_id` (the `x-request-id` the server sent) and `trace_id`; a field with no value is left out. Each retry writes one `WARNING` record before its wait, with the first four of those fields, the status, `trace_id`, `retry.reason` (`timeout`, `rate_limit`, `status` or `network_error`), `retry.attempt` and `retry.delay` (seconds). At level 5, below `DEBUG`, it also writes the names of the headers, never their values. The only header values in a record are the media type, the `Content-Length` and the `x-request-id` of the response. No record holds any other header value, a query string, a body, the URL that was sent or a credential, and a failure is not logged as an error, because you receive it.
+
+A hook of your own reads the size of the request body from `outcome.request_body_size`. The fields that a span also has are named like the attributes of the OpenTelemetry hook. Put the logging hook after that one in `chain`, and `trace_id` is the trace of the call. The SDK does not use the OpenTelemetry logs API: connect `logging` to OpenTelemetry in your application. The decision is D1123 in [decisions](../decisions.md).
+
 ### Serving another region or tenant
 
 A client is cheap, and its host, credentials, retry settings and connections belong to it. To call another region or another tenant, build another client; there is no per-call server URL or per-call HTTP client, and the per-call options are `timeout`, `headers`, `omit_headers`, `max_retries`, `raw_body`, `raw_query`, `request_url` and `should_retry` (D208, D405, D961, D966, D1101). `request_url` runs one call against a URL that a server returned; it is not a way to reach another region, because the credential stays at the origin of the base URL.

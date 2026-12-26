@@ -200,6 +200,7 @@ class petstore_client.errors.unprocessable_entity_exception.UnprocessableEntityE
 class petstore_client.errors.unsupported_media_type_exception.UnsupportedMediaTypeException(petstore_client.errors.client_exception.ClientException)
 class petstore_client.errors.upstream_failure_exception.UpstreamFailureException(petstore_client.errors.server_exception.ServerException)
 class petstore_client.json_lines_stream.JsonLinesStream(typing.Generic)
+class petstore_client.logging_call_hook.LoggingCallHook
 class petstore_client.models.access_refusal.AccessRefusal(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.access_refusal_error.AccessRefusalError(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.account.Account(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -584,6 +585,7 @@ export petstore_client.Letter = petstore_client.models.letter.Letter
 export petstore_client.LetterRoute = petstore_client.LetterRoute
 export petstore_client.LinesEntry = petstore_client.models.lines_entry.LinesEntry
 export petstore_client.LockedException = petstore_client.errors.locked_exception.LockedException
+export petstore_client.LoggingCallHook = petstore_client.logging_call_hook.LoggingCallHook
 export petstore_client.LooseListing = petstore_client.models.loose_listing.LooseListing
 export petstore_client.Measurement = petstore_client.models.measurement.Measurement
 export petstore_client.Medication = petstore_client.models.medication.Medication
@@ -4154,12 +4156,13 @@ petstore_client.call_hook.CallObserver.__init__(self, *args, **kwargs)
 petstore_client.call_hook.CallObserver.finish(self, outcome: petstore_client.call_hook.CallOutcome) -> None
 petstore_client.call_hook.CallOutcome.__delattr__(self, name)
 petstore_client.call_hook.CallOutcome.__eq__(self, other)
-petstore_client.call_hook.CallOutcome.__init__(self, status_code: int, headers: petstore_client.api_http_response.ResponseHeaders | None, error: BaseException | None, duration: datetime.timedelta) -> None
+petstore_client.call_hook.CallOutcome.__init__(self, status_code: int, headers: petstore_client.api_http_response.ResponseHeaders | None, error: BaseException | None, duration: datetime.timedelta, request_body_size: int | None = None) -> None
 petstore_client.call_hook.CallOutcome.__repr__(self)
 petstore_client.call_hook.CallOutcome.__setattr__(self, name, value)
 petstore_client.call_hook.CallOutcome.duration: datetime.timedelta
 petstore_client.call_hook.CallOutcome.error: BaseException | None
 petstore_client.call_hook.CallOutcome.headers: petstore_client.api_http_response.ResponseHeaders | None
+petstore_client.call_hook.CallOutcome.request_body_size: int | None
 petstore_client.call_hook.CallOutcome.status_code: int
 petstore_client.call_hook.RetryInfo.__delattr__(self, name)
 petstore_client.call_hook.RetryInfo.__eq__(self, other)
@@ -4294,6 +4297,8 @@ petstore_client.json_lines_stream.JsonLinesStream.__repr__(self) -> str
 petstore_client.json_lines_stream.JsonLinesStream.close(self) -> None
 petstore_client.json_lines_stream.JsonLinesStream.property headers: petstore_client.api_http_response.ResponseHeaders
 petstore_client.json_lines_stream.JsonLinesStream.property status_code: int
+petstore_client.logging_call_hook.LoggingCallHook.__init__(self, logger: logging.Logger | None = None) -> None
+petstore_client.logging_call_hook.LoggingCallHook.start(self, info: petstore_client.call_hook.CallInfo, headers: dict[str, str]) -> petstore_client.call_hook.CallObserver | None
 petstore_client.models.access_refusal.AccessRefusal.__init__(self, /, **data: Any) -> None
 petstore_client.models.access_refusal.AccessRefusal.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.access_refusal.AccessRefusal.error: petstore_client.models.access_refusal_error.AccessRefusalError

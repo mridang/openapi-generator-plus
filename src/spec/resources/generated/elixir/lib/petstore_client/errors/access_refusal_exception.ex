@@ -19,6 +19,9 @@ defmodule PetstoreClient.Errors.AccessRefusalException do
 
   alias PetstoreClient.Errors.ApiException
 
+  # The member of the body the document marks as the message, or `nil` when it marks none.
+  @message_field nil
+
   defexception [
     :message,
     :status_code,
@@ -105,8 +108,20 @@ defmodule PetstoreClient.Errors.AccessRefusalException do
   """
   @spec from_error_response(integer(), PetstoreClient.ResponseHeaders.t() | nil, String.t() | nil) ::
           Exception.t()
-  def from_error_response(status_code, headers, body) do
-    status = ApiException.from_response(status_code, headers, body)
+  def from_error_response(status_code, headers, body),
+    do: from_error_response(status_code, headers, body, nil)
+
+  @doc false
+  # The error of `from_error_response/3`, whose message is the description of the response when the
+  # server sent no words.
+  @spec from_error_response(
+          integer(),
+          PetstoreClient.ResponseHeaders.t() | nil,
+          String.t() | nil,
+          String.t() | nil
+        ) :: Exception.t()
+  def from_error_response(status_code, headers, body, description) do
+    status = ApiException.status_error(status_code, headers, body, @message_field, description)
 
     if body in [nil, ""] do
       status

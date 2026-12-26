@@ -26,7 +26,8 @@ public class CSharpApiSurfaceSpec extends AbstractApiSurfaceSpec implements CSha
   @Override
   protected String[] getSurfaceCommands() {
     return new String[] {
-      "dotnet build src/PetstoreClient/PetstoreClient.csproj -o /tmp/api-surface-bin -v q",
+      "dotnet build src/PetstoreClient/PetstoreClient.csproj -o /tmp/api-surface-bin -v q"
+          + " -p:CopyLocalLockFileAssemblies=true",
       "dotnet run --file /tmp/api-surface/csharp-surface.cs"
           + " -- /tmp/api-surface-bin/PetstoreClient.dll"
     };
@@ -34,7 +35,7 @@ public class CSharpApiSurfaceSpec extends AbstractApiSurfaceSpec implements CSha
 
   @Override
   protected List<Pattern> getThirdPartyPatterns() {
-    /* The SDK depends on the base class library only (System.Text.Json, HttpClient,
+    /* Besides the ILogger interface (D1123) the SDK depends on the base class library only (System.Text.Json, HttpClient,
      * System.Diagnostics); these are the libraries a C# client would otherwise pull in. */
     return List.of(
         Pattern.compile("\\bNewtonsoft\\."),

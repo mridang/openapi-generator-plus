@@ -463,6 +463,15 @@ class StoreApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "400" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Invalid ID supplied"),
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Order not found"),
+                ),
             operation = "StoreApi.deleteOrder",
             operationId = "deleteOrder",
             urlTemplate = "/store/order/{orderId}",
@@ -1492,6 +1501,15 @@ class StoreApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("The memo does not exist"),
+                    "5XX" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("The server failed"),
+                ),
             operation = "StoreApi.getMemo",
             operationId = "getMemo",
             urlTemplate = "/store/memos/{memoId}",
@@ -1716,6 +1734,15 @@ class StoreApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "400" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Invalid ID supplied"),
+                    "404" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Order not found"),
+                ),
             operation = "StoreApi.getOrderById",
             operationId = "getOrderById",
             urlTemplate = "/store/order/{orderId}",
@@ -2669,6 +2696,12 @@ class StoreApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "400" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Invalid Order"),
+                ),
             operation = "StoreApi.placeOrder",
             operationId = "placeOrder",
             urlTemplate = "/store/order",
@@ -2811,6 +2844,12 @@ class StoreApi :
             omitHeaders = options?.omitHeaders,
             requestUrl = options?.requestUrl,
             shouldRetry = options?.shouldRetry,
+            errorSchemas =
+                mapOf(
+                    "400" to
+                        com.example.petstore.errors.ApiException
+                            .describedFactory("Invalid reservation"),
+                ),
             operation = "StoreApi.reserveStock",
             operationId = "reserveStock",
             urlTemplate = "/store/reservation",
@@ -3039,20 +3078,14 @@ class StoreApi :
             errorSchemas =
                 mapOf(
                     "403" to
-                        com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                            com.example.petstore.errors.AccessRefusalException
-                                .fromErrorResponse(method, requestPath, status, headers, body)
-                        },
+                        com.example.petstore.errors.AccessRefusalException
+                            .describedFactory("The caller may not submit tickets"),
                     "501" to
-                        com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                            com.example.petstore.errors.NotImplementedModelException
-                                .fromErrorResponse(method, requestPath, status, headers, body)
-                        },
+                        com.example.petstore.errors.NotImplementedModelException
+                            .describedFactory("Tickets are not supported here"),
                     "503" to
-                        com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                            com.example.petstore.errors.ResponseTooLargeModelException
-                                .fromErrorResponse(method, requestPath, status, headers, body)
-                        },
+                        com.example.petstore.errors.ResponseTooLargeModelException
+                            .describedFactory("The answer of the ticket system is too large"),
                 ),
             operation = "StoreApi.submitTicket",
             operationId = "submitTicket",

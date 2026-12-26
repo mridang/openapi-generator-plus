@@ -1279,6 +1279,21 @@ public class BaseApiTest
         Assert.Same(thrown, outcome.Error);
     }
 
+    [Fact(DisplayName = "finish gets the size of the encoded request body in bytes")]
+    [Trait("bhv", "hooks029")]
+    public async global::System.Threading.Tasks.Task FinishGetsTheSizeOfTheEncodedRequestBodyInBytes()
+    {
+        var hook = new RecordingHook();
+
+        _ = await Hooked(new ScriptedApiClient(200), hook)
+            .CallAsync<object>(
+                "/items/7",
+                body: new Dictionary<string, object> { ["a"] = "\u00e9" }
+            );
+
+        Assert.Equal(10, Assert.Single(hook.Outcomes).RequestBodySize);
+    }
+
     [Fact(DisplayName = "an error thrown by start reaches the caller unchanged with nothing sent")]
     [Trait("bhv", "hooks018")]
     public async global::System.Threading.Tasks.Task AnErrorThrownByStartReachesTheCallerUnchangedWithNothingSent()

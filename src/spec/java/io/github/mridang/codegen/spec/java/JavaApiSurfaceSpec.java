@@ -34,6 +34,7 @@ public class JavaApiSurfaceSpec extends AbstractApiSurfaceSpec implements JavaSp
         Pattern.compile("\\borg\\.openapitools\\."),
         Pattern.compile("\\bio\\.opentelemetry\\."),
         Pattern.compile("\\borg\\.brotli\\."),
+        Pattern.compile("\\borg\\.slf4j\\."),
         Pattern.compile("\\bcom\\.github\\.luben\\."),
         Pattern.compile("\\bedu\\.umd\\.cs\\.findbugs\\."),
         Pattern.compile("\\bjakarta\\.annotation\\."),

@@ -15,7 +15,8 @@ public class ApiException: OpenAPIException, LocalizedError, @unchecked Sendable
   /// The HTTP status code.
   public let statusCode: Int
 
-  /// The detail message, such as `API returned status code 404`. It never
+  /// The detail message: the server's own words, or a text such as
+  /// `API returned status code 404` when it sent none. It never
   /// names the request: ``requestMethod`` and ``requestPath`` carry it, and
   /// ``errorDescription`` shows it on its own line.
   public internal(set) var message: String
@@ -298,26 +299,132 @@ public class ApiException: OpenAPIException, LocalizedError, @unchecked Sendable
     requestMethod: String? = nil,
     requestPath: String? = nil
   ) -> ApiException {
-    let msg = "API returned status code \(statusCode)"
+    return statusError(
+      statusCode: statusCode, headers: headers, body: body,
+      requestMethod: requestMethod, requestPath: requestPath,
+      markedField: nil, description: nil)
+  }
+
+  /// The factory of an error response the document describes without a schema
+  /// of its own: it builds the status error, whose message is the description
+  /// when the server sent no words.
+  class func describedFactory(_ description: String?) -> ErrorFactory {
+    return { statusCode, headers, body, requestMethod, requestPath in
+      statusError(
+        statusCode: statusCode, headers: headers, body: body,
+        requestMethod: requestMethod, requestPath: requestPath,
+        markedField: nil, description: description)
+    }
+  }
+
+  /// The members of a JSON error body that hold a message, in the order they
+  /// are read.
+  private static let messageFields = ["message", "error_description", "error", "detail", "title"]
+
+  /// The most UTF-8 bytes of a message taken from a response.
+  private static let maxMessageBytes = 512
+
+  /// The message of an error the API returned: the words the server sent,
+  /// then the description of the declared response, then the default text.
+  /// The document marks `markedField` as the message, if it marks one.
+  static func messageOf(
+    statusCode: Int, body: String, markedField: String? = nil, description: String? = nil
+  ) -> String {
+    return serverMessage(body, markedField: markedField) ?? description
+      ?? "API returned status code \(statusCode)"
+  }
+
+  /// The words the server sent: a member of a JSON object, a JSON string or a
+  /// short plain text body.
+  private static func serverMessage(_ body: String, markedField: String?) -> String? {
+    guard let decoded = decodeJson(body) else {
+      return plainText(body)
+    }
+    guard let members = decoded as? [String: Any] else {
+      return words(decoded)
+    }
+    for name in [markedField].compactMap({ $0 }) + messageFields {
+      if let found = words(members[name]) {
+        return found
+      }
+    }
+    return nil
+  }
+
+  /// A text, or the `message` of an object, on one line and cut at
+  /// `maxMessageBytes` bytes, never inside a character; nil for any other
+  /// value and for a blank text.
+  private static func words(_ value: Any?) -> String? {
+    guard let text = ((value as? [String: Any])?["message"] ?? value) as? String else {
+      return nil
+    }
+    let line = text.unicodeScalars
+      .split(whereSeparator: { $0.value <= 0x20 || $0.value == 0x7F })
+      .map { String($0) }
+      .joined(separator: " ")
+    let bytes = Array(line.utf8)
+    if bytes.count <= maxMessageBytes {
+      return line.isEmpty ? nil : line
+    }
+    var end = maxMessageBytes
+    while end > 0 && (bytes[end] & 0xC0) == 0x80 { end -= 1 }
+    return String(decoding: bytes.prefix(end), as: UTF8.self) + "..."
+  }
+
+  /// The body itself when it is one short line of plain text; a page of
+  /// markup or broken JSON is not.
+  private static func plainText(_ body: String) -> String? {
+    guard body.utf8.count <= maxMessageBytes else { return nil }
+    var scalars = Substring.UnicodeScalarView(body.unicodeScalars)
+    if scalars.first?.value == 0xFEFF { scalars.removeFirst() }
+    let space: Set<UInt32> = [0x20, 0x09, 0x0A, 0x0D]
+    while let first = scalars.first, space.contains(first.value) { scalars.removeFirst() }
+    while let last = scalars.last, space.contains(last.value) { scalars.removeLast() }
+    guard let first = scalars.first, !["<", "{", "["].contains(first) else { return nil }
+    if scalars.contains(where: { $0.value < 0x20 || $0.value == 0x7F || $0.value == 0xFFFD }) {
+      return nil
+    }
+    let line = String(scalars)
+    return line == "null" ? nil : line
+  }
+
+  /// The JSON value of an error body, or nil for an empty body and one that
+  /// is not JSON.
+  private static func decodeJson(_ body: String) -> Any? {
+    /* Depth-cap before invoking JSONSerialization so a deeply-nested
+     * error payload is refused before it can recurse through the call
+     * stack. Skip parsing entirely if the depth exceeds the cap. */
+    guard !body.isEmpty, let data = body.data(using: .utf8),
+      ObjectSerializer.jsonMaxDepth(data) <= ObjectSerializer.maxJsonDepth
+    else {
+      return nil
+    }
+    /* .fragmentsAllowed so a top-level scalar body (`"Not found"`, `123`,
+     * `true`) populates errorBody like the other SDKs. A bare `null`
+     * stays absent rather than surfacing as an NSNull. */
+    let value = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)
+    return value is NSNull ? nil : value
+  }
+
+  /// The error of a status, with the message of `messageOf`.
+  static func statusError(
+    statusCode: Int,
+    headers: ResponseHeaders?,
+    body: String,
+    requestMethod: String?,
+    requestPath: String?,
+    markedField: String?,
+    description: String?
+  ) -> ApiException {
+    let msg = messageOf(
+      statusCode: statusCode, body: body, markedField: markedField, description: description)
     var shownPath: String?
     if let method = requestMethod, !method.isEmpty, let path = requestPath, !path.isEmpty {
       shownPath = ApiException.pathWithoutQuery(path)
     }
     let method: String? = shownPath == nil ? nil : requestMethod
 
-    var parsed: Any? = nil
-    if !body.isEmpty, let data = body.data(using: .utf8) {
-      /* Depth-cap before invoking JSONSerialization so a deeply-nested
-       * error payload is refused before it can recurse through the call
-       * stack. Skip parsing entirely if the depth exceeds the cap. */
-      if ObjectSerializer.jsonMaxDepth(data) <= ObjectSerializer.maxJsonDepth {
-        /* .fragmentsAllowed so a top-level scalar body (`"Not found"`, `123`,
-         * `true`) populates errorBody like the other SDKs. A bare `null`
-         * stays absent rather than surfacing as an NSNull. */
-        let value = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)
-        parsed = value is NSNull ? nil : value
-      }
-    }
+    let parsed = decodeJson(body)
 
     if statusCode >= 400 && statusCode < 500 {
       switch statusCode {

@@ -1,0 +1,151 @@
+{{>api_info}}
+
+package {{invokerPackage}}
+
+import {{invokerPackage}}.errors.NetworkException
+import {{invokerPackage}}.errors.NetworkTimeoutException
+import {{invokerPackage}}.errors.SerializationException
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+import org.slf4j.spi.LoggingEventBuilder
+import kotlin.coroutines.cancellation.CancellationException
+
+/**
+ * A [CallHook] that logs every call through SLF4J. The SDK core takes no dependency on it: add
+ * `org.slf4j:slf4j-api` 2 yourself before you use this class.
+ *
+ * A call writes one record at debug level when it ends, with its data in key and value pairs, and
+ * one at warn level before the wait of each retry. At trace level it also writes the names of the
+ * headers. No record holds a request header value, a query string, a body, the URL that was sent or a
+ * credential. A failure is not logged as an error, because the caller receives it.
+ *
+ * In a [CallHook.chain], put it after [OpenTelemetryCallHook], so that its records carry the trace
+ * id of the span of the call.
+ */
+class LoggingCallHook private constructor(private val logger: Logger) : CallHook {
+    override fun start(info: CallInfo, headers: MutableMap<String, String>): CallObserver =
+        Observer(logger, info, traceIdOf(headers), if (logger.isTraceEnabled) namesOf(headers.keys) else "")
+
+    /** Writes the records of one call. */
+    private class Observer(
+        private val logger: Logger,
+        private val info: CallInfo,
+        private val traceId: String?,
+        private val requestHeaderNames: String,
+    ) : CallObserver {
+        private var attempts = 1
+
+        override fun retry(info: RetryInfo) {
+            attempts++
+            described(logger.atWarn())
+                .addKeyValue("{{callLog.retryReason}}", reasonOf(info))
+                .addKeyValue("{{callLog.retryAttempt}}", info.attempt)
+                .addKeyValue("{{callLog.retryDelay}}", seconds(info.delay))
+                .addIfPresent("{{callLog.status}}", info.statusCode.takeIf { it > 0 })
+                .addIfPresent("{{callLog.traceId}}", traceId)
+                .log("{{callLog.retryMessage}}")
+        }
+
+        override fun finish(outcome: CallOutcome) {
+            val headers = outcome.headers
+            if (logger.isDebugEnabled) {
+                described(logger.atDebug())
+                    .addIfPresent("{{callLog.status}}", outcome.statusCode.takeIf { it > 0 })
+                    .addKeyValue("{{callLog.duration}}", seconds(outcome.duration))
+                    .addKeyValue("{{callLog.attempts}}", attempts)
+                    .addIfPresent("{{callLog.requestSize}}", outcome.requestBodySize)
+                    .addIfPresent("{{callLog.responseSize}}", headers?.get("content-length")?.trim()?.toLongOrNull())
+                    .addIfPresent("{{callLog.contentType}}", headers?.get("content-type")?.let { mediaTypeOf(it) })
+                    .addIfPresent("{{callLog.errorType}}", errorTypeOf(outcome))
+                    .addIfPresent("{{callLog.requestId}}", headers?.get("x-request-id"))
+                    .addIfPresent("{{callLog.traceId}}", traceId)
+                    .log("{{callLog.finishedMessage}}")
+            }
+            if (logger.isTraceEnabled) {
+                logger
+                    .atTrace()
+                    .addKeyValue("{{callLog.operation}}", info.operationId)
+                    .addKeyValue("{{callLog.requestHeaderNames}}", requestHeaderNames)
+                    .addKeyValue("{{callLog.responseHeaderNames}}", namesOf(headers?.names().orEmpty()))
+                    .log("{{callLog.headersMessage}}")
+            }
+        }
+
+        private fun described(event: LoggingEventBuilder): LoggingEventBuilder =
+            event
+                .addKeyValue("{{callLog.operation}}", info.operationId)
+                .addKeyValue("{{callLog.method}}", info.method)
+                .addKeyValue("{{callLog.host}}", info.serverAddress)
+                .addKeyValue("{{callLog.template}}", info.urlTemplate)
+
+        private fun LoggingEventBuilder.addIfPresent(name: String, value: Any?): LoggingEventBuilder =
+            if (value == null) this else addKeyValue(name, value)
+    }
+
+    companion object {
+        private const val HTTP_ERROR_FLOOR = 400
+        private const val TOO_MANY_REQUESTS = 429
+        private const val NANOS_PER_SECOND = 1_000_000_000.0
+        private const val TRACE_ID_LENGTH = 32
+
+        /**
+         * A hook that logs to the logger named after this class.
+         *
+         * @return the hook
+         */
+        @JvmStatic
+        fun create(): LoggingCallHook = create(LoggerFactory.getLogger(LoggingCallHook::class.java))
+
+        /**
+         * A hook that logs to the given logger.
+         *
+         * @param logger the logger that takes the records
+         * @return the hook
+         */
+        @JvmStatic
+        fun create(logger: Logger): LoggingCallHook = LoggingCallHook(logger)
+
+        /** The trace id of the `traceparent` header, or null when the call sends none. */
+        private fun traceIdOf(headers: Map<String, String>): String? =
+            headers.entries
+                .firstOrNull { it.key.equals("traceparent", ignoreCase = true) }
+                ?.value
+                ?.split("-")
+                ?.getOrNull(1)
+                ?.takeIf { it.length == TRACE_ID_LENGTH }
+
+        private fun namesOf(names: Collection<String>): String =
+            names
+                .map { it.lowercase() }
+                .distinct()
+                .sorted()
+                .joinToString(",")
+
+        private fun mediaTypeOf(contentType: String): String = contentType.substringBefore(';').trim().lowercase()
+
+        private fun seconds(duration: java.time.Duration): Double = duration.toNanos() / NANOS_PER_SECOND
+
+        private fun reasonOf(retry: RetryInfo): String =
+            when {
+                retry.statusCode == TOO_MANY_REQUESTS -> "{{callLog.reasonRateLimit}}"
+                retry.statusCode > 0 -> "{{callLog.reasonStatus}}"
+                retry.error is NetworkTimeoutException -> "{{callLog.reasonTimeout}}"
+                else -> "{{callLog.reasonNetwork}}"
+            }
+
+        /** What went wrong in the words of the span of the OpenTelemetry hook, or null on success. */
+        private fun errorTypeOf(outcome: CallOutcome): String? {
+            if (outcome.statusCode >= HTTP_ERROR_FLOOR) {
+                return outcome.statusCode.toString()
+            }
+            return when (outcome.error) {
+                null -> null
+                is NetworkTimeoutException -> "timeout"
+                is NetworkException -> "network_error"
+                is SerializationException -> "serialization_error"
+                is CancellationException -> "cancelled"
+                else -> "_OTHER"
+            }
+        }
+    }
+}

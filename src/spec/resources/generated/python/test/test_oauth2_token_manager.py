@@ -93,7 +93,7 @@ class _ScriptedApiClient(DefaultApiClient):
 
 class TestOAuth2TokenManager:
     @pytest.mark.bhv("authoauthtwotokenmgr042")
-    def test_a_token_server_error_names_the_status_and_any_error_code_and_description(
+    def test_a_token_server_error_shows_the_words_of_the_server_as_its_message(
         self,
     ) -> None:
         manager = OAuth2TokenManager()
@@ -116,9 +116,7 @@ class TestOAuth2TokenManager:
                 "https://auth.example.com/token",
                 {"grant_type": "client_credentials"},
             )
-        assert str(exc_info.value) == (
-            "Token request failed with status 400: invalid_grant -- refresh token expired"
-        )
+        assert str(exc_info.value) == ("refresh token expired")
 
     @pytest.mark.bhv("misc185")
     def test_stopping_a_token_manager_twice_is_a_no_op_and_a_later_token_request_fails_with_a_typed_error(
@@ -1368,10 +1366,7 @@ class TestRefreshFailures:
             manager.get_access_token("https://auth.example.com/token", params)
 
         assert exc_info.value.status_code == 401
-        assert (
-            str(exc_info.value)
-            == "Token request failed with status 401: invalid_client -- bad secret"
-        )
+        assert str(exc_info.value) == "bad secret"
         assert len(api_client.requests) == 3
 
     @pytest.mark.bhv("auth027")

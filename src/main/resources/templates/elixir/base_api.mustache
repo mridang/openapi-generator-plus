@@ -564,7 +564,7 @@ defmodule {{moduleName}}.Api.BaseApi do
     * `call` - Per-call settings (`:timeout`, `:headers`, `:max_retries`, `:raw_query`,
       `:raw_body`, `:omit_headers`, `:cancellation_token`, `:should_retry`), as built by `call_settings/2`. Defaults to none.
     * `errors` - The error module of each error schema the operation declares, by
-      declared status (`"404"`, `"4XX"`, `"5XX"` or `"default"`); see
+      declared status (`"404"`, `"4XX"`, `"5XX"` or `"default"`), as `{module, description}`; see
       `{{moduleName}}.Errors.ApiException.from_response/4`. Defaults to none.
 
   ## Returns
@@ -979,6 +979,7 @@ defmodule {{moduleName}}.Api.BaseApi do
     headers = apply_call_hook({hook, step.mode}, headers, {effective_auth, auth_context(state, call)})
     raw_body = Keyword.get(call, :raw_body, [])
     serialized_body = serialize_body(body, content_type, raw_body)
+    remember_body_size(hook, serialized_body)
 
     headers =
       cond do
@@ -1137,6 +1138,19 @@ defmodule {{moduleName}}.Api.BaseApi do
     %{{moduleName}}.RetryInfo{attempt: attempt, delay: to_duration(delay), status_code: status_code, error: error}
   end
 
+  # Keeps the size of the encoded body for the outcome; a streamed or multipart body has none.
+  defp remember_body_size(%{hook: _} = hook, body) when is_binary(body) do
+    key = call_hook_key(hook)
+
+    with %{} = run <- Process.get(key) do
+      Process.put(key, Map.put(run, :request_body_size, byte_size(body)))
+    end
+
+    :ok
+  end
+
+  defp remember_body_size(_hook, _body), do: :ok
+
   # Calls the observer of the hook once and forgets it. An error of `finish` is
   # swallowed, so the call still returns its own result or error. When `start`
   # raised there is no observer and nothing is called.
@@ -1144,8 +1158,9 @@ defmodule {{moduleName}}.Api.BaseApi do
 
   defp finish_call_hook(hook, outcome) do
     case Process.delete(call_hook_key(hook)) do
-      %{observer: {observed_hook, state}} ->
+      %{observer: {observed_hook, state}} = run ->
         try do
+          outcome = %{outcome | request_body_size: run[:request_body_size]}
           {{moduleName}}.CallHook.finish_one(observed_hook, state, outcome)
         rescue
           _ -> :ok

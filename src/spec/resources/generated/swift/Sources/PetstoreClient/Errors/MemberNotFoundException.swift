@@ -49,9 +49,35 @@ public class MemberNotFoundException: NotFoundException, @unchecked Sendable {
     requestMethod: String?,
     requestPath: String?
   ) -> ApiException {
-    let status = ApiException.fromResponse(
+    return describedFactory(nil)(statusCode, headers, body, requestMethod, requestPath)
+  }
+
+  /// The factory of a response declared with this schema. The message of its
+  /// error is the description when the server sent no words.
+  override class func describedFactory(_ description: String?) -> ErrorFactory {
+    return { statusCode, headers, body, requestMethod, requestPath in
+      build(
+        statusCode: statusCode, headers: headers, body: body,
+        requestMethod: requestMethod, requestPath: requestPath, description: description)
+    }
+  }
+
+  /// The member of the body the document marks as the message, or nil when it
+  /// marks none.
+  private static let messageField: String? = nil
+
+  private static func build(
+    statusCode: Int,
+    headers: ResponseHeaders?,
+    body: String,
+    requestMethod: String?,
+    requestPath: String?,
+    description: String?
+  ) -> ApiException {
+    let status = ApiException.statusError(
       statusCode: statusCode, headers: headers, body: body,
-      requestMethod: requestMethod, requestPath: requestPath)
+      requestMethod: requestMethod, requestPath: requestPath,
+      markedField: messageField, description: description)
     if body.isEmpty {
       return status
     }

@@ -101,7 +101,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,
         errorSchemas: [
-          "default": UnexpectedFailureException.fromErrorResponse
+          "default": UnexpectedFailureException.describedFactory("Any other failure")
         ]
       ))
   }
@@ -205,7 +205,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,
         errorSchemas: [
-          "404": MemberNotFoundException.fromErrorResponse
+          "404": MemberNotFoundException.describedFactory("The member does not exist")
         ]
       ))
   }
@@ -310,7 +310,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,
         errorSchemas: [
-          "404": ProjectNotFoundException.fromErrorResponse
+          "404": ProjectNotFoundException.describedFactory("The project does not exist")
         ]
       ))
   }
@@ -412,7 +412,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,
         errorSchemas: [
-          "4XX": RejectedRequestException.fromErrorResponse
+          "4XX": RejectedRequestException.describedFactory("The request was rejected")
         ]
       ))
   }
@@ -517,7 +517,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,
         errorSchemas: [
-          "5XX": UpstreamFailureException.fromErrorResponse
+          "5XX": UpstreamFailureException.describedFactory("The upstream failed")
         ]
       ))
   }
@@ -620,8 +620,8 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
         rawBodyFields: options?.rawBody,
         requestUrl: options?.requestUrl,
         errorSchemas: [
-          "409": StateConflictException.fromErrorResponse,
-          "423": StateConflictException.fromErrorResponse,
+          "409": StateConflictException.describedFactory("The lock is in a conflicting state"),
+          "423": StateConflictException.describedFactory("The lock is held elsewhere"),
         ]
       ))
   }

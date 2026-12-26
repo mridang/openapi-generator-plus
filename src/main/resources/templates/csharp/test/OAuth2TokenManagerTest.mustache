@@ -1324,24 +1324,24 @@ public class OAuth2TokenManagerTest
         Assert.Equal("ref1", manager.RefreshToken);
     }
 
-    [Fact(DisplayName = "an OAuth2 server error without an error code names the status and the raw body")]
+    [Fact(DisplayName = "an OAuth2 server error without an error code takes its message from the raw body")]
     [Trait("bhv", "authoauthtwotokenmgr047")]
-    public void AnOAuth2ServerErrorWithoutAnErrorCodeNamesTheStatusAndTheRawBody()
+    public void AnOAuth2ServerErrorWithoutAnErrorCodeTakesItsMessageFromTheRawBody()
     {
         var ex = new OAuth2ServerException(502, null, null, null, "Bad Gateway");
 
-        Assert.Equal("Token request failed with status 502: Bad Gateway", ex.Message);
+        Assert.Equal("Bad Gateway", ex.Message);
         Assert.Equal("Bad Gateway", ex.RawBody);
     }
 
-    [Fact(DisplayName = "an OAuth server error message names both its HTTP status and its OAuth error code")]
+    [Fact(DisplayName = "an OAuth server error keeps both its HTTP status and its OAuth error code")]
     [Trait("bhv", "misc286")]
-    public void AnOAuthServerErrorMessageNamesBothItsHTTPStatusAndItsOAuthErrorCode()
+    public void AnOAuthServerErrorKeepsBothItsHTTPStatusAndItsOAuthErrorCode()
     {
-        var message = new OAuth2ServerException(403, "access_denied", null, null, "{}").Message;
+        var error = new OAuth2ServerException(403, "access_denied", null, null, "{}");
 
-        Assert.Contains("403", message, StringComparison.Ordinal);
-        Assert.Contains("access_denied", message, StringComparison.Ordinal);
+        Assert.Equal(403, error.StatusCode);
+        Assert.Equal("access_denied", error.Code);
     }
 
     [Fact(DisplayName = "an OAuth2 server exception message takes one of three forms by which fields the response carries")]
@@ -1349,22 +1349,22 @@ public class OAuth2TokenManagerTest
     public void Oauth2ServerExceptionMessageHasThreeForms()
     {
         Assert.Equal(
-            "Token request failed with status 400: invalid_grant -- refresh token expired",
+            "refresh token expired",
             new OAuth2ServerException(400, "invalid_grant", "refresh token expired", null, "{}").Message);
         Assert.Equal(
-            "Token request failed with status 400: invalid_grant",
+            "invalid_grant",
             new OAuth2ServerException(400, "invalid_grant", null, null, "{}").Message);
         Assert.Equal(
-            "Token request failed with status 502: <html>bad gateway</html>",
+            "API returned status code 502",
             new OAuth2ServerException(502, null, null, null, "<html>bad gateway</html>").Message);
     }
 
     [Theory(DisplayName = "a non success token response surfaces as an OAuth2 server error with status and body")]
     [Trait("bhv", "auth054")]
-    [InlineData("{\"error\":\"invalid_grant\",\"error_description\":\"refresh token expired\"}", "Token request failed with status 400: invalid_grant -- refresh token expired")]
-    [InlineData("{\"error\":\"invalid_grant\"}", "Token request failed with status 400: invalid_grant")]
-    [InlineData("not json", "Token request failed with status 400: not json")]
-    [InlineData("{\"error\":\"\"}", "Token request failed with status 400: {\"error\":\"\"}")]
+    [InlineData("{\"error\":\"invalid_grant\",\"error_description\":\"refresh token expired\"}", "refresh token expired")]
+    [InlineData("{\"error\":\"invalid_grant\"}", "invalid_grant")]
+    [InlineData("not json", "not json")]
+    [InlineData("{\"error\":\"\"}", "API returned status code 400")]
     public async {{builtin.Task}} ANonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody(string body, string expected)
     {
         var client = new FakeApiClient();
@@ -1639,12 +1639,12 @@ public class OAuth2TokenManagerTest
         Assert.Equal(2, client.CallCount);
     }
 
-    [Theory(DisplayName = "a token server error names the status and any error code and description")]
+    [Theory(DisplayName = "a token server error shows the words of the server as its message")]
     [Trait("bhv", "authoauthtwotokenmgr042")]
-    [InlineData("{\"error\":\"invalid_grant\",\"error_description\":\"refresh token expired\"}", "Token request failed with status 400: invalid_grant -- refresh token expired")]
-    [InlineData("{\"error\":\"invalid_grant\"}", "Token request failed with status 400: invalid_grant")]
-    [InlineData("upstream exploded", "Token request failed with status 400: upstream exploded")]
-    public async {{builtin.Task}} ATokenServerErrorNamesTheStatusAndAnyErrorCodeAndDescription(string body, string expected)
+    [InlineData("{\"error\":\"invalid_grant\",\"error_description\":\"refresh token expired\"}", "refresh token expired")]
+    [InlineData("{\"error\":\"invalid_grant\"}", "invalid_grant")]
+    [InlineData("upstream exploded", "upstream exploded")]
+    public async {{builtin.Task}} ATokenServerErrorShowsTheWordsOfTheServerAsItsMessage(string body, string expected)
     {
         var client = new FakeApiClient();
         client.Enqueue(body, statusCode: 400);

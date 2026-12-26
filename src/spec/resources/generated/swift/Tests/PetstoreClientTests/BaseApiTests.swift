@@ -2164,6 +2164,22 @@ import Testing
     #expect(transport.sent.isEmpty)
   }
 
+  // bhv: hooks029
+  @Test("finish gets the size of the encoded request body in bytes")
+  func testFinishGetsTheSizeOfTheEncodedRequestBodyInBytes() async throws {
+    let hook = RecordingHook()
+    let api = hookedBase(hook, transport: ScriptedTransport([.status(200)]))
+    let params = BaseApi.InvokeAPIParams(
+      method: "POST", path: "/items", queryParams: [:], headerParams: [:],
+      body: ["a": "\u{e9}"], accepts: ["application/json"], contentType: "application/json",
+      returnType: "Void", auth: BaseApi.noAuthSentinel, operationId: "createItem",
+      urlTemplate: "/items")
+
+    _ = try await api.invokeAPI(params)
+
+    #expect(hook.outcomes.first?.requestBodySize == 10)
+  }
+
   // bhv: hooks018
   @Test("an error thrown by start reaches the caller unchanged with nothing sent")
   func testAnErrorThrownByStartReachesTheCallerUnchangedWithNothingSent() async throws {
@@ -3950,7 +3966,7 @@ import Testing
     } catch let error as NotFoundException {
       #expect(error.requestMethod == "GET")
       #expect(error.requestPath == "/v2/pet/7")
-      #expect(error.message == "API returned status code 404")
+      #expect(error.message == "Pet not found")
       #expect(error.errorDescription?.contains("Request: GET /v2/pet/7") == true)
     }
   }

@@ -435,9 +435,11 @@ loop vendorExtensions.dartQueryLeads
 loop vendorExtensions.dartRequiredChecks
 loop vendorExtensions.dartStyledCookies
 loop vendorExtensions.dartUnguarded
-loop vendorExtensions.decided.opErrorSchemaResponses
+loop vendorExtensions.decided.opErrorBuilders
 loop writeOnlyNotes
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop idempotency.safeMethods
@@ -449,6 +451,7 @@ template dart/api/api_interface_buffered_call.mustache
 template dart/api/operation_prelude_op_has_multiple_consumes.mustache
 template dart/api/operation_prelude_form_flag.mustache
 template dart/code_samples.mustache
+template dart/logging_call_hook.mustache
 template dart/reference.mustache
 template dart/reference_call.mustache
 loop vendorExtensions.dartOp.orderedTable

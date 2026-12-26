@@ -516,15 +516,16 @@ public final class ElixirOperationBlocks {
     }
 
     public List<Map<String, Object>> errorModules() {
-        if (!isSet(view.opHasErrorSchemaResponses())) {
+        if (!isSet(view.opHasErrorBuilders())) {
             return List.of();
         }
-        final Object declared = view.opErrorSchemaResponses();
+        final Object declared = view.opErrorBuilders();
         final List<Map<String, String>> rows = new ArrayList<>();
         for (final Object entry : declared instanceof List ? (List<?>) declared : List.of()) {
             final Map<?, ?> response = (Map<?, ?>) entry;
             rows.add(Map.of("status", text(response.get("status")),
-                    "schemaClassName", text(response.get("schemaClassName")),
+                    "builderClassName", text(response.get("builderClassName")),
+                    "descriptionLiteral", text(response.get("descriptionLiteral")),
                     "sep", isSet(response.get("isLast")) ? "" : ","));
         }
         return List.of(Map.of("exRows", rows));

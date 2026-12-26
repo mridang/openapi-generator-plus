@@ -2416,6 +2416,7 @@ PetstoreClient.CallOutcome: public System.Exception? Error { get; init; }
 PetstoreClient.CallOutcome: public System.TimeSpan Duration { get; init; }
 PetstoreClient.CallOutcome: public bool Equals(PetstoreClient.CallOutcome? other)
 PetstoreClient.CallOutcome: public int StatusCode { get; init; }
+PetstoreClient.CallOutcome: public long? RequestBodySize { get; init; }
 PetstoreClient.CallOutcome: public override bool Equals(object? obj)
 PetstoreClient.CallOutcome: public override int GetHashCode()
 PetstoreClient.CallOutcome: public override string ToString()
@@ -2722,6 +2723,8 @@ PetstoreClient.JsonLinesStream<T>: public System.Threading.Tasks.ValueTask Dispo
 PetstoreClient.JsonLinesStream<T>: public int StatusCode { get; }
 PetstoreClient.JsonLinesStream<T>: public override string ToString()
 PetstoreClient.JsonLinesStream<T>: public void Dispose()
+PetstoreClient.LoggingCallHook: public .ctor(Microsoft.Extensions.Logging.ILogger logger)
+PetstoreClient.LoggingCallHook: public PetstoreClient.ICallObserver? Start(PetstoreClient.CallInfo info, System.Collections.Generic.IDictionary<string, string> headers)
 PetstoreClient.Models.AccessRefusal: protected .ctor(PetstoreClient.Models.AccessRefusal original)
 PetstoreClient.Models.AccessRefusal: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.AccessRefusal: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -6634,6 +6637,7 @@ public sealed class PetstoreClient.DefaultApiClient : PetstoreClient.IApiClient,
 public sealed class PetstoreClient.Errors.OAuth2ServerException : PetstoreClient.Errors.OpenAPIException
 public sealed class PetstoreClient.Errors.OAuth2TokenException : PetstoreClient.Errors.OpenAPIException
 public sealed class PetstoreClient.JsonLinesStream<T> : System.Collections.Generic.IAsyncEnumerable<T>, System.IAsyncDisposable, System.IDisposable
+public sealed class PetstoreClient.LoggingCallHook : PetstoreClient.ICallHook
 public sealed class PetstoreClient.OpenTelemetryCallHook : PetstoreClient.ICallHook, System.IDisposable
 public sealed class PetstoreClient.Page<T, TCursor>
 public sealed class PetstoreClient.Paginator<T, TCursor> : System.Collections.Generic.IAsyncEnumerable<T>

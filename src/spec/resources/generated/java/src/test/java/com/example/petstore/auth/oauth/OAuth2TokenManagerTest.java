@@ -1045,10 +1045,10 @@ class OAuth2TokenManagerTest {
 
   @Test
   @Tag("authoauthtwotokenmgr047")
-  @DisplayName("an OAuth2 server error without an error code names the status and the raw body")
-  void anOAuth2ServerErrorWithoutAnErrorCodeNamesTheStatusAndTheRawBody() {
+  @DisplayName("an OAuth2 server error without an error code takes its message from the raw body")
+  void anOAuth2ServerErrorWithoutAnErrorCodeTakesItsMessageFromTheRawBody() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
-    manager.setApiClient(fakeClient(502, "<html>bad gateway</html>"));
+    manager.setApiClient(fakeClient(502, "Bad Gateway"));
 
     Map<String, String> params = new HashMap<>();
     params.put("grant_type", "client_credentials");
@@ -1057,8 +1057,8 @@ class OAuth2TokenManagerTest {
         assertThrowsExactly(
             OAuth2ServerException.class,
             () -> manager.getAccessToken("https://auth.example.com/token", params));
-    assertEquals("Token request failed with status 502: <html>bad gateway</html>", ex.getMessage());
-    assertEquals("<html>bad gateway</html>", ex.getRawBody());
+    assertEquals("Bad Gateway", ex.getMessage());
+    assertEquals("Bad Gateway", ex.getRawBody());
   }
 
   @Test
@@ -1153,8 +1153,8 @@ class OAuth2TokenManagerTest {
 
   @Test
   @Tag("authoauthtwotokenmgr042")
-  @DisplayName("a token server error names the status and any error code and description")
-  void tokenServerErrorNamesTheStatusAndAnyErrorCodeAndDescription() {
+  @DisplayName("a token server error shows the words of the server as its message")
+  void tokenServerErrorShowsTheWordsOfTheServerAsItsMessage() {
     OAuth2TokenManager manager = new OAuth2TokenManager();
     manager.setApiClient(
         fakeClient(
@@ -1167,9 +1167,7 @@ class OAuth2TokenManagerTest {
         assertThrowsExactly(
             OAuth2ServerException.class,
             () -> manager.getAccessToken("https://auth.example.com/token", params));
-    assertEquals(
-        "Token request failed with status 400: invalid_grant -- refresh token expired",
-        serverError.getMessage());
+    assertEquals("refresh token expired", serverError.getMessage());
   }
 
   @Test

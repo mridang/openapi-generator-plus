@@ -91,17 +91,18 @@ class AbstractBetterCodegenOutputTest {
    * The uses of a library name that is also the name of a petstore model or helper, in the unit tests of each
    * language. Each is written as the library is used, so the petstore's own class of that name is still found.
    */
-  private static final Map<String, String> LIBRARY_USE = Map.of(
-      "csharp", "\\bTask\\b|\\.Token\\b|\\bFile\\.|ActivityKind\\.Client\\b",
-      "elixir", "\\bFile\\.",
-      "go", "\\.Type\\b|\\bType:|http\\.Client\\b",
-      "java", "@Tag\\b|api\\.Tag\\b|\\bVersion\\b|java\\.io\\.File\\b|Flow\\.Subscription\\b",
-      "kotlin", "@Tag\\b|api\\.Tag\\b|Dispatchers\\.Default\\b",
-      "node", "\\bObject\\b",
-      "php", "Psr\\\\Http\\\\Client\\\\|\\bClientInterface\\b",
-      "ruby", "\\bFile\\b|Docker::Network\\b",
-      "rust", "\\bOutput\\s*=|::Network\\b|\\bDefault\\b|::File\\b|::Client\\b",
-      "swift", "\\bTask\\b");
+  private static final Map<String, String> LIBRARY_USE = Map.ofEntries(
+      Map.entry("csharp", "\\bTask\\b|\\.Token\\b|\\bFile\\.|ActivityKind\\.Client\\b"),
+      Map.entry("elixir", "\\bFile\\."),
+      Map.entry("go", "\\.Type\\b|\\bType:|http\\.Client\\b"),
+      Map.entry("java", "@Tag\\b|api\\.Tag\\b|\\bVersion\\b|java\\.io\\.File\\b|Flow\\.Subscription\\b"),
+      Map.entry("kotlin", "@Tag\\b|api\\.Tag\\b|Dispatchers\\.Default\\b"),
+      Map.entry("node", "\\bObject\\b"),
+      Map.entry("php", "Psr\\\\Http\\\\Client\\\\|\\bClientInterface\\b"),
+      Map.entry("python", "\\blogging\\.Handler\\b"),
+      Map.entry("ruby", "\\bFile\\b|Docker::Network\\b"),
+      Map.entry("rust", "\\bOutput\\s*=|::Network\\b|\\bDefault\\b|::File\\b|::Client\\b|log::Metadata\\b"),
+      Map.entry("swift", "\\bTask\\b|Logger\\.Metadata\\b"));
 
   /** A type declaration, in any of the twelve languages, or a Go function: the test files of a Go package share both. */
   private static final Pattern DECLARED_TYPE = Pattern.compile(

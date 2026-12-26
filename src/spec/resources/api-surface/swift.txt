@@ -967,10 +967,11 @@ PetstoreClient.CallObserver: func finish(_: CallOutcome) throws
 PetstoreClient.CallObserver: func retry(_: RetryInfo) throws
 PetstoreClient.CallOutcome: conforms to Swift.Sendable
 PetstoreClient.CallOutcome: conforms to Swift.SendableMetatype
-PetstoreClient.CallOutcome: init(statusCode: Int, headers: ResponseHeaders?, error: (any Error)?, duration: Duration = .zero)
+PetstoreClient.CallOutcome: init(statusCode: Int, headers: ResponseHeaders?, error: (any Error)?, duration: Duration = .zero, requestBodySize: Int? = nil)
 PetstoreClient.CallOutcome: let duration: Duration
 PetstoreClient.CallOutcome: let error: (any Error)?
 PetstoreClient.CallOutcome: let headers: ResponseHeaders?
+PetstoreClient.CallOutcome: let requestBodySize: Int?
 PetstoreClient.CallOutcome: let statusCode: Int
 PetstoreClient.CancellationToken: conforms to Swift.Sendable
 PetstoreClient.CancellationToken: conforms to Swift.SendableMetatype
@@ -3370,6 +3371,11 @@ PetstoreClient.LockedException: conforms to Swift.Sendable
 PetstoreClient.LockedException: conforms to Swift.SendableMetatype
 PetstoreClient.LockedException: inherits from PetstoreClient.ClientException
 PetstoreClient.LockedException: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.LoggingCallHook: conforms to PetstoreClient.CallHook
+PetstoreClient.LoggingCallHook: conforms to Swift.Sendable
+PetstoreClient.LoggingCallHook: conforms to Swift.SendableMetatype
+PetstoreClient.LoggingCallHook: func start(info: CallInfo, headers: inout [String: String]) throws -> (any CallObserver)?
+PetstoreClient.LoggingCallHook: init(logger: Logger = Logging.Logger(label: "PetstoreClient")) [uses Logging.Logger]
 PetstoreClient.LookupAccountOptions: conforms to Swift.Sendable
 PetstoreClient.LookupAccountOptions: conforms to Swift.SendableMetatype
 PetstoreClient.LookupAccountOptions: init(passphrase: SecretString, xAccountPin: SecretString? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil, rawBody: [String: AnyCodable]? = nil, omitHeaders: [String]? = nil, requestUrl: String? = nil, shouldRetry: ((RetryInfo, Bool) -> Bool)? = nil)
@@ -8601,6 +8607,7 @@ PetstoreClient: struct ListPetNotesOptions
 PetstoreClient: struct ListPetOffsetsOptions
 PetstoreClient: struct ListPetPageNumbersOptions
 PetstoreClient: struct ListPetsAfterOptions
+PetstoreClient: struct LoggingCallHook
 PetstoreClient: struct LookupAccountOptions
 PetstoreClient: struct LooseListing
 PetstoreClient: struct Measurement

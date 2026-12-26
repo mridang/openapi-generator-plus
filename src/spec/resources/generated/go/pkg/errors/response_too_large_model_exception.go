@@ -38,16 +38,30 @@ func (e *ResponseTooLargeModelException) Unwrap() error {
 // error with the raw body and the decoding failure as its cause, so the real failure is
 // never masked. The method and path of the request are recorded, the path without its query.
 func NewResponseTooLargeModelExceptionFromResponse(method, path string, statusCode int, headers ResponseHeaders, body string) error {
+	return DescribedResponseTooLargeModelException("")(method, path, statusCode, headers, body)
+}
+
+// DescribedResponseTooLargeModelException returns the factory of a response declared with this schema. The
+// message of its error is the description when the server sent no words.
+func DescribedResponseTooLargeModelException(description string) ErrorFactory {
+	return func(method, path string, statusCode int, headers ResponseHeaders, body string) error {
+		return buildResponseTooLargeModelException(method, path, statusCode, headers, body, description)
+	}
+}
+
+func buildResponseTooLargeModelException(method, path string, statusCode int, headers ResponseHeaders, body, description string) error {
+	// The member of the body the document marks as the message, empty when it marks none.
+	const messageField = ""
 	if body == "" {
-		return statusFallback(method, path, statusCode, headers, body, nil)
+		return statusFallback(method, path, statusCode, headers, body, messageField, description, nil)
 	}
 	var decoded models.ResponseTooLarge
 	if err := unmarshalErrorBody([]byte(body), &decoded); err != nil {
-		return statusFallback(method, path, statusCode, headers, body, err)
+		return statusFallback(method, path, statusCode, headers, body, messageField, description, err)
 	}
-	parent, ok := FromResponse(statusCode, headers, body).(*ServiceUnavailableException)
+	parent, ok := statusError(statusCode, headers, body, messageField, description).(*ServiceUnavailableException)
 	if !ok {
-		return statusFallback(method, path, statusCode, headers, body, nil)
+		return statusFallback(method, path, statusCode, headers, body, messageField, description, nil)
 	}
 	parent.errorBody = &decoded
 	typed := &ResponseTooLargeModelException{ServiceUnavailableException: *parent, body: &decoded}

@@ -17,6 +17,19 @@ public class ApiException extends {{rootErrorClassName}} {
     /** Decodes a JSON error body into maps, lists and scalars. */
     private static final ObjectSerializer ERROR_BODY_SERIALIZER = new ObjectSerializer();
 
+    /** The members of a JSON error body that hold a message, in the order they are read. */
+    private static final java.util.List<String> MESSAGE_FIELDS =
+            java.util.List.of({{#errorMessageFields}}"{{name}}"{{comma}}{{/errorMessageFields}});
+
+    /** The most UTF-8 bytes of a message taken from a response. */
+    private static final int MAX_MESSAGE_BYTES = {{errorMessageMaxBytes}};
+
+    private static final java.util.regex.Pattern BLANKS = java.util.regex.Pattern.compile("[\\x00-\\x20\\x7f]+");
+
+    /** One printable line that is not markup and not broken JSON, with the white space around it left out. */
+    private static final java.util.regex.Pattern PLAIN_LINE = java.util.regex.Pattern.compile(
+            "[ \\t\\r\\n]*([^\\x00-\\x20\\x7f\\x{FFFD}<{\\[][^\\x00-\\x1f\\x7f\\x{FFFD}]*?)[ \\t\\r\\n]*");
+
     /** The HTTP status code. */
     private final int statusCode;
 
@@ -199,7 +212,7 @@ public class ApiException extends {{rootErrorClassName}} {
             int statusCode,
             @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
             @Nullable String responseBody) {
-        return build(null, null, statusCode, responseHeaders, responseBody);
+        return build(null, null, statusCode, responseHeaders, responseBody, null, null);
     }
 
     /**
@@ -224,7 +237,7 @@ public class ApiException extends {{rootErrorClassName}} {
             int statusCode,
             @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
             @Nullable String responseBody) {
-        return build(requestMethod, requestPath, statusCode, responseHeaders, responseBody);
+        return build(requestMethod, requestPath, statusCode, responseHeaders, responseBody, null, null);
     }
 
     /**
@@ -268,7 +281,18 @@ public class ApiException extends {{rootErrorClassName}} {
                 return factory.create(requestMethod, requestPath, statusCode, responseHeaders, responseBody);
             }
         }
-        return build(requestMethod, requestPath, statusCode, responseHeaders, responseBody);
+        return build(requestMethod, requestPath, statusCode, responseHeaders, responseBody, null, null);
+    }
+
+    /**
+     * The factory of an error response the document describes without a schema of its own: it builds
+     * the status exception, whose message is the description when the server sent no words.
+     *
+     * @param description the description of the response, or null when it has none
+     * @return the factory of the response
+     */
+    public static ErrorFactory describedFactory(@Nullable String description) {
+        return (method, path, status, headers, body) -> build(method, path, status, headers, body, null, description);
     }
 
     /**
@@ -298,6 +322,8 @@ public class ApiException extends {{rootErrorClassName}} {
      * @param statusCode the HTTP status code of the response
      * @param responseHeaders the HTTP response headers, if available
      * @param responseBody the raw HTTP response body, if available
+     * @param markedField the member of the body the document marks as the message, if any
+     * @param description the description of the declared response, if any
      * @param cause why the body could not be decoded
      * @return the status exception, carrying the raw body and the cause
      */
@@ -307,8 +333,11 @@ public class ApiException extends {{rootErrorClassName}} {
             int statusCode,
             @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
             @Nullable String responseBody,
+            @Nullable String markedField,
+            @Nullable String description,
             Throwable cause) {
-        ApiException fallback = build(requestMethod, requestPath, statusCode, responseHeaders, responseBody);
+        ApiException fallback = build(
+                requestMethod, requestPath, statusCode, responseHeaders, responseBody, markedField, description);
         if (fallback.getCause() == null) {
             fallback.initCause(cause);
         }
@@ -358,24 +387,106 @@ public class ApiException extends {{rootErrorClassName}} {
         return path;
     }
 
-    private static ApiException build(
+    /**
+     * The message of an error the API returned: the words the server sent, then the description of
+     * the declared response, then the default text.
+     *
+     * @param statusCode the HTTP status code of the response
+     * @param responseBody the raw HTTP response body, if available
+     * @param markedField the member of the body the document marks as the message, if any
+     * @param description the description of the declared response, if any
+     * @return the message, never empty
+     */
+    static String messageOf(
+            int statusCode,
+            @Nullable String responseBody,
+            @Nullable String markedField,
+            @Nullable String description) {
+        String sent = serverMessage(decodeJson(responseBody), responseBody, markedField);
+        if (sent != null) {
+            return sent;
+        }
+        return description != null ? description : "API returned status code " + statusCode;
+    }
+
+    /** The words the server sent: a member of a JSON object, a JSON string or a short plain text body. */
+    @Nullable
+    private static String serverMessage(
+            @Nullable Object decoded, @Nullable String responseBody, @Nullable String markedField) {
+        if (decoded instanceof Map<?, ?> members) {
+            String marked = markedField == null ? null : words(members.get(markedField));
+            if (marked != null) {
+                return marked;
+            }
+            for (String name : MESSAGE_FIELDS) {
+                String found = words(members.get(name));
+                if (found != null) {
+                    return found;
+                }
+            }
+            return null;
+        }
+        return decoded != null ? words(decoded) : plainText(responseBody);
+    }
+
+    /**
+     * A text, or the {@code message} of an object, on one line and cut at {@link #MAX_MESSAGE_BYTES}
+     * bytes, never inside a character; null for any other value and for a blank text.
+     */
+    @Nullable
+    private static String words(@Nullable Object value) {
+        Object text = value instanceof Map<?, ?> nested ? nested.get("message") : value;
+        if (!(text instanceof String sent)) {
+            return null;
+        }
+        String line = BLANKS.matcher(sent).replaceAll(" ").trim();
+        byte[] bytes = line.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        if (bytes.length <= MAX_MESSAGE_BYTES) {
+            return line.isEmpty() ? null : line;
+        }
+        int end = MAX_MESSAGE_BYTES;
+        while (end > 0 && (bytes[end] & 0xC0) == 0x80) {
+            end--;
+        }
+        return new String(bytes, 0, end, java.nio.charset.StandardCharsets.UTF_8) + "...";
+    }
+
+    /** The body itself when it is one short line of plain text; a page of markup or broken JSON is not. */
+    @Nullable
+    private static String plainText(@Nullable String body) {
+        if (body == null || body.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_MESSAGE_BYTES) {
+            return null;
+        }
+        java.util.regex.Matcher line = PLAIN_LINE.matcher(body.startsWith("\uFEFF") ? body.substring(1) : body);
+        return line.matches() && !"null".equals(line.group(1)) ? line.group(1) : null;
+    }
+
+    /** The JSON value of an error body, or null for an empty body and one that is not JSON. */
+    @Nullable
+    private static Object decodeJson(@Nullable String responseBody) {
+        if (responseBody == null || responseBody.isEmpty()) {
+            return null;
+        }
+        try {
+            /* Route through ObjectSerializer so the nesting-depth cap
+               refuses a deeply-nested error payload before it can recurse
+               through the call stack. */
+            return ERROR_BODY_SERIALIZER.deserialize(responseBody, Object.class);
+        } catch (SerializationException e) {
+            return null;
+        }
+    }
+
+    static ApiException build(
             @Nullable String requestMethod,
             @Nullable String requestPath,
             int statusCode,
             @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
-            @Nullable String responseBody) {
-        String message = "API returned status code " + statusCode;
-        Object errorBody = null;
-        if (responseBody != null && !responseBody.isEmpty()) {
-            try {
-                /* Route through ObjectSerializer so the nesting-depth cap
-                   refuses a deeply-nested error payload before it can recurse
-                   through the call stack. */
-                errorBody = ERROR_BODY_SERIALIZER.deserialize(responseBody, Object.class);
-            } catch (SerializationException e) {
-                errorBody = null;
-            }
-        }
+            @Nullable String responseBody,
+            @Nullable String markedField,
+            @Nullable String description) {
+        String message = messageOf(statusCode, responseBody, markedField, description);
+        Object errorBody = decodeJson(responseBody);
         if (statusCode >= 400 && statusCode < 500) {
             return switch (statusCode) {
                 case 400 -> new BadRequestException(

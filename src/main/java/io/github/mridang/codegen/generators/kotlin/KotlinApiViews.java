@@ -117,8 +117,8 @@ final class KotlinApiViews {
         final List<?> extensions = list(call.callExposedExtensions());
         out.put("extensionsLead", OptionalBlock.of(extensions.isEmpty() ? null : "*"));
         out.put("errors", thrown(list(call.callErrorResponses())));
-        out.put("typedErrors", OptionalBlock.when(call.callTypedErrors()));
-        out.put("errorSchemas", errorSchemas(list(call.callErrorSchemaResponses())));
+        out.put("typedErrors", OptionalBlock.when(call.callErrorsBuilt()));
+        out.put("errorSchemas", errorSchemas(list(call.callErrorBuilders())));
         out.put("multipleSuccesses", OptionalBlock.when(call.callMultipleSuccesses()));
         out.put("successes", successes(list(call.callSuccessResponses())));
         out.put("streamOnly", OptionalBlock.when(call.callStreamOnly()));
@@ -548,7 +548,8 @@ final class KotlinApiViews {
             final Map<?, ?> response = (Map<?, ?>) entry;
             final Map<String, Object> item = new LinkedHashMap<>();
             item.put("status", response.get("status"));
-            item.put("schemaClassName", response.get("schemaClassName"));
+            item.put("builderClassName", response.get("builderClassName"));
+            item.put("descriptionLiteral", response.get("descriptionLiteral"));
             item.put("separator", OptionalBlock.isSet(response.get("isLast")) ? "" : ",");
             out.add(item);
         }

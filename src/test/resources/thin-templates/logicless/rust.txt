@@ -253,7 +253,7 @@ loop urls
 loop variables
 loop variants
 loop vars
-loop vendorExtensions.decided.opErrorSchemaResponses
+loop vendorExtensions.decided.opErrorBuilders
 loop vendorExtensions.decided.opExposedExtensions
 loop vendorExtensions.decided.opSignatureArgs
 loop vendorExtensions.modelImportLines
@@ -295,6 +295,8 @@ loop vendorExtensions.op.scopedCalls
 loop scopes
 loop vendorExtensions.op.unscopedCalls
 loop fileMediaTypes
+loop errorMessageFields
+loop markedErrorSchemas
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template rust/secret_string.mustache
@@ -356,6 +358,7 @@ template rust/models/model_mapped_union.mustache
 template rust/models/model_plain_union.mustache
 template rust/models/model_base_union.mustache
 template rust/code_samples.mustache
+template rust/logging_call_hook.mustache
 template rust/reference.mustache
 template rust/reference_call.mustache
 loop decidedSlot.slotLines.baseOptionsLine

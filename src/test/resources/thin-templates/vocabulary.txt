@@ -352,7 +352,7 @@ collection schemas
 collection vendorExtensions.cs.statusDecoders
 collection branches
 collection tries
-collection vendorExtensions.decided.callErrorSchemaResponses
+collection vendorExtensions.decided.callErrorBuilders
 collection linkTexts
 collection exampleHeadings
 collection exampleValues
@@ -599,7 +599,7 @@ collection operations.decided.clientOwnImports
 collection operations.decided.clientStandardImports
 collection operations.operation
 collection operations.serverTypeDefs
-collection vendorExtensions.decided.opErrorSchemaResponses
+collection vendorExtensions.decided.opErrorBuilders
 collection vendorExtensions.decided.opExposedExtensions
 collection vendorExtensions.decided.opSignatureArgs
 collection vendorExtensions.go.accepts
@@ -1548,7 +1548,7 @@ collection vendorExtensions.py.responseSummaries
 collection vendorExtensions.py.seeAlso
 collection vendorExtensions.py.successResponses
 collection apiInfo.apis
-collection vendorExtensions.op.errorSchemaResponses
+collection vendorExtensions.op.errorBuilders
 collection model.imports
 collection model.vendorExtensions.py.models
 collection pyAdapterChecks
@@ -2311,6 +2311,8 @@ collection partModels
 
 # Secret values (D288) and the one shared header rule: lists Java prepares.
 collection fileMediaTypes
+collection errorMessageFields
+collection markedErrorSchemas
 collection sensitiveHeaderNames
 collection sensitiveHeaderWords
 collection secretImports

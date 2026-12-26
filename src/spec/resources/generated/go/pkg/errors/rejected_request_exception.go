@@ -38,14 +38,28 @@ func (e *RejectedRequestException) Unwrap() error {
 // error with the raw body and the decoding failure as its cause, so the real failure is
 // never masked. The method and path of the request are recorded, the path without its query.
 func NewRejectedRequestExceptionFromResponse(method, path string, statusCode int, headers ResponseHeaders, body string) error {
+	return DescribedRejectedRequestException("")(method, path, statusCode, headers, body)
+}
+
+// DescribedRejectedRequestException returns the factory of a response declared with this schema. The
+// message of its error is the description when the server sent no words.
+func DescribedRejectedRequestException(description string) ErrorFactory {
+	return func(method, path string, statusCode int, headers ResponseHeaders, body string) error {
+		return buildRejectedRequestException(method, path, statusCode, headers, body, description)
+	}
+}
+
+func buildRejectedRequestException(method, path string, statusCode int, headers ResponseHeaders, body, description string) error {
+	// The member of the body the document marks as the message, empty when it marks none.
+	const messageField = ""
 	if body == "" {
-		return statusFallback(method, path, statusCode, headers, body, nil)
+		return statusFallback(method, path, statusCode, headers, body, messageField, description, nil)
 	}
 	var decoded models.RejectedRequest
 	if err := unmarshalErrorBody([]byte(body), &decoded); err != nil {
-		return statusFallback(method, path, statusCode, headers, body, err)
+		return statusFallback(method, path, statusCode, headers, body, messageField, description, err)
 	}
-	base := newApiErrorBase(statusCode, headers, body)
+	base := newApiErrorBase(statusCode, headers, body, messageField, description)
 	base.errorBody = &decoded
 	typed := &RejectedRequestException{ClientException: newClientExceptionFromBase(base), body: &decoded}
 	typed.AttachRequest(method, path)

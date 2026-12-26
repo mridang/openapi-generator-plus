@@ -26,6 +26,9 @@ use Throwable;
  */
 class StateConflictException extends ClientException
 {
+    /** The member of the body the document marks as the message, or null when it marks none. */
+    private const ?string MESSAGE_FIELD = null;
+
     /**
      * @param ResponseHeaders|null $responseHeaders HTTP response headers
      * @param StateConflict|null $errorBody the response body decoded as {@see StateConflict}
@@ -80,12 +83,57 @@ class StateConflictException extends ClientException
         ?string $requestMethod = null,
         ?string $requestPath = null
     ): ApiException {
-        $status = ApiException::fromResponse(
+        return self::build(
             $statusCode,
             $responseHeaders,
             $responseBody,
             $requestMethod,
-            $requestPath
+            $requestPath,
+            null
+        );
+    }
+
+    /**
+     * The factory of a response declared with this schema. The message of its exception is the
+     * description when the server sent no words.
+     *
+     * @return \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException
+     * @internal used by the generated operations
+     */
+    public static function describedFactory(?string $description): \Closure
+    {
+        return static fn (
+            int $statusCode,
+            ?ResponseHeaders $responseHeaders,
+            ?string $responseBody,
+            ?string $requestMethod,
+            ?string $requestPath
+        ): ApiException => self::build(
+            $statusCode,
+            $responseHeaders,
+            $responseBody,
+            $requestMethod,
+            $requestPath,
+            $description
+        );
+    }
+
+    private static function build(
+        int $statusCode,
+        ?ResponseHeaders $responseHeaders,
+        ?string $responseBody,
+        ?string $requestMethod,
+        ?string $requestPath,
+        ?string $description
+    ): ApiException {
+        $status = ApiException::statusError(
+            $statusCode,
+            $responseHeaders,
+            $responseBody,
+            $requestMethod,
+            $requestPath,
+            self::MESSAGE_FIELD,
+            $description
         );
         if ($responseBody === null || trim($responseBody) === '') {
             return $status;
@@ -93,12 +141,14 @@ class StateConflictException extends ClientException
         try {
             $decoded = ApiException::decodeErrorBody($responseBody, StateConflict::class);
         } catch (SerializationException $e) {
-            return ApiException::statusFallback(
+            return ApiException::statusError(
                 $statusCode,
                 $responseHeaders,
                 $responseBody,
                 $requestMethod,
                 $requestPath,
+                self::MESSAGE_FIELD,
+                $description,
                 $e
             );
         }

@@ -228,8 +228,8 @@ ogen   200 with unknown enum      res=<nil> err=decode response: validate: inval
 ogen   204 where only 200 had a body   res=<nil> err=decode response: default (code 204): decode application/json: decode Problem: "{" expected: unexpected EOF
 ogen   connection refused         res=<nil> err=do request: Get "...": dial tcp 127.0.0.1:1: connect: connection refused
 
-ours   404 {"code":"nf"...}       pet=<nil> err="API returned status code 404 ..."  NotFound=true Client=true Api=true  errorBody=map[code:nf message:no]
-ours   418                        err="API returned status code 418 ..."            NotFound=false Client=true Api=true
+ours   404 {"code":"nf"...}       pet=<nil> err="no ..."                           NotFound=true Client=true Api=true  errorBody=map[code:nf message:no]
+ours   418                        err="pot ..."                          NotFound=false Client=true Api=true
 ours   429 with Retry-After: 0    hits=3 (retried twice), then ClientException/ApiException
 ours   200 with broken JSON       err="failed to deserialize JSON: ..."             Serialization=true Api=false
 ours   200 with unknown enum      err="... unexpected value huge for enum PetStatusEnum"  Serialization=true
