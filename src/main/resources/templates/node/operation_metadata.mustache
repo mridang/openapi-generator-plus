@@ -77,7 +77,7 @@ export function operationDetails(metadata: OperationMetadata) {
 /**
  * Reads what the specification says about the operation of a method of an API class.
  *
- * @param method an operation method, for example `PetApi.prototype.findPetsByStatus`
+ * @param method an operation method of an API class, taken from its prototype or from an instance
  * @returns the metadata, or undefined when the method is not an operation
  */
 export function operationMetadataOf(method: unknown): OperationMetadata | undefined {
