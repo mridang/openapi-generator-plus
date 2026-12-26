@@ -19,7 +19,22 @@ module Petstore::Client
         super
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_CURRENT_TASK_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getCurrentTask',
+        http_method: 'GET',
+        url_template: '/tasks/current',
+        tags: ['tasks'],
+        summary: '',
+        deprecated: false,
+        security: [],
+        extensions: {}
+      )
+      private_constant :GET_CURRENT_TASK_METADATA
+
       #
+      #
+      # - Tags: tasks
       # @param options [GetCurrentTaskOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Task]
       # @raise [ApiException] if fails to make API call
@@ -42,6 +57,8 @@ module Petstore::Client
       end
 
       # The get_current_task operation, with its status code, headers and body.
+      #
+      # - Tags: tasks
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       def get_current_task_with_http_info(options = nil)
@@ -52,6 +69,8 @@ module Petstore::Client
       # Performs the get_current_task operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: tasks
       #
       # @param options [GetCurrentTaskOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [ByteStream] the open stream
@@ -64,6 +83,8 @@ module Petstore::Client
       # Builds the request of get_current_task and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: tasks
       #
       # @param options [GetCurrentTaskOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [BuiltRequest] the finished request
@@ -94,6 +115,7 @@ module Petstore::Client
               operation_id: 'TasksApi.get_current_task',
               spec_operation_id: 'getCurrentTask',
               url_template: '/tasks/current',
+              metadata: GET_CURRENT_TASK_METADATA,
               request_options: options
             }
           )

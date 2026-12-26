@@ -20,7 +20,22 @@ module Petstore::Client
         super
       end
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_FALLBACK_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getFallback',
+        http_method: 'GET',
+        url_template: '/fallbacks/{fallbackId}',
+        tags: ['problems'],
+        summary: 'Read a fallback, declaring a default response',
+        deprecated: false,
+        security: [],
+        extensions: {}
+      )
+      private_constant :GET_FALLBACK_METADATA
+
       # Read a fallback, declaring a default response
+      #
+      # - Tags: problems
       # @param fallback_id [String] (required)
       # @param options [GetFallbackOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Result]
@@ -45,6 +60,8 @@ module Petstore::Client
       end
 
       # Read a fallback, declaring a default response, with its status code, headers and body.
+      #
+      # - Tags: problems
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::UnexpectedFailureException] on HTTP default with a UnexpectedFailure body
@@ -56,6 +73,8 @@ module Petstore::Client
       # Performs the get_fallback operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: problems
       #
       # @param fallback_id [String] (required)
       # @param options [GetFallbackOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -70,6 +89,8 @@ module Petstore::Client
       # Builds the request of get_fallback and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: problems
       #
       # @param fallback_id [String] (required)
       # @param options [GetFallbackOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -115,6 +136,7 @@ module Petstore::Client
               operation_id: 'ProblemsApi.get_fallback',
               spec_operation_id: 'getFallback',
               url_template: '/fallbacks/{fallbackId}',
+              metadata: GET_FALLBACK_METADATA,
               request_options: options
             }
           )
@@ -122,7 +144,22 @@ module Petstore::Client
       end
       private :get_fallback_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_MEMBER_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getMember',
+        http_method: 'GET',
+        url_template: '/members/{memberId}',
+        tags: ['problems'],
+        summary: 'Read a member, declaring a 404 with a different schema',
+        deprecated: false,
+        security: [],
+        extensions: {}
+      )
+      private_constant :GET_MEMBER_METADATA
+
       # Read a member, declaring a 404 with a different schema
+      #
+      # - Tags: problems
       # @param member_id [String] (required)
       # @param options [GetMemberOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Result]
@@ -147,6 +184,8 @@ module Petstore::Client
       end
 
       # Read a member, declaring a 404 with a different schema, with its status code, headers and body.
+      #
+      # - Tags: problems
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::MemberNotFoundException] on HTTP 404 with a MemberNotFound body
@@ -158,6 +197,8 @@ module Petstore::Client
       # Performs the get_member operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: problems
       #
       # @param member_id [String] (required)
       # @param options [GetMemberOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -172,6 +213,8 @@ module Petstore::Client
       # Builds the request of get_member and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: problems
       #
       # @param member_id [String] (required)
       # @param options [GetMemberOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -217,6 +260,7 @@ module Petstore::Client
               operation_id: 'ProblemsApi.get_member',
               spec_operation_id: 'getMember',
               url_template: '/members/{memberId}',
+              metadata: GET_MEMBER_METADATA,
               request_options: options
             }
           )
@@ -224,7 +268,22 @@ module Petstore::Client
       end
       private :get_member_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_PROJECT_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getProject',
+        http_method: 'GET',
+        url_template: '/projects/{projectId}',
+        tags: ['problems'],
+        summary: 'Read a project, declaring a 404 with its own schema',
+        deprecated: false,
+        security: [],
+        extensions: {}
+      )
+      private_constant :GET_PROJECT_METADATA
+
       # Read a project, declaring a 404 with its own schema
+      #
+      # - Tags: problems
       # @param project_id [String] (required)
       # @param options [GetProjectOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Result]
@@ -249,6 +308,8 @@ module Petstore::Client
       end
 
       # Read a project, declaring a 404 with its own schema, with its status code, headers and body.
+      #
+      # - Tags: problems
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::ProjectNotFoundException] on HTTP 404 with a ProjectNotFound body
@@ -260,6 +321,8 @@ module Petstore::Client
       # Performs the get_project operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: problems
       #
       # @param project_id [String] (required)
       # @param options [GetProjectOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -274,6 +337,8 @@ module Petstore::Client
       # Builds the request of get_project and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: problems
       #
       # @param project_id [String] (required)
       # @param options [GetProjectOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -319,6 +384,7 @@ module Petstore::Client
               operation_id: 'ProblemsApi.get_project',
               spec_operation_id: 'getProject',
               url_template: '/projects/{projectId}',
+              metadata: GET_PROJECT_METADATA,
               request_options: options
             }
           )
@@ -326,7 +392,22 @@ module Petstore::Client
       end
       private :get_project_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_RANGE_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getRange',
+        http_method: 'GET',
+        url_template: '/ranges/{rangeId}',
+        tags: ['problems'],
+        summary: 'Read a range, declaring one schema for every 4XX status',
+        deprecated: false,
+        security: [],
+        extensions: {}
+      )
+      private_constant :GET_RANGE_METADATA
+
       # Read a range, declaring one schema for every 4XX status
+      #
+      # - Tags: problems
       # @param range_id [String] (required)
       # @param options [GetRangeOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Result]
@@ -351,6 +432,8 @@ module Petstore::Client
       end
 
       # Read a range, declaring one schema for every 4XX status, with its status code, headers and body.
+      #
+      # - Tags: problems
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::RejectedRequestException] on HTTP 4XX with a RejectedRequest body
@@ -362,6 +445,8 @@ module Petstore::Client
       # Performs the get_range operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: problems
       #
       # @param range_id [String] (required)
       # @param options [GetRangeOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -376,6 +461,8 @@ module Petstore::Client
       # Builds the request of get_range and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: problems
       #
       # @param range_id [String] (required)
       # @param options [GetRangeOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -421,6 +508,7 @@ module Petstore::Client
               operation_id: 'ProblemsApi.get_range',
               spec_operation_id: 'getRange',
               url_template: '/ranges/{rangeId}',
+              metadata: GET_RANGE_METADATA,
               request_options: options
             }
           )
@@ -428,7 +516,22 @@ module Petstore::Client
       end
       private :get_range_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      GET_UPSTREAM_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'getUpstream',
+        http_method: 'GET',
+        url_template: '/upstreams/{upstreamId}',
+        tags: ['problems'],
+        summary: 'Read an upstream, declaring one schema for every 5XX status',
+        deprecated: false,
+        security: [],
+        extensions: {}
+      )
+      private_constant :GET_UPSTREAM_METADATA
+
       # Read an upstream, declaring one schema for every 5XX status
+      #
+      # - Tags: problems
       # @param upstream_id [String] (required)
       # @param options [GetUpstreamOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Result]
@@ -453,6 +556,8 @@ module Petstore::Client
       end
 
       # Read an upstream, declaring one schema for every 5XX status, with its status code, headers and body.
+      #
+      # - Tags: problems
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::UpstreamFailureException] on HTTP 5XX with a UpstreamFailure body
@@ -464,6 +569,8 @@ module Petstore::Client
       # Performs the get_upstream operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: problems
       #
       # @param upstream_id [String] (required)
       # @param options [GetUpstreamOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -478,6 +585,8 @@ module Petstore::Client
       # Builds the request of get_upstream and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: problems
       #
       # @param upstream_id [String] (required)
       # @param options [GetUpstreamOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -523,6 +632,7 @@ module Petstore::Client
               operation_id: 'ProblemsApi.get_upstream',
               spec_operation_id: 'getUpstream',
               url_template: '/upstreams/{upstreamId}',
+              metadata: GET_UPSTREAM_METADATA,
               request_options: options
             }
           )
@@ -530,7 +640,22 @@ module Petstore::Client
       end
       private :get_upstream_call_description
 
+      # What the specification says about this operation, which the call hook is told.
+      TAKE_LOCK_METADATA = ::Petstore::Client::OperationMetadata.new(
+        operation_id: 'takeLock',
+        http_method: 'PUT',
+        url_template: '/locks/{lockId}',
+        tags: ['problems'],
+        summary: 'Take a lock, declaring one schema under two statuses',
+        deprecated: false,
+        security: [],
+        extensions: {}
+      )
+      private_constant :TAKE_LOCK_METADATA
+
       # Take a lock, declaring one schema under two statuses
+      #
+      # - Tags: problems
       # @param lock_id [String] (required)
       # @param options [TakeLockOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
       # @return [Result]
@@ -556,6 +681,8 @@ module Petstore::Client
       end
 
       # Take a lock, declaring one schema under two statuses, with its status code, headers and body.
+      #
+      # - Tags: problems
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::StateConflictException] on HTTP 409 with a StateConflict body
@@ -568,6 +695,8 @@ module Petstore::Client
       # Performs the take_lock operation and returns once the response headers
       # arrive, with the body unread and undecoded, so a very large response can be
       # read as a stream. Close it when you are done.
+      #
+      # - Tags: problems
       #
       # @param lock_id [String] (required)
       # @param options [TakeLockOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -583,6 +712,8 @@ module Petstore::Client
       # Builds the request of take_lock and returns it without sending it: the
       # method, the URL, the headers with the credential, and the body. The arguments
       # are those of the operation, and the call hook is not called.
+      #
+      # - Tags: problems
       #
       # @param lock_id [String] (required)
       # @param options [TakeLockOptions] The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -629,6 +760,7 @@ module Petstore::Client
               operation_id: 'ProblemsApi.take_lock',
               spec_operation_id: 'takeLock',
               url_template: '/locks/{lockId}',
+              metadata: TAKE_LOCK_METADATA,
               request_options: options
             }
           )

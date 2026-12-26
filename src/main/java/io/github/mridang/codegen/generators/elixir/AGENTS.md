@@ -245,6 +245,10 @@ Rule: every API group has an interface and the client has one where the language
 
 `logging_call_hook.mustache` emits the module `LoggingCallHook` on `Logger`. A record is a report. The state of an observer cannot change, so the retries are counted in a `:counters` reference.
 
+### Operation metadata (D1140)
+
+`operation_metadata.mustache` and `security_requirement.mustache` emit the structs `OperationMetadata` and `SecurityRequirement`. Each API module registers `@operation_metadata` as accumulating and persisted, and holds one value per operation, which `call[:metadata]` carries to `CallInfo`. The attribute is read with `__info__(:attributes)`.
+
 ## Known limitations and out of scope
 
 - Charsets: `shift_jis` and the other `iso-8859-x` labels return the raw bytes, because Erlang's `:unicode` has no multi-charset support (partial).

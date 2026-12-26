@@ -164,6 +164,12 @@ final class RubyOperationValues {
             summaries.add(comment(summary));
         }
         view.put("responseSummaries", summaries);
+        view.put("metadataName", op.operationId.toUpperCase(java.util.Locale.ROOT) + "_METADATA");
+        final List<String> metadata = new ArrayList<>();
+        for (final Object entry : list(decorators.get("metadataDocLines"))) {
+            metadata.add(comment(entry));
+        }
+        view.put("metadataDocBlocks", metadata.isEmpty() ? List.of() : List.of(Map.of("lines", metadata)));
         view.put("deprecations", when(call.callDeprecated()));
         final ExternalDocumentation docs = op.externalDocs;
         view.put("links", docs == null ? List.of() : List.of(link(docs.getUrl(), docs.getDescription())));

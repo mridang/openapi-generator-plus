@@ -194,6 +194,12 @@ List<logging.LogRecord> _logged(logging.Level lowest) {
     urlTemplate: '/items/{id}',
     target: 'https://api.example.com/items/7?key=hidden-value',
     clock: const SystemClock(),
+    metadata: const OperationMetadata(
+      operationId: 'getItem',
+      method: 'GET',
+      urlTemplate: '/items/{id}',
+      tags: ['items'],
+    ),
   );
   LoggingCallHook(logger).start(info, {
     'Authorization': 'Bearer hidden-value',

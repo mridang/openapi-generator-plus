@@ -203,6 +203,21 @@ public final class DartOperationView {
 
 
 
+    /** The name of the constant that holds the metadata of the operation (D1140). */
+    public String metadataName() {
+        return "_" + op.operationId + "Metadata";
+    }
+
+    /** The metadata block of the documentation, none when there is nothing to say. */
+    public List<Map<String, Object>> metadataDocBlocks() {
+        final Object lines = deco().get("metadataDocLines");
+        final List<String> out = new ArrayList<>();
+        for (final Object line : lines instanceof List ? (List<?>) lines : List.of()) {
+            out.add(doc(line));
+        }
+        return out.isEmpty() ? List.of() : List.of(Map.of("lines", out));
+    }
+
     /** The summary as documentation lines. */
     public List<String> summaryDocs() {
         return docBlock(op.summary);

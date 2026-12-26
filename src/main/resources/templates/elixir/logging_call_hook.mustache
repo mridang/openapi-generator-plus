@@ -50,23 +50,30 @@ defmodule {{moduleName}}.LoggingCallHook do
   @impl true
   def finish(state, outcome) do
     Logger.debug(fn ->
-      report(state, "{{callLog.finishedMessage}}",
-        "{{callLog.status}}": status(outcome),
-        "{{callLog.duration}}": seconds(outcome.duration),
-        "{{callLog.attempts}}": :counters.get(state.retries, 1) + 1,
-        "{{callLog.requestSize}}": outcome.request_body_size,
-        "{{callLog.responseSize}}": size(header(outcome, "content-length")),
-        "{{callLog.contentType}}": media_type(header(outcome, "content-type")),
-        "{{callLog.errorType}}": error_type(outcome),
-        "{{callLog.requestId}}": header(outcome, "x-request-id")
+      report(
+        state,
+        "{{callLog.finishedMessage}}",
+        [
+          "{{callLog.status}}": status(outcome),
+          "{{callLog.duration}}": seconds(outcome.duration),
+          "{{callLog.attempts}}": :counters.get(state.retries, 1) + 1,
+          "{{callLog.requestSize}}": outcome.request_body_size,
+          "{{callLog.responseSize}}": size(header(outcome, "content-length")),
+          "{{callLog.contentType}}": media_type(header(outcome, "content-type")),
+          "{{callLog.errorType}}": error_type(outcome),
+          "{{callLog.requestId}}": header(outcome, "x-request-id")
+        ],
+        state.info.tags
       )
     end)
   end
 
-  defp report(%{info: info, trace_id: trace_id}, message, fields) do
+  # Only the report of a finished call carries the tags.
+  defp report(%{info: info, trace_id: trace_id}, message, fields, tags \\ []) do
     described = [
       message: message,
       "{{callLog.operation}}": info.operation_id,
+      "{{callLog.tags}}": if(tags != [], do: Enum.join(tags, ",")),
       "{{callLog.method}}": info.method,
       "{{callLog.host}}": info.server_address,
       "{{callLog.template}}": info.url_template

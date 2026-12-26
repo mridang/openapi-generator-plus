@@ -60,8 +60,36 @@ module Petstore::Client
     attr_reader url: String
     attr_reader server_address: String
     attr_reader clock: untyped
-    def self.new: (operation_id: String, http_method: String, url_template: String, url: String, server_address: String, clock: untyped) -> CallInfo
-                | (String, String, String, String, String, untyped) -> CallInfo
+    attr_reader tags: Array[String]
+    attr_reader summary: String
+    attr_reader deprecated: bool
+    attr_reader security: Array[Array[SecurityRequirement]]
+    attr_reader extensions: Hash[String, String]
+    def self.new: (operation_id: String, http_method: String, url_template: String, url: String, server_address: String, clock: untyped, ?tags: Array[String], ?summary: String, ?deprecated: bool, ?security: Array[Array[SecurityRequirement]], ?extensions: Hash[String, String]) -> CallInfo
+                | (String, String, String, String, String, untyped, ?Array[String], ?String, ?bool, ?Array[Array[SecurityRequirement]], ?Hash[String, String]) -> CallInfo
+    def initialize: (operation_id: String, http_method: String, url_template: String, url: String, server_address: String, clock: untyped, ?tags: Array[String], ?summary: String, ?deprecated: bool, ?security: Array[Array[SecurityRequirement]], ?extensions: Hash[String, String]) -> void
+  end
+
+  class SecurityRequirement < Data
+    attr_reader scheme: String
+    attr_reader scopes: Array[String]
+    def self.new: (scheme: String, scopes: Array[String]) -> SecurityRequirement
+                | (String, Array[String]) -> SecurityRequirement
+    def initialize: (scheme: String, scopes: Array[String]) -> void
+  end
+
+  class OperationMetadata < Data
+    attr_reader operation_id: String
+    attr_reader http_method: String
+    attr_reader url_template: String
+    attr_reader tags: Array[String]
+    attr_reader summary: String
+    attr_reader deprecated: bool
+    attr_reader security: Array[Array[SecurityRequirement]]
+    attr_reader extensions: Hash[String, String]
+    def self.new: (operation_id: String, http_method: String, url_template: String, tags: Array[String], summary: String, deprecated: bool, security: Array[Array[SecurityRequirement]], extensions: Hash[String, String]) -> OperationMetadata
+                | (String, String, String, Array[String], String, bool, Array[Array[SecurityRequirement]], Hash[String, String]) -> OperationMetadata
+    def initialize: (operation_id: String, http_method: String, url_template: String, tags: Array[String], summary: String, deprecated: bool, security: Array[Array[SecurityRequirement]], extensions: Hash[String, String]) -> void
   end
 
   class CallOutcome < Data
@@ -105,7 +133,7 @@ module Petstore::Client
 
       private
 
-      def record: (String, Hash[String, untyped]) -> Hash[String, untyped]
+      def record: (String, String?, Hash[String, untyped]) -> Hash[String, untyped]
       def status_of: (CallOutcome | RetryInfo) -> Integer?
       def media_type_of: (String?) -> String?
       def retry_reason: (RetryInfo) -> String
@@ -1465,10 +1493,10 @@ module Petstore::Client
       private def requirement_authenticator: (*Array[String], ?scopes: Hash[String, Array[String]]) -> Auth::Authenticator?
       private def scoped_authenticator: (Auth::Authenticator, Array[String]?) -> Auth::Authenticator
       private def scoped_fallback: (Hash[String, Array[String]]) -> Auth::Authenticator?
-      private def invoke_api_for_result: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, (String | Hash[Integer | String, String])?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?stream: bool, ?idle_timeout: Numeric?, ?max_retries: Integer?) -> ApiResult[untyped]
-      private def invoke_api_for_json_lines: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?record_separated: bool, ?max_retries: Integer?) -> JsonLinesStream
-      private def invoke_api_for_sse: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?terminator: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?max_retries: Integer?) -> SseStream
-      private def invoke_api_for_stream: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?max_retries: Integer?) -> ApiResult[ByteStream]
+      private def invoke_api_for_result: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, (String | Hash[Integer | String, String])?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?stream: bool, ?idle_timeout: Numeric?, ?max_retries: Integer?, ?metadata: OperationMetadata?) -> ApiResult[untyped]
+      private def invoke_api_for_json_lines: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?record_separated: bool, ?max_retries: Integer?, ?metadata: OperationMetadata?) -> JsonLinesStream
+      private def invoke_api_for_sse: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?item_type: String?, ?terminator: String?, ?stream_options: StreamOptions?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?max_retries: Integer?, ?metadata: OperationMetadata?) -> SseStream
+      private def invoke_api_for_stream: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?, ?max_retries: Integer?, ?metadata: OperationMetadata?) -> ApiResult[ByteStream]
       private def invoke_api: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, String?, ?(Auth::Authenticator | Object)?, ?operation_id: String?) -> untyped
       def request: ((String | Symbol), String, ?Hash[String, untyped]?, ?Hash[String, String]?, ?untyped, ?RequestOptions?) -> ApiResult[untyped]
       class CallDescription
@@ -1506,7 +1534,7 @@ module Petstore::Client
       def request_target_of: (String) -> String
       def header_delta: (Hash[String, String], Hash[String, String]) -> Hash[Symbol, untyped]
       def apply_header_delta: (Hash[String, String], Hash[Symbol, untyped], Array[String]) -> void
-      def call_info_of: (Symbol, String, String, String?) -> CallInfo
+      def call_info_of: (Symbol, String, String, String?, OperationMetadata?) -> CallInfo
       def server_address_of: (String) -> String
       def error_outcome: (untyped, untyped, Integer?) -> CallOutcome
       def call_duration: (untyped) -> ISO8601::Duration

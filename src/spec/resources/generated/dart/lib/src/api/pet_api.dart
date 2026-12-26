@@ -13,6 +13,7 @@ import '../api_result.dart';
 import '../auth/authenticator.dart';
 import '../body_source.dart';
 import '../built_request.dart';
+import '../operation_metadata.dart';
 import '../byte_stream.dart';
 import '../paginator.dart';
 import 'base_api.dart';
@@ -276,19 +277,39 @@ class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServer {
 /// class to substitute a hand-written fake in your own tests.
 abstract interface class PetApiInterface {
   /// The `addPet` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: apiKeyHeader or petStoreBearer
+  ///
   Future<Pet> addPet(Pet pet, AddPetOptions? options);
 
   /// The `addPet` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: apiKeyHeader or petStoreBearer
+  ///
   Future<ApiResult<Pet>> addPetWithHttpInfo(Pet pet, AddPetOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: apiKeyHeader or petStoreBearer
+  ///
   Future<BuiltRequest> addPetAsRequest(Pet pet, AddPetOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: apiKeyHeader or petStoreBearer
+  ///
   Future<ByteStream> addPetWithStreamingResponse(
     Pet pet,
     AddPetOptions? options,
   );
 
   /// The `addPetLabel` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<void> addPetLabel(
     int petId,
     PetLabel petLabel,
@@ -296,12 +317,20 @@ abstract interface class PetApiInterface {
   );
 
   /// The `addPetLabel` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<void>> addPetLabelWithHttpInfo(
     int petId,
     PetLabel petLabel,
     AddPetLabelOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> addPetLabelAsRequest(
     int petId,
     PetLabel petLabel,
@@ -309,39 +338,71 @@ abstract interface class PetApiInterface {
   );
 
   /// The `addPetLabelForm` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<void> addPetLabelForm(int petId, AddPetLabelFormOptions options);
 
   /// The `addPetLabelForm` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<void>> addPetLabelFormWithHttpInfo(
     int petId,
     AddPetLabelFormOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> addPetLabelFormAsRequest(
     int petId,
     AddPetLabelFormOptions options,
   );
 
   /// The `addPetPhotos` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<List<Photo>> addPetPhotos(int petId, AddPetPhotosOptions options);
 
   /// The `addPetPhotos` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<List<Photo>>> addPetPhotosWithHttpInfo(
     int petId,
     AddPetPhotosOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> addPetPhotosAsRequest(
     int petId,
     AddPetPhotosOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> addPetPhotosWithStreamingResponse(
     int petId,
     AddPetPhotosOptions options,
   );
 
   /// The `addPetTreatment` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petstore_auth (write:pets)
+  ///
   Future<PetTreatment> addPetTreatment(
     int petId,
     PetTreatment petTreatment,
@@ -349,18 +410,30 @@ abstract interface class PetApiInterface {
   );
 
   /// The `addPetTreatment` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petstore_auth (write:pets)
+  ///
   Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(
     int petId,
     PetTreatment petTreatment,
     AddPetTreatmentOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petstore_auth (write:pets)
+  ///
   Future<BuiltRequest> addPetTreatmentAsRequest(
     int petId,
     PetTreatment petTreatment,
     AddPetTreatmentOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petstore_auth (write:pets)
+  ///
   Future<ByteStream> addPetTreatmentWithStreamingResponse(
     int petId,
     PetTreatment petTreatment,
@@ -368,91 +441,167 @@ abstract interface class PetApiInterface {
   );
 
   /// The `appendPetNote` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<void> appendPetNote(int petId, AppendPetNoteOptions? options);
 
   /// The `appendPetNote` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<void>> appendPetNoteWithHttpInfo(
     int petId,
     AppendPetNoteOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> appendPetNoteAsRequest(
     int petId,
     AppendPetNoteOptions? options,
   );
 
   /// The `attachPetFiles` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options);
 
   /// The `attachPetFiles` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(
     int petId,
     AttachPetFilesOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> attachPetFilesAsRequest(
     int petId,
     AttachPetFilesOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> attachPetFilesWithStreamingResponse(
     int petId,
     AttachPetFilesOptions options,
   );
 
   /// The `attachPetImage` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResponse> attachPetImage(int petId, AttachPetImageOptions options);
 
   /// The `attachPetImage` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<ApiResponse>> attachPetImageWithHttpInfo(
     int petId,
     AttachPetImageOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> attachPetImageAsRequest(
     int petId,
     AttachPetImageOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> attachPetImageWithStreamingResponse(
     int petId,
     AttachPetImageOptions options,
   );
 
   /// The `createAdoption` operation.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
+  ///
   Future<Adoption> createAdoption(
     Adoption adoption,
     CreateAdoptionOptions? options,
   );
 
   /// The `createAdoption` operation with its status code, headers and body.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
+  ///
   Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(
     Adoption adoption,
     CreateAdoptionOptions? options,
   );
 
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
+  ///
   Future<BuiltRequest> createAdoptionAsRequest(
     Adoption adoption,
     CreateAdoptionOptions? options,
   );
 
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
+  ///
   Future<ByteStream> createAdoptionWithStreamingResponse(
     Adoption adoption,
     CreateAdoptionOptions? options,
   );
 
   /// The `deletePet` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: adminBasic or machineAuth (pets:write)
+  ///
   Future<void> deletePet(int petId, DeletePetOptions? options);
 
   /// The `deletePet` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: adminBasic or machineAuth (pets:write)
+  ///
   Future<ApiResult<void>> deletePetWithHttpInfo(
     int petId,
     DeletePetOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: adminBasic or machineAuth (pets:write)
+  ///
   Future<BuiltRequest> deletePetAsRequest(int petId, DeletePetOptions? options);
 
   /// The `downloadPetDocument` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> downloadPetDocument(
     int petId,
     int documentId,
@@ -460,12 +609,20 @@ abstract interface class PetApiInterface {
   );
 
   /// The `downloadPetDocument` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(
     int petId,
     int documentId,
     DownloadPetDocumentOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> downloadPetDocumentAsRequest(
     int petId,
     int documentId,
@@ -473,34 +630,62 @@ abstract interface class PetApiInterface {
   );
 
   /// The `findPetsBornOn` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<List<Pet>> findPetsBornOn(
     DateTime bornOn,
     FindPetsBornOnOptions? options,
   );
 
   /// The `findPetsBornOn` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(
     DateTime bornOn,
     FindPetsBornOnOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> findPetsBornOnAsRequest(
     DateTime bornOn,
     FindPetsBornOnOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> findPetsBornOnWithStreamingResponse(
     DateTime bornOn,
     FindPetsBornOnOptions? options,
   );
 
   /// The `findPetsByStatus` operation.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+  ///
   @Deprecated(
     'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
   )
   Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options);
 
   /// The `findPetsByStatus` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+  ///
   @Deprecated(
     'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
   )
@@ -508,6 +693,12 @@ abstract interface class PetApiInterface {
     FindPetsByStatusOptions? options,
   );
 
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+  ///
   @Deprecated(
     'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
   )
@@ -515,6 +706,12 @@ abstract interface class PetApiInterface {
     FindPetsByStatusOptions? options,
   );
 
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+  ///
   @Deprecated(
     'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
   )
@@ -523,6 +720,10 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getExternalPetInfo` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<Pet> getExternalPetInfo(
     int petId,
     GetExternalPetInfoServer? server,
@@ -530,18 +731,30 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getExternalPetInfo` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<Pet>> getExternalPetInfoWithHttpInfo(
     int petId,
     GetExternalPetInfoServer? server,
     GetExternalPetInfoOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getExternalPetInfoAsRequest(
     int petId,
     GetExternalPetInfoServer? server,
     GetExternalPetInfoOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getExternalPetInfoWithStreamingResponse(
     int petId,
     GetExternalPetInfoServer? server,
@@ -549,6 +762,10 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getMultiServerPetInfo` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<Pet> getMultiServerPetInfo(
     int petId,
     GetMultiServerPetInfoServer? server,
@@ -556,18 +773,30 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getMultiServerPetInfo` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<Pet>> getMultiServerPetInfoWithHttpInfo(
     int petId,
     GetMultiServerPetInfoServer? server,
     GetMultiServerPetInfoOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getMultiServerPetInfoAsRequest(
     int petId,
     GetMultiServerPetInfoServer? server,
     GetMultiServerPetInfoOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getMultiServerPetInfoWithStreamingResponse(
     int petId,
     GetMultiServerPetInfoServer? server,
@@ -575,42 +804,75 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getPetAvatar` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options);
 
   /// The `getPetAvatar` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(
     int petId,
     GetPetAvatarOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getPetAvatarAsRequest(
     int petId,
     GetPetAvatarOptions? options,
   );
 
   /// The `getPetAvatarThumbnail` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<Uint8List> getPetAvatarThumbnail(
     int petId,
     GetPetAvatarThumbnailOptions? options,
   );
 
   /// The `getPetAvatarThumbnail` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(
     int petId,
     GetPetAvatarThumbnailOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getPetAvatarThumbnailAsRequest(
     int petId,
     GetPetAvatarThumbnailOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getPetAvatarThumbnailWithStreamingResponse(
     int petId,
     GetPetAvatarThumbnailOptions? options,
   );
 
   /// The `getPetById` operation.
+  ///
+  /// - Tags: pet
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @Deprecated('This operation is deprecated.')
   Future<Pet> getPetById(
     int petId,
@@ -619,6 +881,11 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getPetById` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @Deprecated('This operation is deprecated.')
   Future<ApiResult<Pet>> getPetByIdWithHttpInfo(
     int petId,
@@ -626,6 +893,11 @@ abstract interface class PetApiInterface {
     GetPetByIdOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @Deprecated('This operation is deprecated.')
   Future<BuiltRequest> getPetByIdAsRequest(
     int petId,
@@ -633,6 +905,11 @@ abstract interface class PetApiInterface {
     GetPetByIdOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @Deprecated('This operation is deprecated.')
   Future<ByteStream> getPetByIdWithStreamingResponse(
     int petId,
@@ -641,56 +918,112 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getPetByName` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<Pet> getPetByName(String name, GetPetByNameOptions options);
 
   /// The `getPetByName` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<Pet>> getPetByNameWithHttpInfo(
     String name,
     GetPetByNameOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getPetByNameAsRequest(
     String name,
     GetPetByNameOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getPetByNameWithStreamingResponse(
     String name,
     GetPetByNameOptions options,
   );
 
   /// The `getPetByNote` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<Pet> getPetByNote(GetPetByNoteOptions options);
 
   /// The `getPetByNote` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<Pet>> getPetByNoteWithHttpInfo(GetPetByNoteOptions options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getPetByNoteAsRequest(GetPetByNoteOptions options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getPetByNoteWithStreamingResponse(
     GetPetByNoteOptions options,
   );
 
   /// The `getPetPassport` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-fern-availability="beta"
+  ///
   Future<PetPassport> getPetPassport(int petId, GetPetPassportOptions? options);
 
   /// The `getPetPassport` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-fern-availability="beta"
+  ///
   Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(
     int petId,
     GetPetPassportOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-fern-availability="beta"
+  ///
   Future<BuiltRequest> getPetPassportAsRequest(
     int petId,
     GetPetPassportOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-fern-availability="beta"
+  ///
   Future<ByteStream> getPetPassportWithStreamingResponse(
     int petId,
     GetPetPassportOptions? options,
   );
 
   /// The `getPetPhoto` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getPetPhoto(
     int petId,
     int photoId,
@@ -698,12 +1031,20 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getPetPhoto` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(
     int petId,
     int photoId,
     GetPetPhotoOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getPetPhotoAsRequest(
     int petId,
     int photoId,
@@ -711,6 +1052,10 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getPetPhotoJpeg` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getPetPhotoJpeg(
     int petId,
     int photoId,
@@ -718,12 +1063,20 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getPetPhotoJpeg` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<ByteStream>> getPetPhotoJpegWithHttpInfo(
     int petId,
     int photoId,
     GetPetPhotoJpegOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getPetPhotoJpegAsRequest(
     int petId,
     int photoId,
@@ -731,6 +1084,10 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getPetPhotoPng` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getPetPhotoPng(
     int petId,
     int photoId,
@@ -738,12 +1095,20 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getPetPhotoPng` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<ByteStream>> getPetPhotoPngWithHttpInfo(
     int petId,
     int photoId,
     GetPetPhotoPngOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getPetPhotoPngAsRequest(
     int petId,
     int photoId,
@@ -751,6 +1116,10 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getPetSummary` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<String> getPetSummary(
     int petId,
     DateTime asOf,
@@ -758,18 +1127,30 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getPetSummary` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<String>> getPetSummaryWithHttpInfo(
     int petId,
     DateTime asOf,
     GetPetSummaryOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getPetSummaryAsRequest(
     int petId,
     DateTime asOf,
     GetPetSummaryOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getPetSummaryWithStreamingResponse(
     int petId,
     DateTime asOf,
@@ -777,21 +1158,37 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getPetTag` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<Pet> getPetTag(int petId, String tagName, GetPetTagOptions? options);
 
   /// The `getPetTag` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<Pet>> getPetTagWithHttpInfo(
     int petId,
     String tagName,
     GetPetTagOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getPetTagAsRequest(
     int petId,
     String tagName,
     GetPetTagOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getPetTagWithStreamingResponse(
     int petId,
     String tagName,
@@ -799,6 +1196,10 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getStagingPetInfo` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<Pet> getStagingPetInfo(
     int petId,
     GetStagingPetInfoServer? server,
@@ -806,18 +1207,30 @@ abstract interface class PetApiInterface {
   );
 
   /// The `getStagingPetInfo` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<Pet>> getStagingPetInfoWithHttpInfo(
     int petId,
     GetStagingPetInfoServer? server,
     GetStagingPetInfoOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> getStagingPetInfoAsRequest(
     int petId,
     GetStagingPetInfoServer? server,
     GetStagingPetInfoOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> getStagingPetInfoWithStreamingResponse(
     int petId,
     GetStagingPetInfoServer? server,
@@ -825,28 +1238,56 @@ abstract interface class PetApiInterface {
   );
 
   /// The `listPetArchive` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<PetArchivePage> listPetArchive(ListPetArchiveOptions? options);
 
   /// The `listPetArchive` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ApiResult<PetArchivePage>> listPetArchiveWithHttpInfo(
     ListPetArchiveOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<BuiltRequest> listPetArchiveAsRequest(ListPetArchiveOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ByteStream> listPetArchiveWithStreamingResponse(
     ListPetArchiveOptions? options,
   );
 
   /// The `listPetCatalog` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<PetCatalogPage> listPetCatalog(ListPetCatalogOptions? options);
 
   /// The `listPetCatalog` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ApiResult<PetCatalogPage>> listPetCatalogWithHttpInfo(
     ListPetCatalogOptions? options,
   );
 
   /// Lists the pet catalog one page at a time with a next-cursor token
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -857,21 +1298,41 @@ abstract interface class PetApiInterface {
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<BuiltRequest> listPetCatalogAsRequest(ListPetCatalogOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ByteStream> listPetCatalogWithStreamingResponse(
     ListPetCatalogOptions? options,
   );
 
   /// The `listPetEvents` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<PetEventPage> listPetEvents(ListPetEventsOptions? options);
 
   /// The `listPetEvents` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(
     ListPetEventsOptions? options,
   );
 
   /// Lists pet events; only the generator option says it is paged
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -882,21 +1343,41 @@ abstract interface class PetApiInterface {
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<BuiltRequest> listPetEventsAsRequest(ListPetEventsOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ByteStream> listPetEventsWithStreamingResponse(
     ListPetEventsOptions? options,
   );
 
   /// The `listPetFeed` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<List<Pet>> listPetFeed(ListPetFeedOptions? options);
 
   /// The `listPetFeed` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ApiResult<List<Pet>>> listPetFeedWithHttpInfo(
     ListPetFeedOptions? options,
   );
 
   /// Lists the pet feed one page at a time with a Link header
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -907,35 +1388,71 @@ abstract interface class PetApiInterface {
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<BuiltRequest> listPetFeedAsRequest(ListPetFeedOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ByteStream> listPetFeedWithStreamingResponse(
     ListPetFeedOptions? options,
   );
 
   /// The `listPetMatches` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<PetMatchPage> listPetMatches(ListPetMatchesOptions? options);
 
   /// The `listPetMatches` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(
     ListPetMatchesOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<BuiltRequest> listPetMatchesAsRequest(ListPetMatchesOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ByteStream> listPetMatchesWithStreamingResponse(
     ListPetMatchesOptions? options,
   );
 
   /// The `listPetNextUrl` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<PetNextUrlPage> listPetNextUrl(ListPetNextUrlOptions? options);
 
   /// The `listPetNextUrl` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(
     ListPetNextUrlOptions? options,
   );
 
   /// Lists pets with the URL of the next page in the body
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -946,21 +1463,44 @@ abstract interface class PetApiInterface {
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<BuiltRequest> listPetNextUrlAsRequest(ListPetNextUrlOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ByteStream> listPetNextUrlWithStreamingResponse(
     ListPetNextUrlOptions? options,
   );
 
   /// The `listPetNotes` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   Future<PetNotePage> listPetNotes(ListPetNotesOptions? options);
 
   /// The `listPetNotes` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(
     ListPetNotesOptions? options,
   );
 
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -971,21 +1511,43 @@ abstract interface class PetApiInterface {
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   Future<BuiltRequest> listPetNotesAsRequest(ListPetNotesOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   Future<ByteStream> listPetNotesWithStreamingResponse(
     ListPetNotesOptions? options,
   );
 
   /// The `listPetOffsets` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<PetOffsetPage> listPetOffsets(ListPetOffsetsOptions? options);
 
   /// The `listPetOffsets` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(
     ListPetOffsetsOptions? options,
   );
 
   /// Lists pets by offset and limit; the list ends on an empty page
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -997,23 +1559,43 @@ abstract interface class PetApiInterface {
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<Pet, int> listPetOffsetsPages(ListPetOffsetsOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<BuiltRequest> listPetOffsetsAsRequest(ListPetOffsetsOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ByteStream> listPetOffsetsWithStreamingResponse(
     ListPetOffsetsOptions? options,
   );
 
   /// The `listPetPageNumbers` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<PetPageNumberPage> listPetPageNumbers(
     ListPetPageNumbersOptions? options,
   );
 
   /// The `listPetPageNumbers` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(
     ListPetPageNumbersOptions? options,
   );
 
   /// Lists pets one numbered page at a time; the list ends on an empty page
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -1027,23 +1609,43 @@ abstract interface class PetApiInterface {
     ListPetPageNumbersOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<BuiltRequest> listPetPageNumbersAsRequest(
     ListPetPageNumbersOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ByteStream> listPetPageNumbersWithStreamingResponse(
     ListPetPageNumbersOptions? options,
   );
 
   /// The `listPetsAfter` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<PetAfterPage> listPetsAfter(ListPetsAfterOptions? options);
 
   /// The `listPetsAfter` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ApiResult<PetAfterPage>> listPetsAfterWithHttpInfo(
     ListPetsAfterOptions? options,
   );
 
   /// Lists pets after the id of the last one; the has_more flag says when the list ends
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -1055,66 +1657,112 @@ abstract interface class PetApiInterface {
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<BuiltRequest> listPetsAfterAsRequest(ListPetsAfterOptions? options);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   Future<ByteStream> listPetsAfterWithStreamingResponse(
     ListPetsAfterOptions? options,
   );
 
   /// The `postNote` operation.
+  ///
+  /// - Tags: pet
+  ///
   Future<void> postNote(
     PostNoteRequest postNoteRequest,
     PostNoteOptions? options,
   );
 
   /// The `postNote` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  ///
   Future<ApiResult<void>> postNoteWithHttpInfo(
     PostNoteRequest postNoteRequest,
     PostNoteOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  ///
   Future<BuiltRequest> postNoteAsRequest(
     PostNoteRequest postNoteRequest,
     PostNoteOptions? options,
   );
 
   /// The `postNoteXml` operation.
+  ///
+  /// - Tags: pet
+  ///
   Future<void> postNoteXml(
     PostNoteRequest postNoteRequest,
     PostNoteXmlOptions? options,
   );
 
   /// The `postNoteXml` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  ///
   Future<ApiResult<void>> postNoteXmlWithHttpInfo(
     PostNoteRequest postNoteRequest,
     PostNoteXmlOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  ///
   Future<BuiltRequest> postNoteXmlAsRequest(
     PostNoteRequest postNoteRequest,
     PostNoteXmlOptions? options,
   );
 
   /// The `readPetAsMachine` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: machineAuth (pets:read)
+  ///
   Future<Pet> readPetAsMachine(int petId, ReadPetAsMachineOptions? options);
 
   /// The `readPetAsMachine` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: machineAuth (pets:read)
+  ///
   Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(
     int petId,
     ReadPetAsMachineOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: machineAuth (pets:read)
+  ///
   Future<BuiltRequest> readPetAsMachineAsRequest(
     int petId,
     ReadPetAsMachineOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: machineAuth (pets:read)
+  ///
   Future<ByteStream> readPetAsMachineWithStreamingResponse(
     int petId,
     ReadPetAsMachineOptions? options,
   );
 
   /// The `recordPetCatalogEntry` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<void> recordPetCatalogEntry(
     int petId,
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
@@ -1123,6 +1771,10 @@ abstract interface class PetApiInterface {
   );
 
   /// The `recordPetCatalogEntry` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(
     int petId,
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
@@ -1130,6 +1782,10 @@ abstract interface class PetApiInterface {
     RecordPetCatalogEntryOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> recordPetCatalogEntryAsRequest(
     int petId,
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
@@ -1138,20 +1794,36 @@ abstract interface class PetApiInterface {
   );
 
   /// The `registerPetWebhook` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<void> registerPetWebhook(int petId, RegisterPetWebhookOptions options);
 
   /// The `registerPetWebhook` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<void>> registerPetWebhookWithHttpInfo(
     int petId,
     RegisterPetWebhookOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> registerPetWebhookAsRequest(
     int petId,
     RegisterPetWebhookOptions options,
   );
 
   /// The `schedulePetReminder` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<void> schedulePetReminder(
     int petId,
     PetLabel? petLabel,
@@ -1159,12 +1831,20 @@ abstract interface class PetApiInterface {
   );
 
   /// The `schedulePetReminder` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<void>> schedulePetReminderWithHttpInfo(
     int petId,
     PetLabel? petLabel,
     SchedulePetReminderOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> schedulePetReminderAsRequest(
     int petId,
     PetLabel? petLabel,
@@ -1172,14 +1852,29 @@ abstract interface class PetApiInterface {
   );
 
   /// The `searchPetsByOwner` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   Future<PetNotePage> searchPetsByOwner(SearchPetsByOwnerOptions options);
 
   /// The `searchPetsByOwner` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(
     SearchPetsByOwnerOptions options,
   );
 
   /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -1192,15 +1887,29 @@ abstract interface class PetApiInterface {
     SearchPetsByOwnerOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   Future<BuiltRequest> searchPetsByOwnerAsRequest(
     SearchPetsByOwnerOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   Future<ByteStream> searchPetsByOwnerWithStreamingResponse(
     SearchPetsByOwnerOptions options,
   );
 
   /// The `setPetAvatar` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<void> setPetAvatar(
     int petId,
     SetPetAvatarRequest setPetAvatarRequest,
@@ -1208,12 +1917,20 @@ abstract interface class PetApiInterface {
   );
 
   /// The `setPetAvatar` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<void>> setPetAvatarWithHttpInfo(
     int petId,
     SetPetAvatarRequest setPetAvatarRequest,
     SetPetAvatarOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> setPetAvatarAsRequest(
     int petId,
     SetPetAvatarRequest setPetAvatarRequest,
@@ -1221,6 +1938,10 @@ abstract interface class PetApiInterface {
   );
 
   /// The `setPetAvatarJpeg` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<void> setPetAvatarJpeg(
     int petId,
     BodySource body,
@@ -1228,12 +1949,20 @@ abstract interface class PetApiInterface {
   );
 
   /// The `setPetAvatarJpeg` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(
     int petId,
     BodySource body,
     SetPetAvatarJpegOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> setPetAvatarJpegAsRequest(
     int petId,
     BodySource body,
@@ -1241,6 +1970,10 @@ abstract interface class PetApiInterface {
   );
 
   /// The `setPetAvatarPng` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<void> setPetAvatarPng(
     int petId,
     BodySource body,
@@ -1248,12 +1981,20 @@ abstract interface class PetApiInterface {
   );
 
   /// The `setPetAvatarPng` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(
     int petId,
     BodySource body,
     SetPetAvatarPngOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> setPetAvatarPngAsRequest(
     int petId,
     BodySource body,
@@ -1261,6 +2002,10 @@ abstract interface class PetApiInterface {
   );
 
   /// The `setPetAvatarThumbnail` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<void> setPetAvatarThumbnail(
     int petId,
     SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
@@ -1268,12 +2013,20 @@ abstract interface class PetApiInterface {
   );
 
   /// The `setPetAvatarThumbnail` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(
     int petId,
     SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
     SetPetAvatarThumbnailOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> setPetAvatarThumbnailAsRequest(
     int petId,
     SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
@@ -1281,43 +2034,75 @@ abstract interface class PetApiInterface {
   );
 
   /// The `setPetPreferences` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResponse> setPetPreferences(
     int petId,
     SetPetPreferencesOptions options,
   );
 
   /// The `setPetPreferences` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(
     int petId,
     SetPetPreferencesOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> setPetPreferencesAsRequest(
     int petId,
     SetPetPreferencesOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> setPetPreferencesWithStreamingResponse(
     int petId,
     SetPetPreferencesOptions options,
   );
 
   /// The `updatePet` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<Pet> updatePet(int petId, Pet pet, UpdatePetOptions? options);
 
   /// The `updatePet` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<Pet>> updatePetWithHttpInfo(
     int petId,
     Pet pet,
     UpdatePetOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> updatePetAsRequest(
     int petId,
     Pet pet,
     UpdatePetOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> updatePetWithStreamingResponse(
     int petId,
     Pet pet,
@@ -1325,6 +2110,10 @@ abstract interface class PetApiInterface {
   );
 
   /// The `updatePetProfile` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<void> updatePetProfile(
     int petId,
     PetProfileUpdate petProfileUpdate,
@@ -1332,12 +2121,20 @@ abstract interface class PetApiInterface {
   );
 
   /// The `updatePetProfile` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<void>> updatePetProfileWithHttpInfo(
     int petId,
     PetProfileUpdate petProfileUpdate,
     UpdatePetProfileOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> updatePetProfileAsRequest(
     int petId,
     PetProfileUpdate petProfileUpdate,
@@ -1345,50 +2142,86 @@ abstract interface class PetApiInterface {
   );
 
   /// The `uploadPetCertificate` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResponse> uploadPetCertificate(
     int petId,
     UploadPetCertificateOptions options,
   );
 
   /// The `uploadPetCertificate` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(
     int petId,
     UploadPetCertificateOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> uploadPetCertificateAsRequest(
     int petId,
     UploadPetCertificateOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> uploadPetCertificateWithStreamingResponse(
     int petId,
     UploadPetCertificateOptions options,
   );
 
   /// The `uploadPetDocument` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResponse> uploadPetDocument(
     int petId,
     UploadPetDocumentOptions options,
   );
 
   /// The `uploadPetDocument` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(
     int petId,
     UploadPetDocumentOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> uploadPetDocumentAsRequest(
     int petId,
     UploadPetDocumentOptions options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> uploadPetDocumentWithStreamingResponse(
     int petId,
     UploadPetDocumentOptions options,
   );
 
   /// The `uploadPetDocumentOctet` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResponse> uploadPetDocumentOctet(
     int petId,
     BodySource body,
@@ -1396,18 +2229,30 @@ abstract interface class PetApiInterface {
   );
 
   /// The `uploadPetDocumentOctet` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(
     int petId,
     BodySource body,
     UploadPetDocumentOctetOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> uploadPetDocumentOctetAsRequest(
     int petId,
     BodySource body,
     UploadPetDocumentOctetOptions? options,
   );
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> uploadPetDocumentOctetWithStreamingResponse(
     int petId,
     BodySource body,
@@ -1415,6 +2260,10 @@ abstract interface class PetApiInterface {
   );
 
   /// The `uploadPetScan` operation.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ByteStream> uploadPetScan(
     int petId,
     BodySource body,
@@ -1423,6 +2272,10 @@ abstract interface class PetApiInterface {
   ]);
 
   /// The `uploadPetScan` operation with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(
     int petId,
     BodySource body,
@@ -1430,6 +2283,10 @@ abstract interface class PetApiInterface {
     String? requestContentType,
   ]);
 
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   Future<BuiltRequest> uploadPetScanAsRequest(
     int petId,
     BodySource body,
@@ -1454,7 +2311,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     super.schemeAuthenticators,
   });
 
+  static const _addPetMetadata = OperationMetadata(
+    operationId: 'addPet',
+    method: 'POST',
+    urlTemplate: '/pet',
+    tags: ['pet'],
+    summary: 'Add a new pet to the store',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'apiKeyHeader', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Add a new pet to the store
+  ///
+  /// - Tags: pet
+  /// - Security: apiKeyHeader or petStoreBearer
+  ///
   /// `pet` Create a new pet in the store (required)
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `BadRequestException` on HTTP 400.
@@ -1479,6 +2354,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Add a new pet to the store, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: apiKeyHeader or petStoreBearer
+  ///
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<ApiResult<Pet>> addPetWithHttpInfo(
@@ -1495,6 +2374,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [addPet] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: apiKeyHeader or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> addPetAsRequest(Pet pet, AddPetOptions? options) async {
     return invokeForRequest(_addPetCall(pet, options));
@@ -1521,6 +2404,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.addPet',
         operationId: 'addPet',
         urlTemplate: '/pet',
+        metadata: _addPetMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1545,6 +2429,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `BadRequestException` on HTTP 400.
+  ///
+  /// - Tags: pet
+  /// - Security: apiKeyHeader or petStoreBearer
+  ///
   @override
   Future<ByteStream> addPetWithStreamingResponse(
     Pet pet,
@@ -1553,7 +2441,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_addPetCall(pet, options));
   }
 
+  static const _addPetLabelMetadata = OperationMetadata(
+    operationId: 'addPetLabel',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/label',
+    tags: ['pet'],
+    summary: 'Add a label to a pet',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Add a label to a pet
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
@@ -1567,6 +2473,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Add a label to a pet, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> addPetLabelWithHttpInfo(
@@ -1583,6 +2493,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [addPetLabel] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> addPetLabelAsRequest(
     int petId,
@@ -1638,6 +2552,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.addPetLabel',
         operationId: 'addPetLabel',
         urlTemplate: '/pet/{petId}/label',
+        metadata: _addPetLabelMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1658,7 +2573,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _addPetLabelFormMetadata = OperationMetadata(
+    operationId: 'addPetLabel_form',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/label',
+    tags: ['pet'],
+    summary: 'Add a label to a pet',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Add a label to a pet
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
   /// `label` The label text. (required)
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -1672,6 +2605,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Add a label to a pet, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> addPetLabelFormWithHttpInfo(
@@ -1687,6 +2624,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [addPetLabelForm] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> addPetLabelFormAsRequest(
     int petId,
@@ -1763,6 +2704,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.addPetLabelForm',
         operationId: 'addPetLabel_form',
         urlTemplate: '/pet/{petId}/label',
+        metadata: _addPetLabelFormMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1783,7 +2725,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _addPetPhotosMetadata = OperationMetadata(
+    operationId: 'addPetPhotos',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/photos',
+    tags: ['pet'],
+    summary: 'Add photos to the pet\'s gallery',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Add photos to the pet's gallery
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
@@ -1811,6 +2771,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Add photos to the pet's gallery, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<List<Photo>>> addPetPhotosWithHttpInfo(
@@ -1828,6 +2792,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [addPetPhotos] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> addPetPhotosAsRequest(
     int petId,
@@ -1903,6 +2871,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.addPetPhotos',
         operationId: 'addPetPhotos',
         urlTemplate: '/pet/{petId}/photos',
+        metadata: _addPetPhotosMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -1927,6 +2896,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> addPetPhotosWithStreamingResponse(
     int petId,
@@ -1935,7 +2908,26 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_addPetPhotosCall(petId, options));
   }
 
+  static const _addPetTreatmentMetadata = OperationMetadata(
+    operationId: 'addPetTreatment',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/treatment',
+    tags: ['pet'],
+    summary: 'Record a treatment for a pet',
+    deprecated: false,
+    security: [
+      [
+        SecurityRequirement(scheme: 'petstore_auth', scopes: ['write:pets']),
+      ],
+    ],
+    extensions: {},
+  );
+
   /// Record a treatment for a pet
+  ///
+  /// - Tags: pet
+  /// - Security: petstore_auth (write:pets)
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetTreatment> addPetTreatment(
@@ -1967,6 +2959,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Record a treatment for a pet, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petstore_auth (write:pets)
+  ///
   @override
   Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(
     int petId,
@@ -1984,6 +2980,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [addPetTreatment] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petstore_auth (write:pets)
+  ///
   @override
   Future<BuiltRequest> addPetTreatmentAsRequest(
     int petId,
@@ -2034,6 +3034,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.addPetTreatment',
         operationId: 'addPetTreatment',
         urlTemplate: '/pet/{petId}/treatment',
+        metadata: _addPetTreatmentMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2057,6 +3058,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [addPetTreatment] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petstore_auth (write:pets)
+  ///
   @override
   Future<ByteStream> addPetTreatmentWithStreamingResponse(
     int petId,
@@ -2068,7 +3073,26 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _appendPetNoteMetadata = OperationMetadata(
+    operationId: 'appendPetNote',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/notes/append',
+    tags: ['pet'],
+    summary:
+        'Appends a note to a pet, where every option is optional and the body is a form',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Appends a note to a pet, where every option is optional and the body is a form
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> appendPetNote(int petId, AppendPetNoteOptions? options) async {
@@ -2076,6 +3100,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Appends a note to a pet, where every option is optional and the body is a form, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<void>> appendPetNoteWithHttpInfo(
     int petId,
@@ -2090,6 +3118,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [appendPetNote] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> appendPetNoteAsRequest(
     int petId,
@@ -2161,6 +3193,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.appendPetNote',
         operationId: 'appendPetNote',
         urlTemplate: '/pet/{petId}/notes/append',
+        metadata: _appendPetNoteMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2181,7 +3214,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _attachPetFilesMetadata = OperationMetadata(
+    operationId: 'attachPetFiles',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/attachments',
+    tags: ['pet'],
+    summary: 'Attach files in a multipart/mixed request',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Attach files in a multipart/mixed request
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -2209,6 +3260,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Attach files in a multipart/mixed request, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(
     int petId,
@@ -2225,6 +3280,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [attachPetFiles] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> attachPetFilesAsRequest(
     int petId,
@@ -2300,6 +3359,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.attachPetFiles',
         operationId: 'attachPetFiles',
         urlTemplate: '/pet/{petId}/attachments',
+        metadata: _attachPetFilesMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2323,6 +3383,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [attachPetFiles] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> attachPetFilesWithStreamingResponse(
     int petId,
@@ -2331,7 +3395,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_attachPetFilesCall(petId, options));
   }
 
+  static const _attachPetImageMetadata = OperationMetadata(
+    operationId: 'attachPetImage',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/images',
+    tags: ['pet'],
+    summary: 'Upload an image whose content type the caller chooses',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Upload an image whose content type the caller chooses
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// The image part lists two content types, so the caller picks one (D297). The note part has a header with no fixed value, which the caller supplies (D298), and one header whose value the document fixes.
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -2359,6 +3441,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Upload an image whose content type the caller chooses, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<ApiResponse>> attachPetImageWithHttpInfo(
     int petId,
@@ -2375,6 +3461,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [attachPetImage] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> attachPetImageAsRequest(
     int petId,
@@ -2461,6 +3551,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.attachPetImage',
         operationId: 'attachPetImage',
         urlTemplate: '/pet/{petId}/images',
+        metadata: _attachPetImageMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2484,6 +3575,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [attachPetImage] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> attachPetImageWithStreamingResponse(
     int petId,
@@ -2492,7 +3587,29 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_attachPetImageCall(petId, options));
   }
 
+  static const _createAdoptionMetadata = OperationMetadata(
+    operationId: 'createAdoption',
+    method: 'POST',
+    urlTemplate: '/adoptions',
+    tags: ['adoptions', 'pet'],
+    summary: 'Create an adoption request',
+    deprecated: false,
+    security: [
+      [
+        SecurityRequirement(
+          scheme: 'adoptionAuth',
+          scopes: ['adoptions:write'],
+        ),
+      ],
+    ],
+    extensions: {},
+  );
+
   /// Create an adoption request
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
+  ///
   /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -2520,6 +3637,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Create an adoption request, with its status code, headers and body.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
+  ///
   @override
   Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(
     Adoption adoption,
@@ -2535,6 +3656,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [createAdoption] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
+  ///
   @override
   Future<BuiltRequest> createAdoptionAsRequest(
     Adoption adoption,
@@ -2569,6 +3694,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.createAdoption',
         operationId: 'createAdoption',
         urlTemplate: '/adoptions',
+        metadata: _createAdoptionMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2592,6 +3718,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [createAdoption] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: adoptions, pet
+  /// - Security: adoptionAuth (adoptions:write)
+  ///
   @override
   Future<ByteStream> createAdoptionWithStreamingResponse(
     Adoption adoption,
@@ -2600,7 +3730,27 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_createAdoptionCall(adoption, options));
   }
 
+  static const _deletePetMetadata = OperationMetadata(
+    operationId: 'deletePet',
+    method: 'DELETE',
+    urlTemplate: '/pet/{petId}',
+    tags: ['pet'],
+    summary: 'Deletes a pet',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'adminBasic', scopes: [])],
+      [
+        SecurityRequirement(scheme: 'machineAuth', scopes: ['pets:write']),
+      ],
+    ],
+    extensions: {},
+  );
+
   /// Deletes a pet
+  ///
+  /// - Tags: pet
+  /// - Security: adminBasic or machineAuth (pets:write)
+  ///
   /// Requires the OAuth scopes `pets:write` of `machineAuth`.
   /// `petId` Pet id to delete (required)
   /// `apiKey` Session cookie used for authentication (optional)
@@ -2612,6 +3762,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Deletes a pet, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: adminBasic or machineAuth (pets:write)
+  ///
   /// Throws `BadRequestException` on HTTP 400.
   @override
   Future<ApiResult<void>> deletePetWithHttpInfo(
@@ -2627,6 +3781,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [deletePet] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: adminBasic or machineAuth (pets:write)
+  ///
   @override
   Future<BuiltRequest> deletePetAsRequest(
     int petId,
@@ -2699,6 +3857,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.deletePet',
         operationId: 'deletePet',
         urlTemplate: '/pet/{petId}',
+        metadata: _deletePetMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2719,7 +3878,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _downloadPetDocumentMetadata = OperationMetadata(
+    operationId: 'downloadPetDocument',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}/documents/{documentId}',
+    tags: ['pet'],
+    summary: 'Download a vet document',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Download a vet document
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns the raw document bytes as an octet-stream. The original MIME type is communicated via the Content-Type response header.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
@@ -2755,6 +3932,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Download a vet document, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -2772,6 +3953,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [downloadPetDocument] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> downloadPetDocumentAsRequest(
     int petId,
@@ -2850,6 +4035,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.downloadPetDocument',
         operationId: 'downloadPetDocument',
         urlTemplate: '/pet/{petId}/documents/{documentId}',
+        metadata: _downloadPetDocumentMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2870,7 +4056,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _findPetsBornOnMetadata = OperationMetadata(
+    operationId: 'findPetsBornOn',
+    method: 'GET',
+    urlTemplate: '/pet/born-on/{bornOn}',
+    tags: ['pet'],
+    summary: 'List pets born on a given date',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// List pets born on a given date
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `bornOn` Date of birth to match (required)
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -2898,6 +4102,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// List pets born on a given date, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(
     DateTime bornOn,
@@ -2913,6 +4121,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [findPetsBornOn] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> findPetsBornOnAsRequest(
     DateTime bornOn,
@@ -2966,6 +4178,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.findPetsBornOn',
         operationId: 'findPetsBornOn',
         urlTemplate: '/pet/born-on/{bornOn}',
+        metadata: _findPetsBornOnMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -2989,6 +4202,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [findPetsBornOn] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> findPetsBornOnWithStreamingResponse(
     DateTime bornOn,
@@ -2997,7 +4214,33 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_findPetsBornOnCall(bornOn, options));
   }
 
+  static const _findPetsByStatusMetadata = OperationMetadata(
+    operationId: 'findPetsByStatus',
+    method: 'GET',
+    urlTemplate: '/pet/findByStatus',
+    tags: ['pet', 'adoptions'],
+    summary: 'Finds Pets by status',
+    deprecated: true,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {
+      'x-speakeasy-deprecation-message':
+          '"Listing by status moved to the paged catalog"',
+      'x-speakeasy-deprecation-replacement': '"listPetCatalog"',
+      'x-ms-deprecation':
+          '{"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}',
+    },
+  );
+
   /// Finds Pets by status
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+  ///
   /// `status` Status values that need to be considered for filter (optional) (deprecated)
   /// `filter` Filter criteria as key-value pairs (optional)
   /// `bornAfter` Only return pets born on or after this date (optional)
@@ -3030,6 +4273,12 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Finds Pets by status, with its status code, headers and body.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+  ///
   /// See <https://example.com/docs/filtering> Find out more about filtering
   /// Throws `BadRequestException` on HTTP 400.
   @Deprecated(
@@ -3049,6 +4298,12 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [findPetsByStatus] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+  ///
   @Deprecated(
     'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
   )
@@ -3136,6 +4391,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.findPetsByStatus',
         operationId: 'findPetsByStatus',
         urlTemplate: '/pet/findByStatus',
+        metadata: _findPetsByStatusMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3160,6 +4416,12 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `BadRequestException` on HTTP 400.
+  ///
+  /// - Tags: pet, adoptions
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-speakeasy-deprecation-message="Listing by status moved to the paged catalog", x-speakeasy-deprecation-replacement="listPetCatalog", x-ms-deprecation={"version":"2.1","date":"2026-01-15","removalDate":"2027-01-31"}
+  ///
   @Deprecated(
     'This operation is deprecated. Listing by status moved to the paged catalog. Use listPetCatalog instead. Deprecated since version 2.1 (2026-01-15). It will be removed on 2027-01-31.',
   )
@@ -3170,7 +4432,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_findPetsByStatusCall(options));
   }
 
+  static const _getExternalPetInfoMetadata = OperationMetadata(
+    operationId: 'getExternalPetInfo',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}/external',
+    tags: ['pet'],
+    summary: 'Get external pet info',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Get external pet info
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `server` The server to send the request to, or null for the default.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -3199,6 +4479,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get external pet info, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<Pet>> getExternalPetInfoWithHttpInfo(
     int petId,
@@ -3215,6 +4499,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getExternalPetInfo] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getExternalPetInfoAsRequest(
     int petId,
@@ -3276,6 +4564,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getExternalPetInfo',
         operationId: 'getExternalPetInfo',
         urlTemplate: '/pet/{petId}/external',
+        metadata: _getExternalPetInfoMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3299,6 +4588,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [getExternalPetInfo] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> getExternalPetInfoWithStreamingResponse(
     int petId,
@@ -3310,7 +4603,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _getMultiServerPetInfoMetadata = OperationMetadata(
+    operationId: 'getMultiServerPetInfo',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}/multi',
+    tags: ['pet'],
+    summary: 'Get multi-server pet info',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Get multi-server pet info
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `server` The server to send the request to, or null for the default.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -3343,6 +4654,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get multi-server pet info, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<Pet>> getMultiServerPetInfoWithHttpInfo(
     int petId,
@@ -3359,6 +4674,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getMultiServerPetInfo] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getMultiServerPetInfoAsRequest(
     int petId,
@@ -3420,6 +4739,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getMultiServerPetInfo',
         operationId: 'getMultiServerPetInfo',
         urlTemplate: '/pet/{petId}/multi',
+        metadata: _getMultiServerPetInfoMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3443,6 +4763,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [getMultiServerPetInfo] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> getMultiServerPetInfoWithStreamingResponse(
     int petId,
@@ -3454,7 +4778,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _getPetAvatarMetadata = OperationMetadata(
+    operationId: 'getPetAvatar',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}/avatar',
+    tags: ['pet'],
+    summary: 'Get the pet\'s profile photo',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Get the pet's profile photo
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns the raw image bytes of the pet's current avatar.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
@@ -3484,6 +4826,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get the pet's profile photo, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -3498,6 +4844,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getPetAvatar] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getPetAvatarAsRequest(
     int petId,
@@ -3548,6 +4898,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getPetAvatar',
         operationId: 'getPetAvatar',
         urlTemplate: '/pet/{petId}/avatar',
+        metadata: _getPetAvatarMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3568,7 +4919,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _getPetAvatarThumbnailMetadata = OperationMetadata(
+    operationId: 'getPetAvatarThumbnail',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}/avatar/thumbnail',
+    tags: ['pet'],
+    summary: 'Get the pet\'s avatar thumbnail as base64',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Get the pet's avatar thumbnail as base64
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns a compact base64-encoded thumbnail suitable for embedding directly in mobile UI without a separate image request.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
@@ -3597,6 +4966,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get the pet's avatar thumbnail as base64, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(
@@ -3613,6 +4986,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getPetAvatarThumbnail] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getPetAvatarThumbnailAsRequest(
     int petId,
@@ -3666,6 +5043,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getPetAvatarThumbnail',
         operationId: 'getPetAvatarThumbnail',
         urlTemplate: '/pet/{petId}/avatar/thumbnail',
+        metadata: _getPetAvatarThumbnailMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3690,6 +5068,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> getPetAvatarThumbnailWithStreamingResponse(
     int petId,
@@ -3700,7 +5082,26 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _getPetByIdMetadata = OperationMetadata(
+    operationId: 'getPetById',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}',
+    tags: ['pet'],
+    summary: 'Find pet by ID',
+    deprecated: true,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Find pet by ID
+  ///
+  /// - Tags: pet
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns a single pet
   /// `petId` ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
   /// `server` The server to send the request to, or null for the default.
@@ -3748,6 +5149,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Find pet by ID, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @Deprecated('This operation is deprecated.')
@@ -3767,6 +5173,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getPetById] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @Deprecated('This operation is deprecated.')
   @override
   Future<BuiltRequest> getPetByIdAsRequest(
@@ -3829,6 +5240,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getPetById',
         operationId: 'getPetById',
         urlTemplate: '/pet/{petId}',
+        metadata: _getPetByIdMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -3854,6 +5266,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// when you stop early.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
+  ///
+  /// - Tags: pet
+  /// - Deprecated: yes
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @Deprecated('This operation is deprecated.')
   @override
   Future<ByteStream> getPetByIdWithStreamingResponse(
@@ -3864,7 +5281,26 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_getPetByIdCall(petId, server, options));
   }
 
+  static const _getPetByNameMetadata = OperationMetadata(
+    operationId: 'getPetByName',
+    method: 'GET',
+    urlTemplate: '/pet/byName/{name}',
+    tags: ['pet'],
+    summary:
+        'Look up a pet by name (simple string path param + required query)',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Look up a pet by name (simple string path param + required query)
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Pet> getPetByName(String name, GetPetByNameOptions options) async {
@@ -3887,6 +5323,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Look up a pet by name (simple string path param + required query), with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<Pet>> getPetByNameWithHttpInfo(
     String name,
@@ -3902,6 +5342,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getPetByName] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getPetByNameAsRequest(
     String name,
@@ -3987,6 +5431,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getPetByName',
         operationId: 'getPetByName',
         urlTemplate: '/pet/byName/{name}',
+        metadata: _getPetByNameMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4010,6 +5455,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [getPetByName] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> getPetByNameWithStreamingResponse(
     String name,
@@ -4018,7 +5467,26 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_getPetByNameCall(name, options));
   }
 
+  static const _getPetByNoteMetadata = OperationMetadata(
+    operationId: 'getPetByNote',
+    method: 'GET',
+    urlTemplate: '/pet/byNote',
+    tags: ['pet'],
+    summary:
+        'Look up a pet by note (required query parameters whose value may be null)',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Look up a pet by note (required query parameters whose value may be null)
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<Pet> getPetByNote(GetPetByNoteOptions options) async {
@@ -4041,6 +5509,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Look up a pet by note (required query parameters whose value may be null), with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<Pet>> getPetByNoteWithHttpInfo(
     GetPetByNoteOptions options,
@@ -4055,6 +5527,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getPetByNote] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getPetByNoteAsRequest(
     GetPetByNoteOptions options,
@@ -4121,6 +5597,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getPetByNote',
         operationId: 'getPetByNote',
         urlTemplate: '/pet/byNote',
+        metadata: _getPetByNoteMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4144,6 +5621,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [getPetByNote] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> getPetByNoteWithStreamingResponse(
     GetPetByNoteOptions options,
@@ -4151,7 +5632,26 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_getPetByNoteCall(options));
   }
 
+  static const _getPetPassportMetadata = OperationMetadata(
+    operationId: 'getPetPassport',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}/passport',
+    tags: ['pet'],
+    summary: 'Get the pet\'s passport',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {'x-fern-availability': '"beta"'},
+  );
+
   /// Get the pet's passport
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-fern-availability="beta"
+  ///
   /// Returns a single JSON document combining the pet's profile with an embedded base64 thumbnail and base64-encoded scans of each passport page, suitable for mobile clients that prefer a single-request workflow. Pre-release (beta): this operation can change or be removed without notice.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
@@ -4180,6 +5680,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get the pet's passport, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-fern-availability="beta"
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(
@@ -4197,6 +5702,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getPetPassport] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-fern-availability="beta"
+  ///
   @override
   Future<BuiltRequest> getPetPassportAsRequest(
     int petId,
@@ -4247,6 +5757,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getPetPassport',
         operationId: 'getPetPassport',
         urlTemplate: '/pet/{petId}/passport',
+        metadata: _getPetPassportMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4271,6 +5782,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  /// - Extensions: x-fern-availability="beta"
+  ///
   @override
   Future<ByteStream> getPetPassportWithStreamingResponse(
     int petId,
@@ -4279,7 +5795,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_getPetPassportCall(petId, options));
   }
 
+  static const _getPetPhotoMetadata = OperationMetadata(
+    operationId: 'getPetPhoto',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}/photos/{photoId}',
+    tags: ['pet'],
+    summary: 'Get a photo or its metadata',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Get a photo or its metadata
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
@@ -4310,6 +5844,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get a photo or its metadata, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -4325,6 +5863,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getPetPhoto] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getPetPhotoAsRequest(
     int petId,
@@ -4401,6 +5943,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getPetPhoto',
         operationId: 'getPetPhoto',
         urlTemplate: '/pet/{petId}/photos/{photoId}',
+        metadata: _getPetPhotoMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4421,7 +5964,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _getPetPhotoJpegMetadata = OperationMetadata(
+    operationId: 'getPetPhoto_jpeg',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}/photos/{photoId}',
+    tags: ['pet'],
+    summary: 'Get a photo or its metadata',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Get a photo or its metadata
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
@@ -4453,6 +6014,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get a photo or its metadata, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -4468,6 +6033,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getPetPhotoJpeg] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getPetPhotoJpegAsRequest(
     int petId,
@@ -4544,6 +6113,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getPetPhotoJpeg',
         operationId: 'getPetPhoto_jpeg',
         urlTemplate: '/pet/{petId}/photos/{photoId}',
+        metadata: _getPetPhotoJpegMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4564,7 +6134,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _getPetPhotoPngMetadata = OperationMetadata(
+    operationId: 'getPetPhoto_png',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}/photos/{photoId}',
+    tags: ['pet'],
+    summary: 'Get a photo or its metadata',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Get a photo or its metadata
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns the raw image bytes or JSON metadata depending on the Accept header sent by the client.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
@@ -4596,6 +6184,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get a photo or its metadata, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -4611,6 +6203,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getPetPhotoPng] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getPetPhotoPngAsRequest(
     int petId,
@@ -4687,6 +6283,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getPetPhotoPng',
         operationId: 'getPetPhoto_png',
         urlTemplate: '/pet/{petId}/photos/{photoId}',
+        metadata: _getPetPhotoPngMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4707,7 +6304,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _getPetSummaryMetadata = OperationMetadata(
+    operationId: 'getPetSummary',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}/summary/{asOf}',
+    tags: ['pet'],
+    summary: 'Get a <plain> "text" summary & it\'s short',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Get a <plain> "text" summary & it's short
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns '''plain''' text for /pets/#{id} and <b> & "c" it's done
   /// `asOf` Summary date, sent as a matrix-style path segment (required)
   /// `session` Session token: "a<b>" & it's required (required)
@@ -4744,6 +6359,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get a <plain> "text" summary & it's short, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<String>> getPetSummaryWithHttpInfo(
@@ -4761,6 +6380,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getPetSummary] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getPetSummaryAsRequest(
     int petId,
@@ -4876,6 +6499,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getPetSummary',
         operationId: 'getPetSummary',
         urlTemplate: '/pet/{petId}/summary/{asOf}',
+        metadata: _getPetSummaryMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -4900,6 +6524,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> getPetSummaryWithStreamingResponse(
     int petId,
@@ -4909,7 +6537,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_getPetSummaryCall(petId, asOf, options));
   }
 
+  static const _getPetTagMetadata = OperationMetadata(
+    operationId: 'getPetTag',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}/tag/{tagName}',
+    tags: ['pet'],
+    summary: 'Get a tag for a pet',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Get a tag for a pet
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `revision` Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon. (optional)
   /// `criteria` Object-valued query parameter, form style exploded (the OAS default for query) (optional)
   /// `fingerprint` Opaque bytes, base64 on the wire (OAS format byte) (optional)
@@ -4939,6 +6585,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get a tag for a pet, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<Pet>> getPetTagWithHttpInfo(
     int petId,
@@ -4955,6 +6605,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getPetTag] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getPetTagAsRequest(
     int petId,
@@ -5151,6 +6805,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getPetTag',
         operationId: 'getPetTag',
         urlTemplate: '/pet/{petId}/tag/{tagName}',
+        metadata: _getPetTagMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5174,6 +6829,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [getPetTag] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> getPetTagWithStreamingResponse(
     int petId,
@@ -5183,7 +6842,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_getPetTagCall(petId, tagName, options));
   }
 
+  static const _getStagingPetInfoMetadata = OperationMetadata(
+    operationId: 'getStagingPetInfo',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}/staging',
+    tags: ['pet'],
+    summary: 'Get staging pet info',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Get staging pet info
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `server` The server to send the request to, or null for the default.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -5212,6 +6889,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Get staging pet info, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<Pet>> getStagingPetInfoWithHttpInfo(
     int petId,
@@ -5228,6 +6909,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [getStagingPetInfo] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> getStagingPetInfoAsRequest(
     int petId,
@@ -5289,6 +6974,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.getStagingPetInfo',
         operationId: 'getStagingPetInfo',
         urlTemplate: '/pet/{petId}/staging',
+        metadata: _getStagingPetInfoMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5312,6 +6998,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [getStagingPetInfo] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> getStagingPetInfoWithStreamingResponse(
     int petId,
@@ -5323,7 +7013,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _listPetArchiveMetadata = OperationMetadata(
+    operationId: 'listPetArchive',
+    method: 'GET',
+    urlTemplate: '/pet/archive',
+    tags: ['pet'],
+    summary:
+        'Lists archived pets; it looks paged, and the generator option says it is not',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Lists archived pets; it looks paged, and the generator option says it is not
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetArchivePage> listPetArchive(ListPetArchiveOptions? options) async {
@@ -5347,6 +7055,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists archived pets; it looks paged, and the generator option says it is not, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ApiResult<PetArchivePage>> listPetArchiveWithHttpInfo(
     ListPetArchiveOptions? options,
@@ -5362,6 +7074,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [listPetArchive] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<BuiltRequest> listPetArchiveAsRequest(
     ListPetArchiveOptions? options,
@@ -5401,6 +7117,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.listPetArchive',
         operationId: 'listPetArchive',
         urlTemplate: '/pet/archive',
+        metadata: _listPetArchiveMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5424,6 +7141,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [listPetArchive] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ByteStream> listPetArchiveWithStreamingResponse(
     ListPetArchiveOptions? options,
@@ -5431,7 +7152,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_listPetArchiveCall(options));
   }
 
+  static const _listPetCatalogMetadata = OperationMetadata(
+    operationId: 'listPetCatalog',
+    method: 'GET',
+    urlTemplate: '/pet/catalog',
+    tags: ['pet'],
+    summary:
+        'Lists the pet catalog one page at a time with a next-cursor token',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Lists the pet catalog one page at a time with a next-cursor token
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   /// `bucket` Bucket to filter the catalog by, an integer enum with non-contiguous values (optional)
   /// `limit` The number of pets on a page (optional)
   /// `cursor` Where to continue, as returned in next_cursor of the previous page (optional)
@@ -5458,6 +7197,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists the pet catalog one page at a time with a next-cursor token, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ApiResult<PetCatalogPage>> listPetCatalogWithHttpInfo(
     ListPetCatalogOptions? options,
@@ -5471,6 +7214,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists the pet catalog one page at a time with a next-cursor token
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -5498,6 +7245,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [listPetCatalog] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<BuiltRequest> listPetCatalogAsRequest(
     ListPetCatalogOptions? options,
@@ -5565,6 +7316,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.listPetCatalog',
         operationId: 'listPetCatalog',
         urlTemplate: '/pet/catalog',
+        metadata: _listPetCatalogMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5588,6 +7340,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [listPetCatalog] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ByteStream> listPetCatalogWithStreamingResponse(
     ListPetCatalogOptions? options,
@@ -5595,7 +7351,24 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_listPetCatalogCall(options));
   }
 
+  static const _listPetEventsMetadata = OperationMetadata(
+    operationId: 'listPetEvents',
+    method: 'GET',
+    urlTemplate: '/pet/events',
+    tags: ['pet'],
+    summary: 'Lists pet events; only the generator option says it is paged',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Lists pet events; only the generator option says it is paged
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetEventPage> listPetEvents(ListPetEventsOptions? options) async {
@@ -5618,6 +7391,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pet events; only the generator option says it is paged, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(
     ListPetEventsOptions? options,
@@ -5631,6 +7408,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pet events; only the generator option says it is paged
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -5658,6 +7439,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [listPetEvents] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<BuiltRequest> listPetEventsAsRequest(
     ListPetEventsOptions? options,
@@ -5697,6 +7482,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.listPetEvents',
         operationId: 'listPetEvents',
         urlTemplate: '/pet/events',
+        metadata: _listPetEventsMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5720,6 +7506,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [listPetEvents] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ByteStream> listPetEventsWithStreamingResponse(
     ListPetEventsOptions? options,
@@ -5727,7 +7517,24 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_listPetEventsCall(options));
   }
 
+  static const _listPetFeedMetadata = OperationMetadata(
+    operationId: 'listPetFeed',
+    method: 'GET',
+    urlTemplate: '/pet/feed',
+    tags: ['pet'],
+    summary: 'Lists the pet feed one page at a time with a Link header',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Lists the pet feed one page at a time with a Link header
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   /// `limit` The number of pets on a page (optional)
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -5751,6 +7558,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists the pet feed one page at a time with a Link header, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ApiResult<List<Pet>>> listPetFeedWithHttpInfo(
     ListPetFeedOptions? options,
@@ -5771,6 +7582,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists the pet feed one page at a time with a Link header
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -5793,6 +7608,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [listPetFeed] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<BuiltRequest> listPetFeedAsRequest(ListPetFeedOptions? options) async {
     return invokeForRequest(_listPetFeedCall(options, null));
@@ -5830,6 +7649,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.listPetFeed',
         operationId: 'listPetFeed',
         urlTemplate: '/pet/feed',
+        metadata: _listPetFeedMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5853,6 +7673,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [listPetFeed] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ByteStream> listPetFeedWithStreamingResponse(
     ListPetFeedOptions? options,
@@ -5860,7 +7684,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_listPetFeedCall(options, null));
   }
 
+  static const _listPetMatchesMetadata = OperationMetadata(
+    operationId: 'listPetMatches',
+    method: 'GET',
+    urlTemplate: '/pet/matches',
+    tags: ['pet'],
+    summary:
+        'Finds pets and their owners; two lists make it ambiguous, so it is not paged',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Finds pets and their owners; two lists make it ambiguous, so it is not paged
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetMatchPage> listPetMatches(ListPetMatchesOptions? options) async {
@@ -5884,6 +7726,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Finds pets and their owners; two lists make it ambiguous, so it is not paged, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(
     ListPetMatchesOptions? options,
@@ -5899,6 +7745,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [listPetMatches] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<BuiltRequest> listPetMatchesAsRequest(
     ListPetMatchesOptions? options,
@@ -5938,6 +7788,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.listPetMatches',
         operationId: 'listPetMatches',
         urlTemplate: '/pet/matches',
+        metadata: _listPetMatchesMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -5961,6 +7812,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [listPetMatches] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ByteStream> listPetMatchesWithStreamingResponse(
     ListPetMatchesOptions? options,
@@ -5968,7 +7823,24 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_listPetMatchesCall(options));
   }
 
+  static const _listPetNextUrlMetadata = OperationMetadata(
+    operationId: 'listPetNextUrl',
+    method: 'GET',
+    urlTemplate: '/pet/next',
+    tags: ['pet'],
+    summary: 'Lists pets with the URL of the next page in the body',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Lists pets with the URL of the next page in the body
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   /// `limit` The number of pets on a page (optional)
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
@@ -5993,6 +7865,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pets with the URL of the next page in the body, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(
     ListPetNextUrlOptions? options,
@@ -6014,6 +7890,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pets with the URL of the next page in the body
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -6037,6 +7917,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [listPetNextUrl] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<BuiltRequest> listPetNextUrlAsRequest(
     ListPetNextUrlOptions? options,
@@ -6079,6 +7963,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.listPetNextUrl',
         operationId: 'listPetNextUrl',
         urlTemplate: '/pet/next',
+        metadata: _listPetNextUrlMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -6102,6 +7987,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [listPetNextUrl] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ByteStream> listPetNextUrlWithStreamingResponse(
     ListPetNextUrlOptions? options,
@@ -6109,7 +7998,29 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_listPetNextUrlCall(options, null));
   }
 
+  static const _listPetNotesMetadata = OperationMetadata(
+    operationId: 'listPetNotes',
+    method: 'GET',
+    urlTemplate: '/pet/notes',
+    tags: ['pet'],
+    summary:
+        'Lists pet notes; the names are not a known cursor, a vendor hint says it is paged',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {
+      'x-fern-pagination':
+          '{"cursor":"\$request.pos","next_cursor":"\$response.following","results":"\$response.rows"}',
+    },
+  );
+
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<PetNotePage> listPetNotes(ListPetNotesOptions? options) async {
@@ -6132,6 +8043,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   @override
   Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(
     ListPetNotesOptions? options,
@@ -6145,6 +8061,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -6172,6 +8093,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [listPetNotes] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   @override
   Future<BuiltRequest> listPetNotesAsRequest(
     ListPetNotesOptions? options,
@@ -6211,6 +8137,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.listPetNotes',
         operationId: 'listPetNotes',
         urlTemplate: '/pet/notes',
+        metadata: _listPetNotesMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -6234,6 +8161,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [listPetNotes] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.pos","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   @override
   Future<ByteStream> listPetNotesWithStreamingResponse(
     ListPetNotesOptions? options,
@@ -6241,7 +8173,24 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_listPetNotesCall(options));
   }
 
+  static const _listPetOffsetsMetadata = OperationMetadata(
+    operationId: 'listPetOffsets',
+    method: 'GET',
+    urlTemplate: '/pet/offsets',
+    tags: ['pet'],
+    summary: 'Lists pets by offset and limit; the list ends on an empty page',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Lists pets by offset and limit; the list ends on an empty page
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   /// `offset` The offset of the first pet on the page (optional)
   /// `limit` The number of pets on a page (optional)
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -6267,6 +8216,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pets by offset and limit; the list ends on an empty page, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(
     ListPetOffsetsOptions? options,
@@ -6280,6 +8233,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pets by offset and limit; the list ends on an empty page
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -6308,6 +8265,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [listPetOffsets] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<BuiltRequest> listPetOffsetsAsRequest(
     ListPetOffsetsOptions? options,
@@ -6361,6 +8322,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.listPetOffsets',
         operationId: 'listPetOffsets',
         urlTemplate: '/pet/offsets',
+        metadata: _listPetOffsetsMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -6384,6 +8346,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [listPetOffsets] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ByteStream> listPetOffsetsWithStreamingResponse(
     ListPetOffsetsOptions? options,
@@ -6391,7 +8357,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_listPetOffsetsCall(options));
   }
 
+  static const _listPetPageNumbersMetadata = OperationMetadata(
+    operationId: 'listPetPageNumbers',
+    method: 'GET',
+    urlTemplate: '/pet/pages',
+    tags: ['pet'],
+    summary:
+        'Lists pets one numbered page at a time; the list ends on an empty page',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Lists pets one numbered page at a time; the list ends on an empty page
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   /// `page` The number of the page, from 1 (optional)
   /// `perPage` The number of pets on a page (optional)
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -6419,6 +8403,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pets one numbered page at a time; the list ends on an empty page, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(
     ListPetPageNumbersOptions? options,
@@ -6432,6 +8420,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pets one numbered page at a time; the list ends on an empty page
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -6462,6 +8454,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [listPetPageNumbers] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<BuiltRequest> listPetPageNumbersAsRequest(
     ListPetPageNumbersOptions? options,
@@ -6515,6 +8511,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.listPetPageNumbers',
         operationId: 'listPetPageNumbers',
         urlTemplate: '/pet/pages',
+        metadata: _listPetPageNumbersMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -6538,6 +8535,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [listPetPageNumbers] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ByteStream> listPetPageNumbersWithStreamingResponse(
     ListPetPageNumbersOptions? options,
@@ -6545,7 +8546,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_listPetPageNumbersCall(options));
   }
 
+  static const _listPetsAfterMetadata = OperationMetadata(
+    operationId: 'listPetsAfter',
+    method: 'GET',
+    urlTemplate: '/pet/after',
+    tags: ['pet'],
+    summary:
+        'Lists pets after the id of the last one; the has_more flag says when the list ends',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Lists pets after the id of the last one; the has_more flag says when the list ends
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   /// `startingAfter` The id of the last pet of the previous page (optional)
   /// `limit` The number of pets on a page (optional)
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -6570,6 +8589,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pets after the id of the last one; the has_more flag says when the list ends, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ApiResult<PetAfterPage>> listPetsAfterWithHttpInfo(
     ListPetsAfterOptions? options,
@@ -6583,6 +8606,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists pets after the id of the last one; the has_more flag says when the list ends
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -6612,6 +8639,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [listPetsAfter] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<BuiltRequest> listPetsAfterAsRequest(
     ListPetsAfterOptions? options,
@@ -6665,6 +8696,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.listPetsAfter',
         operationId: 'listPetsAfter',
         urlTemplate: '/pet/after',
+        metadata: _listPetsAfterMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -6688,6 +8720,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [listPetsAfter] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  ///
   @override
   Future<ByteStream> listPetsAfterWithStreamingResponse(
     ListPetsAfterOptions? options,
@@ -6695,7 +8731,21 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_listPetsAfterCall(options));
   }
 
+  static const _postNoteMetadata = OperationMetadata(
+    operationId: 'postNote',
+    method: 'POST',
+    urlTemplate: '/notes',
+    tags: ['pet'],
+    summary: 'Post a note in either JSON or XML',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Post a note in either JSON or XML
+  ///
+  /// - Tags: pet
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> postNote(
@@ -6706,6 +8756,9 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Post a note in either JSON or XML, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  ///
   @override
   Future<ApiResult<void>> postNoteWithHttpInfo(
     PostNoteRequest postNoteRequest,
@@ -6720,6 +8773,9 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [postNote] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  ///
   @override
   Future<BuiltRequest> postNoteAsRequest(
     PostNoteRequest postNoteRequest,
@@ -6747,6 +8803,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.postNote',
         operationId: 'postNote',
         urlTemplate: '/notes',
+        metadata: _postNoteMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -6767,7 +8824,21 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _postNoteXmlMetadata = OperationMetadata(
+    operationId: 'postNote_xml',
+    method: 'POST',
+    urlTemplate: '/notes',
+    tags: ['pet'],
+    summary: 'Post a note in either JSON or XML',
+    deprecated: false,
+    security: [],
+    extensions: {},
+  );
+
   /// Post a note in either JSON or XML
+  ///
+  /// - Tags: pet
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> postNoteXml(
@@ -6778,6 +8849,9 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Post a note in either JSON or XML, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  ///
   @override
   Future<ApiResult<void>> postNoteXmlWithHttpInfo(
     PostNoteRequest postNoteRequest,
@@ -6792,6 +8866,9 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [postNoteXml] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  ///
   @override
   Future<BuiltRequest> postNoteXmlAsRequest(
     PostNoteRequest postNoteRequest,
@@ -6819,6 +8896,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.postNoteXml',
         operationId: 'postNote_xml',
         urlTemplate: '/notes',
+        metadata: _postNoteXmlMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -6839,7 +8917,26 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _readPetAsMachineMetadata = OperationMetadata(
+    operationId: 'readPetAsMachine',
+    method: 'GET',
+    urlTemplate: '/pet/{petId}/machine-read',
+    tags: ['pet'],
+    summary: 'Reads a pet as a machine client',
+    deprecated: false,
+    security: [
+      [
+        SecurityRequirement(scheme: 'machineAuth', scopes: ['pets:read']),
+      ],
+    ],
+    extensions: {},
+  );
+
   /// Reads a pet as a machine client
+  ///
+  /// - Tags: pet
+  /// - Security: machineAuth (pets:read)
+  ///
   /// Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
   /// Requires the OAuth scopes `pets:read` of `machineAuth`.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -6869,6 +8966,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Reads a pet as a machine client, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: machineAuth (pets:read)
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(
@@ -6885,6 +8986,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [readPetAsMachine] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: machineAuth (pets:read)
+  ///
   @override
   Future<BuiltRequest> readPetAsMachineAsRequest(
     int petId,
@@ -6940,6 +9045,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.readPetAsMachine',
         operationId: 'readPetAsMachine',
         urlTemplate: '/pet/{petId}/machine-read',
+        metadata: _readPetAsMachineMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -6964,6 +9070,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
+  ///
+  /// - Tags: pet
+  /// - Security: machineAuth (pets:read)
+  ///
   @override
   Future<ByteStream> readPetAsMachineWithStreamingResponse(
     int petId,
@@ -6972,7 +9082,26 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_readPetAsMachineCall(petId, options));
   }
 
+  static const _recordPetCatalogEntryMetadata = OperationMetadata(
+    operationId: 'recordPetCatalogEntry',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/catalog-entries',
+    tags: ['pet'],
+    summary:
+        'Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> recordPetCatalogEntry(
@@ -6989,6 +9118,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(
     int petId,
@@ -7009,6 +9142,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [recordPetCatalogEntry] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> recordPetCatalogEntryAsRequest(
     int petId,
@@ -7073,6 +9210,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.recordPetCatalogEntry',
         operationId: 'recordPetCatalogEntry',
         urlTemplate: '/pet/{petId}/catalog-entries',
+        metadata: _recordPetCatalogEntryMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -7093,7 +9231,26 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _registerPetWebhookMetadata = OperationMetadata(
+    operationId: 'registerPetWebhook',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/webhooks',
+    tags: ['pet'],
+    summary:
+        'Registers a callback for a pet, with a uri query parameter and a required uri form field',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Registers a callback for a pet, with a uri query parameter and a required uri form field
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   @override
   Future<void> registerPetWebhook(
@@ -7104,6 +9261,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Registers a callback for a pet, with a uri query parameter and a required uri form field, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<void>> registerPetWebhookWithHttpInfo(
     int petId,
@@ -7118,6 +9279,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [registerPetWebhook] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> registerPetWebhookAsRequest(
     int petId,
@@ -7229,6 +9394,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.registerPetWebhook',
         operationId: 'registerPetWebhook',
         urlTemplate: '/pet/{petId}/webhooks',
+        metadata: _registerPetWebhookMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -7249,7 +9415,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _schedulePetReminderMetadata = OperationMetadata(
+    operationId: 'schedulePetReminder',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/reminder',
+    tags: ['pet'],
+    summary: 'Schedule a reminder for a pet',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Schedule a reminder for a pet
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
   @override
@@ -7262,6 +9446,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Schedule a reminder for a pet, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> schedulePetReminderWithHttpInfo(
@@ -7278,6 +9466,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [schedulePetReminder] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> schedulePetReminderAsRequest(
     int petId,
@@ -7367,6 +9559,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.schedulePetReminder',
         operationId: 'schedulePetReminder',
         urlTemplate: '/pet/{petId}/reminder',
+        metadata: _schedulePetReminderMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -7387,7 +9580,29 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _searchPetsByOwnerMetadata = OperationMetadata(
+    operationId: 'searchPetsByOwner',
+    method: 'GET',
+    urlTemplate: '/pet/search',
+    tags: ['pet'],
+    summary:
+        'Searches pets by owner; a required query sits beside optional array filters, and the list is paged',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {
+      'x-fern-pagination':
+          '{"cursor":"\$request.cursor","next_cursor":"\$response.following","results":"\$response.rows"}',
+    },
+  );
+
   /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   /// `owner` The owner of the pets to search for; a manager is written `"the boss"` in the records. (required)
   /// `tags` Tags the pets must carry. (optional)
   /// `ids` Pet ids to match. (optional)
@@ -7417,6 +9632,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   @override
   Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(
     SearchPetsByOwnerOptions options,
@@ -7430,6 +9650,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   ///
   /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
   /// page, and each next page is requested only when you ask for more. Every page is an ordinary
@@ -7459,6 +9684,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [searchPetsByOwner] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   @override
   Future<BuiltRequest> searchPetsByOwnerAsRequest(
     SearchPetsByOwnerOptions options,
@@ -7561,6 +9791,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.searchPetsByOwner',
         operationId: 'searchPetsByOwner',
         urlTemplate: '/pet/search',
+        metadata: _searchPetsByOwnerMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -7584,6 +9815,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs [searchPetsByOwner] and returns once the response headers arrive, with the
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBearer
+  /// - Extensions: x-fern-pagination={"cursor":"$request.cursor","next_cursor":"$response.following","results":"$response.rows"}
+  ///
   @override
   Future<ByteStream> searchPetsByOwnerWithStreamingResponse(
     SearchPetsByOwnerOptions options,
@@ -7591,7 +9827,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_searchPetsByOwnerCall(options));
   }
 
+  static const _setPetAvatarMetadata = OperationMetadata(
+    operationId: 'setPetAvatar',
+    method: 'PUT',
+    urlTemplate: '/pet/{petId}/avatar',
+    tags: ['pet'],
+    summary: 'Set the pet\'s profile photo',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Set the pet's profile photo
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
@@ -7605,6 +9859,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Set the pet's profile photo, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> setPetAvatarWithHttpInfo(
@@ -7621,6 +9879,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [setPetAvatar] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> setPetAvatarAsRequest(
     int petId,
@@ -7678,6 +9940,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.setPetAvatar',
         operationId: 'setPetAvatar',
         urlTemplate: '/pet/{petId}/avatar',
+        metadata: _setPetAvatarMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -7698,7 +9961,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _setPetAvatarJpegMetadata = OperationMetadata(
+    operationId: 'setPetAvatar_jpeg',
+    method: 'PUT',
+    urlTemplate: '/pet/{petId}/avatar',
+    tags: ['pet'],
+    summary: 'Set the pet\'s profile photo',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Set the pet's profile photo
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
@@ -7712,6 +9993,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Set the pet's profile photo, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(
@@ -7728,6 +10013,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [setPetAvatarJpeg] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> setPetAvatarJpegAsRequest(
     int petId,
@@ -7783,6 +10072,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.setPetAvatarJpeg',
         operationId: 'setPetAvatar_jpeg',
         urlTemplate: '/pet/{petId}/avatar',
+        metadata: _setPetAvatarJpegMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -7804,7 +10094,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _setPetAvatarPngMetadata = OperationMetadata(
+    operationId: 'setPetAvatar_png',
+    method: 'PUT',
+    urlTemplate: '/pet/{petId}/avatar',
+    tags: ['pet'],
+    summary: 'Set the pet\'s profile photo',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Set the pet's profile photo
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
@@ -7818,6 +10126,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Set the pet's profile photo, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(
@@ -7834,6 +10146,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [setPetAvatarPng] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> setPetAvatarPngAsRequest(
     int petId,
@@ -7889,6 +10205,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.setPetAvatarPng',
         operationId: 'setPetAvatar_png',
         urlTemplate: '/pet/{petId}/avatar',
+        metadata: _setPetAvatarPngMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -7910,7 +10227,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _setPetAvatarThumbnailMetadata = OperationMetadata(
+    operationId: 'setPetAvatarThumbnail',
+    method: 'PUT',
+    urlTemplate: '/pet/{petId}/avatar/thumbnail',
+    tags: ['pet'],
+    summary: 'Set the pet\'s avatar thumbnail as base64',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Set the pet's avatar thumbnail as base64
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Accepts either a single base64-encoded thumbnail or an array of candidates; the server selects the most suitable one.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
@@ -7928,6 +10263,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Set the pet's avatar thumbnail as base64, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(
@@ -7944,6 +10283,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [setPetAvatarThumbnail] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> setPetAvatarThumbnailAsRequest(
     int petId,
@@ -8001,6 +10344,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.setPetAvatarThumbnail',
         operationId: 'setPetAvatarThumbnail',
         urlTemplate: '/pet/{petId}/avatar/thumbnail',
+        metadata: _setPetAvatarThumbnailMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -8021,7 +10365,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _setPetPreferencesMetadata = OperationMetadata(
+    operationId: 'setPetPreferences',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/preferences',
+    tags: ['pet'],
+    summary: 'Update a pet\'s notification preferences',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Update a pet's notification preferences
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Submits preferences as an application/x-www-form-urlencoded form. Used to exercise array-field (repeated-key) serialization and optional-field omission so the wire bytes are identical across every SDK.
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
@@ -8050,6 +10412,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Update a pet's notification preferences, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(
@@ -8067,6 +10433,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [setPetPreferences] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> setPetPreferencesAsRequest(
     int petId,
@@ -8194,6 +10564,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.setPetPreferences',
         operationId: 'setPetPreferences',
         urlTemplate: '/pet/{petId}/preferences',
+        metadata: _setPetPreferencesMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -8218,6 +10589,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> setPetPreferencesWithStreamingResponse(
     int petId,
@@ -8226,7 +10601,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_setPetPreferencesCall(petId, options));
   }
 
+  static const _updatePetMetadata = OperationMetadata(
+    operationId: 'updatePet',
+    method: 'PUT',
+    urlTemplate: '/pet/{petId}',
+    tags: ['pet'],
+    summary: 'Update an existing pet',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Update an existing pet
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// `petId` ID of pet to update (required)
   /// `pet` Pet object that needs to be updated (required)
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8253,6 +10646,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Update an existing pet, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @override
@@ -8271,6 +10668,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [updatePet] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> updatePetAsRequest(
     int petId,
@@ -8322,6 +10723,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.updatePet',
         operationId: 'updatePet',
         urlTemplate: '/pet/{petId}',
+        metadata: _updatePetMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -8347,6 +10749,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// when you stop early.
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> updatePetWithStreamingResponse(
     int petId,
@@ -8356,7 +10762,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_updatePetCall(petId, pet, options));
   }
 
+  static const _updatePetProfileMetadata = OperationMetadata(
+    operationId: 'updatePetProfile',
+    method: 'PATCH',
+    urlTemplate: '/pet/{petId}/profile',
+    tags: ['pet'],
+    summary: 'Update a part of a pet\'s profile',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Update a part of a pet's profile
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// A property that is left out keeps its value, and a property that is null is cleared.
   /// `petId` ID of the pet to update (required)
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8370,6 +10794,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Update a part of a pet's profile, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ApiResult<void>> updatePetProfileWithHttpInfo(
     int petId,
@@ -8385,6 +10813,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [updatePetProfile] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> updatePetProfileAsRequest(
     int petId,
@@ -8442,6 +10874,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.updatePetProfile',
         operationId: 'updatePetProfile',
         urlTemplate: '/pet/{petId}/profile',
+        metadata: _updatePetProfileMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -8462,7 +10895,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _uploadPetCertificateMetadata = OperationMetadata(
+    operationId: 'uploadPetCertificate',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/certificate',
+    tags: ['pet'],
+    summary: 'Upload the pet\'s adoption certificate',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Upload the pet's adoption certificate
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Attaches a single adoption certificate document. No metadata fields are required alongside the file.
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
@@ -8491,6 +10942,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Upload the pet's adoption certificate, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(
@@ -8508,6 +10963,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [uploadPetCertificate] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> uploadPetCertificateAsRequest(
     int petId,
@@ -8579,6 +11038,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.uploadPetCertificate',
         operationId: 'uploadPetCertificate',
         urlTemplate: '/pet/{petId}/certificate',
+        metadata: _uploadPetCertificateMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -8603,6 +11063,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> uploadPetCertificateWithStreamingResponse(
     int petId,
@@ -8613,7 +11077,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _uploadPetDocumentMetadata = OperationMetadata(
+    operationId: 'uploadPetDocument',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/documents',
+    tags: ['pet'],
+    summary: 'Attach a vet document or health record',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Attach a vet document or health record
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
   /// `options` The query, header, form and cookie parameters, and the per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
@@ -8642,6 +11124,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Attach a vet document or health record, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(
@@ -8659,6 +11145,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [uploadPetDocument] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> uploadPetDocumentAsRequest(
     int petId,
@@ -8748,6 +11238,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.uploadPetDocument',
         operationId: 'uploadPetDocument',
         urlTemplate: '/pet/{petId}/documents',
+        metadata: _uploadPetDocumentMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -8772,6 +11263,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> uploadPetDocumentWithStreamingResponse(
     int petId,
@@ -8780,7 +11275,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     return invokeForStreamingResponse(_uploadPetDocumentCall(petId, options));
   }
 
+  static const _uploadPetDocumentOctetMetadata = OperationMetadata(
+    operationId: 'uploadPetDocument_octet',
+    method: 'POST',
+    urlTemplate: '/pet/{petId}/documents',
+    tags: ['pet'],
+    summary: 'Attach a vet document or health record',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Attach a vet document or health record
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
   /// Throws `NotFoundException` on HTTP 404.
@@ -8814,6 +11327,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Attach a vet document or health record, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Throws `NotFoundException` on HTTP 404.
   @override
   Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(
@@ -8832,6 +11349,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [uploadPetDocumentOctet] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> uploadPetDocumentOctetAsRequest(
     int petId,
@@ -8887,6 +11408,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.uploadPetDocumentOctet',
         operationId: 'uploadPetDocument_octet',
         urlTemplate: '/pet/{petId}/documents',
+        metadata: _uploadPetDocumentOctetMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,
@@ -8912,6 +11434,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// body unread and undecoded, so a very large response can be read as a stream. Close the stream
   /// when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<ByteStream> uploadPetDocumentOctetWithStreamingResponse(
     int petId,
@@ -8923,7 +11449,25 @@ class PetApi extends BaseApi implements PetApiInterface {
     );
   }
 
+  static const _uploadPetScanMetadata = OperationMetadata(
+    operationId: 'uploadPetScan',
+    method: 'PUT',
+    urlTemplate: '/pet/{petId}/scan',
+    tags: ['pet'],
+    summary: 'Upload a scan of the pet\'s paperwork',
+    deprecated: false,
+    security: [
+      [SecurityRequirement(scheme: 'petStoreBasic', scopes: [])],
+      [SecurityRequirement(scheme: 'petStoreBearer', scopes: [])],
+    ],
+    extensions: {},
+  );
+
   /// Upload a scan of the pet's paperwork
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
   /// `body` The scanned paperwork (required)
   /// `options` The per-call timeout, retry count, headers, raw query, raw body, omitted headers, request URL and retry decision.
@@ -8961,6 +11505,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Upload a scan of the pet's paperwork, with its status code, headers and body.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   /// Returns as soon as the response headers arrive: the body is read as the [ByteStream] is
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
@@ -8979,6 +11527,10 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Builds the request of [uploadPetScan] and returns it without sending it: the
   /// method, the URL, the headers with the credential, and the body. The arguments are those of the
   /// operation, and the call hook is not called.
+  ///
+  /// - Tags: pet
+  /// - Security: petStoreBasic or petStoreBearer
+  ///
   @override
   Future<BuiltRequest> uploadPetScanAsRequest(
     int petId,
@@ -9065,6 +11617,7 @@ class PetApi extends BaseApi implements PetApiInterface {
         operation: 'PetApi.uploadPetScan',
         operationId: 'uploadPetScan',
         urlTemplate: '/pet/{petId}/scan',
+        metadata: _uploadPetScanMetadata,
         path: path,
         queryParams: queryParams,
         headerParams: headerParams,

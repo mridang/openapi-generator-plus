@@ -361,3 +361,15 @@ loop summaries
 loop plainCalls
 loop feedCalls
 loop downloadCalls
+template elixir/api/api_metadata_attribute.mustache
+template elixir/api/api_metadata_doc.mustache
+template elixir/operation_metadata.mustache
+template elixir/security_requirement.mustache
+loop vendorExtensions.ex.metadataDocBlocks
+loop lines
+loop vendorExtensions.op.metadataDeclarations
+loop tags
+loop security
+loop requirements
+loop scopes
+loop extensions

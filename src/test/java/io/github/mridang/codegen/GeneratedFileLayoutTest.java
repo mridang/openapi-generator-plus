@@ -305,6 +305,12 @@ class GeneratedFileLayoutTest {
     allow(ALLOWED_EXTRA, "java", "operationmetadata", "the metadata of an operation (D1140) in its own file, one public type per Java file");
     allow(ALLOWED_EXTRA, "java", "securityrequirement", "one scheme of a security alternative (D1140), one public type per Java file");
     allow(ALLOWED_EXTRA, "java", "operationdetails", "the annotation that carries the metadata of an operation (D1140)");
+    allow(ALLOWED_EXTRA, "ruby", "operationmetadata", "the metadata of an operation (D1140), one constant per Ruby file");
+    allow(ALLOWED_EXTRA, "ruby", "securityrequirement", "one scheme of a security alternative (D1140), one constant per Ruby file");
+    allow(ALLOWED_EXTRA, "elixir", "operationmetadata", "the metadata of an operation (D1140), one module per Elixir file");
+    allow(ALLOWED_EXTRA, "elixir", "securityrequirement", "one scheme of a security alternative (D1140), one module per Elixir file");
+    allow(ALLOWED_EXTRA, "dart", "operationmetadata", "the metadata of an operation (D1140), one file per Dart type");
+    allow(ALLOWED_EXTRA, "dart", "securityrequirement", "one scheme of a security alternative (D1140), one file per Dart type");
     allow(ALLOWED_EXTRA, "java", "retryinfo", "the description of a retry (D451) in its own file, one public type per Java file");
     allow(ALLOWED_EXTRA, "ruby", "retryinfo", "the description of a retry (D451) in its own file, one constant per Ruby file");
     allow(ALLOWED_EXTRA, "csharp", "retryinfo", "the description of a retry (D451) in its own file, one public type per C# file");

@@ -73,6 +73,9 @@ defmodule PetstoreClient.Api.TasksApi do
 
   @behaviour PetstoreClient.Api.TasksApiBehaviour
 
+  # The metadata of every operation, readable at run time with `__info__(:attributes)`.
+  Module.register_attribute(__MODULE__, :operation_metadata, accumulate: true, persist: true)
+
   @type t :: %__MODULE__{
           api_client: term(),
           config: PetstoreClient.Configuration.t(),
@@ -114,7 +117,21 @@ defmodule PetstoreClient.Api.TasksApi do
     }
   end
 
+  @get_current_task_metadata %PetstoreClient.OperationMetadata{
+    operation_id: "getCurrentTask",
+    method: "GET",
+    url_template: "/tasks/current",
+    tags: ["tasks"],
+    summary: "",
+    deprecated: false,
+    security: [],
+    extensions: %{}
+  }
+  @operation_metadata @get_current_task_metadata
+
   @doc """
+
+  - Tags: tasks
 
   ## Parameters
 
@@ -162,6 +179,8 @@ defmodule PetstoreClient.Api.TasksApi do
 
   @doc """
   Bang version of `get_current_task`. Raises on error.
+
+  - Tags: tasks
   """
   @spec get_current_task!(
           t(),
@@ -179,6 +198,8 @@ defmodule PetstoreClient.Api.TasksApi do
 
   @doc """
   The get_current_task operation, with its status code, headers and body.
+
+  - Tags: tasks
   """
   @spec get_current_task_with_http_info(
           t(),
@@ -239,7 +260,10 @@ defmodule PetstoreClient.Api.TasksApi do
       content_type: "application/json",
       return_type: "Task",
       auth: auth,
-      call: Keyword.put(call, :operation, {"getCurrentTask", "/tasks/current"}),
+      call:
+        call
+        |> Keyword.put(:operation, {"getCurrentTask", "/tasks/current"})
+        |> Keyword.put(:metadata, @get_current_task_metadata),
       errors: %{}
     })
   end
@@ -249,6 +273,8 @@ defmodule PetstoreClient.Api.TasksApi do
   the headers with the credential, and the body.
 
   The arguments are those of the operation, and the call hook is not called.
+
+  - Tags: tasks
   """
   @spec get_current_task_as_request(
           t(),
@@ -262,6 +288,8 @@ defmodule PetstoreClient.Api.TasksApi do
 
   @doc """
   Bang version of `get_current_task_as_request`. Raises on error.
+
+  - Tags: tasks
   """
   @spec get_current_task_as_request!(
           t(),
@@ -279,6 +307,8 @@ defmodule PetstoreClient.Api.TasksApi do
   @doc """
   Performs `get_current_task` and returns once the response headers arrive, with the body unread and
   undecoded, so a very large response can be read as a stream. Read the `ByteStream` and close it.
+
+  - Tags: tasks
   """
   @spec get_current_task_with_streaming_response(
           t(),
@@ -295,6 +325,8 @@ defmodule PetstoreClient.Api.TasksApi do
 
   @doc """
   Bang version of `get_current_task_with_streaming_response`. Raises on error.
+
+  - Tags: tasks
   """
   @spec get_current_task_with_streaming_response!(
           t(),
